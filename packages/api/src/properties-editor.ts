@@ -9,6 +9,7 @@
  * cursor into the block, shows the YAML as written; YAML that does not parse is always shown as written, so the
  * mistake can be seen.
  */
+import { redo, undo } from '@codemirror/commands';
 import { type EditorState, type Extension, Prec, StateEffect, StateField } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, WidgetType, keymap } from '@codemirror/view';
 import { type Document, isMap, isScalar, parseDocument } from 'yaml';
@@ -159,6 +160,8 @@ function apply(view: EditorView, edit: PropertyEdit): boolean {
  * value, to edit it (its field) or to move on from it (its cell, with `nav`), a new row, or "+ Add property".
  */
 let pendingFocus: { key: string; part: 'key' | 'value'; nav?: boolean } | { part: 'add' } | { part: 'plus' } | null = null;
+/** The property last removed with the keyboard, for ⌘Z on a property to go back to. */
+let lastRemoved: string | null = null;
 /** The property added last, until its value is first left: Enter in that value goes on to "+ Add property". */
 let justAdded: string | null = null;
 /** Whether the properties card is currently collapsed in a given editor view. */
@@ -559,15 +562,38 @@ function settle(cell: HTMLElement, commit: () => void, want?: { key: string; par
  * Keys on a property's name or value while moving (the cell has the focus, not its field): ↑ ↓ the same cell in the
  * row above or below, past the first row to the Properties heading (Enter folds them) and past the last to
  * "+ Add property"; ← → between the name
- * and the value; Enter edits it (a checkbox is ticked or cleared); Esc goes back to the text.
+ * and the value; Enter edits it (a checkbox is ticked or cleared); Delete or Backspace removes the property (⌘Z or
+ * Ctrl+Z brings it back); Esc goes back to the text.
  */
 function cellKeys(view: EditorView, cell: HTMLElement, part: 'key' | 'value'): void {
 	cell.addEventListener('keydown', (e) => {
-		if (e.target !== cell || e.altKey || e.ctrlKey || e.metaKey) return;
+		if (e.target !== cell) return;
 		const row = cell.closest<HTMLElement>('.metadata-property')!;
 		const box = row.closest<HTMLElement>('.cm-properties');
 		const sel = part === 'key' ? '.metadata-property-key' : '.metadata-property-value';
+		if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.key.toLowerCase() === 'z' || e.key.toLowerCase() === 'y')) {
+			e.preventDefault();
+			// Back on the property just removed, or on this one.
+			pendingFocus = { key: lastRemoved ?? row.dataset.key!, part, nav: true };
+			if (e.key.toLowerCase() === 'y' || e.shiftKey) redo(view); else undo(view);
+			lastRemoved = null;
+			return;
+		}
+		if (e.altKey || e.ctrlKey || e.metaKey) return;
 		switch (e.key) {
+			case 'Delete':
+			case 'Backspace': {
+				e.preventDefault();
+				const key = row.dataset.key!;
+				// Then the same cell of the row below, or above when it was the last; the text when none is left.
+				const next = ((row.nextElementSibling as HTMLElement | null)?.dataset.key ? row.nextElementSibling : row.previousElementSibling) as HTMLElement | null;
+				const to = next?.dataset.key;
+				pendingFocus = to ? { key: to, part, nav: true } : null;
+				if (!apply(view, { op: 'delete', key })) { pendingFocus = null; return; }
+				lastRemoved = key;
+				if (!to) toBody(view);
+				return;
+			}
 			case 'ArrowUp':
 			case 'ArrowDown': {
 				e.preventDefault();

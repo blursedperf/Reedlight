@@ -1125,6 +1125,23 @@ export async function runSmoke(app: App): Promise<void> {
 				if (at() !== plus()) problems.push(`Enter in a new property's value went to ${where()}, not the +`);
 			}
 		}
+		// Delete or Backspace on a property removes it and moves to the next (the one above, from the last); ⌘Z brings it back.
+		await sleep(600); // (Its own undo step, apart from the edits above.)
+		cellOf('week', 'key')?.focus();
+		await press('Backspace');
+		await sleep(60);
+		if (/\nweek:/.test(view.editor.getValue())) problems.push(`Backspace did not remove the property: ${JSON.stringify(view.editor.getValue())}`);
+		if (at() !== cellOf('reading', 'key')) problems.push(`removing a property went to ${where()}, not the next name`);
+		at()?.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true, cancelable: true }));
+		await sleep(120);
+		if (!view.editor.getValue().includes('week: two')) problems.push(`Ctrl+Z did not bring the property back: ${JSON.stringify(view.editor.getValue())}`);
+		if (at() !== cellOf('week', 'key')) problems.push(`Ctrl+Z went to ${where()}, not the property brought back`);
+		await sleep(600);
+		cellOf('reading', 'value')?.focus();
+		await press('Delete');
+		await sleep(60);
+		if (view.editor.getValue().includes('reading:')) problems.push(`Delete did not remove the last property: ${JSON.stringify(view.editor.getValue())}`);
+		if (at() !== cellOf('week', 'value')) problems.push(`removing the last property went to ${where()}, not the one above`);
 		// A date and a number edited from the keyboard: each key that changes them must not save (and redraw the
 		// table, taking the field away) before Enter.
 		view.editor.setValue('---\ndue: 2026-12-01\nweight: 3\n---\nBody\n');

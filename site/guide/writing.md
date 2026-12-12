@@ -54,7 +54,8 @@ text. Move through the properties with **↑ ↓** (above the first is the Prope
 them, and then the title; below the last is **+ Add property**) and **← →** between a name and its value. **Enter** edits the one you're on and **Enter** again
 saves it, leaving you free to move on (**Esc** puts it back as it was); on a checkbox, **Enter** ticks it. While you
 edit, **↑ ↓** step a number or go through the suggestions. After you add a property, **Enter** in its value goes on to
-**+ Add property**, so **Enter** again adds another.
+**+ Add property**, so **Enter** again adds another. **Delete** or **Backspace** on a property (while moving, not
+editing) removes it; **⌘Z** (Ctrl+Z) brings it back.
 **Edit as YAML** shows them as written. A note opens with the cursor below its properties, or under its first heading
 when one comes straight after them.
 
