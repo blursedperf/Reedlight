@@ -799,6 +799,8 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 }
 .cm-properties .metadata-property-type .svg-icon { width: 12px; height: 12px; }
 .cm-properties .metadata-property-type:hover, .cm-properties .metadata-property-type:focus-visible { color: var(--fen-blue-text); background: rgba(var(--fen-blue-rgb), 0.12); }
+/* Reached with ← from the name: the same ring as a name or value, on the icon alone. */
+.cm-properties .metadata-property-type:focus-visible { outline: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--table-accent) 70%, transparent); }
 /* ▾ after a text or list field: the values this property has in other notes. */
 .cm-properties .metadata-property-dropdown {
 	flex-shrink: 0; width: 18px; height: 18px; min-width: 18px; min-height: 18px; padding: 0; border-radius: var(--radius-s);

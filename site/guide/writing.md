@@ -56,6 +56,8 @@ saves it, leaving you free to move on (**Esc** puts it back as it was); on a che
 edit, **↑ ↓** step a number or go through the suggestions. After you add a property, **Enter** in its value goes on to
 **+ Add property**, so **Enter** again adds another. **Delete** or **Backspace** on a property (while moving, not
 editing) removes it; **⌘Z** (Ctrl+Z) brings it back.
+**←** from a name reaches the icon of its kind: **Enter** opens the menu, where **↑ ↓** and **Enter** choose another
+kind, or remove the property.
 **Edit as YAML** shows them as written. A note opens with the cursor below its properties, or under its first heading
 when one comes straight after them.
 

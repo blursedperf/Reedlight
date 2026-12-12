@@ -1142,6 +1142,31 @@ export async function runSmoke(app: App): Promise<void> {
 		await sleep(60);
 		if (view.editor.getValue().includes('reading:')) problems.push(`Delete did not remove the last property: ${JSON.stringify(view.editor.getValue())}`);
 		if (at() !== cellOf('week', 'value')) problems.push(`removing the last property went to ${where()}, not the one above`);
+		// ← from a name reaches its kind's icon; Enter (a click with no mouse) opens the menu on the kind it is, ↓ and
+		// Enter choose another, and the focus comes back to the icon. Then back to Text, as the kind is kept for the name.
+		const kindOf = (k: string) => cellOf(k, 'key')?.querySelector<HTMLElement>('.metadata-property-type') ?? null;
+		const rowType = (k: string) => cellOf(k, 'key')?.closest<HTMLElement>('.metadata-property')?.dataset.type;
+		await press('ArrowLeft');
+		await press('ArrowLeft');
+		if (at() !== kindOf('week')) problems.push(`← from a name went to ${where()}, not its kind`);
+		for (const [move, want] of [['ArrowDown', 'list'], ['ArrowUp', 'text']] as const) {
+			kindOf('week')?.click();
+			await sleep(40);
+			const menuOn = document.activeElement?.closest('.menu') ? document.activeElement as HTMLElement : null;
+			if (!menuOn?.matches('.is-checked')) { problems.push(`the kind's menu opened from the keyboard on ${where()}, not the kind it is`); break; }
+			key(menuOn, move);
+			key(document.activeElement!, 'Enter');
+			await sleep(120);
+			if (rowType('week') !== want) problems.push(`choosing a kind from the keyboard left week as ${rowType('week')}, not ${want}`);
+			if (at() !== kindOf('week')) problems.push(`choosing a kind went to ${where()}, not back to its icon`);
+		}
+		kindOf('week')?.click();
+		await sleep(40);
+		key(document.activeElement!, 'Escape');
+		await sleep(40);
+		if (document.querySelector('.menu') || at() !== kindOf('week')) problems.push(`Esc in the kind's menu: at ${where()}`);
+		await press('ArrowRight');
+		if (at() !== cellOf('week', 'key')) problems.push(`→ from a kind went to ${where()}, not its name`);
 		// A date and a number edited from the keyboard: each key that changes them must not save (and redraw the
 		// table, taking the field away) before Enter.
 		view.editor.setValue('---\ndue: 2026-12-01\nweight: 3\n---\nBody\n');

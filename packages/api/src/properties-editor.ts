@@ -159,7 +159,7 @@ function apply(view: EditorView, edit: PropertyEdit): boolean {
  * Where the focus goes once the table is drawn again after a change (each change redraws it): a property's name or
  * value, to edit it (its field) or to move on from it (its cell, with `nav`), a new row, or "+ Add property".
  */
-let pendingFocus: { key: string; part: 'key' | 'value'; nav?: boolean } | { part: 'add' } | { part: 'plus' } | null = null;
+let pendingFocus: { key: string; part: 'key' | 'value' | 'type'; nav?: boolean } | { part: 'add' } | { part: 'plus' } | null = null;
 /** The property last removed with the keyboard, for ⌘Z on a property to go back to. */
 let lastRemoved: string | null = null;
 /** The property added last, until its value is first left: Enter in that value goes on to "+ Add property". */
@@ -245,7 +245,7 @@ class PropertiesWidget extends WidgetType {
 				if (focus.part === 'add') { this.newRow(view, rows); return; }
 				if (focus.part === 'plus') { add.focus(); return; }
 				const row = [...rows.querySelectorAll<HTMLElement>('.metadata-property')].find((r) => r.dataset.key === focus.key);
-				const cell = row?.querySelector<HTMLElement>(focus.part === 'key' ? '.metadata-property-key' : '.metadata-property-value');
+				const cell = row?.querySelector<HTMLElement>(PART_SELECTOR[focus.part]);
 				if (focus.nav) cell?.focus();
 				else cell?.querySelector<HTMLElement>('input')?.focus();
 			});
@@ -269,15 +269,18 @@ class PropertiesWidget extends WidgetType {
 			attr: { type: 'button', 'aria-label': `${kind.name}: change the kind of value, or remove ${key}`, title: `${kind.name}: click to change the kind or remove`, 'aria-haspopup': 'menu' },
 		});
 		setIcon(typeBtn, kind.icon);
-		typeBtn.addEventListener('click', () => {
+		typeBtn.addEventListener('click', (e) => {
+			// Pressed from the keyboard (Enter or Space on it, after ← from the name): the menu works by keys, and
+			// the focus comes back to this icon, to carry on moving.
+			const keys = e.detail === 0;
 			const menu = new Menu();
 			menu.addItem((i) => i.setTitle('Kind of value').setIsLabel(true));
 			for (const t of PROPERTY_TYPES) {
 				menu.addItem((i) => i.setTitle(t.name).setIcon(t.icon).setChecked(t.type === type).onClick(() => {
-					if (t.type === type) return;
+					if (t.type === type) { if (keys) typeBtn.focus(); return; }
 					chosenTypes.set(key, t.type);
 					this.source?.setKind?.(key, t.type);
-					pendingFocus = { key, part: 'value' };
+					pendingFocus = keys ? { key, part: 'type', nav: true } : { key, part: 'value' };
 					const next = convertValue(value, t.type);
 					// An empty value keeps its YAML as it is: only the field changes, so draw the table again.
 					if (JSON.stringify(next) === JSON.stringify(value ?? null) || !apply(view, { op: 'set', key, value: next })) {
@@ -287,9 +290,14 @@ class PropertiesWidget extends WidgetType {
 				}));
 			}
 			menu.addSeparator();
-			menu.addItem((i) => i.setTitle('Remove property').setIcon('trash-2').setWarning(true).onClick(() => { apply(view, { op: 'delete', key }); view.focus(); }));
+			menu.addItem((i) => i.setTitle('Remove property').setIcon('trash-2').setWarning(true).onClick(() => {
+				if (keys) { removeProperty(view, row, 'type'); return; }
+				apply(view, { op: 'delete', key });
+				view.focus();
+			}));
 			const r = typeBtn.getBoundingClientRect();
 			menu.showAtPosition({ x: r.left, y: r.bottom + 2 });
+			if (keys) menu.dom.querySelector<HTMLElement>('.menu-item.is-checked')?.focus();
 		});
 		const keyInput = keyCell.createEl('input', { type: 'text', cls: 'metadata-property-key-input', value: key, attr: { 'aria-label': 'Property name', spellcheck: 'false', title: key } });
 		// Enter (or a name chosen from the suggestions) renames it and goes back to moving, on the name.
@@ -312,6 +320,7 @@ class PropertiesWidget extends WidgetType {
 		});
 		const cell = row.createDiv({ cls: `metadata-property-value mod-${type}`, attr: { tabindex: '-1' } });
 		this.valueField(view, cell, key, value, type);
+		cellKeys(view, typeBtn, 'type');
 		cellKeys(view, keyCell, 'key');
 		cellKeys(view, cell, 'value');
 	}
@@ -561,16 +570,16 @@ function settle(cell: HTMLElement, commit: () => void, want?: { key: string; par
 /**
  * Keys on a property's name or value while moving (the cell has the focus, not its field): ↑ ↓ the same cell in the
  * row above or below, past the first row to the Properties heading (Enter folds them) and past the last to
- * "+ Add property"; ← → between the name
- * and the value; Enter edits it (a checkbox is ticked or cleared); Delete or Backspace removes the property (⌘Z or
+ * "+ Add property"; ← → between the kind's icon (Enter opens its menu, to choose another kind), the name and the
+ * value; Enter edits it (a checkbox is ticked or cleared); Delete or Backspace removes the property (⌘Z or
  * Ctrl+Z brings it back); Esc goes back to the text.
  */
-function cellKeys(view: EditorView, cell: HTMLElement, part: 'key' | 'value'): void {
+function cellKeys(view: EditorView, cell: HTMLElement, part: 'key' | 'value' | 'type'): void {
 	cell.addEventListener('keydown', (e) => {
 		if (e.target !== cell) return;
 		const row = cell.closest<HTMLElement>('.metadata-property')!;
 		const box = row.closest<HTMLElement>('.cm-properties');
-		const sel = part === 'key' ? '.metadata-property-key' : '.metadata-property-value';
+		const sel = PART_SELECTOR[part];
 		if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.key.toLowerCase() === 'z' || e.key.toLowerCase() === 'y')) {
 			e.preventDefault();
 			// Back on the property just removed, or on this one.
@@ -582,18 +591,10 @@ function cellKeys(view: EditorView, cell: HTMLElement, part: 'key' | 'value'): v
 		if (e.altKey || e.ctrlKey || e.metaKey) return;
 		switch (e.key) {
 			case 'Delete':
-			case 'Backspace': {
+			case 'Backspace':
 				e.preventDefault();
-				const key = row.dataset.key!;
-				// Then the same cell of the row below, or above when it was the last; the text when none is left.
-				const next = ((row.nextElementSibling as HTMLElement | null)?.dataset.key ? row.nextElementSibling : row.previousElementSibling) as HTMLElement | null;
-				const to = next?.dataset.key;
-				pendingFocus = to ? { key: to, part, nav: true } : null;
-				if (!apply(view, { op: 'delete', key })) { pendingFocus = null; return; }
-				lastRemoved = key;
-				if (!to) toBody(view);
+				removeProperty(view, row, part);
 				return;
-			}
 			case 'ArrowUp':
 			case 'ArrowDown': {
 				e.preventDefault();
@@ -605,12 +606,16 @@ function cellKeys(view: EditorView, cell: HTMLElement, part: 'key' | 'value'): v
 				return;
 			}
 			case 'ArrowLeft':
-			case 'ArrowRight':
+			case 'ArrowRight': {
 				e.preventDefault();
-				row.querySelector<HTMLElement>(e.key === 'ArrowLeft' ? '.metadata-property-key' : '.metadata-property-value')?.focus();
+				const order = ['type', 'key', 'value'] as const;
+				const to = order[Math.max(0, Math.min(2, order.indexOf(part) + (e.key === 'ArrowLeft' ? -1 : 1)))]!;
+				row.querySelector<HTMLElement>(PART_SELECTOR[to])?.focus();
 				return;
+			}
 			case 'Enter':
 			case 'F2': {
+				if (part === 'type') return; // A button: Enter (and Space) press it, opening its menu.
 				e.preventDefault();
 				const field = cell.querySelector<HTMLInputElement>('input');
 				if (!field || field.readOnly) return;
@@ -625,6 +630,23 @@ function cellKeys(view: EditorView, cell: HTMLElement, part: 'key' | 'value'): v
 				return;
 		}
 	});
+}
+
+/** Where each part of a property's row has the focus while moving: its kind's icon, its name, its value. */
+const PART_SELECTOR = { type: '.metadata-property-type', key: '.metadata-property-key', value: '.metadata-property-value' } as const;
+
+/**
+ * Remove a property from the keyboard, then move to the same part of the row below (above, from the last one), or to
+ * the text when none is left. ⌘Z on a property brings it back.
+ */
+function removeProperty(view: EditorView, row: HTMLElement, part: 'key' | 'value' | 'type'): void {
+	const key = row.dataset.key!;
+	const next = ((row.nextElementSibling as HTMLElement | null)?.dataset.key ? row.nextElementSibling : row.previousElementSibling) as HTMLElement | null;
+	const to = next?.dataset.key;
+	pendingFocus = to ? { key: to, part, nav: true } : null;
+	if (!apply(view, { op: 'delete', key })) { pendingFocus = null; return; }
+	lastRemoved = key;
+	if (!to) toBody(view);
 }
 
 /**
