@@ -1,5 +1,5 @@
 /** Small dialogs and helpers for naming, renaming and confirming (once part of the file explorer). */
-import { type App, type OpenWhere, Modal, Notice, Setting, TFile, type TAbstractFile, type TFolder } from '@fen/api';
+import { type App, type OpenWhere, Modal, Notice, Setting, TFile, type TAbstractFile, type TFolder, splitFrontMatter, updateFrontMatter } from '@fen/api';
 import { fillTemplate, listTemplates } from './templates';
 
 /** Ask for a name. */
@@ -79,10 +79,10 @@ export function notePlaces(app: App, archive: string): TFolder[] {
 
 /** Make the note `name` in `folder` (or open it, if it is already there) and put the cursor in it. */
 /**
- * Make a note called `name` in `folder` and open it. `content` gives a new note its text (a template, given the
- * note's name); a cursor mark (\u2038) in it is where the cursor goes.
+ * Make a note called `name` in `folder` and open it (`where` 'none': make it and leave it closed). `content` gives a
+ * new note its text (a template, given the note's name); a cursor mark (\u2038) in it is where the cursor goes.
  */
-export async function createNote(app: App, folder: TFolder, name: string, where: OpenWhere | 'tab' = 'current', content?: (title: string) => string | Promise<string>): Promise<TFile | null> {
+export async function createNote(app: App, folder: TFolder, name: string, where: OpenWhere | 'tab' | 'none' = 'current', content?: (title: string) => string | Promise<string>): Promise<TFile | null> {
 	const clean = name.trim().replace(/\.md$/i, '');
 	if (!clean) return null;
 	if (/[\\/:]/.test(clean)) { new Notice('A name cannot contain / \\ or :'); return null; }
@@ -93,7 +93,8 @@ export async function createNote(app: App, folder: TFolder, name: string, where:
 	if (/^---\n[\s\S]*?\n---[ \t]*\n?$/.test(text)) text = `${text.replace(/\n?$/, '')}\n`;
 	const at = text.indexOf('\u2038');
 	const file = existing ?? await app.vault.create(path, text.replace('\u2038', ''));
-	if (existing) new Notice(`“${clean}” is already there: opened it.`);
+	if (existing) new Notice(where === 'none' ? `“${clean}” is already there.` : `“${clean}” is already there: opened it.`);
+	if (where === 'none') return file;
 	const leaf = where === 'right'
 		? app.workspace.getLeaf('split', 'vertical')
 		: where === 'below'
@@ -130,6 +131,27 @@ const BUILTIN_SCAFFOLDS: { id: string; label: string; content: (title: string) =
 	},
 ];
 
+/** What else a new note gets, when it is made for something (a database's "New"). */
+export interface NewNoteOptions {
+	/** The box's title, instead of "New note". */
+	title?: string;
+	/** Properties the note starts with, after any its template gives (the template's own win). */
+	properties?: Record<string, unknown>;
+	/** False: make the note and leave it closed (the database shows it as a row instead). */
+	open?: boolean;
+	/** Called with the note made (or found already there), once it is written. */
+	onCreate?: (file: TFile, isNew: boolean) => void;
+}
+
+/** `text` with `props` added to its properties, where it does not already have them. */
+export function withProperties(text: string, props: Record<string, unknown>): string {
+	if (!Object.keys(props).length) return text;
+	const start = splitFrontMatter(text).yaml === null ? `---\n---\n${text}` : text;
+	try {
+		return updateFrontMatter(start, (fm) => { for (const [k, v] of Object.entries(props)) if (!(k in fm)) fm[k] = v; });
+	} catch { return text; }
+}
+
 /**
  * New note: the name first, where it goes (the open note's folder unless another is given) and a
  * template or starter scaffold to begin from. Enter creates it; Tab reaches the other fields; Esc cancels.
@@ -138,7 +160,7 @@ export class NewNoteModal extends Modal {
 	private name = '';
 	/** The template file chosen, a built-in scaffold id, or empty for a blank note. */
 	private templateChoice: string;
-	constructor(app: App, private folder: TFolder, private places: TFolder[], private from?: { title: string; content?: (title: string) => string | Promise<string>; template?: TFile }) {
+	constructor(app: App, private folder: TFolder, private places: TFolder[], private from?: { title?: string; content?: (title: string) => string | Promise<string>; template?: TFile } & NewNoteOptions) {
 		super(app);
 		this.setTitle(from?.title ?? 'New note');
 		this.templateChoice = from?.template?.path ?? '';
@@ -159,7 +181,13 @@ export class NewNoteModal extends Modal {
 			if (!clean) return;
 			if (/[\\/:]/.test(clean)) { new Notice('A name cannot contain / \\ or :'); return; }
 			this.close();
-			await createNote(this.app, this.folder, clean, 'current', content());
+			const make = content();
+			const props = this.from?.properties;
+			const fill = props && Object.keys(props).length ? async (title: string) => withProperties(make ? await make(title) : '', props) : make;
+			const path = this.folder.isRoot() ? `${clean.replace(/\.md$/i, '')}.md` : `${this.folder.path}/${clean.replace(/\.md$/i, '')}.md`;
+			const isNew = !this.app.vault.getFileByPath(path);
+			const file = await createNote(this.app, this.folder, clean, this.from?.open === false ? 'none' : 'current', fill);
+			if (file) this.from?.onCreate?.(file, isNew);
 		};
 		new Setting(this.contentEl).setName('Name').addText((t) => {
 			t.setPlaceholder('Smith v Jones brief').onChange((v) => { this.name = v; });

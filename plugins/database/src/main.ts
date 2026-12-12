@@ -98,6 +98,7 @@ export default class DatabasePlugin extends Plugin {
 		return {
 			name: `Database in ${path.replace(/^.*\//, '').replace(/\.md$/, '')}`,
 			read: async () => current,
+			folder: () => (path.includes('/') ? path.replace(/\/[^/]*$/, '') : ''),
 			write: async (yaml) => {
 				const f = app.vault.getFileByPath(path);
 				if (!f) return;

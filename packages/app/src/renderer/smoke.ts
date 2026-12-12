@@ -4211,6 +4211,97 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('Database: New names a note in the New note box; it goes where the filters say, with their values (shown as a column or not) and an empty property for each column, stays closed, and its first empty property is edited in the table', async () => {
+		const problems: string[] = [];
+		if (!app.plugins.getPlugin('database')) return `not loaded: ${app.plugins.loadError('database')}`;
+		const old = await vault.create('DB new/Old case.md', '---\ncourt: HCA\ntopics: [duty]\nyear: 1932\nstatus: open\n---\nBody\n');
+		await until(() => !!app.metadataCache.getFileCache(old)?.frontmatter, 3000);
+		const base = await vault.create('DB new/Cases.base', 'filters:\n  and:\n    - file.inFolder("DB new")\n    - note["court"] == "HCA"\n    - note["topics"].contains("duty")\n    - note["status"] == "open"\nviews:\n  - type: table\n    name: T\n    order: [file.name, note.court, note.year, note.topics]\n');
+		const leaf = workspace.getLeaf('tab');
+		await leaf.openFile(base);
+		await sleep(250);
+		const el = leaf.view.containerEl;
+		el.querySelector<HTMLElement>('[data-focus-key="new-note"]')?.click();
+		await sleep(80);
+		const modal = document.querySelector<HTMLElement>('.modal-container .modal');
+		const name = modal?.querySelector<HTMLInputElement>('input[type="text"]');
+		if (!modal || !name) return 'New did not open the New note box';
+		if (!modal.querySelector('.modal-title')?.textContent?.includes('New note in Cases')) problems.push(`box title: ${modal.querySelector('.modal-title')?.textContent}`);
+		name.value = 'Fresh case';
+		name.dispatchEvent(new Event('input', { bubbles: true }));
+		name.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+		const made = await until(() => !!vault.getFileByPath('DB new/Fresh case.md'), 3000);
+		const file = vault.getFileByPath('DB new/Fresh case.md');
+		if (!made || !file) return `no note made: ${problems.join('; ')}`;
+		const fm = () => app.metadataCache.getFileCache(file)?.frontmatter ?? {};
+		await until(() => !!app.metadataCache.getFileCache(file)?.frontmatter, 3000);
+		const text = await vault.read(file);
+		// status is filtered on but not a column: the note still gets it, or it would not be shown.
+		if (fm().court !== 'HCA' || JSON.stringify(fm().topics) !== '["duty"]' || fm().status !== 'open' || !('year' in fm())) problems.push(`its properties: ${JSON.stringify(text)}`);
+		if (/null/.test(text)) problems.push(`an empty property written as null: ${JSON.stringify(text)}`);
+		if (workspace.getActiveFile() === file || workspace.getLeavesOfType('markdown').some((l) => (l.view as { file?: TFile }).file === file)) problems.push('the note was opened');
+		// Its row, with the first empty property (year) open to type into.
+		const editing = await until(() => !!document.activeElement?.matches('.database-input') && document.activeElement.closest<HTMLElement>('tr')?.dataset.path === file.path, 3000);
+		const input = document.activeElement as HTMLInputElement;
+		if (!editing || input.closest<HTMLElement>('td')?.dataset.col !== 'note.year') problems.push(`not editing the new row's year: at ${input?.className} in ${input?.closest<HTMLElement>('td')?.dataset.col}`);
+		else {
+			input.value = '1999';
+			input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+			if (!(await until(() => fm().year === 1999, 2000))) problems.push(`year not saved: ${JSON.stringify(fm())}`);
+		}
+		for (const l of workspace.getLeavesOfType('database')) l.detach();
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		await sleep(100);
+		const folder = vault.getAbstractFileByPath('DB new');
+		if (folder) await vault.delete(folder, true);
+		return problems.length === 0 || problems.join('; ');
+	});
+
+	await check('Database: Layout sets the lines in a cell (values wrap, then …) and how many notes are shown ("10 of 12"), saved to the file', async () => {
+		const problems: string[] = [];
+		if (!app.plugins.getPlugin('database')) return `not loaded: ${app.plugins.loadError('database')}`;
+		const long = 'A long summary of the case that goes on and on, well past the width of a narrow column, so that it has to wrap onto several lines before it ends';
+		for (let i = 1; i <= 12; i++) await vault.create(`DB lines/Case ${String(i).padStart(2, '0')}.md`, `---\nsummary: ${long}\n---\nBody\n`);
+		const base = await vault.create('DB lines/Lines.base', 'filters: file.inFolder("DB lines")\nviews:\n  - type: table\n    name: T\n    order: [file.name, note.summary]\n    columnSize:\n      note.summary: 180\n');
+		await until(() => vault.getMarkdownFiles().filter((f) => f.path.startsWith('DB lines/') && app.metadataCache.getFileCache(f)?.frontmatter).length === 12, 3000);
+		const leaf = workspace.getLeaf('tab');
+		await leaf.openFile(base);
+		await sleep(250);
+		const el = leaf.view.containerEl;
+		const view = el.querySelector<HTMLElement>('.database-view')!;
+		const choose = async (title: string) => {
+			el.querySelector<HTMLElement>('[data-focus-key="layout"]')?.click();
+			await sleep(60);
+			const item = [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((m) => m.textContent?.trim() === title);
+			if (!item) { problems.push(`no "${title}" in the Layout menu`); document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return; }
+			item.click();
+			await sleep(400);
+		};
+		const text = () => el.querySelector<HTMLElement>('td[data-col="note.summary"] .database-text');
+		const lineH = () => parseFloat(getComputedStyle(text()!).lineHeight) || 20;
+		if (!text() || text()!.getBoundingClientRect().height > lineH() * 1.5) problems.push('a cell was more than one line to begin with');
+		await choose('2 lines');
+		if (!/lines: 2/.test(await vault.read(base))) problems.push(`2 lines not saved: ${await vault.read(base)}`);
+		const h2 = text()?.getBoundingClientRect().height ?? 0;
+		if (!view.matches('.has-lines') || h2 < lineH() * 1.5 || h2 > lineH() * 2.5 || text()!.scrollHeight <= text()!.clientHeight) problems.push(`2 lines: height ${h2} (line ${lineH()}), cut short ${text()!.scrollHeight > text()!.clientHeight}`);
+		await choose('All lines');
+		if (!/lines: all/.test(await vault.read(base)) || text()!.scrollHeight > text()!.clientHeight + 1) problems.push('All lines: not saved, or still cut short');
+		await choose('1 line');
+		if (/lines:/.test(await vault.read(base)) || view.matches('.has-lines')) problems.push('back to 1 line: still set');
+		await choose('First 10');
+		const rows = () => el.querySelectorAll('.database-table tbody tr[data-path]').length;
+		if (!/limit: 10/.test(await vault.read(base)) || rows() !== 10) problems.push(`First 10: ${rows()} rows`);
+		if (!/10 of 12/.test(el.querySelector('.database-count')?.textContent ?? '')) problems.push(`count: ${el.querySelector('.database-count')?.textContent}`);
+		await choose('All notes');
+		if (/limit:/.test(await vault.read(base)) || rows() !== 12) problems.push(`All notes: ${rows()} rows`);
+		for (const l of workspace.getLeavesOfType('database')) l.detach();
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		await sleep(100);
+		const folder = vault.getAbstractFileByPath('DB lines');
+		if (folder) await vault.delete(folder, true);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('Database in a note: ![[x.base#View]] and a ```base block, in live preview and the reading view; changes saved to the file or the block; both from the slash menu', async () => {
 		const problems: string[] = [];
 		if (!app.plugins.getPlugin('database')) return `not loaded: ${app.plugins.loadError('database')}`;

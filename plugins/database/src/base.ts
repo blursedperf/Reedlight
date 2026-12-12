@@ -25,7 +25,10 @@ export interface ViewSpec {
 	order?: string[];
 	sort?: { property: string; direction: Direction }[];
 	groupBy?: { property: string; direction: Direction };
+	/** At most this many notes are shown (Obsidian Bases' own setting). */
 	limit?: number;
+	/** How many lines of text a cell shows before it is cut short with …: 1 (the default), more, or `all`. Reedlight's own. */
+	lines?: number | 'all';
 	/** Anything else a view keeps (another app's settings), saved back as it was. */
 	[key: string]: unknown;
 }
@@ -389,3 +392,28 @@ export function movedValue(current: unknown, from: unknown, to: unknown, list: b
 	return to === null ? undefined : to;
 }
 
+// -------------------------------------------------------------------------------------------------
+// How much is shown: lines in a cell, notes in the view
+
+/** The lines a cell shows: 1 unless the view says more; 0 for all of them. */
+export function linesOf(view: ViewSpec): number {
+	if (view.lines === 'all') return 0;
+	const n = Number(view.lines);
+	return Number.isInteger(n) && n > 1 ? n : 1;
+}
+
+/** The view showing `n` lines in a cell (0: all of them; 1, the default, is not written). */
+export function withLines(view: ViewSpec, n: number): ViewSpec {
+	const next: ViewSpec = { ...view };
+	if (n === 1) delete next.lines;
+	else next.lines = n === 0 ? 'all' : n;
+	return next;
+}
+
+/** The view showing at most `n` notes (null: all of them). */
+export function withLimit(view: ViewSpec, n: number | null): ViewSpec {
+	const next: ViewSpec = { ...view };
+	if (n === null || n <= 0) delete next.limit;
+	else next.limit = Math.round(n);
+	return next;
+}

@@ -12,7 +12,9 @@ A database is a table of notes, a row for each note and a column for each proper
 - **Filter** in its toolbar opens a drop-down of filters: *Where rating ≥ 4*, *author contains Austen*, *genres has classic*. **Add filter** adds another, and the second row's **and** switches to **or**.
 - **Sort** in its toolbar opens a drop-down with a row for each sort, the first deciding the order and the next breaking ties (*Sort by rating, Largest first, then by year*). The arrows move a sort up or down, and **Then by…** adds another.
 - Click a column's heading to sort by it alone (again to reverse, a third time to stop), or **Shift**-click to sort by it as well. With more than one sort, each sorted heading shows its place.
+- **Layout** in its toolbar also sets the lines in a cell (wrap long values onto 2, 3 or all lines) and how many notes are shown (the first 10, 25, 50 or 100).
 - **Group** and **Columns** in its toolbar. Drag the edge at a heading's right to resize its column (double-click it to fit), and drag a heading onto another to move its column.
+- **New** in its toolbar asks for a name in the New note box, then adds the note as a row (with this view's filter values) and puts you in its first empty value to fill in.
 - Edit a value in a cell: a click, **Enter** or typing starts, **Enter** keeps it, **Esc** puts it back, **Space** ticks a checkbox, and **⌘Z** undoes it. The change is written into that note's properties.
 
 [[Assignments.base]] gathers the assignments by due date, and its **Board** view shows them as cards on a kanban board, a column for each status: drag a card to another column (or right-click it, **Move to…**) and that assignment's status changes. **Layout** in the toolbar turns any view into a board, or back into a table. [[Cases.base]] gathers the law section's case briefs.

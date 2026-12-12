@@ -200,3 +200,44 @@ export function withFilters(view: ViewSpec, list: Filter[], mode: 'and' | 'or'):
 	else next.filters = mode === 'or' ? { or: list } : { and: list };
 	return next;
 }
+
+/** The filters that must all match: those of an `and` (or the one filter there is); none for an `or` of several. */
+export function requiredFilters(f: Filter | undefined | null): string[] {
+	if (f === undefined || f === null) return [];
+	if (typeof f === 'string') return [f];
+	if ('and' in f) return (f.and ?? []).filter((x): x is string => typeof x === 'string');
+	if ('or' in f && (f.or ?? []).length === 1 && typeof f.or![0] === 'string') return [f.or![0] as string];
+	return [];
+}
+
+/**
+ * Where a note made for a database goes and the properties it starts with, so that it is one of the notes the
+ * filters show: "is in Torts" puts it in Torts, "court is HCA" gives it court: HCA, "topics has duty" topics: [duty],
+ * "has tag exam" tags: [exam], "is ticked" true, "is today" today's date. Tests it cannot meet by a value (is not,
+ * is before, contains no) are left for the person to meet.
+ */
+export function newNoteDefaults(conditions: Condition[], today: string): { folder?: string; properties: Record<string, unknown> } {
+	const properties: Record<string, unknown> = {};
+	let folder: string | undefined;
+	const add = (key: string, v: string) => {
+		const list = Array.isArray(properties[key]) ? properties[key] as unknown[] : [];
+		if (!list.includes(v)) properties[key] = [...list, v];
+	};
+	for (const c of conditions) {
+		if (c.op === 'in' && c.prop === 'file.folder') { folder ??= c.value; continue; }
+		if (c.op === 'has-tag' && c.prop === 'file.tags') { add('tags', c.value.replace(/^#/, '')); continue; }
+		if (!c.prop.startsWith('note.')) continue;
+		const key = c.prop.slice(5);
+		if (key in properties && !Array.isArray(properties[key])) continue;
+		switch (c.op) {
+			case 'is': case 'contains': case 'starts': case 'ends': case 'on': case 'on-or-after': case 'on-or-before':
+				properties[key] = c.value; break;
+			case 'eq': case 'ge': case 'le':
+				if (Number.isFinite(Number(c.value))) properties[key] = Number(c.value); break;
+			case 'has': add(key, c.value); break;
+			case 'checked': properties[key] = true; break;
+			case 'today': properties[key] = today; break;
+		}
+	}
+	return { folder, properties };
+}

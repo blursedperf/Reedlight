@@ -52,7 +52,11 @@ opens it, showing every note. Rename it as you would a note. Databases are found
   way. Right-click a heading (or press the menu key, or Shift+F10) to sort, group by it, filter by one of its values,
   or hide it.
 
-- **Layout**: **Table**, or **Kanban** (see below).
+- **Layout**: **Table**, or **Kanban** (see below). The same menu sets:
+  - **Lines in a cell**: *1 line* (the default) keeps each value on one line. Choose *2 lines* or *3 lines* to let
+    long values and names wrap, ending in … after that many lines, or *All lines* to show them whole.
+  - **Notes shown**: *All notes*, or only the first 10, 25, 50 or 100 in the view's order. The count then says how
+    many are shown of how many match (*10 of 42 notes*).
 
 Every change is saved in the database's file at once. The table follows your notes: change a note's properties and
 its row changes with them.
@@ -77,7 +81,17 @@ without one) comes last.
 The board is saved as `type: kanban` in the file; choose **Table** to go back, still grouped. Obsidian shows a view
 type it does not know as it can.
 
-## Editing values
+## Adding a note
+
+**New** in the toolbar opens the **New note** box: give the note a name (and a template, if you like) and press
+**Enter**. The note goes in the folder the database's filters name (*in Torts*), or else beside the database, and it
+starts with the values the filters ask for, so it shows up straight away: with the filter *court is HCA* it gets
+`court: HCA`, with *topics has duty* `topics: [duty]`, with *has tag exam* the tag. It also gets an empty property for
+each column shown. The note isn't opened: you stay in the table, on the new note's row, with its first empty value
+ready to type into, and **Tab** moves on to the next. When the filters must all match, each one is met where a value
+can meet it, whether or not that property is a column; with **or**, or a test such as *is not* or *before*, fill the rest in yourself. If the new note still
+doesn't match, a message says so.
+
 
 Change a note's properties right in the table, without opening it:
 

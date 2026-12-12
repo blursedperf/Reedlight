@@ -1,7 +1,7 @@
 import * as assert from 'node:assert';
 import { type Row, ExprError, parse, test } from '../src/expr';
 import { findBlock, replaceBlock } from '../src/blocks';
-import { type Base, addSort, boardColumns, columnSizes, layoutOf, movedValue, withLayout, describeFilter, moveColumn, setColumnSize, folderFilter, nextSort, readBase, run, toggleFilter, valueFilter, withSorts } from '../src/base';
+import { type Base, addSort, linesOf, withLimit, withLines, boardColumns, columnSizes, layoutOf, movedValue, withLayout, describeFilter, moveColumn, setColumnSize, folderFilter, nextSort, readBase, run, toggleFilter, valueFilter, withSorts } from '../src/base';
 
 let passed = 0;
 function it(name: string, fn: () => void) {
@@ -171,6 +171,22 @@ it('finds a ```base block by its settings and rewrites only it', () => {
 	assert.strictEqual(next, note.replace('name: A', 'name: B'));
 	assert.strictEqual(replaceBlock(note, 'nothing', 'x'), null);
 	assert.strictEqual(replaceBlock('```base\n```\n', '', 'views: []'), '```base\nviews: []\n```\n', 'an empty block');
+});
+
+it('keeps the lines in a cell and the notes shown', () => {
+	const v = { type: 'table', name: 'T' };
+	assert.strictEqual(linesOf(v), 1, 'one line unless set');
+	assert.strictEqual(withLines(v, 3).lines, 3);
+	assert.strictEqual(withLines(v, 0).lines, 'all');
+	assert.strictEqual(linesOf(withLines(v, 0)), 0);
+	assert.ok(!('lines' in withLines(withLines(v, 3), 1)), 'one line is not written');
+	assert.strictEqual(linesOf({ ...v, lines: 'two' }), 1, 'nonsense is one line');
+	assert.strictEqual(withLimit(v, 25).limit, 25);
+	assert.ok(!('limit' in withLimit(withLimit(v, 25), null)), 'all notes: no limit');
+	const rows = Array.from({ length: 12 }, (_, i) => row(`n${i}.md`, {}));
+	const r = run({ views: [v] }, withLimit(v, 10), rows);
+	assert.strictEqual(r.total, 12, 'the total counts every note found');
+	assert.strictEqual(r.groups.flatMap((g) => g.rows).length, 10, 'only the first ten are shown');
 });
 
 console.log(`Database tests passed (${passed}).`);

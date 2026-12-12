@@ -4,15 +4,15 @@
  * from the metadata cache, so the table follows them as they change.
  */
 import {
-	type App, Component, FileView, FuzzySuggestModal, InputSuggest, Menu, Notice, PROPERTY_TYPES, type PropertyType, type TAbstractFile, type TFile,
+	type App, Component, FileView, type TFolder, FuzzySuggestModal, InputSuggest, Menu, Notice, PROPERTY_TYPES, type PropertyType, type TAbstractFile, type TFile,
 	debounce, formatPropertyDate, getAllTags, parseYaml, propertyType, setIcon, stringifyYaml,
 } from '@fen/api';
 import {
-	type Base, type Filter, type Result, type Sort, type ViewSpec, FILE_PROPERTIES, type Group, type Layout, MIN_COLUMN_WIDTH, addSort, boardColumns, columnSizes, layoutOf, movedValue, withLayout, describeFilter, moveColumn, nextSort, propertyId, setColumnSize,
+	type Base, type Filter, type Result, type Sort, type ViewSpec, FILE_PROPERTIES, type Group, type Layout, MIN_COLUMN_WIDTH, addSort, linesOf, withLimit, withLines, boardColumns, columnSizes, layoutOf, movedValue, withLayout, describeFilter, moveColumn, nextSort, propertyId, setColumnSize,
 	propertyName, readBase, run, valueFilter, valueOf, withSorts,
 } from './base';
 import { type Row, isEmpty, text } from './expr';
-import { type Condition, type FilterKind, OPS, compile, defaultOp, fileKind, filterList, filterMode, opFor, parseCondition, withFilters } from './filters';
+import { type Condition, type FilterKind, OPS, compile, defaultOp, fileKind, filterList, filterMode, newNoteDefaults, opFor, parseCondition, requiredFilters, withFilters } from './filters';
 
 /** A filter row in the editor: a test, or a filter it cannot show as one (kept as it is). */
 interface FilterRow { c: Condition; obj?: Filter }
@@ -79,6 +79,8 @@ export interface BaseSource {
 	write(yaml: string): Promise<void>;
 	/** Whether a change to `file` is a change to these settings (to read them again). */
 	watches?(file: TAbstractFile): boolean;
+	/** The folder it is in (of the `.base` file, or of the note with the block): where new notes go when no filter says. */
+	folder?(): string;
 }
 
 export interface BodyOptions {
@@ -217,6 +219,11 @@ export class DatabaseBody extends Component {
 			return;
 		}
 		const result = run(this.base, this.view, pondRows(this.app));
+		// More than one line in a cell: values wrap, cut short with … after that many lines (0: never).
+		const lines = linesOf(this.view);
+		el.toggleClass('has-lines', lines !== 1);
+		el.toggleClass('has-all-lines', lines === 0);
+		el.style.setProperty('--database-lines', String(lines || 1));
 		this.toolbar(el, result);
 		if (result.error) el.createDiv({ cls: 'database-problem', text: `${result.error} Every note is shown until it is fixed in the file.` });
 		const scroll = el.createDiv({ cls: 'database-scroll' });
@@ -285,12 +292,15 @@ export class DatabaseBody extends Component {
 		if (sorts.length > 1) s.createSpan({ cls: 'database-tool-badge', text: String(sorts.length) });
 		const board = layoutOf(this.view) === 'kanban';
 		this.button(bar, board ? 'Fields' : 'Columns', 'columns-3', board ? 'Choose the properties shown on the cards' : 'Choose the properties shown as columns', 'columns', (b) => this.columnMenu(b, result.columns));
-		this.button(bar, board ? 'Kanban' : 'Table', board ? 'square-kanban' : 'table-2', 'Show the notes as a table, or as cards on a kanban board', 'layout', (b) => this.layoutMenu(b, result.columns));
-		const shown = result.total === 1 ? '1 note' : `${result.total.toLocaleString()} notes`;
+		this.button(bar, board ? 'Kanban' : 'Table', board ? 'square-kanban' : 'table-2', 'Show the notes as a table or as cards on a kanban board; lines in a cell; how many notes', 'layout', (b) => this.layoutMenu(b, result.columns));
+		// With a limit below the number found: "10 of 42".
+		const limited = typeof this.view.limit === 'number' && this.view.limit > 0 && this.view.limit < result.total ? this.view.limit : null;
+		const shown = `${limited === null ? '' : `${limited.toLocaleString()} of `}${result.total === 1 ? '1 note' : `${result.total.toLocaleString()} notes`}`;
 		// The number, then its word, which a narrow pane leaves out (the tooltip still says it).
 		const count = bar.createDiv({ cls: 'database-count', attr: { 'aria-live': 'polite', title: shown } });
-		count.createSpan({ text: result.total.toLocaleString() });
+		count.createSpan({ text: limited === null ? result.total.toLocaleString() : `${limited.toLocaleString()} of ${result.total.toLocaleString()}` });
 		count.createSpan({ cls: 'database-count-word', text: result.total === 1 ? ' note' : ' notes' });
+		this.button(bar, 'New', 'plus', 'Add a note to this database: name it, then fill in its properties here', 'new-note', () => this.newNote(result.columns));
 		if (this.opts.open) this.button(bar, '', 'external-link', `Open ${this.source.name} in a pane`, 'open', () => this.opts.open!());
 		this.filterEditor(el);
 		this.sortEditor(el);
@@ -479,6 +489,48 @@ export class DatabaseBody extends Component {
 		const list = this.compiledFilters(this.filterRows);
 		if (JSON.stringify(list) === JSON.stringify(filterList(this.view)) && mode === filterMode(this.view)) { this.render(); return; }
 		await this.change(withFilters(this.view, list, mode));
+	}
+
+	/**
+	 * The New button: the New note box, for a note in the folder the filters name (else the database's own), starting
+	 * with the properties the filters ask for and an empty one for each column shown, left closed. Its row is then
+	 * found in the table and its first empty property opened, to fill in here.
+	 */
+	private newNote(columns: string[]): void {
+		const base = this.base!;
+		const kind = (p: string) => this.filterKind(p);
+		const conditions = [...requiredFilters(base.filters), ...requiredFilters(this.view.filters)].map((f) => parseCondition(f, kind));
+		const { folder, properties } = newNoteDefaults(conditions, formatPropertyDate(new Date()));
+		for (const col of columns) {
+			const pid = propertyId(col);
+			if (pid.startsWith('note.') && !(pid.slice(5) in properties)) properties[pid.slice(5)] = null;
+		}
+		const path = (folder ?? this.source.folder?.() ?? '').replace(/^\/+|\/+$/g, '');
+		const root = this.app.vault.getRoot();
+		const go = (into: TFolder) => this.app.commands.executeCommandById('app:new-note', {
+			folder: into,
+			note: { title: `New note in ${this.source.name}`, properties, open: false, onCreate: (file: TFile) => void this.showNew(file) },
+		});
+		const there = path ? this.app.vault.getFolderByPath(path) : root;
+		if (there) { go(there); return; }
+		// A folder the filters name that is not there yet: made, so the note can go in it.
+		this.app.vault.createFolder(path).then(() => go(this.app.vault.getFolderByPath(path) ?? root), () => go(root));
+	}
+
+	/** A note just made from New: its row, with its first empty property being edited (or a word, if it is not shown). */
+	private async showNew(file: TFile): Promise<void> {
+		const find = () => [...this.contentEl.querySelectorAll<HTMLElement>('.database-table tbody tr[data-path], .database-card[data-path]')].find((r) => r.dataset.path === file.path);
+		for (let i = 0; i < 40 && !find(); i++) await new Promise((r) => window.setTimeout(r, 50));
+		const row = find();
+		if (!row) { new Notice(`Made “${file.basename}”, but this view’s filters don’t show it.`); return; }
+		row.scrollIntoView({ block: 'nearest' });
+		if (row.matches('.database-card')) { row.focus(); return; }
+		const cells = [...row.querySelectorAll<HTMLElement>('td[data-col^="note."]')];
+		const empty = cells.find((td) => isEmpty(this.current(file.path, propertyId(td.dataset.col!).slice(5))));
+		const td = empty ?? cells[0] ?? row.querySelector<HTMLElement>('td');
+		if (!td) return;
+		this.focusCell(td);
+		if (empty) this.edit(td);
 	}
 
 	/** The Filter button: a new row, its property chosen first. */
@@ -802,7 +854,8 @@ export class DatabaseBody extends Component {
 				if (v === true) setIcon(td.createSpan({ cls: 'database-check', attr: { 'aria-label': 'Yes', role: 'img' } }), 'check');
 				return;
 			case 'date': td.setText(formatPropertyDate(v)); return;
-			default: td.setText(pid === 'file.size' ? `${Math.max(1, Math.round(Number(v) / 1024))} KB` : linkText(text(v)));
+			// In a span, which is cut short after the view's lines.
+			default: td.createSpan({ cls: 'database-text', text: pid === 'file.size' ? `${Math.max(1, Math.round(Number(v) / 1024))} KB` : linkText(text(v)) });
 		}
 	}
 
@@ -1194,6 +1247,22 @@ export class DatabaseBody extends Component {
 		const set = (l: Layout) => { if (l !== now) { this.collapsed.clear(); void this.change(withLayout(this.view, l, () => this.boardProperty(columns))); } };
 		menu.addItem((i) => i.setTitle('Table').setIcon('table-2').setChecked(now === 'table').onClick(() => set('table')));
 		menu.addItem((i) => i.setTitle('Kanban').setIcon('square-kanban').setChecked(now === 'kanban').onClick(() => set('kanban')));
+		// Lines in a cell, and how many notes are shown.
+		menu.addSeparator();
+		menu.addItem((i) => i.setTitle('Lines in a cell').setIsLabel(true));
+		const lines = linesOf(this.view);
+		for (const [n, label] of [[1, '1 line'], [2, '2 lines'], [3, '3 lines'], [0, 'All lines']] as const) {
+			menu.addItem((i) => i.setTitle(label).setChecked(lines === n).onClick(() => { if (lines !== n) void this.change(withLines(this.view, n)); }));
+		}
+		menu.addSeparator();
+		menu.addItem((i) => i.setTitle('Notes shown').setIsLabel(true));
+		const limit = typeof this.view.limit === 'number' && this.view.limit > 0 ? this.view.limit : null;
+		const choices: (number | null)[] = [null, 10, 25, 50, 100];
+		// A limit written in the file that is none of these is offered as it is.
+		if (limit !== null && !choices.includes(limit)) choices.push(limit);
+		for (const n of choices) {
+			menu.addItem((i) => i.setTitle(n === null ? 'All notes' : `First ${n}`).setChecked(limit === n).onClick(() => { if (limit !== n) void this.change(withLimit(this.view, n)); }));
+		}
 		this.show(menu, at);
 	}
 
@@ -1385,6 +1454,7 @@ export function fileSource(app: App, file: TFile): BaseSource {
 		read: () => app.vault.read(file),
 		write: (yaml) => app.vault.modify(file, yaml),
 		watches: (f) => f === file,
+		folder: () => file.parent?.path ?? '',
 	};
 }
 

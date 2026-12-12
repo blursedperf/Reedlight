@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Condition, type FilterKind, OPS, compile, filterList, filterMode, parseCondition, withFilters } from '../src/filters';
+import { type Condition, type FilterKind, OPS, compile, filterList, filterMode, newNoteDefaults, parseCondition, requiredFilters, withFilters } from '../src/filters';
 import { evaluate, parse } from '../src/expr';
 
 const kinds: Record<string, FilterKind> = { 'note.court': 'text', 'note.year': 'number', 'note.due': 'date', 'note.topics': 'list', 'note.done': 'checkbox' };
@@ -53,5 +53,21 @@ describe('filters', () => {
 		expect(filterMode(v)).toBe('or');
 		expect(filterList(v)).toEqual(['a', 'b']);
 		expect(withFilters(v, [], 'or').filters).toBeUndefined();
+	});
+
+	it('gives a new note what the filters that must match ask for', () => {
+		const read = (f: string) => parseCondition(f, kindOf);
+		const filters = requiredFilters({ and: [
+			'file.inFolder("Torts/Cases")', 'note["court"] == "HCA"', 'note["topics"].contains("duty")', 'note["topics"].contains("breach")',
+			'note["year"] >= 1990', 'note["done"] == true', 'file.hasTag("exam")', 'note["court"] != "PC"', 'note["due"] >= today() && note["due"] < today() + "1d"',
+		] });
+		expect(newNoteDefaults(filters.map(read), '2026-12-13')).toEqual({
+			folder: 'Torts/Cases',
+			properties: { court: 'HCA', topics: ['duty', 'breach'], year: 1990, done: true, tags: ['exam'], due: '2026-12-13' },
+		});
+		// Any one of several: none is needed, so none is given.
+		expect(requiredFilters({ or: ['note["court"] == "HCA"', 'note["court"] == "UKHL"'] })).toEqual([]);
+		expect(requiredFilters({ or: ['note["court"] == "HCA"'] })).toEqual(['note["court"] == "HCA"']);
+		expect(requiredFilters(undefined)).toEqual([]);
 	});
 });

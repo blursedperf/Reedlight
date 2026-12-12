@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Choose how many lines a database cell shows, and how many notes.** **Layout** in a database's toolbar now sets *Lines in a cell* (1, 2, 3 or all: long values and names wrap, ending in … after that many) and *Notes shown* (all, or the first 10, 25, 50 or 100, with the count reading *10 of 42 notes*). Both are saved in the view (`lines`, and Obsidian Bases' own `limit`).
+- **Add a note from a database.** **New** in a database's toolbar opens the New note box (name, template). The note goes in the folder the database's filters name, starts with the values they ask for (*court is HCA* gives it `court: HCA`, whether or not *court* is a column) and an empty property for each column, and appears as a row with its first empty value ready to fill in, without opening the note. For plugins: the `app:new-note` command takes a `note` argument (`title`, `properties`, `open: false`, `onCreate(file, isNew)`).
 - **Databases leave room for their other columns.** Long note names took most of the table, leaving a narrow strip to scroll the other columns through. Names now take at most about a third of the width, cut short with …, until you resize their column.
 - **Resize database columns by touch.** On an iPhone, iPad or touch screen, each column's edge shows a short bar, and the area that catches your finger is three times wider.
 

@@ -159,6 +159,16 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 .database-table tbody tr > td[data-col="file.name"]:focus { background: linear-gradient(var(--fen-selected), var(--fen-selected)), var(--background-primary); }
 .database-group .database-group-toggle { position: sticky; left: var(--border-width); width: auto; }
 
+/* More than one line in a cell (Layout › Lines in a cell): values wrap, and stop with … after that many lines, or
+   never with All lines. The table still fits the pane, so wrapping columns share its width. */
+.database-view.has-lines .database-table td { white-space: normal; overflow-wrap: break-word; }
+.database-view.has-lines .database-table td:has(> .database-text) { min-width: 8em; }
+.database-view.has-lines .database-card-value { white-space: normal; }
+.database-view.has-lines :is(.database-text, .database-table .database-note, .database-card-value .database-text) {
+	display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--database-lines, 2); overflow: hidden; white-space: normal;
+}
+.database-view.has-all-lines :is(.database-text, .database-table .database-note) { display: block; -webkit-line-clamp: none; }
+
 /* A list being edited: its chips, each with ×, and a field for the next item, wrapping within the cell. */
 .database-table td.is-editing-list { white-space: normal; min-width: 14em; }
 .database-table .database-chips-editor { padding: 2px var(--space-2); min-height: 100%; }
