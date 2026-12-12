@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Databases leave room for their other columns.** Long note names took most of the table, leaving a narrow strip to scroll the other columns through. Names now take at most about a third of the width, cut short with …, until you resize their column.
+- **Resize database columns by touch.** On an iPhone, iPad or touch screen, each column's edge shows a short bar, and the area that catches your finger is three times wider.
+
 ## v1.12.1
 
 - **Remove a property from the keyboard.** Move to a property's name or value with the arrow keys and press **Delete** or **Backspace** to remove it; you land on the next property (or the one above, from the last). **⌘Z** (Ctrl+Z on Windows and Linux) brings it back, and puts you on it again. Removing it from its kind's menu still works.
