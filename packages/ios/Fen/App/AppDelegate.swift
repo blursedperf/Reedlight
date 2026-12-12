@@ -1,13 +1,8 @@
 import UIKit
 
 @main
-final class AppDelegate: UIResponder, UIApplicationDelegate {
-	func application(_ application: UIApplication, configurationForConnecting session: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
-		let config = UISceneConfiguration(name: "Default", sessionRole: session.role)
-		config.delegateClass = SceneDelegate.self
-		return config
-	}
-}
+/** The app's one scene, "Default", is named in Info.plist (UISceneConfigurations) with SceneDelegate as its delegate. */
+final class AppDelegate: UIResponder, UIApplicationDelegate {}
 
 /** One scene with one window, holding the page. */
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
