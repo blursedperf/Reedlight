@@ -128,7 +128,7 @@ npm run check:example   # a fresh copy of the example pond, opened in the app: c
    `.github/workflows/release.yml`: tests, installers for Linux (x64, arm64), macOS and Windows (x64, arm64), and the
    GitHub release.
 
-Latest release: **1.12.0**: properties from the keyboard (`cellKeys` in `properties-editor.ts`): ↑ ↓ ← → move between names and values (the cell div has the focus), Enter edits (the field has it), Enter again saves and goes back to moving; ↑ from the first reaches the heading. Number and date fields save on Enter or blur when keyed (`keyedField`). The offscreen smoke window never matches `:focus`, so screenshots can't show these highlights. 0.33.2 was tagged but its release run failed, so it has no installers. Ask the owner before pushing tags or releasing.
+Latest release: **1.12.1**: properties from the keyboard, continued: Delete or Backspace on a property's cell removes it (`removeProperty` in `properties-editor.ts`; ⌘Z on a cell undoes and returns to it, via `lastRemoved`), and ← from a name reaches its kind's icon (a third part, `type`, in `PART_SELECTOR`), whose menu opened by keys (`e.detail === 0`) brings the focus back to the icon. The offscreen smoke window never matches `:focus`, so screenshots can't show these highlights. 0.33.2 was tagged but its release run failed, so it has no installers. Ask the owner before pushing tags or releasing.
 
 ## Mobile port (iPhone and iPad)
 

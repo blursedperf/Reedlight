@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.12.1
 
 - **Remove a property from the keyboard.** Move to a property's name or value with the arrow keys and press **Delete** or **Backspace** to remove it; you land on the next property (or the one above, from the last). **⌘Z** (Ctrl+Z on Windows and Linux) brings it back, and puts you on it again. Removing it from its kind's menu still works.
 - **Change a property's kind from the keyboard.** **←** from a property's name moves to the icon of its kind (text, list, number, checkbox, date). **Enter** opens its menu on the kind it is now; **↑ ↓** and **Enter** choose another, and you're back on the icon to carry on. **Esc** closes the menu, and **→** goes back to the name.
