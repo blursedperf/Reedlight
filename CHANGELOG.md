@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.14.2
 
 - **The arrows no longer open a note's properties as YAML.** **←** at the start of the text, or **→** and **↓** from the very top of a note, moved the cursor into the properties block and showed its raw YAML. The arrows (and Home, Page Up and the like) now step over the table: **←** at the start of the text goes to its *Add property*, as **↑** does, and **→** or **↓** from the top goes to the text. *Edit as YAML* still shows it, and the arrows move within it then.
 
