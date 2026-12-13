@@ -14,7 +14,7 @@ import { type TitleHandlers, destroyTitleElement, inlineTitle, setTitle, titleEl
 import { spellcheckExtension, wordAt } from './spellcheck';
 import { Menu } from './ui';
 import { bodyStart } from './properties-editor';
-import { embedCreator } from './code-blocks';
+import { embedArrowKeys, embedCreator } from './code-blocks';
 import { type TableCells, tableCellsAt } from './tables-editor';
 import { Editor, editorInfoField, type MarkdownFileInfo } from './editor';
 import { TFile, type TAbstractFile } from './files';
@@ -126,6 +126,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 					create: (width) => createPlayer(app, f, { start, width }),
 				};
 			}, (e, embed) => this.showEditorMenu(e, embed.from)),
+			embedArrowKeys,
 			Prec.highest(keymap.of(app.suggestKeymap())),
 			this.pluginCompartment.of(app.getEditorExtensions()),
 			EditorView.updateListener.of((u) => {

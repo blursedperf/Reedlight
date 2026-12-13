@@ -144,6 +144,10 @@ saved where it is written: in the `.base` file for an embed, in the block for a 
 was while it saves, with the keyboard where you left it. In live preview, put the cursor in the block (or choose the
 **</>** button on it) to see and edit its text.
 
+The arrow keys move between a note's text and a database in it, as they do between lines. **↓** on the line above
+it goes to its toolbar, and **↑** on the line below goes to its last row. **↑** from the toolbar, or **↓** from the
+last row or card, takes you back to the text. If the database ends the note, a new line is added below it.
+
 ## The Properties plank
 
 ![The Properties plank: court opened to its values, and HCA to its cases](/screenshots/55-docket-properties.png){.shot}

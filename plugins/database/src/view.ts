@@ -128,6 +128,11 @@ export class DatabaseBody extends Component {
 
 	override onload(): void {
 		const cache = this.app.metadataCache;
+		// In a note: ↑ or ↓ from the text comes in at the toolbar from above, at the last row from below.
+		if (this.opts.embedded) this.registerDomEvent(this.contentEl, 'fen-enter' as keyof HTMLElementEventMap, (e) => {
+			const above = (e as CustomEvent<{ from?: string }>).detail?.from !== 'below';
+			if (above ? this.focusToolbar() : this.focusLast()) e.preventDefault();
+		});
 		// A press outside an open Filter or Sort drop-down (and outside the menus and lists it opens) closes it.
 		this.registerDomEvent(document, 'mousedown', (e) => {
 			if (!this.filtersOpen && !this.sortsOpen) return;
@@ -516,22 +521,43 @@ export class DatabaseBody extends Component {
 				buttons[(i + (e.key === 'ArrowLeft' ? buttons.length - 1 : 1)) % buttons.length]?.focus();
 			} else if (e.key === 'ArrowDown' && !this.filtersOpen && !this.sortsOpen) {
 				e.preventDefault();
-				this.focusContent();
+				if (!this.focusContent()) this.leave(true);
+			} else if (e.key === 'ArrowUp' && !this.filtersOpen && !this.sortsOpen) {
+				if (this.leave(false)) e.preventDefault();
 			}
 		});
 	}
 
-	/** Into the notes from above: the table's cell last used (else its first), or the board's card. */
-	private focusContent(): void {
+	/** Into the notes from above: the table's cell last used (else its first), or the board's card. False if there are none. */
+	private focusContent(): boolean {
 		const el = this.contentEl;
 		const cell = (this.activeKey && el.querySelector<HTMLElement>(`.database-table [data-focus-key="${CSS.escape(this.activeKey)}"]`)) || el.querySelector<HTMLElement>('.database-table tbody td');
-		if (cell) { this.focusCell(cell); return; }
-		(el.querySelector<HTMLElement>('.database-card[tabindex="0"]') ?? el.querySelector<HTMLElement>('.database-card') ?? el.querySelector<HTMLElement>('.database-group-toggle'))?.focus();
+		if (cell) { this.focusCell(cell); return true; }
+		const other = el.querySelector<HTMLElement>('.database-card[tabindex="0"]') ?? el.querySelector<HTMLElement>('.database-card') ?? el.querySelector<HTMLElement>('.database-group-toggle');
+		other?.focus();
+		return !!other;
+	}
+
+	/** Into the notes from below (the note's text after a database in it): the last row, or the board's card. */
+	private focusLast(): boolean {
+		const rows = [...this.contentEl.querySelectorAll<HTMLElement>('.database-table tbody tr')];
+		const last = rows[rows.length - 1];
+		if (last?.classList.contains('database-group')) { last.querySelector<HTMLElement>('.database-group-toggle')?.focus(); return true; }
+		if (last) { this.focusCell(last.querySelector<HTMLElement>('td')); return true; }
+		return this.focusContent() || this.focusToolbar();
 	}
 
 	/** Up out of the notes, to the toolbar's first button. */
-	private focusToolbar(): void {
-		[...this.contentEl.querySelectorAll<HTMLElement>('.database-toolbar button')].find((b) => b.offsetParent !== null)?.focus();
+	private focusToolbar(): boolean {
+		const b = [...this.contentEl.querySelectorAll<HTMLElement>('.database-toolbar button')].find((x) => x.offsetParent !== null);
+		b?.focus();
+		return !!b;
+	}
+
+	/** Out of a database in a note, into its text above or below (`fen-leave`); false where there is none (a pane). */
+	private leave(down: boolean): boolean {
+		if (!this.opts.embedded) return false;
+		return !this.contentEl.dispatchEvent(new CustomEvent('fen-leave', { bubbles: true, cancelable: true, detail: { down } }));
 	}
 
 	/**
@@ -824,7 +850,7 @@ export class DatabaseBody extends Component {
 			if (rows < 0) {
 				const cols = [...this.contentEl.querySelectorAll<HTMLElement>('.database-heading')];
 				cols[Math.min(col, cols.length - 1)]?.focus();
-			}
+			} else this.leave(true);
 			return;
 		}
 		if (next.classList.contains('database-group')) next.querySelector<HTMLElement>('.database-group-toggle')?.focus();
@@ -1455,6 +1481,7 @@ export class DatabaseBody extends Component {
 			const next = this.cardFrom(card, e.key);
 			if (next) next.focus();
 			else if (e.key === 'ArrowUp') this.focusToolbar();
+			else if (e.key === 'ArrowDown') this.leave(true);
 		});
 		if (!key) return;
 		card.draggable = true;

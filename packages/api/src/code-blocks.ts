@@ -4,8 +4,8 @@
  * the reading view as it renders, live preview as block widgets (the block's text shows while the cursor is in it).
  */
 import { syntaxTree } from '@codemirror/language';
-import { type EditorState, type Extension, Facet, RangeSetBuilder, StateField } from '@codemirror/state';
-import { Decoration, type DecorationSet, EditorView, WidgetType } from '@codemirror/view';
+import { type EditorState, type Extension, Facet, Prec, RangeSetBuilder, StateField } from '@codemirror/state';
+import { Decoration, type DecorationSet, EditorView, WidgetType, keymap } from '@codemirror/view';
 import { Component } from './component';
 import { editorInfoField } from './editor';
 import type { TFile } from './files';
@@ -80,6 +80,7 @@ class CodeBlockWidget extends WidgetType {
 			view.focus();
 		});
 		const body = wrap.createDiv({ cls: 'cm-code-block-body' });
+		listenForLeave(view, wrap);
 		const component = new Component();
 		component.load();
 		components.set(wrap, component);
@@ -157,5 +158,77 @@ export function codeBlockWidgets(language: string): Extension {
 			return deco;
 		},
 		provide: (f) => EditorView.decorations.from(f),
+	});
+}
+
+// -------------------------------------------------------------------------------------------------
+// The arrow keys, into and out of what a plugin draws
+
+/**
+ * ↑ and ↓ in the text, at a code block or an embed a plugin draws, ask what it drew to take the keyboard: a
+ * `fen-enter` event (cancellable, `detail.from` 'above' or 'below') on the element the plugin was given. Cancel it
+ * to take the keyboard; left alone, the cursor moves on as it would have. To give the keyboard back, dispatch a
+ * bubbling, cancellable `fen-leave` event (`detail.down`) from inside: the cursor goes to the line after (or before).
+ */
+export const embedArrowKeys: Extension = Prec.high(keymap.of([
+	{ key: 'ArrowDown', run: (v) => enterDrawn(v, true) },
+	{ key: 'ArrowUp', run: (v) => enterDrawn(v, false) },
+]));
+
+/** What a plugin drew in this editor, where it is in the text, and the element the plugin was given. */
+function drawn(view: EditorView): { from: number; to: number; content: HTMLElement }[] {
+	const out: { from: number; to: number; content: HTMLElement }[] = [];
+	for (const el of view.contentDOM.querySelectorAll<HTMLElement>(':scope > .cm-code-block-widget, :scope > .cm-media-embed')) {
+		let pos: number;
+		try { pos = view.posAtDOM(el); } catch { continue; }
+		const block = el.classList.contains('cm-code-block-widget');
+		const content = block ? el.querySelector<HTMLElement>(':scope > .cm-code-block-body') : el.firstElementChild instanceof HTMLElement && !el.firstElementChild.classList.contains('cm-embed-edit') ? el.firstElementChild : null;
+		if (!content) continue;
+		// A code block stands in for its lines; an embed sits below the end of its line.
+		if (block) { const b = view.lineBlockAt(pos); out.push({ from: b.from, to: b.to, content }); }
+		else out.push({ from: pos, to: pos, content });
+	}
+	return out;
+}
+
+function enterDrawn(view: EditorView, down: boolean): boolean {
+	const sel = view.state.selection.main;
+	if (!sel.empty) return false;
+	const head = sel.head;
+	const target = view.moveVertically(sel, down).head;
+	if (target === head) return false;
+	const crossed = drawn(view)
+		.filter((d) => (down ? head <= d.from && target >= d.from && (d.from !== d.to || target > d.from) : head > d.to && target <= d.to))
+		.sort((a, b) => (down ? a.from - b.from : b.to - a.to));
+	for (const d of crossed) {
+		const ask = new CustomEvent('fen-enter', { cancelable: true, detail: { from: down ? 'above' : 'below' } });
+		if (!d.content.dispatchEvent(ask)) return true;
+		break;
+	}
+	return false;
+}
+
+/** `fen-leave` from inside `wrap`: the cursor to the line after it (or before), made if the note ends there. */
+export function listenForLeave(view: EditorView, wrap: HTMLElement): void {
+	wrap.addEventListener('fen-leave', (e) => {
+		const down = !!(e as CustomEvent<{ down?: boolean }>).detail?.down;
+		let pos: number;
+		try { pos = view.posAtDOM(wrap); } catch { return; }
+		const block = wrap.classList.contains('cm-code-block-widget');
+		const range = block ? view.lineBlockAt(pos) : { from: pos, to: pos };
+		const doc = view.state.doc;
+		e.preventDefault();
+		e.stopPropagation();
+		if (down) {
+			if (range.to < doc.length) view.dispatch({ selection: { anchor: range.to + 1 }, scrollIntoView: true, userEvent: 'select' });
+			else view.dispatch({ changes: { from: doc.length, insert: '\n' }, selection: { anchor: doc.length + 1 }, scrollIntoView: true });
+		} else if (!block) {
+			view.dispatch({ selection: { anchor: range.from }, scrollIntoView: true, userEvent: 'select' });
+		} else if (range.from > 0) {
+			view.dispatch({ selection: { anchor: range.from - 1 }, scrollIntoView: true, userEvent: 'select' });
+		} else {
+			view.dispatch({ changes: { from: 0, insert: '\n' }, selection: { anchor: 0 }, scrollIntoView: true });
+		}
+		view.focus();
 	});
 }

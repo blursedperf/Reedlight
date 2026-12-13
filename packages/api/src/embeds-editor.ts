@@ -1,5 +1,6 @@
 import { type EditorState, type Extension, RangeSetBuilder, StateField } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, WidgetType } from '@codemirror/view';
+import { listenForLeave } from './code-blocks';
 import { setIcon } from './icons';
 
 /** What an embed shows below its line: a picture, or a player made by `create`. */
@@ -84,6 +85,7 @@ class MediaWidget extends WidgetType {
 		const { el, dispose } = this.target.create(this.width);
 		wrap.appendChild(el);
 		addControls(view, wrap, this.index, this.menu);
+		listenForLeave(view, wrap);
 		disposers.set(wrap, dispose);
 		return wrap;
 	}

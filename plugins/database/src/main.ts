@@ -26,6 +26,10 @@ export default class DatabasePlugin extends Plugin {
 		});
 		this.registerMarkdownCodeBlockProcessor('base', (source, el, ctx) => {
 			const box = el.createDiv({ cls: 'database-embed' });
+			// The arrow keys from the note's text ask the element the block was given: the table takes it.
+			el.addEventListener('fen-enter', (e) => {
+				if (!box.dispatchEvent(new CustomEvent('fen-enter', { cancelable: true, detail: (e as CustomEvent).detail }))) e.preventDefault();
+			});
 			ctx.addChild(new DatabaseBody(this.app, box, this.blockSource(ctx.sourcePath, source, ctx.keepDrawn), { embedded: true }));
 		});
 

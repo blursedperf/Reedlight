@@ -4363,7 +4363,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
-	await check('Database in a note: ![[x.base#View]] and a ```base block, in live preview and the reading view; changes saved to the file or the block; both from the slash menu', async () => {
+	await check('Database in a note: ![[x.base#View]] and a ```base block, in live preview and the reading view; ↑ ↓ from the text into them and out; changes saved to the file or the block; both from the slash menu', async () => {
 		const problems: string[] = [];
 		if (!app.plugins.getPlugin('database')) return `not loaded: ${app.plugins.loadError('database')}`;
 		const a = await vault.create('DB embed/Alpha.md', '---\ncourt: HL\nyear: 1932\n---\n');
@@ -4436,6 +4436,38 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		if (el.querySelector('.cm-code-block-widget')) problems.push('the block stayed drawn with the cursor in it');
 		view.editor.setCursor({ line: 0, ch: 0 });
 		await sleep(100);
+		// ↑ and ↓ from the text go into the database drawn there, and out again at its edges.
+		{
+			const cm = view.editor.cm;
+			const press = (key: string, on: Element | null = document.activeElement) => on?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+			const inText = () => document.activeElement === cm.contentDOM;
+			const lineOf = (s: string) => view.editor.getValue().split('\n').indexOf(s);
+			const atLine = () => view.editor.getCursor().line;
+			const embedLine = lineOf('![[Cases.base#Only HL]]');
+			view.editor.setCursor({ line: embedLine, ch: 2 });
+			cm.focus();
+			press('ArrowDown', cm.contentDOM);
+			await sleep(60);
+			if (!embed()?.contains(document.activeElement) || !document.activeElement?.closest('.database-toolbar')) problems.push(`↓ from the embed's line: focus on ${document.activeElement?.className}`);
+			press('ArrowUp');
+			await sleep(60);
+			if (!inText() || atLine() !== embedLine) problems.push(`↑ from the embed's toolbar: in the text ${inText()}, line ${atLine()}`);
+			const fence = lineOf('```base');
+			view.editor.setCursor({ line: fence - 1, ch: 0 });
+			cm.focus();
+			press('ArrowDown', cm.contentDOM);
+			await sleep(60);
+			if (!inline()?.contains(document.activeElement) || !document.activeElement?.closest('.database-toolbar')) problems.push(`↓ above the block: focus on ${document.activeElement?.className}`);
+			for (let i = 0; i < 12 && inline()?.contains(document.activeElement); i++) { press('ArrowDown'); await sleep(30); }
+			const after = view.editor.getValue().split('\n').indexOf('```', fence + 1) + 1;
+			if (!inText() || atLine() !== after) problems.push(`↓ out of the block's last row: in the text ${inText()}, line ${atLine()}, not ${after}`);
+			press('ArrowUp', cm.contentDOM);
+			await sleep(60);
+			const rows = [...inline()?.querySelectorAll('.database-table tbody tr') ?? []];
+			if (!document.activeElement || !rows[rows.length - 1]?.contains(document.activeElement)) problems.push(`↑ below the block: focus on ${document.activeElement?.className}`);
+			view.editor.setCursor({ line: 0, ch: 0 });
+			await sleep(60);
+		}
 		// The reading view draws both.
 		await view.setMode('preview');
 		await until(() => !!el.querySelector('.markdown-reading-view .block-language-base .database-table') && !!el.querySelector('.markdown-reading-view .database-embed .database-table'), 3000);
