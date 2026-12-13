@@ -30,8 +30,8 @@ open and opens it, showing every note. Rename it as you would a note. Databases 
   has in your notes, and the table follows as you type. **Add filter** adds another row: the second row's **and**
   can be switched to **or**, to show the notes that match any one of the filters rather than all of them. **×**
   removes a row; **Clear all** removes them all. Choose **Expression…** as the property to write a filter by hand
-  (see below). With filters set, the button shows how many. Escape, the button again, or a click elsewhere closes the
-  drop-down.
+  (see below). With filters set, the button shows how many. Escape, the button again, a click elsewhere, or moving
+  the keyboard out of it (Tab past it, or into the table) closes the drop-down.
 - **Group**: by **folder**, or by any property. A list puts its note under each of its items, so a case with the
   topics *duty* and *breach* is listed under both. Notes without a value come last, under *No value*. Choose a group's
   heading to fold it away.
@@ -46,6 +46,10 @@ open and opens it, showing every note. Rename it as you would a note. Databases 
 - **Sort**: a drop-down under the button, with a row for each sort, *Sort by* a property and which way (A to Z, smallest or oldest first, or the
   reverse), *then by* another, which puts in order the notes the first leaves equal. The arrows move a sort up or
   down, × removes it, and **Then by…** adds one. With more than one sort, the button shows how many.
+- **The Filter and Sort drop-downs from the keyboard**: **↓** from the button goes in. **← →** move along a row (from a
+  text field, once the cursor reaches its end), and **↑ ↓** move between rows; **↑** from the first row goes back to
+  the button, and **↓** from **Add filter** or **Then by…** closes it and goes on into the notes. **Enter** or **Space** opens a choice's list. A number, a date, or a value with suggestions keeps the
+  arrows for itself: use **Tab** to move on.
 - **A column's heading** sorts by that column alone: choose it again to reverse, a third time to stop. **Shift**-click
   a heading to sort by it as well, after the sorts there are (again to reverse it, a third time to take it out). With
   more than one sort, each sorted heading shows its place in the order. Notes without a value stay at the end either

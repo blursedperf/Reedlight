@@ -4265,7 +4265,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
-	await check('Database keys: ← → along the toolbar, ↓ into the notes, ↑ from a heading back to it; on a board the arrows move between cards, ⌥→ moves a card and the keyboard with it; ⌘N in a database is its New', async () => {
+	await check('Database keys: ← → along the toolbar, ↓ into the notes, ↑ from a heading back to it; arrows around the Filter drop-down, ↓ from its foot on into the notes, and it folds when the keyboard leaves; on a board the arrows move between cards, ⌥→ moves a card and the keyboard with it; ⌘N in a database is its New', async () => {
 		const problems: string[] = [];
 		if (!app.plugins.getPlugin('database')) return `not loaded: ${app.plugins.loadError('database')}`;
 		const made = [
@@ -4292,6 +4292,51 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		if (!at()?.matches('.database-heading')) problems.push(`↑ from the first row went to ${where()}`);
 		await key('ArrowUp');
 		if (!at()?.closest('.database-toolbar')) problems.push(`↑ from a heading went to ${where()}, not the toolbar`);
+		// The Filter drop-down: ← → along a row, ↓ to its foot, ↑ back to the button, ↓ in again; it folds when the keyboard leaves.
+		el.querySelector<HTMLElement>('[data-focus-key="filter"]')?.click();
+		await sleep(120);
+		if (where() !== 'filter-0-prop') problems.push(`Filter opened on ${where()}`);
+		// A folder: a text value (a date keeps ← → for its own parts).
+		const prop = at() as HTMLSelectElement;
+		prop.value = 'file.folder';
+		prop.dispatchEvent(new Event('change', { bubbles: true }));
+		await until(() => (el.querySelector<HTMLInputElement>('[data-focus-key="filter-0-value"]')?.type ?? '') === 'text', 1500);
+		el.querySelector<HTMLElement>('[data-focus-key="filter-0-prop"]')?.focus();
+		await key('ArrowRight');
+		if (where() !== 'filter-0-op') problems.push(`→ in a filter went to ${where()}`);
+		await key('ArrowRight');
+		await key('ArrowRight');
+		if (where() !== 'filter-0-remove') problems.push(`→ → from the test went to ${where()}, not past the empty value to remove`);
+		await key('ArrowLeft');
+		if (where() !== 'filter-0-value') problems.push(`← from remove went to ${where()}`);
+		await key('ArrowRight');
+		await key('ArrowDown');
+		if (!at()?.closest('.database-filter-foot')) problems.push(`↓ from a filter's last field went to ${where()}`);
+		await key('ArrowDown');
+		if (el.querySelector('.database-popover') || !at()?.matches('.database-table tbody td')) problems.push(`↓ from Add filter: drop-down open ${!!el.querySelector('.database-popover')}, keyboard on ${where()}`);
+		el.querySelector<HTMLElement>('[data-focus-key="filter"]')?.click();
+		await sleep(120);
+		await key('ArrowDown');
+		if (!at()?.closest('.database-filter-foot')) problems.push(`Filter opened again, ↓ went to ${where()}`);
+		await key('ArrowUp');
+		await key('ArrowUp');
+		if (where() !== 'filter') problems.push(`↑ from the first filter went to ${where()}, not the Filter button`);
+		if (!el.querySelector('.database-popover')) problems.push('the drop-down folded on ↑ to its own button');
+		await key('ArrowDown');
+		if (!at()?.closest('.database-popover')) problems.push(`↓ from an open Filter button went to ${where()}`);
+		// The test window gets no focus events of its own, so leaving is told as the page would be.
+		const leave = async (to: HTMLElement | null) => { const from = at(); to?.focus(); from?.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: to })); await sleep(80); };
+		await leave(el.querySelector<HTMLElement>('.database-table tbody td'));
+		if (el.querySelector('.database-popover')) problems.push('the Filter drop-down stayed open with the keyboard in the table');
+		if (!at()?.matches('.database-table tbody td')) problems.push(`folding the drop-down moved the keyboard to ${where()}`);
+		el.querySelector<HTMLElement>('[data-focus-key="sort"]')?.click();
+		await until(() => where() === 'sort-0-prop', 1500);
+		if (where() !== 'sort-0-prop') problems.push(`Sort opened on ${where()}`);
+		await leave(el.querySelector<HTMLElement>('[data-focus-key="sort-0-dir"]'));
+		if (!el.querySelector('.database-popover')) problems.push('the Sort drop-down folded with the keyboard still in it');
+		await leave(el.querySelector<HTMLElement>('.database-heading'));
+		if (el.querySelector('.database-popover')) problems.push('the Sort drop-down stayed open with the keyboard on a heading');
+		el.querySelector<HTMLElement>('[data-focus-key="filter"]')?.focus();
 		// ⌘N (the New note command) with the focus in the database: its own New box.
 		app.commands.executeCommandById('app:new-note');
 		await sleep(80);

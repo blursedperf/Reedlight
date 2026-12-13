@@ -142,6 +142,19 @@ export class DatabaseBody extends Component {
 			if ((own && this.contentEl.contains(own)) || t.closest('.menu, .suggestion-container, .modal-container, .modal-bg')) return;
 			this.closePopovers(false);
 		}, true);
+		// The keyboard gone elsewhere (Tab out, ↑ to the text) folds an open Filter or Sort drop-down, as a press outside
+		// does. Looked at once focus has landed: drawing again moves it within the drop-down, and a menu, or
+		// another window taking the focus, leaves it open.
+		this.registerDomEvent(this.contentEl, 'focusout', () => {
+			if (!this.filtersOpen && !this.sortsOpen) return;
+			window.setTimeout(() => {
+				if (!this.filtersOpen && !this.sortsOpen) return;
+				const at = document.activeElement as HTMLElement | null;
+				if (!at || at === document.body || at.closest('.menu, .suggestion-container, .modal-container')) return;
+				if (this.contentEl.contains(at) && at.closest('.database-popover, [data-focus-key="filter"], [data-focus-key="sort"]')) return;
+				this.closePopovers(false);
+			}, 0);
+		});
 		this.registerEvent(cache.on('changed', () => this.redraw()));
 		this.registerEvent(cache.on('deleted', () => this.redraw()));
 		this.registerEvent(this.app.vault.on('rename', () => this.redraw()));
@@ -348,14 +361,59 @@ export class DatabaseBody extends Component {
 		if (focus) this.contentEl.querySelector<HTMLElement>(`[data-focus-key="${was}"]`)?.focus();
 	}
 
-	/** A drop-down under the button `key` (filter, sort): Escape closes it. */
+	/**
+	 * A drop-down under the button `key` (filter, sort). Escape closes it. Its rows are a grid: ← → move between a
+	 * row's fields (from a text field's ends), ↑ ↓ between rows (a number, a date or a field's suggestions keep
+	 * them), ↑ from the first row goes back to its button and ↓ from the foot folds it and goes on into the notes.
+	 * Enter or Space opens a choice's list.
+	 */
 	private popover(el: HTMLElement, key: string, cls: string, label: string): HTMLElement {
 		const pop = el.createDiv({ cls: `database-filters database-popover ${cls}`, attr: { role: 'dialog', 'aria-label': label, 'data-for': key } });
 		pop.addEventListener('keydown', (e) => {
-			if (e.key !== 'Escape' || e.defaultPrevented) return;
+			if (e.defaultPrevented) return;
+			if (e.key === 'Escape') {
+				e.preventDefault();
+				e.stopPropagation();
+				this.closePopovers();
+				return;
+			}
+			if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+			const t = e.target as HTMLElement;
+			if (t instanceof HTMLSelectElement && (e.key === 'Enter' || e.key === ' ')) {
+				e.preventDefault();
+				try { t.showPicker(); } catch { /* not offered here: the arrows with Alt still choose */ }
+				return;
+			}
+			const row = t.closest<HTMLElement>('.database-filter, .database-filter-foot');
+			if (!row || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+			const fields = (r: Element) => [...r.querySelectorAll<HTMLElement>('select, input, button')].filter((x) => !(x as HTMLButtonElement).disabled && x.offsetParent !== null);
+			const here = fields(row);
+			const i = here.indexOf(t);
+			const input = t instanceof HTMLInputElement ? t : null;
+			if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+				const left = e.key === 'ArrowLeft';
+				// A date's own parts, and a caret with text still to cross, keep the keys.
+				if (input?.type === 'date') return;
+				if (input && input.selectionStart !== null && (left ? input.selectionStart > 0 || input.selectionEnd! > 0 : input.selectionEnd! < input.value.length)) return;
+				const next = here[i + (left ? -1 : 1)];
+				e.preventDefault();
+				next?.focus();
+				return;
+			}
+			// ↑ ↓ step a number or a date, and open a field's suggestions.
+			if (input && (input.type !== 'text' || input.hasAttribute('list'))) return;
+			const rows = [...pop.querySelectorAll<HTMLElement>(':scope > .database-filter, :scope > .database-filter-foot')];
+			const to = rows[rows.indexOf(row) + (e.key === 'ArrowUp' ? -1 : 1)];
 			e.preventDefault();
-			e.stopPropagation();
-			this.closePopovers();
+			if (!to) {
+				if (e.key === 'ArrowUp') { this.contentEl.querySelector<HTMLElement>(`[data-focus-key="${key}"]`)?.focus(); return; }
+				// ↓ from the foot (Add filter, Then by…): done here, so folded and on into the notes.
+				this.closePopovers(false);
+				if (!this.focusContent()) this.leave(true);
+				return;
+			}
+			const there = fields(to);
+			there[Math.min(Math.max(i, 0), there.length - 1)]?.focus();
 		});
 		return pop;
 	}
@@ -519,6 +577,10 @@ export class DatabaseBody extends Component {
 			if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
 				e.preventDefault();
 				buttons[(i + (e.key === 'ArrowLeft' ? buttons.length - 1 : 1)) % buttons.length]?.focus();
+			} else if (e.key === 'ArrowDown' && ((this.filtersOpen && at.dataset.focusKey === 'filter') || (this.sortsOpen && at.dataset.focusKey === 'sort'))) {
+				// From an open drop-down's button, into it.
+				e.preventDefault();
+				this.contentEl.querySelector<HTMLElement>('.database-popover :is(select, input, button)')?.focus();
 			} else if (e.key === 'ArrowDown' && !this.filtersOpen && !this.sortsOpen) {
 				e.preventDefault();
 				if (!this.focusContent()) this.leave(true);

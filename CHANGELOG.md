@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Database Filter and Sort drop-downs from the keyboard.** They close once the keyboard leaves them (Tab past, or a move into the table), as a click elsewhere already did. Inside, **← →** move along a row and **↑ ↓** between rows, as in the table, with **↑** from the top row back to the button, **↓** from the button back in, and **↓** from **Add filter** or **Then by…** closing it and going on into the notes. A choice's list opens with **Enter** or **Space**, instead of the arrows opening it on a Mac, or changing it and saving each step on Windows.
 - **/database makes a database you can find.** Typing **/database** in a note asks for a name, saves `<name>.base` beside the note (in the pond like any other file) and embeds it, with the keyboard on its **Filter** button rather than below every row. **New database** in the Jetty asks for a name too, instead of making *Untitled database*. The old block written into the note is still there as **/database written in this note**, and starts on **Filter** as well.
 
 ## v1.13.0
