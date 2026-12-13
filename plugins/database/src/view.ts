@@ -1534,7 +1534,7 @@ export class DatabaseBody extends Component {
 
 	/** A note's card: its name (which opens it) and the view's other columns, as the table draws them. */
 	private card(parent: HTMLElement, r: Row, col: Group, columns: Group[], fields: string[], key: string | null, TYPE: string): void {
-		const card = parent.createDiv({ cls: 'database-card', attr: { tabindex: '0', role: 'listitem', 'data-path': r.path, 'data-focus-key': `card:${col.label}:${r.path}` } });
+		const card = parent.createDiv({ cls: 'database-card', attr: { tabindex: '0', role: 'listitem', 'data-path': r.path, 'data-focus-key': `card:${col.label}:${r.path}`, 'data-alt-arrows': '' } });
 		this.cell(card.createDiv({ cls: 'database-card-title' }), r, 'file.name');
 		for (const c of fields) {
 			let v: unknown;

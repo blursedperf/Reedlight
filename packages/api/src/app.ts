@@ -234,6 +234,9 @@ export class Commands {
 	private onKeyDown(e: KeyboardEvent) {
 		if (e.isComposing || topModal()) return;
 		if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return;
+		// A control that moves or resizes itself with Alt and an arrow (a card, a column, a tab) keeps those keys
+		// from the app's own (Go back and forward, on Windows and Linux).
+		if (e.altKey && !e.ctrlKey && !e.metaKey && /^Arrow/.test(e.key) && (e.target as Element | null)?.closest?.('[data-alt-arrows]')) return;
 		const matches = this.getHotkeyIndex().get(eventString(e));
 		if (!matches) return;
 		const where = this.keyContexts();

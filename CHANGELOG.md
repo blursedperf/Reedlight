@@ -8,6 +8,7 @@
 - **Resize a database column from the keyboard.** **⌥←** / **⌥→** on a heading makes it narrower or wider (with **⇧**, a smaller step); *Wider* and *Narrower* are in the heading's menu.
 - **Choose PDF text from the keyboard.** **Enter** on a PDF's pages chooses the first word on the page; **⇧** and the arrows choose more (**⌥⇧** by words, **⇧↑ ⇧↓** by lines), the arrows alone move on a word, **Esc** lets go. **⌥Q** quotes it with its page, as with text chosen by the mouse.
 - **A database block's text from the keyboard again.** Since the arrows went into a database in a note, its **</>** button (to show the block's text) was out of reach; it is now the toolbar's last stop for **← →**.
+- **⌥← ⌥→ on a database card works on Windows and Linux.** There, Alt and the arrows are Go back and Go forward, which took them first; a card (or a tab, or a column heading) now keeps them. For plugins: an element with `data-alt-arrows` (or inside one) keeps Alt+arrow keys from the app's hotkeys.
 
 ## v1.13.2
 
