@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A database embed hides its link.** `![[Cases.base]]` stayed written above the table it shows; like a picture's, its text now shows only while the cursor is on its line. **↓** from the line above goes straight into the table, and **↑** out of it comes back to that line.
 - **A database block at the start or end of a note is drawn.** A note that began with a ```` ```base ```` block (or had only properties above it) opened with the cursor at its first character, which showed the block's text, and a note that was only a block could never show the table. Just before or just after a block now counts as outside it: typing or **Enter** there starts a line of its own, **Backspace** just after it (or **Delete** just before) opens its text, and **↑** from just after it goes into the table.
 - **Open any right-click menu from the keyboard.** **⇧F10** (or the menu key) opens the menu of what you're on, its first item ready: in the text, at the cursor, with spelling fixes for the word you're in; on a tab, a plank's row, a PDF or an embed, their own. A Mac keyboard had no way to these menus before, so spelling fixes and *Copy link to this page* needed a mouse.
 - **The Daily planner from the keyboard.** **← →** step a day, week or month, **T** goes to today, **D W M** switch the view. The calendars are one Tab stop with the arrows moving a day or a week (into the next month as you go), **Enter** to show a day and **⌘Enter** to open its note. The hours are one Tab stop: **↑ ↓** and **Enter** to start a time block there.

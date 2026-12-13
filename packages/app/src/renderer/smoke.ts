@@ -4667,7 +4667,15 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 			if (!embed()?.contains(document.activeElement) || !document.activeElement?.closest('.database-toolbar')) problems.push(`↓ from the embed's line: focus on ${document.activeElement?.className}`);
 			press('ArrowUp');
 			await sleep(60);
-			if (!inText() || atLine() !== embedLine) problems.push(`↑ from the embed's toolbar: in the text ${inText()}, line ${atLine()}`);
+			if (!inText() || atLine() !== embedLine - 1) problems.push(`↑ from the embed's toolbar: in the text ${inText()}, line ${atLine()}, not the line above the embed's`);
+			// The embed's own text is hidden with the cursor off its line, and ↓ from the line above goes straight in.
+			const linkShown = () => [...el.querySelectorAll<HTMLElement>('.cm-line')].some((l) => l.textContent?.includes('Cases.base#Only HL') && l.getBoundingClientRect().height > 0 && getComputedStyle(l).display !== 'none' && !l.classList.contains('cm-lp-embed-line'));
+			if (linkShown()) problems.push('the embed\'s ![[…]] text shows with the cursor off its line');
+			press('ArrowDown', cm.contentDOM);
+			await sleep(60);
+			if (!embed()?.contains(document.activeElement)) problems.push(`↓ from the line above the embed went to ${document.activeElement?.className}, line ${atLine()}`);
+			press('ArrowUp');
+			await sleep(60);
 			const fence = lineOf('```base');
 			view.editor.setCursor({ line: fence - 1, ch: 0 });
 			cm.focus();

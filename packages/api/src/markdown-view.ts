@@ -341,10 +341,13 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 				kind: (key) => this.app.metadataCache.getPropertyKind(key),
 				setKind: (key, kind) => { void this.app.metadataCache.setPropertyKind(key, kind); },
 			},
-			// The same test the editor's embeds use: a picture or recording that is in the homebase.
+			// The same test the editor's embeds use: a picture, recording, note or plugin's file that is in the homebase.
 			embedShows: (target) => {
 				const bare = target.replace(/[#^].*$/, '');
-				if (this.app.metadataCache.getFirstLinkpathDest(bare, this.file?.path ?? '')?.extension === 'md') return true;
+				const dest = this.app.metadataCache.getFirstLinkpathDest(bare, this.file?.path ?? '');
+				if (dest?.extension === 'md') return true;
+				// A file type a plugin draws (a database): its text hides as a picture's does, once the file is there.
+				if (dest && embedCreator(dest.extension)) return true;
 				if (!isImage(bare) && !isMedia(bare)) return false;
 				return !!this.app.metadataCache.getFirstLinkpathDest(bare, this.file?.path ?? '');
 			},

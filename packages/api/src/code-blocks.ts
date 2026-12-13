@@ -264,7 +264,14 @@ function enterDrawn(view: EditorView, down: boolean): boolean {
 	if (target === head) return false;
 	const crossed = drawn(view)
 		// ↑ from just after a block (its last character) goes into it too.
-		.filter((d) => (down ? head <= d.from && target >= d.from && (d.from !== d.to || target > d.from) : (d.block ? head >= d.to : head > d.to) && target <= d.to))
+		.filter((d) => {
+			if (!down) return (d.block ? head >= d.to : head > d.to) && target <= d.to;
+			if (d.block) return head <= d.from && target >= d.from;
+			// An embed sits below its line, whose text is hidden while the cursor is off it: from above that line, ↓
+			// goes straight in rather than onto it.
+			const line = view.state.doc.lineAt(d.from);
+			return head <= d.from && (target > d.from || (head < line.from && target >= line.from));
+		})
 		.sort((a, b) => (down ? a.from - b.from : b.to - a.to));
 	for (const d of crossed) {
 		const ask = new CustomEvent('fen-enter', { cancelable: true, detail: { from: down ? 'above' : 'below' } });
@@ -289,7 +296,9 @@ export function listenForLeave(view: EditorView, wrap: HTMLElement): void {
 			if (range.to < doc.length) view.dispatch({ selection: { anchor: range.to + 1 }, scrollIntoView: true, userEvent: 'select' });
 			else view.dispatch({ changes: { from: doc.length, insert: '\n' }, selection: { anchor: doc.length + 1 }, scrollIntoView: true });
 		} else if (!block) {
-			view.dispatch({ selection: { anchor: range.from }, scrollIntoView: true, userEvent: 'select' });
+			// Above an embed: the line before its own (whose text shows only with the cursor on it), if there is one.
+			const line = doc.lineAt(range.from);
+			view.dispatch({ selection: { anchor: line.from > 0 ? line.from - 1 : line.from }, scrollIntoView: true, userEvent: 'select' });
 		} else if (range.from > 0) {
 			view.dispatch({ selection: { anchor: range.from - 1 }, scrollIntoView: true, userEvent: 'select' });
 		} else {
