@@ -4333,7 +4333,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
-	await check('Database keys: ← → along the toolbar, ↓ into the notes, ↑ from a heading back to it; arrows around the Filter drop-down, ↓ from its foot on into the notes, and it folds when the keyboard leaves; on a board the arrows move between cards, ⌥→ moves a card and the keyboard with it; ⌘N in a database is its New', async () => {
+	await check('Database keys: ← → along the toolbar, ↓ into the notes, ↑ from a heading back to it, ⌥← ⌥→ on a heading to resize; arrows around the Filter drop-down, ↓ from its foot on into the notes, and it folds when the keyboard leaves; on a board the arrows move between cards, ⌥→ moves a card and the keyboard with it; ⌘N in a database is its New', async () => {
 		const problems: string[] = [];
 		if (!app.plugins.getPlugin('database')) return `not loaded: ${app.plugins.loadError('database')}`;
 		const made = [
@@ -4360,6 +4360,23 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		if (!at()?.matches('.database-heading')) problems.push(`↑ from the first row went to ${where()}`);
 		await key('ArrowUp');
 		if (!at()?.closest('.database-toolbar')) problems.push(`↑ from a heading went to ${where()}, not the toolbar`);
+		// ⌥→ ⌥← on a heading: the column wider or narrower, saved, the keyboard still there (not Go back on Windows and Linux).
+		{
+			const head = () => el.querySelector<HTMLElement>('[data-focus-key="col-note.status"]');
+			const width = () => head()?.closest('th')?.getBoundingClientRect().width ?? 0;
+			const w0 = width();
+			head()?.focus();
+			await key('ArrowRight', { altKey: true });
+			await sleep(250);
+			const saved = /columnSize:[\s\S]*note\.status: (\d+)/.exec(await vault.read(base))?.[1];
+			if (!saved || Number(saved) <= w0) problems.push(`⌥→ on a heading: width ${saved ?? 'not saved'}, from ${w0}`);
+			if (where() !== 'col-note.status') problems.push(`after ⌥→ the keyboard is on ${where()}`);
+			await key('ArrowLeft', { altKey: true });
+			await sleep(250);
+			const back = /columnSize:[\s\S]*note\.status: (\d+)/.exec(await vault.read(base))?.[1];
+			if (!back || Number(back) >= Number(saved)) problems.push(`⌥← on a heading: width ${back}, from ${saved}`);
+			el.querySelector<HTMLElement>('.database-toolbar button')?.focus();
+		}
 		// The Filter drop-down: ← → along a row, ↓ to its foot, ↑ back to the button, ↓ in again; it folds when the keyboard leaves.
 		el.querySelector<HTMLElement>('[data-focus-key="filter"]')?.click();
 		await sleep(120);

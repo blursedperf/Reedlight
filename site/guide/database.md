@@ -37,7 +37,8 @@ open and opens it, showing every note. Rename it as you would a note. Databases 
   heading to fold it away.
 - **Columns**: tick the properties to show, listed by their kind (text, list, number, checkbox, date), and the
   note's own details (folder, modified, created, tags …).
-- **Resize a column** by dragging the edge at the right of its heading; a value too long for it ends in …. Double-click
+- **Resize a column** by dragging the edge at the right of its heading (or **⌥←** / **⌥→** on the heading, or *Wider*
+  and *Narrower* in its menu); a value too long for it ends in …. Double-click
   the edge, or choose *Fit the width to the values* from the heading's menu, to let it fit its values again. On a
   touch screen each edge shows a short bar to drag. Long names take at most about a third of the table's width (the
   whole name shows when you point at it) until you resize their column.

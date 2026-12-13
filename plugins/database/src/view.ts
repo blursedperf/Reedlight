@@ -4,7 +4,7 @@
  * from the metadata cache, so the table follows them as they change.
  */
 import {
-	type App, Component, FileView, type TFolder, FuzzySuggestModal, InputSuggest, Menu, Notice, PROPERTY_TYPES, type PropertyType, type TAbstractFile, type TFile,
+	type App, Component, FileView, type TFolder, FuzzySuggestModal, InputSuggest, Menu, Notice, PROPERTY_TYPES, Platform, type PropertyType, type TAbstractFile, type TFile,
 	debounce, formatPropertyDate, getAllTags, parseYaml, propertyType, setIcon, stringifyYaml,
 } from '@fen/api';
 import {
@@ -96,6 +96,9 @@ export interface BodyOptions {
  * A database drawn into an element: the toolbar, the table, its menus and editing. The pane view, an embed and a
  * ```base block each host one, with the source it reads its settings from and saves them to.
  */
+/** The Alt key as this platform writes it. */
+const ALT = Platform.isMacOS ? '⌥' : 'Alt+';
+
 /** The keys of the toolbar last drawn beside an embed's show-its-text button. */
 const editKeys = new WeakMap<HTMLElement, (e: KeyboardEvent) => void>();
 
@@ -352,6 +355,12 @@ export class DatabaseBody extends Component {
 		this.filtersOpen = true;
 		this.render();
 		this.contentEl.querySelector<HTMLElement>('.database-popover :is(select, input, button)')?.focus();
+	}
+
+	/** A column `by` pixels wider (or narrower), saved as a drag of its edge is; the keyboard stays on its heading. */
+	private resizeBy(th: HTMLElement, col: string, by: number): void {
+		const width = Math.max(MIN_COLUMN_WIDTH, Math.round(th.getBoundingClientRect().width + by));
+		void this.change(setColumnSize(this.view, col, width)).then(() => this.focusHeading(col));
 	}
 
 	/** Close the Filter or Sort drop-down, and give the keyboard back to its button. */
@@ -815,7 +824,7 @@ export class DatabaseBody extends Component {
 			const sorted = level === -1 ? null : sorts[level]!.direction;
 			// aria-sort is for the column the table is sorted by first; the others show their place in the order.
 			if (sorted && level === 0) th.setAttribute('aria-sort', sorted === 'ASC' ? 'ascending' : 'descending');
-			const b = th.createEl('button', { cls: 'database-heading', attr: { type: 'button', title: 'Sort by this column (again to reverse, a third time to stop); Shift-click to sort by it as well; right-click for more', 'data-focus-key': `col-${col}` } });
+			const b = th.createEl('button', { cls: 'database-heading', attr: { type: 'button', title: `Sort by this column (again to reverse, a third time to stop); Shift-click to sort by it as well; right-click for more. ${ALT}← ${ALT}→ narrower or wider`, 'data-focus-key': `col-${col}`, 'data-alt-arrows': '' } });
 			b.createSpan({ text: propertyName(base, col) });
 			if (sorted) {
 				const mark = b.createSpan({ cls: 'database-sort', attr: { 'aria-label': `${level === 0 ? 'Sorted' : `Then sorted (${level + 1})`} ${sorted === 'ASC' ? 'ascending' : 'descending'}` } });
@@ -831,6 +840,10 @@ export class DatabaseBody extends Component {
 					e.preventDefault();
 					const r = b.getBoundingClientRect();
 					this.headingMenu(col, { x: r.left, y: r.bottom });
+				} else if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+					// ⌥← ⌥→ (Alt): narrower or wider by a step, as dragging its edge would (Shift: a smaller step).
+					e.preventDefault();
+					this.resizeBy(th, col, (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 4 : 24));
 				} else if (e.key === 'ArrowUp') {
 					e.preventDefault();
 					this.focusToolbar();
@@ -1612,6 +1625,12 @@ export class DatabaseBody extends Component {
 		if (movable && (at2 > first || at2 < columns.length - 1)) menu.addSeparator();
 		if (movable && at2 > first) menu.addItem((i) => i.setTitle('Move left').setIcon('arrow-left').onClick(() => void this.change(moveColumn(this.view, columns, col, columns[at2 - 1]!)).then(() => this.focusHeading(col))));
 		if (movable && at2 !== -1 && at2 < columns.length - 1) menu.addItem((i) => i.setTitle('Move right').setIcon('arrow-right').onClick(() => void this.change(moveColumn(this.view, columns, col, columns[at2 + 2] ?? null)).then(() => this.focusHeading(col))));
+		const th = this.contentEl.querySelector<HTMLElement>(`.database-table thead th[data-col="${CSS.escape(col)}"]`);
+		if (th) {
+			menu.addSeparator();
+			menu.addItem((i) => i.setTitle(`Wider (${ALT}→)`).setIcon('chevrons-right').onClick(() => this.resizeBy(th, col, 24)));
+			menu.addItem((i) => i.setTitle(`Narrower (${ALT}←)`).setIcon('chevrons-left').onClick(() => this.resizeBy(th, col, -24)));
+		}
 		if (columnSizes(this.view)[propertyId(col)]) menu.addItem((i) => i.setTitle('Fit the width to the values').setIcon('move-horizontal').onClick(() => void this.change(setColumnSize(this.view, col, null))));
 		if (order > 1) {
 			menu.addSeparator();
