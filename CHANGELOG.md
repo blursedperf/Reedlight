@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **Open any right-click menu from the keyboard.** **⇧F10** (or the menu key) opens the menu of what you're on, its first item ready: in the text, at the cursor, with spelling fixes for the word you're in; on a tab, a plank's row, a PDF or an embed, their own. A Mac keyboard had no way to these menus before, so spelling fixes and *Copy link to this page* needed a mouse.
+- **A database block's text from the keyboard again.** Since the arrows went into a database in a note, its **</>** button (to show the block's text) was out of reach; it is now the toolbar's last stop for **← →**.
 
 ## v1.13.2
 

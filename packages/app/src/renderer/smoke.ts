@@ -4474,7 +4474,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
-	await check('Database in a note: ![[x.base#View]] and a ```base block, in live preview and the reading view; ↑ ↓ from the text into them and out; changes saved to the file or the block; both from the slash menu, /database naming a new file, the keyboard on Filter', async () => {
+	await check('Database in a note: ![[x.base#View]] and a ```base block, in live preview and the reading view; ↑ ↓ from the text into them and out, and to a block\'s text by its </>; changes saved to the file or the block; both from the slash menu, /database naming a new file, the keyboard on Filter', async () => {
 		const problems: string[] = [];
 		if (!app.plugins.getPlugin('database')) return `not loaded: ${app.plugins.loadError('database')}`;
 		const a = await vault.create('DB embed/Alpha.md', '---\ncourt: HL\nyear: 1932\n---\n');
@@ -4576,6 +4576,21 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 			await sleep(60);
 			const rows = [...inline()?.querySelectorAll('.database-table tbody tr') ?? []];
 			if (!document.activeElement || !rows[rows.length - 1]?.contains(document.activeElement)) problems.push(`↑ below the block: focus on ${document.activeElement?.className}`);
+			// The block's </> (its text) is the toolbar's last stop: ← from the first button wraps to it, → back.
+			const first = inline()?.querySelector<HTMLElement>('.database-toolbar button');
+			first?.focus();
+			press('ArrowLeft');
+			await sleep(40);
+			const edit = el.querySelector('.cm-code-block-widget > .cm-embed-edit');
+			if (!edit || document.activeElement !== edit) problems.push(`← from the first toolbar button went to ${(document.activeElement as HTMLElement | null)?.className}, not the block's </>`);
+			press('ArrowRight');
+			await sleep(40);
+			if (document.activeElement !== first) problems.push(`→ from the block's </> went to ${(document.activeElement as HTMLElement | null)?.className}`);
+			press('ArrowLeft');
+			await sleep(40);
+			(document.activeElement as HTMLElement | null)?.click();
+			await sleep(100);
+			if (el.querySelector('.cm-code-block-widget .database-view') || !inText()) problems.push('the block\'s </> from the keyboard did not show its text');
 			view.editor.setCursor({ line: 0, ch: 0 });
 			await sleep(60);
 		}

@@ -96,6 +96,9 @@ export interface BodyOptions {
  * A database drawn into an element: the toolbar, the table, its menus and editing. The pane view, an embed and a
  * ```base block each host one, with the source it reads its settings from and saves them to.
  */
+/** The keys of the toolbar last drawn beside an embed's show-its-text button. */
+const editKeys = new WeakMap<HTMLElement, (e: KeyboardEvent) => void>();
+
 export class DatabaseBody extends Component {
 	private base: Base | null = null;
 	private readError: string | null = null;
@@ -568,10 +571,12 @@ export class DatabaseBody extends Component {
 	 * drop-down of the toolbar is open.
 	 */
 	private toolbarKeys(bar: HTMLElement): void {
-		bar.addEventListener('keydown', (e) => {
+		// In a note, the button that shows the block's (or the embed's) text is the toolbar's last stop.
+		const edit = this.opts.embedded ? this.contentEl.closest('.cm-code-block-widget, .cm-media-embed')?.querySelector<HTMLElement>(':scope > .cm-embed-edit') ?? null : null;
+		const keys = (e: KeyboardEvent) => {
 			if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
 			const at = e.target as HTMLElement;
-			const buttons = [...bar.querySelectorAll<HTMLElement>('button')].filter((b) => b.offsetParent !== null);
+			const buttons = [...bar.querySelectorAll<HTMLElement>('button'), ...(edit ? [edit] : [])].filter((b) => b.offsetParent !== null);
 			const i = buttons.indexOf(at);
 			if (i === -1) return;
 			if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -587,7 +592,13 @@ export class DatabaseBody extends Component {
 			} else if (e.key === 'ArrowUp' && !this.filtersOpen && !this.sortsOpen) {
 				if (this.leave(false)) e.preventDefault();
 			}
-		});
+		};
+		bar.addEventListener('keydown', keys);
+		// The button outlives this drawing of the toolbar: its keys follow the toolbar drawn last.
+		if (edit) {
+			if (!editKeys.has(edit)) edit.addEventListener('keydown', (e) => editKeys.get(edit)?.(e));
+			editKeys.set(edit, keys);
+		}
 	}
 
 	/** Into the notes from above: the table's cell last used (else its first), or the board's card. False if there are none. */
