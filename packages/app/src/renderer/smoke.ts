@@ -4176,11 +4176,42 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const layout = () => el.querySelector<HTMLElement>('[data-focus-key="layout"]');
 		if (!layout()) return 'no Layout button';
 		if (!layout()!.textContent?.includes('Table')) problems.push(`the Layout button says "${layout()!.textContent}"`);
+		// Chosen from the keyboard: the Layout button has it again afterwards, as the view is drawn as a board.
+		layout()!.focus();
 		layout()!.click();
 		await sleep(50);
-		[...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent?.trim() === 'Kanban')?.click();
+		const kanban = [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent?.trim() === 'Kanban');
+		kanban?.focus();
+		kanban?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
 		if (!(await until(async () => (await text()).includes('type: kanban') && (await text()).includes('groupBy: property: note.status'), 2000))) problems.push(`switched to Kanban: ${await text()}`);
 		await until(() => !!el.querySelector('.database-board'), 2000);
+		await sleep(50);
+		if (document.activeElement !== layout()) problems.push(`after choosing Kanban from the keyboard, it went to ${document.activeElement?.tagName}.${document.activeElement?.className}`);
+		// And for Lines in a cell (drawn again too): the keyboard stays on Layout.
+		layout()!.click();
+		await sleep(50);
+		const two = [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent?.trim() === '2 lines');
+		two?.focus();
+		two?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+		await until(async () => (await text()).includes('lines: 2'), 2000);
+		await sleep(50);
+		if (document.activeElement !== layout()) problems.push(`after choosing 2 lines from the keyboard, it went to ${document.activeElement?.tagName}.${document.activeElement?.className}`);
+		// The Group and Fields (Columns) menus the same: each choice draws the view again, and the keyboard stays on its button.
+		for (const [key, item, done] of [['group', 'Folder', 'property: file.folder'], ['group', 'status', 'property: note.status'], ['columns', 'due', ''], ['columns', 'due', 'note.due']] as const) {
+			const button = () => el.querySelector<HTMLElement>(`[data-focus-key="${key}"]`);
+			const before = await text();
+			button()?.focus();
+			button()?.click();
+			await sleep(50);
+			const pick = [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent?.trim() === item);
+			if (!pick) { problems.push(`no "${item}" in the ${key} menu: ${[...document.querySelectorAll('.menu .menu-item')].map((i) => i.textContent?.trim()).join(', ')}`); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); continue; }
+			pick.focus();
+			pick.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+			await until(async () => (await text()) !== before, 2000);
+			await sleep(50);
+			if (!(await text()).includes(done)) problems.push(`${item} from the ${key} menu: ${await text()}`);
+			if (document.activeElement !== button()) problems.push(`after "${item}" from the ${key} menu by the keyboard, it went to ${document.activeElement?.tagName}.${document.activeElement?.className}`);
+		}
 		const columns = () => [...el.querySelectorAll<HTMLElement>('.database-board-column')].map((c) => `${c.querySelector('.database-board-title')?.textContent}:${c.querySelectorAll('.database-card').length}`).join('|');
 		if (columns() !== 'Blocked:0|Doing:1|Done:1|To do:1|No status:1') problems.push(`columns: ${columns()}`);
 		const card = (name: string) => [...el.querySelectorAll<HTMLElement>('.database-card')].find((c) => c.querySelector('.database-note')?.textContent === name);

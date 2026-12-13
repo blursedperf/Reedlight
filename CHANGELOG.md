@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The keyboard stays on a database's button after a menu choice.** Choosing Table or Kanban, the lines in a cell or the notes shown from Layout, a property from Group, or a column from Columns (Fields on a board) left the keyboard nowhere, so the next key did nothing. It now goes back to the button, as it did after **Esc**; the same is true of every menu in the app.
 - **No more tall caret beside a database block.** A note that begins with a ```` ```base ```` block opened with a caret as tall as the whole table beside it. With the cursor just before or after a drawn block, there is now a short blinking line along the block's top or bottom edge, where typing will start a new line.
 
 ## v1.14.2

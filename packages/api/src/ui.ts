@@ -477,7 +477,12 @@ export class Menu extends Component {
 		document.removeEventListener('mousedown', this._outside, true);
 		window.removeEventListener('keydown', this._keys, true);
 		if (this.dom.parentNode) {
+			// The keyboard was in the menu: back to what had it before (the button that opened the menu), however
+			// the menu closes. A chosen item's action runs after this, so it can still put the keyboard elsewhere.
+			const had = this.dom.contains(document.activeElement);
 			this.dom.detach();
+			const prev = this._previousFocus;
+			if (had && prev instanceof HTMLElement && prev.isConnected) prev.focus();
 			for (const cb of this._hideCallbacks) cb();
 		}
 		this.unload();
