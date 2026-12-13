@@ -188,9 +188,13 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 		if (cells) { this.showTableMenu(e, cells); return; }
 		const menu = new Menu();
 		const marked = (e.target as HTMLElement).closest('.cm-misspelled');
-		const hit = pos !== null && marked ? wordAt(cm, pos) : null;
+		// The word the cursor is in is not marked while it is being typed: the menu on it (the menu key) checks it too.
+		const head = cm.state.selection.main;
+		const word = pos !== null ? wordAt(cm, pos) : null;
+		const typing = !!word && this.app.vault.getConfig('spellcheck') !== false && head.empty && head.head >= word.from && head.head <= word.to;
+		const hit = marked || typing ? word : null;
 		const sp = this.app.spellchecker;
-		if (hit && !sp.check(hit.word)) {
+		if (hit && sp.ready && !sp.check(hit.word)) {
 			const suggestions = sp.suggest(hit.word);
 			if (suggestions.length === 0) menu.addItem((i) => i.setTitle('No suggestions').setDisabled(true));
 			for (const s of suggestions) {

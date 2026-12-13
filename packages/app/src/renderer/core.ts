@@ -14,6 +14,7 @@ import { registerDocket } from './docket';
 import { WhatsNewModal } from './whats-new';
 import { isCompact, registerCompact } from './compact';
 import { registerKeyboardToolbar } from './keyboard-toolbar';
+import { registerContextKey } from './context-key';
 import { registerLongPress } from './long-press';
 import { registerTiling } from './tiling';
 import { registerMedia } from './media';
@@ -917,6 +918,7 @@ export function registerCore(app: App): { reveal(): void } {
 	registerCompact(app);
 	registerKeyboardToolbar(app);
 	registerLongPress();
+	registerContextKey();
 	return {
 		reveal: () => { docket.start(); },
 	};

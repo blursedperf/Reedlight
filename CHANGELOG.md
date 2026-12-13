@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Open any right-click menu from the keyboard.** **⇧F10** (or the menu key) opens the menu of what you're on, its first item ready: in the text, at the cursor, with spelling fixes for the word you're in; on a tab, a plank's row, a PDF or an embed, their own. A Mac keyboard had no way to these menus before, so spelling fixes and *Copy link to this page* needed a mouse.
+
 ## v1.13.2
 
 - **A database cell shown on several lines is edited on several lines.** With **Lines in a cell** set above 1, editing a text value wraps it as it is shown, the field growing as you type, rather than squeezing it onto one line that scrolls sideways. **Enter** still saves it; a line break pasted in becomes a space, as a property's value is one line.

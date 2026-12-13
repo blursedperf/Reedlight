@@ -34,6 +34,7 @@ Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings i
 | **/** | The insert menu (at the start of a line or after a space) |
 | **⇧⌘O** | Switch pond |
 | **⌘L** | Lock now |
+| **⇧F10** (or the menu key) | The right-click menu of what you're on: in the text, at the cursor, with spelling fixes for the word there |
 
 ## Panes
 

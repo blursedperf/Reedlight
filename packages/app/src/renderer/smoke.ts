@@ -1369,6 +1369,45 @@ export async function runSmoke(app: App): Promise<void> {
 		return (fixed && gone && saved && licences) || `menu=${items.map((i) => i.textContent).join('|')} fixed=${fixed} gone=${gone} saved=${saved} licences=${licences}`;
 	});
 
+	await check('menu key: Shift+F10 opens the menu of what has the keyboard (the word at the cursor with its spelling fixes, a tab), on its first item; Escape gives the keyboard back', async () => {
+		const problems: string[] = [];
+		const file = await vault.create('Menu key.md', 'A wrod here.\n\nEnd\n');
+		await workspace.getLeaf(false).openFile(file);
+		const view = workspace.getActiveViewOfType(MarkdownView)!;
+		const cm = view.editor.cm;
+		cm.focus();
+		cm.dispatch({ selection: { anchor: 4 } });
+		await sleep(150);
+		const press = (on: Element | null, init: KeyboardEventInit) => on?.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }));
+		press(cm.contentDOM, { key: 'F10', shiftKey: true });
+		await sleep(60);
+		const menu = document.querySelector('.menu');
+		const items = [...menu?.querySelectorAll<HTMLElement>('.menu-item') ?? []].map((i) => i.textContent);
+		if (!items.includes('word')) problems.push(`no fix for the word at the cursor: ${items.join('|')}`);
+		const on = document.activeElement as HTMLElement | null;
+		if (!on?.matches('.menu-item') || on.textContent !== items[0]) problems.push(`the keyboard is on ${on?.className}, not the menu's first item`);
+		// ↓ to the fix wanted, and Enter.
+		for (let i = 0; i < 12 && (document.activeElement as HTMLElement | null)?.textContent !== 'word'; i++) { press(document.activeElement, { key: 'ArrowDown' }); await sleep(10); }
+		press(document.activeElement, { key: 'Enter' });
+		await sleep(60);
+		if (cm.state.doc.line(1).text !== 'A word here.') problems.push(`↓ to "word" and Enter: ${cm.state.doc.line(1).text}`);
+		// A tab: its menu, and Escape back to the tab.
+		const tab = workspace.activeLeaf!.tabHeaderEl;
+		tab.focus();
+		press(tab, { key: 'ContextMenu' });
+		await sleep(60);
+		const tabItems = [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].map((i) => i.textContent ?? '');
+		if (!tabItems.some((t) => /close/i.test(t))) problems.push(`menu key on a tab: ${tabItems.join('|')}`);
+		press(document.activeElement, { key: 'Escape' });
+		await sleep(60);
+		if (document.querySelector('.menu')) problems.push('Escape left the menu open');
+		if (document.activeElement !== tab) problems.push(`Escape gave the keyboard to ${(document.activeElement as HTMLElement | null)?.className}, not the tab`);
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		await sleep(80);
+		await vault.delete(file);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	// Live preview (Phase 3).
 	await check('live preview formats away from the cursor; only what the cursor touches shows its marks', async () => {
 		const file = await vault.create('Live.md', '# Heading\n\nSome **bold** and *em* and `code` and ==hi==.\n\nA [link](Welcome.md) and [[Welcome|home]].\n\n- bullet\n- [ ] task\n\n> quote\n\n---\n\nEnd');

@@ -86,7 +86,8 @@ into one. `{{title}}`, `{{date}}` (or `{{date:D MMMM YYYY}}`), `{{time}}` and `{
 
 ## Spelling
 
-Misspelt words are underlined as you write; right-click for suggestions, **Add to dictionary** or **Ignore**. English
+Misspelt words are underlined as you write; right-click for suggestions, **Add to dictionary** or **Ignore**, or put
+the cursor in the word and press **⇧F10** (or the menu key). English
 (Australia) by default, or British or US English (Settings → Editor → Spelling). **Legal terms** is on by default, so
 *estoppel*, *justiciable*, Latin phrases and AGLC abbreviations (*ibid*, *cf*, *sch*) are not marked. Names, links,
 code and (unless you turn it on) footnotes are not checked. The dictionaries are part of the app: nothing is looked up
