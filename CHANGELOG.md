@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.15.1
+
+- **1.15.0, with installers.** 1.15.0 was tagged but its macOS build did not finish its checks in time, so it was never published; 1.15.1 is the same app, with more time for those checks. Its changes are listed under 1.15.0.
+
 ## v1.15.0
 
 - **The arrows reach a note's Back and Forward, its tab and the Jetty.** **↑** from a note's title goes to its **Back** button (**←** **→** to **Forward**), **↑** again to its tab, and **↑** again to the Jetty: its search field when it is open along the top, else its handle. **↓** comes back down the same way. Back and Forward take the keyboard even when greyed out with nowhere to go. A tab chosen with **Enter** or **Space** is shown with the keyboard still on the tabs, so **←** **→** go on along them and **↓** goes into the note.
