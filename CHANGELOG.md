@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.13.2
 
 - **A database cell shown on several lines is edited on several lines.** With **Lines in a cell** set above 1, editing a text value wraps it as it is shown, the field growing as you type, rather than squeezing it onto one line that scrolls sideways. **Enter** still saves it; a line break pasted in becomes a space, as a property's value is one line.
 
