@@ -6,6 +6,7 @@
 - **The Daily planner from the keyboard.** **← →** step a day, week or month, **T** goes to today, **D W M** switch the view. The calendars are one Tab stop with the arrows moving a day or a week (into the next month as you go), **Enter** to show a day and **⌘Enter** to open its note. The hours are one Tab stop: **↑ ↓** and **Enter** to start a time block there.
 - **Move a tab along its pane from the keyboard.** **⌥←** / **⌥→** on a tab moves it one place, as dragging it does; also *Move tab one place left* and *right* in the commands.
 - **Resize a database column from the keyboard.** **⌥←** / **⌥→** on a heading makes it narrower or wider (with **⇧**, a smaller step); *Wider* and *Narrower* are in the heading's menu.
+- **Choose PDF text from the keyboard.** **Enter** on a PDF's pages chooses the first word on the page; **⇧** and the arrows choose more (**⌥⇧** by words, **⇧↑ ⇧↓** by lines), the arrows alone move on a word, **Esc** lets go. **⌥Q** quotes it with its page, as with text chosen by the mouse.
 - **A database block's text from the keyboard again.** Since the arrows went into a database in a note, its **</>** button (to show the block's text) was out of reach; it is now the toolbar's last stop for **← →**.
 
 ## v1.13.2

@@ -16,7 +16,8 @@ box that takes the **printed** page number (`iv`, `112`) as well as the PDF's ow
   and select text in it there; click a page, or the PDF's name above it, to open the PDF beside the note at that page
   (⌘-click for a new tab). Drag the box's bottom corner to make it taller.
 - **Quote with the page**: select text in the PDF and click **Quote into note**, which appears just above it (or
-  press **⌥Q**, or right-click → *Quote in note*). It goes into
+  press **⌥Q**, or right-click → *Quote in note*). Without a mouse, press **Enter** on the pages to choose their first
+  word, then **⇧** and the arrows to choose more (**⌥⇧** by words, **⇧↓** by lines). It goes into
   your note as a quotation with a link back to its page, named by the printed page:
 
   ```markdown

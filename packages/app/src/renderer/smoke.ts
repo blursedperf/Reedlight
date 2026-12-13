@@ -477,7 +477,7 @@ export async function runSmoke(app: App): Promise<void> {
 		await vault.delete(rec);
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('PDFs: a page link opens it beside the note; text renders and selects; quotes carry the printed page', async () => {
+	await check('PDFs: a page link opens it beside the note; text renders and selects, with the mouse or the keyboard; quotes carry the printed page', async () => {
 		const problems: string[] = [];
 		// Fonts come from the app through pdf:asset, which reads nothing but its own files.
 		const font = await app.host.app.pdfAsset!('standard_fonts', 'FoxitSerif.pfb').catch(() => null);
@@ -521,6 +521,24 @@ export async function runSmoke(app: App): Promise<void> {
 		if (!(await until(() => !!chip()?.hidden, 1000))) problems.push('the Quote button stayed without a selection');
 		const quoted = noteView.editor.getValue();
 		if (!quoted.includes('> The duty of care is owed to the neighbour ([[Smoke v Case.pdf#page=2|p 12]])')) problems.push(`quote: ${JSON.stringify(quoted)}`);
+		// From the keyboard: Enter on the pages picks the first word of the page in view, Shift+⌥→ stretches by words,
+		// → alone moves on a word; the Quote button follows; Escape lets go.
+		{
+			const pages = view.contentEl.querySelector<HTMLElement>('.pdf-body')!;
+			pages.focus();
+			const press = (key: string, init: KeyboardEventInit = {}) => pages.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }));
+			press('Enter');
+			const chosen = () => window.getSelection()?.toString().trim() ?? '';
+			if (chosen() !== 'The') problems.push(`Enter on the pages chose "${chosen()}"`);
+			press('ArrowRight', { shiftKey: true, altKey: true });
+			press('ArrowRight', { shiftKey: true, altKey: true });
+			if (chosen() !== 'The duty of') problems.push(`Shift+⌥→ twice chose "${chosen()}"`);
+			if (!(await until(() => !!chip() && !chip()!.hidden, 1000))) problems.push('no Quote button by text chosen from the keyboard');
+			press('ArrowRight');
+			if (chosen() !== 'care') problems.push(`→ moved on to "${chosen()}", not the next word`);
+			press('Escape');
+			if (chosen() !== '') problems.push('Escape did not let the text go');
+		}
 		// Another page link reuses the tab and goes to that page.
 		await workspace.openLinkText('Smoke v Case.pdf#page=3', note.path, false);
 		if (workspace.getLeavesOfType('pdf').length !== 1) problems.push('a second link opened another tab');

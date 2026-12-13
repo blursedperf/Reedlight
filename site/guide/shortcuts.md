@@ -59,6 +59,7 @@ Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings i
 | **⌥J** / **⌥L** | Back / forward 5 seconds |
 | **⌥,** / **⌥.** | Slower / faster |
 | **⌥Q** | Quote the selected PDF text, with its page |
+| **Enter** on a PDF's pages | Choose the first word of the page; then **⇧** arrows (**⌥⇧** by words) to choose more, arrows alone to move on, **Esc** to let go |
 
 ## Stashes and files
 

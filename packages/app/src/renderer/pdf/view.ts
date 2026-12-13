@@ -98,6 +98,7 @@ export class PdfView extends FileView {
 		this.quoteEl.addEventListener('pointerdown', (e) => e.preventDefault());
 		this.quoteEl.addEventListener('click', () => { if (quoteSelection(this.app, this)) { window.getSelection()?.removeAllRanges(); this.placeQuote(); } });
 		this.registerDomEvent(document, 'selectionchange', () => this.placeQuote());
+		this.bodyEl.addEventListener('keydown', (e) => this.textKeys(e));
 		this.bodyEl.addEventListener('scroll', () => this.placeQuote(), { passive: true });
 		this.contentEl.addEventListener('keydown', (e) => {
 			if ((Platform.isMacOS ? e.metaKey : e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'f') {
@@ -240,6 +241,46 @@ export class PdfView extends FileView {
 	private remember(): void {
 		const h = this.handle;
 		if (h && this.file) this.app.positions.set(this.file.path, { page: h.page, scale: h.fit ? 'fit' : h.scale });
+	}
+
+	/**
+	 * Choosing text without a mouse: Enter on the pages picks the first word of the page in view; then Shift and the
+	 * arrows stretch or shrink the choice (⌥ by words; ↑ ↓ by lines; Home and End to a line's ends), the arrows
+	 * alone move on to the next or last word, and Escape lets go. The Quote button (and its key) works on it as on
+	 * text chosen with the mouse.
+	 */
+	private textKeys(e: KeyboardEvent): void {
+		if (e.defaultPrevented || e.ctrlKey || e.metaKey) return;
+		const sel = window.getSelection();
+		if (!sel) return;
+		const mine = sel.rangeCount > 0 && !sel.isCollapsed && this.bodyEl.contains(sel.anchorNode);
+		if (!mine) {
+			if (e.key !== 'Enter' || e.altKey || e.shiftKey || !this.handle) return;
+			const layer = this.bodyEl.querySelector(`.pdf-page[data-page="${this.handle.page}"] .textLayer`);
+			const walk = layer ? document.createTreeWalker(layer, NodeFilter.SHOW_TEXT) : null;
+			let node: Node | null = null;
+			while (walk && (node = walk.nextNode()) && !/\S/.test(node.textContent ?? ''));
+			if (!node) return;
+			e.preventDefault();
+			sel.collapse(node, (node.textContent ?? '').search(/\S/));
+			sel.modify('extend', 'forward', 'word');
+			return;
+		}
+		const arrows: Record<string, ['forward' | 'backward', 'character' | 'line']> = {
+			ArrowLeft: ['backward', 'character'], ArrowRight: ['forward', 'character'], ArrowUp: ['backward', 'line'], ArrowDown: ['forward', 'line'],
+		};
+		if (e.key === 'Escape') { e.preventDefault(); sel.removeAllRanges(); return; }
+		if (e.shiftKey && (e.key === 'Home' || e.key === 'End')) { e.preventDefault(); sel.modify('extend', e.key === 'Home' ? 'backward' : 'forward', 'lineboundary'); return; }
+		const step = arrows[e.key];
+		if (!step) return;
+		e.preventDefault();
+		const [dir, by] = step;
+		if (e.shiftKey) { sel.modify('extend', dir, by === 'character' && e.altKey ? 'word' : by); return; }
+		// Alone: on to the next (or last) word, or the same place a line down (or up).
+		if (dir === 'forward') sel.collapseToEnd(); else sel.collapseToStart();
+		if (by === 'line') sel.modify('move', dir, 'line');
+		else if (dir === 'backward') sel.modify('move', 'backward', 'word');
+		sel.modify('extend', 'forward', 'word');
 	}
 
 	/** Show the Quote button just above the selection in this PDF, or hide it. */
