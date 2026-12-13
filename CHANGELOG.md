@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.14.0
 
 - **A database embed hides its link.** `![[Cases.base]]` stayed written above the table it shows; like a picture's, its text now shows only while the cursor is on its line. **↓** from the line above goes straight into the table, and **↑** out of it comes back to that line.
 - **A database block at the start or end of a note is drawn.** A note that began with a ```` ```base ```` block (or had only properties above it) opened with the cursor at its first character, which showed the block's text, and a note that was only a block could never show the table. Just before or just after a block now counts as outside it: typing or **Enter** there starts a line of its own, **Backspace** just after it (or **Delete** just before) opens its text, and **↑** from just after it goes into the table.
