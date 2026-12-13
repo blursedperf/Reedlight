@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.14.1
 
 - **Saves on Windows wait for a file another program holds.** When an antivirus scan, the search indexer or OneDrive had a note or database open for a moment, saving it (or deleting, moving or renaming it) failed with "operation not permitted" and the change was not written. Reedlight now tries again for up to about a second before giving up.
 
