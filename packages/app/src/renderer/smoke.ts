@@ -4538,6 +4538,47 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('A database block that starts or ends a note is drawn: the cursor just before or after it is outside it; Enter there makes a line, Backspace after it opens its text', async () => {
+		const problems: string[] = [];
+		const block = '```base\nviews:\n  - type: table\n    name: T\n```';
+		const press = (cm: { contentDOM: HTMLElement }, key: string) => cm.contentDOM.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+		for (const [name, text] of [['first', `${block}\n\nAfter\n`], ['properties', `---\ncourt: HCA\n---\n${block}\n\nAfter\n`], ['only', block]] as const) {
+			const note = await vault.create(`Edge ${name}.md`, text);
+			const leaf = workspace.getLeaf('tab');
+			await leaf.openFile(note);
+			await sleep(300);
+			const view = leaf.view as MarkdownView;
+			const cm = view.editor.cm;
+			const drawn = () => !!leaf.view.containerEl.querySelector('.cm-code-block-widget .database-view');
+			if (!drawn()) problems.push(`${name}: opened with the block as text (cursor at ${cm.state.selection.main.head})`);
+			if (name === 'first') {
+				cm.focus();
+				cm.dispatch({ selection: { anchor: 0 } });
+				press(cm, 'Enter');
+				await sleep(150);
+				if (!view.editor.getValue().startsWith('\n```base') || cm.state.selection.main.head !== 0 || !drawn()) problems.push(`Enter before the block: ${JSON.stringify(view.editor.getValue().slice(0, 12))}, cursor ${cm.state.selection.main.head}, drawn ${drawn()}`);
+			}
+			if (name === 'only') {
+				cm.focus();
+				cm.dispatch({ selection: { anchor: cm.state.doc.length } });
+				await sleep(150);
+				if (!drawn()) problems.push('the cursor after the only block showed its text');
+				press(cm, 'Backspace');
+				await sleep(150);
+				if (drawn() || view.editor.getValue() !== block) problems.push(`Backspace after the block: drawn ${drawn()}, text ${JSON.stringify(view.editor.getValue())}`);
+				cm.dispatch({ selection: { anchor: cm.state.doc.length } });
+				press(cm, 'Enter');
+				await sleep(150);
+				if (view.editor.getValue() !== `${block}\n` || !drawn()) problems.push(`Enter after the block: ${JSON.stringify(view.editor.getValue().slice(-6))}, drawn ${drawn()}`);
+			}
+			leaf.detach();
+			await sleep(80);
+			await vault.delete(note);
+		}
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('Database in a note: ![[x.base#View]] and a ```base block, in live preview and the reading view; ↑ ↓ from the text into them and out, and to a block\'s text by its </>; changes saved to the file or the block; both from the slash menu, /database naming a new file, the keyboard on Filter', async () => {
 		const problems: string[] = [];
 		if (!app.plugins.getPlugin('database')) return `not loaded: ${app.plugins.loadError('database')}`;

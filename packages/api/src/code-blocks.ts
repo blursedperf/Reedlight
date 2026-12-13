@@ -134,8 +134,9 @@ function build(state: EditorState, language: string): DecorationSet {
 			if (lang !== language) return false;
 			const from = doc.lineAt(node.from).from;
 			const to = doc.lineAt(node.to).to;
-			// While the cursor is in the block (or the selection touches it), its text shows as written.
-			if (sel.some((r) => r.from <= to && r.to >= from)) return false;
+			// While the cursor is in the block (or the selection touches it), its text shows as written. A cursor just
+			// before or after it is outside it: a note that starts with a block opens with the cursor there.
+			if (sel.some((r) => r.from <= to && r.to >= from && !(r.empty && (r.head === from || r.head === to)))) return false;
 			// A block not closed yet is still being written.
 			const last = doc.lineAt(node.to).text.trim();
 			if (doc.lineAt(node.to).number === doc.lineAt(node.from).number || !/^(`{3,}|~{3,})$/.test(last)) return false;
@@ -170,14 +171,78 @@ export function codeBlockWidgets(language: string): Extension {
  * to take the keyboard; left alone, the cursor moves on as it would have. To give the keyboard back, dispatch a
  * bubbling, cancellable `fen-leave` event (`detail.down`) from inside: the cursor goes to the line after (or before).
  */
-export const embedArrowKeys: Extension = Prec.high(keymap.of([
-	{ key: 'ArrowDown', run: (v) => enterDrawn(v, true) },
-	{ key: 'ArrowUp', run: (v) => enterDrawn(v, false) },
-]));
+export const embedArrowKeys: Extension = [
+	Prec.high(keymap.of([
+		{ key: 'ArrowDown', run: (v) => enterDrawn(v, true) },
+		{ key: 'ArrowUp', run: (v) => enterDrawn(v, false) },
+		{ key: 'Enter', run: (v) => atEdge(v, 'enter') },
+		{ key: 'Backspace', run: (v) => atEdge(v, 'backspace') },
+		{ key: 'Delete', run: (v) => atEdge(v, 'delete') },
+	])),
+	// Typing just before or after a drawn block starts a line of its own, rather than writing into its fences.
+	EditorView.inputHandler.of((view, from, to, text) => {
+		if (from !== to || !text) return false;
+		const edge = blockEdge(view, from);
+		if (!edge) return false;
+		if (edge.side === 'before') view.dispatch({ changes: { from, insert: `${text}\n` }, selection: { anchor: from + text.length }, scrollIntoView: true, userEvent: 'input.type' });
+		else view.dispatch({ changes: { from, insert: `\n${text}` }, selection: { anchor: from + 1 + text.length }, scrollIntoView: true, userEvent: 'input.type' });
+		return true;
+	}),
+];
+
+/** A drawn code block the cursor `pos` is just before (at its first character) or just after (its last). */
+function blockEdge(view: EditorView, pos: number): { side: 'before' | 'after'; from: number; to: number } | null {
+	for (const d of drawn(view)) {
+		if (!d.block) continue;
+		if (pos === d.from) return { side: 'before', from: d.from, to: d.to };
+		if (pos === d.to) return { side: 'after', from: d.from, to: d.to };
+	}
+	return null;
+}
+
+/**
+ * Enter, Backspace and Delete with the cursor just before or after a drawn block: Enter makes a line there (the
+ * cursor on it); Backspace after it, or Delete before it, opens its text rather than taking a character of its
+ * fences; Backspace before it, or Delete after it, joins a blank line only, else steps to the text beside.
+ */
+function atEdge(view: EditorView, key: 'enter' | 'backspace' | 'delete'): boolean {
+	const sel = view.state.selection.main;
+	if (!sel.empty) return false;
+	const edge = blockEdge(view, sel.head);
+	if (!edge) return false;
+	const doc = view.state.doc;
+	const at = sel.head;
+	if (key === 'enter') {
+		if (edge.side === 'before') view.dispatch({ changes: { from: at, insert: '\n' }, selection: { anchor: at }, scrollIntoView: true, userEvent: 'input' });
+		else view.dispatch({ changes: { from: at, insert: '\n' }, selection: { anchor: at + 1 }, scrollIntoView: true, userEvent: 'input' });
+		return true;
+	}
+	const into = (key === 'backspace') === (edge.side === 'after');
+	if (into) {
+		// Into the block's text: the end of its last line of YAML, or of its opening fence.
+		const line = edge.side === 'after' ? doc.lineAt(edge.to) : doc.lineAt(edge.from);
+		const anchor = edge.side === 'after' ? Math.max(edge.from, line.from - 1) : line.to;
+		view.dispatch({ selection: { anchor }, scrollIntoView: true, userEvent: 'select' });
+		return true;
+	}
+	// Out of the block, to the line beside it: a blank one goes, text is only stepped to.
+	if (edge.side === 'before') {
+		if (at === 0) return true;
+		const prev = doc.lineAt(at - 1);
+		if (prev.length === 0) view.dispatch({ changes: { from: prev.from, to: at }, selection: { anchor: prev.from }, userEvent: 'delete.backward' });
+		else view.dispatch({ selection: { anchor: prev.to }, userEvent: 'select' });
+		return true;
+	}
+	if (at === doc.length) return true;
+	const next = doc.lineAt(at + 1);
+	if (next.length === 0) view.dispatch({ changes: { from: at, to: next.to }, selection: { anchor: at }, userEvent: 'delete.forward' });
+	else view.dispatch({ selection: { anchor: next.from }, userEvent: 'select' });
+	return true;
+}
 
 /** What a plugin drew in this editor, where it is in the text, and the element the plugin was given. */
-function drawn(view: EditorView): { from: number; to: number; content: HTMLElement }[] {
-	const out: { from: number; to: number; content: HTMLElement }[] = [];
+function drawn(view: EditorView): { from: number; to: number; content: HTMLElement; block: boolean }[] {
+	const out: { from: number; to: number; content: HTMLElement; block: boolean }[] = [];
 	for (const el of view.contentDOM.querySelectorAll<HTMLElement>(':scope > .cm-code-block-widget, :scope > .cm-media-embed')) {
 		let pos: number;
 		try { pos = view.posAtDOM(el); } catch { continue; }
@@ -185,8 +250,8 @@ function drawn(view: EditorView): { from: number; to: number; content: HTMLEleme
 		const content = block ? el.querySelector<HTMLElement>(':scope > .cm-code-block-body') : el.firstElementChild instanceof HTMLElement && !el.firstElementChild.classList.contains('cm-embed-edit') ? el.firstElementChild : null;
 		if (!content) continue;
 		// A code block stands in for its lines; an embed sits below the end of its line.
-		if (block) { const b = view.lineBlockAt(pos); out.push({ from: b.from, to: b.to, content }); }
-		else out.push({ from: pos, to: pos, content });
+		if (block) { const b = view.lineBlockAt(pos); out.push({ from: b.from, to: b.to, content, block }); }
+		else out.push({ from: pos, to: pos, content, block });
 	}
 	return out;
 }
@@ -198,7 +263,8 @@ function enterDrawn(view: EditorView, down: boolean): boolean {
 	const target = view.moveVertically(sel, down).head;
 	if (target === head) return false;
 	const crossed = drawn(view)
-		.filter((d) => (down ? head <= d.from && target >= d.from && (d.from !== d.to || target > d.from) : head > d.to && target <= d.to))
+		// ↑ from just after a block (its last character) goes into it too.
+		.filter((d) => (down ? head <= d.from && target >= d.from && (d.from !== d.to || target > d.from) : (d.block ? head >= d.to : head > d.to) && target <= d.to))
 		.sort((a, b) => (down ? a.from - b.from : b.to - a.to));
 	for (const d of crossed) {
 		const ask = new CustomEvent('fen-enter', { cancelable: true, detail: { from: down ? 'above' : 'below' } });
