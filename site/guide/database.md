@@ -8,8 +8,8 @@ every case with its court and year, every reading with its week, every assignmen
 
 ## Making one
 
-Run **New database** from the Jetty. It makes `Untitled database.base` in the folder of the note you have open and
-opens it, showing every note. Rename it as you would a note. Databases are found in the Jetty's search like notes
+Run **New database** from the Jetty and give it a name. It makes `<name>.base` in the folder of the note you have
+open and opens it, showing every note. Rename it as you would a note. Databases are found in the Jetty's search like notes
 (type part of the name), under **Databases**.
 
 ## Choosing what it shows
@@ -136,8 +136,10 @@ A database can sit in a note, between your paragraphs:
   ```
   ````
 
-Type **/database** in a note to insert a block that shows the notes in the note's folder, ready to filter and
-group; **/embed a database** chooses one of your `.base` files and embeds it.
+Type **/database** in a note and give it a name: it makes `<name>.base` beside the note, a file of your pond like
+any other, and embeds it, showing the notes in the note's folder. The keyboard starts on its **Filter** button, as
+you'll usually want fewer notes than that. **/database written in this note** writes the same database as a block in
+the note, with no file of its own. **/embed a database** chooses one of your `.base` files and embeds it.
 
 Both work as a database in a pane does: filter, group, sort and edit values in the table. A change to the view is
 saved where it is written: in the `.base` file for an embed, in the block for a block, and the table stays as it

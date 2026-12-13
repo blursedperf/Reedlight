@@ -3854,8 +3854,16 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await workspace.getLeaf(false).openFile(made[3]!);
 		await sleep(100);
 		app.commands.executeCommandById('database:new');
-		await until(() => !!vault.getFileByPath('DB smoke other/Untitled database.base'), 2000);
-		if (!vault.getFileByPath('DB smoke other/Untitled database.base')) problems.push('New database did not make a file in the note\'s folder');
+		await until(() => !!document.querySelector('.modal-container input[type="text"]'), 2000);
+		const named = document.querySelector<HTMLInputElement>('.modal-container input[type="text"]');
+		if (!named) problems.push('New database did not ask for a name');
+		else {
+			named.value = 'Reading: week 3';
+			named.dispatchEvent(new Event('input', { bubbles: true }));
+			named.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+		}
+		await until(() => !!vault.getFileByPath('DB smoke other/Reading week 3.base'), 2000);
+		if (!vault.getFileByPath('DB smoke other/Reading week 3.base')) problems.push(`New database did not make the file named in the note's folder: ${vault.getFiles().filter((f) => f.extension === 'base').map((f) => f.path).join(', ')}`);
 		else if (workspace.activeLeaf?.view.getViewType() !== 'database') problems.push('the new database did not open');
 		for (const l of workspace.getLeavesOfType('database')) l.detach();
 		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
@@ -4363,7 +4371,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
-	await check('Database in a note: ![[x.base#View]] and a ```base block, in live preview and the reading view; ↑ ↓ from the text into them and out; changes saved to the file or the block; both from the slash menu', async () => {
+	await check('Database in a note: ![[x.base#View]] and a ```base block, in live preview and the reading view; ↑ ↓ from the text into them and out; changes saved to the file or the block; both from the slash menu, /database naming a new file, the keyboard on Filter', async () => {
 		const problems: string[] = [];
 		if (!app.plugins.getPlugin('database')) return `not loaded: ${app.plugins.loadError('database')}`;
 		const a = await vault.create('DB embed/Alpha.md', '---\ncourt: HL\nyear: 1932\n---\n');
@@ -4485,8 +4493,27 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 			cm.contentDOM.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
 			await sleep(100);
 		};
+		// /database asks for a name, makes the file beside the note, embeds it and puts the keyboard on Filter.
 		await slash('/database');
+		await until(() => !!document.querySelector('.modal-container input[type="text"]'), 2000);
+		const named = document.querySelector<HTMLInputElement>('.modal-container input[type="text"]');
+		if (!named) problems.push('/database did not ask for a name');
+		else {
+			named.value = 'To brief';
+			named.dispatchEvent(new Event('input', { bubbles: true }));
+			named.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+			await until(() => (document.activeElement as HTMLElement | null)?.dataset.focusKey === 'filter', 3000);
+			const made = vault.getFileByPath('DB embed/To brief.base');
+			if (!made || !(await vault.read(made)).startsWith('filters: file.inFolder("DB embed")\nviews:')) problems.push(`/database file: ${made ? await vault.read(made) : 'none'}`);
+			if (view.editor.getValue() !== 'Start\n![[To brief.base]]\n') problems.push(`/database embed: ${JSON.stringify(view.editor.getValue())}`);
+			const on = document.activeElement as HTMLElement | null;
+			if (on?.dataset.focusKey !== 'filter' || !on.closest('.cm-media-embed')) problems.push(`/database: the keyboard is on ${on?.dataset.focusKey ?? on?.className}, not the database's Filter`);
+		}
+		// One written in the note, as a block: the keyboard on its Filter too.
+		await slash('/database written');
+		await until(() => !!el.querySelector('.cm-code-block-widget [data-focus-key="filter"]') && (document.activeElement as HTMLElement | null)?.dataset.focusKey === 'filter', 3000);
 		if (!view.editor.getValue().includes('```base\nfilters: file.inFolder("DB embed")\nviews:')) problems.push(`slash block: ${JSON.stringify(view.editor.getValue())}`);
+		if (!(document.activeElement as HTMLElement | null)?.closest('.cm-code-block-widget')) problems.push('the block written by /database written did not take the keyboard to its Filter');
 		await slash('/embed a database');
 		const picker = document.querySelector<HTMLInputElement>('.modal-container .prompt-input');
 		if (!picker) problems.push('no database picker');

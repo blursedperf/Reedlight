@@ -2,7 +2,7 @@
  * Database: the pond's notes in a table, by their properties. A database is a `.base` file (the same YAML as
  * Obsidian's Bases) saying which notes to show, the columns, the sort and the grouping; it opens in a pane.
  */
-import { Notice, type OpenWhere, Plugin, type SearchResult, TFile, debounce, normalizePath, stringifyYaml } from '@fen/api';
+import { type App, Modal, Notice, type OpenWhere, Plugin, type SearchResult, Setting, TFile, debounce, normalizePath, stringifyYaml } from '@fen/api';
 import { replaceBlock } from './blocks';
 import { type Base, newBase } from './base';
 import { type PanelState, propertiesPanel } from './panel';
@@ -70,22 +70,24 @@ export default class DatabasePlugin extends Plugin {
 		});
 	}
 
-	/** A new database in the folder of the note open, showing every note; opened to be shaped. */
+	/** A new database, named first, in the folder of the note open, showing every note; opened to be shaped. */
 	private async create(): Promise<void> {
-		await this.make('Untitled database', newBase());
+		const name = await askName(this.app);
+		if (name !== null) await this.make(name, newBase());
 	}
 
 	/** A database of the notes that have `key`, grouped by its values (from the Properties panel). */
 	async databaseFor(key: string): Promise<void> {
 		const id = `note.${key}`;
-		await this.make(key.replace(/[\\/:*?"<>|#^[\]]/g, ' ').trim() || 'Property', {
+		await this.make(key, {
 			filters: { and: [`file.hasProperty(${JSON.stringify(key)})`] },
 			views: [{ type: 'table', name: key, order: ['file.name', id, 'file.folder'], groupBy: { property: id, direction: 'ASC' } }],
 		});
 	}
 
 	/** Save `base` as "<name>.base" (numbered if taken) in the folder of the note open, and open it. */
-	private async make(name: string, base: Base): Promise<void> {
+	private async make(typed: string, base: Base): Promise<void> {
+		const name = typed.replace(/[\\/:*?"<>|#^[\]]/g, ' ').replace(/\s+/g, ' ').trim() || 'Database';
 		const active = this.app.workspace.getActiveFile();
 		const folder = active?.parent && active.parent.path !== '/' ? active.parent.path : '';
 		const at = (n: number) => normalizePath(`${folder ? `${folder}/` : ''}${name}${n > 1 ? ` ${n}` : ''}.base`);
@@ -124,4 +126,25 @@ export default class DatabasePlugin extends Plugin {
 		const leaf = where === 'current' ? this.app.workspace.getLeaf(false) : this.app.workspace.getLeaf('split', where === 'below' ? 'horizontal' : 'vertical');
 		await leaf.openFile(file);
 	}
+}
+
+/** Asks what to call a new database; null if it was cancelled. */
+function askName(app: App): Promise<string | null> {
+	return new Promise((resolve) => {
+		const modal = new Modal(app);
+		let value = '';
+		let done = false;
+		const finish = (v: string | null) => { if (done) return; done = true; resolve(v); modal.close(); };
+		modal.setTitle('New database');
+		new Setting(modal.contentEl).setName('Name').addText((t) => {
+			t.setPlaceholder('Cases to brief').onChange((v) => { value = v; });
+			t.inputEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); finish(value); } });
+			window.setTimeout(() => t.inputEl.focus(), 0);
+		});
+		new Setting(modal.contentEl)
+			.addButton((b) => b.setButtonText('Cancel').onClick(() => finish(null)))
+			.addButton((b) => b.setButtonText('Create').setCta().onClick(() => finish(value)));
+		modal.onClose = () => { modal.contentEl.empty(); finish(null); };
+		modal.open();
+	});
 }

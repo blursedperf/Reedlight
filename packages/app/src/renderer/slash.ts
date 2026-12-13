@@ -6,7 +6,8 @@
  */
 import { syntaxTree } from '@codemirror/language';
 import { evaluate, formatNumber, looksLikeMath, prettyExpression } from './calc';
-import { type App, type Editor, type EditorPosition, EditorSuggest, type EditorSuggestContext, type EditorSuggestTriggerInfo, FuzzySuggestModal, type TFile, fuzzyScore, setIcon } from '@fen/api';
+import { type App, type Editor, type EditorPosition, EditorSuggest, type EditorSuggestContext, type EditorSuggestTriggerInfo, FuzzySuggestModal, Notice, type TFile, fuzzyScore, normalizePath, setIcon } from '@fen/api';
+import { NameModal } from './dialogs';
 
 /** Where the cursor goes in a template, and (optionally) where a selection from there ends. */
 export const CURSOR = '\u2038';
@@ -29,6 +30,8 @@ export interface SlashItem {
 	text?: (app: App) => string;
 	/** Or run something instead (after the "/query" is removed). */
 	run?: (app: App, editor: Editor) => void;
+	/** Something to do once `text` is in. */
+	after?: (app: App, editor: Editor) => void;
 	/** Only offered when this is true. */
 	when?: (app: App) => boolean;
 }
@@ -36,11 +39,69 @@ export interface SlashItem {
 /** The Database plugin is on: its items are offered. */
 const databases = (app: App) => app.plugins.enabledPlugins.has('database');
 
-/** A ```base block showing the notes in the folder of the note being written (every note, at the top of the pond). */
-function databaseBlock(app: App): string {
+/** A database's YAML showing the notes in the folder of the note being written (every note, at the top of the pond). */
+function databaseYaml(app: App): string {
 	const folder = app.workspace.getActiveFile()?.parent?.path ?? '';
 	const filter = folder && folder !== '/' ? `filters: file.inFolder(${JSON.stringify(folder)})\n` : '';
-	return `\`\`\`base\n${filter}views:\n  - type: table\n    name: Table\n\`\`\`\n${CURSOR}`;
+	return `${filter}views:\n  - type: table\n    name: Table\n`;
+}
+
+/** A ```base block of that database, written in the note. */
+function databaseBlock(app: App): string {
+	return `\`\`\`base\n${databaseYaml(app)}\`\`\`\n${CURSOR}`;
+}
+
+/**
+ * /database: asks for a name, saves "<name>.base" beside the note (numbered if taken, so it is a file of the pond
+ * like any other) and embeds it on a line of its own, with the keyboard on its Filter button.
+ */
+function newDatabase(app: App, editor: Editor): void {
+	const at = editor.getCursor();
+	const note = app.workspace.getActiveFile();
+	new NameModal(app, 'New database', '', 'Create', (typed) => {
+		void (async () => {
+			const name = typed.replace(/[\\/:*?"<>|#^[\]]/g, ' ').replace(/\s+/g, ' ').trim() || 'Database';
+			const folder = note?.parent && note.parent.path !== '/' ? `${note.parent.path}/` : '';
+			const path = (n: number) => normalizePath(`${folder}${name}${n > 1 ? ` ${n}` : ''}.base`);
+			let n = 1;
+			while (app.vault.getAbstractFileByPath(path(n))) n++;
+			let file: TFile;
+			try { file = await app.vault.create(path(n), databaseYaml(app)); } catch (e) { new Notice(`The database could not be made: ${e instanceof Error ? e.message : String(e)}`); return; }
+			const link = `![[${app.metadataCache.fileToLinktext(file, note?.path ?? '', false)}]]`;
+			const line = editor.getLine(at.line);
+			if (line.trim()) {
+				editor.replaceRange(`\n\n${link}\n`, { line: at.line, ch: line.length });
+				editor.setCursor({ line: at.line + 3, ch: 0 });
+			} else {
+				editor.replaceRange(`${link}\n`, { line: at.line, ch: 0 }, { line: at.line, ch: line.length });
+				editor.setCursor({ line: at.line + 1, ch: 0 });
+			}
+			editor.focus();
+			focusFilter(editor);
+		})();
+	}).open();
+}
+
+/**
+ * Once the database just put before the cursor is drawn, the keyboard to its Filter button: a database of every
+ * note is seldom what is meant, and from below its rows it would be a long way up.
+ */
+export function focusFilter(editor: Editor): void {
+	const cm = editor.cm;
+	const until = Date.now() + 3000;
+	const look = () => {
+		const head = cm.state.selection.main.head;
+		let best: { pos: number; el: HTMLElement } | null = null;
+		for (const el of cm.contentDOM.querySelectorAll<HTMLElement>(':scope > .cm-media-embed, :scope > .cm-code-block-widget')) {
+			let pos: number;
+			try { pos = cm.posAtDOM(el); } catch { continue; }
+			if (pos <= head && (!best || pos > best.pos)) best = { pos, el };
+		}
+		const filter = best?.el.querySelector<HTMLElement>('.database-toolbar [data-focus-key="filter"]');
+		if (filter) { filter.focus(); return; }
+		if (Date.now() < until) window.setTimeout(look, 50);
+	};
+	window.setTimeout(look, 50);
 }
 
 /** The pond's databases, to choose one to embed. */
@@ -78,8 +139,12 @@ export const SLASH_ITEMS: SlashItem[] = [
 	{ id: 'code', name: 'Code block', icon: 'code', aliases: ['fence', 'pre'], hint: '```', kind: 'block', text: () => `\`\`\`\n${CURSOR}\n\`\`\`` },
 	{ id: 'divider', name: 'Divider', icon: 'minus', aliases: ['hr', 'rule', 'line', 'separator'], hint: '---', kind: 'block', text: () => `---\n${CURSOR}` },
 	{
-		id: 'database', name: 'Database', icon: 'table-2', aliases: ['base', 'table of notes', 'query', 'properties', 'bases'], hint: '```base', kind: 'block',
-		when: databases, text: databaseBlock,
+		id: 'database', name: 'Database', icon: 'table-2', aliases: ['base', 'table of notes', 'query', 'properties', 'bases', 'new database'], hint: 'New .base file', kind: 'block',
+		when: databases, run: newDatabase,
+	},
+	{
+		id: 'database-block', name: 'Database written in this note', icon: 'table-2', aliases: ['base', 'bases', 'block', 'inline database'], hint: '```base', kind: 'block',
+		when: databases, text: databaseBlock, after: (_app, editor) => focusFilter(editor),
 	},
 	{
 		id: 'database-embed', name: 'Embed a database', icon: 'table', aliases: ['base', 'bases', 'embed'], hint: '![[….base]]', kind: 'inline',
@@ -248,6 +313,7 @@ export function applySlashItem(app: App, editor: Editor, item: SlashItem, start:
 	const text = item.text!(app);
 	if (item.kind === 'inline') {
 		insertTemplate(editor, text, start, end);
+		item.after?.(app, editor);
 		return;
 	}
 	if (item.kind === 'line') {
@@ -268,6 +334,7 @@ export function applySlashItem(app: App, editor: Editor, item: SlashItem, start:
 	const tail = after.trim() ? `\n\n${after.trimStart()}` : after;
 	editor.replaceRange('', { line: start.line, ch: 0 }, { line: start.line, ch: line.length });
 	insertTemplate(editor, `${lead}${text}${tail}`, { line: start.line, ch: 0 }, { line: start.line, ch: 0 });
+	item.after?.(app, editor);
 }
 
 function inCodeOrProperties(editor: Editor, pos: number): boolean {

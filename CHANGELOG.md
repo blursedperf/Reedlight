@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **/database makes a database you can find.** Typing **/database** in a note asks for a name, saves `<name>.base` beside the note (in the pond like any other file) and embeds it, with the keyboard on its **Filter** button rather than below every row. **New database** in the Jetty asks for a name too, instead of making *Untitled database*. The old block written into the note is still there as **/database written in this note**, and starts on **Filter** as well.
+
 ## v1.13.0
 
 - **Arrow into a database in a note.** **↓** on the line above a database in a note (a `![[…base]]` embed or a ```` ```base ```` block) goes to its toolbar, and **↑** on the line below goes to its last row; **↑** from the toolbar or **↓** from the last row brings you back to the text. Before, the arrows went past an embed, or opened the block's YAML. For plugins: ↑ and ↓ send a cancellable `fen-enter` event (`detail.from`: `above` or `below`) to the element a code block processor or `registerEmbed` drew into; cancel it to take the keyboard, and dispatch a bubbling, cancellable `fen-leave` event (`detail.down`) to give it back.
