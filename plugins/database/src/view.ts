@@ -140,6 +140,12 @@ export class DatabaseBody extends Component {
 		this.registerEvent(cache.on('changed', () => this.redraw()));
 		this.registerEvent(cache.on('deleted', () => this.redraw()));
 		this.registerEvent(this.app.vault.on('rename', () => this.redraw()));
+		// ⌘N (New note) with the focus in the database: a note for it, as New in the toolbar.
+		this.registerDomEvent(this.contentEl, 'fen-new-note' as keyof HTMLElementEventMap, (e) => {
+			if (!this.base) return;
+			e.preventDefault();
+			this.newNote(this.shownColumns);
+		});
 		this.registerDomEvent(this.contentEl, 'keydown', (e) => {
 			if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).closest('input')) {
 				e.preventDefault();
@@ -209,7 +215,8 @@ export class DatabaseBody extends Component {
 		const top = scroller?.scrollTop ?? 0;
 		const left = scroller?.scrollLeft ?? 0;
 		const active = document.activeElement as HTMLElement | null;
-		const focusKey = active && el.contains(active) ? active.closest<HTMLElement>('[data-focus-key]')?.dataset.focusKey : undefined;
+		const focusKey = this.focusNext ?? (active && el.contains(active) ? active.closest<HTMLElement>('[data-focus-key]')?.dataset.focusKey : undefined);
+		this.focusNext = null;
 		const caret = active instanceof HTMLInputElement && el.contains(active) && /^(text|search)$/.test(active.type) ? [active.selectionStart, active.selectionEnd] as const : null;
 		el.empty();
 		if (!this.base) {
@@ -219,6 +226,7 @@ export class DatabaseBody extends Component {
 			return;
 		}
 		const result = run(this.base, this.view, pondRows(this.app));
+		this.shownColumns = result.columns;
 		// More than one line in a cell: values wrap, cut short with … after that many lines (0: never).
 		const lines = linesOf(this.view);
 		el.toggleClass('has-lines', lines !== 1);
@@ -302,6 +310,7 @@ export class DatabaseBody extends Component {
 		count.createSpan({ cls: 'database-count-word', text: result.total === 1 ? ' note' : ' notes' });
 		this.button(bar, 'New', 'plus', 'Add a note to this database: name it, then fill in its properties here', 'new-note', () => this.newNote(result.columns));
 		if (this.opts.open) this.button(bar, '', 'external-link', `Open ${this.source.name} in a pane`, 'open', () => this.opts.open!());
+		this.toolbarKeys(bar);
 		this.filterEditor(el);
 		this.sortEditor(el);
 		this.placePopovers();
@@ -489,6 +498,40 @@ export class DatabaseBody extends Component {
 		const list = this.compiledFilters(this.filterRows);
 		if (JSON.stringify(list) === JSON.stringify(filterList(this.view)) && mode === filterMode(this.view)) { this.render(); return; }
 		await this.change(withFilters(this.view, list, mode));
+	}
+
+	/**
+	 * Keys in the toolbar: ← → between its buttons, ↓ into the table (the cell last used) or the board, when no
+	 * drop-down of the toolbar is open.
+	 */
+	private toolbarKeys(bar: HTMLElement): void {
+		bar.addEventListener('keydown', (e) => {
+			if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+			const at = e.target as HTMLElement;
+			const buttons = [...bar.querySelectorAll<HTMLElement>('button')].filter((b) => b.offsetParent !== null);
+			const i = buttons.indexOf(at);
+			if (i === -1) return;
+			if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+				e.preventDefault();
+				buttons[(i + (e.key === 'ArrowLeft' ? buttons.length - 1 : 1)) % buttons.length]?.focus();
+			} else if (e.key === 'ArrowDown' && !this.filtersOpen && !this.sortsOpen) {
+				e.preventDefault();
+				this.focusContent();
+			}
+		});
+	}
+
+	/** Into the notes from above: the table's cell last used (else its first), or the board's card. */
+	private focusContent(): void {
+		const el = this.contentEl;
+		const cell = (this.activeKey && el.querySelector<HTMLElement>(`.database-table [data-focus-key="${CSS.escape(this.activeKey)}"]`)) || el.querySelector<HTMLElement>('.database-table tbody td');
+		if (cell) { this.focusCell(cell); return; }
+		(el.querySelector<HTMLElement>('.database-card[tabindex="0"]') ?? el.querySelector<HTMLElement>('.database-card') ?? el.querySelector<HTMLElement>('.database-group-toggle'))?.focus();
+	}
+
+	/** Up out of the notes, to the toolbar's first button. */
+	private focusToolbar(): void {
+		[...this.contentEl.querySelectorAll<HTMLElement>('.database-toolbar button')].find((b) => b.offsetParent !== null)?.focus();
 	}
 
 	/**
@@ -689,6 +732,9 @@ export class DatabaseBody extends Component {
 					e.preventDefault();
 					const r = b.getBoundingClientRect();
 					this.headingMenu(col, { x: r.left, y: r.bottom });
+				} else if (e.key === 'ArrowUp') {
+					e.preventDefault();
+					this.focusToolbar();
 				} else if (e.key === 'ArrowDown') {
 					e.preventDefault();
 					this.focusCell(table.querySelector<HTMLElement>(`tbody td[data-col="${CSS.escape(col)}"]`));
@@ -753,6 +799,10 @@ export class DatabaseBody extends Component {
 
 	/** The cell Tab returns to, kept across redraws. */
 	private activeKey: string | null = null;
+	/** The control to focus once the view is drawn again, when it is not the one focused now (a card moved by keys). */
+	private focusNext: string | null = null;
+	/** The columns drawn last, for ⌘N's New. */
+	private shownColumns: string[] = [];
 
 	private rove(td: HTMLElement): void {
 		for (const c of this.contentEl.querySelectorAll<HTMLElement>('.database-table td[tabindex="0"]')) if (c !== td) c.tabIndex = -1;
@@ -1334,6 +1384,28 @@ export class DatabaseBody extends Component {
 			});
 		}
 		if (drawn > MAX_ROWS) parent.createDiv({ cls: 'database-more', text: `The first ${MAX_ROWS.toLocaleString()} notes are shown: filter to see the rest.` });
+		// One Tab stop on the board: the card last used, else the first; the arrows move between them.
+		const all = [...board.querySelectorAll<HTMLElement>('.database-card')];
+		const stop = all.find((c) => c.dataset.focusKey === this.activeKey) ?? all[0];
+		for (const c of all) c.tabIndex = c === stop ? 0 : -1;
+	}
+
+	/** The card to go to from `card` by an arrow key: up and down its column, left and right to the next column with cards. */
+	private cardFrom(card: HTMLElement, key: string): HTMLElement | null {
+		const column = card.closest<HTMLElement>('.database-board-column')!;
+		const mine = [...column.querySelectorAll<HTMLElement>('.database-card')];
+		const at = mine.indexOf(card);
+		if (key === 'ArrowUp') return mine[at - 1] ?? null;
+		if (key === 'ArrowDown') return mine[at + 1] ?? null;
+		if (key === 'Home') return mine[0] ?? null;
+		if (key === 'End') return mine[mine.length - 1] ?? null;
+		const columns = [...column.parentElement!.querySelectorAll<HTMLElement>('.database-board-column')];
+		const step = key === 'ArrowLeft' ? -1 : 1;
+		for (let i = columns.indexOf(column) + step; i >= 0 && i < columns.length; i += step) {
+			const cards = [...columns[i]!.querySelectorAll<HTMLElement>('.database-card')];
+			if (cards.length) return cards[Math.min(at, cards.length - 1)]!;
+		}
+		return null;
 	}
 
 	/** A note's card: its name (which opens it) and the view's other columns, as the table draws them. */
@@ -1358,10 +1430,31 @@ export class DatabaseBody extends Component {
 			m.showAtPosition(at);
 		};
 		card.addEventListener('contextmenu', (e) => { e.preventDefault(); menu(e); });
+		card.addEventListener('focus', () => {
+			for (const c of card.closest('.database-board')?.querySelectorAll<HTMLElement>('.database-card') ?? []) c.tabIndex = c === card ? 0 : -1;
+			this.activeKey = card.dataset.focusKey ?? null;
+		});
 		card.addEventListener('keydown', (e) => {
 			if (e.target !== card) return;
-			if (e.key === 'Enter') { e.preventDefault(); void this.openNote(r.path, e.metaKey || e.ctrlKey); }
-			else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { e.preventDefault(); const b = card.getBoundingClientRect(); menu({ x: b.left, y: b.bottom }); }
+			if (e.key === 'Enter') { e.preventDefault(); void this.openNote(r.path, e.metaKey || e.ctrlKey); return; }
+			if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { e.preventDefault(); const b = card.getBoundingClientRect(); menu({ x: b.left, y: b.bottom }); return; }
+			if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+			// ⌥← ⌥→ (Alt): the card to the column beside, taking its value, and the keyboard with it.
+			if (e.altKey) {
+				if (!key || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+				e.preventDefault();
+				const to = columns[columns.indexOf(col) + (e.key === 'ArrowLeft' ? -1 : 1)];
+				if (!to) return;
+				this.focusNext = `card:${to.label}:${r.path}`;
+				this.activeKey = this.focusNext;
+				void this.moveCard(r.path, key, col, to);
+				return;
+			}
+			if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+			e.preventDefault();
+			const next = this.cardFrom(card, e.key);
+			if (next) next.focus();
+			else if (e.key === 'ArrowUp') this.focusToolbar();
 		});
 		if (!key) return;
 		card.draggable = true;

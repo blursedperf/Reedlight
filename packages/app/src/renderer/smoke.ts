@@ -4257,6 +4257,67 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('Database keys: ← → along the toolbar, ↓ into the notes, ↑ from a heading back to it; on a board the arrows move between cards, ⌥→ moves a card and the keyboard with it; ⌘N in a database is its New', async () => {
+		const problems: string[] = [];
+		if (!app.plugins.getPlugin('database')) return `not loaded: ${app.plugins.loadError('database')}`;
+		const made = [
+			await vault.create('DB keys/A one.md', '---\nstatus: Doing\n---\n'),
+			await vault.create('DB keys/A two.md', '---\nstatus: Doing\n---\n'),
+			await vault.create('DB keys/B one.md', '---\nstatus: Done\n---\n'),
+		];
+		await until(() => made.every((f) => app.metadataCache.getFileCache(f)?.frontmatter), 3000);
+		const base = await vault.create('DB keys/Keys.base', 'filters: file.inFolder("DB keys")\nviews:\n  - type: table\n    name: T\n    order: [file.name, note.status]\n  - type: kanban\n    name: B\n    order: [file.name, note.status]\n    groupBy:\n      property: note.status\n      direction: ASC\n');
+		const leaf = workspace.getLeaf('tab');
+		await leaf.openFile(base);
+		await sleep(250);
+		const el = leaf.view.containerEl;
+		const at = () => document.activeElement as HTMLElement | null;
+		const where = () => at()?.dataset.focusKey ?? at()?.className ?? 'nothing';
+		const key = async (k: string, opts: KeyboardEventInit = {}) => { at()?.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...opts })); await sleep(60); };
+		// The table: the toolbar's Filter, → to the next button, ↓ into the table, ↑ to the heading, ↑ to the toolbar.
+		el.querySelector<HTMLElement>('[data-focus-key="filter"]')?.focus();
+		await key('ArrowRight');
+		if (where() !== 'group') problems.push(`→ in the toolbar went to ${where()}`);
+		await key('ArrowDown');
+		if (!at()?.matches('.database-table tbody td')) problems.push(`↓ from the toolbar went to ${where()}`);
+		await key('ArrowUp');
+		if (!at()?.matches('.database-heading')) problems.push(`↑ from the first row went to ${where()}`);
+		await key('ArrowUp');
+		if (!at()?.closest('.database-toolbar')) problems.push(`↑ from a heading went to ${where()}, not the toolbar`);
+		// ⌘N (the New note command) with the focus in the database: its own New box.
+		app.commands.executeCommandById('app:new-note');
+		await sleep(80);
+		const title = document.querySelector('.modal-container .modal-title')?.textContent ?? '';
+		if (!title.includes('New note in Keys')) problems.push(`⌘N in a database opened "${title}"`);
+		document.querySelector<HTMLElement>('.modal-container .modal')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		document.querySelector('.modal-container') && (document.querySelector<HTMLElement>('.modal-container button')?.click());
+		await sleep(80);
+		// The board view: one Tab stop; ↓ ↑ in a column, → to the next column, ⌥→ moves the card.
+		el.querySelector<HTMLElement>('[data-focus-key="view-1"]')?.click();
+		await sleep(300);
+		const stops = el.querySelectorAll('.database-card[tabindex="0"]').length;
+		if (stops !== 1) problems.push(`${stops} cards in the Tab order`);
+		const card = (path: string) => el.querySelector<HTMLElement>(`.database-card[data-path="${path}"]`);
+		card('DB keys/A one.md')?.focus();
+		await key('ArrowDown');
+		if (at() !== card('DB keys/A two.md')) problems.push(`↓ on a card went to ${where()}`);
+		await key('ArrowRight');
+		if (at() !== card('DB keys/B one.md')) problems.push(`→ on a card went to ${where()}`);
+		await key('ArrowLeft');
+		card('DB keys/A one.md')?.focus();
+		await key('ArrowRight', { altKey: true });
+		const moved = await until(() => app.metadataCache.getFileCache(made[0]!)?.frontmatter?.status === 'Done', 2000);
+		if (!moved) problems.push(`⌥→ did not move the card: ${JSON.stringify(app.metadataCache.getFileCache(made[0]!)?.frontmatter)}`);
+		await until(() => at()?.dataset.path === 'DB keys/A one.md' && !!at()?.closest('[data-column="Done"]'), 2000);
+		if (at()?.dataset.path !== 'DB keys/A one.md' || !at()?.closest('[data-column="Done"]')) problems.push(`after ⌥→ the keyboard was on ${where()}`);
+		for (const l of workspace.getLeavesOfType('database')) l.detach();
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		await sleep(100);
+		const folder = vault.getAbstractFileByPath('DB keys');
+		if (folder) await vault.delete(folder, true);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('Database: Layout sets the lines in a cell (values wrap, then …) and how many notes are shown ("10 of 12"), saved to the file', async () => {
 		const problems: string[] = [];
 		if (!app.plugins.getPlugin('database')) return `not loaded: ${app.plugins.loadError('database')}`;

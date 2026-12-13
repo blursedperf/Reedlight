@@ -680,6 +680,11 @@ export function registerCore(app: App): { reveal(): void } {
 		run: (ctx) => {
 			const folder = ctx.args.folder instanceof TFolder ? ctx.args.folder : app.fileManager.getNewFileParent(workspace.getActiveFile()?.path ?? '');
 			if (typeof ctx.args.name === 'string') return createNote(app, folder, ctx.args.name);
+			// Plain ⌘N: what has the keyboard may make the note its own way (a database adds one to itself), by
+			// cancelling a "fen-new-note" event sent from it.
+			const at = document.activeElement;
+			if (!(ctx.args.folder instanceof TFolder) && !ctx.args.note && at && at !== document.body
+				&& !at.dispatchEvent(new CustomEvent('fen-new-note', { bubbles: true, cancelable: true }))) return undefined;
 			// For a plugin's "new note" (a database's New): properties to start with, a title, and whether to open it.
 			const opts = (ctx.args.note && typeof ctx.args.note === 'object' ? ctx.args.note : undefined) as NewNoteOptions | undefined;
 			new NewNoteModal(app, folder, notePlaces(app, String(app.config.archiveFolder || 'Archive')), opts).open();

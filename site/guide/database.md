@@ -76,6 +76,9 @@ without one) comes last.
 - **Drag a card** to another column, or right-click it (the menu key, Shift+F10) and choose **Move to…**: the note's
   property becomes that column's value. A list keeps its other items; *No …* takes the property out. **⌘Z** (Ctrl+Z)
   undoes it.
+- **From the keyboard**: the board is one Tab stop. **↑ ↓** move between cards in a column (**Home** and **End** to its
+  ends), **← →** to the next column with cards, and **↑** from the top card to the toolbar. **⌥←** and **⌥→**
+  (Alt+← and Alt+→) move the card to the column beside it, and you stay on it.
 - **Filter** and **Sort** work as they do for a table, sorting the cards within each column.
 
 The board is saved as `type: kanban` in the file; choose **Table** to go back, still grouped. Obsidian shows a view
@@ -96,6 +99,9 @@ doesn't match, a message says so.
 Change a note's properties right in the table, without opening it:
 
 - **Arrow keys** move between cells (Tab goes into the table and out again; Home and End go to the ends of a row).
+  **↑** from the top row reaches the column headings, and **↑** again the toolbar, where **← →** move between its
+  buttons and **↓** goes back into the table.
+- **⌘N** (Ctrl+N) with the keyboard in a database is its **New**: the note is added to it, as above.
 - A **click** on a value (or **Enter**, or F2) edits the cell in a field: **Enter** keeps it, **Tab** keeps it and moves to
   the next cell, **Esc** puts it back. Or just start typing on a cell to replace its value.
 - A **list** is edited as chips, as in a note's properties: type an item and press **Enter** (or a comma) to add it,
