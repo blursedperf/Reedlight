@@ -1001,6 +1001,53 @@ export async function runSmoke(app: App): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('properties: the arrows step over the table, never into its YAML; Edit as YAML still shows it, and arrows move in it then', async () => {
+		const problems: string[] = [];
+		const note = await vault.create('Arrows over properties.md', '---\ncourt: HCA\nyear: 1932\n---\nFirst line\nSecond\n');
+		const leaf = workspace.getLeaf(false);
+		await leaf.openFile(note);
+		await sleep(200);
+		const view = leaf.view as MarkdownView;
+		const cm = view.editor.cm;
+		const key = (el: EventTarget, k: string) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+		const table = () => !!view.contentEl.querySelector('.cm-properties .metadata-properties');
+		const head = () => cm.state.selection.main.head;
+		const body = view.editor.getValue().indexOf('First line');
+		cm.focus();
+		// Moves that land in the block, or on its edge, as the arrows, Home and Page Up make them.
+		for (const [name, from, to] of [['← from the text', body, body - 1], ['↑ from the text', body + 3, 8], ['→ from the start', 0, body - 1], ['↓ from the start', 0, 6]] as const) {
+			cm.dispatch({ selection: { anchor: from } });
+			cm.dispatch({ selection: { anchor: to }, userEvent: 'select' });
+			await sleep(20);
+			const want = from === 0 ? body : 0;
+			if (!table() || head() !== want) problems.push(`${name}: cursor at ${head()} (wanted ${want}), table drawn ${table()}`);
+		}
+		// The keys themselves: ← at the text's start goes to the table's Add property, → from the note's start to the text.
+		cm.dispatch({ selection: { anchor: body } });
+		key(cm.contentDOM, 'ArrowLeft');
+		await sleep(30);
+		if (!document.activeElement?.classList.contains('metadata-add-button')) problems.push(`← at the text's start went to ${document.activeElement?.className}, cursor ${head()}`);
+		cm.focus();
+		cm.dispatch({ selection: { anchor: 0 } });
+		key(cm.contentDOM, 'ArrowRight');
+		await sleep(30);
+		if (head() !== body || !table()) problems.push(`→ from the note's start: cursor ${head()}, table ${table()}`);
+		key(cm.contentDOM, 'ArrowDown');
+		await sleep(30);
+		if (cm.state.doc.lineAt(head()).text !== 'Second' || !table()) problems.push(`↓ from the first line: on ${JSON.stringify(cm.state.doc.lineAt(head()).text)}, table ${table()}`);
+		// Edit as YAML: the YAML shows, and the arrows move within it.
+		view.contentEl.querySelector<HTMLElement>('.metadata-yaml-button')?.click();
+		await sleep(30);
+		if (table()) problems.push('Edit as YAML left the table drawn');
+		key(cm.contentDOM, 'ArrowDown');
+		await sleep(30);
+		if (table() || cm.state.doc.lineAt(head()).text !== 'year: 1932') problems.push(`↓ in the YAML: on ${JSON.stringify(cm.state.doc.lineAt(head()).text)}, table ${table()}`);
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		await sleep(80);
+		await vault.delete(note);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('properties: "Add property" at the top of a note, reached from the keyboard (↑ from the text or the table, ↓ from the title)', async () => {
 		const problems: string[] = [];
 		const note = await vault.create('Add property keys.md', 'First line\nSecond\n');

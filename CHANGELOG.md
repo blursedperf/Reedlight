@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The arrows no longer open a note's properties as YAML.** **←** at the start of the text, or **→** and **↓** from the very top of a note, moved the cursor into the properties block and showed its raw YAML. The arrows (and Home, Page Up and the like) now step over the table: **←** at the start of the text goes to its *Add property*, as **↑** does, and **→** or **↓** from the top goes to the text. *Edit as YAML* still shows it, and the arrows move within it then.
+
 ## v1.14.1
 
 - **Saves on Windows wait for a file another program holds.** When an antivirus scan, the search indexer or OneDrive had a note or database open for a moment, saving it (or deleting, moving or renaming it) failed with "operation not permitted" and the change was not written. Reedlight now tries again for up to about a second before giving up.

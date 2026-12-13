@@ -10,7 +10,7 @@
  * mistake can be seen.
  */
 import { redo, undo } from '@codemirror/commands';
-import { type EditorState, type Extension, Prec, StateEffect, StateField } from '@codemirror/state';
+import { EditorSelection, EditorState, type Extension, Prec, StateEffect, StateField } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, WidgetType, keymap } from '@codemirror/view';
 import { type Document, isMap, isScalar, parseDocument } from 'yaml';
 import { setIcon } from './icons';
@@ -675,6 +675,26 @@ function isEditingFrontmatter(state: EditorState, range: { from: number; to: num
 	return state.selection.ranges.some((r) => !(r.empty && r.head === 0) && r.from <= range.to && r.to >= range.from);
 }
 
+/**
+ * The arrows (and Home, End, Page Up and the like) step over the properties table rather than into its YAML: a cursor
+ * moved from the text to inside the block, or to its edge, goes on past it (to the text below, or to the note's start
+ * above it). Only keyboard moves are kept out (CodeMirror marks them "select"); "Edit as YAML", a click in the YAML,
+ * a search and a move within the YAML once it shows are left alone, and so is a selection made with Shift.
+ */
+const stepOverProperties = EditorState.transactionFilter.of((tr) => {
+	if (tr.docChanged || !tr.selection || !tr.isUserEvent('select') || tr.isUserEvent('select.pointer')) return tr;
+	const range = frontmatterRange(tr.startState);
+	if (!range || isEditingFrontmatter(tr.startState, range)) return tr;
+	const before = tr.startState.selection.main;
+	const after = tr.newSelection.main;
+	if (!after.empty || after.head === 0 || after.head > range.to) return tr;
+	const body = bodyStart(tr.startState);
+	// Back from the text: to the note's start, above the table (where a note opens); on from its start: to the text.
+	const to = after.head < before.head ? 0 : body;
+	if (to === before.head) return [];
+	return { selection: EditorSelection.cursor(to), scrollIntoView: true, effects: tr.effects, userEvent: 'select' };
+});
+
 /** The button that adds a note's first property, under its title. */
 class AddPropertyWidget extends WidgetType {
 	override eq(other: WidgetType): boolean { return other instanceof AddPropertyWidget; }
@@ -741,12 +761,22 @@ function topControlKeys(view: EditorView, el: HTMLElement): void {
 	});
 }
 
-/** ↑ on the first line of the text goes to the add-property control (and from there to the title). */
+/** ↑ on the first line of the text (or ← at its very start) goes to the add-property control, and from there to the title. */
 const upToTopControl = Prec.highest(keymap.of([{
 	key: 'ArrowUp',
 	run: (view) => {
 		const sel = view.state.selection.main;
 		if (!sel.empty || view.state.doc.lineAt(sel.head).number !== firstBodyLine(view.state)) return false;
+		const el = topControl(view);
+		if (!el) return false;
+		el.focus();
+		return true;
+	},
+}, {
+	key: 'ArrowLeft',
+	run: (view) => {
+		const sel = view.state.selection.main;
+		if (!sel.empty || !frontmatterRange(view.state) || sel.head !== bodyStart(view.state)) return false;
 		const el = topControl(view);
 		if (!el) return false;
 		el.focus();
@@ -779,7 +809,7 @@ export function propertiesPreview(source?: PropertySource): Extension {
 			if (isEditingFrontmatter(tr.startState, range) === isEditingFrontmatter(tr.state, range)) return deco;
 			return build(tr.state, source);
 		},
-		provide: (f) => [EditorView.decorations.from(f), upToTopControl],
+		provide: (f) => [EditorView.decorations.from(f), upToTopControl, stepOverProperties],
 	});
 }
 
