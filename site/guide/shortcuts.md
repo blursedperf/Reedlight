@@ -48,6 +48,7 @@ Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings i
 | **⇧⌘Enter** | Zoom the pane |
 | **⌘W** / **⇧⌘T** | Close the tab / reopen it |
 | **Ctrl+Tab** / **Ctrl+Shift+Tab** | Next / previous tab |
+| **⌥←** / **⌥→** on a tab | Move the tab one place along (also *Move tab one place left/right*) |
 
 ## Recordings and PDFs
 

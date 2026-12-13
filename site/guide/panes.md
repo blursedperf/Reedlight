@@ -20,7 +20,7 @@ From the Jetty, **⌘Enter** opens a result to the right and **⌥Enter** below.
 in step as you type, each with its own cursor.
 
 With a mouse, drag a tab along its bar to reorder it, onto another pane to move it (its edges split it), or to an
-edge of the window.
+edge of the window. From the keyboard, **⌥←** or **⌥→** (Alt on Windows and Linux) on a tab moves it one place along.
 
 ## Looseleaf tabs
 

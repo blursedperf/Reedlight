@@ -1408,6 +1408,35 @@ export async function runSmoke(app: App): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('tabs: ⌥← ⌥→ on a tab moves it one place along its pane, the keyboard with it; the commands move the tab open', async () => {
+		const problems: string[] = [];
+		const files = [await vault.create('Tab A.md', 'A'), await vault.create('Tab B.md', 'B'), await vault.create('Tab C.md', 'C')];
+		const leaves = [];
+		for (const f of files) { const l = workspace.getLeaf('tab'); await l.openFile(f); leaves.push(l); }
+		const b = leaves[1]!;
+		const tabs = b.parent!;
+		const place = () => tabs.children.indexOf(b);
+		const start = place();
+		workspace.setActiveLeaf(b, { focus: false });
+		b.tabHeaderEl.focus();
+		b.tabHeaderEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true, bubbles: true, cancelable: true }));
+		await sleep(60);
+		if (place() !== start + 1) problems.push(`⌥→ put the tab at ${place()}, from ${start}`);
+		if (document.activeElement !== b.tabHeaderEl) problems.push('the tab lost the keyboard as it moved');
+		if (workspace.activeLeaf !== b || (b.view as MarkdownView).file?.path !== 'Tab B.md') problems.push(`⌥→ on the tab also did something else: open ${(workspace.activeLeaf?.view as MarkdownView | undefined)?.file?.path}, the tab showing ${(b.view as MarkdownView).file?.path}`);
+		b.tabHeaderEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', altKey: true, bubbles: true, cancelable: true }));
+		await sleep(60);
+		if (place() !== start) problems.push(`⌥← put the tab at ${place()}, not back at ${start}`);
+		app.commands.executeCommandById('app:move-tab-left-in-pane');
+		await sleep(60);
+		if (place() !== start - 1) problems.push(`Move tab one place left put it at ${place()}, from ${start}`);
+		for (const l of leaves) l.detach();
+		await sleep(80);
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		for (const f of files) await vault.delete(f);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	// Live preview (Phase 3).
 	await check('live preview formats away from the cursor; only what the cursor touches shows its marks', async () => {
 		const file = await vault.create('Live.md', '# Heading\n\nSome **bold** and *em* and `code` and ==hi==.\n\nA [link](Welcome.md) and [[Welcome|home]].\n\n- bullet\n- [ ] task\n\n> quote\n\n---\n\nEnd');

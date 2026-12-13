@@ -4,6 +4,7 @@
 
 - **Open any right-click menu from the keyboard.** **⇧F10** (or the menu key) opens the menu of what you're on, its first item ready: in the text, at the cursor, with spelling fixes for the word you're in; on a tab, a plank's row, a PDF or an embed, their own. A Mac keyboard had no way to these menus before, so spelling fixes and *Copy link to this page* needed a mouse.
 - **The Daily planner from the keyboard.** **← →** step a day, week or month, **T** goes to today, **D W M** switch the view. The calendars are one Tab stop with the arrows moving a day or a week (into the next month as you go), **Enter** to show a day and **⌘Enter** to open its note. The hours are one Tab stop: **↑ ↓** and **Enter** to start a time block there.
+- **Move a tab along its pane from the keyboard.** **⌥←** / **⌥→** on a tab moves it one place, as dragging it does; also *Move tab one place left* and *right* in the commands.
 - **A database block's text from the keyboard again.** Since the arrows went into a database in a note, its **</>** button (to show the block's text) was out of reach; it is now the toolbar's last stop for **← →**.
 
 ## v1.13.2

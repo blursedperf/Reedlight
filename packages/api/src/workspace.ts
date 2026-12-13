@@ -302,6 +302,21 @@ export class WorkspaceTabs extends WorkspaceItem {
 		window.setTimeout(done, 400);
 	}
 
+	/** Move `leaf` one place along the strip (-1 left, 1 right), sliding; false at the end. Its tab keeps the keyboard. */
+	moveTab(leaf: WorkspaceLeaf, by: -1 | 1): boolean {
+		const at = this.children.indexOf(leaf);
+		const to = at + by;
+		if (at === -1 || to < 0 || to >= this.children.length) return false;
+		const had = document.activeElement === leaf.tabHeaderEl;
+		const open = this.workspace.activeLeaf === leaf;
+		this.slideTabs(() => { this.removeChild(leaf); this.insertChild(to, leaf); });
+		// Taken out and put back, it stays the tab open (and the one with the keyboard, if it had it).
+		if (open) this.workspace.setActiveLeaf(leaf, { focus: false });
+		if (had) leaf.tabHeaderEl.focus();
+		this.workspace.requestSaveLayout();
+		return true;
+	}
+
 	/** Rearrange the tabs, those that move sliding from where they were rather than jumping. */
 	slideTabs(change: () => void): void {
 		if (!motionOK()) { change(); return; }
@@ -475,7 +490,7 @@ export class WorkspaceLeaf extends Events {
 		super();
 		this.app = workspace.app;
 		this.containerEl = createDiv({ cls: 'workspace-leaf' });
-		this.tabHeaderEl = createDiv({ cls: 'workspace-tab-header', attr: { draggable: 'true', role: 'tab', tabindex: '0', 'aria-selected': 'false' } });
+		this.tabHeaderEl = createDiv({ cls: 'workspace-tab-header', attr: { draggable: 'true', role: 'tab', tabindex: '0', 'aria-selected': 'false', 'data-alt-arrows': '' } });
 		// Drag a tab: along a tab bar, onto another pane (its edges split it), or to the window's edges.
 		this.tabHeaderEl.addEventListener('dragstart', (e) => {
 			if (!e.dataTransfer) return;
@@ -508,6 +523,10 @@ export class WorkspaceLeaf extends Events {
 				e.preventDefault();
 				if (this.isSidebar()) this.parent?.selectTab(this);
 				else this.workspace.setActiveLeaf(this, { focus: true });
+			} else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && this.parent && e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+				// ⌥← ⌥→ (Alt): the tab one place along, as dragging it would.
+				e.preventDefault();
+				this.parent.moveTab(this, e.key === 'ArrowLeft' ? -1 : 1);
 			} else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && this.parent) {
 				e.preventDefault();
 				const list = this.parent.children;

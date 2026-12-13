@@ -30,6 +30,14 @@ export function registerTiling(app: App): { applyPreset(p: Preset): Promise<void
 			run: () => { if (!workspace.moveLeafToPane(workspace.activeLeaf!, dir)) new Notice('Nothing to move: this is the only tab, and there is no pane that way.'); },
 		});
 	}
+	// A tab one place along its pane (⌥← ⌥→ on the tab itself), as dragging it would.
+	for (const [dir, by] of [['left', -1], ['right', 1]] as const) {
+		add({
+			id: `app:move-tab-${dir}-in-pane`, name: `Move tab one place ${NAME[dir]}`, icon: `arrow-${dir}`, aliases: ['Reorder tab', 'Move tab along'],
+			when: () => (workspace.activeLeaf?.parent?.children.length ?? 0) > 1,
+			run: () => { const leaf = workspace.activeLeaf!; leaf.parent?.moveTab(leaf, by); },
+		});
+	}
 	const resize = (id: string, name: string, which: 'wider' | 'narrower' | 'taller' | 'shorter', axis: 'width' | 'height', amount: number) =>
 		add({ id, name, icon: 'move-horizontal', hotkeys: resizeKeys(which), when: hasPanes, run: () => { workspace.resizeActivePane(axis, amount); } });
 	resize('app:pane-wider', 'Widen pane', 'wider', 'width', 0.05);
