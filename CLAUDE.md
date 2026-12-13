@@ -86,7 +86,8 @@ npm run check:example   # a fresh copy of the example pond, opened in the app: c
   changed. Never write a settings file from tests.
 - **How the owner works on changes** (from source, test installers of a branch, betas, releases) is in
   `docs/DEVELOPING.md`. Nothing is published until a version tag is pushed; a tag with a hyphen is a beta.
-- The smoke run has a 180-second guard (`packages/app/src/main/main.ts`); it takes about 100 s on the owner's Mac.
+- The smoke run has a 180-second guard (`packages/app/src/main/main.ts`; `--smoke-limit=<seconds>` changes it, and
+  the release's packaged-app check uses 600, as GitHub's Intel Mac ran past 180); it takes about 100 s on the owner's Mac.
   Stop a dev app started with `npm start` before running it: the two together run past the guard.
 - **The example pond** (`packages/app/example/homebase`) has a working example of every part of the app; its
   *Start here* note is a checklist of them. Keep it up to date when you add or change a feature, and its check in

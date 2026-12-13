@@ -787,7 +787,11 @@ app.whenReady().then(async () => {
 	startupStep('homebase opened');
 	createWindow();
 	startupStep('window made');
-	if (SMOKE) setTimeout(() => { console.error('Smoke test timed out'); app.exit(2); }, BENCH ? 240_000 : 180_000);
+	// The run stops itself if it hangs: after 180 s (240 s benchmarking), or `--smoke-limit=<seconds>` (at most 30
+	// minutes), which the release gives a slow machine checking its packaged app.
+	const asked = Number(process.argv.find((a) => a.startsWith('--smoke-limit='))?.slice('--smoke-limit='.length));
+	const limit = Number.isFinite(asked) && asked > 0 ? Math.min(asked, 1800) * 1000 : BENCH ? 240_000 : 180_000;
+	if (SMOKE) setTimeout(() => { console.error('Smoke test timed out'); app.exit(2); }, limit);
 }).catch((e) => {
 	console.error(e);
 	app.exit(1);

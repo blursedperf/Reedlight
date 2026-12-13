@@ -137,9 +137,10 @@ jobs:
               ;;
           esac
           if [ "$RUNNER_OS" = "Linux" ]; then run="xvfb-run -a $app"; else run="$app"; fi
-          # The app stops itself after 180 s; this is a backstop. macOS has no timeout command: perl's alarm instead.
-          if command -v timeout > /dev/null; then limit="timeout 300"; else limit="perl -e 'alarm shift; exec @ARGV' 300"; fi
-          out=$(eval "$limit $run --smoke" 2>&1 || true)
+          # The app stops itself after 600 s here (the runners, macOS's above all, are slower than a desktop and the full
+          # run can pass the usual 180 s); this is a backstop. macOS has no timeout command: perl's alarm instead.
+          if command -v timeout > /dev/null; then limit="timeout 720"; else limit="perl -e 'alarm shift; exec @ARGV' 720"; fi
+          out=$(eval "$limit $run --smoke --smoke-limit=600" 2>&1 || true)
           echo "$out" | tail -n 60
           # A here-string, not a pipe: grep -q stops reading at the first match, and with pipefail the echo it cut off
           # would fail the step even though the page loaded.
