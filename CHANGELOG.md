@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Saves on Windows wait for a file another program holds.** When an antivirus scan, the search indexer or OneDrive had a note or database open for a moment, saving it (or deleting, moving or renaming it) failed with "operation not permitted" and the change was not written. Reedlight now tries again for up to about a second before giving up.
+
 ## v1.14.0
 
 - **A database embed hides its link.** `![[Cases.base]]` stayed written above the table it shows; like a picture's, its text now shows only while the cursor is on its line. **↓** from the line above goes straight into the table, and **↑** out of it comes back to that line.

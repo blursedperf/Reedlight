@@ -18,6 +18,7 @@ import { checkLaunch, type LaunchCheck } from './upgrade';
 import { applyHomebaseLayout, hasHomebaseConfigDir, openWelcomeAtStart, writeGenericPlugins, writeWelcomeNote } from './homebase-layout';
 import { fontsOnce } from './fonts';
 import { acceptsTestRequest, fromMainWindow } from './senders';
+import { withRetry } from './retry';
 
 const APP_DIR = __dirname; // dist/
 const RENDERER_DIR = path.join(APP_DIR, 'renderer');
@@ -155,7 +156,7 @@ async function atomicWrite(abs: string, data: string | Buffer, append = false) {
 		const tmp = path.join(path.dirname(abs), `.${path.basename(abs)}.${process.pid}.${++writeCount}.fen-tmp`);
 		try {
 			await fsp.writeFile(tmp, data);
-			await fsp.rename(tmp, abs);
+			await withRetry(() => fsp.rename(tmp, abs));
 		} catch (e) {
 			await fsp.rm(tmp, { force: true }).catch(() => undefined);
 			throw e;
@@ -272,17 +273,17 @@ function registerIpc() {
 		}
 		return { files, folders };
 	});
-	handle('fs:remove', async (rel: string) => { await fsp.unlink(await resolvePath(rel)); });
+	handle('fs:remove', async (rel: string) => { const abs = await resolvePath(rel); await withRetry(() => fsp.unlink(abs)); });
 	handle('fs:rmdir', async (rel: string, recursive: boolean) => {
 		const abs = await resolvePath(rel);
 		if (abs === vaultRoot) throw new Error('Cannot remove the pond');
-		await fsp.rm(abs, { recursive: !!recursive });
+		await withRetry(() => fsp.rm(abs, { recursive: !!recursive }));
 	});
 	handle('fs:rename', async (from: string, to: string) => {
 		const a = await resolvePath(from);
 		const b = await resolvePath(to);
 		await fsp.mkdir(path.dirname(b), { recursive: true });
-		await fsp.rename(a, b);
+		await withRetry(() => fsp.rename(a, b));
 	});
 	handle('fs:copy', async (from: string, to: string) => {
 		const b = await resolvePath(to);
