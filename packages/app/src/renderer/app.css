@@ -1392,6 +1392,15 @@ pre.notices-text { margin: 0; max-height: 65vh; overflow: auto; white-space: pre
 .hover-popover .workspace-leaf .view-header { display: none; }
 .hover-popover .workspace-leaf .view-content { background: var(--background-primary); }
 .cm-media-embed, .cm-code-block-widget { padding: var(--space-2) 0; }
+/* The cursor just before or after a drawn block (code-blocks.ts): a short line along that edge, not a caret as tall
+   as the block. */
+/* More specific than CodeMirror's own rule that shows the caret in a focused editor. */
+.cm-editor.cm-editor.cm-caret-beside-block > .cm-scroller > .cm-cursorLayer .cm-cursor.cm-cursor-primary { display: none; }
+.cm-focused .cm-code-block-widget:is(.is-caret-before, .is-caret-after)::after { content: ''; position: absolute; left: 0; width: var(--space-6); height: 2px; background: var(--fen-blue); border-radius: 1px; animation: caret-beside-block 1.2s steps(1) infinite; pointer-events: none; }
+.cm-focused .cm-code-block-widget.is-caret-before::after { top: 0; }
+.cm-focused .cm-code-block-widget.is-caret-after::after { bottom: 0; }
+@keyframes caret-beside-block { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cm-focused .cm-code-block-widget:is(.is-caret-before, .is-caret-after)::after { animation: none; } }
 /* A note embedded in the editor, drawn as in reading view (the editor's own line spacing and wrapping left out). */
 .cm-note-embed { white-space: normal; line-height: var(--line-height-normal, 1.6); cursor: default; }
 .cm-note-embed .markdown-embed { margin: var(--space-1) 0 var(--space-2); }

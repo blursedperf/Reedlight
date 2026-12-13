@@ -4626,6 +4626,38 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('The cursor beside a database block is a short line along its edge, not a caret as tall as the block', async () => {
+		const problems: string[] = [];
+		const block = '```base\nviews:\n  - type: table\n    name: T\n```';
+		const note = await vault.create('Caret beside block.md', `${block}\n\nAfter\n`);
+		const leaf = workspace.getLeaf('tab');
+		await leaf.openFile(note);
+		await sleep(300);
+		const view = leaf.view as MarkdownView;
+		const cm = view.editor.cm;
+		cm.focus();
+		cm.dispatch({ selection: { anchor: 0 } });
+		await sleep(150);
+		const widget = () => view.contentEl.querySelector<HTMLElement>('.cm-code-block-widget');
+		const caret = () => view.contentEl.querySelector<HTMLElement>('.cm-cursor-primary');
+		// The test window never has focus, and the caret and the edge line show only in a focused editor.
+		const focused = () => cm.dom.classList.add('cm-focused');
+		const shown = (el: HTMLElement | null) => { focused(); return !!el && getComputedStyle(el).display !== 'none'; };
+		const edge = () => { focused(); const w = widget(); return w ? getComputedStyle(w, '::after') : null; };
+		if (shown(caret())) problems.push(`before the block: the caret shows, ${caret()?.style.height} tall`);
+		if (!widget()?.classList.contains('is-caret-before') || edge()?.content === 'none' || parseFloat(edge()?.height ?? '0') > 4) problems.push(`before the block: no short line along its top (${widget()?.className}, ${edge()?.content}, ${edge()?.height})`);
+		// On the line below, the caret is an ordinary one again and the line goes.
+		cm.dispatch({ selection: { anchor: cm.state.doc.length } });
+		await sleep(150);
+		if (!shown(caret()) || parseFloat(caret()!.style.height) > 40) problems.push(`on the text: caret ${caret()?.style.height}, shown ${shown(caret())}`);
+		if (widget()?.matches('.is-caret-before, .is-caret-after') || cm.dom.classList.contains('cm-caret-beside-block')) problems.push('the edge line stayed when the cursor left the block');
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		leaf.detach();
+		await sleep(80);
+		await vault.delete(note);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('Database in a note: ![[x.base#View]] and a ```base block, in live preview and the reading view; ↑ ↓ from the text into them and out, and to a block\'s text by its </>; changes saved to the file or the block; both from the slash menu, /database naming a new file, the keyboard on Filter', async () => {
 		const problems: string[] = [];
 		if (!app.plugins.getPlugin('database')) return `not loaded: ${app.plugins.loadError('database')}`;

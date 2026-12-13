@@ -5,7 +5,7 @@
  */
 import { syntaxTree } from '@codemirror/language';
 import { type EditorState, type Extension, Facet, Prec, RangeSetBuilder, StateField } from '@codemirror/state';
-import { Decoration, type DecorationSet, EditorView, WidgetType, keymap } from '@codemirror/view';
+import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate, WidgetType, keymap } from '@codemirror/view';
 import { Component } from './component';
 import { editorInfoField } from './editor';
 import type { TFile } from './files';
@@ -166,6 +166,43 @@ export function codeBlockWidgets(language: string): Extension {
 // The arrow keys, into and out of what a plugin draws
 
 /**
+ * The cursor just before or after a drawn block would be drawn as tall as the block, beside it. Instead it is a short
+ * line along the block's top or bottom edge (where typing will start a line), and the tall caret is hidden.
+ */
+const caretBesideBlock = ViewPlugin.fromClass(class {
+	private marked: HTMLElement | null = null;
+	constructor(private readonly view: EditorView) { this.schedule(); }
+	update(u: ViewUpdate): void {
+		if (u.selectionSet || u.docChanged || u.focusChanged || u.geometryChanged || u.viewportChanged) this.schedule();
+	}
+	private schedule(): void {
+		this.view.requestMeasure({
+			key: this,
+			read: (view) => {
+				const sel = view.state.selection;
+				if (sel.ranges.length !== 1 || !sel.main.empty) return null;
+				const edge = blockEdge(view, sel.main.head);
+				if (!edge) return null;
+				const d = drawn(view).find((x) => x.block && x.from === edge.from);
+				const el = d?.content.closest<HTMLElement>('.cm-code-block-widget') ?? null;
+				return el ? { el, side: edge.side } : null;
+			},
+			write: (m) => this.mark(m),
+		});
+	}
+	private mark(m: { el: HTMLElement; side: 'before' | 'after' } | null): void {
+		if (this.marked && this.marked !== m?.el) this.marked.classList.remove('is-caret-before', 'is-caret-after');
+		this.marked = m?.el ?? null;
+		this.view.dom.classList.toggle('cm-caret-beside-block', !!m);
+		if (m) {
+			m.el.classList.toggle('is-caret-before', m.side === 'before');
+			m.el.classList.toggle('is-caret-after', m.side === 'after');
+		}
+	}
+	destroy(): void { this.mark(null); }
+});
+
+/**
  * ↑ and ↓ in the text, at a code block or an embed a plugin draws, ask what it drew to take the keyboard: a
  * `fen-enter` event (cancellable, `detail.from` 'above' or 'below') on the element the plugin was given. Cancel it
  * to take the keyboard; left alone, the cursor moves on as it would have. To give the keyboard back, dispatch a
@@ -179,6 +216,7 @@ export const embedArrowKeys: Extension = [
 		{ key: 'Backspace', run: (v) => atEdge(v, 'backspace') },
 		{ key: 'Delete', run: (v) => atEdge(v, 'delete') },
 	])),
+	caretBesideBlock,
 	// Typing just before or after a drawn block starts a line of its own, rather than writing into its fences.
 	EditorView.inputHandler.of((view, from, to, text) => {
 		if (from !== to || !text) return false;
