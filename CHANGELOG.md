@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.13.0
 
 - **Arrow into a database in a note.** **↓** on the line above a database in a note (a `![[…base]]` embed or a ```` ```base ```` block) goes to its toolbar, and **↑** on the line below goes to its last row; **↑** from the toolbar or **↓** from the last row brings you back to the text. Before, the arrows went past an embed, or opened the block's YAML. For plugins: ↑ and ↓ send a cancellable `fen-enter` event (`detail.from`: `above` or `below`) to the element a code block processor or `registerEmbed` drew into; cancel it to take the keyboard, and dispatch a bubbling, cancellable `fen-leave` event (`detail.down`) to give it back.
 - **Databases from the keyboard, all the way round.** On a kanban board the arrow keys move between cards (**↑ ↓** in a column, **← →** across columns) and **⌥← ⌥→** move a card to the next column, keeping you on it; the board is one Tab stop. **↑** from a table's headings or a board's top cards reaches the toolbar, where **← →** move between buttons and **↓** goes back to the notes. **⌘N** in a database adds a note to it, as its **New** button does. For plugins: plain `app:new-note` first sends a cancellable `fen-new-note` event from the focused element, so a view can make the note its own way.

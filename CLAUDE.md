@@ -128,7 +128,7 @@ npm run check:example   # a fresh copy of the example pond, opened in the app: c
    `.github/workflows/release.yml`: tests, installers for Linux (x64, arm64), macOS and Windows (x64, arm64), and the
    GitHub release.
 
-Latest release: **1.12.1**: properties from the keyboard, continued: Delete or Backspace on a property's cell removes it (`removeProperty` in `properties-editor.ts`; ⌘Z on a cell undoes and returns to it, via `lastRemoved`), and ← from a name reaches its kind's icon (a third part, `type`, in `PART_SELECTOR`), whose menu opened by keys (`e.detail === 0`) brings the focus back to the icon. The offscreen smoke window never matches `:focus`, so screenshots can't show these highlights. 0.33.2 was tagged but its release run failed, so it has no installers. Ask the owner before pushing tags or releasing.
+Latest release: **1.13.0**: databases. **New** adds a note through the New note box (`app:new-note` with a `note` argument; `newNoteDefaults` in `filters.ts` turns the filters into its folder and properties); **Layout** sets lines in a cell (`lines`) and notes shown (`limit`); names take at most a third of the width and column edges are easier to drag by touch; the keyboard reaches everywhere (board arrows, ⌥←/→ moves a card, the toolbar, ⌘N through the cancellable `fen-new-note` event); and ↑ ↓ from a note's text go into a database in it and out again (`fen-enter` and `fen-leave` events, `embedArrowKeys` in `code-blocks.ts`). The smoke run can occasionally pass the 180-second guard on the owner's Mac; run it again before looking for a hang. 0.33.2 was tagged but its release run failed, so it has no installers. Ask the owner before pushing tags or releasing.
 
 ## Mobile port (iPhone and iPad)
 
