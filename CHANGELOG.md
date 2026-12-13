@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **A database cell shown on several lines is edited on several lines.** With **Lines in a cell** set above 1, editing a text value wraps it as it is shown, the field growing as you type, rather than squeezing it onto one line that scrolls sideways. **Enter** still saves it; a line break pasted in becomes a space, as a property's value is one line.
+
 ## v1.13.1
 
 - **Database Filter and Sort drop-downs from the keyboard.** They close once the keyboard leaves them (Tab past, or a move into the table), as a click elsewhere already did. Inside, **← →** move along a row and **↑ ↓** between rows, as in the table, with **↑** from the top row back to the button, **↓** from the button back in, and **↓** from **Add filter** or **Then by…** closing it and going on into the notes. A choice's list opens with **Enter** or **Space**, instead of the arrows opening it on a Mac, or changing it and saving each step on Windows.

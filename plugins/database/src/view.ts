@@ -1031,14 +1031,26 @@ export class DatabaseBody extends Component {
 		if (kind === 'checkbox') { void this.write(path, key, value !== true); return; }
 		if (kind === 'list') { this.editList(td, path, key, value, typed); return; }
 		this.editing = true;
+		// Text shown on more than one line is edited as it is shown: wrapped, the field growing with it.
+		const wraps = kind === 'text' && linesOf(this.view) !== 1;
+		const height = td.getBoundingClientRect().height;
 		td.empty();
 		td.addClass('is-editing');
-		const input = td.createEl('input', {
-			cls: 'database-input',
-			type: kind === 'number' ? 'number' : kind === 'date' ? 'date' : 'text',
-			attr: { 'aria-label': `${propertyName(this.base!, td.dataset.col!)} for ${tr.querySelector('.database-note')?.textContent ?? path}`, spellcheck: 'false' },
-		});
+		const label = `${propertyName(this.base!, td.dataset.col!)} for ${tr.querySelector('.database-note')?.textContent ?? path}`;
+		const input: HTMLInputElement | HTMLTextAreaElement = wraps
+			? td.createEl('textarea', { cls: 'database-input is-wrapped', attr: { 'aria-label': label, spellcheck: 'false', rows: '1' } })
+			: td.createEl('input', { cls: 'database-input', type: kind === 'number' ? 'number' : kind === 'date' ? 'date' : 'text', attr: { 'aria-label': label, spellcheck: 'false' } });
 		input.value = typed ?? (kind === 'date' ? text(value).slice(0, 10) : text(value));
+		if (input instanceof HTMLTextAreaElement) {
+			const grow = () => { input.style.height = 'auto'; input.style.height = `${Math.max(input.scrollHeight, height)}px`; };
+			// A property's value is one line: a pasted line break becomes a space.
+			input.addEventListener('input', () => {
+				if (/\n/.test(input.value)) { const at = input.selectionStart; input.value = input.value.replace(/\s*\n\s*/g, ' '); input.setSelectionRange(at, at); }
+				grow();
+			});
+			requestAnimationFrame(grow);
+			grow();
+		}
 		let closed = false;
 		const close = async (keep: boolean, move?: 1 | -1) => {
 			if (closed) return;
@@ -1062,7 +1074,7 @@ export class DatabaseBody extends Component {
 				this.focusCell(cells[cells.indexOf(cell!) + move] ?? cell);
 			} else this.focusCell(cell);
 		};
-		input.addEventListener('keydown', (e) => {
+		(input as HTMLElement).addEventListener('keydown', (e) => {
 			e.stopPropagation();
 			if (e.key === 'Enter') { e.preventDefault(); void close(true); }
 			else if (e.key === 'Escape') { e.preventDefault(); void close(false); }

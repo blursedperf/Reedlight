@@ -132,6 +132,7 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 	font: inherit; color: var(--text-normal);
 }
 .database-table .database-input:focus { outline: none; box-shadow: none; }
+.database-table textarea.database-input { display: block; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: break-word; line-height: inherit; }
 .database-table .database-input.is-invalid { color: var(--text-error); }
 .database-table td.is-checkbox input[type="checkbox"] { width: 13px; height: 13px; margin: 0; accent-color: var(--fen-blue); cursor: var(--cursor); }
 

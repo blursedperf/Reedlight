@@ -4371,7 +4371,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
-	await check('Database: Layout sets the lines in a cell (values wrap, then …) and how many notes are shown ("10 of 12"), saved to the file', async () => {
+	await check('Database: Layout sets the lines in a cell (values wrap, then …, and are edited wrapped) and how many notes are shown ("10 of 12"), saved to the file', async () => {
 		const problems: string[] = [];
 		if (!app.plugins.getPlugin('database')) return `not loaded: ${app.plugins.loadError('database')}`;
 		const long = 'A long summary of the case that goes on and on, well past the width of a narrow column, so that it has to wrap onto several lines before it ends';
@@ -4398,6 +4398,25 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		if (!/lines: 2/.test(await vault.read(base))) problems.push(`2 lines not saved: ${await vault.read(base)}`);
 		const h2 = text()?.getBoundingClientRect().height ?? 0;
 		if (!view.matches('.has-lines') || h2 < lineH() * 1.5 || h2 > lineH() * 2.5 || text()!.scrollHeight <= text()!.clientHeight) problems.push(`2 lines: height ${h2} (line ${lineH()}), cut short ${text()!.scrollHeight > text()!.clientHeight}`);
+		// Edited, the value stays wrapped: a field as tall as its text, not one line; Enter keeps it.
+		{
+			const td = el.querySelector<HTMLElement>('td[data-col="note.summary"]')!;
+			const edited = vault.getFileByPath(td.parentElement!.dataset.path!)!;
+			td.focus();
+			td.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+			await sleep(60);
+			const field = el.querySelector<HTMLTextAreaElement>('td.is-editing textarea.database-input');
+			const fh = field?.getBoundingClientRect().height ?? 0;
+			if (!field || fh < lineH() * 2.5) problems.push(`editing a wrapped cell: ${field ? `${fh}px tall` : 'not a wrapping field'}`);
+			if (field) {
+				field.value = `${long}, now longer`;
+				field.dispatchEvent(new Event('input', { bubbles: true }));
+				field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+				await until(() => app.metadataCache.getFileCache(edited)?.frontmatter?.summary === `${long}, now longer`, 2000);
+				if (app.metadataCache.getFileCache(edited)?.frontmatter?.summary !== `${long}, now longer`) problems.push('Enter in a wrapped field did not save it');
+				await sleep(100);
+			}
+		}
 		await choose('All lines');
 		if (!/lines: all/.test(await vault.read(base)) || text()!.scrollHeight > text()!.clientHeight + 1) problems.push('All lines: not saved, or still cut short');
 		await choose('1 line');
