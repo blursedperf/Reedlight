@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.15.0
 
 - **The arrows reach a note's Back and Forward, its tab and the Jetty.** **↑** from a note's title goes to its **Back** button (**←** **→** to **Forward**), **↑** again to its tab, and **↑** again to the Jetty: its search field when it is open along the top, else its handle. **↓** comes back down the same way. Back and Forward take the keyboard even when greyed out with nowhere to go. A tab chosen with **Enter** or **Space** is shown with the keyboard still on the tabs, so **←** **→** go on along them and **↓** goes into the note.
 - **The keyboard stays on a database's button after a menu choice.** Choosing Table or Kanban, the lines in a cell or the notes shown from Layout, a property from Group, or a column from Columns (Fields on a board) left the keyboard nowhere, so the next key did nothing. It now goes back to the button, as it did after **Esc**; the same is true of every menu in the app.
