@@ -1001,6 +1001,80 @@ export async function runSmoke(app: App): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('arrows from a note up to its Back and Forward, its tab and the Jetty, and down again', async () => {
+		const problems: string[] = [];
+		const note = await vault.create('Arrows to the top.md', 'Some text\n');
+		const leaf = workspace.getLeaf('tab');
+		await leaf.openFile(note);
+		workspace.setActiveLeaf(leaf, { focus: true });
+		await sleep(200);
+		const view = leaf.view as MarkdownView;
+		const key = (k: string) => (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+		const at = () => { const a = document.activeElement as HTMLElement | null; return a ? `${a.tagName.toLowerCase()}.${[...a.classList].join('.')}${a.getAttribute('aria-label') ? `[${a.getAttribute('aria-label')}]` : ''}` : 'nothing'; };
+		const nav = [...view.containerEl.querySelectorAll<HTMLElement>('.view-header-nav button')];
+		const [back, forward] = nav;
+		const title = view.contentEl.querySelector<HTMLTextAreaElement>('textarea.inline-title');
+		const handle = document.querySelector<HTMLElement>('.docket-handle-button');
+		if (!back || !forward || !title) return `the note has no Back, Forward or title (${nav.length}, ${!!title})`;
+		const steps: [string, HTMLElement | null, string][] = [
+			['ArrowUp', back, 'from the title to Back (with nowhere to go back to: it still takes the keyboard)'],
+			['ArrowRight', forward, 'Back → Forward'],
+			['ArrowLeft', back, 'Forward → Back'],
+			['ArrowUp', leaf.tabHeaderEl, 'Back ↑ the tab'],
+			['ArrowUp', handle, 'the tab ↑ the Jetty handle'],
+			['ArrowDown', leaf.tabHeaderEl, 'the Jetty handle ↓ the tab'],
+			['ArrowDown', back, 'the tab ↓ Back'],
+			['ArrowDown', title, 'Back ↓ the title'],
+		];
+		title.focus();
+		for (const [k, want, name] of steps) {
+			key(k);
+			await sleep(40);
+			if (document.activeElement !== want) { problems.push(`${name}: on ${at()}`); break; }
+		}
+		// A tab chosen from the keyboard is shown, and the keyboard stays on the tab bar.
+		{
+			const other = workspace.getLeaf('tab');
+			await other.openFile(vault.getFileByPath('Welcome.md')!);
+			workspace.setActiveLeaf(leaf, { focus: true });
+			await sleep(80);
+			leaf.tabHeaderEl.focus();
+			key(leaf.tabHeaderEl.nextElementSibling === other.tabHeaderEl ? 'ArrowRight' : 'ArrowLeft');
+			await sleep(40);
+			if (document.activeElement !== other.tabHeaderEl) problems.push(`← → on the tabs went to ${at()}`);
+			key('Enter');
+			await sleep(80);
+			if (workspace.activeLeaf !== other) problems.push('Enter on a tab did not show it');
+			if (document.activeElement !== other.tabHeaderEl) problems.push(`Enter on a tab: the keyboard went to ${at()}, not the tab bar`);
+			key('ArrowDown');
+			await sleep(40);
+			const otherBack = other.view.containerEl.querySelector('.view-header-nav button');
+			if (document.activeElement !== otherBack) problems.push(`↓ from the chosen tab went to ${at()}`);
+			other.detach();
+			await sleep(80);
+			workspace.setActiveLeaf(leaf, { focus: false });
+		}
+				// Back with nowhere to go does nothing when pressed.
+		back.click();
+		await sleep(80);
+		if (view.file !== note) problems.push(`Back with nowhere to go opened ${view.file?.path}`);
+		// With the Jetty open along the top, ↑ from the tab goes to its search field.
+		leaf.tabHeaderEl.focus();
+		app.commands.executeCommandById('app:docket');
+		await sleep(150);
+		leaf.tabHeaderEl.focus();
+		key('ArrowUp');
+		await sleep(40);
+		if (!document.activeElement?.classList.contains('docket-input')) problems.push(`with the Jetty open, the tab ↑ went to ${at()}`);
+		document.querySelector<HTMLElement>('.docket-close')?.click();
+		await sleep(150);
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		leaf.detach();
+		await sleep(80);
+		await vault.delete(note);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('properties: the arrows step over the table, never into its YAML; Edit as YAML still shows it, and arrows move in it then', async () => {
 		const problems: string[] = [];
 		const note = await vault.create('Arrows over properties.md', '---\ncourt: HCA\nyear: 1932\n---\nFirst line\nSecond\n');
@@ -6290,7 +6364,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await leaf.openFile(b);
 		if (!leaf.canGoBack) problems.push('no Back after a note was replaced');
 		const backBtn = leaf.view.containerEl.querySelector<HTMLButtonElement>('.view-header-nav button');
-		if (!backBtn || backBtn.disabled) problems.push('the Back button is not there or not enabled');
+		if (!backBtn || backBtn.getAttribute('aria-disabled') === 'true') problems.push('the Back button is not there or not enabled');
 		commands.executeCommandById('app:go-back');
 		await sleep(150);
 		if ((leaf.view as MarkdownView).file !== a) problems.push(`Back showed ${(leaf.view as MarkdownView).file?.path}`);

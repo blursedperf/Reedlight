@@ -521,12 +521,30 @@ export class WorkspaceLeaf extends Events {
 			if (e.target !== this.tabHeaderEl) return;
 			if (e.key === 'Enter' || e.key === ' ') {
 				e.preventDefault();
+				// Shown, with the keyboard kept on the tab bar: ← → go on along it, ↓ into the note.
 				if (this.isSidebar()) this.parent?.selectTab(this);
-				else this.workspace.setActiveLeaf(this, { focus: true });
+				else this.workspace.setActiveLeaf(this, { focus: false });
+				this.tabHeaderEl.focus();
 			} else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && this.parent && e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
 				// ⌥← ⌥→ (Alt): the tab one place along, as dragging it would.
 				e.preventDefault();
 				this.parent.moveTab(this, e.key === 'ArrowLeft' ? -1 : 1);
+			} else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !this.isSidebar()) {
+				// ↓ to the note's header (Back), or into the view; ↑ to what is above the tabs (the Jetty, which the app
+				// answers for by cancelling this event).
+				if (e.key === 'ArrowDown') {
+					e.preventDefault();
+					if (this.workspace.activeLeaf !== this) this.workspace.setActiveLeaf(this, { focus: false });
+					const view = this.view as ItemView | undefined;
+					const back = view?.containerEl.querySelector<HTMLElement>('.view-header-nav button');
+					if (view?.navigation && back && back.getClientRects().length) back.focus();
+					else if (view && 'focusBody' in view) view.focusBody();
+					else this.workspace.setActiveLeaf(this, { focus: true });
+				} else {
+					const up = new CustomEvent('fen-tabs-up', { bubbles: true, cancelable: true });
+					this.tabHeaderEl.dispatchEvent(up);
+					if (up.defaultPrevented) e.preventDefault();
+				}
 			} else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && this.parent) {
 				e.preventDefault();
 				const list = this.parent.children;

@@ -60,11 +60,15 @@ export abstract class ItemView extends View {
 		const nav = (icon: string, label: string, go: () => unknown) => {
 			const b = this._navEl.createEl('button', { cls: 'clickable-icon view-action', attr: { 'aria-label': label, title: label, type: 'button' } });
 			setIcon(b, icon);
-			b.addEventListener('click', () => { void go(); });
+			// Greyed out (aria-disabled), not disabled, when there is nowhere to go: the arrows still stop on it.
+			b.addEventListener('click', () => { if (b.getAttribute('aria-disabled') !== 'true') void go(); });
+			b.addEventListener('keydown', (e) => this.navKeys(e, b));
 			return b;
 		};
 		this._backEl = nav('arrow-left', 'Back', () => this.leaf.goBack());
 		this._forwardEl = nav('arrow-right', 'Forward', () => this.leaf.goForward());
+		// ↑ from the top of the view (a note's title): its Back button, or the tab when it has none.
+		this.containerEl.addEventListener('fen-header-up', (e) => { if (this.focusHeader()) e.preventDefault(); });
 		this._titleEl = this._headerEl.createDiv({ cls: 'view-header-title' });
 		this._actionsEl = this._headerEl.createDiv({ cls: 'view-actions' });
 		this.contentEl = this.containerEl.createDiv({ cls: 'view-content' });
@@ -88,9 +92,37 @@ export abstract class ItemView extends View {
 	updateNav(): void {
 		this._navEl.toggle(this.navigation);
 		this._backEl.toggleClass('is-disabled', !this.leaf.canGoBack);
-		this._backEl.disabled = !this.leaf.canGoBack;
+		this._backEl.setAttribute('aria-disabled', String(!this.leaf.canGoBack));
 		this._forwardEl.toggleClass('is-disabled', !this.leaf.canGoForward);
-		this._forwardEl.disabled = !this.leaf.canGoForward;
+		this._forwardEl.setAttribute('aria-disabled', String(!this.leaf.canGoForward));
+	}
+
+	/** The keyboard to the header's Back button (or the tab, for a view without one). False when neither shows. */
+	focusHeader(): boolean {
+		if (this.navigation && shown(this._backEl)) { this._backEl.focus(); return true; }
+		return focusTab(this.leaf.tabHeaderEl);
+	}
+
+	/** ← → between Back and Forward; ↑ to the tab; ↓ to the view (a note's title, else its text). */
+	private navKeys(e: KeyboardEvent, b: HTMLButtonElement): void {
+		if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+		if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+			e.preventDefault();
+			(b === this._backEl ? this._forwardEl : this._backEl).focus();
+		} else if (e.key === 'ArrowUp') {
+			if (focusTab(this.leaf.tabHeaderEl)) e.preventDefault();
+		} else if (e.key === 'ArrowDown') {
+			e.preventDefault();
+			this.focusBody();
+		}
+	}
+
+	/** The keyboard into the view from above: a note's title when it shows one, else the view's own focus. */
+	focusBody(): void {
+		const title = this.contentEl.querySelector<HTMLTextAreaElement>('textarea.inline-title');
+		if (title && shown(title)) { title.focus(); title.setSelectionRange(title.value.length, title.value.length); return; }
+		this.app.workspace.setActiveLeaf(this.leaf, { focus: true });
+		this.focus();
 	}
 }
 
@@ -183,4 +215,16 @@ export class FileInfoView extends FileView {
 		const b = box.createEl('button', { text: 'Show in file manager' });
 		b.addEventListener('click', () => { void this.app.host.app.showItemInFolder(file.path); });
 	}
+}
+
+/** Whether `el` is laid out on screen (not hidden, nor in something hidden). */
+function shown(el: HTMLElement | null | undefined): el is HTMLElement {
+	return !!el && el.isConnected && el.getClientRects().length > 0;
+}
+
+/** The keyboard to a tab, when its pane shows tabs. */
+function focusTab(tab: HTMLElement | null | undefined): boolean {
+	if (!shown(tab)) return false;
+	tab.focus();
+	return true;
 }

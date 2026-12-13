@@ -89,6 +89,11 @@ export function titleElement(name: string, h: TitleHandlers): HTMLElement {
 			el.value = name;
 			fit();
 			h.toText();
+		} else if (e.key === 'ArrowUp' && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && el.selectionStart === el.selectionEnd && !el.value.slice(0, el.selectionStart ?? 0).includes('\n') && atFirstLine(el)) {
+			// ↑ on the title's first line: up to the note's header (its Back button), then the tab.
+			const up = new CustomEvent('fen-header-up', { bubbles: true, cancelable: true });
+			wrap.dispatchEvent(up);
+			if (up.defaultPrevented) { e.preventDefault(); void commit(); }
 		}
 	});
 	el.addEventListener('blur', () => { void commit(); });
@@ -133,4 +138,19 @@ export function inlineTitle(h: TitleHandlers): Extension {
 		},
 	}]));
 	return [field, up];
+}
+
+/** Whether the caret is on the first line the title wraps to (so ↑ has nowhere to go within it). */
+function atFirstLine(el: HTMLTextAreaElement): boolean {
+	const line = parseFloat(getComputedStyle(el).lineHeight) || 0;
+	if (!line || el.scrollHeight <= line * 1.5) return true;
+	// A wrapped title: measure the caret's line with a mirror of the text up to it.
+	const mirror = document.createElement('div');
+	const cs = getComputedStyle(el);
+	mirror.style.cssText = `position:absolute;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word;box-sizing:${cs.boxSizing};width:${el.clientWidth}px;font:${cs.font};letter-spacing:${cs.letterSpacing};padding:${cs.padding};line-height:${cs.lineHeight}`;
+	mirror.textContent = el.value.slice(0, el.selectionStart ?? 0) || '\u200b';
+	document.body.appendChild(mirror);
+	const h = mirror.scrollHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+	mirror.remove();
+	return h <= line * 1.5;
 }

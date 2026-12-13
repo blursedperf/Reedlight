@@ -49,6 +49,8 @@ Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings i
 | **⌘W** / **⇧⌘T** | Close the tab / reopen it |
 | **Ctrl+Tab** / **Ctrl+Shift+Tab** | Next / previous tab |
 | **⌥←** / **⌥→** on a tab | Move the tab one place along (also *Move tab one place left/right*) |
+| **↑** from a note's title | Up to its **Back** and **Forward** (**←** **→** between them), then its tab, then the Jetty (its handle, or its search field when it is open); **↓** comes back down |
+| **←** / **→** on a tab | The next tab along; **Enter** shows it, and the keyboard stays on the tabs |
 
 ## Recordings and PDFs
 

@@ -98,6 +98,19 @@ export class Docket {
 		};
 		syncHandleTitle();
 		handleBtn.addEventListener('click', () => { if (this.opened) this.close(true); else this.open(); });
+		// ↓ from the handle to the tabs below it; ↑ from a tab (the workspace's fen-tabs-up) to the Jetty: its search
+		// field when it is open along the top, else this handle.
+		handleBtn.addEventListener('keydown', (e) => {
+			if (e.key !== 'ArrowDown' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+			const leaf = this.app.workspace.getMostRecentLeaf?.() ?? this.app.workspace.activeLeaf;
+			const tab = (leaf as { tabHeaderEl?: HTMLElement } | null)?.tabHeaderEl;
+			if (tab && tab.getClientRects().length) { e.preventDefault(); tab.focus(); }
+		});
+		document.addEventListener('fen-tabs-up', (e) => {
+			if (this.isSidebar) return;
+			if (this.opened) { e.preventDefault(); this.focusZone('input'); return; }
+			if (handleBtn.getClientRects().length) { e.preventDefault(); handleBtn.focus(); }
+		});
 
 		this.railEl = createDiv({ cls: 'docket-sidebar-rail', attr: { hidden: '' } });
 		const railTop = this.railEl.createDiv({ cls: 'docket-sidebar-rail-top' });
