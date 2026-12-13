@@ -54,6 +54,11 @@ you can do. **Add task or time block** adds one to the chosen day without openin
 
 The hours shown, the length of a new time block and the first day of the week are in the plugin's settings.
 
+From the keyboard: **← →** go to the previous or next day, week or month, **T** to today, and **D**, **W** and **M**
+switch the view. A calendar (the small one beside the day, or Month) is one Tab stop: the arrows move a day or a
+week, on into the next month, **Enter** shows that day, and **⌘Enter** (Ctrl+Enter) opens its note. The day's hours
+are one Tab stop too: **↑ ↓** between them, and **Enter** starts a time block there.
+
 ## Tasks from the rest of the pond
 
 The plank and the planner also list tasks due on the day from anywhere in the pond, written as the

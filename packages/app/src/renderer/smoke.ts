@@ -4832,6 +4832,50 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 			await until(() => !!document.querySelector('.dp-month-grid'), 2000);
 			if (document.querySelectorAll('.dp-month-cell').length !== 42) problems.push('Month view did not render 42 calendar cells');
 
+			// Keys: D W M T and ← →; the calendars' arrows (one Tab stop, on past the month); the hours' ↑ ↓ and Enter.
+			{
+				const root = document.querySelector<HTMLElement>('.dp-view')!;
+				const at = () => document.activeElement as HTMLElement | null;
+				const key = async (k: string, on: Element | null = at(), init: KeyboardEventInit = {}) => { on?.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init })); await sleep(80); };
+				const isoIn = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+				const title = () => document.querySelector('.dp-toolbar-title')?.textContent ?? '';
+				root.focus();
+				await key('d', root);
+				if (!document.querySelector('.dp-view .dp-timeline')) problems.push('D did not show the day');
+				const todayTitle = title();
+				await key('ArrowRight');
+				if (title() === todayTitle) problems.push('→ did not go to the next day');
+				await key('t');
+				if (title() !== todayTitle) problems.push(`T did not come back to today: ${title()}`);
+				const stops = document.querySelectorAll('.dp-mini-cal-grid [tabindex="0"]').length;
+				if (stops !== 1) problems.push(`${stops} Tab stops in the calendar`);
+				document.querySelector<HTMLElement>('.dp-mini-cal-grid [tabindex="0"]')?.focus();
+				await key('ArrowRight');
+				if (at()?.dataset.dpKey !== `mini:${isoIn(1)}`) problems.push(`→ in the calendar went to ${at()?.dataset.dpKey}`);
+				for (let i = 0; i < 6; i++) await key('ArrowDown');
+				if (at()?.dataset.dpKey !== `mini:${isoIn(43)}`) problems.push(`six weeks on in the calendar went to ${at()?.dataset.dpKey}, not ${isoIn(43)}`);
+				await key('w', root);
+				if (!document.querySelector('.dp-week-grid')) problems.push('W did not show the week');
+				await key('m', root);
+				if (!document.querySelector('.dp-month-grid')) problems.push('M did not show the month');
+				document.querySelector<HTMLElement>('.dp-month-grid [tabindex="0"]')?.focus();
+				const was = at()?.dataset.dpKey;
+				await key('ArrowLeft');
+				if (!at()?.dataset.dpKey?.startsWith('month:') || at()?.dataset.dpKey === was) problems.push(`← in the month went to ${at()?.dataset.dpKey}`);
+				await key('d', root);
+				await key('t', root);
+				const hour = document.querySelector<HTMLElement>('.dp-hour-track[tabindex="0"]');
+				if (!hour) problems.push('no hour to schedule at from the keyboard');
+				else {
+					hour.focus();
+					await key('ArrowDown');
+					const h = at()?.dataset.dpKey;
+					await key('Enter');
+					const start = document.querySelector<HTMLInputElement>('.dp-block-form input[type="time"]')?.value ?? '';
+					if (!h?.startsWith('hour-') || start !== `${h.slice(5).padStart(2, '0')}:00`) problems.push(`↓ then Enter on the hours: ${h}, start ${start}`);
+				}
+			}
+
 			// 6. Verify today's daily note was written cleanly in plain Markdown.
 			const todayFile = vault.getFileByPath(todayPath);
 			if (!todayFile) {

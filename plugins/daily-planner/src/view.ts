@@ -2,7 +2,7 @@
  * Daily Planner workspace tab (ItemView): Day timeline + tasks + notes preview, Week planner grid,
  * and Month calendar overview. Every edit writes directly to plain Markdown daily notes (or source pond notes).
  */
-import { ItemView, MarkdownRenderer, Notice, type ViewStateResult, WorkspaceLeaf, setIcon } from '@fen/api';
+import { ItemView, MarkdownRenderer, Notice, Platform, type ViewStateResult, WorkspaceLeaf, setIcon } from '@fen/api';
 import {
 	addDays,
 	addMonths,
@@ -135,6 +135,9 @@ export class DailyPlannerView extends ItemView {
 
 	override async onOpen(): Promise<void> {
 		this.contentEl.addClass('dp-view');
+		// The planner takes keys of its own (see keys()); shown, it has the keyboard even before anything in it does.
+		this.contentEl.tabIndex = -1;
+		this.registerDomEvent(this.contentEl, 'keydown', (e) => this.keys(e));
 		// Keep header actions minimal and non-redundant with the toolbar below.
 		this.addAction('separator-vertical', 'Open daily note beside', () => {
 			void this.plugin.openDailyNote(this.selectedDate, 'right');
@@ -192,9 +195,44 @@ export class DailyPlannerView extends ItemView {
 		}
 	}
 
+	/** Shown or chosen: the keyboard to the planner, unless something in it has it already. */
+	override focus(): void {
+		if (!this.contentEl.contains(document.activeElement)) this.contentEl.focus({ preventScroll: true });
+	}
+
+	/**
+	 * Keys anywhere in the planner (not while typing in a field): ← → the previous or next day, week or month,
+	 * T today, D W M the view. The calendars and the hours take their own arrows first.
+	 */
+	private keys(e: KeyboardEvent): void {
+		if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+		const t = e.target as HTMLElement;
+		if (t.closest('input, textarea, select, [contenteditable="true"]')) return;
+		const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+		if (e.shiftKey && key !== 't') return;
+		let run: (() => void) | null = null;
+		if (key === 'ArrowLeft') run = () => this.step(-1);
+		else if (key === 'ArrowRight') run = () => this.step(1);
+		else if (key === 't') run = () => this.setDate(isoDate());
+		else if (key === 'd') run = () => this.setMode('day');
+		else if (key === 'w') run = () => this.setMode('week');
+		else if (key === 'm') run = () => this.setMode('month');
+		if (!run) return;
+		e.preventDefault();
+		run();
+	}
+
+	/** The element with this key in the planner, to give the keyboard to after drawing again. */
+	private focusNext: string | null = null;
+
 	private render(): void {
 		const root = this.contentEl;
 		const prevScroll = root.querySelector<HTMLElement>('.dp-body')?.scrollTop ?? 0;
+		// Keep the keyboard where it was: the control with the same key in the new drawing, else the planner itself.
+		const active = document.activeElement as HTMLElement | null;
+		const had = !!active && root.contains(active);
+		const keep = this.focusNext ?? (had ? active!.closest<HTMLElement>('[data-dp-key]')?.dataset.dpKey ?? null : null);
+		this.focusNext = null;
 		root.empty();
 
 		const today = isoDate();
@@ -206,20 +244,55 @@ export class DailyPlannerView extends ItemView {
 		else this.renderMonthView(body, today);
 
 		if (prevScroll > 0) body.scrollTop = prevScroll;
+		if (keep || had) {
+			const back = keep ? root.querySelector<HTMLElement>(`[data-dp-key="${CSS.escape(keep)}"]`) : null;
+			(back ?? root).focus({ preventScroll: !back });
+		}
+	}
+
+	/**
+	 * A calendar's days as one Tab stop: ← → a day, ↑ ↓ a week (on into the next or last month), Enter or Space
+	 * chooses, ⌘Enter (Ctrl+Enter) or Shift+Enter opens the day's note. `prefix` names its days' keys.
+	 */
+	private calendarKeys(days: { el: HTMLElement; iso: string }[], prefix: string, moveTo: (iso: string) => void): void {
+		const stop = days.find((d) => d.iso === this.selectedDate) ?? days.find((d) => d.iso === isoDate()) ?? days[0];
+		for (const d of days) {
+			d.el.dataset.dpKey = `${prefix}:${d.iso}`;
+			d.el.tabIndex = d === stop ? 0 : -1;
+			d.el.addEventListener('focus', () => { for (const x of days) x.el.tabIndex = x === d ? 0 : -1; });
+			d.el.addEventListener('keydown', (e) => {
+				if (e.altKey) return;
+				if (e.key === 'Enter' && (e.metaKey || e.ctrlKey || e.shiftKey)) {
+					e.preventDefault();
+					void this.plugin.openDailyNote(d.iso, 'tab');
+					return;
+				}
+				if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+				const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+				if (step === undefined) return;
+				e.preventDefault();
+				e.stopPropagation();
+				const iso = addDays(d.iso, step);
+				const there = days.find((x) => x.iso === iso);
+				if (there) { for (const x of days) x.el.tabIndex = x === there ? 0 : -1; there.el.focus(); return; }
+				this.focusNext = `${prefix}:${iso}`;
+				moveTo(iso);
+			});
+		}
 	}
 
 	private renderToolbar(parent: HTMLElement, today: string): void {
 		const bar = parent.createDiv({ cls: 'dp-toolbar' });
 
 		const nav = bar.createDiv({ cls: 'dp-toolbar-nav' });
-		const prev = nav.createEl('button', { cls: 'dp-tool-btn dp-tool-icon', attr: { type: 'button', 'aria-label': 'Previous', title: 'Previous' } });
+		const prev = nav.createEl('button', { cls: 'dp-tool-btn dp-tool-icon', attr: { type: 'button', 'aria-label': 'Previous', title: 'Previous (←)', 'data-dp-key': 'prev' } });
 		setIcon(prev, 'chevron-left');
 		prev.addEventListener('click', () => this.step(-1));
 
-		const todayBtn = nav.createEl('button', { cls: 'dp-tool-btn', text: 'Today', attr: { type: 'button' } });
+		const todayBtn = nav.createEl('button', { cls: 'dp-tool-btn', text: 'Today', attr: { type: 'button', title: 'Today (T)', 'data-dp-key': 'today' } });
 		todayBtn.addEventListener('click', () => this.setDate(today));
 
-		const next = nav.createEl('button', { cls: 'dp-tool-btn dp-tool-icon', attr: { type: 'button', 'aria-label': 'Next', title: 'Next' } });
+		const next = nav.createEl('button', { cls: 'dp-tool-btn dp-tool-icon', attr: { type: 'button', 'aria-label': 'Next', title: 'Next (→)', 'data-dp-key': 'next' } });
 		setIcon(next, 'chevron-right');
 		next.addEventListener('click', () => this.step(1));
 
@@ -248,7 +321,7 @@ export class DailyPlannerView extends ItemView {
 			const tab = tabs.createEl('button', {
 				cls: 'dp-mode-tab',
 				text: label,
-				attr: { type: 'button', role: 'tab', 'aria-selected': String(this.mode === m), 'data-mode': m },
+				attr: { type: 'button', role: 'tab', 'aria-selected': String(this.mode === m), 'data-mode': m, 'data-dp-key': `mode-${m}`, title: `${label} (${label[0]})` },
 			});
 			tab.addEventListener('click', () => this.setMode(m));
 		}
@@ -376,7 +449,24 @@ export class DailyPlannerView extends ItemView {
 			const track = slot.createDiv({ cls: `dp-hour-track${this.pickedHour === h ? ' is-picked' : ''}` });
 			trackEls.push(track);
 			if (!locked) {
-				track.title = `Click to schedule at ${String(h).padStart(2, '0')}:00`;
+				const at = `${String(h).padStart(2, '0')}:00`;
+				track.title = `Click, or Enter, to schedule at ${at}`;
+				track.setAttribute('role', 'button');
+				track.setAttribute('aria-label', `Schedule at ${at}`);
+				track.dataset.dpKey = `hour-${h}`;
+				// One Tab stop for the hours: ↑ ↓ between them, Enter or Space schedules there.
+				track.tabIndex = (this.pickedHour ?? startHour) === h ? 0 : -1;
+				track.addEventListener('keydown', (e) => {
+					if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+					if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); track.click(); return; }
+					if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+					e.preventDefault();
+					e.stopPropagation();
+					const to = trackEls[trackEls.indexOf(track) + (e.key === 'ArrowUp' ? -1 : 1)];
+					if (!to) return;
+					for (const x of trackEls) x.tabIndex = x === to ? 0 : -1;
+					to.focus();
+				});
 				track.addEventListener('click', () => {
 					const st = `${String(h).padStart(2, '0')}:00`;
 					const en = minutesToTime(h * 60 + this.plugin.settings.defaultBlockMinutes);
@@ -730,6 +820,7 @@ export class DailyPlannerView extends ItemView {
 		const notes = this.plugin.store.datesWithNotes();
 		const openItems = this.plugin.store.datesWithOpenItems();
 
+		const miniDays: { el: HTMLElement; iso: string }[] = [];
 		for (const cell of monthGrid(this.calYear, this.calMonth, this.plugin.settings.weekStart)) {
 			const btn = grid.createEl('button', {
 				cls: 'dp-mini-cal-day',
@@ -746,7 +837,11 @@ export class DailyPlannerView extends ItemView {
 			}
 			btn.addEventListener('click', () => this.setDate(cell.iso));
 			btn.addEventListener('dblclick', () => { void this.plugin.openDailyNote(cell.iso, 'tab'); });
+			btn.title = `${formatLongDate(cell.iso)}: Enter to show it, ${Platform.isMacOS ? '⌘' : 'Ctrl+'}Enter or a double-click to open its note`;
+			miniDays.push({ el: btn, iso: cell.iso });
 		}
+		// Moving past this month shows the next (or last) one, the day kept.
+		this.calendarKeys(miniDays, 'mini', (iso) => { const p = parseIsoDate(iso)!; this.calYear = p.year; this.calMonth = p.month; this.render(); });
 	}
 
 	/* ----------------------------------------------------------------------- Week view */
@@ -843,6 +938,7 @@ export class DailyPlannerView extends ItemView {
 
 		const grid = wrap.createDiv({ cls: 'dp-month-grid' });
 		const cells = monthGrid(this.calYear, this.calMonth, this.plugin.settings.weekStart);
+		const monthDays: { el: HTMLElement; iso: string }[] = [];
 
 		for (const cell of cells) {
 			const summary = this.plugin.store.getDaySummary(cell.iso, today);
@@ -860,8 +956,10 @@ export class DailyPlannerView extends ItemView {
 			});
 			numBtn.addEventListener('click', () => {
 				this.selectedDate = cell.iso;
+				this.focusNext = `mini:${cell.iso}`;
 				this.setMode('day');
 			});
+			monthDays.push({ el: numBtn, iso: cell.iso });
 
 			const rightMeta = top.createDiv({ cls: 'dp-month-cell-meta' });
 			if (summary.totalItems > 0) {
@@ -909,5 +1007,6 @@ export class DailyPlannerView extends ItemView {
 				this.setMode('day');
 			});
 		}
+		this.calendarKeys(monthDays, 'month', (iso) => { const p = parseIsoDate(iso)!; this.calYear = p.year; this.calMonth = p.month; this.selectedDate = iso; this.render(); });
 	}
 }
