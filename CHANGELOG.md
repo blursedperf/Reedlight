@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.15.2
 
 - **A larger, brighter app icon on macOS and iOS.** The reeds and water now fill about 85% of the tile (they filled 70%, and looked small beside other apps in the Dock and on the Home Screen), and the icon is brighter: a lighter teal ground and glowing reeds.
 
