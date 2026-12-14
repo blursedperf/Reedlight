@@ -409,6 +409,11 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 	override async onLoadFile(file: TFile, content?: unknown): Promise<void> {
 		const text = typeof content === 'string' ? content : await this.app.vault.read(file);
 		this.loading = true;
+		// A note opens at its top: CodeMirror keeps the scroller where the last note left it, and so would the reading
+		// view. Before the new text goes in, so CodeMirror takes the top as where it is (a scroll to a line or a heading
+		// afterwards then works). Back, Forward and links to a heading then go to their own place.
+		this.editor.cm.scrollDOM.scrollTop = 0;
+		this.previewEl.scrollTop = 0;
 		this.editor.cm.setState(this.makeState(text));
 		this.showTitle();
 		this.watchVim();

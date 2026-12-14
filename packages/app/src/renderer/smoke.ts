@@ -969,6 +969,41 @@ export async function runSmoke(app: App): Promise<void> {
 		return (scrolls && Math.abs(after - before) < 0.5) || `scrolls=${scrolls} left ${before.toFixed(1)} → ${after.toFixed(1)}`;
 	});
 
+	await check('a note opened in a tab where another was scrolled down starts at its top, in both views', async () => {
+		const long = await vault.create('Scrolled far.md', Array.from({ length: 200 }, (_, i) => `Line ${i + 1} of a long note.`).join('\n\n'));
+		const short = await vault.create('Opened after.md', `${Array.from({ length: 200 }, (_, i) => `Another line ${i + 1}.`).join('\n\n')}`);
+		const leaf = workspace.getLeaf('tab');
+		const problems: string[] = [];
+		await leaf.openFile(long);
+		const view = leaf.view as MarkdownView;
+		await sleep(150);
+		for (const mode of ['source', 'preview'] as const) {
+			await view.setMode(mode);
+			if (mode === 'preview') { await leaf.openFile(long); await sleep(150); }
+			const scroller = () => mode === 'source' ? view.editor.cm.scrollDOM : view.previewEl;
+			scroller().scrollTop = scroller().scrollHeight;
+			await sleep(100);
+			if (scroller().scrollTop < 100) problems.push(`${mode}: the long note did not scroll`);
+			await leaf.openFile(short);
+			await sleep(150);
+			if (scroller().scrollTop > 1) problems.push(`${mode}: the next note opened ${Math.round(scroller().scrollTop)}px down`);
+			if (mode === 'source') {
+				// The editor knows it is at the top: going to a line far down (as a link to a heading does) scrolls there.
+				view.editor.scrollIntoView({ from: { line: 300, ch: 0 }, to: { line: 300, ch: 0 } }, true);
+				await sleep(150);
+				if (scroller().scrollTop < 100) problems.push('source: going to a line far down did not scroll after opening');
+			}
+			await leaf.openFile(long);
+			await sleep(100);
+		}
+		await view.setMode('source');
+		leaf.detach();
+		await sleep(80);
+		await vault.delete(long);
+		await vault.delete(short);
+		return problems.length ? problems.join('; ') : true;
+	});
+
 	await check("a pond's own plugin waits until the pond is trusted, then loads", async () => {
 		const problems: string[] = [];
 		const dir = `${app.vault.configDir}/plugins/trust-check`;
