@@ -399,7 +399,9 @@ export function evaluate(node: Node, row: Row, formulas: Formulas = {}, seen: Se
 }
 
 function formulaValue(name: string, row: Row, formulas: Formulas, seen: Set<string>, at: number): unknown {
-	const src = formulas[name];
+	// Only the file's own formulas: never something every object has ("constructor", "__proto__").
+	const raw: unknown = Object.prototype.hasOwnProperty.call(formulas, name) ? formulas[name] : undefined;
+	const src = typeof raw === 'string' ? raw : typeof raw === 'number' || typeof raw === 'boolean' ? String(raw) : undefined;
 	if (src === undefined) throw new ExprError(`There is no formula called "${name}"`, at);
 	if (seen.has(name)) throw new ExprError(`The formula "${name}" uses itself`, at);
 	const inner = new Set(seen).add(name);

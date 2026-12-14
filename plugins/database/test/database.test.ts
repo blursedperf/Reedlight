@@ -46,6 +46,11 @@ it('names what it cannot read, with where', () => {
 	assert.throws(() => parse('court === "HL"'), ExprError);
 	assert.throws(() => parse('"open'), /quote/);
 	assert.throws(() => test('court.nope()', notes[0]!), /nope/);
+	// Only the file's own formulas: names every object has are not formulas.
+	for (const name of ['constructor', '__proto__', 'toString']) {
+		assert.throws(() => test(`formula[${JSON.stringify(name)}] == 1`, notes[0]!, {}), /no formula/);
+	}
+	assert.ok(test('formula.two == 2', notes[0]!, { two: 2 as unknown as string }), 'a formula written as a bare number');
 });
 
 it('runs a view: filters, sorts, groups by a list item, and picks columns', () => {

@@ -983,11 +983,20 @@ export async function runSmoke(app: App): Promise<void> {
 		}
 		if (pm.source('trust-check') !== 'vault') problems.push(`the plugin is listed as ${pm.source('trust-check')}`);
 		if (await pm.isPondTrusted()) problems.push('the smoke pond was already trusted');
+		// The main process serves an untrusted pond's plugin files to no one, whatever the page asks for.
+		await app.vault.adapter.write(`${dir}/styles.css`, '.trust-check { color: red; }');
+		const served = (): Promise<boolean> => new Promise((resolve) => {
+			const link = document.head.createEl('link', { attr: { rel: 'stylesheet', href: `fen://app/plugins/trust-check/styles.css?${Date.now()}` } });
+			link.onload = () => { link.remove(); resolve(true); };
+			link.onerror = () => { link.remove(); resolve(false); };
+		});
+		if (await served()) problems.push("an untrusted pond's plugin file was served");
 		pm.waitingForTrust = ['trust-check'];
 		if ((globalThis as { __fenTrustCheck?: boolean }).__fenTrustCheck) problems.push('the plugin ran before the pond was trusted');
 		await pm.trustAndEnableWaiting();
 		if (!(globalThis as { __fenTrustCheck?: boolean }).__fenTrustCheck) problems.push(`the plugin did not run once trusted (${pm.loadError('trust-check')})`);
 		if (!(await pm.isPondTrusted())) problems.push('the pond is not trusted after saying yes');
+		if (!(await served())) problems.push("a trusted pond's plugin file was not served");
 		let refused = false;
 		try { await app.host.app.setConfig({ trustedPonds: ['/anywhere'] }); } catch { refused = true; }
 		if (!refused) problems.push('the page could write the trusted list');

@@ -115,6 +115,11 @@ function knownHomebase(p: unknown): boolean {
 		|| (!IN_SANDBOX && cloudHomebases(cloudHomebasesFolder()).some((h) => path.resolve(h.path) === resolved));
 }
 
+/** Whether the person trusted this pond's own plugins on this device (only app:setPondTrusted changes the list). */
+function pondTrusted(root: string): boolean {
+	return Array.isArray(config.trustedPonds) && config.trustedPonds.includes(root);
+}
+
 function toRel(abs: string): string {
 	return path.relative(vaultRoot!, abs).split(path.sep).join('/');
 }
@@ -533,7 +538,9 @@ function registerProtocol() {
 			if (!['main.js', 'styles.css', 'manifest.json'].includes(file) || !/^[a-z0-9][a-z0-9_.-]*$/i.test(id)) return new Response('Forbidden', { status: 403 });
 			const builtin = path.join(BUILTIN_PLUGINS, id, file);
 			if (existsSync(builtin)) return serve(builtin);
-			if (vaultRoot) {
+			// A pond's own plugins only once the pond is trusted on this device (app:setPondTrusted): the page checks too,
+			// but this way nothing in it can load an untrusted pond's code by URL.
+			if (vaultRoot && pondTrusted(vaultRoot)) {
 				for (const dir of ['.fen', '.obiterism', '.quire']) {
 					const abs = await resolvePath(`${dir}/plugins/${id}/${file}`).catch(() => null);
 					if (abs && existsSync(abs)) return serve(abs);
