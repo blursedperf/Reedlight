@@ -348,6 +348,32 @@ function insideCode(state: EditorState, pos: number): boolean {
 }
 
 /** The live preview extension. */
+/**
+ * Scrolling to a line that holds only embeds (hidden under its picture, player or database, with no height):
+ * CodeMirror finds no place on screen for it and does not scroll at all. This scrolls by the line's place in the
+ * document instead. Every other line is left to CodeMirror. (A scroll handler runs while the editor is being laid
+ * out, so it may not ask for screen positions: the line's block and the document's top are what it can read.)
+ */
+const scrollToEmbedLine = EditorView.scrollHandler.of((view, range, options) => {
+	if (!EMBEDS_ONLY.test(view.state.doc.lineAt(range.head).text)) return false;
+	const block = view.lineBlockAt(range.head);
+	const scroller = view.scrollDOM;
+	// The line's top within the scroller's content.
+	const top = view.documentTop - scroller.getBoundingClientRect().top + scroller.scrollTop + block.top;
+	const bottom = top + block.height;
+	const height = scroller.clientHeight;
+	const margin = options.yMargin;
+	let to: number | null;
+	switch (options.y) {
+		case 'start': to = top - margin; break;
+		case 'end': to = bottom - height + margin; break;
+		case 'center': to = (top + bottom) / 2 - height / 2; break;
+		default: to = top < scroller.scrollTop ? top - margin : bottom > scroller.scrollTop + height ? bottom - height + margin : null;
+	}
+	if (to !== null) scroller.scrollTop = Math.max(0, to);
+	return true;
+});
+
 export function livePreview(opts: LivePreviewOptions): Extension {
 	const plugin = ViewPlugin.fromClass(class {
 		decorations: DecorationSet;
@@ -372,5 +398,5 @@ export function livePreview(opts: LivePreviewOptions): Extension {
 		},
 	});
 
-	return [plugin, clicks, propertiesPreview(opts.properties), tablePreview(opts.onOpenLink), livePreviewActive.of(true), EditorView.editorAttributes.of({ class: 'is-live-preview' })];
+	return [plugin, clicks, propertiesPreview(opts.properties), tablePreview(opts.onOpenLink), livePreviewActive.of(true), EditorView.editorAttributes.of({ class: 'is-live-preview' }), scrollToEmbedLine];
 }

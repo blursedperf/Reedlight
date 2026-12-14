@@ -59,11 +59,9 @@ export async function runExampleCheck(app: App): Promise<void> {
 			const lines = view.editor.getValue().split('\n');
 			let last = -1;
 			lines.forEach((l, i) => { if (l.startsWith('```base') || /!\[\[[^\]]+\.base/.test(l)) last = i; });
-			// Pictures, recordings and PDFs above it grow as they load and push it down, so keep it in view until it is
-			// drawn. By the scroller itself: CodeMirror's scroll to a line does not move past embeds still being drawn.
-			const cm = view.editor.cm;
+			// Pictures, recordings and PDFs above it grow as they load and push it down: keep it in view until it is drawn.
 			await until(() => {
-				if (last >= 0) cm.scrollDOM.scrollTop = Math.max(0, cm.lineBlockAt(cm.state.doc.line(last + 1).from).top - 100);
+				if (last >= 0) view.editor.scrollIntoView({ from: { line: last, ch: 0 }, to: { line: last, ch: 0 } }, true);
 				return el.querySelectorAll('.database-table').length >= want;
 			}, 6000);
 			const n = el.querySelectorAll('.database-table').length;

@@ -997,6 +997,31 @@ export async function runSmoke(app: App): Promise<void> {
 			await sleep(100);
 		}
 		await view.setMode('source');
+		// A line holding only a picture is drawn with no height (the picture shows in its place): going to that line
+		// still scrolls there (CodeMirror finds no place on screen for it; scrollToEmbedLine in live-preview.ts).
+		{
+			const canvas = document.createElement('canvas');
+			canvas.width = canvas.height = 8;
+			const g = canvas.getContext('2d')!;
+			g.fillStyle = '#a00'; g.fillRect(0, 0, 8, 8); g.fillStyle = '#00a'; g.fillRect(0, 0, 4, 4);
+			const bytes = Uint8Array.from(atob(canvas.toDataURL('image/png').split(',')[1]!), (c) => c.charCodeAt(0));
+			const pic = await vault.createBinary('Scroll dot.png', bytes.buffer);
+			const withPic = await vault.create('Scroll to a picture.md', `${'Filler line.\n\n'.repeat(80)}![[Scroll dot.png]]\n\n${'More filler.\n\n'.repeat(20)}`);
+			await leaf.openFile(withPic);
+			await sleep(200);
+			const line = view.editor.getValue().split('\n').findIndex((l) => l.startsWith('![['));
+			view.editor.scrollIntoView({ from: { line, ch: 0 }, to: { line, ch: 0 } }, true);
+			await sleep(200);
+			const sd = view.editor.cm.scrollDOM;
+			const img = view.contentEl.querySelector('img');
+			const box = sd.getBoundingClientRect();
+			const r = img?.getBoundingClientRect();
+			if (sd.scrollTop < 100 || !r || r.bottom < box.top || r.top > box.bottom) problems.push(`going to a picture's line did not show it (scrolled ${Math.round(sd.scrollTop)}px)`);
+			await leaf.openFile(long);
+			await sleep(80);
+			await vault.delete(withPic);
+			await vault.delete(pic);
+		}
 		leaf.detach();
 		await sleep(80);
 		await vault.delete(long);
@@ -6612,6 +6637,25 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 				if (!ok || tabs.children[0] !== first) problems.push(`a tab dragged onto a spine is at ${tabs.children.indexOf(first)}`);
 				if (!first.containerEl.querySelector('.workspace-leaf-spine')) problems.push('a tab dragged into looseleaf tabs has no spine');
 			}
+		}
+		// A folded tab's close button closes it straight away: pressing it does not bring the tab forward first (which
+		// slid the button out from under the pointer, so the click missed it).
+		{
+			await workspace.getLeaf('tab').openFile(c);
+			await sleep(150);
+			workspace.setActiveLeaf(tabs.children[0]!, { focus: false });
+			await sleep(300);
+			const folded = tabs.children[tabs.children.length - 1]!;
+			const x = folded.containerEl.querySelector<HTMLElement>('.workspace-leaf-spine-close')!;
+			const before = tabs.contentEl.scrollLeft;
+			const active = workspace.activeLeaf;
+			x.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
+			await sleep(50);
+			if (workspace.activeLeaf !== active || Math.abs(tabs.contentEl.scrollLeft - before) > 1) problems.push('pressing a folded tab\'s close button brought the tab forward');
+			x.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, button: 0 }));
+			x.click();
+			await sleep(150);
+			if (tabs.children.includes(folded)) problems.push('a folded tab\'s close button did not close it on the first click');
 		}
 		// Each spine closes its own tab (the tab strip is hidden while stacked).
 		const lastTab = tabs.children[tabs.children.length - 1]!;
