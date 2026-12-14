@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.15.6
+
+- **The Jetty's key is shown in the top bar.** Beside the word *Jetty* at the top of the window is the key that opens it (⌘J on a Mac, Super+J on Linux, Ctrl+P on Windows, or the one you chose in Settings → Hotkeys); it changes as soon as you choose another.
+- **A pond's own plugins stay shut until you trust the pond.** Reedlight already waited for you to trust a pond before turning its plugins on; now the app also refuses to hand out their files until then, so nothing in a pond can load them another way.
+- **A database formula with an unusual name no longer stops the database.** Formula names such as `constructor` or `toString` are now reported as missing formulas instead of causing an error.
+- Updated the tools that build the installers.
+
 ## v1.15.5
 
 - **Picking a looseleaf tab shows all of it.** Clicking a tab's spine, or anywhere in a tab that is partly folded away, now slides it fully into view between the spines on either side, instead of moving it only a little.

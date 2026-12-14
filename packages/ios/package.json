@@ -1,6 +1,6 @@
 {
   "name": "@fen/ios",
-  "version": "1.15.5",
+  "version": "1.15.6",
   "private": true,
   "type": "module",
   "description": "Fen for iPhone and iPad: the web side of the native shell (docs/mobile/PLAN.md).",
