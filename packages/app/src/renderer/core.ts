@@ -8,7 +8,7 @@ import { Vim } from '@replit/codemirror-vim';
 import {
 	type App, type AppConfig, type Command, type CommandContext, fontStack, TAbstractFile, WorkspaceLeaf, FuzzySuggestModal, type FuzzyMatch, MarkdownView, Notice, type Palette, Setting, SettingTab,
 	TFile, TFolder, canShare, shareFile, formatHotkey, getIconPacks, defaultDocketKey, physicalKey, setIcon, type Hotkey, type Modifier, Platform, Modal, SPELL_LANGUAGES, type Menu, type TableOp, tableHere, tableOp, wrapActiveTableCell, addProperty, HoverPreview, HOVER_DELAY, HOVER_DELAY_RANGE,
-	commandLabel, isRecordableHotkey,
+	commandLabel, isRecordableHotkey, countWords, countableText,
 } from '@fen/api';
 import { registerDocket } from './docket';
 import { WhatsNewModal } from './whats-new';
@@ -602,8 +602,9 @@ function wordCount(app: App) {
 		const view = app.workspace.getActiveViewOfType(MarkdownView);
 		if (!view) { el.setText(''); el.removeClass('is-warn', 'is-over'); return; }
 		const sel = view.editor.getSelection();
-		const text = sel || view.editor.getValue().replace(/^---\n[\s\S]*?\n---\n/, '');
-		const words = (text.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? []).length;
+		// What plugins leave out (registerWordCountFilter: AGLC4's footnotes, if that setting is off) counts in neither.
+		const text = countableText(sel || view.editor.getValue().replace(/^---\n[\s\S]*?\n---\n/, ''), view.file);
+		const words = countWords(text);
 		const fm = !sel && view.file ? app.metadataCache.getFileCache(view.file)?.frontmatter as Record<string, unknown> | undefined : undefined;
 		const rawTarget = fm?.words ?? fm?.['word-limit'] ?? fm?.wordLimit;
 		const target = typeof rawTarget === 'number' && Number.isFinite(rawTarget) && rawTarget > 0 ? Math.round(rawTarget) : null;
@@ -619,6 +620,7 @@ function wordCount(app: App) {
 	const soon = () => { window.clearTimeout(timer); timer = window.setTimeout(update, 200); };
 	app.workspace.on('active-leaf-change', soon);
 	app.workspace.on('editor-change', soon);
+	app.workspace.on('word-count-change', soon);
 	document.addEventListener('selectionchange', soon);
 }
 

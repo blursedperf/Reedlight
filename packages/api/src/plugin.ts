@@ -7,6 +7,7 @@ import type { EditorSuggest } from './editor-suggest';
 import type { PluginManifestData } from './host';
 import { registerPostProcessor, type MarkdownPostProcessor } from './markdown-render';
 import { type CodeBlockProcessor, type EmbedCreator, addCodeBlockProcessor, addEmbedCreator, codeBlockWidgets } from './code-blocks';
+import { type WordCountFilter, addWordCountFilter } from './word-count';
 import type { MarkdownView } from './markdown-view';
 import type { PluginSettingTab } from './ui';
 import type { ViewCreator } from './workspace';
@@ -209,6 +210,17 @@ export abstract class Plugin extends Component {
 	registerEmbed(extensions: string[], create: EmbedCreator): void {
 		this.register(addEmbedCreator(extensions, create));
 		this.app.workspace.updateOptions();
+	}
+
+	/**
+	 * Leave something out of the status bar's word count: `filter` gets the note's text (or the selected text) and
+	 * the note, and returns the text to count. Call `this.app.workspace.trigger('word-count-change')` when what it
+	 * leaves out changes (a setting), so the count is redone.
+	 */
+	registerWordCountFilter(filter: WordCountFilter): void {
+		const remove = addWordCountFilter(filter);
+		this.register(() => { remove(); this.app.workspace.trigger('word-count-change'); });
+		this.app.workspace.trigger('word-count-change');
 	}
 
 	private _dataPath(): string {

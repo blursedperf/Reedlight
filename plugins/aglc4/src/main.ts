@@ -4,7 +4,7 @@ import { type DocumentAnalysis, analyseDocument, applyFixes } from './aglc/docum
 import { suggestNext } from './aglc/citation';
 import { withBibliography } from './aglc/bibliography';
 import type { Issue } from './aglc/types';
-import { footnoteKeys, remapCrossReferences, scanFootnotes, tidyFootnotes } from './footnotes';
+import { footnoteKeys, remapCrossReferences, scanFootnotes, tidyFootnotes, withoutFootnotes } from './footnotes';
 import { citationJoin, footnoteAt, minimalChange, referenceFor } from './editor/context';
 import { type AglcHost, buildExtension, refreshEffect } from './editor/extension';
 import { type GuideAction, changeGuide, guideExtension, guideShown } from './editor/guide';
@@ -151,6 +151,8 @@ export default class Aglc4Plugin extends Plugin {
 
 	async onload() {
 		await this.loadSettings();
+		// Footnotes left out of the status bar's word count, when that setting is off (in notes AGLC4 works in).
+		this.registerWordCountFilter((text, file) => this.settings.countFootnotes || !this.enabledFor(file) ? text : withoutFootnotes(text));
 		this.history.register(this);
 		this.registerView(HISTORY_VIEW, (leaf) => new HistoryView(leaf, {
 			history: this.history,
@@ -1207,6 +1209,7 @@ export default class Aglc4Plugin extends Plugin {
 
 	async saveSettings() {
 		await this.saveData(this.settings);
+		this.app.workspace.trigger('word-count-change');
 		this.updateStatusVisibility();
 		this.refreshEditors();
 		for (const leaf of this.app.workspace.getLeavesOfType(PAGE_PREVIEW_VIEW)) {

@@ -39,6 +39,8 @@ is kept in Reedlight's own settings on each device, never in the pond, so a pond
 - Read and write notes through the vault, and their links, tags, headings and properties through the metadata cache.
 - **Code blocks and embeds of its own**: draw ```` ```lang ```` blocks (`registerMarkdownCodeBlockProcessor`, as in
   Obsidian) and `![[file]]` embeds of its file types (`registerEmbed`), in the reading view and in live preview.
+- **The word count**: leave text out of the status bar's word count (`registerWordCountFilter`), as AGLC4 does with
+  footnotes; trigger `word-count-change` on the workspace when what it leaves out changes.
 - Palettes, through `registerPalette`.
 
 ## The rules

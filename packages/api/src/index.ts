@@ -8,6 +8,7 @@ import './dom';
 
 export { installDomHelpers, type DomElementInfo } from './dom';
 export { Events, type EventRef } from './events';
+export { countWords, countableText, type WordCountFilter } from './word-count';
 export { Component } from './component';
 export { debounce, normalizePath, Platform, applyHostPlatform, layoutMode, COMPACT_WIDTH, escapeRegExp, pointerMoved, fuzzyScore, wordMatch, type Debouncer } from './util';
 export { setIcon, getIcon, addIcon, getIconIds, registerIconPack, getIconPacks, setIconPack, getActiveIconPack, type IconPack, type IconData } from './icons';

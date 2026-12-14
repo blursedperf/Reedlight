@@ -15,6 +15,7 @@ export interface Aglc4Settings {
 	renumber: boolean;
 	convertInline: boolean;
 	syncCrossRefs: boolean;
+	countFootnotes: boolean;
 	disabledRules: string[];
 	exportFolder: string;
 	font: string;
@@ -53,6 +54,7 @@ export const DEFAULT_SETTINGS: Aglc4Settings = {
 	renumber: true,
 	convertInline: false,
 	syncCrossRefs: true,
+	countFootnotes: true,
 	disabledRules: [],
 	exportFolder: '',
 	font: 'Times New Roman',
@@ -144,6 +146,7 @@ export const GROUPS: Group[] = [
 			{ name: 'Keep footnotes at the bottom', desc: 'When you leave a note, move every footnote definition to the bottom of the note in reading order. Text is otherwise untouched.', control: { type: 'toggle', key: 'tidyOnLeave' } },
 			{ name: 'Renumber footnotes', desc: 'Relabel footnotes 1, 2, 3 … in reading order when tidying or inserting.', control: { type: 'toggle', key: 'renumber' } },
 			{ name: 'Convert inline footnotes', desc: 'Turn ^[inline] footnotes into numbered footnotes at the bottom when tidying.', control: { type: 'toggle', key: 'convertInline' } },
+			{ name: 'Count footnotes in the word count', desc: 'Count the words in footnotes in the status bar\'s word count. Turn off for word limits that leave footnotes out: the count then has the text without its footnotes (in notes where AGLC4 is on). A selection is counted the same way.', control: { type: 'toggle', key: 'countFootnotes' } },
 			{ name: 'Keep cross-references in sync', desc: 'When footnotes are added, removed or reordered, update "(n X)" so it still points at the same footnote.', control: { type: 'toggle', key: 'syncCrossRefs' } },
 		],
 	},

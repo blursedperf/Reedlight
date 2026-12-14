@@ -38,6 +38,7 @@ Open **Settings → AGLC4 Citations**. Many style settings can also be set for o
 - **Renumber footnotes**: relabel footnotes 1, 2, 3 … when tidying or inserting.
 - **Convert inline footnotes**: turn `^[inline]` footnotes into numbered ones when tidying.
 - **Keep cross-references in sync**: update `(n X)` when footnotes are added, removed or reordered.
+- **Count footnotes in the word count**: on by default. Turn it off for a word limit that leaves footnotes out: the word count in the status bar then counts the text without its footnote references, footnotes or inline footnotes, in notes where AGLC4 is on (and in a selection the same way).
 
 ## Headings
 

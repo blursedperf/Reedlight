@@ -7,7 +7,7 @@ import { noteEnabled, noteSettings } from '../src/scope';
 import { DEFAULT_SETTINGS } from '../src/settings';
 import { DEFAULT_EXPORT, exportDocx } from '../src/export/docx';
 import { exportHtml } from '../src/export/html';
-import { footnoteKeys, remapCrossReferences, scanFootnotes, tidyFootnotes } from '../src/footnotes';
+import { footnoteKeys, remapCrossReferences, scanFootnotes, tidyFootnotes, withoutFootnotes } from '../src/footnotes';
 import { atFinishedFootnote, referenceFor } from '../src/editor/context';
 
 const rules = (t: string) => analyseDocument(t).issues.map((i) => i.rule);
@@ -254,5 +254,24 @@ describe('one underline for one mistake', () => {
 	});
 	it('still reports text that the fix does not explain', () => {
 		expect(issuesOf('*Mabo v Queensland [No 2]* (1992) 175 CLR 1 at 45 zzz qqq.')).toContain('unexpected " at 45 zzz qqq"');
+	});
+});
+
+describe('word count without footnotes', () => {
+	const words = (t: string) => (t.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? []).length;
+	it('leaves out references, definitions with their continuation lines, and inline footnotes', () => {
+		const text = 'The High Court held so.[^1] Later cases agreed^[See *Wik* (1996).] in part.\n\n[^1]: *Mabo v Queensland [No 2]* (1992) 175 CLR 1.\n    A second line of the same footnote.\n';
+		const out = withoutFootnotes(text);
+		expect(out).not.toContain('Mabo');
+		expect(out).not.toContain('Wik');
+		expect(out).not.toContain('second line');
+		expect(words(out)).toBe(words('The High Court held so. Later cases agreed in part.'));
+	});
+	it('does not join the words either side of a reference', () => {
+		expect(words(withoutFootnotes('one[^1]two\n\n[^1]: Note.'))).toBe(2);
+	});
+	it('keeps code and text with no footnotes as they are', () => {
+		const text = 'Plain text with `[^1]` in code.\n';
+		expect(withoutFootnotes(text)).toBe(text);
 	});
 });

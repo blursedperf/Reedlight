@@ -245,6 +245,24 @@ function essentials(text: string): { body: string; notes: string[] } {
  * labels and where the definitions are), and the text of every footnote. Checked before tidied text
  * replaces a note, so that a fault can never lose writing.
  */
+/**
+ * `text` without its footnotes, for a word count that leaves them out: every reference ([^1]), every definition
+ * ([^1]: … with its continuation lines) and every inline footnote (^[…]) is taken out. Code and comments stay.
+ */
+export function withoutFootnotes(text: string): string {
+	const scan = scanFootnotes(text);
+	const cuts = [...scan.refs, ...scan.defs, ...scan.inlines].map((r) => [r.from, r.to] as const).sort((a, b) => a[0] - b[0]);
+	let out = '';
+	let at = 0;
+	for (const [from, to] of cuts) {
+		if (to <= at) continue;
+		// A space where a cut was, so the words either side are not joined into one.
+		if (from > at) out += `${text.slice(at, from)} `;
+		at = Math.max(at, to);
+	}
+	return out + text.slice(at);
+}
+
 export function preservesContent(before: string, after: string): boolean {
 	const a = essentials(before);
 	const b = essentials(after);

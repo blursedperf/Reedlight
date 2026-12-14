@@ -38,6 +38,11 @@ an ordinary note, so add to it or rearrange it as you like: Cite only adds lines
 It covers cases, legislation, journal articles, books, treaties, government, Productivity Commission and law reform
 reports, and web pages.
 
+### Word limits without footnotes
+
+Many word limits leave footnotes out. Turn off **Count footnotes in the word count** (Settings › AGLC4 › Footnotes)
+and the word count in the status bar counts the text without its footnotes.
+
 ## Checking
 
 As you write, citations that do not follow AGLC4 are **underlined** in red or orange. Rest the mouse on one to see what is wrong and the rule it breaks, with a **Fix** button. **Fix all

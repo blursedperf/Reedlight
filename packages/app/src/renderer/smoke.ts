@@ -2466,6 +2466,27 @@ export async function runSmoke(app: App): Promise<void> {
 	await check('AGLC4: version history saved', async () => {
 		return until(async () => (await vault.adapter.list('.aglc-history').catch(() => ({ files: [], folders: [] }))).folders.length + (await vault.adapter.list('.aglc-history').catch(() => ({ files: [], folders: [] }))).files.length > 0, 8000);
 	});
+	await check('AGLC4: footnotes can be left out of the word count (a setting), and the count changes at once', async () => {
+		const plugin = app.plugins.getPlugin(id) as unknown as { settings: { countFootnotes: boolean }; saveSettings(): Promise<void> } | null;
+		if (!plugin) return 'no plugin';
+		const note = await vault.create('Word limit.md', 'One two three four five.[^1]\n\n[^1]: Six seven eight nine.\n');
+		const leaf = workspace.getLeaf('tab');
+		await leaf.openFile(note);
+		const count = () => document.querySelector('.status-bar-item.mod-word-count')?.textContent ?? '';
+		const problems: string[] = [];
+		// With footnotes, each [^1] counts its number too, as the count always has.
+		if (!(await until(() => count().startsWith('11 words'), 2000))) problems.push(`with footnotes: "${count()}"`);
+		plugin.settings.countFootnotes = false;
+		await plugin.saveSettings();
+		if (!(await until(() => count().startsWith('5 words'), 2000))) problems.push(`without footnotes: "${count()}"`);
+		plugin.settings.countFootnotes = true;
+		await plugin.saveSettings();
+		if (!(await until(() => count().startsWith('11 words'), 2000))) problems.push(`with footnotes again: "${count()}"`);
+		leaf.detach();
+		await sleep(80);
+		await vault.delete(note);
+		return problems.length ? problems.join('; ') : true;
+	});
 	await check('AGLC4: insert footnote opens the footnote pane', async () => {
 		const view = workspace.getActiveViewOfType(MarkdownView)!;
 		const ed = view.editor;
