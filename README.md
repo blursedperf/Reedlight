@@ -1,10 +1,10 @@
 # Reedlight
 
-**[Website and guide](https://blursedperf.github.io/fen/)** ·
-**[Download](https://blursedperf.github.io/fen/download)** ·
-[Getting started](https://blursedperf.github.io/fen/guide/getting-started) ·
-[Privacy](https://blursedperf.github.io/fen/privacy) ·
-[Support](https://blursedperf.github.io/fen/support)
+**[Website and guide](https://blursedperf.github.io/Reedlight/)** ·
+**[Download](https://blursedperf.github.io/Reedlight/download)** ·
+[Getting started](https://blursedperf.github.io/Reedlight/guide/getting-started) ·
+[Privacy](https://blursedperf.github.io/Reedlight/privacy) ·
+[Support](https://blursedperf.github.io/Reedlight/support)
 
 > **Beta**: Reedlight is in active development, with new features and fixes arriving often. Keep a backup of your notes, as
 > with any app, and please [report problems](../../issues).
@@ -15,7 +15,7 @@
 > - **macOS (Finder):** right-click your pond folder → **Keep Downloaded**
 > - **iPhone & iPad (Files app):** long-press your pond folder → **Keep Downloaded**
 >
-> See the [iCloud Drive guide](https://blursedperf.github.io/fen/guide/ponds#your-notes-on-your-mac-and-iphone-icloud-drive) for details.
+> See the [iCloud Drive guide](https://blursedperf.github.io/Reedlight/guide/ponds#your-notes-on-your-mac-and-iphone-icloud-drive) for details.
 
 Reedlight is free and open source. If it helps you, you can [buy me a coffee](https://buymeacoffee.com/lawfair) or
 support it on [Patreon](https://patreon.com/Blursedperf).
@@ -37,11 +37,11 @@ sections. Notes tile into panes from the keyboard.
 ## What is in it
 
 - **The Jetty**: search, commands and panels in one tray or dockable sidebar, with prefixes (`>` commands, `+` new
-  note, `#` folders and tags, `/` headings, `~` outlines, `?` every shortcut). [Guide](https://blursedperf.github.io/fen/guide/jetty)
+  note, `#` folders and tags, `/` headings, `~` outlines, `?` every shortcut). [Guide](https://blursedperf.github.io/Reedlight/guide/jetty)
 - **Writing**: live preview, a `/` menu for headings, lists, tables, tasks, links, footnotes and a built-in calculator,
   properties, templates, offline spelling, PDFs with page quotes, audio recordings with timestamps, and export to PDF.
 - **Locking**: lock a note or a whole folder and it is encrypted on disk.
-  [Guide](https://blursedperf.github.io/fen/guide/locking)
+  [Guide](https://blursedperf.github.io/Reedlight/guide/locking)
 - **Ponds**: starts with a clean *Generic* panel layout by default, with an optional *Legal* preset (Subjects,
   Authorities, Outline, Cite, Pond and Layout) or templates saved from your own ponds.
 
@@ -63,13 +63,13 @@ Documents, whose *Start here* note is a tour and a checklist. Its source is in
 [packages/app/example](packages/app/example); `npm run check:example` opens a fresh copy in the app and checks each
 part. Every new pond starts with a *Welcome* note on how to use Reedlight.
 
-The [website](https://blursedperf.github.io/fen/) has the full user guide. For the design: [PLAN.md](PLAN.md)
+The [website](https://blursedperf.github.io/Reedlight/) has the full user guide. For the design: [PLAN.md](PLAN.md)
 (the architecture, the plugin API and the roadmap) and [docs/docket](docs/docket) (the Jetty's design, its panels
 and every shortcut).
 
 ## Install
 
-[Download](https://blursedperf.github.io/fen/download) from the website, or from the [releases](../../releases):
+[Download](https://blursedperf.github.io/Reedlight/download) from the website, or from the [releases](../../releases):
 a `.dmg` for macOS (Apple Silicon or Intel), an installer (`.exe`) for Windows 10 and 11 (x64 or ARM), an AppImage for any Linux, a `.pacman` package for Arch/Omarchy or a
 `.deb` for Debian/Ubuntu. The macOS app is signed and notarised by Apple
 (from 0.26.4), so it opens without a warning. The Windows installer isn't code-signed yet: if SmartScreen
@@ -151,7 +151,7 @@ workflow publishes it to GitHub Pages on every release tag, so its download link
 
 Settings → Appearance has 16 palettes (from DoomEsque), an accent colour, fonts, density and the icon
 set (Phosphor by default). Themes and CSS snippets are files in `<pond>/.fen/`; see
-[docs/theming.md](docs/theming.md) and the [Appearance guide](https://blursedperf.github.io/fen/guide/appearance). Design notes: [icon sets](docs/design/icons.md),
+[docs/theming.md](docs/theming.md) and the [Appearance guide](https://blursedperf.github.io/Reedlight/guide/appearance). Design notes: [icon sets](docs/design/icons.md),
 [polish plan](docs/design/polish-plan.md).
 
 ## Writing a plugin
@@ -174,4 +174,4 @@ Bundle with esbuild (`format: 'esm'`), marking `@fen/api`, `@codemirror/*` and `
 the app supplies its own instances at run time through an import map. `plugins/aglc4/esbuild.config.mjs`
 is a working example. Reedlight calls the folder of notes a *pond*; in the API it is `app.vault`, with
 `app.pond` as an alias (and `app.homebase`, its earlier name). More on the
-website: [Writing plugins](https://blursedperf.github.io/fen/plugins).
+website: [Writing plugins](https://blursedperf.github.io/Reedlight/plugins).

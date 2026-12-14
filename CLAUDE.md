@@ -2,8 +2,8 @@
 
 **The app is called Reedlight** in everything a person reads (since 1.11.0): window title, product name, installers
 (`Reedlight-*`), the website and guide, the example pond (*Reedlight example*, *Reedlight tour*, *Reedlight guide*),
-the iOS display name and the iCloud folder's name. The rename was shallow, on purpose: the code, the repo
-(blursedperf/fen), the bundle id, `@fen/*`, `window.fen`, `fen://`, `.fen/`, `fen.json`, `FEN_SMOKE_OUT`,
+the iOS display name, the iCloud folder's name and the GitHub repo (blursedperf/Reedlight since 2026-12-14; it was
+blursedperf/fen, and the local folder may still be `fen`). The rename was shallow, on purpose: the code, the bundle id, `@fen/*`, `window.fen`, `fen://`, `.fen/`, `fen.json`, `FEN_SMOKE_OUT`,
 `fen-locked`, the Xcode project (`packages/ios/Fen`) and the Linux package and command (`fen`) keep the name Fen.
 Two things keep "Fen" because they are stored: the user-data folder (`USER_DATA_NAME` in `user-data.ts`: settings
 in `…/Fen`, `Fen Dev` from source) and the iOS pond places (`iCloud Drive/Fen/…`, `On My iPhone/Fen/…`, keys of the
@@ -13,9 +13,9 @@ Write *Reedlight* in new UI text and docs; keep Fen in code names.
 
 A local-first, offline Markdown notes app for law students: a folder of plain `.md` files (a *pond*), a
 CodeMirror 6 editor with live preview, the **Jetty** (a keyboard-first tray of search and panels; called the Docket until 0.32.7), tiling panes,
-and a plugin API shaped like Obsidian's. GitHub: **blursedperf/fen** (renamed from blursedperf/quire, then
-blursedperf/Docketeer, blursedperf/caselore, and blursedperf/obiterism; GitHub redirects the old URLs, but not the website's, which is
-at **blursedperf.github.io/fen**). Default branch: **`master`**. History is kept linear.
+and a plugin API shaped like Obsidian's. GitHub: **blursedperf/Reedlight** (renamed from blursedperf/quire, then
+blursedperf/Docketeer, blursedperf/caselore, blursedperf/obiterism and blursedperf/fen; GitHub redirects the old URLs, but not the website's, which is
+at **blursedperf.github.io/Reedlight**; the site's base path follows the repo's name, from `GITHUB_REPOSITORY`). Default branch: **`master`**. History is kept linear.
 
 Read `PLAN.md` for the design and its *Offline guarantees*; read **`docs/mobile/PLAN.md`** before any iOS work.
 
@@ -173,7 +173,7 @@ Setting up on a Mac:
 
 ```bash
 xcode-select --install            # if `xcodebuild -version` fails; also open Xcode once to install components
-gh repo clone blursedperf/fen && cd fen
+gh repo clone blursedperf/Reedlight fen && cd fen
 npm ci && npm test
 claude                            # Claude Code, started in the repo folder
 ```

@@ -137,7 +137,7 @@ export function welcomeNote(today: string): string {
 		"- **Save planks as pond template…** (in the Jetty) keeps this pond's planks, to start your next pond with.",
 		"- **Open example pond** (in the Jetty) opens a term of sample study notes with every part of Reedlight working, and the whole guide.",
 		"",
-		"The full guide is on Reedlight's website (blursedperf.github.io/fen), and in the example pond's **Reedlight guide** folder, which works offline."
+		"The full guide is on Reedlight's website (blursedperf.github.io/Reedlight), and in the example pond's **Reedlight guide** folder, which works offline."
 	].join('\n') + '\n';
 }
 

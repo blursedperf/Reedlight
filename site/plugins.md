@@ -54,10 +54,10 @@ says when that changes, so a plugin can avoid keeping a copy of what is in one.
 ## Learning more
 
 - The built-in plugins are complete examples:
-  [AGLC4](https://github.com/blursedperf/fen/tree/master/plugins/aglc4),
-  [Task Docket](https://github.com/blursedperf/fen/tree/master/plugins/task-docket),
-  [Whole-Tree Search](https://github.com/blursedperf/fen/tree/master/plugins/whole-tree-search),
-  [Pomodoro Flashcards](https://github.com/blursedperf/fen/tree/master/plugins/pomodoro-flashcards),
-  [Database](https://github.com/blursedperf/fen/tree/master/plugins/database) (a view for a file type of its own) and
-  [Daily Planner](https://github.com/blursedperf/fen/tree/master/plugins/daily-planner) (a Jetty plank and a workspace tab).
-- The API itself: [`packages/api`](https://github.com/blursedperf/fen/tree/master/packages/api).
+  [AGLC4](https://github.com/blursedperf/Reedlight/tree/master/plugins/aglc4),
+  [Task Docket](https://github.com/blursedperf/Reedlight/tree/master/plugins/task-docket),
+  [Whole-Tree Search](https://github.com/blursedperf/Reedlight/tree/master/plugins/whole-tree-search),
+  [Pomodoro Flashcards](https://github.com/blursedperf/Reedlight/tree/master/plugins/pomodoro-flashcards),
+  [Database](https://github.com/blursedperf/Reedlight/tree/master/plugins/database) (a view for a file type of its own) and
+  [Daily Planner](https://github.com/blursedperf/Reedlight/tree/master/plugins/daily-planner) (a Jetty plank and a workspace tab).
+- The API itself: [`packages/api`](https://github.com/blursedperf/Reedlight/tree/master/packages/api).

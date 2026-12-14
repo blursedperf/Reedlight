@@ -4,7 +4,7 @@ import { defineConfig } from 'vitepress';
 /** The version the download links point at: the app's, as released from this commit. */
 const version: string = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version;
 /** Follow the GitHub repository automatically in CI (works both before and after a repo rename). */
-const repoSlug = process.env.GITHUB_REPOSITORY || 'blursedperf/fen';
+const repoSlug = process.env.GITHUB_REPOSITORY || 'blursedperf/Reedlight';
 const [owner, repoName] = repoSlug.split('/');
 const repo = `https://github.com/${repoSlug}`;
 const base = `/${repoName}/`;
@@ -35,7 +35,8 @@ export default defineConfig({
 		define: { __VERSION__: JSON.stringify(version), __ASSET_NAME__: JSON.stringify(assetName), __REPO__: JSON.stringify(repo) },
 	},
 	themeConfig: {
-		logo: '/logo.png',
+		// Beside the site's name, so it says nothing more to a screen reader.
+		logo: { src: '/logo.png', alt: '' },
 		nav: [
 			{ text: 'Why Reedlight', link: '/why' },
 			{ text: 'Guide', link: '/guide/getting-started' },

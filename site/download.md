@@ -6,7 +6,7 @@ same on a plane, in a library or at home.
 ::: info Reedlight is in beta
 Reedlight is in active development, and new features and fixes arrive often. Your notes are ordinary files in your
 own folder, so nothing is locked in, but keep a backup of them, as you would with any app. If something goes wrong,
-please [report it on GitHub](https://github.com/blursedperf/fen/issues).
+please [report it on GitHub](https://github.com/blursedperf/Reedlight/issues).
 :::
 
 ::: warning Using iCloud Drive for your pond?
@@ -81,4 +81,4 @@ Get-FileHash .\Reedlight-*-win-x64.exe   # compare the Hash with the line for th
 
 Download the new version and install it over the old one. Your notes are in your own folder and your settings are
 kept: nothing is lost. Reedlight does not check for updates by itself (that would mean going online), so watch the
-[releases page](https://github.com/blursedperf/fen/releases) or this site for new versions.
+[releases page](https://github.com/blursedperf/Reedlight/releases) or this site for new versions.

@@ -13,7 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, '..', '..', '..');
 export const SITE = join(ROOT, 'site');
 export const SCREENSHOTS = join(ROOT, 'test', 'visual', 'linux');
-export const WEBSITE = 'https://blursedperf.github.io/fen';
+export const WEBSITE = 'https://blursedperf.github.io/Reedlight';
 export const GUIDE_FOLDER = 'Reedlight guide';
 export const PICTURES = 'pictures';
 

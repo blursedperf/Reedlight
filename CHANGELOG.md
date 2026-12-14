@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The website and GitHub project are called Reedlight.** The project is now at github.com/blursedperf/Reedlight and the website and guide at **blursedperf.github.io/Reedlight**. Links to the old GitHub address still work; bookmarks of the old website (blursedperf.github.io/fen) need updating. The Welcome note and the example pond's guide point to the new address.
+
 ## v1.15.2
 
 - **A larger, brighter app icon on macOS and iOS.** The reeds and water now fill about 85% of the tile (they filled 70%, and looked small beside other apps in the Dock and on the Home Screen), and the icon is brighter: a lighter teal ground and glowing reeds.

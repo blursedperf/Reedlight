@@ -18,9 +18,9 @@ goes into new features and fixes. It is entirely optional: Reedlight stays free 
 ## Other ways to help
 
 - **Tell a friend.** Most people find a notes app through word of mouth.
-- **Report problems and ideas** on [GitHub](https://github.com/blursedperf/fen/issues). A clear report of
+- **Report problems and ideas** on [GitHub](https://github.com/blursedperf/Reedlight/issues). A clear report of
   something that went wrong is worth a lot.
-- **Star the project** on [GitHub](https://github.com/blursedperf/fen).
+- **Star the project** on [GitHub](https://github.com/blursedperf/Reedlight).
 
 The support pages are run by Buy Me a Coffee and Patreon, not by Reedlight: they have their own privacy policies.
 Reedlight itself never connects to them, or to anything else.

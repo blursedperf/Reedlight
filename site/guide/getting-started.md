@@ -107,4 +107,4 @@ position (top tray or left/right sidebar), its width (readable or the whole wind
 - Optional built-in plugins (turn on in Settings → Plugins): [tasks](./tasks), [flashcards](./study),
   [searching outlines](./outlines), and [AGLC4 citations](./aglc4).
 - [Keyboard shortcuts](./shortcuts), all on one page.
-- Questions or ideas: [open an issue on GitHub](https://github.com/blursedperf/fen/issues).
+- Questions or ideas: [open an issue on GitHub](https://github.com/blursedperf/Reedlight/issues).
