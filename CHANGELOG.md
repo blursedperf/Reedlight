@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Opening a note from a database opens it in a new tab.** Clicking a note's name or pressing **Enter** on a row or Kanban card now leaves the database open and opens the note in a new tab; hold **⌘** (Super on Linux, Ctrl on Windows) while clicking or pressing **Enter** to open it in the same tab instead.
+
 ## v1.15.3
 
 - **The website and GitHub project are called Reedlight.** The project is now at github.com/blursedperf/Reedlight and the website and guide at **blursedperf.github.io/Reedlight**. Links to the old GitHub address still work; bookmarks of the old website (blursedperf.github.io/fen) need updating. The Welcome note and the example pond's guide point to the new address.

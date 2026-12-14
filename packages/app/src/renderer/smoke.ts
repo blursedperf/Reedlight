@@ -4948,6 +4948,119 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('Database: opening a note defaults to a new tab; holding Super (⌘/Ctrl) opens in the same tab (table, kanban and embedded)', async () => {
+		const problems: string[] = [];
+		if (!app.plugins.getPlugin('database')) return `not loaded: ${app.plugins.loadError('database')}`;
+		const note = await vault.create('DB open/Alpha.md', '---\nstatus: Todo\n---\nBody\n');
+		const host = await vault.create('DB open/Host.md', 'Intro\n\n![[Cases.base]]\n');
+		const base = await vault.create('DB open/Cases.base', 'filters: file.inFolder("DB open") && file.name != "Host"\nviews:\n  - type: table\n    name: Table\n    order: [file.name, note.status]\n  - type: kanban\n    name: Board\n    groupBy:\n      property: note.status\n      direction: ASC\n');
+		await until(() => app.metadataCache.getFileCache(note)?.frontmatter?.status === 'Todo', 3000);
+		const tabCount = () => workspace.rootTabs().reduce((n, t) => n + t.children.length, 0);
+		const openedLeaves: WorkspaceLeaf[] = [];
+		const openBase = async () => {
+			const l = workspace.getLeaf('tab');
+			openedLeaves.push(l);
+			await l.openFile(base);
+			workspace.setActiveLeaf(l, { focus: true });
+			await until(() => !!l.view.containerEl.querySelector('.database-note'), 3000);
+			return l;
+		};
+		const closeNew = async (dbLeaf: WorkspaceLeaf) => {
+			const cur = workspace.activeLeaf;
+			if (cur && cur !== dbLeaf) { cur.detach(); await sleep(80); }
+			workspace.setActiveLeaf(dbLeaf, { focus: true });
+		};
+		const leaf = await openBase();
+		const el = leaf.view.containerEl;
+		// 1. Plain click on a table note name opens in a new tab.
+		const beforeClick = tabCount();
+		el.querySelector<HTMLElement>('.database-note')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+		await until(() => workspace.getActiveFile()?.path === note.path, 2000);
+		if (tabCount() !== beforeClick + 1 || workspace.activeLeaf === leaf) problems.push(`plain click: tabs ${beforeClick}->${tabCount()}, sameLeaf=${workspace.activeLeaf === leaf}`);
+		await closeNew(leaf);
+		// 2. Plain Enter on a table name cell opens in a new tab.
+		const beforeEnter = tabCount();
+		const nameTd = el.querySelector<HTMLElement>('td[data-col="file.name"]')!;
+		nameTd.focus();
+		nameTd.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+		await until(() => workspace.getActiveFile()?.path === note.path, 2000);
+		if (tabCount() !== beforeEnter + 1 || workspace.activeLeaf === leaf) problems.push(`table Enter: tabs ${beforeEnter}->${tabCount()}, sameLeaf=${workspace.activeLeaf === leaf}`);
+		await closeNew(leaf);
+		// 3. Super+click opens in the same tab.
+		const beforeModClick = tabCount();
+		el.querySelector<HTMLElement>('.database-note')!.dispatchEvent(new MouseEvent('click', { metaKey: true, bubbles: true, cancelable: true }));
+		await until(() => leaf.view instanceof MarkdownView && leaf.view.file?.path === note.path, 2000);
+		if (tabCount() !== beforeModClick || workspace.activeLeaf !== leaf) problems.push(`Super+click: tabs ${beforeModClick}->${tabCount()}, sameLeaf=${workspace.activeLeaf === leaf}`);
+		// 4. Super+Enter and Ctrl+Enter on a table name cell open in the same tab.
+		for (const [label, init] of [['Super+Enter', { metaKey: true }], ['Ctrl+Enter', { ctrlKey: true }]] as const) {
+			await leaf.openFile(base);
+			workspace.setActiveLeaf(leaf, { focus: true });
+			await until(() => !!leaf.view.containerEl.querySelector('td[data-col="file.name"]'), 3000);
+			const before = tabCount();
+			const td = leaf.view.containerEl.querySelector<HTMLElement>('td[data-col="file.name"]')!;
+			td.focus();
+			td.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ...init, bubbles: true, cancelable: true }));
+			await until(() => leaf.view instanceof MarkdownView && leaf.view.file?.path === note.path, 2000);
+			if (tabCount() !== before || workspace.activeLeaf !== leaf) problems.push(`table ${label}: tabs ${before}->${tabCount()}, sameLeaf=${workspace.activeLeaf === leaf}`);
+		}
+		// 5. Kanban board: Enter and card menu "Open note" open in a new tab; Super+Enter opens in the same tab.
+		await leaf.openFile(base);
+		workspace.setActiveLeaf(leaf, { focus: true });
+		await until(() => !!leaf.view.containerEl.querySelector('[data-focus-key="view-1"]'), 3000);
+		leaf.view.containerEl.querySelector<HTMLElement>('[data-focus-key="view-1"]')?.click();
+		await until(() => !!leaf.view.containerEl.querySelector('.database-card'), 3000);
+		{
+			const before = tabCount();
+			const card = leaf.view.containerEl.querySelector<HTMLElement>('.database-card')!;
+			card.focus();
+			card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+			await until(() => workspace.getActiveFile()?.path === note.path, 2000);
+			if (tabCount() !== before + 1 || workspace.activeLeaf === leaf) problems.push(`card Enter: tabs ${before}->${tabCount()}, sameLeaf=${workspace.activeLeaf === leaf}`);
+			await closeNew(leaf);
+		}
+		{
+			const before = tabCount();
+			const card = leaf.view.containerEl.querySelector<HTMLElement>('.database-card')!;
+			card.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 40, clientY: 40 }));
+			await sleep(60);
+			const openItem = [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((m) => m.textContent?.trim() === 'Open note');
+			if (!openItem) problems.push('no "Open note" in card menu');
+			else {
+				openItem.click();
+				await until(() => workspace.getActiveFile()?.path === note.path, 2000);
+				if (tabCount() !== before + 1 || workspace.activeLeaf === leaf) problems.push(`card menu Open note: tabs ${before}->${tabCount()}, sameLeaf=${workspace.activeLeaf === leaf}`);
+				await closeNew(leaf);
+			}
+		}
+		{
+			const before = tabCount();
+			const card = leaf.view.containerEl.querySelector<HTMLElement>('.database-card')!;
+			card.focus();
+			card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', metaKey: true, bubbles: true, cancelable: true }));
+			await until(() => leaf.view instanceof MarkdownView && leaf.view.file?.path === note.path, 2000);
+			if (tabCount() !== before || workspace.activeLeaf !== leaf) problems.push(`card Super+Enter: tabs ${before}->${tabCount()}, sameLeaf=${workspace.activeLeaf === leaf}`);
+		}
+		// 6. Embedded database in a note: Mod+Enter on a note name opens in the same tab (not hijacked by toggle-task).
+		await leaf.openFile(host);
+		workspace.setActiveLeaf(leaf, { focus: true });
+		await until(() => !!leaf.view.containerEl.querySelector('.cm-media-embed td[data-col="file.name"]'), 3000);
+		{
+			const before = tabCount();
+			const td = leaf.view.containerEl.querySelector<HTMLElement>('.cm-media-embed td[data-col="file.name"]')!;
+			td.focus();
+			td.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', metaKey: Platform.isMacOS, ctrlKey: !Platform.isMacOS, bubbles: true, cancelable: true }));
+			await until(() => leaf.view instanceof MarkdownView && leaf.view.file?.path === note.path, 2000);
+			if (tabCount() !== before || workspace.activeLeaf !== leaf) problems.push(`embedded Mod+Enter: tabs ${before}->${tabCount()}, sameLeaf=${workspace.activeLeaf === leaf}`);
+			if ((await vault.read(host)).includes('- [ ]')) problems.push('embedded Mod+Enter toggled a task in the host note');
+		}
+		for (const l of openedLeaves) if (l.parent) l.detach();
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		await sleep(100);
+		const folder = vault.getAbstractFileByPath('DB open');
+		if (folder) await vault.delete(folder, true);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('Pomodoro Flashcards: a case brief makes cards; the Study panel lists decks with what is due; the status bar has icons', async () => {
 		const problems: string[] = [];
 		type Fc = { cards: { question: string; deck: string }[] };

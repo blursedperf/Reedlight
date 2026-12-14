@@ -77,7 +77,8 @@ without one) comes last.
 ![The cases on a board, a column for each court](/screenshots/58-database-kanban.png){.shot}
 
 - **A card** shows the note's name and the view's other columns that have a value (**Fields** chooses them). Choose
-  the name, or press **Enter** on a card, to open the note.
+  the name, or press **Enter** on a card, to open the note in a new tab (**⌘**-click or **⌘Enter** in the same tab;
+  Super on Linux, Ctrl on Windows).
 - **Drag a card** to another column, or right-click it (the menu key, Shift+F10) and choose **Move to…**: the note's
   property becomes that column's value. A list keeps its other items; *No …* takes the property out. **⌘Z** (Ctrl+Z)
   undoes it.
@@ -116,7 +117,8 @@ Change a note's properties right in the table, without opening it:
 - A **checkbox** ticks with **Space** or a click.
 - **Delete** clears a value.
 - **⌘Z** (Ctrl+Z) in the table undoes the last change made in it.
-- On a note's name, **Enter** opens the note (**⌘Enter** in a new tab).
+- On a note's name, clicking or pressing **Enter** opens the note in a new tab (**⌘**-click or **⌘Enter** in the same
+  tab; Super on Linux, Ctrl on Windows).
 
 Only the property you change is rewritten: the note's other properties keep their order, quoting and comments.
 Names, folders and dates of the file itself are shown but not edited here.

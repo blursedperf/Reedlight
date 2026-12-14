@@ -98,6 +98,8 @@ export interface BodyOptions {
  */
 /** The Alt key as this platform writes it. */
 const ALT = Platform.isMacOS ? '⌥' : 'Alt+';
+/** The Super/Command/Ctrl modifier as this platform writes it (both Meta and Ctrl work). */
+const MOD = Platform.isMacOS ? '⌘' : Platform.isLinux ? 'Super+' : 'Ctrl+';
 
 /** The keys of the toolbar last drawn beside an embed's show-its-text button. */
 const editKeys = new WeakMap<HTMLElement, (e: KeyboardEvent) => void>();
@@ -961,7 +963,7 @@ export class DatabaseBody extends Component {
 			case 'End': e.preventDefault(); this.focusCell(mod ? [...this.contentEl.querySelectorAll<HTMLElement>('.database-table tbody tr:last-child td')].pop() : cells[cells.length - 1]); return;
 		}
 		if (pid === 'file.name') {
-			if (e.key === 'Enter') { e.preventDefault(); void this.openNote(tr.dataset.path!, mod); }
+			if (e.key === 'Enter') { e.preventDefault(); void this.openNote(tr.dataset.path!, !mod); }
 			return;
 		}
 		if (!pid.startsWith('note.') || mod || e.altKey) return;
@@ -985,8 +987,8 @@ export class DatabaseBody extends Component {
 	private cell(td: HTMLElement, r: Row, col: string): void {
 		const pid = propertyId(col);
 		if (pid === 'file.name') {
-			const b = td.createEl('button', { cls: 'database-note', text: r.name, attr: { type: 'button', tabindex: '-1', title: `Open ${r.path} (Enter)` } });
-			b.addEventListener('click', (e) => void this.openNote(r.path, e.metaKey || e.ctrlKey));
+			const b = td.createEl('button', { cls: 'database-note', text: r.name, attr: { type: 'button', tabindex: '-1', title: `Open ${r.path} in a new tab (${MOD}click or ${MOD}Enter for this tab)` } });
+			b.addEventListener('click', (e) => void this.openNote(r.path, !(e.metaKey || e.ctrlKey)));
 			b.addEventListener('auxclick', (e) => { if (e.button === 1) void this.openNote(r.path, true); });
 			return;
 		}
@@ -1546,7 +1548,7 @@ export class DatabaseBody extends Component {
 		}
 		const menu = (at: { x: number; y: number }) => {
 			const m = new Menu();
-			m.addItem((i) => i.setTitle('Open note').setIcon('file-text').onClick(() => void this.openNote(r.path, false)));
+			m.addItem((i) => i.setTitle('Open note').setIcon('file-text').onClick((e) => void this.openNote(r.path, !(e.metaKey || e.ctrlKey))));
 			if (key) {
 				m.addSeparator();
 				for (const other of columns) if (other !== col) m.addItem((i) => i.setTitle(`Move to ${other.key === null ? `no ${key}` : this.groupLabel(other.key)}`).setIcon('arrow-right').onClick(() => void this.moveCard(r.path, key, col, other)));
@@ -1560,7 +1562,7 @@ export class DatabaseBody extends Component {
 		});
 		card.addEventListener('keydown', (e) => {
 			if (e.target !== card) return;
-			if (e.key === 'Enter') { e.preventDefault(); void this.openNote(r.path, e.metaKey || e.ctrlKey); return; }
+			if (e.key === 'Enter') { e.preventDefault(); void this.openNote(r.path, !(e.metaKey || e.ctrlKey)); return; }
 			if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { e.preventDefault(); const b = card.getBoundingClientRect(); menu({ x: b.left, y: b.bottom }); return; }
 			if (e.ctrlKey || e.metaKey || e.shiftKey) return;
 			// ⌥← ⌥→ (Alt): the card to the column beside, taking its value, and the keyboard with it.

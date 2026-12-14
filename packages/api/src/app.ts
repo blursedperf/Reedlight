@@ -209,7 +209,7 @@ export class Commands {
 		const set = new Set<KeyContext>(['global']);
 		if (this.app.docketOpen) set.add('docket');
 		const active = typeof document !== 'undefined' ? document.activeElement : null;
-		if (active?.closest?.('.cm-editor')) set.add('editor');
+		if (active?.closest?.('.cm-editor') && !active.closest('.cm-code-block-widget, .cm-media-embed')) set.add('editor');
 		return set;
 	}
 
