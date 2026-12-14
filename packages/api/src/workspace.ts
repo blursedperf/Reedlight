@@ -397,6 +397,26 @@ export class WorkspaceTabs extends WorkspaceItem {
 		this.updateOverflow();
 	}
 
+	/**
+	 * Slide looseleaf tabs so a tab is in full view, clear of the spines folded at either side. The tabs are sticky,
+	 * so scrollIntoView takes a folded one for shown: work from where each would sit unstuck instead.
+	 */
+	revealStacked(leaf: WorkspaceLeaf, smooth = motionOK()): void {
+		const s = this.contentEl;
+		const i = this.children.indexOf(leaf);
+		if (i === -1 || s.scrollWidth <= s.clientWidth) return;
+		let x = 0;
+		for (let k = 0; k < i; k++) x += this.children[k]!.containerEl.offsetWidth;
+		const w = leaf.containerEl.offsetWidth;
+		const spine = leaf.containerEl.querySelector<HTMLElement>('.workspace-leaf-spine')?.offsetWidth ?? 0;
+		const max = s.scrollWidth - s.clientWidth;
+		// Shown in full when its left edge is past the spines before it and its right edge short of those after it.
+		const lo = x + w - s.clientWidth + (this.children.length - 1 - i) * spine;
+		const hi = x - i * spine;
+		const to = Math.max(0, Math.min(max, s.scrollLeft > hi ? hi : s.scrollLeft < lo ? lo : s.scrollLeft));
+		if (Math.abs(to - s.scrollLeft) > 1) s.scrollTo({ left: to, behavior: smooth ? 'smooth' : 'auto' });
+	}
+
 	/** The tab list button's menu: every tab in the pane, the shown one ticked. */
 	showTabList(anchor: HTMLElement): void {
 		const menu = new Menu();
@@ -426,7 +446,7 @@ export class WorkspaceTabs extends WorkspaceItem {
 			l.containerEl.style.setProperty('--stack-before', String(i));
 			l.containerEl.style.setProperty('--stack-after', String(n - 1 - i));
 		});
-		if (this.stacked) leaf.containerEl.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: motionOK() ? 'smooth' : 'auto' });
+		if (this.stacked) this.revealStacked(leaf);
 		else this.revealTab(leaf);
 		if (leaf.view) leaf.view.onResize();
 	}

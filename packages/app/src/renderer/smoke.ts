@@ -6513,6 +6513,17 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		firstSpine?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
 		await sleep(100);
 		if (workspace.activeLeaf !== tabs.children[0]) problems.push('a spine did not bring its tab forward');
+		// Picking a folded spine slides its tab fully into view, clear of the other spines.
+		{
+			const last = tabs.children[tabs.children.length - 1]!;
+			tabs.revealStacked(tabs.children[0]!, false);
+			last.containerEl.querySelector<HTMLElement>('.workspace-leaf-spine')?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+			// Wait for the slide to settle.
+			for (let k = 0, at = -1; k < 30 && tabs.contentEl.scrollLeft !== at; k++) { at = tabs.contentEl.scrollLeft; await sleep(100); }
+			const box = tabs.contentEl.getBoundingClientRect();
+			const r = last.containerEl.getBoundingClientRect();
+			if (r.left < box.left - 1 || r.right > box.right + 1) problems.push(`the picked looseleaf tab is not fully shown (${Math.round(r.left - box.left)}..${Math.round(r.right - box.left)} of ${Math.round(box.width)})`);
+		}
 		if (!JSON.stringify(workspace.getLayout()).includes('"stacked":true')) problems.push('stacking is not saved');
 		// Each spine closes its own tab (the tab strip is hidden while stacked).
 		const lastTab = tabs.children[tabs.children.length - 1]!;
