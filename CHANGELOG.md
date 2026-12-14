@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.15.7
+
+- **Word limits without footnotes.** A new AGLC4 setting, **Count footnotes in the word count** (Settings › AGLC4 › Footnotes), is on by default. Turn it off and the word count in the status bar counts the text without its footnotes, in notes where AGLC4 is on; a selection is counted the same way.
+- **Looseleaf tabs drag by their spines.** Drag a spine onto another to reorder the tabs, onto another pane or its edges, or to the edges of the window, as you would a tab. A tab dragged into looseleaf tabs gets a spine, and one dragged out loses it. Clicking a spine still brings its tab forward.
+- **Closing a folded looseleaf tab takes one click.** Its × no longer slides the tab into view first, so the click closes it.
+- **A note opens at its top.** Opening a note in a tab no longer keeps the scroll of the note that was there before.
+- **Going to a picture, recording, PDF or database in a note scrolls to it.** A line holding only an embed is drawn under it, and going there (from a search result, say) did not scroll at all.
+- **No warranty.** The website has a *No warranty* page, linked from every page and from the README and release notes: Reedlight is free software, provided as is.
+- For plugins: `registerWordCountFilter` leaves text out of the status bar's word count; trigger `word-count-change` on the workspace when what it leaves out changes.
+
 ## v1.15.6
 
 - **The Jetty's key is shown in the top bar.** Beside the word *Jetty* at the top of the window is the key that opens it (⌘J on a Mac, Super+J on Linux, Ctrl+P on Windows, or the one you chose in Settings → Hotkeys); it changes as soon as you choose another.

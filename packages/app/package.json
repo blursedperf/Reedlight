@@ -1,6 +1,6 @@
 {
   "name": "@fen/app",
-  "version": "1.15.6",
+  "version": "1.15.7",
   "private": true,
   "type": "module",
   "main": "dist/main.cjs",
