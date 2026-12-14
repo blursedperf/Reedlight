@@ -86,6 +86,7 @@ export default defineConfig({
 				text: 'More',
 				items: [
 					{ text: 'Privacy', link: '/privacy' },
+					{ text: 'No warranty', link: '/disclaimer' },
 					{ text: 'Writing plugins', link: '/plugins' },
 					{ text: 'Support Reedlight', link: '/support' },
 				],
@@ -96,7 +97,7 @@ export default defineConfig({
 		editLink: { pattern: `${repo}/edit/master/site/:path`, text: 'Suggest a change to this page' },
 		footer: {
 			message: 'Reedlight runs entirely offline. This website is the only part of it on the internet.',
-			copyright: 'Free and open source, under the MIT licence.',
+			copyright: `Free and open source, under the MIT licence. Provided as is, with no warranty: <a href="${base}disclaimer">see the disclaimer</a>.`,
 		},
 	},
 });

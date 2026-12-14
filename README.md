@@ -98,6 +98,13 @@ The app is a Swift shell around the same page as the desktop app, in [packages/i
 macOS with Xcode; `npm run test:xcode -w @fen/ios` runs its checks in the simulator. The plan and its state are
 in [docs/mobile/PLAN.md](docs/mobile/PLAN.md).
 
+## No warranty
+
+Reedlight is provided **as is**, without warranty or condition of any kind, including fitness for any particular
+purpose, as the [MIT licence](LICENSE) says. Keep backups of your notes, and check citations before you rely on them.
+Nothing in Reedlight is legal advice. The full disclaimer is on the website:
+[No warranty](https://blursedperf.github.io/Reedlight/disclaimer).
+
 ## Run from source
 
 ```bash
