@@ -2049,7 +2049,8 @@ body.is-resizing-docket { cursor: row-resize; user-select: none; }
 .workspace-tab-drop-marker { position: absolute; z-index: 61; pointer-events: none; background: var(--fen-blue); border-radius: 1px; }
 .workspace-drop-overlay.is-hidden, .workspace-tab-drop-marker.is-hidden { opacity: 0; }
 body.is-dragging-tab .workspace-tab-header { cursor: grabbing; }
-.workspace-tab-header.is-dragging { opacity: 0.45; }
+.workspace-tab-header.is-dragging, .workspace-leaf-spine.is-dragging { opacity: 0.45; }
+body.is-dragging-tab .workspace-leaf-spine { cursor: grabbing; }
 .workspace-tab-header[draggable="true"] { -webkit-user-drag: element; }
 /* One overlay and one marker, kept for the whole drag (workspace.ts): they glide to each new place and fade in and out. */
 @media (prefers-reduced-motion: no-preference) {

@@ -6557,14 +6557,14 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const spines = [...tabs.contentEl.querySelectorAll<HTMLElement>('.workspace-leaf-spine')];
 		if (spines.length !== tabs.children.length || !spines.some((sp) => sp.textContent === 'Nav C')) problems.push(`spines: ${spines.map((sp) => sp.textContent).join(', ')}`);
 		const firstSpine = tabs.children[0]!.containerEl.querySelector<HTMLElement>('.workspace-leaf-spine');
-		firstSpine?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+		firstSpine?.click();
 		await sleep(100);
 		if (workspace.activeLeaf !== tabs.children[0]) problems.push('a spine did not bring its tab forward');
 		// Picking a folded spine slides its tab fully into view, clear of the other spines.
 		{
 			const last = tabs.children[tabs.children.length - 1]!;
 			tabs.revealStacked(tabs.children[0]!, false);
-			last.containerEl.querySelector<HTMLElement>('.workspace-leaf-spine')?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+			last.containerEl.querySelector<HTMLElement>('.workspace-leaf-spine')?.click();
 			// Wait for the slide to settle.
 			for (let k = 0, at = -1; k < 30 && tabs.contentEl.scrollLeft !== at; k++) { at = tabs.contentEl.scrollLeft; await sleep(100); }
 			const box = tabs.contentEl.getBoundingClientRect();
@@ -6572,6 +6572,47 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 			if (r.left < box.left - 1 || r.right > box.right + 1) problems.push(`the picked looseleaf tab is not fully shown (${Math.round(r.left - box.left)}..${Math.round(r.right - box.left)} of ${Math.round(box.width)})`);
 		}
 		if (!JSON.stringify(workspace.getLayout()).includes('"stacked":true')) problems.push('stacking is not saved');
+		// Spines drag as tabs do. Pressing one does not bring its tab forward (that would slide it from under the pointer).
+		{
+			const spineOf = (l: typeof tabs.children[number]) => l.containerEl.querySelector<HTMLElement>('.workspace-leaf-spine')!;
+			const drag = (src: HTMLElement, dst: HTMLElement, x: number, y: number) => {
+				const dt = new DataTransfer();
+				src.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dt }));
+				dst.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt, clientX: x, clientY: y }));
+				const marker = document.querySelector('.workspace-tab-drop-marker:not(.is-hidden), .workspace-drop-overlay:not(.is-hidden)');
+				dst.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt, clientX: x, clientY: y }));
+				src.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: dt }));
+				return !!marker;
+			};
+			const active = workspace.activeLeaf;
+			const second = tabs.children[1]!;
+			spineOf(second).dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
+			if (workspace.activeLeaf !== active) problems.push('pressing a spine brought its tab forward before the click');
+			if (spineOf(second).getAttribute('draggable') !== 'true') problems.push('a spine cannot be dragged');
+			// The first tab dropped on the right half of the last spine: it moves to the end.
+			const first = tabs.children[0]!;
+			const lastSpine = spineOf(tabs.children[tabs.children.length - 1]!);
+			const lr = lastSpine.getBoundingClientRect();
+			if (!drag(spineOf(first), lastSpine, lr.right - 2, lr.top + lr.height / 2)) problems.push('no marker where the dragged spine would go');
+			await sleep(150);
+			if (tabs.children[tabs.children.length - 1] !== first) problems.push(`a spine dragged to the end is at ${tabs.children.indexOf(first)} of ${tabs.children.length}`);
+			// Onto the right edge of the pane: a new pane beside it, as plain tabs.
+			const count = tabs.children.length;
+			const box = tabs.contentEl.getBoundingClientRect();
+			drag(spineOf(first), tabs.contentEl, box.right - 10, box.top + box.height / 2);
+			await sleep(150);
+			const moved = first.parent;
+			if (!moved || moved === tabs || tabs.children.length !== count - 1) problems.push('a spine dragged to the pane\'s edge did not make a new pane');
+			else if (first.containerEl.querySelector('.workspace-leaf-spine')) problems.push('a tab moved out of looseleaf tabs kept its spine');
+			// And back: its tab dragged onto the looseleaf pane's first spine, before it.
+			if (moved && moved !== tabs) {
+				const fs = spineOf(tabs.children[0]!).getBoundingClientRect();
+				const ok = drag(first.tabHeaderEl, spineOf(tabs.children[0]!), fs.left + 10, fs.top + fs.height / 2);
+				await sleep(150);
+				if (!ok || tabs.children[0] !== first) problems.push(`a tab dragged onto a spine is at ${tabs.children.indexOf(first)}`);
+				if (!first.containerEl.querySelector('.workspace-leaf-spine')) problems.push('a tab dragged into looseleaf tabs has no spine');
+			}
+		}
 		// Each spine closes its own tab (the tab strip is hidden while stacked).
 		const lastTab = tabs.children[tabs.children.length - 1]!;
 		const stackedCount = tabs.children.length;

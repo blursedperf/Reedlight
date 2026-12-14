@@ -484,10 +484,21 @@ export class WorkspaceLeaf extends Events {
 			close.addEventListener('click', (e) => { e.stopPropagation(); this.detach(); });
 			close.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); this.detach(); } });
 			this.spineEl.createDiv({ cls: 'workspace-leaf-spine-title' });
+			// Drag a spine as you would a tab: along the spines, onto another pane (its edges split it), or to the
+			// window's edges. So a press must not be prevented (that stops a drag starting); a click brings it forward.
+			this.spineEl.setAttribute('draggable', 'true');
+			this.spineEl.addEventListener('dragstart', (e) => {
+				if (!e.dataTransfer) return;
+				e.dataTransfer.effectAllowed = 'move';
+				e.dataTransfer.setData('application/x-fen-tab', this.getDisplayText());
+				this.workspace.startTabDrag(this);
+			});
+			this.spineEl.addEventListener('dragend', () => this.workspace.endTabDrag());
 			this.spineEl.addEventListener('mousedown', (e) => {
-				e.preventDefault();
-				if (e.button === 1) { this.detach(); return; }
-				if (e.button !== 0) return;
+				if (e.button === 1) { e.preventDefault(); this.detach(); }
+			});
+			this.spineEl.addEventListener('click', (e) => {
+				if (e.button !== 0 || (e.target as Element).closest('.workspace-leaf-spine-close')) return;
 				this.workspace.setActiveLeaf(this, { focus: true });
 			});
 			this.spineEl.addEventListener('keydown', (e) => {
@@ -610,7 +621,11 @@ export class WorkspaceLeaf extends Events {
 			this.view.onPaneMenu(menu, 'tab-header');
 			menu.showAtMouseEvent(e);
 		});
-		this.containerEl.addEventListener('mousedown', () => { if (!this.isSidebar() && this.workspace.activeLeaf !== this) this.workspace.setActiveLeaf(this, { focus: false }); }, true);
+		this.containerEl.addEventListener('mousedown', (e) => {
+			// Not on a looseleaf spine: a press there may start a drag, and its click brings the tab forward.
+			if ((e.target as Element | null)?.closest?.('.workspace-leaf-spine')) return;
+			if (!this.isSidebar() && this.workspace.activeLeaf !== this) this.workspace.setActiveLeaf(this, { focus: false });
+		}, true);
 		this.containerEl.addEventListener('focusin', () => { if (!this.isSidebar() && this.workspace.activeLeaf !== this) this.workspace.setActiveLeaf(this, { focus: false }); });
 		this.view = new EmptyView(this);
 		this.containerEl.appendChild(this.view.containerEl);
@@ -1313,7 +1328,11 @@ export class Workspace extends Events {
 		this.dragLeaf = leaf;
 		document.body.addClass('is-dragging-tab');
 		// Dim the tab being dragged once the browser has taken its picture to drag (not before, or that fades too).
-		requestAnimationFrame(() => { if (this.dragLeaf === leaf) leaf.tabHeaderEl.addClass('is-dragging'); });
+		requestAnimationFrame(() => {
+			if (this.dragLeaf !== leaf) return;
+			leaf.tabHeaderEl.addClass('is-dragging');
+			leaf.containerEl.querySelector('.workspace-leaf-spine')?.addClass('is-dragging');
+		});
 		if (this.dragWired) return;
 		this.dragWired = true;
 		// Capture phase: the editor must not take the drop as text.
@@ -1324,6 +1343,7 @@ export class Workspace extends Events {
 
 	endTabDrag(): void {
 		this.dragLeaf?.tabHeaderEl.removeClass('is-dragging');
+		this.dragLeaf?.containerEl.querySelector('.workspace-leaf-spine')?.removeClass('is-dragging');
 		this.dragLeaf = null;
 		this.showDrop(null);
 		document.body.removeClass('is-dragging-tab');
@@ -1340,7 +1360,8 @@ export class Workspace extends Events {
 	/** Where a dragged tab would go, for the pointer at (x, y). */
 	private dropAt(x: number, y: number, target: Element | null): typeof this.dropTarget {
 		const root = this.rootSplit.containerEl.getBoundingClientRect();
-		const edge = 24;
+		// Over a looseleaf spine the window's edge is a thin band, so a spine against it still takes a drop.
+		const edge = target?.closest('.workspace-tabs.mod-stacked .workspace-leaf-spine') ? 8 : 24;
 		if (x - root.left < edge) return { kind: 'window', side: 'left' };
 		if (root.right - x < edge) return { kind: 'window', side: 'right' };
 		if (y - root.top < edge) return { kind: 'window', side: 'up' };
@@ -1348,6 +1369,13 @@ export class Workspace extends Events {
 		const tabsEl = target?.closest('.workspace-tabs');
 		const tabs = this.rootTabs().find((t) => t.containerEl === tabsEl);
 		if (!tabs) return null;
+		const spine = target?.closest('.workspace-leaf-spine');
+		if (tabs.stacked && spine) {
+			// On a looseleaf spine: before its tab, or after it on the spine's right half.
+			const at = tabs.children.findIndex((l) => l.containerEl.contains(spine));
+			const r = spine.getBoundingClientRect();
+			if (at >= 0) return { kind: 'tab', tabs, index: x < r.left + r.width / 2 ? at : at + 1 };
+		}
 		if (target?.closest('.workspace-tab-header-container')) {
 			// Between tabs: before the first tab whose middle is right of the pointer.
 			const index = tabs.children.findIndex((l) => { const r = l.tabHeaderEl.getBoundingClientRect(); return x < r.left + r.width / 2; });
@@ -1395,6 +1423,16 @@ export class Workspace extends Events {
 			return fresh;
 		};
 		if (!t) { hide(this.overlayEl); hide(this.markerEl); return; }
+		if (t.kind === 'tab' && t.tabs.stacked) {
+			const spines = t.tabs.children.map((l) => (l.containerEl.querySelector('.workspace-leaf-spine') ?? l.containerEl).getBoundingClientRect());
+			const box = t.tabs.contentEl.getBoundingClientRect();
+			const x = t.index < spines.length ? spines[t.index]!.left : spines.length ? spines[spines.length - 1]!.right : box.left;
+			const at = Math.max(box.left + 1, Math.min(box.right - 1, x));
+			hide(this.overlayEl);
+			this.markerEl = made(this.markerEl, 'workspace-tab-drop-marker');
+			place(this.markerEl, { left: at - 1, top: box.top + 4, width: 2, height: box.height - 8 });
+			return;
+		}
 		if (t.kind === 'tab') {
 			const headers = t.tabs.children.map((l) => l.tabHeaderEl.getBoundingClientRect());
 			const bar = t.tabs.headerEl.getBoundingClientRect();
