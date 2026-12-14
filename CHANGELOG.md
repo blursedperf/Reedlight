@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.15.5
+
+- **Picking a looseleaf tab shows all of it.** Clicking a tab's spine, or anywhere in a tab that is partly folded away, now slides it fully into view between the spines on either side, instead of moving it only a little.
+
 ## v1.15.4
 
 - **Opening a note from a database opens it in a new tab.** Clicking a note's name or pressing **Enter** on a row or Kanban card now leaves the database open and opens the note in a new tab; hold **⌘** (Super on Linux, Ctrl on Windows) while clicking or pressing **Enter** to open it in the same tab instead.
