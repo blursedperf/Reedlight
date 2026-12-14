@@ -1484,6 +1484,7 @@ body.is-shots *, body.is-shots *::before, body.is-shots *::after { animation: no
 }
 .docket-handle-button:hover, .docket-handle-button:focus-visible { background: var(--fen-base1); color: var(--fen-blue-text); }
 .docket-handle-icon { display: flex; }
+.docket-handle-key { line-height: 1.4; }
 .docket-handle-icon svg { width: var(--icon-sm); height: var(--icon-sm); }
 .docket-handle.is-open .docket-handle-icon { transform: rotate(180deg); }
 .docket-handle.is-sidebar-docked.is-open .docket-handle-icon { transform: none; }

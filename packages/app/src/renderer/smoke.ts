@@ -207,16 +207,16 @@ export async function runSmoke(app: App): Promise<void> {
 		return JSON.stringify(metadataCache.getFileCache(f)?.frontmatter) === '{"tags":["test"]}' || JSON.stringify(metadataCache.getFileCache(f));
 	});
 	await check('links resolved', () => metadataCache.resolvedLinks['Welcome.md']?.['Second note.md'] === 1 || JSON.stringify(metadataCache.resolvedLinks));
+	// The Jetty's own key is the one shown in the chrome, beside its name in the top bar (checked with the Jetty key).
 	await check('first run: no inline shortcut hint banners clutter the chrome', async () => {
 		const noHint = !document.querySelector('.docket-hint');
-		const noHandleKey = !document.querySelector('.docket-handle-key');
 		const ui = (app as unknown as { docketUI?: { open(): number; close(hide?: boolean): void } }).docketUI;
 		ui?.open();
 		const noFoot = !document.querySelector('.docket-foot');
 		const noTabKeys = !document.querySelector('.docket-tab-key');
 		ui?.close(true);
 		await sleep(50);
-		return (noHint && noHandleKey && noFoot && noTabKeys) || `noHint=${noHint} noHandleKey=${noHandleKey} noFoot=${noFoot} noTabKeys=${noTabKeys}`;
+		return (noHint && noFoot && noTabKeys) || `noHint=${noHint} noFoot=${noFoot} noTabKeys=${noTabKeys}`;
 	});
 	await check('context shortcuts tooltip: adapts to editor, citation, Jetty panel and tab bar', async () => {
 		const tip = () => document.querySelector<HTMLElement>('.shortcuts-tooltip');
@@ -656,9 +656,12 @@ export async function runSmoke(app: App): Promise<void> {
 		if (!docketKeyProblem(app, { modifiers: [], key: 'k' })) problems.push('a plain letter was accepted');
 		if (!docketKeyProblem(app, { modifiers: ['Shift'], key: 'k' })) problems.push('Shift and a letter was accepted');
 		if (handleKey() !== modP) problems.push(`handle said ${handleKey()} before`);
+		const shownKey = () => document.querySelector<HTMLElement>('.docket-handle .docket-handle-key')?.textContent ?? '';
+		if (shownKey() !== modP) problems.push(`the top bar showed "${shownKey()}" beside Jetty, not ${modP}`);
 		if (app.docketOpen) ui?.close(true);
 		await setDocketKey(app, next);
 		if (handleKey() !== formatHotkey(next)) problems.push(`handle says ${handleKey()}`);
+		if (shownKey() !== formatHotkey(next)) problems.push(`the top bar still shows "${shownKey()}" after the key changed`);
 		press('K', 'KeyK', true);
 		await sleep(50);
 		if (!app.docketOpen) problems.push('the new key did not open the Jetty');

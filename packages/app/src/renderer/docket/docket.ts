@@ -90,11 +90,15 @@ export class Docket {
 		this.handleIconEl = handleBtn.createSpan({ cls: 'docket-handle-icon' });
 		setIcon(this.handleIconEl, 'chevron-down');
 		handleBtn.createSpan({ text: 'Jetty' });
+		// Its key beside the word, so it is learnt by looking (the label already says it to a screen reader).
+		const handleKeyEl = handleBtn.createEl('kbd', { cls: 'docket-handle-key', attr: { 'aria-hidden': 'true' } });
 		const syncHandleTitle = () => {
 			const k = this.shortcutText();
 			handleBtn.title = k ? `Open or close the Jetty (${k})` : 'Open or close the Jetty';
 			handleBtn.setAttribute('aria-label', handleBtn.title);
 			handleBtn.dataset.shortcut = k;
+			handleKeyEl.setText(k);
+			handleKeyEl.toggle(!!k);
 		};
 		syncHandleTitle();
 		handleBtn.addEventListener('click', () => { if (this.opened) this.close(true); else this.open(); });
