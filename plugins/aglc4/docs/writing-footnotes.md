@@ -46,6 +46,8 @@ Footnotes are numbered the way Markdown numbers them: in the order their referen
 
 With **Keep footnotes at the bottom** on, when you leave a note the plugin moves every footnote definition to the bottom of the note in reading order, and (with **Renumber footnotes**) relabels them 1, 2, 3 …. **Tidy and renumber footnotes** does the same at any time.
 
+Move a footnote number (cut and paste it, or drag it) and, with **Renumber footnotes** on, the footnotes are renumbered in reading order at once and each footnote goes with its number: move footnote 3 to the start and it becomes footnote 1, with its text first among the footnotes. Cross-references `(n X)` follow too. Until the number is pasted, nothing is renumbered.
+
 Only the footnotes are moved and relabelled: the rest of the note is untouched. Before the plugin rewrites a note it checks that the text outside the footnotes, and the text of every footnote, would be unchanged; if not, it leaves the note as it is. A note that is not open is only tidied once its text is safely in the [version history](version-history.md).
 
 A [bibliography](bibliography.md) at the end of the note stays after the footnotes. **Convert inline footnotes** also turns `^[inline]` footnotes into numbered ones.

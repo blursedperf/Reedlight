@@ -2466,6 +2466,28 @@ export async function runSmoke(app: App): Promise<void> {
 	await check('AGLC4: version history saved', async () => {
 		return until(async () => (await vault.adapter.list('.aglc-history').catch(() => ({ files: [], folders: [] }))).folders.length + (await vault.adapter.list('.aglc-history').catch(() => ({ files: [], folders: [] }))).files.length > 0, 8000);
 	});
+	await check('AGLC4: moving a footnote number renumbers the footnotes, and each goes with its number', async () => {
+		const note = await vault.create('Moved footnote.md', 'Start. A.[^1] B.[^2] C.[^3]\n\n[^1]: Alpha.\n[^2]: Beta.\n[^3]: Gamma (n 1).\n');
+		const leaf = workspace.getLeaf('tab');
+		await leaf.openFile(note);
+		const view = leaf.view as MarkdownView;
+		const cm = view.editor.cm;
+		await sleep(100);
+		// Cut footnote 3's number and paste it after "Start.", as the keyboard would.
+		const from = cm.state.doc.toString().indexOf('[^3]');
+		cm.dispatch({ changes: { from, to: from + 4 }, userEvent: 'delete.cut' });
+		await sleep(900);
+		const mid = cm.state.doc.toString();
+		cm.dispatch({ changes: { from: 6, insert: '[^3]' }, userEvent: 'input.paste' });
+		const want = 'Start.[^1] A.[^2] B.[^3] C.\n\n[^1]: Gamma (n 2).\n[^2]: Alpha.\n[^3]: Beta.\n';
+		const ok = await until(() => cm.state.doc.toString() === want, 3000);
+		const got = cm.state.doc.toString();
+		leaf.detach();
+		await sleep(80);
+		await vault.delete(note);
+		if (mid.includes('[^1]: Alpha.\n[^2]: Beta.\n[^3]: Gamma') === false) return `renumbered mid-move: ${JSON.stringify(mid)}`;
+		return ok || JSON.stringify(got);
+	});
 	await check('AGLC4: footnotes can be left out of the word count (a setting), and the count changes at once', async () => {
 		const plugin = app.plugins.getPlugin(id) as unknown as { settings: { countFootnotes: boolean }; saveSettings(): Promise<void> } | null;
 		if (!plugin) return 'no plugin';

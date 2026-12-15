@@ -9,7 +9,7 @@ import { editorInfoField } from '@fen/api';
 import { nextRequired } from '../aglc/citation';
 import { type DocumentAnalysis, analyseDocument } from '../aglc/document';
 import type { Issue } from '../aglc/types';
-import { excludedRanges, footnoteKeys, remapCrossReferences, scanFootnotes, type FootnoteScan } from '../footnotes';
+import { excludedRanges, footnoteKeys, relabelKeys, remapCrossReferences, renumberInPlace, scanFootnotes, type FootnoteScan } from '../footnotes';
 import { type TopLevel, backMatterIndex, hasTypedNumber, numberHeadings } from '../layout/headings';
 import type { PromptSet } from '../prompts/sets';
 import type { Aglc4Settings } from '../settings';
@@ -91,6 +91,8 @@ export function buildExtension(host: AglcHost): Extension {
 		analysis: DocumentAnalysis | null = null;
 		private cached: { doc: EditorView['state']['doc']; text: string; key: string; fnIdx: number; analysis: DocumentAnalysis } | null = null;
 		private snapshot: string[] | null = null;
+		/** Whether the note was edited in this editor since footnote order was last recorded. */
+		private edited = false;
 		private path: string | null = null;
 		private timer: number | null = null;
 
@@ -104,7 +106,12 @@ export function buildExtension(host: AglcHost): Extension {
 			if (u.docChanged || u.selectionSet || u.focusChanged || refresh) this.compute();
 			const path = this.currentPath();
 			if (path !== this.path) this.syncSnapshot(true);
-			else if (u.docChanged && this.syncing()) this.scheduleSync();
+			else if (u.docChanged && this.syncing()) {
+				// Typed, pasted, dragged or deleted here, not mirrored from another pane on the note or read from disk:
+				// only the editor the change was made in renumbers, so two panes never both do.
+				if (u.transactions.some((t) => t.docChanged && (t.isUserEvent('input') || t.isUserEvent('delete') || t.isUserEvent('move')))) this.edited = true;
+				this.scheduleSync();
+			}
 		}
 
 		destroy() {
@@ -115,27 +122,46 @@ export function buildExtension(host: AglcHost): Extension {
 			return pathOf(this.view);
 		}
 
+		/** Whether footnote moves are followed here: cross-references kept in sync, footnotes renumbered, or both. */
 		private syncing(): boolean {
 			const n = host.forPath(this.currentPath());
-			return n.enabled && n.settings.syncCrossRefs;
+			return n.enabled && (n.settings.syncCrossRefs || n.settings.renumber);
 		}
 
 		private scheduleSync() {
 			if (this.timer !== null) window.clearTimeout(this.timer);
-			this.timer = window.setTimeout(() => { this.timer = null; this.syncSnapshot(false); }, 1200);
+			this.timer = window.setTimeout(() => { this.timer = null; this.syncSnapshot(false); }, 600);
 		}
 
-		/** Record footnote order; if it changed since the last consistent state, fix "(n X)". */
+		/**
+		 * Record footnote order. If it changed since the last consistent state (a footnote number was moved,
+		 * added or taken out), renumber the footnotes 1, 2, 3 … in reading order and fix "(n X)".
+		 */
 		private syncSnapshot(reset: boolean) {
 			const text = this.view.state.doc.toString();
 			const scan = scanFootnotes(text);
 			if (!isConsistent(scan) && !reset) return;
 			const keys = footnoteKeys(scan);
 			const before = this.snapshot;
+			const edited = this.edited;
+			this.edited = false;
 			this.snapshot = keys;
 			this.path = this.currentPath();
 			if (reset || !before || !this.syncing()) return;
 			if (before.join('\n') === keys.join('\n')) return;
+			const settings = host.forPath(this.path).settings;
+			if (settings.renumber && edited) {
+				const r = renumberInPlace(text);
+				if (r) {
+					// Each change is small and in place, so the cursor stays where it was.
+					this.view.dispatch({ changes: r.changes, userEvent: 'input.aglc-renumber' });
+					// "(n X)" is then fixed against the order before the move, under the new labels.
+					this.snapshot = relabelKeys(before, r.relabelled);
+					this.syncSnapshot(false);
+					return;
+				}
+			}
+			if (!settings.syncCrossRefs) return;
 			const r = remapCrossReferences(text, before, keys);
 			if (r.changed === 0) return;
 			const change = minimalChange(text, r.text);

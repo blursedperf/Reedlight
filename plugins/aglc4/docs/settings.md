@@ -35,7 +35,7 @@ Open **Settings → AGLC4 Citations**. Many style settings can also be set for o
 - **Return after a footnote**: Enter after the closing full stop, or Escape, returns to the reference.
 - **Close the footnote pane when done**: finishing with Enter in the pane also closes it.
 - **Keep footnotes at the bottom**: when you leave a note, move its footnotes to the bottom in reading order.
-- **Renumber footnotes**: relabel footnotes 1, 2, 3 … when tidying or inserting.
+- **Renumber footnotes**: relabel footnotes 1, 2, 3 … when tidying or inserting, and as soon as a footnote number is moved (cut and pasted, dragged, or moved with its line), so each footnote moves with its number.
 - **Convert inline footnotes**: turn `^[inline]` footnotes into numbered ones when tidying.
 - **Keep cross-references in sync**: update `(n X)` when footnotes are added, removed or reordered.
 - **Count footnotes in the word count**: on by default. Turn it off for a word limit that leaves footnotes out: the word count in the status bar then counts the text without its footnote references, footnotes or inline footnotes, in notes where AGLC4 is on (and in a selection the same way).
