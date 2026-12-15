@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.15.8
+
+- **Moving a footnote number takes its footnote with it.** In AGLC4 notes, cut and paste a footnote number, drag it, or move its line, and the footnotes are renumbered 1, 2, 3 … in reading order at once: the footnote text moves with its number, and cross-references such as (n 1) follow. Nothing changes until the number is pasted. It follows the **Renumber footnotes** setting, on by default.
+
 ## v1.15.7
 
 - **Word limits without footnotes.** A new AGLC4 setting, **Count footnotes in the word count** (Settings › AGLC4 › Footnotes), is on by default. Turn it off and the word count in the status bar counts the text without its footnotes, in notes where AGLC4 is on; a selection is counted the same way.
