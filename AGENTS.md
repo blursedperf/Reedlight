@@ -1,7 +1,7 @@
 # AGENTS.md — Reedlight
 
 ## 1. Project Overview
-Reedlight is a local-first, strictly offline Markdown notes app for law students built around plain `.md` folders (*ponds*, to be renamed *troves*), a CodeMirror 6 live-preview editor, the keyboard-first **Jetty** tray with its **planks** and **stashes**, tiling panes, and an Obsidian-shaped plugin API. It runs as a desktop Electron app for macOS, Windows and Linux (`packages/app`) alongside an in-progress native Swift `WKWebView` iOS shell (`packages/ios`) and seven bundled plugins. The code still uses older names for several of these (`fen`, `docket`, `homebase`, `panel`, `subject`) while a rename is under way: see [`docs/names.md`](docs/names.md).
+Reedlight is a local-first, strictly offline Markdown notes app for law students built around plain `.md` folders (*ponds*, to be renamed *troves*), a CodeMirror 6 live-preview editor, the keyboard-first **Jetty** tray with its **planks** and **stashes**, tiling panes, and an Obsidian-shaped plugin API. It runs as a desktop Electron app for macOS, Windows and Linux (`packages/app`) alongside an in-progress native Swift `WKWebView` iOS shell (`packages/ios`) and seven bundled plugins. The code still uses older names for several of these (`fen`, `jetty`, `homebase`, `panel`, `subject`) while a rename is under way: see [`docs/names.md`](docs/names.md).
 
 ## 2. Tech Stack & Key Commands
 - **Monorepo & Language**: npm workspaces (`type: "module"`), TypeScript `^7.0.2` (`ESNext`/`ES2022`, `moduleResolution: "bundler"`, `strict`, `noUncheckedIndexedAccess`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `isolatedModules`).
@@ -24,9 +24,9 @@ npm run bench       # Build and run scripts/bench.mjs
 ```
 
 ## 3. Architecture & Directory Map
-- `packages/api/src/` — `@fen/api`: plugin API and renderer runtime (`app.ts`, `vault.ts`, `workspace.ts`, `editor.ts`, `live-preview.ts`, `docket-registry.ts`, `host.ts` contract for `window.fen`, `cite/`, `lock/`, `themes/`).
+- `packages/api/src/` — `@fen/api`: plugin API and renderer runtime (`app.ts`, `vault.ts`, `workspace.ts`, `editor.ts`, `live-preview.ts`, `jetty-registry.ts`, `host.ts` contract for `window.fen`, `cite/`, `lock/`, `themes/`).
 - `packages/app/src/main/` — Electron main process (`main.ts`, `preload.ts`, `homebase-files.ts`, `icloud.ts`, `user-data.ts`, `fen://app/` protocol, network lockdown).
-- `packages/app/src/renderer/` — Core UI (`main.ts`, `core.ts`, `styles/` (the stylesheet, joined into `app.css` by `build.mjs`), `tiling.ts`, `locking.ts`, `smoke.ts` (end-to-end checks, by area in `smoke/`), `subjects-{model,store}.ts`, `docket/` + `docket/panels/`, `pdf/`).
+- `packages/app/src/renderer/` — Core UI (`main.ts`, `core.ts`, `styles/` (the stylesheet, joined into `app.css` by `build.mjs`), `tiling.ts`, `locking.ts`, `smoke.ts` (end-to-end checks, by area in `smoke/`), `subjects-{model,store}.ts`, `jetty/` + `jetty/panels/`, `pdf/`).
 - `packages/ios/` — Native Swift `WKWebView` shell (`Fen/{App,Bridge,Homebase,Lockdown,Scheme}`, `FenTests/`) and web host bridge (`src/{boot,host,start}.ts`).
 - `plugins/aglc4/src/` — Built-in AGLC4 citations plugin (`aglc/`, `editor/`, `export/`, `history/`, `import/`, `layout/`, `prompts/`).
 - `plugins/task-docket/src/` — Built-in Tasks plank in the Jetty.
@@ -35,7 +35,7 @@ npm run bench       # Build and run scripts/bench.mjs
 - `plugins/database/src/` — Built-in Database: `.base` files (Obsidian Bases' format) shown as tables of notes by their properties.
 - `plugins/daily-planner/src/` — Built-in Daily Planner: daily plain-Markdown notes, a **Daily** plank in the Jetty, and a Day/Week/Month planner tab.
 - `scripts/` — `offline-audit.mjs`, `plugin-build.mjs` and `plugin-audit.mjs` (shared by every plugin), `css-lint.mjs`, `shots-diff.mjs`, `set-version.mjs`, `bench.mjs`.
-- `test/visual/` — Screenshot baselines (`linux/`, `ios/`); `docs/` — design & platform plans (`DEVELOPING.md`, `docket/`, `mobile/`); `site/` — static docs site.
+- `test/visual/` — Screenshot baselines (`linux/`, `ios/`); `docs/` — design & platform plans (`DEVELOPING.md`, `jetty/`, `mobile/`); `site/` — static docs site.
 
 ## 4. Coding Conventions
 - **Formatting & TS**: Tabs for indentation, single quotes, semicolons, ESM, `node:` prefix for Node built-ins; obey all `tsconfig.base.json` strict flags.

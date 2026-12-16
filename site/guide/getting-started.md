@@ -35,7 +35,7 @@ your notes and settings to the cloud so everything stays fast, indexed, and avai
 Press **⌘J**. The **Jetty** comes down from the top of the window, as wide as a line of your note, with the cursor
 in its search box. Press **Esc** and it goes, leaving your cursor where it was. Almost everything in Reedlight is in here.
 
-![The Jetty open over a note, searching for Mabo](/screenshots/23-docket-search.png){.shot}
+![The Jetty open over a note, searching for Mabo](/screenshots/23-jetty-search.png){.shot}
 
 Type a few letters and results appear, grouped into notes, headings, text matches and commands:
 

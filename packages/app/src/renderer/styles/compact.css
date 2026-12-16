@@ -23,17 +23,17 @@
 .open-tabs-close { min-width: 44px; min-height: 44px; }
 .open-tabs-new { width: 100%; min-height: 44px; }
 
-/* The Docket on a narrow window: a button at the bottom, and a sheet that rises from it (compact.ts). */
-.compact-docket-button { display: none; }
-.is-compact .docket-handle, .is-compact .docket-hint { display: none; }
-.is-compact .compact-docket-button {
+/* The Jetty on a narrow window: a button at the bottom, and a sheet that rises from it (compact.ts). */
+.compact-jetty-button { display: none; }
+.is-compact .jetty-handle, .is-compact .jetty-hint { display: none; }
+.is-compact .compact-jetty-button {
 	display: flex; align-items: center; justify-content: center; gap: var(--space-2); flex-shrink: 0;
 	min-height: calc(48px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); margin: 0; border: none; border-top: var(--border-width) solid var(--fen-border-subtle); border-radius: 0; box-shadow: none;
 	font-family: var(--font-chrome); font-size: var(--text-lg); color: var(--fen-blue-text); background: var(--fen-base0);
 }
-.compact-docket-icon { display: flex; }
-.compact-docket-grab { display: none; }
-.is-compact .docket.is-peek, .is-compact .docket.is-pinned, .is-compact .docket.is-sidebar {
+.compact-jetty-icon { display: flex; }
+.compact-jetty-grab { display: none; }
+.is-compact .jetty.is-peek, .is-compact .jetty.is-pinned, .is-compact .jetty.is-sidebar {
 	position: fixed; top: auto; left: 0; right: 0; bottom: var(--keyboard-inset, 0px); z-index: 90; width: auto;
 	height: min(80vh, calc(var(--visible-height, 100vh) - var(--space-8)));
 	border-left: none; border-right: none; border-bottom: none; border-top: var(--border-width) solid var(--fen-blue); border-radius: var(--radius-sheet, 12px) var(--radius-sheet, 12px) 0 0;
@@ -41,22 +41,22 @@
 	/* Clear of the home indicator, unless the keyboard is up (it covers that). */
 	padding-bottom: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--keyboard-inset, 0px)));
 }
-.is-compact .docket.is-open { box-shadow: 0 0 0 100vmax var(--fen-scrim), var(--fen-shadow); }
-.is-compact .compact-docket-grab { display: block; flex-shrink: 0; width: var(--space-8); height: 5px; margin: var(--space-2) auto var(--space-1); border-radius: 3px; background: var(--fen-border-strong); }
-.is-compact .docket-head { border-radius: 0; }
-.is-compact .docket-foot, .is-compact .docket-resize, .is-compact .docket-mode, .is-compact .docket-dock,
-.is-compact .docket-sidebar-rail, .is-compact .docket-pinned-sidebar, .is-compact .docket-sidebar-dropzone { display: none; }
-.is-compact .docket-head .clickable-icon { min-width: 44px; min-height: 44px; }
-.is-compact .docket-tabs { flex-shrink: 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); }
-.is-compact .docket-tabs::-webkit-scrollbar { display: none; }
-.is-touch.is-compact .docket-tab-key { display: none; }
+.is-compact .jetty.is-open { box-shadow: 0 0 0 100vmax var(--fen-scrim), var(--fen-shadow); }
+.is-compact .compact-jetty-grab { display: block; flex-shrink: 0; width: var(--space-8); height: 5px; margin: var(--space-2) auto var(--space-1); border-radius: 3px; background: var(--fen-border-strong); }
+.is-compact .jetty-head { border-radius: 0; }
+.is-compact .jetty-foot, .is-compact .jetty-resize, .is-compact .jetty-mode, .is-compact .jetty-dock,
+.is-compact .jetty-sidebar-rail, .is-compact .jetty-pinned-sidebar, .is-compact .jetty-sidebar-dropzone { display: none; }
+.is-compact .jetty-head .clickable-icon { min-width: 44px; min-height: 44px; }
+.is-compact .jetty-tabs { flex-shrink: 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); }
+.is-compact .jetty-tabs::-webkit-scrollbar { display: none; }
+.is-touch.is-compact .jetty-tab-key { display: none; }
 .is-compact .notice-container { bottom: calc(max(var(--keyboard-inset, 0px), 48px + var(--status-bar-effective) + env(safe-area-inset-bottom, 0px)) + var(--space-3)); }
 .is-compact.has-keyboard.is-editing .notice-container { bottom: calc(var(--keyboard-inset, 0px) + var(--space-3)); }
 .is-compact .modal-container.mod-prompt { padding-bottom: calc(var(--keyboard-inset, 0px) + var(--space-4)); }
 @media (prefers-reduced-motion: no-preference) {
-	.is-compact .docket.is-open { animation: docket-rise 160ms ease-out; }
+	.is-compact .jetty.is-open { animation: jetty-rise 160ms ease-out; }
 }
-@keyframes docket-rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes jetty-rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* An on-screen keyboard (body.has-keyboard, layout-mode.ts): on a touch screen the app fits what the keyboard leaves
    visible, and while a note is edited a row of formatting buttons stands on it in place of the status bar. */
@@ -75,4 +75,4 @@
 }
 .keyboard-toolbar-button:active { background: var(--background-modifier-hover); }
 .keyboard-toolbar-button.mod-dismiss { border-left: var(--border-width) solid var(--fen-hairline); border-radius: 0; }
-.has-keyboard.is-editing .status-bar, .has-keyboard .compact-docket-button { display: none; }
+.has-keyboard.is-editing .status-bar, .has-keyboard .compact-jetty-button { display: none; }

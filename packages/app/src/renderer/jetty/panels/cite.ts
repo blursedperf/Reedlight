@@ -7,8 +7,8 @@
  * Esc goes back to the list of kinds. The AGLC4 plugin's tools (problems, bibliography, page preview)
  * are listed too.
  */
-import { AUTHORITIES_FILE, type App, CITATION_STYLES, type CitationStyle, type DocketPanel, Notice, type Source, type SourceKind, type TFile, addToAuthorities, citationHtml, citationText, footnoteChanges, planCitation } from '@fen/api';
-import type { Docket } from '../docket';
+import { AUTHORITIES_FILE, type App, CITATION_STYLES, type CitationStyle, type JettyPanel, Notice, type Source, type SourceKind, type TFile, addToAuthorities, citationHtml, citationText, footnoteChanges, planCitation } from '@fen/api';
+import type { Jetty } from '../jetty';
 import { currentNote, empty, row, section } from './common';
 
 const PLUGIN_TOOLS: [string, string][] = [
@@ -30,9 +30,9 @@ const BLUEBOOK_TOOLS: [string, string][] = [
 	['bluebook-citations:export-docx', 'Export to Word (Bluebook)'],
 ];
 
-export interface CitePanel extends DocketPanel { prefill(s: Source): void }
+export interface CitePanel extends JettyPanel { prefill(s: Source): void }
 
-export function citePanel(app: App, docket: Docket): CitePanel {
+export function citePanel(app: App, jetty: Jetty): CitePanel {
 	let kind: SourceKind | null = null;
 	let values: Record<string, string> = {};
 	let pin = '';
@@ -47,34 +47,34 @@ export function citePanel(app: App, docket: Docket): CitePanel {
 			values = { ...s.fields };
 			pin = '';
 			focusForm = true;
-			docket.showPanel('core:cite');
+			jetty.showPanel('core:cite');
 		},
 		render: async (el) => {
 			const st = style();
-			const note = await currentNote(app, docket);
+			const note = await currentNote(app, jetty);
 			if (!kind) {
 				const sec = section(el, `New citation · ${st.name}`);
-				for (const k of st.kinds) row(sec, docket, k.label, () => { kind = k.id; values = {}; pin = ''; focusForm = true; void docket.refreshPanel(); }, { icon: 'plus' });
+				for (const k of st.kinds) row(sec, jetty, k.label, () => { kind = k.id; values = {}; pin = ''; focusForm = true; void jetty.refreshPanel(); }, { icon: 'plus' });
 				const tools = PLUGIN_TOOLS.map(([id, label]) => [app.commands.findCommand(id), label] as const).filter(([c]) => c && app.commands.isAvailable(c));
 				if (tools.length) {
 					const ts = section(el, 'AGLC4 tools');
-					for (const [c, label] of tools) row(ts, docket, label, () => { docket.close(); app.commands.executeCommand(c!); }, { icon: c!.icon ?? 'terminal' });
+					for (const [c, label] of tools) row(ts, jetty, label, () => { jetty.close(); app.commands.executeCommand(c!); }, { icon: c!.icon ?? 'terminal' });
 				}
 				const bbTools = BLUEBOOK_TOOLS.map(([id, label]) => [app.commands.findCommand(id), label] as const).filter(([c]) => c && app.commands.isAvailable(c));
 				if (bbTools.length) {
 					const bs = section(el, 'Bluebook tools');
-					for (const [c, label] of bbTools) row(bs, docket, label, () => { docket.close(); app.commands.executeCommand(c!); }, { icon: c!.icon ?? 'terminal' });
+					for (const [c, label] of bbTools) row(bs, jetty, label, () => { jetty.close(); app.commands.executeCommand(c!); }, { icon: c!.icon ?? 'terminal' });
 				}
 				return;
 			}
 			const def = st.kinds.find((k) => k.id === kind)!;
 			if (!note?.cm) empty(el, 'Open a note in editing view to insert a citation.');
-			const form = el.createEl('form', { cls: 'docket-form', attr: { 'data-docket-form': '', 'aria-label': `${def.label} citation` } });
-			form.createDiv({ cls: 'docket-section-title', text: def.label });
-			const grid = form.createDiv({ cls: 'docket-form-grid' });
+			const form = el.createEl('form', { cls: 'jetty-form', attr: { 'data-jetty-form': '', 'aria-label': `${def.label} citation` } });
+			form.createDiv({ cls: 'jetty-section-title', text: def.label });
+			const grid = form.createDiv({ cls: 'jetty-form-grid' });
 			// The citation as it will be, with Back and Insert beside it: kept in view at the panel's foot.
-			const foot = form.createDiv({ cls: 'docket-form-foot' });
-			const preview = foot.createDiv({ cls: 'docket-preview', attr: { 'aria-live': 'polite' } });
+			const foot = form.createDiv({ cls: 'jetty-form-foot' });
+			const preview = foot.createDiv({ cls: 'jetty-preview', attr: { 'aria-live': 'polite' } });
 			const source = (): Source => ({ kind: kind!, fields: values });
 
 			const update = () => {
@@ -82,16 +82,16 @@ export function citePanel(app: App, docket: Docket): CitePanel {
 				const missing = st.missing(source());
 				const plan = note ? planCitation(st, note.cm ? note.cm.state.doc.toString() : note.text, note.cm ? note.cm.state.selection.main.head : note.text.length, source(), pin) : { form: 'full' as const, body: st.full(source(), pin) };
 				const form = plan.form === 'ibid' ? 'Ibid (the footnote before cites the same source)' : plan.form === 'subsequent' ? `Later reference (first cited in footnote ${'n' in plan ? plan.n : ''})` : 'Full citation';
-				preview.createDiv({ cls: 'docket-preview-kind', text: form });
-				const text = preview.createDiv({ cls: 'docket-preview-text' });
+				preview.createDiv({ cls: 'jetty-preview-kind', text: form });
+				const text = preview.createDiv({ cls: 'jetty-preview-text' });
 				// Show the Markdown with *italics* as italics.
 				for (const [i, part] of plan.body.split('*').entries()) (i % 2 ? text.createEl('em', { text: part }) : text.appendText(part));
-				if (missing.length) preview.createDiv({ cls: 'docket-preview-missing', text: `Still needed: ${missing.join(', ')}` });
+				if (missing.length) preview.createDiv({ cls: 'jetty-preview-missing', text: `Still needed: ${missing.join(', ')}` });
 			};
 
 			const field = (id: string, label: string, opts: { placeholder?: string; options?: string[]; value: string; set: (v: string) => void }) => {
-				const wrap = grid.createEl('label', { cls: 'docket-field' });
-				wrap.createSpan({ cls: 'docket-field-label', text: label });
+				const wrap = grid.createEl('label', { cls: 'jetty-field' });
+				wrap.createSpan({ cls: 'jetty-field-label', text: label });
 				let input: HTMLInputElement | HTMLSelectElement;
 				if (opts.options) {
 					input = wrap.createEl('select', { attr: { name: id } });
@@ -111,7 +111,7 @@ export function citePanel(app: App, docket: Docket): CitePanel {
 				first ??= input;
 			}
 			field('pinpoint', `Pinpoint (${def.pinpoint})`, { value: pin, set: (v) => { pin = v; } });
-			const actions = foot.createDiv({ cls: 'docket-form-actions' });
+			const actions = foot.createDiv({ cls: 'jetty-form-actions' });
 			const backBtn = actions.createEl('button', { text: 'Back', attr: { type: 'button' } });
 			const copyBtn = note?.cm ? actions.createEl('button', { text: 'Copy', attr: { type: 'button', 'aria-label': 'Copy the citation, formatted, without inserting it' } }) : null;
 			const submitBtn = actions.createEl('button', { cls: 'mod-cta', text: note?.cm ? 'Insert citation' : 'Copy citation', attr: { type: 'submit' } });
@@ -119,11 +119,11 @@ export function citePanel(app: App, docket: Docket): CitePanel {
 
 			const goBack = () => {
 				kind = null;
-				void docket.refreshPanel(0);
+				void jetty.refreshPanel(0);
 			};
 			const ready = () => {
 				if (!st.missing(source()).length) return true;
-				const elMiss = preview.querySelector<HTMLElement>('.docket-preview-missing');
+				const elMiss = preview.querySelector<HTMLElement>('.jetty-preview-missing');
 				if (elMiss) { elMiss.removeClass('is-flash'); void elMiss.offsetWidth; elMiss.addClass('is-flash'); }
 				return false;
 			};
@@ -138,7 +138,7 @@ export function citePanel(app: App, docket: Docket): CitePanel {
 				if (!cm) {
 					copyAndRecord(st.full(source(), pin), null);
 					new Notice(`Citation copied, formatted to paste, and listed in ${AUTHORITIES_FILE.replace(/\.md$/, '')}.`);
-					docket.close();
+					jetty.close();
 					kind = null;
 					return;
 				}
@@ -147,7 +147,7 @@ export function citePanel(app: App, docket: Docket): CitePanel {
 				const plan = planCitation(st, text, at, source(), pin);
 				const { label, changes } = footnoteChanges(text, at, plan.body);
 				copyAndRecord(plan.body, note.file);
-				docket.close();
+				jetty.close();
 				cm.dispatch({ changes, selection: { anchor: at + `[^${label}]`.length }, scrollIntoView: true });
 				cm.focus();
 				kind = null;

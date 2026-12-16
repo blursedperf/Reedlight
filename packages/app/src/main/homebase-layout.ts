@@ -8,7 +8,7 @@
 import { existsSync } from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as path from 'node:path';
-import { type HomebaseLayout, genericPanels, genericPluginsFile, parsePanelsConfig, safeFolders } from '../renderer/docket/panels-model';
+import { type HomebaseLayout, genericPanels, genericPluginsFile, parsePanelsConfig, safeFolders } from '../renderer/jetty/panels-model';
 import { WELCOME_NOTE_NAME, todayIso, wantsWelcome, welcomeLayoutFile, welcomeNote } from '../renderer/welcome-note';
 
 /** A saved template, as the page sends it: its panels file's text, and folders to make. */

@@ -1,19 +1,19 @@
 /**
- * Switching homebases: one list in the Docket (Mod+Shift+O, or the homebase's name in the status bar) of the
+ * Switching homebases: one list in the Jetty (Mod+Shift+O, or the homebase's name in the status bar) of the
  * recent homebases, then opening a folder, creating one, and the example homebase. A homebase whose folder
  * has gone is marked as missing; "Remove a homebase from this list" takes entries off without touching folders.
  *
- * Templates: "Save this homebase's panels as a template…" keeps its Docket panels (`.fen/panels.json`) by name in the
+ * Templates: "Save this homebase's panels as a template…" keeps its Jetty panels (`.fen/panels.json`) by name in the
  * app's settings; creating a homebase then offers them after Legal and Generic.
  */
 import { type App, type HostBridge, Notice, type SearchResult, formatHotkey, setIcon } from '@fen/api';
-import type { Docket } from './docket/docket';
+import type { Jetty } from './jetty/jetty';
 import { ConfirmModal, NameModal } from './dialogs';
-import { type HomebaseTemplate, MAX_TEMPLATES, describeTemplate, parsePanelsConfig, parseTemplates, templateFolders, withTemplate } from './docket/panels-model';
+import { type HomebaseTemplate, MAX_TEMPLATES, describeTemplate, parsePanelsConfig, parseTemplates, templateFolders, withTemplate } from './jetty/panels-model';
 
 type Recent = Awaited<ReturnType<App['host']['app']['recentVaults']>>[number];
 
-const docketOf = (app: App) => (app as unknown as { docketUI?: Docket }).docketUI ?? null;
+const jettyOf = (app: App) => (app as unknown as { jettyUI?: Jetty }).jettyUI ?? null;
 
 /** "~/Documents/Torts" for a path in the home folder, as written otherwise. */
 export function shortPath(p: string, home: string | null): string {
@@ -93,8 +93,8 @@ export async function refreshHomebase(app: App, target?: Pick<Recent, 'path' | '
 /** Pick any homebase (current or recent/cloud) to nudge and refresh without switching to it. */
 export async function showRefreshPicker(app: App): Promise<void> {
 	if (!app.host.app.refreshVault) return;
-	const docket = docketOf(app);
-	if (!docket) { void refreshHomebase(app); return; }
+	const jetty = jettyOf(app);
+	if (!jetty) { void refreshHomebase(app); return; }
 	const recents = await app.host.app.recentVaults();
 	const current = app.host.vault;
 	const home = homeOf(recents, current?.path ?? null);
@@ -115,7 +115,7 @@ export async function showRefreshPicker(app: App): Promise<void> {
 		});
 	}
 	if (!items.length) { new Notice('There are no ponds to refresh.'); return; }
-	docket.showList('Refresh a pond', items);
+	jetty.showList('Refresh a pond', items);
 }
 
 /** The items of the switcher: recent homebases (this one first), then the other ways to open one. */
@@ -216,20 +216,20 @@ export function promptSaveTemplate(app: App): void {
 }
 
 async function showRemoveTemplate(app: App): Promise<void> {
-	const docket = docketOf(app);
+	const jetty = jettyOf(app);
 	const list = await loadTemplates(app.host);
 	if (!list.length) { new Notice("There are no templates yet. Save one with “Save this pond's planks as a template…”."); return; }
-	if (!docket) return;
-	docket.showList('Remove a pond template', list.map((t) => ({
+	if (!jetty) return;
+	jetty.showList('Remove a pond template', list.map((t) => ({
 		id: `template-remove:${t.name}`, type: 'Your templates', icon: 'trash-2', title: t.name, tip: `${describeTemplate(t)} · ponds made from it keep their planks`,
 		open: () => { void removeTemplate(app, t.name).then(() => { new Notice(`Removed the template “${t.name}”.`); void showRemoveTemplate(app); }); },
 	})));
 }
 
-/** Create a homebase: first which layout (a list in the Docket: Generic, Legal, then templates), then the folder. */
+/** Create a homebase: first which layout (a list in the Jetty: Generic, Legal, then templates), then the folder. */
 export function createHomebase(app: App): void {
-	const docket = docketOf(app);
-	if (!docket) { void app.host.app.chooseVault(true, 'generic'); return; }
+	const jetty = jettyOf(app);
+	if (!jetty) { void app.host.app.chooseVault(true, 'generic'); return; }
 	void loadTemplates(app.host).then((templates) => {
 		const items: SearchResult[] = LAYOUTS.map((l) => ({
 			id: `layout:${l.id}`, type: 'Layout', icon: l.icon, title: l.title, tip: l.detail,
@@ -240,7 +240,7 @@ export function createHomebase(app: App): void {
 		}
 		if (templates.length) items.push({ id: 'template:remove', type: 'Change', icon: 'trash-2', title: 'Remove a template…', tip: 'Ponds made from it keep their planks', open: () => { void showRemoveTemplate(app); } });
 		else items.push({ id: 'template:save', type: 'Change', icon: 'layout-list', title: "Save planks as pond template…", tip: 'Then it is offered here', open: () => promptSaveTemplate(app) });
-		docket.showList('New pond: which planks should it start with?', items);
+		jetty.showList('New pond: which planks should it start with?', items);
 	});
 }
 
@@ -253,12 +253,12 @@ export async function openExample(app: App): Promise<void> {
 }
 
 async function showForget(app: App): Promise<void> {
-	const docket = docketOf(app);
-	if (!docket) return;
+	const jetty = jettyOf(app);
+	if (!jetty) return;
 	const current = app.host.vault?.path ?? null;
 	const recents = (await app.host.app.recentVaults()).filter((r) => r.path !== current);
 	const home = homeOf(recents, current);
-	docket.showList('Remove a pond from the list', recents.map((r) => ({
+	jetty.showList('Remove a pond from the list', recents.map((r) => ({
 		id: `forget:${r.path}`, type: 'Recent ponds', icon: 'list-x', title: r.name,
 		detail: `${r.missing ? 'Not found · ' : ''}${shortPath(r.path, home)}`,
 		open: () => {
@@ -271,9 +271,9 @@ async function showForget(app: App): Promise<void> {
 }
 
 export async function showSwitcher(app: App): Promise<void> {
-	const docket = docketOf(app);
-	if (!docket) { void app.host.app.chooseVault(false); return; }
-	docket.showList('Switch pond', await switcherItems(app));
+	const jetty = jettyOf(app);
+	if (!jetty) { void app.host.app.chooseVault(false); return; }
+	jetty.showList('Switch pond', await switcherItems(app));
 }
 
 export function registerHomebases(app: App): void {

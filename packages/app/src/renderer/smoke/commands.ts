@@ -1,5 +1,5 @@
 /** Smoke checks: vim mode, hotkeys, menu actions, completion, slash commands and Export to PDF. */
-import { type App, canShare, defaultDocketKey, MarkdownView, Menu, Platform, topModal } from '@fen/api';
+import { type App, canShare, defaultJettyKey, MarkdownView, Menu, Platform, topModal } from '@fen/api';
 import { getCM, Vim } from '@replit/codemirror-vim';
 import { type CheckFn, modKeys, silentWav, sleep, until } from './harness';
 
@@ -57,7 +57,7 @@ export async function commandChecks(app: App, check: CheckFn): Promise<void> {
 		window.dispatchEvent(new KeyboardEvent('keydown', { key: 'l', ...modKeys(), altKey: true, bubbles: true }));
 		const toggled = app.config.livePreview !== before;
 		if (toggled) await app.setConfig('livePreview', before);
-		const clash = cmds.conflicts(defaultDocketKey(Platform)).map((c) => c.id).includes('app:docket');
+		const clash = cmds.conflicts(defaultJettyKey(Platform)).map((c) => c.id).includes('app:jetty');
 		const saved = (await vault.adapter.read('.fen/hotkeys.json')).includes('app:toggle-live-preview');
 		await cmds.setHotkeys('app:toggle-live-preview', null);
 		const reset = !cmds.isCustomised('app:toggle-live-preview');
@@ -68,9 +68,9 @@ export async function commandChecks(app: App, check: CheckFn): Promise<void> {
 		return (toggled && clash && saved && reset && rows > 30) || `ran=${toggled} clash=${clash} saved=${saved} reset=${reset} rows=${rows}`;
 	});
 
-	// The old sidebar commands open the Docket where their feature now lives.
+	// The old sidebar commands open the Jetty where their feature now lives.
 	await check('old sidebar commands open the Jetty', async () => {
-		const ui = (app as unknown as { docketUI?: { isOpen: boolean; close(hide?: boolean): void } }).docketUI;
+		const ui = (app as unknown as { jettyUI?: { isOpen: boolean; close(hide?: boolean): void } }).jettyUI;
 		const tried: string[] = [];
 		for (const id of ['app:search', 'app:quick-switcher', 'app:command-palette', 'app:show-outline', 'app:show-tags', 'app:show-backlinks']) {
 			commands.executeCommandById(id);
@@ -178,7 +178,7 @@ export async function commandChecks(app: App, check: CheckFn): Promise<void> {
 		const leaf = workspace.getLeaf(false);
 		await leaf.openFile(note);
 		const view = leaf.view as MarkdownView;
-		// The menus offer it: the tab's, the editor's, the Docket's note actions.
+		// The menus offer it: the tab's, the editor's, the Jetty's note actions.
 		const titles = () => [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].map((i) => i.textContent ?? '');
 		const r = leaf.tabHeaderEl.getBoundingClientRect();
 		leaf.tabHeaderEl.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 5, clientY: r.top + 5 }));

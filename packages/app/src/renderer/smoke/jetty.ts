@@ -1,30 +1,30 @@
-/** Smoke checks: the Jetty, used only from the keyboard (docs/docket/PLAN.md, Phase 2). */
-import { type App, defaultDocketKey, formatHotkey, MarkdownView, Platform, type TFile, topModal, type WorkspaceLeaf } from '@fen/api';
-import { type CheckFn, namesCovered, press, pressDocketKey, sleep, splitCells, until } from './harness';
+/** Smoke checks: the Jetty, used only from the keyboard (docs/jetty/PLAN.md, Phase 2). */
+import { type App, defaultJettyKey, formatHotkey, MarkdownView, Platform, type TFile, topModal, type WorkspaceLeaf } from '@fen/api';
+import { type CheckFn, namesCovered, press, pressJettyKey, sleep, splitCells, until } from './harness';
 import { subjectsStore } from '../subjects-store';
-import { genericPanels } from '../docket/panels-model';
-import { openFileIn } from '../docket/providers';
+import { genericPanels } from '../jetty/panels-model';
+import { openFileIn } from '../jetty/providers';
 
-/** The Docket, used only from the keyboard (Phase 2 of docs/docket/PLAN.md). */
-export async function docketChecks(app: App, check: CheckFn): Promise<void> {
+/** The Jetty, used only from the keyboard (Phase 2 of docs/jetty/PLAN.md). */
+export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 	const { workspace, vault, commands } = app;
-	type DocketUI = { isOpen: boolean; mode: string; el: HTMLElement; open(o?: object): number; close(hide?: boolean): void };
-	const ui = () => (app as unknown as { docketUI?: DocketUI }).docketUI;
-	const input = () => document.querySelector<HTMLInputElement>('.docket-input')!;
+	type JettyUI = { isOpen: boolean; mode: string; el: HTMLElement; open(o?: object): number; close(hide?: boolean): void };
+	const ui = () => (app as unknown as { jettyUI?: JettyUI }).jettyUI;
+	const input = () => document.querySelector<HTMLInputElement>('.jetty-input')!;
 	const type = async (text: string) => { input().value = text; input().dispatchEvent(new Event('input')); await sleep(50); };
-	const titles = () => [...document.querySelectorAll('.docket-option-title')].map((e) => e.textContent);
+	const titles = () => [...document.querySelectorAll('.jetty-option-title')].map((e) => e.textContent);
 	const rootLeaves = () => { let n = 0; workspace.iterateRootLeaves(() => { n++; }); return n; };
 
 	await check('keys: Jetty on Super+J, Insert footnote on Super+Alt+F, neither shared; "+" shown in the empty search', () => {
 		const cmds = app.commands;
 		const fn = cmds.findCommand('aglc-citations:insert-footnote');
 		const fnKeys = fn ? cmds.hotkeysFor(fn).map((k) => formatHotkey(k)) : [];
-		const docketKey = formatHotkey(defaultDocketKey(Platform));
-		const clashes = [...cmds.conflicts(defaultDocketKey(Platform), 'app:docket'), ...cmds.conflicts({ modifiers: ['Meta', 'Alt'], key: 'f' }, 'aglc-citations:insert-footnote')].map((c) => c.id);
-		const placeholder = document.querySelector<HTMLInputElement>('.docket-input, .docket input')?.placeholder ?? '';
+		const jettyKey = formatHotkey(defaultJettyKey(Platform));
+		const clashes = [...cmds.conflicts(defaultJettyKey(Platform), 'app:jetty'), ...cmds.conflicts({ modifiers: ['Meta', 'Alt'], key: 'f' }, 'aglc-citations:insert-footnote')].map((c) => c.id);
+		const placeholder = document.querySelector<HTMLInputElement>('.jetty-input, .jetty input')?.placeholder ?? '';
 		const expectFn = Platform.isMacOS ? '⌥⌘F' : Platform.isWin ? 'Win+Alt+F' : 'Super+Alt+F';
-		return (fnKeys[0] === expectFn && (Platform.isWin || docketKey === (Platform.isMacOS ? '⌘J' : 'Super+J')) && clashes.length === 0 && / \+ /.test(placeholder) && / ~ /.test(placeholder))
-			|| `footnote=${fnKeys.join(',')} docket=${docketKey} clashes=${clashes.join(',')} placeholder="${placeholder}"`;
+		return (fnKeys[0] === expectFn && (Platform.isWin || jettyKey === (Platform.isMacOS ? '⌘J' : 'Super+J')) && clashes.length === 0 && / \+ /.test(placeholder) && / ~ /.test(placeholder))
+			|| `footnote=${fnKeys.join(',')} jetty=${jettyKey} clashes=${clashes.join(',')} placeholder="${placeholder}"`;
 	});
 	await check('Task Docket: a Tasks panel in the Jetty; tasks checked off and rescheduled from it', async () => {
 		const problems: string[] = [];
@@ -34,22 +34,22 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		if (!(await until(() => plugin.index.all().some((t) => t.text.includes('Later smoke task')), 4000))) problems.push('not indexed');
 		app.commands.executeCommandById('task-docket:open');
 		await sleep(200);
-		const shown = () => [...document.querySelectorAll<HTMLElement>('.task-docket-panel .docket-option-title')].map((e) => e.textContent ?? '');
+		const shown = () => [...document.querySelectorAll<HTMLElement>('.task-docket-panel .jetty-option-title')].map((e) => e.textContent ?? '');
 		const t = shown();
 		if (!t.includes('Overdue smoke task') || !t.includes('Later smoke task') || t.includes('Done smoke task')) problems.push(`rows: ${t.join('|')}`);
-		const sections = [...document.querySelectorAll('.task-docket-panel .docket-section-title')].map((e) => e.firstChild?.textContent);
+		const sections = [...document.querySelectorAll('.task-docket-panel .jetty-section-title')].map((e) => e.firstChild?.textContent);
 		if (sections[0] !== 'Overdue') problems.push(`sections: ${sections.join(',')}`);
 		// → on a row: its actions; "Check off" writes [x] into the note.
-		const rowOf = (title: string) => [...document.querySelectorAll<HTMLElement>('.task-docket-panel .docket-item')].find((e) => e.querySelector('.docket-option-title')?.textContent === title);
-		const action = (title: string) => [...document.querySelectorAll<HTMLElement>('.docket-option')].find((e) => e.querySelector('.docket-option-title')?.textContent === title);
-		rowOf('Later smoke task')?.dispatchEvent(new CustomEvent('docket-actions'));
+		const rowOf = (title: string) => [...document.querySelectorAll<HTMLElement>('.task-docket-panel .jetty-item')].find((e) => e.querySelector('.jetty-option-title')?.textContent === title);
+		const action = (title: string) => [...document.querySelectorAll<HTMLElement>('.jetty-option')].find((e) => e.querySelector('.jetty-option-title')?.textContent === title);
+		rowOf('Later smoke task')?.dispatchEvent(new CustomEvent('jetty-actions'));
 		// The row's actions take a moment to show on a slow machine: wait for them, not a fixed time.
 		await until(() => !!action('Due today'), 2000);
 		action('Due today')?.click();
 		await until(async () => (await vault.read(file)).includes('Later smoke task 📅 ' + new Date().toISOString().slice(0, 4)), 2000);
 		app.commands.executeCommandById('task-docket:open');
 		await sleep(150);
-		rowOf('Overdue smoke task')?.dispatchEvent(new CustomEvent('docket-actions'));
+		rowOf('Overdue smoke task')?.dispatchEvent(new CustomEvent('jetty-actions'));
 		await until(() => !!action('Check off'), 2000);
 		action('Check off')?.click();
 		if (!(await until(async () => (await vault.read(file)).startsWith('- [x] Overdue smoke task'), 2000))) problems.push(`check off: ${JSON.stringify(await vault.read(file))}`);
@@ -86,22 +86,22 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const file = await vault.create('Outline smoke.md', '# Smoke torts\n\n- Smoke duty of care\n\t- Smokedonoghue v Stevenson\n\t\t- snail in the bottle\n- Smoke breach\n\t- standard of care\n');
 		const other = await vault.create('Outline smoke other.md', '- Smoke duty to negotiate\n');
 		await until(() => app.search.index.has(file.path) && app.search.index.has(other.path), 3000);
-		const prefix = () => document.querySelector('.docket-prefix')?.textContent ?? '';
-		// The command opens the Docket with ~ typed.
+		const prefix = () => document.querySelector('.jetty-prefix')?.textContent ?? '';
+		// The command opens the Jetty with ~ typed.
 		app.commands.executeCommandById('whole-tree-search:open');
 		await sleep(150);
 		if (input().value !== '~' || !ui()?.isOpen) problems.push(`command: "${input().value}"`);
-		if (!(document.querySelector('.docket-empty')?.textContent ?? '').startsWith('Type words')) problems.push(`empty: ${document.querySelector('.docket-empty')?.textContent}`);
+		if (!(document.querySelector('.jetty-empty')?.textContent ?? '').startsWith('Type words')) problems.push(`empty: ${document.querySelector('.jetty-empty')?.textContent}`);
 		await type('~smokedonoghue');
-		await until(() => document.querySelectorAll('.docket-option.mod-tree').length > 0, 2000);
+		await until(() => document.querySelectorAll('.jetty-option.mod-tree').length > 0, 2000);
 		if (prefix() !== 'Whole-tree search') problems.push(`label: ${prefix()}`);
-		const lines = [...document.querySelectorAll<HTMLElement>('.docket-option.mod-tree .docket-tree-line')].map((l) => `${l.style.getPropertyValue('--depth')}${l.classList.contains('is-match') ? '*' : ''}${l.textContent}`);
+		const lines = [...document.querySelectorAll<HTMLElement>('.jetty-option.mod-tree .jetty-tree-line')].map((l) => `${l.style.getPropertyValue('--depth')}${l.classList.contains('is-match') ? '*' : ''}${l.textContent}`);
 		if (lines.join('|') !== '0Smoke torts|1Smoke duty of care|2*Smokedonoghue v Stevenson|3snail in the bottle') problems.push(`tree: ${lines.join('|')}`);
-		if (!document.querySelector('.docket-option.mod-tree mark')) problems.push('no highlight');
+		if (!document.querySelector('.jetty-option.mod-tree mark')) problems.push('no highlight');
 		// Spread down a branch: "torts" in the heading, "standard" in a child.
 		await type('~smoke standard');
 		await sleep(150);
-		const spread = [...document.querySelectorAll('.docket-option.mod-tree .docket-tree-line.is-match')].map((e) => e.textContent);
+		const spread = [...document.querySelectorAll('.jetty-option.mod-tree .jetty-tree-line.is-match')].map((e) => e.textContent);
 		if (spread.join('|') !== 'standard of care') problems.push(`spread: ${spread.join('|')}`);
 		// Enter opens the note at the line found.
 		await type('~smokedonoghue');
@@ -115,11 +115,11 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		ui()?.open({ query: '?whole' });
 		await sleep(150);
 		if (!titles().includes('Whole-tree search')) problems.push(`cheat sheet: ${titles().join('|')}`);
-		// The Docket's own full-text search: -word leaves notes out; a "phrase" must appear as written.
+		// The Jetty's own full-text search: -word leaves notes out; a "phrase" must appear as written.
 		const inNotes = async (q: string) => {
 			ui()?.open({ query: q });
 			await sleep(200);
-			return [...document.querySelectorAll<HTMLElement>('.docket-group[aria-label="Notes"] .docket-option-title')].map((e) => e.textContent ?? '').filter((t) => t.startsWith('Outline smoke')).sort();
+			return [...document.querySelectorAll<HTMLElement>('.jetty-group[aria-label="Notes"] .jetty-option-title')].map((e) => e.textContent ?? '').filter((t) => t.startsWith('Outline smoke')).sort();
 		};
 		const plain = await inNotes('smoke duty');
 		const without = await inNotes('smoke duty -negotiate');
@@ -289,8 +289,8 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		// The Properties panel: properties by kind; Enter on one shows its values with counts, on a value its notes.
 		ui()?.open({ panel: 'database:properties' });
 		await sleep(200);
-		const optRow = (title: string) => [...document.querySelectorAll<HTMLElement>('.docket-panel .docket-item')].find((o) => o.querySelector('.docket-option-title')?.textContent === title);
-		const sectionOf = (o: HTMLElement | undefined) => o?.closest('.docket-section-wrap')?.querySelector('.docket-section-title')?.textContent ?? '';
+		const optRow = (title: string) => [...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-item')].find((o) => o.querySelector('.jetty-option-title')?.textContent === title);
+		const sectionOf = (o: HTMLElement | undefined) => o?.closest('.jetty-section-wrap')?.querySelector('.jetty-section-title')?.textContent ?? '';
 		if (!optRow('court') || !/^Text/.test(sectionOf(optRow('court')))) problems.push(`panel: court in "${sectionOf(optRow('court'))}"`);
 		if (!/^Number/.test(sectionOf(optRow('year')))) problems.push(`panel: year in "${sectionOf(optRow('year'))}"`);
 		if (!/^List/.test(sectionOf(optRow('topics')))) problems.push(`panel: topics in "${sectionOf(optRow('topics'))}"`);
@@ -298,7 +298,7 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await until(() => !!optRow('PC') || !!optRow('HL'), 2000);
 		const hl = optRow('HL');
 		const pondHL = app.vault.getMarkdownFiles().filter((f) => app.metadataCache.getFileCache(f)?.frontmatter?.court === 'HL').length;
-		if (hl?.querySelector('.docket-badge')?.textContent !== String(pondHL)) problems.push(`HL badge: ${hl?.querySelector('.docket-badge')?.textContent} (pond ${pondHL})`);
+		if (hl?.querySelector('.jetty-badge')?.textContent !== String(pondHL)) problems.push(`HL badge: ${hl?.querySelector('.jetty-badge')?.textContent} (pond ${pondHL})`);
 		hl?.click();
 		await until(() => !!optRow('Donoghue'), 2000);
 		if (!optRow('Donoghue') || !(optRow('Donoghue')?.textContent ?? '').includes('DB smoke')) problems.push(`HL notes: ${optRow('Donoghue')?.textContent}`);
@@ -314,7 +314,7 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const courtGroups = [...byCourt?.querySelectorAll('.database-group-label') ?? []].map((g) => g.textContent);
 		if (!vault.getFileByPath('DB smoke/court.base') || !courtGroups.includes('HL') || !courtGroups.includes('CA')) problems.push(`database for court: ${courtGroups.join('|')}`);
 		// Found from the Jetty's search.
-		const provider = app.docket.providers.get('database:databases');
+		const provider = app.jetty.providers.get('database:databases');
 		const found = provider ? await provider.search({ text: 'cases', prefix: '' }) : [];
 		const list = Array.isArray(found) ? found : found.results;
 		if (!list.some((r) => r.title === 'Cases' && r.type === 'Databases')) problems.push(`search: ${JSON.stringify(list.map((r) => r.title))}`);
@@ -1333,7 +1333,7 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		if (!(await until(() => qs().includes('What is the ratio of *Smoke v Brief*?') && qs().includes('Smoke question'), 4000))) problems.push(`cards: ${qs().join(' | ')}`);
 		ui()?.open({ panel: 'pomodoro-flashcards:study' });
 		await sleep(200);
-		const rows = [...document.querySelectorAll<HTMLElement>('.pomo-fc-panel [data-docket-item]')].map((r) => r.textContent ?? '');
+		const rows = [...document.querySelectorAll<HTMLElement>('.pomo-fc-panel [data-jetty-item]')].map((r) => r.textContent ?? '');
 		if (!rows.some((r) => r.startsWith('Focus')) || !rows.some((r) => r.startsWith('Smoke deck') && r.includes('1 due')) || !rows.some((r) => r.startsWith('All decks'))) problems.push(`panel: ${rows.join(' | ')}`);
 		ui()?.close(true);
 		const bar = document.querySelector<HTMLElement>('.status-bar .pomo-fc-statusbar');
@@ -1448,9 +1448,9 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const yesterday = `${yDate.getFullYear()}-${pad(yDate.getMonth() + 1)}-${pad(yDate.getDate())}`;
 		const todayPath = `Daily/${today}.md`;
 		const yesterdayPath = `Daily/${yesterday}.md`;
-		const docketUI = (app as unknown as { docketUI?: { open(o?: { panel?: string }): number; close(hide?: boolean): void } }).docketUI;
+		const jettyUI = (app as unknown as { jettyUI?: { open(o?: { panel?: string }): number; close(hide?: boolean): void } }).jettyUI;
 		try {
-			if (!app.docket.panels.has('daily-planner:daily')) problems.push('Daily plank not registered');
+			if (!app.jetty.panels.has('daily-planner:daily')) problems.push('Daily plank not registered');
 			if (!app.commands.findCommand('daily-planner:open-planner')) problems.push('missing open-planner command');
 			// Seed yesterday's daily note with an unfinished task for carry-over verification.
 			if (!vault.getAbstractFileByPath('Daily')) await vault.createFolder('Daily');
@@ -1458,11 +1458,11 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 			await sleep(450);
 
 			// 1. Open the Daily plank in the Jetty and confirm mini calendar and actions render.
-			docketUI?.open({ panel: 'daily-planner:daily' });
+			jettyUI?.open({ panel: 'daily-planner:daily' });
 			await until(() => !!document.querySelector('.daily-planner-plank .dp-mini-cal'), 3000);
 			if (!document.querySelector('.daily-planner-plank .dp-mini-cal')) problems.push('Daily plank mini calendar missing');
-			if (!document.querySelector('.daily-planner-plank .docket-chip')) problems.push('Daily plank action chips missing');
-			docketUI?.close(true);
+			if (!document.querySelector('.daily-planner-plank .jetty-chip')) problems.push('Daily plank action chips missing');
+			jettyUI?.close(true);
 			await sleep(50);
 
 			// 2. Open the Daily Planner in a workspace tab.
@@ -1558,7 +1558,7 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 				}
 			}
 		} finally {
-			docketUI?.close(true);
+			jettyUI?.close(true);
 			workspace.detachLeavesOfType('daily-planner-view');
 			await sleep(80);
 			await app.plugins.disablePlugin('daily-planner');
@@ -1572,13 +1572,13 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		}
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('docket: right-click a row or a result for its actions', async () => {
+	await check('jetty: right-click a row or a result for its actions', async () => {
 		const problems: string[] = [];
 		const menuTitles = () => [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].map((i) => i.textContent ?? '');
 		const closeMenu = async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await sleep(30); document.querySelectorAll('.menu').forEach((m) => m.remove()); };
 		ui()?.open({ query: 'Welcome' });
 		await sleep(200);
-		const result = [...document.querySelectorAll<HTMLElement>('.docket-results .docket-option')].find((o) => o.querySelector('.docket-option-title')?.textContent === 'Welcome');
+		const result = [...document.querySelectorAll<HTMLElement>('.jetty-results .jetty-option')].find((o) => o.querySelector('.jetty-option-title')?.textContent === 'Welcome');
 		if (!result) problems.push(`no result: ${titles().join('|')}`);
 		else {
 			const r = result.getBoundingClientRect();
@@ -1592,7 +1592,7 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		// A panel row: Subjects' note row offers opening it and its actions.
 		app.commands.executeCommandById('app:reveal-file');
 		await sleep(200);
-		const row = document.querySelector<HTMLElement>('.docket-panel .docket-item[data-path$=".md"]');
+		const row = document.querySelector<HTMLElement>('.jetty-panel .jetty-item[data-path$=".md"]');
 		if (!row) problems.push('no note row in Subjects');
 		else {
 			const r = row.getBoundingClientRect();
@@ -1607,10 +1607,10 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		ui()?.close(true);
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('docket: on from the start, with Super+J', async () => {
-		const before = !!document.querySelector('.docket') && commands.hotkeysFor(commands.findCommand('app:command-palette')!).length === 0;
+	await check('jetty: on from the start, with Super+J', async () => {
+		const before = !!document.querySelector('.jetty') && commands.hotkeysFor(commands.findCommand('app:command-palette')!).length === 0;
 		ui()?.close(true);
-		const built = !!ui() && !!document.querySelector('.docket-handle');
+		const built = !!ui() && !!document.querySelector('.jetty-handle');
 		const paletteFree = commands.hotkeysFor(commands.findCommand('app:command-palette')!).length === 0;
 		return (before && built && paletteFree) || `before=${before} built=${built} paletteFree=${paletteFree}`;
 	});
@@ -1622,11 +1622,11 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 	if (view.getMode() !== 'source') await view.setMode('source');
 	const cm = view.editor.cm;
 
-	await check('docket: its key (Super+J) opens it with the cursor in the input, within 50 ms', async () => {
+	await check('jetty: its key (Super+J) opens it with the cursor in the input, within 50 ms', async () => {
 		ui()?.close(true);
 		cm.focus();
 		cm.dispatch({ selection: { anchor: 20, head: 25 } });
-		pressDocketKey();
+		pressJettyKey();
 		await sleep(30);
 		const opened = !!ui()?.isOpen && document.activeElement === input();
 		ui()!.close(true);
@@ -1639,10 +1639,10 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return (opened && worst < 50 && aria) || `opened=${opened} worst=${worst.toFixed(1)}ms aria=${aria}`;
 	});
 
-	await check('docket: Esc returns to the same cursor and selection', async () => {
+	await check('jetty: Esc returns to the same cursor and selection', async () => {
 		cm.dispatch({ selection: { anchor: 20, head: 25 } });
 		cm.focus();
-		pressDocketKey();
+		pressJettyKey();
 		await type('welc');
 		press('Escape'); // clears the input
 		const cleared = input().value === '' && ui()!.isOpen;
@@ -1653,11 +1653,11 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return (cleared && back) || `cleared=${cleared} closed=${!ui()!.isOpen} focus=${cm.dom.contains(document.activeElement)} sel=${sel.anchor}-${sel.head}`;
 	});
 
-	await check('docket: ">" lists commands with their shortcuts; Enter runs one', async () => {
-		pressDocketKey();
+	await check('jetty: ">" lists commands with their shortcuts; Enter runs one', async () => {
+		pressJettyKey();
 		await type('>new tab');
 		const first = titles()[0];
-		const hint = document.querySelector('.docket-option.is-selected .docket-option-hint')?.textContent;
+		const hint = document.querySelector('.jetty-option.is-selected .jetty-option-hint')?.textContent;
 		const before = rootLeaves();
 		press('Enter');
 		await sleep(100);
@@ -1667,11 +1667,11 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return (first === 'New tab' && !!hint && ran) || `first=${first} hint=${hint} ran=${ran}`;
 	});
 
-	await check('docket: notes search; Mod+Enter opens to the right; announced', async () => {
-		pressDocketKey();
+	await check('jetty: notes search; Mod+Enter opens to the right; announced', async () => {
+		pressJettyKey();
 		await type('renamed');
-		const group = document.querySelector('.docket-group')?.getAttribute('aria-label');
-		const live = document.querySelector('.docket [role=status]')?.textContent ?? '';
+		const group = document.querySelector('.jetty-group')?.getAttribute('aria-label');
+		const live = document.querySelector('.jetty [role=status]')?.textContent ?? '';
 		const active = input().getAttribute('aria-activedescendant');
 		const before = rootLeaves();
 		press('Enter', { mod: true });
@@ -1683,12 +1683,12 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return (group === 'Notes' && /result/.test(live) && !!active && opened) || `group=${group} live=${live} active=${active} opened=${opened}`;
 	});
 
-	await check('docket: Shift+Enter inserts a link at the cursor', async () => {
+	await check('jetty: Shift+Enter inserts a link at the cursor', async () => {
 		const v = workspace.getActiveViewOfType(MarkdownView)!;
 		const ed = v.editor.cm;
 		ed.focus();
 		ed.dispatch({ selection: { anchor: ed.state.doc.length } });
-		pressDocketKey();
+		pressJettyKey();
 		await type('welcome');
 		press('Enter', { shift: true });
 		await sleep(50);
@@ -1698,8 +1698,8 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return ok || `end=${JSON.stringify(text.slice(-20))} focus=${ed.dom.contains(document.activeElement)}`;
 	});
 
-	await check('docket: → shows actions for a result; Esc goes back', async () => {
-		pressDocketKey();
+	await check('jetty: → shows actions for a result; Esc goes back', async () => {
+		pressJettyKey();
 		await type('renamed');
 		press('ArrowRight');
 		await sleep(20);
@@ -1712,25 +1712,25 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return (shown && back) || `actions=${acts.join('|')} back=${titles().join('|')}`;
 	});
 
-	await check('docket: Mod+2 shows the outline; Tab moves between input, panel and tabs', async () => {
+	await check('jetty: Mod+2 shows the outline; Tab moves between input, panel and tabs', async () => {
 		cm.focus();
-		pressDocketKey();
+		pressJettyKey();
 		press('3', { mod: true });
 		await sleep(50);
-		const outline = document.querySelectorAll('.docket-outline-item').length > 3;
-		const tabActive = document.querySelector('.docket-tab.is-active')?.textContent?.includes('Outline');
+		const outline = document.querySelectorAll('.jetty-outline-item').length > 3;
+		const tabActive = document.querySelector('.jetty-tab.is-active')?.textContent?.includes('Outline');
 		press('Tab');
-		const inPanel = !!document.activeElement?.closest('.docket-panel');
+		const inPanel = !!document.activeElement?.closest('.jetty-panel');
 		press('ArrowDown');
-		const moved = document.activeElement?.classList.contains('docket-outline-item');
+		const moved = document.activeElement?.classList.contains('jetty-outline-item');
 		press('Tab');
-		const inTabs = !!document.activeElement?.closest('.docket-tabs');
+		const inTabs = !!document.activeElement?.closest('.jetty-tabs');
 		press('ArrowUp');
 		const upToInput = document.activeElement === input();
-		document.querySelector<HTMLElement>('.docket-tab.is-active')?.click();
+		document.querySelector<HTMLElement>('.jetty-tab.is-active')?.click();
 		await sleep(20);
 		press('ArrowDown');
-		const downToPanel = !!document.activeElement?.closest('.docket-panel');
+		const downToPanel = !!document.activeElement?.closest('.jetty-panel');
 		press('Tab');
 		press('Tab');
 		const inInput = document.activeElement === input();
@@ -1738,7 +1738,7 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return (outline && tabActive && inPanel && moved && inTabs && upToInput && downToPanel && inInput) || `outline=${outline} tab=${tabActive} panel=${inPanel} moved=${moved} tabs=${inTabs} upToInput=${upToInput} downToPanel=${downToPanel} input=${inInput}`;
 	});
 
-	await check('docket: opens on Authorities for a case name, Cite in a footnote', async () => {
+	await check('jetty: opens on Authorities for a case name, Cite in a footnote', async () => {
 		const ed = workspace.getActiveViewOfType(MarkdownView)!.editor.cm;
 		const text = ed.state.doc.toString();
 		const at = text.indexOf('Mabo v Queensland');
@@ -1746,78 +1746,78 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		ed.dispatch({ selection: { anchor: at + 2 } });
 		ui()!.open();
 		await sleep(30);
-		const auth = document.querySelector('.docket-tab.is-active')?.textContent ?? '';
-		const name = document.querySelector('.docket-item.is-focus .docket-option-title')?.textContent ?? '';
+		const auth = document.querySelector('.jetty-tab.is-active')?.textContent ?? '';
+		const name = document.querySelector('.jetty-item.is-focus .jetty-option-title')?.textContent ?? '';
 		ui()!.close(true);
 		const fn = text.search(/^\[\^\d+\]:/m);
 		ed.dispatch({ selection: { anchor: fn + 6 } });
 		ed.focus();
 		ui()!.open();
 		await sleep(30);
-		const cite = document.querySelector('.docket-tab.is-active')?.textContent ?? '';
+		const cite = document.querySelector('.jetty-tab.is-active')?.textContent ?? '';
 		ui()!.close(true);
 		return (at >= 0 && auth.includes('Authorities') && name.startsWith('Mabo v Queensland') && cite.includes('Cite')) || `at=${at} auth=${auth} name=${name} cite=${cite}`;
 	});
 
 	await check('jetty: at the top it is readable width and centred; Window width spans the window', async () => {
-		pressDocketKey();
+		pressJettyKey();
 		await sleep(40);
 		const el = ui()!.el;
 		const ws = el.parentElement!.getBoundingClientRect();
 		const r = el.getBoundingClientRect();
 		const narrow = r.width < ws.width - 40 && Math.abs((r.left - ws.left) - (ws.right - r.right)) < 2;
-		commands.executeCommandById('app:docket-width');
+		commands.executeCommandById('app:jetty-width');
 		await until(() => Math.abs(el.getBoundingClientRect().width - el.parentElement!.getBoundingClientRect().width) < 2, 1500);
 		const wideW = el.getBoundingClientRect().width;
 		const wideCls = el.classList.contains('is-window-width');
-		const wideCfg = app.config.docketWidth;
+		const wideCfg = app.config.jettyWidth;
 		const wide = wideCls && Math.abs(wideW - el.parentElement!.getBoundingClientRect().width) < 2 && wideCfg === 'window';
-		commands.executeCommandById('app:docket-width');
+		commands.executeCommandById('app:jetty-width');
 		await sleep(20);
-		const back = app.config.docketWidth === 'readable';
+		const back = app.config.jettyWidth === 'readable';
 		press('Escape');
 		return (narrow && wide && back) || `narrow=${narrow} (${Math.round(r.width)} of ${Math.round(ws.width)}) wide=${wide} (cls=${wideCls} w=${Math.round(wideW)} cfg=${wideCfg}) back=${back}`;
 	});
 
-	await check('docket: pinned mode stays docked, resizes from the keyboard, is remembered', async () => {
+	await check('jetty: pinned mode stays docked, resizes from the keyboard, is remembered', async () => {
 		cm.focus();
-		pressDocketKey(true);
+		pressJettyKey(true);
 		await sleep(30);
-		const pinned = ui()!.el.classList.contains('is-pinned') && app.config.docketMode === 'pinned';
-		const h0 = Number(app.config.docketHeight);
+		const pinned = ui()!.el.classList.contains('is-pinned') && app.config.jettyMode === 'pinned';
+		const h0 = Number(app.config.jettyHeight);
 		press('ArrowDown', { mod: true, alt: true });
-		const taller = Number(app.config.docketHeight) > h0;
+		const taller = Number(app.config.jettyHeight) > h0;
 		press('Escape');
 		await sleep(20);
 		const docked = ui()!.isOpen && !ui()!.el.contains(document.activeElement);
-		pressDocketKey(); // focuses the docked Docket
+		pressJettyKey(); // focuses the docked Jetty
 		const refocused = document.activeElement === input();
 		press('ArrowUp', { mod: true, alt: true });
-		pressDocketKey(true); // back to peek
+		pressJettyKey(true); // back to peek
 		press('Escape');
 		await sleep(20);
-		return (pinned && taller && docked && refocused && app.config.docketMode === 'peek') || `pinned=${pinned} taller=${taller} docked=${docked} refocused=${refocused} mode=${app.config.docketMode}`;
+		return (pinned && taller && docked && refocused && app.config.jettyMode === 'peek') || `pinned=${pinned} taller=${taller} docked=${docked} refocused=${refocused} mode=${app.config.jettyMode}`;
 	});
 
-	await check('docket sidebars: collapsible Jetty sidebar and drag-to-pin panel sidebars', async () => {
+	await check('jetty sidebars: collapsible Jetty sidebar and drag-to-pin panel sidebars', async () => {
 		type DockUI = { setDock(d: 'top' | 'left' | 'right', o?: { announce?: boolean }): void; resize(d: number): void; close(hide?: boolean): void; open(o?: { panel?: string }): void; isOpen: boolean; el: HTMLElement };
 		type SidebarsUI = { pin(id: string, side: 'left' | 'right'): void; unpin(id: string): void; toggle(side: 'left' | 'right'): boolean };
-		const d = (app as unknown as { docketUI?: DockUI }).docketUI!;
-		const sb = (app as unknown as { docketSidebars?: SidebarsUI }).docketSidebars!;
-		// 1. Dock the Docket itself as a collapsible left sidebar.
+		const d = (app as unknown as { jettyUI?: DockUI }).jettyUI!;
+		const sb = (app as unknown as { jettySidebars?: SidebarsUI }).jettySidebars!;
+		// 1. Dock the Jetty itself as a collapsible left sidebar.
 		d.setDock('left', { announce: false });
 		await sleep(50);
 		const dockedLeft = d.el.classList.contains('is-sidebar-left') && app.workspace.containerEl.contains(d.el) && d.isOpen;
-		const dockIconOk = d.el.querySelector<HTMLElement>('.docket-dock')?.dataset.icon === 'picture-in-picture';
+		const dockIconOk = d.el.querySelector<HTMLElement>('.jetty-dock')?.dataset.icon === 'picture-in-picture';
 		// Verify header & subheader band alignment against the editor pane.
 		const tabBarBottom = document.querySelector<HTMLElement>('.workspace-tab-header-container')?.getBoundingClientRect().bottom ?? -1;
-		const docketHeadBottom = d.el.querySelector<HTMLElement>('.docket-head')?.getBoundingClientRect().bottom ?? -2;
+		const jettyHeadBottom = d.el.querySelector<HTMLElement>('.jetty-head')?.getBoundingClientRect().bottom ?? -2;
 		const viewHeadBottom = document.querySelector<HTMLElement>('.view-header')?.getBoundingClientRect().bottom ?? -1;
-		const docketTabsBottom = d.el.querySelector<HTMLElement>('.docket-tabs')?.getBoundingClientRect().bottom ?? -2;
-		const sidebarBandsAligned = Math.abs(tabBarBottom - docketHeadBottom) < 0.5 && Math.abs(viewHeadBottom - docketTabsBottom) < 0.5;
+		const jettyTabsBottom = d.el.querySelector<HTMLElement>('.jetty-tabs')?.getBoundingClientRect().bottom ?? -2;
+		const sidebarBandsAligned = Math.abs(tabBarBottom - jettyHeadBottom) < 0.5 && Math.abs(viewHeadBottom - jettyTabsBottom) < 0.5;
 		// Verify the left sidebar's resize handle sits on its inner (right) edge and responds to pointer drag.
 		const sidebarRect = d.el.getBoundingClientRect();
-		const handleEl = d.el.querySelector<HTMLElement>('.docket-resize')!;
+		const handleEl = d.el.querySelector<HTMLElement>('.jetty-resize')!;
 		const handleRect = handleEl.getBoundingClientRect();
 		const handleOnInnerEdge = Math.abs((handleRect.left + handleRect.width / 2) - sidebarRect.right) < 2;
 		const w0 = sidebarRect.width;
@@ -1829,14 +1829,14 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		// While docked as a sidebar, pinning panels to sides is disabled AND dragging a tab reorders tabs.
 		sb.pin('core:outline', 'right');
 		await sleep(30);
-		const noPinInSidebar = !!document.querySelector<HTMLElement>('.docket-pinned-sidebar.mod-right')?.hasAttribute('hidden');
-		const tabIds = () => [...d.el.querySelectorAll<HTMLElement>('.docket-tab')].map((t) => t.dataset.panel);
+		const noPinInSidebar = !!document.querySelector<HTMLElement>('.jetty-pinned-sidebar.mod-right')?.hasAttribute('hidden');
+		const tabIds = () => [...d.el.querySelectorAll<HTMLElement>('.jetty-tab')].map((t) => t.dataset.panel);
 		const orderBefore = tabIds();
-		const dragFrom = d.el.querySelector<HTMLElement>('.docket-tab[data-panel="core:outline"]')!;
-		const dragTo = d.el.querySelector<HTMLElement>('.docket-tab[data-panel="core:subjects"]')!;
+		const dragFrom = d.el.querySelector<HTMLElement>('.jetty-tab[data-panel="core:outline"]')!;
+		const dragTo = d.el.querySelector<HTMLElement>('.jetty-tab[data-panel="core:subjects"]')!;
 		const reorderDt = new DataTransfer();
 		dragFrom.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: reorderDt }));
-		const noDropzoneInSidebar = !!document.querySelector<HTMLElement>('.docket-sidebar-dropzone.mod-right')?.hasAttribute('hidden');
+		const noDropzoneInSidebar = !!document.querySelector<HTMLElement>('.jetty-sidebar-dropzone.mod-right')?.hasAttribute('hidden');
 		dragTo.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: reorderDt }));
 		dragTo.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: reorderDt }));
 		dragFrom.dispatchEvent(new DragEvent('dragend', { bubbles: true }));
@@ -1844,8 +1844,8 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const orderAfter = tabIds();
 		const sidebarReordered = orderAfter.indexOf('core:outline') === orderBefore.indexOf('core:subjects');
 		// Restore original tab order.
-		const restoreFrom = d.el.querySelector<HTMLElement>('.docket-tab[data-panel="core:outline"]')!;
-		const restoreTo = d.el.querySelector<HTMLElement>(`.docket-tab[data-panel="${orderBefore[orderBefore.indexOf('core:outline') + 1]}"]`);
+		const restoreFrom = d.el.querySelector<HTMLElement>('.jetty-tab[data-panel="core:outline"]')!;
+		const restoreTo = d.el.querySelector<HTMLElement>(`.jetty-tab[data-panel="${orderBefore[orderBefore.indexOf('core:outline') + 1]}"]`);
 		if (restoreFrom && restoreTo) {
 			const backDt = new DataTransfer();
 			restoreFrom.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: backDt }));
@@ -1857,41 +1857,41 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		// Collapse to the edge rail, then expand from the rail button.
 		d.close(true);
 		await sleep(30);
-		const rail = document.querySelector<HTMLElement>('.docket-sidebar-rail.mod-left');
+		const rail = document.querySelector<HTMLElement>('.jetty-sidebar-rail.mod-left');
 		const collapsedToRail = !d.isOpen && !!rail && !rail.hasAttribute('hidden');
-		rail?.querySelector<HTMLElement>('.docket-sidebar-rail-btn')?.click();
+		rail?.querySelector<HTMLElement>('.jetty-sidebar-rail-btn')?.click();
 		await sleep(40);
 		const expandedFromRail = d.isOpen && !!rail?.hasAttribute('hidden');
 		d.setDock('top', { announce: false });
 		d.close(true);
 		await sleep(30);
 
-		// 2. With Docket at the top, drag a Docket panel tab onto the right edge dropzone to pin it as a sidebar.
+		// 2. With Jetty at the top, drag a Jetty panel tab onto the right edge dropzone to pin it as a sidebar.
 		d.open({ panel: 'core:outline' });
 		await sleep(40);
-		const tab = document.querySelector<HTMLElement>('.docket-tab[data-panel="core:outline"]');
+		const tab = document.querySelector<HTMLElement>('.jetty-tab[data-panel="core:outline"]');
 		const dt = new DataTransfer();
 		tab?.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dt }));
-		const rightZone = document.querySelector<HTMLElement>('.docket-sidebar-dropzone.mod-right');
+		const rightZone = document.querySelector<HTMLElement>('.jetty-sidebar-dropzone.mod-right');
 		const dropzoneShown = !!rightZone && !rightZone.hasAttribute('hidden');
 		rightZone?.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
 		rightZone?.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
 		tab?.dispatchEvent(new DragEvent('dragend', { bubbles: true }));
 		await sleep(60);
-		const rightSidebar = document.querySelector<HTMLElement>('.docket-pinned-sidebar.mod-right');
-		const pinnedRight = !!rightSidebar && !rightSidebar.hasAttribute('hidden') && !!rightSidebar.querySelector('.docket-pinned-tab[data-panel="core:outline"]');
+		const rightSidebar = document.querySelector<HTMLElement>('.jetty-pinned-sidebar.mod-right');
+		const pinnedRight = !!rightSidebar && !rightSidebar.hasAttribute('hidden') && !!rightSidebar.querySelector('.jetty-pinned-tab[data-panel="core:outline"]');
 		// Verify pinned sidebar header band aligns with editor tab bar and rapid pinning does not duplicate body content.
 		sb.pin('core:subjects', 'right');
 		sb.pin('core:outline', 'right');
 		await sleep(80);
-		const pinnedHeadBottom = rightSidebar?.querySelector<HTMLElement>('.docket-pinned-head')?.getBoundingClientRect().bottom ?? -3;
+		const pinnedHeadBottom = rightSidebar?.querySelector<HTMLElement>('.jetty-pinned-head')?.getBoundingClientRect().bottom ?? -3;
 		const pinnedBandAligned = Math.abs(tabBarBottom - pinnedHeadBottom) < 0.5;
-		const headingSections = rightSidebar?.querySelectorAll('.docket-pinned-body .docket-section-title') ?? [];
+		const headingSections = rightSidebar?.querySelectorAll('.jetty-pinned-body .jetty-section-title') ?? [];
 		const noDupes = [...headingSections].filter((el) => el.textContent?.includes('Headings in')).length <= 1;
-		// Verify pinned sidebar hides automatically if Docket moves to a sidebar, and returns when Docket returns to top.
+		// Verify pinned sidebar hides automatically if Jetty moves to a sidebar, and returns when Jetty returns to top.
 		d.setDock('left', { announce: false });
 		await sleep(40);
-		const hiddenWhenDocketSidebar = !!rightSidebar?.hasAttribute('hidden');
+		const hiddenWhenJettySidebar = !!rightSidebar?.hasAttribute('hidden');
 		d.setDock('top', { announce: false });
 		d.close(true);
 		await sleep(40);
@@ -1899,33 +1899,33 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		sb.unpin('core:subjects');
 		await sleep(30);
 		// Collapse and expand the pinned sidebar.
-		rightSidebar?.querySelector<HTMLElement>('.docket-pinned-collapse')?.click();
+		rightSidebar?.querySelector<HTMLElement>('.jetty-pinned-collapse')?.click();
 		await sleep(30);
 		const pinnedCollapsed = !!rightSidebar?.classList.contains('is-collapsed');
-		rightSidebar?.querySelector<HTMLElement>('.docket-pinned-rail-btn[data-panel="core:outline"]')?.click();
+		rightSidebar?.querySelector<HTMLElement>('.jetty-pinned-rail-btn[data-panel="core:outline"]')?.click();
 		await sleep(40);
 		const pinnedExpanded = !rightSidebar?.classList.contains('is-collapsed');
 		// Clean up: unpin so later checks see the default workspace.
 		sb.unpin('core:outline');
 		await sleep(30);
 		const unpinnedClean = !!rightSidebar?.hasAttribute('hidden');
-		return (dockedLeft && dockIconOk && sidebarBandsAligned && handleOnInnerEdge && draggedWider && noPinInSidebar && noDropzoneInSidebar && sidebarReordered && collapsedToRail && expandedFromRail && dropzoneShown && pinnedRight && pinnedBandAligned && noDupes && hiddenWhenDocketSidebar && restoredAtTop && pinnedCollapsed && pinnedExpanded && unpinnedClean)
-			|| `dockedLeft=${dockedLeft} dockIconOk=${dockIconOk} sidebarBandsAligned=${sidebarBandsAligned} handleOnInnerEdge=${handleOnInnerEdge} draggedWider=${draggedWider} noPinInSidebar=${noPinInSidebar} noDropzoneInSidebar=${noDropzoneInSidebar} sidebarReordered=${sidebarReordered} collapsedToRail=${collapsedToRail} expandedFromRail=${expandedFromRail} dropzoneShown=${dropzoneShown} pinnedRight=${pinnedRight} pinnedBandAligned=${pinnedBandAligned} noDupes=${noDupes} hiddenWhenDocketSidebar=${hiddenWhenDocketSidebar} restoredAtTop=${restoredAtTop} pinnedCollapsed=${pinnedCollapsed} pinnedExpanded=${pinnedExpanded} unpinnedClean=${unpinnedClean}`;
+		return (dockedLeft && dockIconOk && sidebarBandsAligned && handleOnInnerEdge && draggedWider && noPinInSidebar && noDropzoneInSidebar && sidebarReordered && collapsedToRail && expandedFromRail && dropzoneShown && pinnedRight && pinnedBandAligned && noDupes && hiddenWhenJettySidebar && restoredAtTop && pinnedCollapsed && pinnedExpanded && unpinnedClean)
+			|| `dockedLeft=${dockedLeft} dockIconOk=${dockIconOk} sidebarBandsAligned=${sidebarBandsAligned} handleOnInnerEdge=${handleOnInnerEdge} draggedWider=${draggedWider} noPinInSidebar=${noPinInSidebar} noDropzoneInSidebar=${noDropzoneInSidebar} sidebarReordered=${sidebarReordered} collapsedToRail=${collapsedToRail} expandedFromRail=${expandedFromRail} dropzoneShown=${dropzoneShown} pinnedRight=${pinnedRight} pinnedBandAligned=${pinnedBandAligned} noDupes=${noDupes} hiddenWhenJettySidebar=${hiddenWhenJettySidebar} restoredAtTop=${restoredAtTop} pinnedCollapsed=${pinnedCollapsed} pinnedExpanded=${pinnedExpanded} unpinnedClean=${unpinnedClean}`;
 	});
 
-	await check('docket: "?" lists shortcuts; a plugin panel takes the next number', async () => {
-		pressDocketKey();
+	await check('jetty: "?" lists shortcuts; a plugin panel takes the next number', async () => {
+		pressJettyKey();
 		await type('?new note');
 		const help = titles().includes('New note');
-		const remove = app.docket.addPanel({ id: 'test:panel', title: 'Test panel', render: (el) => { el.setText('hello'); } });
+		const remove = app.jetty.addPanel({ id: 'test:panel', title: 'Test panel', render: (el) => { el.setText('hello'); } });
 		await type('');
 		// The next free number: after the core's panels and the built-in plugins' (Tasks).
 		// Only nine panels have numbers: the Database plugin's panel is the tenth, so it is off while this is checked.
 		await app.plugins.disablePlugin('database');
-		const n = app.docket.orderedPanels().findIndex((p) => p.id === 'test:panel') + 1;
+		const n = app.jetty.orderedPanels().findIndex((p) => p.id === 'test:panel') + 1;
 		press(String(n), { mod: true });
 		await sleep(30);
-		const plugin = n <= 9 && n === app.docket.orderedPanels().length && document.querySelector('.docket-panel')?.textContent === 'hello';
+		const plugin = n <= 9 && n === app.jetty.orderedPanels().length && document.querySelector('.jetty-panel')?.textContent === 'hello';
 		await app.plugins.enablePlugin('database');
 		remove();
 		press('2', { mod: true });
@@ -1935,10 +1935,10 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 
 	await check('search: full text, with the matching words marked', async () => {
 		await app.search.ready;
-		pressDocketKey();
+		pressJettyKey();
 		await type('footnote');
-		const groups = [...document.querySelectorAll('.docket-group')].map((g) => g.getAttribute('aria-label'));
-		const marked = [...document.querySelectorAll('.docket-group[aria-label="Notes"] mark')].some((m) => m.textContent?.toLowerCase() === 'footnote');
+		const groups = [...document.querySelectorAll('.jetty-group')].map((g) => g.getAttribute('aria-label'));
+		const marked = [...document.querySelectorAll('.jetty-group[aria-label="Notes"] mark')].some((m) => m.textContent?.toLowerCase() === 'footnote');
 		press('Escape'); press('Escape');
 		return (groups.includes('Notes') && !groups.includes('In notes') && marked) || `groups=${groups.join('|')} marked=${marked}`;
 	});
@@ -1956,30 +1956,30 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 	});
 
 	await check('search: "show all" lists a whole group; Esc comes back', async () => {
-		pressDocketKey();
+		pressJettyKey();
 		await type('e');
-		const more = [...document.querySelectorAll('.docket-option.is-more')];
+		const more = [...document.querySelectorAll('.jetty-option.is-more')];
 		const target = more[0];
 		if (!target) { press('Escape'); press('Escape'); return 'no "show all" row'; }
-		const before = document.querySelectorAll('.docket-option').length;
+		const before = document.querySelectorAll('.jetty-option').length;
 		(target as HTMLElement).click();
 		await sleep(50);
-		const groups = document.querySelectorAll('.docket-group').length;
-		const label = document.querySelector('.docket-prefix')?.textContent;
-		const after = document.querySelectorAll('.docket-option').length;
+		const groups = document.querySelectorAll('.jetty-group').length;
+		const label = document.querySelector('.jetty-prefix')?.textContent;
+		const after = document.querySelectorAll('.jetty-option').length;
 		press('Escape');
 		await sleep(50);
-		const back = document.querySelectorAll('.docket-group').length > 1;
+		const back = document.querySelectorAll('.jetty-group').length > 1;
 		press('Escape'); press('Escape');
 		return (groups === 1 && after > 0 && !!label && back && before > 0) || `groups=${groups} label=${label} after=${after} back=${back}`;
 	});
 
 	await check('search: settings and used notes rank in', async () => {
-		pressDocketKey();
+		pressJettyKey();
 		await type('spelling');
 		await sleep(50);
 		await type('spelling');
-		const settings = [...document.querySelectorAll('.docket-group[aria-label="Settings"] .docket-option-title')].map((e) => e.textContent);
+		const settings = [...document.querySelectorAll('.jetty-group[aria-label="Settings"] .jetty-option-title')].map((e) => e.textContent);
 		press('Escape'); press('Escape');
 		const welcome = vault.getFileByPath('Welcome.md')!;
 		for (let i = 0; i < 5; i++) app.search.usage.record('note', welcome.path);
@@ -1991,21 +1991,21 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 	const essayFile = vault.getFileByPath('AGLC4 example essay.md');
 	const openEssay = async () => { if (essayFile) await workspace.getLeaf(false).openFile(essayFile); await sleep(150); const v = workspace.getActiveViewOfType(MarkdownView)!; if (v.getMode() !== 'source') await v.setMode('source'); return v.editor.cm; };
 	// A row's full name: its label when the title leans on its indent ("New note" in Torts is "New note in Torts").
-	const rowName = (x: Element) => x.getAttribute('aria-label') ?? x.querySelector('.docket-option-title')?.textContent ?? '';
-	const rowsText = () => [...document.querySelectorAll('.docket-panel .docket-item')].map(rowName);
+	const rowName = (x: Element) => x.getAttribute('aria-label') ?? x.querySelector('.jetty-option-title')?.textContent ?? '';
+	const rowsText = () => [...document.querySelectorAll('.jetty-panel .jetty-item')].map(rowName);
 	const focusEditorOrBody = () => { const v = workspace.getActiveViewOfType(MarkdownView); if (v) v.editor.cm.focus(); else (document.activeElement as HTMLElement | null)?.blur(); };
-	const focusRow = (title: string) => { const r = [...document.querySelectorAll<HTMLElement>('.docket-panel .docket-item')].find((x) => rowName(x) === title || x.querySelector('.docket-option-title')?.textContent === title); r?.focus(); return r; };
+	const focusRow = (title: string) => { const r = [...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-item')].find((x) => rowName(x) === title || x.querySelector('.jetty-option-title')?.textContent === title); r?.focus(); return r; };
 
 	await check('authorities: cases and legislation in the essay, Enter goes to the next place', async () => {
 		const ed = await openEssay();
 		ed.dispatch({ selection: { anchor: 0 } });
 		ed.focus();
-		pressDocketKey();
+		pressJettyKey();
 		press('2', { mod: true });
 		await sleep(150);
-		const groups = [...document.querySelectorAll('.docket-panel .docket-section-title')].map((e) => e.firstChild?.textContent);
+		const groups = [...document.querySelectorAll('.jetty-panel .jetty-section-title')].map((e) => e.firstChild?.textContent);
 		const r = focusRow(rowsText().find((t) => t.startsWith('Mabo v Queensland')) ?? '');
-		const chips = document.querySelectorAll('.docket-panel .docket-chip').length;
+		const chips = document.querySelectorAll('.jetty-panel .jetty-chip').length;
 		press('Enter');
 		await sleep(50);
 		const sel = ed.state.sliceDoc(ed.state.selection.main.from, ed.state.selection.main.to);
@@ -2014,7 +2014,7 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 
 	await check('authorities: → lists every note citing it; "@" searches them', async () => {
 		await openEssay();
-		pressDocketKey();
+		pressJettyKey();
 		press('2', { mod: true });
 		await sleep(150);
 		focusRow(rowsText().find((t) => t.startsWith('Mabo v Queensland')) ?? '');
@@ -2039,17 +2039,17 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(150);
 		const ed = workspace.getActiveViewOfType(MarkdownView)!.editor.cm;
 		ed.focus();
-		pressDocketKey();
+		pressJettyKey();
 		press('3', { mod: true });
 		await sleep(100);
 		const fields = rowsText().slice(0, 5).join('|');
 		focusRow('Facts');
-		const facts = [...document.querySelectorAll<HTMLElement>('.docket-panel .docket-outline-item')].find((x) => x.textContent?.includes('Facts'))!;
+		const facts = [...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-outline-item')].find((x) => x.textContent?.includes('Facts'))!;
 		facts.focus();
 		facts.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, bubbles: true, cancelable: true }));
 		await sleep(100);
 		const moved = /## Held[\s\S]*## Facts/.test(ed.state.doc.toString());
-		const again = [...document.querySelectorAll<HTMLElement>('.docket-panel .docket-outline-item')].find((x) => x.textContent?.includes('Facts'))!;
+		const again = [...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-outline-item')].find((x) => x.textContent?.includes('Facts'))!;
 		again.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true, bubbles: true, cancelable: true }));
 		await sleep(100);
 		const demoted = ed.state.doc.toString().includes('### Facts');
@@ -2072,14 +2072,14 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		ed.scrollDOM.scrollTop = 0;
 		for (const name of ['Section 7', 'Section 9', 'Section 3']) {
 			ed.focus();
-			pressDocketKey();
+			pressJettyKey();
 			press('3', { mod: true });
 			await sleep(100);
-			const item = [...document.querySelectorAll<HTMLElement>('.docket-panel .docket-outline-item')].find((x) => x.textContent?.trim() === name);
+			const item = [...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-outline-item')].find((x) => x.textContent?.trim() === name);
 			if (!item) { problems.push(`no ${name} in the Outline plank`); ui()?.close(true); continue; }
 			item.click();
 			await sleep(120);
-			if (app.docketOpen) ui()?.close(true);
+			if (app.jettyOpen) ui()?.close(true);
 			await sleep(60);
 			const line = ed.state.doc.lineAt(ed.state.selection.main.head);
 			if (!line.text.includes(name)) { problems.push(`${name}: the cursor is on "${line.text}"`); continue; }
@@ -2101,16 +2101,16 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		ed.dispatch({ selection: { anchor: end } });
 		ed.focus();
 		const fill = async () => {
-			pressDocketKey();
+			pressJettyKey();
 			press('5', { mod: true });
 			await sleep(80);
 			focusRow('Case (reported)');
 			press('Enter');
 			await sleep(80);
-			const set = (name: string, v: string) => { const i = document.querySelector<HTMLInputElement>(`.docket-form [name="${name}"]`)!; i.value = v; i.dispatchEvent(new Event('input')); };
+			const set = (name: string, v: string) => { const i = document.querySelector<HTMLInputElement>(`.jetty-form [name="${name}"]`)!; i.value = v; i.dispatchEvent(new Event('input')); };
 			set('name', 'Example v Commonwealth'); set('year', '1999'); set('volume', '200'); set('report', 'CLR'); set('page', '10'); set('pinpoint', '15');
-			const preview = document.querySelector('.docket-preview-text')?.textContent ?? '';
-			document.querySelector<HTMLInputElement>('.docket-form [name="pinpoint"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+			const preview = document.querySelector('.jetty-preview-text')?.textContent ?? '';
+			document.querySelector<HTMLInputElement>('.jetty-form [name="pinpoint"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
 			await sleep(80);
 			return preview;
 		};
@@ -2126,10 +2126,10 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 	});
 
 	await check('cite: reports, web pages and treaties are listed; a treaty goes in as a footnote, then Ibid with an article', async () => {
-		pressDocketKey();
+		pressJettyKey();
 		press('5', { mod: true });
 		await sleep(80);
-		const kinds = [...document.querySelectorAll('.docket-panel .docket-item')].map((r) => r.textContent ?? '');
+		const kinds = [...document.querySelectorAll('.jetty-panel .jetty-item')].map((r) => r.textContent ?? '');
 		const listed = ['Government report', 'Productivity Commission report', 'Law reform commission', 'Web page', 'Treaty'].every((k) => kinds.some((t) => t.includes(k)));
 		press('Escape'); press('Escape');
 		const file = await vault.create('Treaty cite.md', 'Children have rights.\n');
@@ -2139,16 +2139,16 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const fill = async (pin: string, at: () => number) => {
 			ed.dispatch({ selection: { anchor: at() } });
 			ed.focus();
-			pressDocketKey();
+			pressJettyKey();
 			press('5', { mod: true });
 			await sleep(80);
 			focusRow('Treaty');
 			press('Enter');
 			await sleep(80);
-			const set = (name: string, v: string) => { const i = document.querySelector<HTMLInputElement>(`.docket-form [name="${name}"]`); if (i) { i.value = v; i.dispatchEvent(new Event('input')); } };
+			const set = (name: string, v: string) => { const i = document.querySelector<HTMLInputElement>(`.jetty-form [name="${name}"]`); if (i) { i.value = v; i.dispatchEvent(new Event('input')); } };
 			set('title', 'Convention on Example Rights'); set('opened', '1 January 1990'); set('series', '1999 UNTS 1'); set('force', '1 July 1991'); set('pinpoint', pin);
-			const preview = document.querySelector('.docket-preview-text')?.textContent ?? '';
-			document.querySelector<HTMLInputElement>('.docket-form [name="pinpoint"]')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+			const preview = document.querySelector('.jetty-preview-text')?.textContent ?? '';
+			document.querySelector<HTMLInputElement>('.jetty-form [name="pinpoint"]')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
 			await sleep(80);
 			return preview;
 		};
@@ -2178,19 +2178,19 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		// Copy, with a note open: on the clipboard and listed, nothing inserted.
 		const ed = workspace.getActiveViewOfType(MarkdownView)!.editor.cm;
 		const before = ed.state.doc.toString();
-		pressDocketKey();
+		pressJettyKey();
 		press('5', { mod: true });
 		await sleep(80);
 		focusRow('Legislation');
 		press('Enter');
 		await sleep(80);
-		const set = (name: string, v: string) => { const i = document.querySelector<HTMLInputElement | HTMLSelectElement>(`.docket-form [name="${name}"]`); if (i) { i.value = v; i.dispatchEvent(new Event('input')); i.dispatchEvent(new Event('change')); } };
+		const set = (name: string, v: string) => { const i = document.querySelector<HTMLInputElement | HTMLSelectElement>(`.jetty-form [name="${name}"]`); if (i) { i.value = v; i.dispatchEvent(new Event('input')); i.dispatchEvent(new Event('change')); } };
 		set('title', 'Example Act'); set('year', '2001'); set('jurisdiction', 'Cth');
-		const copy = [...document.querySelectorAll<HTMLButtonElement>('.docket-form-actions button')].find((b) => b.textContent === 'Copy');
+		const copy = [...document.querySelectorAll<HTMLButtonElement>('.jetty-form-actions button')].find((b) => b.textContent === 'Copy');
 		if (!copy) problems.push('no Copy button');
 		copy?.click();
 		await sleep(150);
-		(app as unknown as { docketUI: DocketUI }).docketUI.close(true);
+		(app as unknown as { jettyUI: JettyUI }).jettyUI.close(true);
 		await sleep(50);
 		if (ed.state.doc.toString() !== before) problems.push('Copy changed the note');
 		if ((await app.host.clipboard.readText()) !== 'Example Act 2001 (Cth).') problems.push(`copied: ${await app.host.clipboard.readText()}`);
@@ -2204,7 +2204,7 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const problems: string[] = [];
 		const store = subjectsStore(app);
 		await until(() => store.loaded, 3000);
-		pressDocketKey();
+		pressJettyKey();
 		press('4', { mod: true });
 		await sleep(120);
 		if (rowsText().includes('Folder')) problems.push('an unmarked folder is in Units');
@@ -2245,10 +2245,10 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 	});
 	await check('homebase files: N and F make a note or folder where you are; hints beside the heading make them where the highlight is', async () => {
 		const problems: string[] = [];
-		pressDocketKey();
+		pressJettyKey();
 		press('1', { mod: true });
 		await sleep(150);
-		const hints = Array.from(document.querySelectorAll<HTMLElement>('.docket-panel .docket-tree-hint'));
+		const hints = Array.from(document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-tree-hint'));
 		if (hints.map((h) => h.textContent).join(' ') !== 'Nnote Ffolder') problems.push(`hints beside Files: ${hints.map((h) => h.textContent).join(' | ')}`);
 		if (rowsText().some((t) => /^New (note|folder)/.test(t))) problems.push('"+ New" rows still in the tree');
 		const typeName = async (name: string) => {
@@ -2266,10 +2266,10 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(100);
 		if (!(await typeName('Sub'))) problems.push('F did not ask for a folder name');
 		if (!vault.getFolderByPath('Folder/Sub')) problems.push('Folder/Sub not made');
-		if (!rowsText().includes('Sub') || document.querySelector<HTMLElement>('.docket-panel [data-path="Folder/Sub"]')?.getAttribute('aria-expanded') !== 'true') problems.push(`Sub not shown opened: ${rowsText().slice(0, 14).join(' | ')}`);
+		if (!rowsText().includes('Sub') || document.querySelector<HTMLElement>('.jetty-panel [data-path="Folder/Sub"]')?.getAttribute('aria-expanded') !== 'true') problems.push(`Sub not shown opened: ${rowsText().slice(0, 14).join(' | ')}`);
 		// The heading's folder hint, with Sub highlighted: a folder in Sub.
 		focusRow('Sub');
-		document.querySelectorAll<HTMLElement>('.docket-panel .docket-tree-hint')[1]?.click();
+		document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-tree-hint')[1]?.click();
 		await sleep(100);
 		if (!(await typeName('Hinted'))) problems.push('the folder hint did not ask for a name');
 		if (!vault.getFolderByPath('Folder/Sub/Hinted')) problems.push('the folder hint did not make Folder/Sub/Hinted');
@@ -2280,7 +2280,7 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await typeName('A/B');
 		if (vault.getFolderByPath('Folder/A')) problems.push('a name with / was accepted');
 		// N on a folder: the new-note dialog, in that folder.
-		(app as unknown as { docketUI?: { showPanel(id: string): void } }).docketUI?.showPanel('core:homebase');
+		(app as unknown as { jettyUI?: { showPanel(id: string): void } }).jettyUI?.showPanel('core:homebase');
 		await sleep(150);
 		if (!focusRow('Sub')) problems.push(`no Sub row: ${rowsText().slice(0, 14).join(' | ')}`);
 		press('n');
@@ -2298,15 +2298,15 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 	});
 	await check('custom panels: build one in the Jetty from commands, a file tree, a note list and a section; hide and reorder panels', async () => {
 		const problems: string[] = [];
-		const ui = (app as unknown as { docketUI?: { close(hide?: boolean): void; showPanel(id: string): void } }).docketUI!;
+		const ui = (app as unknown as { jettyUI?: { close(hide?: boolean): void; showPanel(id: string): void } }).jettyUI!;
 		const visible = () => titles().filter((t): t is string => !!t);
 		/** Choose the list item called `title` (or starting with it), with the keys. */
 		const pick = async (title: string) => {
 			await until(() => visible().some((t) => t === title || t.startsWith(title)), 2000);
 			// Rows by their titles; the presses count from the row selected now (after a redraw it may not be the
 			// first yet on a slow machine), not from the top.
-			const rows = [...document.querySelectorAll<HTMLElement>('.docket-option')].filter((o) => o.querySelector('.docket-option-title')?.textContent);
-			const named = (o: HTMLElement) => o.querySelector('.docket-option-title')!.textContent!;
+			const rows = [...document.querySelectorAll<HTMLElement>('.jetty-option')].filter((o) => o.querySelector('.jetty-option-title')?.textContent);
+			const named = (o: HTMLElement) => o.querySelector('.jetty-option-title')!.textContent!;
 			const i = rows.findIndex((o) => named(o) === title || named(o).startsWith(title));
 			if (i < 0) { problems.push(`no "${title}" in ${visible().slice(0, 8).join(' | ')}`); return false; }
 			const from = Math.max(0, rows.findIndex((o) => o.classList.contains('is-selected')));
@@ -2337,9 +2337,9 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		if (await pick('Add a built-in section…')) await pick('Outline');
 		await pick('Show “My week”');
 		await sleep(200);
-		const tabs = () => [...document.querySelectorAll<HTMLElement>('.docket-tab')].map((t) => t.getAttribute('data-panel'));
+		const tabs = () => [...document.querySelectorAll<HTMLElement>('.jetty-tab')].map((t) => t.getAttribute('data-panel'));
 		if (!tabs().includes('custom:my-week')) problems.push(`no tab: ${tabs().join(',')}`);
-		const headings = [...document.querySelectorAll('.docket-panel .docket-section-title')].map((e) => e.firstChild?.textContent);
+		const headings = [...document.querySelectorAll('.jetty-panel .jetty-section-title')].map((e) => e.firstChild?.textContent);
 		for (const h of ['Commands', 'Folder', 'Recent notes', 'Outline']) if (!headings.includes(h)) problems.push(`no "${h}" heading: ${headings.join(' | ')}`);
 		if (!rowsText().includes('Inside')) problems.push('the file tree does not show Folder\'s note');
 		if (!rowsText().includes('Customise this plank…')) problems.push('no way to customise it');
@@ -2349,14 +2349,14 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		commands.executeCommandById('app:arrange-panels');
 		await sleep(150);
 		// Choosing in these lists keeps the Jetty down: it does not close and drop again (a flash).
-		const jetty = document.querySelector<HTMLElement>('.docket')!;
+		const jetty = document.querySelector<HTMLElement>('.jetty')!;
 		let closed = 0;
 		const watch = new MutationObserver(() => { if (jetty.classList.contains('is-closing') || jetty.hidden) closed++; });
 		watch.observe(jetty, { attributes: true, attributeFilter: ['class', 'hidden'] });
-		const plain = [...document.querySelectorAll('.docket-option')].filter((o) => o.textContent?.includes('New plank…') && o.querySelector('.docket-option-detail')).length;
+		const plain = [...document.querySelectorAll('.jetty-option')].filter((o) => o.textContent?.includes('New plank…') && o.querySelector('.jetty-option-detail')).length;
 		if (plain) problems.push('"New plank…" still shows its description beside it');
 		if (await pick('Cite')) {
-			const hideTip = [...document.querySelectorAll<HTMLElement>('.docket-option')].find((o) => o.textContent?.includes('Hide it'))?.title ?? '';
+			const hideTip = [...document.querySelectorAll<HTMLElement>('.jetty-option')].find((o) => o.textContent?.includes('Hide it'))?.title ?? '';
 			if (!hideTip.includes('opened by its command')) problems.push(`"Hide it" tooltip: ${hideTip}`);
 			await pick('Hide it');
 		}
@@ -2364,8 +2364,8 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		watch.disconnect();
 		if (closed) problems.push(`the Jetty closed ${closed}× while choosing`);
 		if (tabs().includes('core:cite')) problems.push('Cite still a tab');
-		if (app.docket.orderedPanels().some((p) => p.id === 'core:cite')) problems.push('Cite still in the order');
-		if (!app.docket.panels.has('core:cite')) problems.push('Cite unregistered');
+		if (app.jetty.orderedPanels().some((p) => p.id === 'core:cite')) problems.push('Cite still in the order');
+		if (!app.jetty.panels.has('core:cite')) problems.push('Cite unregistered');
 		// Put things back: every panel in its usual order, and the panel deleted.
 		await pick('Back to all planks');
 		await pick('Show every plank in its usual order');
@@ -2373,15 +2373,15 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await pick('Delete this plank…');
 		document.querySelector<HTMLElement>('.modal .mod-cta, .modal button.mod-warning')?.click();
 		await sleep(250);
-		if (app.docket.panels.has('custom:my-week')) problems.push('panel not deleted');
-		if (!app.docket.orderedPanels().some((p) => p.id === 'core:cite')) problems.push('Cite not back');
+		if (app.jetty.panels.has('custom:my-week')) problems.push('panel not deleted');
+		if (!app.jetty.orderedPanels().some((p) => p.id === 'core:cite')) problems.push('Cite not back');
 		ui.close(true);
 		return problems.length === 0 || problems.join('; ');
 	});
 	await check('drag and drop: files and folders onto folders and into notes; tabs, panels and elements into order; the Generic layout', async () => {
 		const problems: string[] = [];
-		// Looked up each time: turning the Docket off and on again makes a new one.
-		const ui = { showPanel: (id: string) => (app as unknown as { docketUI?: { showPanel(id: string): void } }).docketUI?.showPanel(id) };
+		// Looked up each time: turning the Jetty off and on again makes a new one.
+		const ui = { showPanel: (id: string) => (app as unknown as { jettyUI?: { showPanel(id: string): void } }).jettyUI?.showPanel(id) };
 		const drag = async (from: Element | null | undefined, to: Element | null | undefined) => {
 			if (!from || !to) { problems.push(`nothing to drag (${!!from}) or to drop on (${!!to})`); return; }
 			const dt = new DataTransfer();
@@ -2391,9 +2391,9 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 			from.dispatchEvent(new DragEvent('dragend', { dataTransfer: dt, bubbles: true }));
 			await sleep(300);
 		};
-		const rowEl = (title: string) => [...document.querySelectorAll<HTMLElement>('.docket-panel .docket-item')].find((x) => rowName(x) === title);
-		const optEl = (title: string) => [...document.querySelectorAll<HTMLElement>('.docket-option')].find((x) => x.querySelector('.docket-option-title')?.textContent === title);
-		const tabEl = (id: string) => document.querySelector<HTMLElement>(`.docket-tab[data-panel="${id}"]`);
+		const rowEl = (title: string) => [...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-item')].find((x) => rowName(x) === title);
+		const optEl = (title: string) => [...document.querySelectorAll<HTMLElement>('.jetty-option')].find((x) => x.querySelector('.jetty-option-title')?.textContent === title);
+		const tabEl = (id: string) => document.querySelector<HTMLElement>(`.jetty-tab[data-panel="${id}"]`);
 		// Files: a note onto a folder, then back to the top; a folder onto itself is refused.
 		await vault.create('Drag me.md', 'x');
 		ui.showPanel('core:homebase');
@@ -2406,7 +2406,7 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		if (!vault.getFolderByPath('Folder')) problems.push('Folder moved into itself');
 		const moved = vault.getFileByPath('Folder/Drag me.md');
 		if (moved) {
-			const top = document.querySelector<HTMLElement>('.docket-panel .docket-tree-hints')!.parentElement!;
+			const top = document.querySelector<HTMLElement>('.jetty-panel .jetty-tree-hints')!.parentElement!;
 			const src = createDiv();
 			src.draggable = true;
 			src.addEventListener('dragstart', (e) => e.dataTransfer?.setData('text/x-fen-path', 'Folder/Drag me.md'));
@@ -2415,7 +2415,7 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 			src.remove();
 			if (!vault.getFileByPath('Drag me.md')) problems.push('the note did not move back to the top');
 		}
-		// A file dragged from the Docket into a note: a link.
+		// A file dragged from the Jetty into a note: a link.
 		const essay = workspace.getLeavesOfType('markdown').find((l) => (l.view as MarkdownView).file?.basename === 'AGLC4 example essay');
 		if (essay) {
 			ui.showPanel('core:homebase');
@@ -2432,20 +2432,20 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		// Tabs: Layout dragged onto the first tab takes its place.
 		ui.showPanel('core:homebase');
 		await sleep(150);
-		const first = app.docket.orderedPanels()[0]!.id;
+		const first = app.jetty.orderedPanels()[0]!.id;
 		await drag(tabEl('core:layout'), tabEl(first));
-		if (app.docket.orderedPanels()[0]?.id !== 'core:layout') problems.push(`tab order: ${app.docket.orderedPanels().map((p) => p.id).join(',')}`);
+		if (app.jetty.orderedPanels()[0]?.id !== 'core:layout') problems.push(`tab order: ${app.jetty.orderedPanels().map((p) => p.id).join(',')}`);
 		// The Arrange list: Homebase dragged onto Units.
 		commands.executeCommandById('app:arrange-panels');
 		await sleep(150);
-		const unitsAt = app.docket.allPanels().findIndex((p) => p.id === 'core:subjects');
+		const unitsAt = app.jetty.allPanels().findIndex((p) => p.id === 'core:subjects');
 		await drag(optEl('Pond'), optEl('Stashes'));
-		if (app.docket.allPanels().findIndex((p) => p.id === 'core:homebase') !== unitsAt) problems.push(`arranged: ${app.docket.allPanels().map((p) => p.id).join(',')}`);
+		if (app.jetty.allPanels().findIndex((p) => p.id === 'core:homebase') !== unitsAt) problems.push(`arranged: ${app.jetty.allPanels().map((p) => p.id).join(',')}`);
 		// A panel's elements: the second dragged onto the first.
 		await vault.adapter.write('.fen/panels.json', JSON.stringify({ panels: [{ id: 'drag-test', title: 'Drag test', elements: [{ type: 'commands', commands: [] }, { type: 'files', folder: '' }] }] }));
-		await app.setConfig('docket', false);
-		await app.setConfig('docket', true);
-		await until(() => app.docket.panels.has('custom:drag-test'), 2000);
+		await app.setConfig('jetty', false);
+		await app.setConfig('jetty', true);
+		await until(() => app.jetty.panels.has('custom:drag-test'), 2000);
 		ui.showPanel('custom:drag-test');
 		await sleep(150);
 		rowEl('Customise this plank…')?.click();
@@ -2455,11 +2455,11 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		if (!(saved.indexOf('"files"') >= 0 && saved.indexOf('"files"') < saved.indexOf('"commands"'))) problems.push(`elements: ${saved.slice(0, 160)}`);
 		// The Generic layout: Pond, Files and Folders, Layout.
 		await vault.adapter.write('.fen/panels.json', JSON.stringify(genericPanels()));
-		await app.setConfig('docket', false);
-		await app.setConfig('docket', true);
-		await until(() => app.docket.panels.has('custom:files-and-folders'), 2000);
+		await app.setConfig('jetty', false);
+		await app.setConfig('jetty', true);
+		await until(() => app.jetty.panels.has('custom:files-and-folders'), 2000);
 		// Built-in plugins' panels (Tasks) come after the layout's own.
-		const own = () => app.docket.orderedPanels().filter((p) => !p.source?.startsWith('plugin:'));
+		const own = () => app.jetty.orderedPanels().filter((p) => !p.source?.startsWith('plugin:'));
 		const tabs = own().map((p) => p.id).join(',');
 		if (tabs !== 'core:homebase,custom:files-and-folders,core:layout') problems.push(`generic tabs: ${tabs}`);
 		ui.showPanel('custom:files-and-folders');
@@ -2467,28 +2467,28 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		if (!rowEl('Folder')) problems.push('Files and Folders shows no tree');
 		// Back as it was.
 		await vault.adapter.remove('.fen/panels.json');
-		await app.setConfig('docket', false);
-		await app.setConfig('docket', true);
+		await app.setConfig('jetty', false);
+		await app.setConfig('jetty', true);
 		await sleep(150);
 		if (own().length !== 6) problems.push(`after reset: ${own().map((p) => p.id).join(',')}`);
-		(app as unknown as { docketUI?: { close(hide?: boolean): void } }).docketUI?.close(true);
+		(app as unknown as { jettyUI?: { close(hide?: boolean): void } }).jettyUI?.close(true);
 		return problems.length === 0 || problems.join('; ');
 	});
 	await check('list fixes: "+" makes a note from the Jetty; a closed split gives its room back; tables drawn, grown by mouse and keys', async () => {
 		const problems: string[] = [];
-		const ui = () => (app as unknown as { docketUI?: { open(): void; close(h?: boolean): void } }).docketUI;
-		// "+name" in the Docket: Create note first; Enter makes and opens it.
+		const ui = () => (app as unknown as { jettyUI?: { open(): void; close(h?: boolean): void } }).jettyUI;
+		// "+name" in the Jetty: Create note first; Enter makes and opens it.
 		ui()?.open();
 		await sleep(100);
-		const input = document.querySelector<HTMLInputElement>('.docket-input')!;
+		const input = document.querySelector<HTMLInputElement>('.jetty-input')!;
 		input.value = '+';
 		input.dispatchEvent(new Event('input', { bubbles: true }));
 		await sleep(150);
-		if (!document.querySelector('.docket-results .docket-empty')?.textContent?.includes('new note')) problems.push('bare "+" gives no hint');
+		if (!document.querySelector('.jetty-results .jetty-empty')?.textContent?.includes('new note')) problems.push('bare "+" gives no hint');
 		input.value = '+Plus smoke';
 		input.dispatchEvent(new Event('input', { bubbles: true }));
 		await sleep(200);
-		const first = document.querySelector('.docket-results .docket-option .docket-option-title')?.textContent;
+		const first = document.querySelector('.jetty-results .jetty-option .jetty-option-title')?.textContent;
 		if (first !== 'Create note “Plus smoke”') problems.push(`"+" first result: ${first}`);
 		input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
 		await sleep(300);
@@ -2747,7 +2747,7 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		commands.executeCommandById('app:go-forward');
 		await sleep(150);
 		if ((leaf.view as MarkdownView).file !== b) problems.push('Forward did not return to B');
-		// The Docket: a note opens in a new tab; one already open is brought forward, not opened again.
+		// The Jetty: a note opens in a new tab; one already open is brought forward, not opened again.
 		workspace.setActiveLeaf(leaf, { focus: true });
 		const leaves = () => { let n = 0; workspace.iterateAllLeaves(() => { n++; }); return n; };
 		const before = leaves();
@@ -2879,10 +2879,10 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const brief = vault.getFileByPath('Brief test.md')!;
 		commands.executeCommandById('app:toggle-pin-note', { file: brief });
 		await sleep(50);
-		pressDocketKey();
+		pressJettyKey();
 		press('4', { mod: true });
 		await sleep(100);
-		const sections = [...document.querySelectorAll('.docket-panel .docket-section-title')].map((e) => e.firstChild?.textContent);
+		const sections = [...document.querySelectorAll('.jetty-panel .jetty-section-title')].map((e) => e.firstChild?.textContent);
 		const folder = focusRow('Folder');
 		press('Enter');
 		await sleep(80);
@@ -2898,13 +2898,13 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 
 	await check('homebase: export asks first and redacts', async () => {
 		await openEssay();
-		pressDocketKey();
+		pressJettyKey();
 		press('1', { mod: true });
 		await sleep(80);
 		const lock = rowsText().includes('Set up locking…');
 		// A command row says what it does in a tooltip, not beside its name.
-		const exportRow = [...document.querySelectorAll<HTMLElement>('.docket-panel .docket-item')].find((r) => r.textContent?.startsWith('Export'));
-		const tipped = !!exportRow?.title.includes('redaction') && !exportRow.querySelector('.docket-option-detail');
+		const exportRow = [...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-item')].find((r) => r.textContent?.startsWith('Export'));
+		const tipped = !!exportRow?.title.includes('redaction') && !exportRow.querySelector('.jetty-option-detail');
 		focusRow(rowsText().find((t) => t.startsWith('Export')) ?? '');
 		press('Enter');
 		await sleep(80);
@@ -2923,11 +2923,11 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const first = workspace.activeLeaf!;
 		await workspace.duplicateLeaf(first, 'vertical');
 		await sleep(80);
-		pressDocketKey();
+		pressJettyKey();
 		press('6', { mod: true });
 		await sleep(80);
-		const panes = [...document.querySelectorAll('.docket-panel .docket-section-title')].map((e) => e.firstChild?.textContent).filter((t) => t?.startsWith('Pane')).length;
-		const rows = [...document.querySelectorAll<HTMLElement>('.docket-panel .docket-section[aria-label^="Pane"] .docket-item')];
+		const panes = [...document.querySelectorAll('.jetty-panel .jetty-section-title')].map((e) => e.firstChild?.textContent).filter((t) => t?.startsWith('Pane')).length;
+		const rows = [...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-section[aria-label^="Pane"] .jetty-item')];
 		const other = rows.find((r) => !r.classList.contains('is-focus'));
 		other?.focus();
 		press('Enter');
@@ -2944,7 +2944,7 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 	await check('mentions: listed in the Jetty, and turned into a link', async () => {
 		const note = await vault.create('Mention test.md', 'See Welcome for more.\n');
 		await sleep(150);
-		pressDocketKey();
+		pressJettyKey();
 		await type('welcome');
 		press('ArrowRight');
 		await sleep(30);
@@ -2965,7 +2965,7 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 	});
 
 	await check('note actions include links and the plugins\' file actions', async () => {
-		pressDocketKey();
+		pressJettyKey();
 		await type('aglc4 example');
 		press('ArrowRight');
 		await sleep(30);
@@ -2974,8 +2974,8 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return (acts.includes('Notes linking here') && acts.some((t) => /Word/.test(t ?? '')) && acts.includes('Pin to Stashes')) || acts.join('|');
 	});
 
-	await check('docket: creates a note that does not exist; # lists notes with a tag', async () => {
-		pressDocketKey();
+	await check('jetty: creates a note that does not exist; # lists notes with a tag', async () => {
+		pressJettyKey();
 		await type('Brand new idea');
 		const offered = titles().includes('Create note “Brand new idea”');
 		const i = titles().indexOf('Create note “Brand new idea”');
@@ -2985,7 +2985,7 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const created = !!vault.getMarkdownFiles().find((f) => f.basename === 'Brand new idea') && workspace.getActiveFile()?.basename === 'Brand new idea';
 		const made = vault.getMarkdownFiles().find((f) => f.basename === 'Brand new idea');
 		if (made) await vault.trash(made, true);
-		pressDocketKey();
+		pressJettyKey();
 		await type('#test');
 		const j = titles().indexOf('#test');
 		for (let k = 0; k < j; k++) press('ArrowDown');
@@ -3004,7 +3004,7 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		// Typed, not saved (saving waits 600 ms after the last keystroke): the search must see it anyway.
 		view.editor.setValue('Held in *Unsaved v Example* (2001) 210 CLR 1, 5.');
 		const saved = await vault.adapter.read('Unsaved cite.md');
-		pressDocketKey();
+		pressJettyKey();
 		press('2', { mod: true });
 		await sleep(120);
 		focusRow('Unsaved v Example');
@@ -3025,13 +3025,13 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const steps: string[] = [];
 		const choose = (title: string) => { const i = titles().indexOf(title); if (i < 0) return false; for (let k = 0; k < i; k++) press('ArrowDown'); press('Enter'); return true; };
 		const typeInEditor = (text: string) => { const ed = workspace.getActiveViewOfType(MarkdownView)!.editor.cm; ed.dispatch(ed.state.replaceSelection(text), { userEvent: 'input' }); return ed; };
-		// 1. A case brief, created from the Docket.
-		pressDocketKey();
+		// 1. A case brief, created from the Jetty.
+		pressJettyKey();
 		await type('Journey brief');
 		if (!choose('Create note “Journey brief”')) steps.push('create brief');
 		await sleep(200);
 		typeInEditor('---\ntype: case-brief\n---\n# Example v Commonwealth\n\n## Facts\n\nA duty question.\n');
-		pressDocketKey();
+		pressJettyKey();
 		press('3', { mod: true });
 		await sleep(80);
 		if (!focusRow('Held')) steps.push('brief fields');
@@ -3039,26 +3039,26 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(50);
 		if (!workspace.getActiveViewOfType(MarkdownView)!.editor.getValue().includes('## Held')) steps.push('add Held');
 		// 2. An essay citing it, with an AGLC footnote from the Cite panel.
-		pressDocketKey();
+		pressJettyKey();
 		await type('Journey essay');
 		if (!choose('Create note “Journey essay”')) steps.push('create essay');
 		await sleep(200);
 		const essayEd = typeInEditor('The duty was settled.');
-		pressDocketKey();
+		pressJettyKey();
 		press('5', { mod: true });
 		await sleep(80);
 		focusRow('Case (reported)');
 		press('Enter');
 		await sleep(80);
-		const set = (name: string, v: string) => { const i = document.querySelector<HTMLInputElement>(`.docket-form [name="${name}"]`)!; i.value = v; i.dispatchEvent(new Event('input')); };
+		const set = (name: string, v: string) => { const i = document.querySelector<HTMLInputElement>(`.jetty-form [name="${name}"]`)!; i.value = v; i.dispatchEvent(new Event('input')); };
 		set('name', 'Example v Commonwealth'); set('year', '1999'); set('volume', '200'); set('report', 'CLR'); set('page', '10'); set('pinpoint', '12');
-		document.querySelector<HTMLInputElement>('.docket-form [name="pinpoint"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+		document.querySelector<HTMLInputElement>('.jetty-form [name="pinpoint"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
 		await sleep(100);
 		if (!/settled\.\[\^1\][\s\S]*\[\^1\]: \*Example v Commonwealth\* \(1999\) 200 CLR 10, 12\./.test(essayEd.state.doc.toString())) steps.push('footnote');
 		// 3. The brief beside the essay.
 		press('\\', { mod: true });
 		await sleep(150);
-		pressDocketKey();
+		pressJettyKey();
 		await type('Journey brief');
 		press('Enter');
 		await sleep(200);
@@ -3068,7 +3068,7 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		press('ArrowLeft', { mod: true, alt: true });
 		const ed = workspace.getActiveViewOfType(MarkdownView)!.editor.cm;
 		ed.dispatch({ selection: { anchor: 0 } });
-		pressDocketKey();
+		pressJettyKey();
 		press('2', { mod: true });
 		await sleep(120);
 		focusRow('Example v Commonwealth');
@@ -3089,31 +3089,31 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 	await check('mouse: clicking panel tabs and rows keeps the Jetty open; clicking outside closes it (peek)', async () => {
 		// As a real click: mousedown focuses the element, then click runs it.
 		const click = async (el: HTMLElement | null | undefined) => { if (!el) return false; el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); el.focus(); el.click(); el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); await sleep(60); return true; };
-		const docketOpen = () => !!document.querySelector('.docket.is-open');
-		pressDocketKey();
+		const jettyOpen = () => !!document.querySelector('.jetty.is-open');
+		pressJettyKey();
 		await sleep(30);
-		const tabs = () => [...document.querySelectorAll<HTMLElement>('.docket-tab')];
+		const tabs = () => [...document.querySelectorAll<HTMLElement>('.jetty-tab')];
 		await click(tabs()[3]); // Subjects
-		const afterTab = docketOpen() && !!document.querySelector('.docket-tab.is-active')?.textContent?.includes('Stashes');
+		const afterTab = jettyOpen() && !!document.querySelector('.jetty-tab.is-active')?.textContent?.includes('Stashes');
 		await click(tabs()[1]); // Authorities
 		await click(tabs()[3]); // Subjects again
-		const afterTabs = docketOpen();
-		const folder = [...document.querySelectorAll<HTMLElement>('.docket-panel .docket-item')].find((r) => r.querySelector('.docket-option-title')?.textContent === 'Folder');
+		const afterTabs = jettyOpen();
+		const folder = [...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-item')].find((r) => r.querySelector('.jetty-option-title')?.textContent === 'Folder');
 		await click(folder); // redraws the panel
-		const afterRow = docketOpen();
+		const afterRow = jettyOpen();
 		await click(document.querySelector<HTMLElement>('.status-bar'));
-		const outsideStatus = !docketOpen();
+		const outsideStatus = !jettyOpen();
 		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
 		const wv = workspace.getActiveViewOfType(MarkdownView);
 		if (wv && wv.getMode() !== 'source') await wv.setMode('source');
 		await sleep(100);
-		pressDocketKey();
+		pressJettyKey();
 		await sleep(30);
 		const cmContent = wv?.editor.cm.contentDOM ?? null;
-		const openBefore = docketOpen();
+		const openBefore = jettyOpen();
 		await click(cmContent);
-		const outsideNote = !docketOpen();
-		if (docketOpen()) (app as unknown as { docketUI: { close(h?: boolean): void } }).docketUI.close(true);
+		const outsideNote = !jettyOpen();
+		if (jettyOpen()) (app as unknown as { jettyUI: { close(h?: boolean): void } }).jettyUI.close(true);
 		return (afterTab && afterTabs && afterRow && outsideStatus && outsideNote) || `tab=${afterTab} tabs=${afterTabs} row=${afterRow} status=${outsideStatus} note=${outsideNote} openBefore=${openBefore} editor=${!!cmContent}`;
 	});
 
@@ -3140,14 +3140,14 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await vault.create('Torts/Week 10.md', '');
 		await vault.create('Torts/Week 2.md', '');
 		await subjectsStore(app).set('Torts', 'subject');
-		pressDocketKey();
+		pressJettyKey();
 		press('4', { mod: true });
 		await sleep(100);
-		const noInlineHelp = !document.querySelector('.docket-panel .docket-help');
+		const noInlineHelp = !document.querySelector('.jetty-panel .jetty-help');
 		const rows = rowsText();
 		const order = rows.indexOf('Week 2') >= 0 && rows.indexOf('Week 2') < rows.indexOf('Week 10');
 		const plusRow = rows.includes('New note in Torts');
-		const noLabels = ![...document.querySelectorAll('.docket-panel .docket-folder .docket-option-detail')].length;
+		const noLabels = ![...document.querySelectorAll('.jetty-panel .jetty-folder .jetty-option-detail')].length;
 		const torts = focusRow('Torts');
 		torts?.dispatchEvent(new KeyboardEvent('keydown', { key: 't', bubbles: true, cancelable: true }));
 		await sleep(80);
@@ -3156,7 +3156,7 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		if (ti) { ti.value = 'Negligence'; ti.dispatchEvent(new Event('input')); ti.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); }
 		await sleep(200);
 		const topic = !!vault.getFolderByPath('Torts/Negligence');
-		pressDocketKey();
+		pressJettyKey();
 		press('4', { mod: true });
 		await sleep(100);
 		focusRow('Negligence')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', bubbles: true, cancelable: true }));
@@ -3164,12 +3164,12 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const sel = document.querySelector<HTMLSelectElement>('.modal select')?.value;
 		topModal()?.close();
 		// An opened subject ends with "+ New topic" (a topic does not); Enter on it asks for the name and marks it.
-		pressDocketKey();
+		pressJettyKey();
 		press('4', { mod: true });
 		await sleep(100);
 		const rows2 = rowsText();
 		// The + rows show only what they make; the folder is in their indent (and their label, for screen readers).
-		const shown = [...document.querySelectorAll('.docket-panel .docket-item.is-command .docket-option-title')].map((e) => e.textContent);
+		const shown = [...document.querySelectorAll('.jetty-panel .jetty-item.is-command .jetty-option-title')].map((e) => e.textContent);
 		const topicRow = rows2.includes('New topic in Torts') && !rows2.includes('New topic in Negligence') && shown.includes('New topic') && !shown.some((t) => / in /.test(t ?? ''));
 		focusRow('New topic in Torts');
 		press('Enter');
@@ -3178,34 +3178,34 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		if (ci) { ci.value = 'Causation'; ci.dispatchEvent(new Event('input')); ci.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); }
 		await sleep(200);
 		const madeTopic = !!vault.getFolderByPath('Torts/Causation') && subjectsStore(app).kind('Torts/Causation') === 'topic';
-		const title = document.querySelector('.docket-tab.is-active')?.textContent ?? '';
-		if (app.docketOpen) (app as unknown as { docketUI?: { close(hide?: boolean): void } }).docketUI?.close(true);
+		const title = document.querySelector('.jetty-tab.is-active')?.textContent ?? '';
+		if (app.jettyOpen) (app as unknown as { jettyUI?: { close(hide?: boolean): void } }).jettyUI?.close(true);
 		await sleep(50);
 		return (noInlineHelp && order && plusRow && noLabels && !!topicModal && topic && sel === 'Torts/Negligence' && topicRow && madeTopic && title.includes('Stashes'))
 			|| `noInlineHelp=${noInlineHelp} order=${order} plus=${plusRow} noLabels=${noLabels} topicModal=${!!topicModal} topic=${topic} preselected=${sel} topicRow=${topicRow} madeTopic=${madeTopic} tab=${title}`;
 	});
 
-	await check('docket: ↑/↓ step evenly through results, the selected row in view and its group named above it', async () => {
-		pressDocketKey();
+	await check('jetty: ↑/↓ step evenly through results, the selected row in view and its group named above it', async () => {
+		pressJettyKey();
 		await type('e');
-		const list = document.querySelector<HTMLElement>('.docket-results')!;
-		const input = document.querySelector<HTMLInputElement>('.docket-input')!;
+		const list = document.querySelector<HTMLElement>('.jetty-results')!;
+		const input = document.querySelector<HTMLInputElement>('.jetty-input')!;
 		const problems: string[] = [];
-		const heights = new Set([...list.querySelectorAll<HTMLElement>('.docket-group:not(.mod-two-line) .docket-option')].map((o) => Math.round(o.getBoundingClientRect().height)));
+		const heights = new Set([...list.querySelectorAll<HTMLElement>('.jetty-group:not(.mod-two-line) .jetty-option')].map((o) => Math.round(o.getBoundingClientRect().height)));
 		if (heights.size !== 1) problems.push(`row heights ${[...heights].join(',')}`);
 		const rowH = [...heights][0] ?? 30;
-		const n = list.querySelectorAll('.docket-option').length;
-		const groups = list.querySelectorAll('.docket-group').length;
-		const titleH = list.querySelector<HTMLElement>('.docket-group-title')?.offsetHeight ?? 24;
+		const n = list.querySelectorAll('.jetty-option').length;
+		const groups = list.querySelectorAll('.jetty-group').length;
+		const titleH = list.querySelector<HTMLElement>('.jetty-group-title')?.offsetHeight ?? 24;
 		const step = (key: 'ArrowDown' | 'ArrowUp') => {
-			const old = list.querySelector<HTMLElement>('.docket-option.is-selected');
+			const old = list.querySelector<HTMLElement>('.jetty-option.is-selected');
 			const oldTop = old?.getBoundingClientRect().top ?? 0;
 			input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
-			const sel = list.querySelector<HTMLElement>('.docket-option.is-selected');
+			const sel = list.querySelector<HTMLElement>('.jetty-option.is-selected');
 			if (!sel || sel === old) return;
 			const box = list.getBoundingClientRect();
 			const r = sel.getBoundingClientRect();
-			const title = sel.closest('.docket-group')!.querySelector<HTMLElement>('.docket-group-title')!.getBoundingClientRect();
+			const title = sel.closest('.jetty-group')!.querySelector<HTMLElement>('.jetty-group-title')!.getBoundingClientRect();
 			const where = `${sel.textContent?.slice(0, 20)} (${key})`;
 			if (r.top < title.bottom - 1 || r.bottom > box.bottom + 1) problems.push(`${where} not fully in view`);
 			if (title.top < box.top - rowH || title.bottom > r.top + 1) problems.push(`${where}: its group title is not above it`);
@@ -3226,26 +3226,26 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		if (n < 12 || groups < 3) problems.push(`only ${n} rows in ${groups} groups to move through`);
 		return problems.length === 0 || problems.slice(0, 4).join('; ');
 	});
-	await check('docket panels: entered at the top, on the first row; ↓/↑ step evenly, the row in view below its title', async () => {
+	await check('jetty panels: entered at the top, on the first row; ↓/↑ step evenly, the row in view below its title', async () => {
 		const problems: string[] = [];
-		const list = document.querySelector<HTMLElement>('.docket-panel')!;
-		const input = document.querySelector<HTMLInputElement>('.docket-input')!;
-		const panels = app.docket.orderedPanels().filter((p) => p.id !== 'core:cite');
+		const list = document.querySelector<HTMLElement>('.jetty-panel')!;
+		const input = document.querySelector<HTMLInputElement>('.jetty-input')!;
+		const panels = app.jetty.orderedPanels().filter((p) => p.id !== 'core:cite');
 		for (const [n, p] of panels.entries()) {
-			pressDocketKey();
+			pressJettyKey();
 			await sleep(60);
-			if (!app.docketOpen) pressDocketKey();
-			press(String(app.docket.orderedPanels().indexOf(p) + 1), { mod: true });
+			if (!app.jettyOpen) pressJettyKey();
+			press(String(app.jetty.orderedPanels().indexOf(p) + 1), { mod: true });
 			await sleep(150);
-			const rows = [...list.querySelectorAll<HTMLElement>('[data-docket-item]')];
+			const rows = [...list.querySelectorAll<HTMLElement>('[data-jetty-item]')];
 			if (list.scrollTop !== 0) problems.push(`${p.title} opened scrolled to ${list.scrollTop}`);
 			if (rows.length < 2) { press('Escape'); press('Escape'); continue; }
 			input.focus();
 			input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
 			if (document.activeElement !== rows[0]) problems.push(`${p.title}: ↓ from the search went to row ${rows.indexOf(document.activeElement as HTMLElement)}`);
 			// A row's height from an ordinary row: the chips above a panel's rows (Tasks, Study) are smaller.
-			const rowH = (rows.find((r) => !r.classList.contains('docket-chip')) ?? rows[0]!).getBoundingClientRect().height;
-			const titleH = list.querySelector<HTMLElement>('.docket-section-title')?.offsetHeight ?? 24;
+			const rowH = (rows.find((r) => !r.classList.contains('jetty-chip')) ?? rows[0]!).getBoundingClientRect().height;
+			const titleH = list.querySelector<HTMLElement>('.jetty-section-title')?.offsetHeight ?? 24;
 			const step = (key: 'ArrowDown' | 'ArrowUp') => {
 				const old = document.activeElement as HTMLElement;
 				const oldTop = old.getBoundingClientRect().top;
@@ -3254,8 +3254,8 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 				if (!list.contains(el) || el === old) return;
 				const box = list.getBoundingClientRect();
 				const r = el.getBoundingClientRect();
-				const wrap = el.closest('.docket-section-wrap');
-				const title = wrap?.querySelector<HTMLElement>(':scope > .docket-section-title')?.getBoundingClientRect();
+				const wrap = el.closest('.jetty-section-wrap');
+				const title = wrap?.querySelector<HTMLElement>(':scope > .jetty-section-title')?.getBoundingClientRect();
 				const where = `${p.title} › ${el.textContent?.slice(0, 18)} (${key})`;
 				if (r.top < (title ? title.bottom : box.top) - 1 || r.bottom > box.bottom + 1) problems.push(`${where} not fully in view (row ${Math.round(r.top - box.top)}–${Math.round(r.bottom - box.top)}, title bottom ${title ? Math.round(title.bottom - box.top) : '-'}, list ${Math.round(box.height)})`);
 				const moved = r.top - oldTop;
@@ -3271,25 +3271,25 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 			press('Escape'); press('Escape');
 			await sleep(60);
 		}
-		if (app.docketOpen) (app as unknown as { docketUI?: { close(hide?: boolean): void } }).docketUI?.close(true);
+		if (app.jettyOpen) (app as unknown as { jettyUI?: { close(hide?: boolean): void } }).jettyUI?.close(true);
 		return problems.length === 0 || problems.slice(0, 6).join('; ');
 	});
 	await check('search: Enter opens the best match; "Create note" is last unless nothing matches', async () => {
-		pressDocketKey();
+		pressJettyKey();
 		await type('welc');
-		const first = document.querySelector('.docket-option.is-selected .docket-option-title')?.textContent ?? '';
-		const groups = [...document.querySelectorAll('.docket-group')].map((g) => g.getAttribute('aria-label'));
+		const first = document.querySelector('.jetty-option.is-selected .jetty-option-title')?.textContent ?? '';
+		const groups = [...document.querySelectorAll('.jetty-group')].map((g) => g.getAttribute('aria-label'));
 		await type('zzqx nothing matches');
-		const only = document.querySelector('.docket-option.is-selected .docket-option-title')?.textContent ?? '';
+		const only = document.querySelector('.jetty-option.is-selected .jetty-option-title')?.textContent ?? '';
 		press('Escape'); press('Escape');
 		return (!first.startsWith('Create') && groups[groups.length - 1] === 'New note' && only.startsWith('Create note')) || `first=${first} groups=${groups.join('|')} only=${only}`;
 	});
 
 	await check('search: "Create note" says where, and → puts it somewhere else', async () => {
-		pressDocketKey();
+		pressJettyKey();
 		await type('Remedies overview');
-		const createRow = [...document.querySelectorAll('.docket-option')].find((o) => o.textContent?.includes('Create note “Remedies overview”'));
-		const where = createRow?.querySelector('.docket-option-detail')?.textContent ?? '';
+		const createRow = [...document.querySelectorAll('.jetty-option')].find((o) => o.textContent?.includes('Create note “Remedies overview”'));
+		const where = createRow?.querySelector('.jetty-option-detail')?.textContent ?? '';
 		const i = titles().indexOf('Create note “Remedies overview”');
 		for (let k = 0; k < i; k++) press('ArrowDown');
 		press('ArrowRight');
@@ -3312,18 +3312,18 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 	await check('search: subjects and topics by name, notes once, commands grouped, no duplicate plugin commands', async () => {
 		await vault.createFolder('Contracts/Formation').catch(() => undefined);
 		await vault.create('Contracts/Formation/Offer and acceptance.md', 'Offer and acceptance.\n').catch(() => undefined);
-		pressDocketKey();
+		pressJettyKey();
 		await type('contracts');
-		const firstGroup = document.querySelector('.docket-group')?.getAttribute('aria-label');
-		const folderRow = [...document.querySelectorAll('.docket-group[aria-label="Folders"] .docket-option')].find((o) => o.textContent?.includes('Contracts'));
+		const firstGroup = document.querySelector('.jetty-group')?.getAttribute('aria-label');
+		const folderRow = [...document.querySelectorAll('.jetty-group[aria-label="Folders"] .jetty-option')].find((o) => o.textContent?.includes('Contracts'));
 		const counted = /1 note/.test(folderRow?.textContent ?? '');
 		await type('offer and');
-		const offerGroups = [...document.querySelectorAll('.docket-group')].map((g) => g.getAttribute('aria-label'));
-		const noteHits = [...document.querySelectorAll('.docket-group[aria-label="Notes"] .docket-option-title')].filter((e) => e.textContent === 'Offer and acceptance').length;
+		const offerGroups = [...document.querySelectorAll('.jetty-group')].map((g) => g.getAttribute('aria-label'));
+		const noteHits = [...document.querySelectorAll('.jetty-group[aria-label="Notes"] .jetty-option-title')].filter((e) => e.textContent === 'Offer and acceptance').length;
 		const inNotesDup = offerGroups.includes('In notes') || offerGroups.includes('Headings') || noteHits !== 1;
 		const named = noteHits === 1;
 		await type('>');
-		const groups = [...document.querySelectorAll('.docket-group')].map((g) => g.getAttribute('aria-label'));
+		const groups = [...document.querySelectorAll('.jetty-group')].map((g) => g.getAttribute('aria-label'));
 		press('Escape'); press('Escape');
 		const names = commands.listCommands().map((c) => c.name);
 		const dupPreview = names.filter((n) => /page preview/i.test(n) && /^AGLC4 Citations: /.test(n)).length;
@@ -3334,9 +3334,9 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 	});
 
 	await check('keys: ↑ from the top goes back to the search; ← → switch panels; Units deletes and renames, and follows changes', async () => {
-		const input = () => document.querySelector<HTMLInputElement>('.docket-input')!;
+		const input = () => document.querySelector<HTMLInputElement>('.jetty-input')!;
 		// ↑ from the first result (keyboard in the list) and from the first panel row: back to the input.
-		pressDocketKey();
+		pressJettyKey();
 		await type('welcome');
 		press('Tab'); // into the results list
 		press('ArrowUp');
@@ -3345,11 +3345,11 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		press('4', { mod: true }); // Units always has rows
 		await sleep(80);
 		press('ArrowDown');
-		const inRow = !!document.activeElement?.closest('.docket-panel');
+		const inRow = !!document.activeElement?.closest('.jetty-panel');
 		press('ArrowUp');
 		const fromPanel = inRow && document.activeElement === input();
 		// ← and → with nothing typed: previous and next panel.
-		const active = () => document.querySelector('.docket-tab.is-active')?.textContent ?? '';
+		const active = () => document.querySelector('.jetty-tab.is-active')?.textContent ?? '';
 		press('ArrowRight');
 		const next = active().includes('Cite');
 		press('ArrowLeft'); press('ArrowLeft');
@@ -3383,20 +3383,20 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		confirmBtn?.click();
 		await sleep(400);
 		const gone = !vault.getFolderByPath('Old subject') && !rowsText().includes('Old subject');
-		const keyboardBack = !!document.activeElement?.closest('.docket-panel');
+		const keyboardBack = !!document.activeElement?.closest('.jetty-panel');
 		press('Escape'); press('Escape');
 		return (fromResults && fromPanel && next && prev && appeared && renamed && /2 notes/.test(question) && danger && gone && keyboardBack)
 			|| `fromResults=${fromResults} fromPanel=${fromPanel} next=${next} prev=${prev} appeared=${appeared} renamed=${renamed} question="${question}" danger=${danger} gone=${gone} keyboardBack=${keyboardBack}`;
 	});
 
 	await check('cheat sheet: "?" lists the Jetty keys, prefixes and every shortcut by section', async () => {
-		pressDocketKey();
+		pressJettyKey();
 		await type('?');
-		const groups = [...document.querySelectorAll('.docket-group')].map((g) => g.getAttribute('aria-label'));
-		const docketKeys = titles().includes('Open to the right');
-		const split = [...document.querySelectorAll('.docket-option')].some((o) => o.textContent?.includes('Split right') && /\\/.test(o.querySelector('.docket-option-hint')?.textContent ?? ''));
+		const groups = [...document.querySelectorAll('.jetty-group')].map((g) => g.getAttribute('aria-label'));
+		const jettyKeys = titles().includes('Open to the right');
+		const split = [...document.querySelectorAll('.jetty-option')].some((o) => o.textContent?.includes('Split right') && /\\/.test(o.querySelector('.jetty-option-hint')?.textContent ?? ''));
 		press('Escape'); press('Escape');
-		return (groups[0] === 'In the Jetty' && groups[1] === 'In Stashes' && groups[2] === 'Prefixes' && groups.includes('Layout') && docketKeys && split) || `groups=${groups.join('|')} keys=${docketKeys} split=${split}`;
+		return (groups[0] === 'In the Jetty' && groups[1] === 'In Stashes' && groups[2] === 'Prefixes' && groups.includes('Layout') && jettyKeys && split) || `groups=${groups.join('|')} keys=${jettyKeys} split=${split}`;
 	});
 
 	await check('security: locked notes stay out of search, authorities, links and Units', async () => {
@@ -3410,17 +3410,17 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 			const seen: string[] = [];
 			// ("Create AGLC4 example essay", a command and a setting, is not the note.)
 			for (const q of ['AGLC4 example', 'native title', 'extinguishment', '@mabo', '#a']) {
-				pressDocketKey();
+				pressJettyKey();
 				await type(q);
-				if ([...document.querySelectorAll('.docket-option')].some((o) => /(?<!Create )AGLC4 example essay/.test(o.textContent ?? ''))) seen.push(q);
+				if ([...document.querySelectorAll('.jetty-option')].some((o) => /(?<!Create )AGLC4 example essay/.test(o.textContent ?? ''))) seen.push(q);
 				press('Escape'); press('Escape');
 			}
-			pressDocketKey();
+			pressJettyKey();
 			press('4', { mod: true });
 			await sleep(80);
 			// Units lists a locked note by name only, with a lock and no actions.
-			const lockedRow = [...document.querySelectorAll<HTMLElement>('.docket-panel .docket-item')].find((r) => r.querySelector('.docket-option-title')?.textContent === 'AGLC4 example essay');
-			if (lockedRow && (!lockedRow.classList.contains('is-locked') || lockedRow.dataset.docketActions !== undefined && false)) seen.push('Units (not marked locked)');
+			const lockedRow = [...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-item')].find((r) => r.querySelector('.jetty-option-title')?.textContent === 'AGLC4 example essay');
+			if (lockedRow && (!lockedRow.classList.contains('is-locked') || lockedRow.dataset.jettyActions !== undefined && false)) seen.push('Units (not marked locked)');
 			press('Escape');
 			// Opening it does nothing without unlocking (locking is not set up yet here, so nothing asks).
 			await workspace.getLeaf(false).openFile(essayNote);
@@ -3433,7 +3433,7 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 	});
 
 	await check('security: a search that is typed is never logged', async () => {
-		pressDocketKey();
+		pressJettyKey();
 		await type('FEN-QUERY-5521');
 		await type('>FEN-QUERY-5521');
 		press('Escape'); press('Escape');
@@ -3441,37 +3441,37 @@ export async function docketChecks(app: App, check: CheckFn): Promise<void> {
 	});
 
 	await check('accessibility: the Jetty\'s roles, names, live region and reduced motion', async () => {
-		pressDocketKey();
+		pressJettyKey();
 		await type('welcome');
-		const dock = document.querySelector('.docket')!;
+		const dock = document.querySelector('.jetty')!;
 		const problems: string[] = [];
 		if (dock.getAttribute('role') !== 'dialog' || !dock.getAttribute('aria-label')) problems.push('dialog');
-		const input = document.querySelector('.docket-input')!;
+		const input = document.querySelector('.jetty-input')!;
 		const list = document.getElementById(input.getAttribute('aria-controls') ?? '');
 		if (input.getAttribute('role') !== 'combobox' || list?.getAttribute('role') !== 'listbox') problems.push('combobox/listbox');
 		if (!document.getElementById(input.getAttribute('aria-activedescendant') ?? '')) problems.push('active option');
-		if ([...document.querySelectorAll('.docket-option')].some((o) => o.getAttribute('role') !== 'option')) problems.push('options');
-		if (!document.querySelector('.docket [role=status][aria-live]')?.textContent) problems.push('live region');
-		const tabs = [...document.querySelectorAll('.docket-tabs [role=tab]')];
-		if (document.querySelector('.docket-tabs')?.getAttribute('role') !== 'tablist' || tabs.filter((t) => t.getAttribute('aria-selected') === 'true').length !== 1) problems.push('tabs');
+		if ([...document.querySelectorAll('.jetty-option')].some((o) => o.getAttribute('role') !== 'option')) problems.push('options');
+		if (!document.querySelector('.jetty [role=status][aria-live]')?.textContent) problems.push('live region');
+		const tabs = [...document.querySelectorAll('.jetty-tabs [role=tab]')];
+		if (document.querySelector('.jetty-tabs')?.getAttribute('role') !== 'tablist' || tabs.filter((t) => t.getAttribute('aria-selected') === 'true').length !== 1) problems.push('tabs');
 		const unnamed = [...dock.querySelectorAll('button, [role=button], input, select')].filter((b) => !(b.getAttribute('aria-label') || b.textContent?.trim() || b.getAttribute('placeholder')));
 		if (unnamed.length) problems.push(`${unnamed.length} unnamed controls`);
 		press('Escape'); press('Escape');
-		const reduced = [...document.styleSheets].some((sh) => { try { return [...sh.cssRules].some((r) => r instanceof CSSMediaRule && /prefers-reduced-motion/.test(r.conditionText) && /docket/.test(r.cssText)); } catch { return false; } });
+		const reduced = [...document.styleSheets].some((sh) => { try { return [...sh.cssRules].some((r) => r instanceof CSSMediaRule && /prefers-reduced-motion/.test(r.conditionText) && /jetty/.test(r.cssText)); } catch { return false; } });
 		if (!reduced) problems.push('reduced motion');
 		return problems.length === 0 || problems.join(', ');
 	});
 
-	await check('docket: can be taken down and built again (plugins and tests)', async () => {
-		await app.setConfig('docket', false);
-		await app.setConfig('docketPanel', 'core:outline');
-		const gone = !document.querySelector('.docket') && !ui();
-		const palette = !commands.isAvailable(commands.findCommand('app:command-palette')!); // nothing to open without the Docket
+	await check('jetty: can be taken down and built again (plugins and tests)', async () => {
+		await app.setConfig('jetty', false);
+		await app.setConfig('jettyPanel', 'core:outline');
+		const gone = !document.querySelector('.jetty') && !ui();
+		const palette = !commands.isAvailable(commands.findCommand('app:command-palette')!); // nothing to open without the Jetty
 		// The core's own go; plugins' panels (Tasks) and search providers (~ outlines) are theirs to keep.
-		const core = () => [...app.docket.panels.values()].filter((p) => !p.source?.startsWith('plugin:')).length;
-		const coreProviders = () => [...app.docket.providers.values()].filter((p) => !p.source?.startsWith('plugin:')).length;
+		const core = () => [...app.jetty.panels.values()].filter((p) => !p.source?.startsWith('plugin:')).length;
+		const coreProviders = () => [...app.jetty.providers.values()].filter((p) => !p.source?.startsWith('plugin:')).length;
 		const noProviders = coreProviders() === 0 && core() === 0;
-		await app.setConfig('docket', true);
+		await app.setConfig('jetty', true);
 		const back = !!ui() && core() === 6;
 		return (gone && palette && noProviders && back) || `gone=${gone} palette=${palette} providers=${coreProviders()} back=${back}`;
 	});

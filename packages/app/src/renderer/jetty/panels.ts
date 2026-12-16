@@ -1,8 +1,8 @@
 /**
- * The core Docket panels, Mod+1 to Mod+6, and the "@" search over the open note's authorities.
+ * The core Jetty panels, Mod+1 to Mod+6, and the "@" search over the open note's authorities.
  */
 import { type App, findAuthorities, nextOccurrence } from '@fen/api';
-import type { Docket } from './docket';
+import type { Jetty } from './jetty';
 import { AuthorityStore } from './authority-store';
 import { registerMentionAction } from './actions';
 import { authoritiesPanel } from './panels/authorities';
@@ -13,22 +13,22 @@ import { layoutPanel } from './panels/layout';
 import { outlinePanel } from './panels/outline';
 import { subjectsPanel } from './panels/subjects';
 
-export function registerCorePanels(app: App, docket: Docket): () => void {
+export function registerCorePanels(app: App, jetty: Jetty): () => void {
 	const store = new AuthorityStore(app);
-	const cite = citePanel(app, docket);
+	const cite = citePanel(app, jetty);
 	const removers = [
-		registerMentionAction(app, docket),
-		app.docket.addPanel(authoritiesPanel(app, docket, store, (s) => cite.prefill(s))),
-		app.docket.addPanel(outlinePanel(app, docket)),
-		app.docket.addPanel(subjectsPanel(app, docket)),
-		app.docket.addPanel(cite),
-		app.docket.addPanel(homebasePanel(app, docket)),
-		app.docket.addPanel(layoutPanel(app, docket)),
-		app.docket.addSearchProvider({
+		registerMentionAction(app, jetty),
+		app.jetty.addPanel(authoritiesPanel(app, jetty, store, (s) => cite.prefill(s))),
+		app.jetty.addPanel(outlinePanel(app, jetty)),
+		app.jetty.addPanel(subjectsPanel(app, jetty)),
+		app.jetty.addPanel(cite),
+		app.jetty.addPanel(homebasePanel(app, jetty)),
+		app.jetty.addPanel(layoutPanel(app, jetty)),
+		app.jetty.addSearchProvider({
 			id: 'core:authorities', title: 'Authorities in this note', prefixes: ['@', ''], source: 'core',
 			search: async ({ text, prefix }) => {
 				if (!prefix && text.length < 3) return [];
-				const note = await currentNote(app, docket);
+				const note = await currentNote(app, jetty);
 				if (!note || app.isLocked(note.file)) return [];
 				const words = text.toLowerCase().split(/\s+/).filter(Boolean);
 				return findAuthorities(note.text, await store.load())

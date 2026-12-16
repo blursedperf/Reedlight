@@ -1,7 +1,7 @@
-# Docket: Phase 0 inventory
+# Jetty: Phase 0 inventory
 
-What Fen has today (0.4.0, commit `47e36a5`/`479e2cc`), and where each piece goes once the Docket and
-tiled tabs replace the sidebars. Written for Checkpoint 0 of `docs/docket/PLAN.md`.
+What Fen has today (0.4.0, commit `47e36a5`/`479e2cc`), and where each piece goes once the Jetty and
+tiled tabs replace the sidebars. Written for Checkpoint 0 of `docs/jetty/PLAN.md`.
 
 ## 1. Stack
 
@@ -75,7 +75,7 @@ Core (`packages/app/src/renderer/core.ts`), with current defaults (all remappabl
 | app:save | Save current file | Mod+S |
 | app:rename-file | Rename file | F2 |
 | editor:toggle-bold / -italics | Bold / italics | Mod+B / Mod+I |
-| editor:insert-wikilink | Insert internal link | **Mod+K** (clashes with the plan's Docket key) |
+| editor:insert-wikilink | Insert internal link | **Mod+K** (clashes with the plan's Jetty key) |
 | app:split-right, app:split-down, app:toggle-left-sidebar, app:toggle-right-sidebar, app:toggle-live-preview, app:delete-file, app:move-file, app:reveal-file, app:show-in-folder, app:new-folder, app:open-homebase, app:show-backlinks, app:show-outgoing-links, app:show-outline, app:show-tags, editor:toggle-highlight, editor:toggle-code, editor:toggle-strikethrough | — | none |
 
 AGLC4 plugin (`aglc-citations:*`, 27 commands, no default shortcuts): insert footnote, cite a kind of source,
@@ -96,7 +96,7 @@ suggestions; Enter/Escape footnote return (AGLC4).
   hotkeys), `registerView`, `addRibbonIcon`, `addStatusBarItem`, `addSettingTab`, `registerEditorExtension`,
   `registerEditorSuggest`, `registerMarkdownPostProcessor`, `registerPalette`, events (`file-menu`,
   `editor-menu`, `active-leaf-change`, `file-open`, `editor-change`, `editor-cursor`…). Everything registered is
-  undone on unload (`Component`). No `registerDocketPanel`, `registerSearchProvider` or `registerResultAction` yet.
+  undone on unload (`Component`). No `registerJettyPanel`, `registerSearchProvider` or `registerResultAction` yet.
 
 ## 6. Parity table
 
@@ -106,20 +106,20 @@ suggestions; Enter/Escape footnote return (AGLC4).
 | Rename, move, copy, delete, show in folder | Files context menu, commands | Units panel actions (→ / Mod+.) + `core.note.*` commands | Same actions on any search result |
 | Drag to move, drag into editor to link | Files sidebar | Units panel "move to…" action; Shift+Enter "insert link" | Keyboard equivalent for both |
 | Plugin file actions (version history, export, import Word) | `file-menu` event in Files | Result actions (`registerResultAction`) | Available from search results, not only the tree |
-| Full-text search | Search sidebar | Docket input (no prefix) | Indexed, ranked, grouped by type; locked notes excluded |
+| Full-text search | Search sidebar | Jetty input (no prefix) | Indexed, ranked, grouped by type; locked notes excluded |
 | Tags | Tags sidebar | `#` prefix and Units panel | Combined with units and topics |
 | Backlinks, unlinked mentions | Right sidebar | Result actions on a note ("Show links to…") + Units/Authorities | Also "every note citing this authority" |
 | Outgoing links | Right sidebar | Result action; Outline panel section | — |
 | Outline | Right sidebar | **Outline** panel (Mod+2) and `/` prefix | Move sections, promote/demote; case-brief fields |
-| Page preview | AGLC4 view (right) | **Cite** panel (Mod+4) action or a pane (it is a view, so it can tile) | Open in a split from the Docket |
+| Page preview | AGLC4 view (right) | **Cite** panel (Mod+4) action or a pane (it is a view, so it can tile) | Open in a split from the Jetty |
 | Version history | AGLC4 view (right) | Vault panel (Mod+5) section or a pane | Reachable from the keyboard |
 | AGLC4 problems list, fixes | Status bar + command | **Cite** panel | Inline in the panel |
 | Cite a kind of source, next element | AGLC4 commands + editor | **Cite** panel | Builder UI; formatter module per edition |
 | Bibliography, export Word/HTML | AGLC4 commands | Cite panel + Vault panel (export with confirm/redact) | Confirmation; redaction option |
 | Command palette | Modal (Mod+P) | `>` prefix | Shortcuts shown; context-aware |
-| Quick switcher | Modal (Mod+O) | Docket input (no prefix) | Ranked by recency/frequency |
-| Settings search | Settings dialog | Settings search provider | Settings reachable from the Docket |
-| Ribbon buttons | Left strip | Commands (and the Docket handle) | Ribbon removed in Phase 6 |
+| Quick switcher | Modal (Mod+O) | Jetty input (no prefix) | Ranked by recency/frequency |
+| Settings search | Settings dialog | Settings search provider | Settings reachable from the Jetty |
+| Ribbon buttons | Left strip | Commands (and the Jetty handle) | Ribbon removed in Phase 6 |
 | Toggle sidebars | Commands, status bar | Retired with the sidebars | — |
 | Splits, tabs | Tab strip, context menu, 2 commands | **Layout** panel (Mod+6) + tiling commands | Focus/move/resize/zoom/equalise from the keyboard; presets; reopen closed tab |
 | Open another homebase | Ribbon, command | Vault panel + command | — |
@@ -129,7 +129,7 @@ suggestions; Enter/Escape footnote return (AGLC4).
 
 ## 7. Findings that affect the plan
 
-1. **Shortcut clash:** Mod+K is "Insert internal link" today. The plan wants Mod+K for the Docket.
+1. **Shortcut clash:** Mod+K is "Insert internal link" today. The plan wants Mod+K for the Jetty.
 2. **No locking or encryption exists.** The plan's security rules (locked notes hidden from search,
    Authorities and previews; encrypted index) and the Vault panel need a design first: what is encrypted
    (single notes, folders, the whole homebase), key handling, and what "locked" means for files on disk that
@@ -159,7 +159,7 @@ suggestions; Enter/Escape footnote return (AGLC4).
 ## 8. Open questions for Checkpoint 0
 
 From the plan:
-1. Default Docket shortcut: **Mod+K** (moving "Insert internal link" to another key), or a double-tap of a modifier?
+1. Default Jetty shortcut: **Mod+K** (moving "Insert internal link" to another key), or a double-tap of a modifier?
 2. Default mode: **Peek** or **Pinned**?
 3. Units and topics: **folders**, **frontmatter** (`unit:`, `topic:`), or **tags**? (Recommendation:
    folders for subjects/topics, since notes already live in folders and it maps cleanly to clients/matters
@@ -171,22 +171,22 @@ Raised by the inventory:
 6. **Locking and encryption**: scope (note, folder, whole homebase), passphrase only or OS keychain, and
    whether to schedule it as its own phase before the Vault panel.
 7. **Where Authorities and Cite live**: in core (always there) or provided by the AGLC4 plugin through
-   `registerDocketPanel` (keeps the core general for the later lawyers' app; Cite already lives in the plugin)?
+   `registerJettyPanel` (keeps the core general for the later lawyers' app; Cite already lives in the plugin)?
 8. **Naming**: "Vault" panel, or "Homebase" to match the rest of the app?
 9. **macOS signing**: still pending your Apple Developer account (separate from this plan).
 
 ## 9. Parity status at Checkpoint 4
 
-Every row of the parity table (§6), and where it is now reachable from the Docket by keyboard alone.
+Every row of the parity table (§6), and where it is now reachable from the Jetty by keyboard alone.
 ✓ done · ◐ done with a gap noted · → later phase (named).
 
-| Existing feature | Status | In the Docket |
+| Existing feature | Status | In the Jetty |
 |---|---|---|
 | File tree, open, new note/folder | ✓ | Units (Mod+3): subjects → topics → notes; Enter opens, Mod/Alt+Enter splits; "New subject", "New note"; → on a folder: new note / new topic here |
 | Rename, move, copy, delete, show in folder | ✓ | → on any note (search results, Units, Links lists) and on folders; also commands (`>rename` …) |
 | Drag to move, drag into editor to link | ✓ | "Move to…" action; Shift+Enter inserts `[[link]]` at the cursor |
 | Plugin file actions (version history, export, import Word) | ✓ | → on a note lists every plugin `file-menu` item (e.g. "Export to Word with AGLC4 footnotes") |
-| Full-text search | ✓ | Docket input: "In notes" group, matched words marked (Phase 3) |
+| Full-text search | ✓ | Jetty input: "In notes" group, matched words marked (Phase 3) |
 | Tags | ✓ | `#` prefix (tags and folders); Enter opens the tag search |
 | Backlinks, unlinked mentions | ✓ | → "Notes linking here" lists each linking line; → "Mentions (not linked)" lists each mention, and → on one turns it into a link (after Checkpoint 4) |
 | Outgoing links | ✓ | → "Links from this note"; Outline panel "Links" row; unresolved links create the note on Enter |
@@ -197,10 +197,10 @@ Every row of the parity table (§6), and where it is now reachable from the Dock
 | Cite a kind of source, next element | ✓ | Cite panel: builder for cases (reported, MNC), legislation, articles, books, government, Productivity Commission and law reform reports, web pages and treaties; full / Ibid / (n X) chosen automatically. The plugin's as-you-type suggestions stay via "Insert a footnote" |
 | Bibliography, export Word/HTML | ✓ | Cite panel → "Insert a bibliography"; plugin exports via → on a note; Homebase → "Export…" (Markdown/HTML, confirm, redaction) |
 | Command palette | ✓ | `>` prefix, shortcuts shown (Phase 2) |
-| Quick switcher | ✓ | Docket input, ranked by use (Phase 3) |
-| Settings search | ✓ | "Settings" group in the Docket (Phase 3) |
+| Quick switcher | ✓ | Jetty input, ranked by use (Phase 3) |
+| Settings search | ✓ | "Settings" group in the Jetty (Phase 3) |
 | Ribbon buttons | ✓ | Every ribbon button is a command (`>`), plugins' too; the ribbon is gone (Phase 6) |
-| Toggle sidebars | ✓ | Gone with the sidebars (Phase 6); the status bar button opens the Docket |
+| Toggle sidebars | ✓ | Gone with the sidebars (Phase 6); the status bar button opens the Jetty |
 | Splits, tabs | ✓ | Tiling commands (Mod+\, Mod+Alt+arrows, move, resize, equalise, zoom, reopen closed tab: Phase 5); Layout (Mod+6): presets, saved layouts, open panes |
 | Open another homebase | ✓ | Homebase panel; command |
 | Status bar | ✓ | Unchanged (not a sidebar) |

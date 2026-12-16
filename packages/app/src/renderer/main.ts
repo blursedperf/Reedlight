@@ -20,7 +20,7 @@ import { registerCore } from './core';
 import { showLaunchNotes } from './whats-new';
 import { registerBundledIconPacks } from './icon-packs';
 import { LAYOUTS, createFromTemplate, displayLocation, loadTemplates } from './homebases';
-import { describeTemplate } from './docket/panels-model';
+import { describeTemplate } from './jetty/panels-model';
 
 const sharedModules = {
 	'@fen/api': api,

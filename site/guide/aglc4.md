@@ -33,7 +33,7 @@ cite: Cases, Legislation, Treaties and Secondary sources, each in alphabetical o
 A source is listed once, however often you cite it; citing it from another note adds that note to its line. It is
 an ordinary note, so add to it or rearrange it as you like: Cite only adds lines.
 
-![The Cite plank, building a citation for a reported case](/screenshots/30-docket-cite.png){.shot}
+![The Cite plank, building a citation for a reported case](/screenshots/30-jetty-cite.png){.shot}
 
 It covers cases, legislation, journal articles, books, treaties, government, Productivity Commission and law reform
 reports, and web pages.
@@ -58,7 +58,7 @@ and how many times it appears, filtered by jurisdiction if you like. Enter jumps
 finds every note that cites it, or cites it again. Opening the Jetty with the cursor on a case name goes straight
 to it, and `@` in the Jetty searches authorities.
 
-![The Authorities plank](/screenshots/26-docket-authorities.png){.shot}
+![The Authorities plank](/screenshots/26-jetty-authorities.png){.shot}
 
 ## Page preview and exporting
 

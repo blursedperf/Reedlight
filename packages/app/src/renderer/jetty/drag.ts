@@ -1,5 +1,5 @@
 /**
- * Dragging files and folders in the Docket's trees and lists: a row carries its path (so dropping it on a note
+ * Dragging files and folders in the Jetty's trees and lists: a row carries its path (so dropping it on a note
  * inserts a link or embed, as dragging from the file manager does), and a folder's rows take drops: what is dropped
  * moves into that folder, links following as with "Move to folder…".
  */

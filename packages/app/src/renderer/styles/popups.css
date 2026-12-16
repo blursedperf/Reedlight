@@ -114,12 +114,12 @@ input.prompt-input:focus { box-shadow: none; }
 	border-radius: var(--radius-l, 12px);
 }
 @media (prefers-reduced-motion: no-preference) {
-	.menu.mod-sheet { animation: docket-rise 140ms ease-out; }
+	.menu.mod-sheet { animation: jetty-rise 140ms ease-out; }
 }
 /* Menus, popovers and dialogs fade in (they close at once: what was asked for is already happening). */
 @media (prefers-reduced-motion: no-preference) {
 	.menu:not(.mod-sheet) { animation: menu-in 105ms cubic-bezier(0.16, 1, 0.3, 1); }
-	.suggestion-container, .hover-popover, .docket-hint, .shortcuts-tooltip { animation: popover-in 115ms cubic-bezier(0.16, 1, 0.3, 1); }
+	.suggestion-container, .hover-popover, .jetty-hint, .shortcuts-tooltip { animation: popover-in 115ms cubic-bezier(0.16, 1, 0.3, 1); }
 	.modal-bg { animation: fade-in 140ms ease-out; }
 	.modal { animation: modal-in 160ms cubic-bezier(0.16, 1, 0.3, 1); }
 }
@@ -129,9 +129,9 @@ input.prompt-input:focus { box-shadow: none; }
 @keyframes modal-in { from { opacity: 0; transform: translateY(6px) scale(0.985); } to { opacity: 1; transform: none; } }
 /* While a finger is held for a menu (long-press.ts), nothing under it is selected or called out. */
 .is-holding, .is-holding * { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }
-.is-touch .menu, .is-touch .view-header, .is-touch .workspace-tab-header, .is-touch .docket { -webkit-touch-callout: none; }
+.is-touch .menu, .is-touch .view-header, .is-touch .workspace-tab-header, .is-touch .jetty { -webkit-touch-callout: none; }
 /* The app's own controls are not text to select on a touch screen (a hold opens their menus). */
-.is-touch :is(.workspace-tab-header, .view-header, .docket-option, .docket-item, .docket-tabs, .docket-head, .status-bar, .menu, .pdf-toolbar) { -webkit-user-select: none; user-select: none; }
+.is-touch :is(.workspace-tab-header, .view-header, .jetty-option, .jetty-item, .jetty-tabs, .jetty-head, .status-bar, .menu, .pdf-toolbar) { -webkit-user-select: none; user-select: none; }
 .menu-item.is-warning { color: var(--text-error); }
 .menu-item.is-warning:hover, .menu-item.is-warning:focus-visible, .menu-item.is-warning:focus {
 	background: var(--background-modifier-error);

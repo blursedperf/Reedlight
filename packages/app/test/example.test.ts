@@ -240,7 +240,7 @@ describe('the guide, from the website', () => {
 			'',
 			'Type `[x](./ponds)` to link.',
 			'',
-			'![The plank](/screenshots/32-docket-homebase.png){.shot}',
+			'![The plank](/screenshots/32-jetty-homebase.png){.shot}',
 			'',
 			'::: tip Try it',
 			'Press **⌘J**.',
@@ -261,7 +261,7 @@ describe('the guide, from the website', () => {
 			'',
 			'Type `[x](./ponds)` to link.',
 			'',
-			'![[32-docket-homebase.png]]',
+			'![[32-jetty-homebase.png]]',
 			'',
 			'> **Try it**',
 			'>',
@@ -273,7 +273,7 @@ describe('the guide, from the website', () => {
 			'[x](./ponds)',
 			'```',
 		].join('\n'));
-		expect([...pictures]).toEqual(['32-docket-homebase.png']);
+		expect([...pictures]).toEqual(['32-jetty-homebase.png']);
 		expect(() => convertPage('[x](./ponds#no-such-heading)', '/guide/jetty', pages, new Set())).toThrow(/no heading/);
 	});
 });

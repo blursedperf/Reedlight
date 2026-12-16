@@ -1,29 +1,29 @@
-# Your own Docket panels
+# Your own Jetty panels
 
-The Docket's panels (Units, Outline, Authorities, Cite, Homebase, Layout, and any a plugin adds) can be hidden and
+The Jetty's panels (Units, Outline, Authorities, Cite, Homebase, Layout, and any a plugin adds) can be hidden and
 put in another order, and you can add panels of your own, built from **elements**:
 
 | Element | Shows |
 |---|---|
 | Commands | A row for each command you choose (Fen's or a plugin's), with its key; Enter runs it |
 | File tree | A folder and everything in it (or the whole homebase), as in Homebase › Files: N and F make a note or folder |
-| Note list | Notes in a folder, with a tag, recent, pinned, or matching words (as the Docket's search finds them) |
+| Note list | Notes in a folder, with a tag, recent, pinned, or matching words (as the Jetty's search finds them) |
 | Built-in section | What another panel shows: Units, the open note's Outline, Authorities, Layout … |
 
 Each element has a heading (its own, or one made from what it shows). A panel can hold any number of them.
 
-## In the Docket
+## In the Jetty
 
-- **Arrange the Docket's panels** (a command; also in Homebase): every panel, with its tab number or *Hidden*. Enter on
+- **Arrange the Jetty's panels** (a command; also in Homebase): every panel, with its tab number or *Hidden*. Enter on
   one: show or hide it, move it earlier or later, and for your own panels change what it shows, rename or delete
   it. *New panel…* makes one; *Show every panel in its usual order* undoes the arranging (your panels stay).
-- **New Docket panel…**: asks for a name, then shows what it holds, with *Add commands…*, *Add a file tree…*, *Add
+- **New Jetty panel…**: asks for a name, then shows what it holds, with *Add commands…*, *Add a file tree…*, *Add
   a note list…* and *Add a built-in section…*.
 - **Customise this panel…** at the end of each of your panels opens the same list. Enter on an element to change
   it, give it a heading, move it up or down, or remove it.
 
 Everything is chosen from lists, so it all works from the keyboard; typing filters a list. With the mouse, drag
-instead: a Docket tab onto another tab, a panel onto another in *Arrange the Docket's panels*, or an element onto
+instead: a Jetty tab onto another tab, a panel onto another in *Arrange the Jetty's panels*, or an element onto
 another in a panel's list of what it shows, and it takes that place.
 
 ## Starting layouts
@@ -32,10 +32,10 @@ Creating a homebase (on the welcome screen, or *Create a new homebase…*) asks 
 
 - **Legal**: the panels as Fen comes (Authorities, Outline, Units, Cite, Homebase, Layout).
 - **Generic**: three panels, *Files and Folders* (the whole homebase as a tree), Homebase and Layout. The others are
-  hidden, not gone: *Arrange the Docket's panels* shows them again. This is written to `.fen/panels.json` in the
+  hidden, not gone: *Arrange the Jetty's panels* shows them again. This is written to `.fen/panels.json` in the
   new homebase (a folder that already has one keeps it).
 - **Your templates**: *Save this homebase's panels as a template…* (a command, and a row near the end of *Arrange
-  the Docket's panels*) keeps this homebase's `.fen/panels.json` under a name, in the app's settings
+  the Jetty's panels*) keeps this homebase's `.fen/panels.json` under a name, in the app's settings
   (`homebaseTemplates`), so every homebase can use it. Creating a homebase offers each template after Legal and
   Generic; choosing one writes its panels into the new folder (again, not over a panels file already there) and makes
   the folders its file trees and folder note lists show, so they are not empty. Only folders inside the homebase are
@@ -69,4 +69,4 @@ homebase opens; anything it does not understand is left out):
 - `order` lists panel ids to put first, in that order; the others follow in their usual order. A custom panel's id is
   `custom:` and its own `id`. The built-in ones are `core:authorities`, `core:outline`, `core:subjects`, `core:cite`,
   `core:homebase` and `core:layout`.
-- To find a command's id, choose the command in the Docket (*Add commands…*): the id is then in the file.
+- To find a command's id, choose the command in the Jetty (*Add commands…*): the id is then in the file.

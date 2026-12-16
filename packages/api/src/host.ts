@@ -112,7 +112,7 @@ export interface HostRefreshResult {
 	failed: number;
 }
 
-/** How a new homebase's Docket starts (see HostBridge.app.chooseVault). */
+/** How a new homebase's Jetty starts (see HostBridge.app.chooseVault). */
 export type NewHomebaseLayout = 'legal' | 'generic' | { panels: string; folders?: string[] };
 
 export interface HostBridge {
@@ -137,7 +137,7 @@ export interface HostBridge {
 		/** Copy the example homebase into Documents (once) and open it; resolves to its folder. */
 		openExample?(): Promise<string>;
 		/**
-		 * Ask for a folder and open it as a homebase (reloads the window). Creating one, `layout` is how its Docket
+		 * Ask for a folder and open it as a homebase (reloads the window). Creating one, `layout` is how its Jetty
 		 * starts: 'legal' (the panels as they come), 'generic' (Files and Folders, Homebase, Layout), or a saved
 		 * template: `panels`, the text of its `.fen/panels.json`, and `folders` to make (homebase paths).
 		 */
@@ -172,7 +172,7 @@ export interface HostBridge {
 		 * `backup` is the copy of the app-wide settings made before anything changed.
 		 */
 		launch?: { kind: 'upgrade' | 'downgrade'; from?: string; backup?: string };
-		/** Benchmark mode (--bench): time the Docket on the open homebase and report. */
+		/** Benchmark mode (--bench): time the Jetty on the open homebase and report. */
 		isBench?: boolean;
 		capture?(name: string): Promise<string | null>;
 		/** Test runs: move the real pointer to (x, y) in the window, so :hover applies as it does for a person. */

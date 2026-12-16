@@ -1,4 +1,4 @@
-# Docket rows: why moving through them jumped, and the values now used
+# Jetty rows: why moving through them jumped, and the values now used
 
 ## What made ↑/↓ jumpy
 
@@ -17,7 +17,7 @@
 
 | Element | Value | Why |
 |---|---|---|
-| Row | `--docket-row` = `--row-h` + 4 px: 30 px (26 compact, 34 spacious), the same for results and panel rows | one step, one distance |
+| Row | `--jetty-row` = `--row-h` + 4 px: 30 px (26 compact, 34 spacious), the same for results and panel rows | one step, one distance |
 | Detail | on the same line after the name, smaller and muted, cut short with … | keeps every row one line; the name never gives way to it |
 | Full-text matches (*In notes*) | 1.6 rows, every row of the group | the matching line is the point of the result, so it keeps its own line, but the whole group shares one height |
 | Group and section title | 28 px, sticky at the top of the list while its rows scroll, 12 px from the group above (0.33.4: rows had shrunk to 20 px, which read as one block of text) | you always see which group you are in; the next title pushes the last away |

@@ -1,19 +1,19 @@
 /**
- * The Docket's decisions that do not need a screen, kept pure so they are unit-tested: reading the prefix
+ * The Jetty's decisions that do not need a screen, kept pure so they are unit-tested: reading the prefix
  * off the input, choosing the panel to open from where the cursor is, and grouping results.
  */
-import type { SearchResult } from './docket-registry';
+import type { SearchResult } from './jetty-registry';
 import type { HeadingHit, IndexedHeading, NameHit, TextHit } from './search-index';
 
-export const DOCKET_PREFIXES = ['>', '@', '#', '/', '?', '+'] as const;
+export const JETTY_PREFIXES = ['>', '@', '#', '/', '?', '+'] as const;
 
-/** A plugin's own prefix: one character that is not a letter, digit or space, and not one of the Docket's. */
-export const isPluginPrefix = (p: string): boolean => p.length === 1 && !/[\p{L}\p{N}\s]/u.test(p) && !(DOCKET_PREFIXES as readonly string[]).includes(p);
+/** A plugin's own prefix: one character that is not a letter, digit or space, and not one of the Jetty's. */
+export const isPluginPrefix = (p: string): boolean => p.length === 1 && !/[\p{L}\p{N}\s]/u.test(p) && !(JETTY_PREFIXES as readonly string[]).includes(p);
 
 /** "> new note" → { prefix: '>', text: 'new note' }. `extra`: prefixes plugins' search providers answer. */
 export function parsePrefix(input: string, extra: readonly string[] = []): { prefix: string; text: string } {
 	const first = input.charAt(0);
-	if ((DOCKET_PREFIXES as readonly string[]).includes(first) || (isPluginPrefix(first) && extra.includes(first))) return { prefix: first, text: input.slice(1).trim() };
+	if ((JETTY_PREFIXES as readonly string[]).includes(first) || (isPluginPrefix(first) && extra.includes(first))) return { prefix: first, text: input.slice(1).trim() };
 	return { prefix: '', text: input.trim() };
 }
 
@@ -75,7 +75,7 @@ export function groupResults(results: SearchResult[], perGroup = Infinity, total
 		});
 }
 
-/** Clamp the Docket's height (a fraction of the window) to 20–60 %. */
+/** Clamp the Jetty's height (a fraction of the window) to 20–60 %. */
 export function clampHeight(f: number): number {
 	return Math.min(0.8, Math.max(0.2, Math.round(f * 100) / 100));
 }
@@ -92,7 +92,7 @@ export function mergeResults(lists: (SearchResult[] | { results: SearchResult[];
 	return { results, totals };
 }
 
-/** One deduplicated note match in the Docket's unified Notes group (best match for that note wins). */
+/** One deduplicated note match in the Jetty's unified Notes group (best match for that note wins). */
 export type ConsolidatedNoteHit =
 	| { kind: 'name'; path: string; score: number }
 	| { kind: 'heading'; path: string; score: number; heading: IndexedHeading }

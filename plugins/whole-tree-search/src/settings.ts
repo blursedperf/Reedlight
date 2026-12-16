@@ -2,7 +2,7 @@ import { type App, PluginSettingTab, Setting } from "@fen/api";
 import type WholeTreeSearchPlugin from "./main";
 
 export interface WholeTreeSearchSettings {
-	/** The most matches shown in the Docket (Show all lists up to 200). */
+	/** The most matches shown in the Jetty (Show all lists up to 200). */
 	maxResults: number;
 	/** Characters to type after ~ before searching starts. */
 	minQueryLength: number;

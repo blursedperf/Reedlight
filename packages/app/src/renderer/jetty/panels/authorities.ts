@@ -3,8 +3,8 @@
  * often each appears. Enter goes to the next place it appears; → offers every note citing it, citing it
  * again, and confirming or merging unsure finds. A jurisdiction filter narrows the list.
  */
-import { type App, type Authority, type DocketPanel, JURISDICTIONS, MarkdownView, type SearchResult, type Source, findAuthorities, nextOccurrence } from '@fen/api';
-import type { ActionItem, Docket } from '../docket';
+import { type App, type Authority, type JettyPanel, JURISDICTIONS, MarkdownView, type SearchResult, type Source, findAuthorities, nextOccurrence } from '@fen/api';
+import type { ActionItem, Jetty } from '../jetty';
 import type { AuthorityStore } from '../authority-store';
 import { openFileIn } from '../providers';
 import { currentNote, empty, jumpTo, row, section } from './common';
@@ -29,7 +29,7 @@ export function sourceFromAuthority(a: Authority): Source | null {
 	return null;
 }
 
-export function authoritiesPanel(app: App, docket: Docket, store: AuthorityStore, cite: (s: Source) => void): DocketPanel {
+export function authoritiesPanel(app: App, jetty: Jetty, store: AuthorityStore, cite: (s: Source) => void): JettyPanel {
 	let filter: string | null = null;
 	let lastPath = '';
 
@@ -60,13 +60,13 @@ export function authoritiesPanel(app: App, docket: Docket, store: AuthorityStore
 				},
 			});
 		}
-		docket.showList(`Notes citing ${a.name}`, out);
+		jetty.showList(`Notes citing ${a.name}`, out);
 	};
 
 	return {
 		id: 'core:authorities', title: 'Authorities', icon: 'scale', order: 1, source: 'core',
 		render: async (el, { focus }) => {
-			const note = await currentNote(app, docket);
+			const note = await currentNote(app, jetty);
 			if (!note) { empty(el, 'Open a note to see the authorities it cites.'); return; }
 			if (note.file.path !== lastPath) { lastPath = note.file.path; filter = null; }
 			if (app.isLocked(note.file)) { empty(el, 'This note is locked.'); return; }
@@ -78,9 +78,9 @@ export function authoritiesPanel(app: App, docket: Docket, store: AuthorityStore
 			const present = JURISDICTIONS.filter((j) => all.some((a) => a.jurisdiction === j));
 			if (filter && !present.includes(filter as typeof present[number])) filter = null;
 			if (present.length) {
-				const bar = el.createDiv({ cls: 'docket-filter', attr: { role: 'group', 'aria-label': 'Jurisdiction' } });
+				const bar = el.createDiv({ cls: 'jetty-filter', attr: { role: 'group', 'aria-label': 'Jurisdiction' } });
 				for (const j of [null, ...present]) {
-					const b = row(bar, docket, j ?? 'All', () => { filter = j; void docket.refreshPanel(); }, { cls: `docket-chip${filter === j ? ' is-active' : ''}` });
+					const b = row(bar, jetty, j ?? 'All', () => { filter = j; void jetty.refreshPanel(); }, { cls: `jetty-chip${filter === j ? ' is-active' : ''}` });
 					b.setAttribute('aria-pressed', String(filter === j));
 				}
 			}
@@ -99,14 +99,14 @@ export function authoritiesPanel(app: App, docket: Docket, store: AuthorityStore
 							{ title: 'Next place in this note', icon: 'arrow-down', run: () => go(a) },
 							{ title: 'Every note citing this', icon: 'files', run: () => citing(a) },
 							...(src ? [{ title: 'Cite this', icon: 'quote', run: () => cite(src) }] : []),
-							...(a.confirmed ? [] : [{ title: 'Confirm', icon: 'check', run: async () => { await store.confirm(a.key); await docket.refreshPanel(); } }]),
-							...(others.length ? [{ title: 'Merge into…', icon: 'merge', run: () => docket.showActionList(`Merge ${a.name} into`, others.map((o) => ({ title: o.name, run: async () => { await store.merge(a.key, o.key); await docket.refreshPanel(); } }))) }] : []),
+							...(a.confirmed ? [] : [{ title: 'Confirm', icon: 'check', run: async () => { await store.confirm(a.key); await jetty.refreshPanel(); } }]),
+							...(others.length ? [{ title: 'Merge into…', icon: 'merge', run: () => jetty.showActionList(`Merge ${a.name} into`, others.map((o) => ({ title: o.name, run: async () => { await store.merge(a.key, o.key); await jetty.refreshPanel(); } }))) }] : []),
 							{ title: 'Copy name', icon: 'copy', run: () => app.host.clipboard.writeText(a.name) },
 						];
 					};
-					const r = row(sec, docket, a.name, (where) => {
+					const r = row(sec, jetty, a.name, (where) => {
 						if (where === 'insert') {
-							docket.insertText(a.kind === 'secondary' ? a.name : `*${a.name}*`);
+							jetty.insertText(a.kind === 'secondary' ? a.name : `*${a.name}*`);
 							return;
 						}
 						go(a);
@@ -125,7 +125,7 @@ export function authoritiesPanel(app: App, docket: Docket, store: AuthorityStore
 				if (!cm) { void openFileIn(app, note!.file, 'current'); return; }
 				const o = nextOccurrence(a, cm.state.selection.main.head);
 				if (!o) return;
-				docket.close();
+				jetty.close();
 				jumpTo(cm, o.from, o.to);
 			}
 		},

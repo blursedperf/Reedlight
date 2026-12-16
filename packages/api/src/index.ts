@@ -40,8 +40,8 @@ export {
 	type FuzzyMatch, type Instruction, type SettingDefinitionItem, type SettingDefinition, type SettingDefinitionGroup, type SettingDefinitionControl,
 } from './ui';
 export { Plugin, commandLabel, type Command, type CommandContext, type Hotkey, type Modifier, type PluginManifest } from './plugin';
-export { type KeyContext, hotkeyString, eventString, isRecordableHotkey, parseHotkey, physicalKey, reservedFor, defaultDocketKey, defaultDocketModeKey } from './keymap';
-export { parsePrefix, isPluginPrefix, caseNameAt, inFootnote, contextPanel, groupResults, mergeResults, consolidateNoteHits, clampHeight, DOCKET_PREFIXES, type ConsolidatedNoteHit, type ConsolidateNoteInput } from './docket-logic';
+export { type KeyContext, hotkeyString, eventString, isRecordableHotkey, parseHotkey, physicalKey, reservedFor, defaultJettyKey, defaultJettyModeKey } from './keymap';
+export { parsePrefix, isPluginPrefix, caseNameAt, inFootnote, contextPanel, groupResults, mergeResults, consolidateNoteHits, clampHeight, JETTY_PREFIXES, type ConsolidatedNoteHit, type ConsolidateNoteInput } from './jetty-logic';
 export { SearchIndex, tokenize, parseTextQuery, type TextQuery, type TextHit, type NameHit, type HeadingHit, type RankContext, type IndexedHeading } from './search-index';
 export { SearchService } from './search-service';
 export { findAuthorities, nextOccurrence, normaliseName, JURISDICTIONS, type Authority, type AuthorityKind, type AuthorityDecisions, type Jurisdiction, type Occurrence } from './authorities';
@@ -51,7 +51,7 @@ export { AUTHORITIES_FILE, type AuthorityGroup, addToAuthorities, authorityGroup
 export { Positions, type Position, resumeTime, trimPositions } from './positions';
 export { CITATION_STYLES, AGLC4, planCitation, footnoteChanges, noteFootnotes, type CitationStyle, type FieldDef, type Source, type SourceKind, type SourceKindDef } from './cite';
 export { Usage, frecency, type UsageEntry } from './usage';
-export { DocketRegistry, arrangePanels, type PanelArrangement, type DocketPanel, type DocketPanelUI, type DocketAction, type DocketRowOptions, type SearchProvider, type SearchResult, type SearchResults, type SearchResultLine, type SearchQuery, type ResultAction, type OpenWhere } from './docket-registry';
+export { JettyRegistry, arrangePanels, type PanelArrangement, type JettyPanel, type JettyPanelUI, type JettyAction, type JettyRowOptions, type SearchProvider, type SearchResult, type SearchResults, type SearchResultLine, type SearchQuery, type ResultAction, type OpenWhere } from './jetty-registry';
 export { canShare, shareFile, exportedNotice } from './share';
 export { App, Commands, PluginManager, DEFAULT_CONFIG, formatHotkey, type AppConfig } from './app';
 export { SettingsModal } from './settings-modal';

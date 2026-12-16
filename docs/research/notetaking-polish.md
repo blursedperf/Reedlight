@@ -28,7 +28,7 @@ screen. *Medium.*
 **V2. The title is shown three times.** Tab, header band and the name-as-title above the text all say "Week 3
 lecture" (and often the first heading does too). Keep the tab and the title above the text; use the header band for
 **where the note is**: *Torts › Negligence*, each part opening that subject or topic in Units. That turns a
-redundant line into context that is otherwise only in the Docket. *Small.*
+redundant line into context that is otherwise only in the Jetty. *Small.*
 
 **V3. Edit and reading views style text differently.** Bold is white in edit mode and orange in reading view;
 italics white and green; headings have a rule under them only when reading; task boxes sit at different indents.
@@ -52,9 +52,9 @@ the white page is the brightest thing on screen. ![](img/reading-beside-pdf.png)
 superscript number with the footnote's text on hover. The AGLC4 plugin relies on the syntax, so the change must
 leave the text and the plugin's underlines alone. *Medium (needs checking with the plugin).*
 
-**V8. Docket details.** While search results are shown, the last panel's tab (e.g. *Outline*) stays highlighted, as
+**V8. Jetty details.** While search results are shown, the last panel's tab (e.g. *Outline*) stays highlighted, as
 if it were what the results belong to; highlight no tab while searching. The keys row at the bottom could be hidden
-once the user has used the Docket for a while (a setting). *Small.*
+once the user has used the Jetty for a while (a setting). *Small.*
 
 ## 3. Workflow
 
@@ -76,7 +76,7 @@ open, quote into the one beside the PDF.
 
 **W5. Keys for everyday formatting.** Bold, italics and links have keys; highlight, strikethrough, code and tasks
 do not. Add Mod+Shift+H (highlight), Mod+Enter (toggle a task box: the most frequent action in a checklist), and
-Alt+1 … Alt+6 for heading levels (Mod+1 … 9 are the Docket's panels).
+Alt+1 … Alt+6 for heading levels (Mod+1 … 9 are the Jetty's panels).
 
 **W6. A word target in the status bar.** Essays have limits. With `words: 3000` in a note's properties (the Outline
 to Draft plugin already uses it), the status bar shows *1,374 / 3,000* and turns amber near the limit and red past
@@ -99,7 +99,7 @@ name teach people to ignore the spellchecker.
 | B4 / W8 names | **Done.** Words in note and file names, and in the authorities found in the note (parties, short titles, authors), are accepted with their possessives; *Skip names* (on by default) leaves capitalised words mid-sentence alone. Finding authorities costs ~5 ms per edit on a 59,000-character note (cached per document version). |
 
 | V1 properties table | **Done.** `properties-editor.ts`: a block widget over the frontmatter (a state field, as block replacements must be); shown as YAML while the selection is in it; invalid YAML always as written. A cursor at position 0 (where notes open) does not count as editing. |
-| V2 header trail | **Done.** `MarkdownView.updateTitle`: subject › topic, each part firing `reveal-folder`, which the Docket shows in Units. |
+| V2 header trail | **Done.** `MarkdownView.updateTitle`: subject › topic, each part firing `reveal-folder`, which the Jetty shows in Units. |
 | V3 one set of styles | **Done.** The cause of plain bold and italics in lists was `.cm-list { color: inherit }` overriding them (every token in a list also carries `cm-list`); removed. H1/H2 lines get the reading view's rule. |
 
 Smoke check: *live preview: citation brackets are not links, punctuation stays with its link, embeds take their
@@ -116,7 +116,7 @@ line*.
 | 5 | V5 source chips, W3 timestamp options, W4 quote feedback | Finish the recording and PDF workflows | M |
 | 6 | W1 scaffolds and W2 lecture notes | The largest saving; builds on 1–5 | M–L |
 | 7 | V4 themed player with ticks, V6 PDF chrome and dark pages | Polish for long sessions | M |
-| 8 | V7 footnotes, V8 Docket details, W7 focus mode | Refinements | S–M |
+| 8 | V7 footnotes, V8 Jetty details, W7 focus mode | Refinements | S–M |
 
 Each should come with a smoke or unit check (B1: an AGLC4 line has no `.cm-link`; B2: punctuation stays on the
 link's line; B3: "café" accepted; V1: no YAML text visible away from the cursor) and, where the screen changes,

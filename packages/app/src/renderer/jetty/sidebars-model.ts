@@ -1,9 +1,9 @@
 /**
- * Pure state helpers for Docket docking (top tray vs. collapsible left/right sidebar) and panels
+ * Pure state helpers for Jetty docking (top tray vs. collapsible left/right sidebar) and panels
  * dragged out and pinned as collapsible left/right sidebars. Kept free of DOM so it is unit-tested.
  */
 
-export type DocketDock = 'top' | 'left' | 'right';
+export type JettyDock = 'top' | 'left' | 'right';
 export type SidebarSide = 'left' | 'right';
 
 export interface PinnedSidebarState {
@@ -17,17 +17,17 @@ export interface PinnedSidebarState {
 	width: number;
 }
 
-export interface DocketSidebarsConfig {
+export interface JettySidebarsConfig {
 	left: PinnedSidebarState;
 	right: PinnedSidebarState;
 }
 
 export const MIN_SIDEBAR_WIDTH = 176;
 export const MAX_SIDEBAR_WIDTH = 560;
-export const DEFAULT_DOCKET_SIDEBAR_WIDTH = 240;
+export const DEFAULT_JETTY_SIDEBAR_WIDTH = 240;
 export const DEFAULT_PINNED_SIDEBAR_WIDTH = 220;
 
-export function parseDocketDock(raw: unknown): DocketDock {
+export function parseJettyDock(raw: unknown): JettyDock {
 	return raw === 'left' || raw === 'right' ? raw : 'top';
 }
 
@@ -40,7 +40,7 @@ export function emptySideState(width = DEFAULT_PINNED_SIDEBAR_WIDTH): PinnedSide
 	return { panels: [], active: null, collapsed: false, width };
 }
 
-export function emptySidebarsConfig(): DocketSidebarsConfig {
+export function emptySidebarsConfig(): JettySidebarsConfig {
 	return { left: emptySideState(), right: emptySideState() };
 }
 
@@ -64,8 +64,8 @@ function parseSide(raw: unknown): PinnedSidebarState {
 	};
 }
 
-/** Read `app.config.docketSidebars` tolerantly (missing or malformed entries fall back cleanly). */
-export function parseSidebarsConfig(raw: unknown): DocketSidebarsConfig {
+/** Read `app.config.jettySidebars` tolerantly (missing or malformed entries fall back cleanly). */
+export function parseSidebarsConfig(raw: unknown): JettySidebarsConfig {
 	const r = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
 	const left = parseSide(r.left);
 	const rightRaw = parseSide(r.right);
@@ -76,7 +76,7 @@ export function parseSidebarsConfig(raw: unknown): DocketSidebarsConfig {
 }
 
 /** Which side `panelId` is currently pinned to, or null. */
-export function pinnedSideOf(cfg: DocketSidebarsConfig, panelId: string): SidebarSide | null {
+export function pinnedSideOf(cfg: JettySidebarsConfig, panelId: string): SidebarSide | null {
 	const id = panelId;
 	if (cfg.left.panels.includes(id)) return 'left';
 	if (cfg.right.panels.includes(id)) return 'right';
@@ -84,7 +84,7 @@ export function pinnedSideOf(cfg: DocketSidebarsConfig, panelId: string): Sideba
 }
 
 /** Pin `panelId` to `side` (moving it if pinned on the other side), select it, and expand that side. */
-export function pinPanelToSide(cfg: DocketSidebarsConfig, panelId: string, side: SidebarSide): DocketSidebarsConfig {
+export function pinPanelToSide(cfg: JettySidebarsConfig, panelId: string, side: SidebarSide): JettySidebarsConfig {
 	const id = panelId;
 	const other: SidebarSide = side === 'left' ? 'right' : 'left';
 	const otherPanels = cfg[other].panels.filter((p) => p !== id);
@@ -98,7 +98,7 @@ export function pinPanelToSide(cfg: DocketSidebarsConfig, panelId: string, side:
 }
 
 /** Remove `panelId` from whichever sidebar holds it. */
-export function unpinPanel(cfg: DocketSidebarsConfig, panelId: string): DocketSidebarsConfig {
+export function unpinPanel(cfg: JettySidebarsConfig, panelId: string): JettySidebarsConfig {
 	const id = panelId;
 	const drop = (s: PinnedSidebarState): PinnedSidebarState => {
 		if (!s.panels.includes(id)) return s;
@@ -110,7 +110,7 @@ export function unpinPanel(cfg: DocketSidebarsConfig, panelId: string): DocketSi
 }
 
 /** Reorder a pinned panel within `side` before `beforeId`. */
-export function reorderSidebarPanel(cfg: DocketSidebarsConfig, side: SidebarSide, panelId: string, beforeId: string): DocketSidebarsConfig {
+export function reorderSidebarPanel(cfg: JettySidebarsConfig, side: SidebarSide, panelId: string, beforeId: string): JettySidebarsConfig {
 	const id = panelId;
 	const target = beforeId;
 	const s = cfg[side];
@@ -122,7 +122,7 @@ export function reorderSidebarPanel(cfg: DocketSidebarsConfig, side: SidebarSide
 }
 
 /** Select `panelId` on `side` and expand that sidebar. */
-export function selectSidebarPanel(cfg: DocketSidebarsConfig, side: SidebarSide, panelId: string): DocketSidebarsConfig {
+export function selectSidebarPanel(cfg: JettySidebarsConfig, side: SidebarSide, panelId: string): JettySidebarsConfig {
 	const id = panelId;
 	const s = cfg[side];
 	if (!s.panels.includes(id)) return cfg;
@@ -130,13 +130,13 @@ export function selectSidebarPanel(cfg: DocketSidebarsConfig, side: SidebarSide,
 }
 
 /** Toggle (or explicitly set) collapsed state for `side`. */
-export function toggleSidebarCollapsed(cfg: DocketSidebarsConfig, side: SidebarSide, collapsed?: boolean): DocketSidebarsConfig {
+export function toggleSidebarCollapsed(cfg: JettySidebarsConfig, side: SidebarSide, collapsed?: boolean): JettySidebarsConfig {
 	const s = cfg[side];
 	if (!s.panels.length) return cfg;
 	return { ...cfg, [side]: { ...s, collapsed: collapsed ?? !s.collapsed } };
 }
 
 /** Set width for `side`, clamped to safe bounds. */
-export function setSidebarWidth(cfg: DocketSidebarsConfig, side: SidebarSide, width: number): DocketSidebarsConfig {
+export function setSidebarWidth(cfg: JettySidebarsConfig, side: SidebarSide, width: number): JettySidebarsConfig {
 	return { ...cfg, [side]: { ...cfg[side], width: clampSidebarWidth(width, cfg[side].width) } };
 }

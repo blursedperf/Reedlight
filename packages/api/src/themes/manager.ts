@@ -64,7 +64,7 @@ export function accentVars(hex: string): Record<string, string> | null {
 }
 
 /** Light mode's dark Jetty, sidebars and dialogs (the app's stylesheet gives them their own dark tokens), unless they take the theme's colours. */
-const DARK_CHROME = 'body.theme-light:not(.light-chrome) :is(.docket, .docket-sidebar-rail, .docket-pinned-sidebar, .modal)';
+const DARK_CHROME = 'body.theme-light:not(.light-chrome) :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal)';
 /** The lightest of those surfaces, which the accent must stand out on. */
 const DARK_CHROME_SURFACE: [number, number, number] = [0x13, 0x25, 0x2c];
 

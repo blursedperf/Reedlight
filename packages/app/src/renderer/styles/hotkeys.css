@@ -13,7 +13,7 @@
 .hotkey-pill-remove .svg-icon { width: 12px; height: 12px; }
 .hotkey-none { font-size: var(--text-xs); color: var(--text-faint); }
 /* The list of commands is long: rows only as tall as a hotkey. */
-.setting-item.mod-hotkeys:not(.mod-docket-key) { padding: var(--space-1) 0; min-height: var(--header-band); }
+.setting-item.mod-hotkeys:not(.mod-jetty-key) { padding: var(--space-1) 0; min-height: var(--header-band); }
 .is-recording-hotkey {
 	width: auto; padding: 0 var(--space-2); font-family: var(--font-chrome); font-size: var(--text-xs);
 	color: var(--fen-blue-text); background: rgba(var(--fen-blue-rgb), 0.16); border-color: var(--fen-blue); outline: none;

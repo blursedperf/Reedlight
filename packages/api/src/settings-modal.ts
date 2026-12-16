@@ -78,7 +78,7 @@ export class SettingsModal extends Modal {
 	 */
 	/**
 	 * Every setting by page: its name and description, read by drawing each page off screen (as the
-	 * settings search does). For the Docket's search. Empty while the dialog is open.
+	 * settings search does). For the Jetty's search. Empty while the dialog is open.
 	 */
 	listSettings(): { tabId: string; tabName: string; name: string; desc: string }[] {
 		if (this.isOpen) return [];

@@ -36,7 +36,7 @@ Every colour in the app comes from the `--fen-*` tokens, set per mode on `body.t
 ```css
 body.theme-dark {
 	--fen-bg: #0f1115;          /* editor background */
-	--fen-bg-alt: #0a0c0f;      /* the Docket, dialogs and menus */
+	--fen-bg-alt: #0a0c0f;      /* the Jetty, dialogs and menus */
 	--fen-blue: #7aa2f7;        /* accent */
 	--fen-blue-rgb: 122, 162, 247;
 	--fen-blue-text: #7aa2f7;   /* accent as text: keep 4.5:1 against --fen-bg */

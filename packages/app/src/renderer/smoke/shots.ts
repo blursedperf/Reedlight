@@ -3,7 +3,7 @@ import { type App, MarkdownView, Platform, saveAttachment, type TFile, topModal,
 import { isExamplePond, runExampleCheck } from '../example-check';
 import { enableSuitePlugins, sleep, until } from './harness';
 import { subjectsStore } from '../subjects-store';
-import { revealInSubjects } from '../docket/panels/subjects';
+import { revealInSubjects } from '../jetty/panels/subjects';
 import { applyKeyboard } from '../layout-mode';
 import { LongPress } from '../long-press';
 
@@ -31,7 +31,7 @@ export async function runShots(app: App): Promise<void> {
 	document.querySelectorAll('.notice').forEach((n) => n.detach());
 	// Light mode throughout (these pictures are also the website's), except the dark palettes, shown in dark mode.
 	await app.setConfig('theme', 'light');
-	(app as unknown as { docketUI: { dismissHint(): void } }).docketUI.dismissHint();
+	(app as unknown as { jettyUI: { dismissHint(): void } }).jettyUI.dismissHint();
 	await shot('01-main-crisp-light');
 	await app.setConfig('theme', 'dark');
 	await shot('01-main-crisp-dark');
@@ -78,16 +78,16 @@ export async function runShots(app: App): Promise<void> {
 	await app.setConfig('iconWeight', 'regular');
 	const view = workspace.getActiveViewOfType(MarkdownView);
 	if (view) { await view.setMode('preview'); await shot('06-reading-view'); await view.setMode('source'); }
-	// The Docket replaces the palette, the switcher and the file menu (Phase 6).
+	// The Jetty replaces the palette, the switcher and the file menu (Phase 6).
 	type Ui = { open(o?: { query?: string; panel?: string }): number; close(hide?: boolean): void };
-	const dock = () => (app as unknown as { docketUI: Ui }).docketUI;
+	const dock = () => (app as unknown as { jettyUI: Ui }).jettyUI;
 	dock().open({ query: '>' });
-	await shot('07-docket-commands');
+	await shot('07-jetty-commands');
 	dock().close(true);
 	dock().open({ query: 'second' });
 	await sleep(50);
-	document.querySelector<HTMLInputElement>('.docket-input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-	await shot('09-docket-note-actions');
+	document.querySelector<HTMLInputElement>('.jetty-input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+	await shot('09-jetty-note-actions');
 	dock().close(true);
 	app.setting.openTabById('appearance');
 	await shot('10-settings-appearance');
@@ -132,47 +132,47 @@ export async function runShots(app: App): Promise<void> {
 	if (mark) { const r = mark.getBoundingClientRect(); mark.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 4, clientY: r.top + r.height / 2 })); }
 	await shot('22-spelling');
 	document.querySelector('.menu')?.detach();
-	// The Docket (preview).
-	await app.setConfig('docket', true);
-	type DocketUI = { open(o?: { panel?: string; query?: string }): number; close(hide?: boolean): void; toggleMode(): void };
-	const docket = (app as unknown as { docketUI: DocketUI }).docketUI;
+	// The Jetty (preview).
+	await app.setConfig('jetty', true);
+	type JettyUI = { open(o?: { panel?: string; query?: string }): number; close(hide?: boolean): void; toggleMode(): void };
+	const jetty = (app as unknown as { jettyUI: JettyUI }).jettyUI;
 	const essay = app.vault.getFileByPath('AGLC4 example essay.md');
 	if (essay) await workspace.getLeaf(false).openFile(essay);
 	await sleep(300);
-	docket.open({ query: 'mabo' });
-	await shot('23-docket-search');
-	docket.close(true);
+	jetty.open({ query: 'mabo' });
+	await shot('23-jetty-search');
+	jetty.close(true);
 	// Settings › Appearance › Jetty and dialogs: light, as the theme.
 	await app.setConfig('chromeColours', 'theme');
-	docket.open({ query: 'mabo' });
+	jetty.open({ query: 'mabo' });
 	await shot('57-jetty-light');
-	docket.close(true);
+	jetty.close(true);
 	await app.setConfig('chromeColours', 'dark');
-	docket.open({ query: '>split' });
-	await shot('24-docket-commands');
-	docket.close(true);
-	docket.open({ query: 'second' });
+	jetty.open({ query: '>split' });
+	await shot('24-jetty-commands');
+	jetty.close(true);
+	jetty.open({ query: 'second' });
 	await sleep(50);
-	document.querySelector<HTMLInputElement>('.docket-input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-	await shot('25-docket-actions');
-	docket.close(true);
+	document.querySelector<HTMLInputElement>('.jetty-input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+	await shot('25-jetty-actions');
+	jetty.close(true);
 	const ecm = workspace.getActiveViewOfType(MarkdownView)?.editor.cm;
 	const at = ecm?.state.doc.toString().indexOf('Mabo v Queensland') ?? -1;
 	if (ecm && at >= 0) { ecm.dispatch({ selection: { anchor: at + 2 } }); ecm.focus(); }
-	docket.open();
-	await shot('26-docket-authorities');
-	docket.close(true);
-	docket.toggleMode();
-	docket.open({ panel: 'core:outline' });
-	await shot('27-docket-pinned-outline');
-	docket.toggleMode();
-	docket.close(true);
+	jetty.open();
+	await shot('26-jetty-authorities');
+	jetty.close(true);
+	jetty.toggleMode();
+	jetty.open({ panel: 'core:outline' });
+	await shot('27-jetty-pinned-outline');
+	jetty.toggleMode();
+	jetty.close(true);
 	for (const n of document.querySelectorAll(".notice")) n.remove(); // the "pinned" notices
-	docket.open({ query: 'native title' });
+	jetty.open({ query: 'native title' });
 	await sleep(50);
-	(docket as unknown as { showAll(type: string): void }).showAll('Notes');
-	await shot('28-docket-full-text');
-	docket.close(true);
+	(jetty as unknown as { showAll(type: string): void }).showAll('Notes');
+	await shot('28-jetty-full-text');
+	jetty.close(true);
 	// Whole-Tree Search (~): outlines with their heading, parents and children; a long line cut around the word found.
 	const outline = await app.vault.create('Torts outline.md', [
 		'# Negligence', '',
@@ -186,20 +186,20 @@ export async function runShots(app: App): Promise<void> {
 		'',
 	].join('\n'));
 	await until(() => app.search.index.has(outline.path), 3000);
-	docket.open({ query: '~foresee' });
+	jetty.open({ query: '~foresee' });
 	await sleep(300);
-	await shot('46-docket-whole-tree');
-	docket.close(true);
+	await shot('46-jetty-whole-tree');
+	jetty.close(true);
 	// Pomodoro Flashcards: the Study panel, then the study view on a case brief's cards.
 	await app.vault.create('Donoghue v Stevenson brief.md', '---\ntype: case-brief\n---\n# Donoghue v Stevenson\n\n## Facts\n\nA snail in a bottle of ginger beer.\n\n## Held\n\nFor the pursuer, by a majority.\n\n## Ratio\n\nA manufacturer owes a duty of care to the ultimate consumer.\n');
 	await app.vault.create('Torts cards.md', '---\ndeck: Torts\n---\nWhat are the elements of negligence? :: Duty, breach, damage.\n\nNegligence needs {{c1::a duty of care}}, {{c2::breach}} and {{c3::damage}}.\n');
 	const pf = app.plugins.getPlugin('pomodoro-flashcards') as unknown as { cards: unknown[]; studyDeck(d: string, m: string): Promise<void> } | null;
 	if (pf) {
 		await until(() => pf.cards.length >= 6, 4000);
-		docket.open({ panel: 'pomodoro-flashcards:study' });
+		jetty.open({ panel: 'pomodoro-flashcards:study' });
 		await sleep(250);
-		await shot('47-docket-study');
-		docket.close(true);
+		await shot('47-jetty-study');
+		jetty.close(true);
 		const before = app.workspace.activeLeaf;
 		await pf.studyDeck('ALL', 'due');
 		await sleep(400);
@@ -211,35 +211,35 @@ export async function runShots(app: App): Promise<void> {
 		await sleep(100);
 	}
 	type Panels = { showPanel(id: string): void; refreshPanel(i?: number): Promise<void> };
-	const dp = docket as unknown as Panels;
+	const dp = jetty as unknown as Panels;
 	if (ecm) { ecm.dispatch({ selection: { anchor: 0 } }); ecm.focus(); }
-	docket.open({ panel: 'core:authorities' });
+	jetty.open({ panel: 'core:authorities' });
 	await sleep(200);
-	await shot('29-docket-authorities-all');
+	await shot('29-jetty-authorities-all');
 	dp.showPanel('core:cite');
 	await sleep(100);
-	[...document.querySelectorAll<HTMLElement>('.docket-panel .docket-item')].find((r) => r.textContent?.includes('Case (reported)'))?.click();
+	[...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-item')].find((r) => r.textContent?.includes('Case (reported)'))?.click();
 	await sleep(150);
-	const setField = (name: string, v: string) => { const i = document.querySelector<HTMLInputElement>(`.docket-form [name="${name}"]`); if (i) { i.value = v; i.dispatchEvent(new Event('input')); } };
+	const setField = (name: string, v: string) => { const i = document.querySelector<HTMLInputElement>(`.jetty-form [name="${name}"]`); if (i) { i.value = v; i.dispatchEvent(new Event('input')); } };
 	setField('name', 'Example v Commonwealth'); setField('year', '1999'); setField('volume', '200'); setField('report', 'CLR'); setField('page', '10'); setField('short', 'Example'); setField('pinpoint', '15');
 	(document.activeElement as HTMLElement | null)?.blur();
-	await shot('30-docket-cite');
-	document.querySelector('.docket-form')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+	await shot('30-jetty-cite');
+	document.querySelector('.jetty-form')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
 	await app.vault.createFolder('Torts/Negligence').catch(() => undefined);
 	await app.vault.create('Torts/Negligence/Week 2 duty.md', '').catch(() => undefined);
 	await app.vault.create('Torts/Negligence/Week 10 breach.md', '').catch(() => undefined);
 	(app.workspace as unknown as { getActiveFile(): unknown });
 	dp.showPanel('core:subjects');
 	await sleep(150);
-	[...document.querySelectorAll<HTMLElement>('.docket-panel .docket-item')].find((r) => r.textContent?.startsWith('Torts'))?.click();
+	[...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-item')].find((r) => r.textContent?.startsWith('Torts'))?.click();
 	await sleep(100);
-	[...document.querySelectorAll<HTMLElement>('.docket-panel .docket-item')].find((r) => r.textContent?.startsWith('Negligence'))?.click();
+	[...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-item')].find((r) => r.textContent?.startsWith('Negligence'))?.click();
 	await sleep(150);
-	await shot('31-docket-subjects');
+	await shot('31-jetty-subjects');
 	dp.showPanel('core:homebase');
 	await sleep(150);
-	await shot('32-docket-homebase');
-	docket.close(true);
+	await shot('32-jetty-homebase');
+	jetty.close(true);
 	// Tiling: three panes, then the Layout panel over them.
 	const first = workspace.activeLeaf!;
 	const right = await workspace.duplicateLeaf(first, 'vertical');
@@ -248,13 +248,13 @@ export async function runShots(app: App): Promise<void> {
 	workspace.setActiveLeaf(first, { focus: true });
 	await sleep(300);
 	await shot('33-tiling-three-panes');
-	docket.open({ panel: 'core:layout' });
+	jetty.open({ panel: 'core:layout' });
 	await sleep(150);
-	await shot('34-docket-layout');
-	docket.close(true);
-	docket.open({ query: '?' });
-	await shot('35-docket-cheat-sheet');
-	docket.close(true);
+	await shot('34-jetty-layout');
+	jetty.close(true);
+	jetty.open({ query: '?' });
+	await shot('35-jetty-cheat-sheet');
+	jetty.close(true);
 	// Locking: the Security settings page, Units with a locked note, and the unlock dialog.
 	// Live preview: only what the cursor touches shows its Markdown; lists laid out as in reading view.
 	{
@@ -317,8 +317,8 @@ export async function runShots(app: App): Promise<void> {
 		window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
 		app.commands.executeCommandById('task-docket:open');
 		await sleep(300);
-		await shot('44-docket-tasks');
-		docket.close(true);
+		await shot('44-jetty-tasks');
+		jetty.close(true);
 		// The note exported to PDF, opened in Fen's PDF viewer.
 		app.commands.executeCommandById('app:export-pdf', { file: note });
 		if (await until(() => !!app.vault.getFileByPath('Properties and links.pdf'), 15000)) {
@@ -424,15 +424,15 @@ export async function runShots(app: App): Promise<void> {
 		field?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
 		await sleep(100);
 		// The Properties panel in the Jetty: court opened to its values, HCA to its notes.
-		docket.open({ panel: 'database:properties' });
+		jetty.open({ panel: 'database:properties' });
 		await sleep(200);
-		const item = (t: string) => [...document.querySelectorAll<HTMLElement>('.docket-panel .docket-item')].find((o) => o.querySelector('.docket-option-title')?.textContent === t);
+		const item = (t: string) => [...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-item')].find((o) => o.querySelector('.jetty-option-title')?.textContent === t);
 		item('court')?.click();
 		await sleep(150);
 		item('HCA')?.click();
 		await sleep(150);
-		await shot('55-docket-properties');
-		docket.close(true);
+		await shot('55-jetty-properties');
+		jetty.close(true);
 		// A database in a note: the file's "To review" view embedded, and a block of its own.
 		const page = await app.vault.create('Torts cases/Reading list.md', '# Reading list\n\nCases still to brief:\n\n```base\nfilters: file.inFolder("Torts cases") && briefed == false\nviews:\n  - type: table\n    name: To brief\n    order: [file.name, note.court, note.review]\n    sort:\n      - property: note.review\n        direction: ASC\n```\n');
 		const pageLeaf = app.workspace.getLeaf('tab');
@@ -463,22 +463,22 @@ export async function runShots(app: App): Promise<void> {
 	await subjectsStore(app).replace({ Torts: 'subject', 'Torts/Negligence': 'topic' });
 	revealInSubjects('Torts/Negligence');
 	document.querySelectorAll('.notice').forEach((n) => n.detach());
-	docket.open({ panel: 'core:subjects' });
+	jetty.open({ panel: 'core:subjects' });
 	await sleep(150);
-	[...document.querySelectorAll<HTMLElement>('.docket-panel .docket-item')].find((r) => r.textContent?.startsWith('Client matter'))?.scrollIntoView({ block: 'center' });
+	[...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-item')].find((r) => r.textContent?.startsWith('Client matter'))?.scrollIntoView({ block: 'center' });
 	await shot('37-subjects-locked-note');
-	docket.close(true);
+	jetty.close(true);
 	void app.lock.requestUnlock();
 	await sleep(150);
 	await shot('38-unlock');
 	topModal()?.close();
 	workspace.mergeAllPanes();
-	await app.setConfig('docket', false);
+	await app.setConfig('jetty', false);
 	app.host.app.smokeReport?.({ ok: true, checks: [], notices: [] });
 }
 
 /**
- * The iPhone's screens (docs/mobile/PLAN.md, Phase 2), in an iPhone-sized window: portrait, the Docket's sheet,
+ * The iPhone's screens (docs/mobile/PLAN.md, Phase 2), in an iPhone-sized window: portrait, the Jetty's sheet,
  * writing with the keyboard up (its room left empty: a snapshot of the page does not show the system keyboard),
  * Open tabs, a long-press menu and settings. References in test/visual/ios/ (npm run shots:ios -w @fen/ios).
  */
@@ -486,7 +486,7 @@ async function runPhoneShots(app: App): Promise<void> {
 	const shot = async (name: string) => { await sleep(400); await app.host.app.capture?.(name); };
 	const { workspace, commands } = app;
 	await enableSuitePlugins(app);
-	const docket = (app as unknown as { docketUI: { open(o?: { panel?: string; query?: string }): void; close(hide?: boolean): void; dismissHint(): void } }).docketUI;
+	const jetty = (app as unknown as { jettyUI: { open(o?: { panel?: string; query?: string }): void; close(hide?: boolean): void; dismissHint(): void } }).jettyUI;
 	await until(() => app.spellchecker.ready, 15000);
 	// Light mode, as the desktop screens.
 	await app.setConfig('theme', 'light');
@@ -494,18 +494,18 @@ async function runPhoneShots(app: App): Promise<void> {
 	await until(() => workspace.getActiveFile()?.basename === 'AGLC4 example essay', 8000);
 	await sleep(800);
 	document.querySelectorAll('.notice').forEach((n) => n.detach());
-	docket.dismissHint();
+	jetty.dismissHint();
 	(document.activeElement as HTMLElement | null)?.blur();
 	await shot('01-phone-note');
-	docket.open();
+	jetty.open();
 	await sleep(250);
 	(document.activeElement as HTMLElement | null)?.blur();
-	await shot('02-phone-docket');
-	docket.open({ panel: 'core:subjects' });
+	await shot('02-phone-jetty');
+	jetty.open({ panel: 'core:subjects' });
 	await sleep(250);
 	(document.activeElement as HTMLElement | null)?.blur();
-	await shot('03-phone-docket-subjects');
-	docket.close(true);
+	await shot('03-phone-jetty-subjects');
+	jetty.close(true);
 	// Writing: the keyboard's room at the foot, the toolbar on it.
 	const view = workspace.getActiveViewOfType(MarkdownView);
 	if (view) {
@@ -549,10 +549,10 @@ async function runStoreShots(app: App): Promise<void> {
 	const blur = () => (document.activeElement as HTMLElement | null)?.blur();
 	const { workspace, vault, commands } = app;
 	await enableSuitePlugins(app);
-	const docket = (app as unknown as { docketUI: { open(o?: { panel?: string; query?: string }): void; close(hide?: boolean): void; dismissHint(): void } }).docketUI;
+	const jetty = (app as unknown as { jettyUI: { open(o?: { panel?: string; query?: string }): void; close(hide?: boolean): void; dismissHint(): void } }).jettyUI;
 	await until(() => app.spellchecker.ready, 15000);
 	await app.setConfig('theme', 'light');
-	docket.dismissHint();
+	jetty.dismissHint();
 
 	// A subject, a topic, a case brief and an outline with flashcards.
 	for (const f of ['Torts', 'Torts/Negligence']) if (!vault.getFolderByPath(f)) await vault.createFolder(f);
@@ -586,26 +586,26 @@ async function runStoreShots(app: App): Promise<void> {
 	await sleep(400);
 	blur();
 	await shot('01-store-case-brief');
-	// 2. The Docket: subjects and topics, and their notes.
-	docket.open({ panel: 'core:subjects' });
+	// 2. The Jetty: subjects and topics, and their notes.
+	jetty.open({ panel: 'core:subjects' });
 	await sleep(400);
 	blur();
 	await shot('02-store-subjects');
-	docket.close(true);
+	jetty.close(true);
 	// 3. Citations: the essay's authorities.
 	if (essay) await workspace.getLeaf(false).openFile(essay);
 	await sleep(400);
-	docket.open({ panel: 'core:authorities' });
+	jetty.open({ panel: 'core:authorities' });
 	await sleep(400);
 	blur();
 	await shot('03-store-authorities');
-	docket.close(true);
+	jetty.close(true);
 	// 4. Searching outlines: the branch around the words.
-	docket.open({ query: '~foresee' });
+	jetty.open({ query: '~foresee' });
 	await sleep(600);
 	blur();
 	await shot('04-store-outlines');
-	docket.close(true);
+	jetty.close(true);
 	// 5. Studying the brief's cards.
 	const pf = app.plugins.getPlugin('pomodoro-flashcards') as unknown as { cards: unknown[]; studyDeck(d: string, m: string): Promise<void> } | null;
 	if (pf) {

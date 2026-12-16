@@ -25,7 +25,7 @@ export default class DailyPlannerPlugin extends Plugin {
 		this.store = new DailyPlannerStore(this.app, () => this.settings);
 
 		// Register the Daily plank in the Jetty.
-		this.registerDocketPanel(dailyPanel(this, this.panelState));
+		this.registerJettyPanel(dailyPanel(this, this.panelState));
 
 		// Register the Daily Planner workspace tab view.
 		this.registerView(VIEW_TYPE_DAILY_PLANNER, (leaf) => new DailyPlannerView(leaf, this));
@@ -47,7 +47,7 @@ export default class DailyPlannerPlugin extends Plugin {
 			id: 'open-plank',
 			name: 'Open Daily plank',
 			icon: 'calendar-days',
-			callback: () => { this.app.docket.showPanel(`${this.manifest.id}:${DAILY_PANEL}`); },
+			callback: () => { this.app.jetty.showPanel(`${this.manifest.id}:${DAILY_PANEL}`); },
 		});
 
 		this.addCommand({
@@ -171,7 +171,7 @@ export default class DailyPlannerPlugin extends Plugin {
 	}, 400, true);
 
 	public refreshAll(): void {
-		this.app.docket.refreshPanel(`${this.manifest.id}:${DAILY_PANEL}`);
+		this.app.jetty.refreshPanel(`${this.manifest.id}:${DAILY_PANEL}`);
 		for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_DAILY_PLANNER)) {
 			if (leaf.view instanceof DailyPlannerView) {
 				leaf.view.refresh();

@@ -225,47 +225,47 @@
 	}
 }
 
-.docket-item.docket-chip.dp-chip-primary {
+.jetty-item.jetty-chip.dp-chip-primary {
 	color: var(--fen-blue-text);
 	background: rgba(var(--fen-blue-rgb), 0.14);
 }
 
-.docket-item.docket-chip.dp-chip-primary .docket-option-icon {
+.jetty-item.jetty-chip.dp-chip-primary .jetty-option-icon {
 	color: var(--fen-blue-text);
 }
 
-.docket-item.docket-chip.dp-chip-warn {
+.jetty-item.jetty-chip.dp-chip-warn {
 	color: var(--text-warning);
 	background: color-mix(in srgb, var(--fen-orange) 14%, transparent);
 }
 
-.docket-item.docket-chip.dp-chip-warn .docket-option-icon {
+.jetty-item.jetty-chip.dp-chip-warn .jetty-option-icon {
 	color: var(--text-warning);
 }
 
-.daily-planner-plank .docket-section-wrap.is-today .docket-section-title {
+.daily-planner-plank .jetty-section-wrap.is-today .jetty-section-title {
 	color: var(--text-accent);
 }
 
-.daily-planner-plank .docket-section-wrap.is-overdue .docket-section-title {
+.daily-planner-plank .jetty-section-wrap.is-overdue .jetty-section-title {
 	color: var(--text-error);
 }
 
-.dp-plank-row.is-done .docket-option-title {
+.dp-plank-row.is-done .jetty-option-title {
 	text-decoration: line-through;
 	color: var(--text-muted);
 }
 
-.dp-plank-row.is-overdue .docket-badge {
+.dp-plank-row.is-overdue .jetty-badge {
 	color: var(--text-error);
 }
 
-.dp-plank-row.is-overdue .docket-option-icon {
+.dp-plank-row.is-overdue .jetty-option-icon {
 	color: var(--text-error);
 }
 
-.dp-plank-row.is-p5 .docket-option-icon,
-.dp-plank-row.is-p4 .docket-option-icon {
+.dp-plank-row.is-p5 .jetty-option-icon,
+.dp-plank-row.is-p4 .jetty-option-icon {
 	color: var(--text-warning);
 }
 

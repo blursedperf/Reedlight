@@ -15,7 +15,7 @@ import type { ViewCreator } from './workspace';
 import type { Palette } from './themes/palettes';
 import type { KeyContext } from './keymap';
 import type { TFile } from './files';
-import type { DocketPanel, ResultAction, SearchProvider } from './docket-registry';
+import type { JettyPanel, ResultAction, SearchProvider } from './jetty-registry';
 
 export type PluginManifest = PluginManifestData;
 export type Modifier = 'Mod' | 'Ctrl' | 'Meta' | 'Shift' | 'Alt';
@@ -42,7 +42,7 @@ export interface CommandContext {
 export interface Command {
 	/** Namespaced: "app:new-note", "<pluginId>:<name>". */
 	id: string;
-	/** Shown in the Docket and command palette. */
+	/** Shown in the Jetty and command palette. */
 	name: string;
 	icon?: string;
 	/** Default shortcuts (the user can change them). */
@@ -50,9 +50,9 @@ export interface Command {
 	/** Other names and words to match when searching for the command. */
 	aliases?: string[];
 	keywords?: string[];
-	/** Group in the Docket: Notes, Files, Layout, Edit, View, Search, Cite, Pond, App … */
+	/** Group in the Jetty: Notes, Files, Layout, Edit, View, Search, Cite, Pond, App … */
 	section?: string;
-	/** Where its shortcuts work. Global (default), only in the editor, or only with the Docket open. */
+	/** Where its shortcuts work. Global (default), only in the editor, or only with the Jetty open. */
 	context?: KeyContext;
 	/** Available now? Without it, the callbacks' own checks decide. */
 	when?: (ctx: CommandContext) => boolean;
@@ -79,7 +79,7 @@ export interface Command {
 
 /** Base class of a plugin. `main.js` exports a subclass as its default export. */
 /**
- * A command's name where its section is shown beside it (the Docket, Hotkeys): without a "Section: " the name starts
+ * A command's name where its section is shown beside it (the Jetty, Hotkeys): without a "Section: " the name starts
  * with, so a plugin's commands read "Insert footnote", not "AGLC4 Citations: Insert footnote", next to "AGLC4 Citations".
  */
 export function commandLabel(c: Pick<Command, 'name' | 'section'>): string {
@@ -112,29 +112,29 @@ export abstract class Plugin extends Component {
 		return full;
 	}
 
-	/** The same as `addCommand`, by the Docket plan's name. */
+	/** The same as `addCommand`, by the Jetty plan's name. */
 	registerCommand(command: Command): Command {
 		return this.addCommand(command);
 	}
 
-	/** A panel in the Docket (Mod+number). Removed when the plugin is unloaded. */
-	registerDocketPanel(panel: DocketPanel): DocketPanel {
-		const full: DocketPanel = { ...panel, id: `${this.manifest.id}:${panel.id}`, source: `plugin:${this.manifest.id}` };
-		this.register(this.app.docket.addPanel(full));
+	/** A panel in the Jetty (Mod+number). Removed when the plugin is unloaded. */
+	registerJettyPanel(panel: JettyPanel): JettyPanel {
+		const full: JettyPanel = { ...panel, id: `${this.manifest.id}:${panel.id}`, source: `plugin:${this.manifest.id}` };
+		this.register(this.app.jetty.addPanel(full));
 		return full;
 	}
 
-	/** Results for the Docket's search (all of it, or one prefix). Removed when the plugin is unloaded. */
+	/** Results for the Jetty's search (all of it, or one prefix). Removed when the plugin is unloaded. */
 	registerSearchProvider(provider: SearchProvider): SearchProvider {
 		const full: SearchProvider = { ...provider, id: `${this.manifest.id}:${provider.id}`, source: `plugin:${this.manifest.id}` };
-		this.register(this.app.docket.addSearchProvider(full));
+		this.register(this.app.jetty.addSearchProvider(full));
 		return full;
 	}
 
-	/** An action offered on search results it applies to (→ or Mod+. in the Docket). */
+	/** An action offered on search results it applies to (→ or Mod+. in the Jetty). */
 	registerResultAction(action: ResultAction): ResultAction {
 		const full: ResultAction = { ...action, id: `${this.manifest.id}:${action.id}`, source: `plugin:${this.manifest.id}` };
-		this.register(this.app.docket.addResultAction(full));
+		this.register(this.app.jetty.addResultAction(full));
 		return full;
 	}
 
@@ -143,7 +143,7 @@ export abstract class Plugin extends Component {
 	}
 
 	addRibbonIcon(icon: string, title: string, callback: (evt: MouseEvent) => unknown): HTMLElement {
-		// With no ribbon (the Docket), the button is a command, unless the plugin has one of that name.
+		// With no ribbon (the Jetty), the button is a command, unless the plugin has one of that name.
 		const exists = this.app.commands.listCommands().some((c) => c.source === `plugin:${this.manifest.id}` && c.name.toLowerCase().endsWith(`: ${title.toLowerCase()}`));
 		if (!exists) this.addCommand({ id: `ribbon-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, name: title, icon, callback: () => callback(new MouseEvent('click')) });
 		const el = this.app.workspace.leftRibbon.addRibbonItemButton(`${this.manifest.id}:${title}`, icon, title, callback);

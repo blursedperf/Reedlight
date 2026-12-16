@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeElement, elementHeading, moveItem, newPanelId, parsePanelsConfig } from '../src/renderer/docket/panels-model';
+import { describeElement, elementHeading, moveItem, newPanelId, parsePanelsConfig } from '../src/renderer/jetty/panels-model';
 
 describe('panels.json', () => {
 	it('reads panels, elements, order and hidden', () => {

@@ -1,13 +1,13 @@
 /**
- * The Docket's built-in search providers (Phase 2: enough to drive the shell; Phase 3 adds the index,
- * full text and ranking by use). Locked notes are left out here and again by the Docket itself.
+ * The Jetty's built-in search providers (Phase 2: enough to drive the shell; Phase 3 adds the index,
+ * full text and ranking by use). Locked notes are left out here and again by the Jetty itself.
  */
 import {
 	type App, type Command, type OpenWhere, type SearchResult, MarkdownView, Platform, TFile,
 	consolidateNoteHits, formatHotkey, fuzzyScore, getAllTags, isPluginPrefix, wordMatch, FileView, type WorkspaceLeaf,
 	commandLabel,
 } from '@fen/api';
-import type { Docket } from './docket';
+import type { Jetty } from './jetty';
 import { countNotes, revealInSubjects } from './panels/subjects';
 import { revealInHomebaseFiles } from './panels/homebase';
 import { subjectsStore } from '../subjects-store';
@@ -55,7 +55,7 @@ export function openFileIn(app: App, file: TFile, where: OpenWhere, subpath?: st
 			if (subpath && found.view instanceof MarkdownView) found.view.scrollToSubpath(subpath);
 			return Promise.resolve();
 		}
-		leaf = app.workspace.getLeaf(app.config.docketNewTab !== false ? 'tab' : false);
+		leaf = app.workspace.getLeaf(app.config.jettyNewTab !== false ? 'tab' : false);
 	} else leaf = app.workspace.getLeaf('split', where === 'right' ? 'vertical' : 'horizontal');
 	return leaf.openFile(file).then(() => {
 		if (subpath && leaf.view instanceof MarkdownView) leaf.view.scrollToSubpath(subpath);
@@ -63,8 +63,8 @@ export function openFileIn(app: App, file: TFile, where: OpenWhere, subpath?: st
 	});
 }
 
-export function registerCoreProviders(app: App, ui: Docket): () => void {
-	const { docket, commands, vault, metadataCache, workspace, search } = app;
+export function registerCoreProviders(app: App, ui: Jetty): () => void {
+	const { jetty, commands, vault, metadataCache, workspace, search } = app;
 	const hint = (c: Command) => { const k = commands.hotkeysFor(c)[0]; return k ? formatHotkey(k) : undefined; };
 	const activePath = () => workspace.getActiveFile()?.path ?? '';
 	const fileAt = (path: string) => vault.getFileByPath(path);
@@ -97,9 +97,9 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 		return tags;
 	};
 
-	// Settings: read once a session, when the Docket first opens (drawing every page takes a moment).
+	// Settings: read once a session, when the Jetty first opens (drawing every page takes a moment).
 	let settings: ReturnType<typeof app.setting.listSettings> | null = null;
-	const warm = app.on('docket-open', () => { window.setTimeout(() => { settings ??= app.setting.listSettings(); tagCounts(); }, 0); });
+	const warm = app.on('jetty-open', () => { window.setTimeout(() => { settings ??= app.setting.listSettings(); tagCounts(); }, 0); });
 
 	/** Notes with a tag (or a tag under it: #torts finds #torts/duty). */
 	const notesTagged = (tag: string): SearchResult[] => {
@@ -115,7 +115,7 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 	};
 
 	// "Create note" → : the other places it could go.
-	const createElsewhere = docket.addResultAction({
+	const createElsewhere = jetty.addResultAction({
 		id: 'core:create-in', title: 'Create it in another stash or topic…', icon: 'folder-input', source: 'core',
 		appliesTo: (r) => r.id.startsWith('create:'),
 		run: (r) => {
@@ -127,13 +127,13 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 
 	const removers = [
 		createElsewhere,
-		docket.addSearchProvider({
+		jetty.addSearchProvider({
 			id: 'core:commands', title: 'Commands', prefixes: ['', '>'], source: 'core',
 			search: ({ text, prefix }) => {
 				const out: SearchResult[] = [];
 				const now = Date.now();
 				for (const c of commands.listCommands()) {
-					if (c.id === 'app:docket' || !commands.isAvailable(c)) continue;
+					if (c.id === 'app:jetty' || !commands.isAvailable(c)) continue;
 					const used = search.usage.score('command', c.id, now);
 					if (!text) {
 						// The whole list, to browse: recently used first, then by section, A–Z.
@@ -151,7 +151,7 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 				return out;
 			},
 		}),
-		docket.addSearchProvider({
+		jetty.addSearchProvider({
 			id: 'core:notes', title: 'Notes', prefixes: [''], source: 'core',
 			search: ({ text, only }) => {
 				if (!text) return [];
@@ -204,7 +204,7 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 						}
 					}
 					if (!search.isReady && text.length >= 3) {
-						results.push({ id: 'docket:indexing', type: 'Notes', title: 'Building search index…', detail: 'Full-text results will appear in a moment', icon: 'search', score: -1e5 });
+						results.push({ id: 'jetty:indexing', type: 'Notes', title: 'Building search index…', detail: 'Full-text results will appear in a moment', icon: 'search', score: -1e5 });
 					}
 				}
 				// No note by exactly that name: offer to create it (unless the query uses search operators like "phrase" or -exclude).
@@ -244,7 +244,7 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 				return { results, totals };
 			},
 		}),
-		docket.addSearchProvider({
+		jetty.addSearchProvider({
 			// "+name": make a note of that name (Enter), or → to choose the place; if it exists, open it.
 			id: 'core:new-note', title: 'New note', prefixes: ['+'], source: 'core',
 			search: ({ text }) => {
@@ -264,7 +264,7 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 				return { results };
 			},
 		}),
-		docket.addSearchProvider({
+		jetty.addSearchProvider({
 			id: 'core:settings', title: 'Settings', prefixes: [''], source: 'core',
 			search: ({ text }) => {
 				if (text.length < 2) return [];
@@ -281,7 +281,7 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 				return out;
 			},
 		}),
-		docket.addSearchProvider({
+		jetty.addSearchProvider({
 			id: 'core:headings', title: 'Headings in this note', prefixes: ['/'], source: 'core',
 			search: ({ text }) => {
 				const file = workspace.getActiveFile();
@@ -311,7 +311,7 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 				return out;
 			},
 		}),
-		docket.addSearchProvider({
+		jetty.addSearchProvider({
 			id: 'core:folders-tags', title: 'Folders and tags', prefixes: ['#'], source: 'core',
 			search: ({ text }) => {
 				const out: SearchResult[] = [];
@@ -342,10 +342,10 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 				return out;
 			},
 		}),
-		docket.addSearchProvider({
+		jetty.addSearchProvider({
 			id: 'core:shortcuts', title: 'Shortcuts', prefixes: ['?'], source: 'core',
 			// The cheat sheet: every shortcut from the keymap (as remapped), grouped by section, after the
-			// Docket's own keys and prefixes. Typing narrows it; Enter runs the command.
+			// Jetty's own keys and prefixes. Typing narrows it; Enter runs the command.
 			search: ({ text }) => {
 				const out: SearchResult[] = [];
 				const mod = Platform.isMacOS ? '⌘' : 'Ctrl+';
@@ -370,7 +370,7 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 					['Prefixes', '+', 'New note: type its name, Enter'],
 				];
 				// Prefixes plugins add ("~"), under the provider's title.
-				for (const p of docket.providers.values()) for (const pre of p.prefixes.filter(isPluginPrefix)) fixed.push(['Prefixes', pre, p.title]);
+				for (const p of jetty.providers.values()) for (const pre of p.prefixes.filter(isPluginPrefix)) fixed.push(['Prefixes', pre, p.title]);
 				fixed.forEach(([type, keys, title], i) => {
 					const s = text ? best(text, [title, keys]) : 1000 - i;
 					if (s !== null) {

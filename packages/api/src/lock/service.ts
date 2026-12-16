@@ -1,7 +1,7 @@
 /**
  * Locking for the homebase: holds the key while unlocked, knows which notes are sealed on disk and which
  * folders are locked, and sits under the vault so reading a locked note decrypts it (or refuses while
- * locked) and writing one encrypts it. See docs/docket/locking.md.
+ * locked) and writing one encrypts it. See docs/jetty/locking.md.
  */
 import type { App } from '../app';
 import { Events } from '../events';

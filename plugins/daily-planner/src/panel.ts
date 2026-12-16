@@ -2,9 +2,9 @@
  * The Daily plank in the Jetty: quick actions, a responsive mini calendar (2-column beside today's
  * agenda in the wide Jetty, compact week strip with month toggle in narrow sidebars), the selected
  * day's note, schedule blocks, tasks (from the daily note and due across the pond), and recent notes.
- * Rows use DocketPanelUI so ↑↓, Enter, Mod+Enter, Space (check off) and → (actions) work natively.
+ * Rows use JettyPanelUI so ↑↓, Enter, Mod+Enter, Space (check off) and → (actions) work natively.
  */
-import { type DocketAction, type DocketPanel, type DocketPanelUI, Notice, type OpenWhere, setIcon } from '@fen/api';
+import { type JettyAction, type JettyPanel, type JettyPanelUI, Notice, type OpenWhere, setIcon } from '@fen/api';
 import {
 	addDays,
 	addMonths,
@@ -37,7 +37,7 @@ export function createDailyPanelState(): DailyPanelState {
 	return { selectedDate: today, viewYear: p.year, viewMonth: p.month, expandNarrowCalendar: false };
 }
 
-export function dailyPanel(plugin: DailyPlannerPlugin, state: DailyPanelState): DocketPanel {
+export function dailyPanel(plugin: DailyPlannerPlugin, state: DailyPanelState): JettyPanel {
 	return {
 		id: DAILY_PANEL,
 		title: 'Daily',
@@ -62,7 +62,7 @@ function renderDailyPlank(
 	plugin: DailyPlannerPlugin,
 	state: DailyPanelState,
 	el: HTMLElement,
-	ui: DocketPanelUI,
+	ui: JettyPanelUI,
 ): void {
 	el.addClass('daily-planner-panel');
 	const root = el.createDiv({ cls: 'daily-planner-plank' });
@@ -73,21 +73,21 @@ function renderDailyPlank(
 	const rollover = selected === today ? plugin.store.previousUnfinishedInfo(today) : null;
 
 	// Quick action chips along the top.
-	const bar = root.createDiv({ cls: 'docket-filter', attr: { role: 'group', 'aria-label': 'Daily actions' } });
+	const bar = root.createDiv({ cls: 'jetty-filter', attr: { role: 'group', 'aria-label': 'Daily actions' } });
 	ui.row(bar, 'Open planner', () => {
 		ui.close();
 		void plugin.activatePlannerView({ date: selected });
-	}, { cls: 'docket-chip dp-chip-primary', icon: 'calendar-days', label: 'Open Daily Planner in a tab' });
+	}, { cls: 'jetty-chip dp-chip-primary', icon: 'calendar-days', label: 'Open Daily Planner in a tab' });
 
 	ui.row(bar, todayFile ? "Today's note" : 'Create today', (where) => {
 		ui.close();
 		void plugin.openDailyNote(today, where);
-	}, { cls: 'docket-chip', icon: todayFile ? 'file-text' : 'file-plus' });
+	}, { cls: 'jetty-chip', icon: todayFile ? 'file-text' : 'file-plus' });
 
 	ui.row(bar, '+ Add', () => {
 		ui.close();
 		plugin.openQuickAdd({ date: selected });
-	}, { cls: 'docket-chip', label: `Add task or time block to ${selected}` });
+	}, { cls: 'jetty-chip', label: `Add task or time block to ${selected}` });
 
 	if (rollover) {
 		ui.row(bar, `Carry over (${rollover.count})`, async () => {
@@ -96,7 +96,7 @@ function renderDailyPlank(
 			else new Notice('All unfinished tasks are already in today\'s note.');
 			plugin.refreshAll();
 			await ui.refresh();
-		}, { cls: 'docket-chip dp-chip-warn', icon: 'arrow-down', label: `Carry over unfinished tasks from ${rollover.fromIso}` });
+		}, { cls: 'jetty-chip dp-chip-warn', icon: 'arrow-down', label: `Carry over unfinished tasks from ${rollover.fromIso}` });
 	}
 
 	// Responsive 2-column split: calendar beside agenda in wide Jetty, stacked in narrow sidebars.
@@ -128,7 +128,7 @@ function renderDailyPlank(
 			? `${summary.doneItems}/${summary.totalItems} done`
 			: summary.file ? 'Daily note' : 'Not created yet';
 
-	const noteActions = (): DocketAction[] => [
+	const noteActions = (): JettyAction[] => [
 		{ title: summary.file ? 'Open daily note' : 'Create daily note', icon: 'file-text', run: () => { ui.close(); void plugin.openDailyNote(selected, 'current'); } },
 		{ title: 'Open to the right', icon: 'separator-vertical', run: () => { ui.close(); void plugin.openDailyNote(selected, 'right'); } },
 		{ title: 'Open in Daily Planner tab', icon: 'calendar-days', run: () => { ui.close(); void plugin.activatePlannerView({ date: selected }); } },
@@ -337,7 +337,7 @@ function attachCheckboxBehaviour(
 	closed: boolean,
 	onToggle: () => Promise<void>,
 ): void {
-	const box = row.querySelector<HTMLElement>('.docket-option-icon');
+	const box = row.querySelector<HTMLElement>('.jetty-option-icon');
 	if (box) {
 		box.addClass('dp-plank-box');
 		box.setAttribute('role', 'checkbox');
@@ -363,7 +363,7 @@ function attachCheckboxBehaviour(
 
 function renderBlockRow(
 	plugin: DailyPlannerPlugin,
-	ui: DocketPanelUI,
+	ui: JettyPanelUI,
 	parent: HTMLElement,
 	block: TimeBlock,
 ): void {
@@ -394,7 +394,7 @@ function renderBlockRow(
 
 function renderTaskRow(
 	plugin: DailyPlannerPlugin,
-	ui: DocketPanelUI,
+	ui: JettyPanelUI,
 	parent: HTMLElement,
 	task: PlannerTask,
 	selectedIso: string,

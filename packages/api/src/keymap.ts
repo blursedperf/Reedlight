@@ -6,7 +6,7 @@
 import type { Hotkey, Modifier } from './plugin';
 
 /** Where a shortcut applies. A command without `context` is global. */
-export type KeyContext = 'global' | 'editor' | 'docket';
+export type KeyContext = 'global' | 'editor' | 'jetty';
 
 export interface Platformish { isMacOS: boolean; isWin?: boolean; isLinux?: boolean }
 
@@ -130,13 +130,13 @@ const RESERVED: { keys: string; what: string; on?: 'mac' | 'other' | 'win' }[] =
  * The Jetty key as it comes: Super+J (⌘J on macOS). Windows keeps the Win key's letters for itself (Win+J among
  * them, on some versions) and may never pass them to apps, so there it is Ctrl+P.
  */
-export function defaultDocketKey(p: Platformish): Hotkey {
+export function defaultJettyKey(p: Platformish): Hotkey {
 	return p.isWin ? { modifiers: ['Mod'], key: 'p' } : { modifiers: ['Meta'], key: 'j' };
 }
 
-/** Switching the Docket between peek and pinned: the Docket key with Shift. */
-export function defaultDocketModeKey(p: Platformish): Hotkey {
-	const k = defaultDocketKey(p);
+/** Switching the Jetty between peek and pinned: the Jetty key with Shift. */
+export function defaultJettyModeKey(p: Platformish): Hotkey {
+	const k = defaultJettyKey(p);
 	return { modifiers: [...k.modifiers, 'Shift'], key: k.key };
 }
 

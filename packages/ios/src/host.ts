@@ -7,7 +7,7 @@
  * Bytes cross the bridge as base64. Large media never does: the page loads it from fen://app/vault/.
  */
 import type { HostBridge, HostConflict, HostFs, HostFsEvent, HostPluginInfo, HostStat } from '@fen/api';
-import { genericPanels, genericPluginsFile, parsePanelsConfig, safeFolders } from '../../app/src/renderer/docket/panels-model';
+import { genericPanels, genericPluginsFile, parsePanelsConfig, safeFolders } from '../../app/src/renderer/jetty/panels-model';
 import { todayIso, welcomeLayoutFile, welcomeNote } from '../../app/src/renderer/welcome-note';
 
 /** Ask the native shell: resolves with its answer, rejects with its error. */

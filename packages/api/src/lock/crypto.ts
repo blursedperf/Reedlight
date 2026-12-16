@@ -2,7 +2,7 @@
  * The cryptography for locked notes, on the platform's Web Crypto (no dependency, works offline):
  * PBKDF2-SHA-256 turns a passphrase (or the recovery key) into a key that wraps a random AES-256-GCM
  * homebase key; notes are sealed with that key in an envelope that other apps show as a short message.
- * Pure (no files), so it is unit-tested. See docs/docket/locking.md.
+ * Pure (no files), so it is unit-tested. See docs/jetty/locking.md.
  */
 
 const subtle = () => globalThis.crypto.subtle;

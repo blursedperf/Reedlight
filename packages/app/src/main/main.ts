@@ -591,7 +591,7 @@ function beforeQuit(contents: WebContents): Promise<void> {
 }
 
 function createWindow() {
-	// The title bar: hidden by default, the window buttons drawn over Fen's top bar (the Docket bar), as Obsidian
+	// The title bar: hidden by default, the window buttons drawn over Fen's top bar (the Jetty bar), as Obsidian
 	// does. "native" keeps the system's. Read when the window is made, so a change applies on restart.
 	const frameless = config.windowFrame !== 'native' && !SMOKE;
 	win = new BrowserWindow({
@@ -684,7 +684,7 @@ async function finishSmoke(report: Record<string, unknown>) {
 			shot = null;
 		}
 		const errors = smokeConsole.filter((m) => m.level === 'error' || m.level === '3');
-		// Logs never carry note text, note paths or what was searched for (docs/docket/PLAN.md, security).
+		// Logs never carry note text, note paths or what was searched for (docs/jetty/PLAN.md, security).
 		const leaks = smokeConsole.filter((m) => [PRIVATE_MARKER, 'Folder/Inside', PRIVATE_QUERY].some((s) => m.message.includes(s)));
 		const logsClean = SHOTS || BENCH ? null : leaks.length === 0;
 		if (logsClean === false) exitCode = 1;

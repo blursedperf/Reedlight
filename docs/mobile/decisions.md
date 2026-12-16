@@ -157,7 +157,7 @@ Drive (PLAN §6).
 - **Changes from other devices** are found by an `NSMetadataQuery` on the homebase while the app is open, and by
   a rescan by modification time when it returns to the foreground. Both send the existing `fs:events`.
 - **Conflicts iCloud keeps** (`NSFileVersion` unresolved versions) and Syncthing's `*.sync-conflict-*` files are
-  listed by a new optional `fs.conflicts()`. The Docket shows a notice and lets you keep one version or the other;
+  listed by a new optional `fs.conflicts()`. The Jetty shows a notice and lets you keep one version or the other;
   the other version is removed only when you choose.
 
 ### Serving homebase files (`fen://app/vault/`)
@@ -314,19 +314,19 @@ are, in order, macOS, then the iPhone, with the iPad a distant third. So:
 - **Items the iPad also needs are done with the iPhone**, once: export and Share, Export to PDF, the PDF viewer,
   long-press menus, the settings to hide.
 - **Phase 3 is the iPad, later and trimmed**: pointer and keyboard commands (⌘. as Escape among them),
-  multitasking, Docket dragging, the AGLC4 page preview and its fidelity tests, waiting until the owner asks.
+  multitasking, Jetty dragging, the AGLC4 page preview and its fidelity tests, waiting until the owner asks.
 
 **Found on the iPhone before Phase 2:** the page scrolled sideways and the first-run hint's × was off the screen
 (the hint was one line wider than the screen). Fixed: on a narrow window the hint wraps within the screen and the
 status bar scrolls within itself.
 
-## 9. The Docket at the bottom on the iPhone (2026-11-27)
+## 9. The Jetty at the bottom on the iPhone (2026-11-27)
 
-The plan had the Docket pull down from the top. On the iPhone its handle sat just under the Dynamic Island, about
+The plan had the Jetty pull down from the top. On the iPhone its handle sat just under the Dynamic Island, about
 20 px tall: the owner kept missing it and opening the app playing music instead. The owner chose the bottom:
 
-- **A full-width Docket button at the bottom** (48 px, plus the home indicator's height), in reach of a thumb; the
-  top handle shows only on wider windows. The Docket rises as a sheet from there, with a grab bar; a swipe down on
+- **A full-width Jetty button at the bottom** (48 px, plus the home indicator's height), in reach of a thumb; the
+  top handle shows only on wider windows. The Jetty rises as a sheet from there, with a grab bar; a swipe down on
   its top, or Escape, closes it. Its keyboard hints, drag-to-resize edge and pin button are hidden.
 - **Above the keyboard:** WebKit covers the page with the keyboard rather than resizing it, so `visualViewport`
   sets `--keyboard-inset` and `--visible-height`, and the sheet stands on the keyboard. To try on the device.
@@ -337,17 +337,17 @@ The plan had the Docket pull down from the top. On the iPhone its handle sat jus
 
 ## 10. The toolbar above the keyboard (Phase 2)
 
-- **Each button runs a command**, as the plan says; the missing ones were added and are in the Docket anywhere:
+- **Each button runs a command**, as the plan says; the missing ones were added and are in the Jetty anywhere:
   `editor:toggle-task` (none → open → done → open), `editor:cycle-heading` (none → # → ## → ### → none),
   `editor:undo`, `editor:redo`, `editor:slash-menu` (types a "/", which opens the slash menu). Footnote and cite
   are AGLC4's commands, and their buttons are left out while AGLC4 is turned off.
-- **The keyboard is measured once, in `layout-mode.ts`** (moved from the Docket sheet): `--keyboard-inset`,
+- **The keyboard is measured once, in `layout-mode.ts`** (moved from the Jetty sheet): `--keyboard-inset`,
   `--visible-height` and `body.has-keyboard`. On a touch screen the app shrinks to what the keyboard leaves visible,
   so the editor keeps the cursor in view itself and iOS has no need to slide the page up (a slide it made anyway is
   undone). Smoke checks report a keyboard through the same `applyKeyboard()`, since a test cannot bring one up.
-- **The toolbar takes the status bar's place** while a note is edited with the keyboard up, and the Docket button
+- **The toolbar takes the status bar's place** while a note is edited with the keyboard up, and the Jetty button
   goes. Its buttons do not take focus (pointer and mouse down are cancelled), so the keyboard stays.
-- To try on the device: the keyboard's real height, the toolbar on it, and the Docket sheet with the keyboard up.
+- To try on the device: the keyboard's real height, the toolbar on it, and the Jetty sheet with the keyboard up.
 
 ## 11. A touch screen's density is its own (Phase 2)
 
@@ -358,8 +358,8 @@ homebase used on a Mac always has a density saved, and the phone would never get
 `density`. The Density setting edits whichever this screen uses (`app.densityKey()`).
 
 Left out of the compact layout as well as tiling (`COMPACT_HIDDEN` in `compact.ts`, through
-`app.commands.hidden`, which plugins' commands go through too): arranging and making Docket panels, and AGLC4's
-page preview. The Hotkeys page (`SettingTab.shown()`), Vim key bindings, the Docket's peek/pinned mode and, on a
+`app.commands.hidden`, which plugins' commands go through too): arranging and making Jetty panels, and AGLC4's
+page preview. The Hotkeys page (`SettingTab.shown()`), Vim key bindings, the Jetty's peek/pinned mode and, on a
 touch phone, hover preview are not shown while compact; the Window section and the developer-tools note are not
 shown on iPhone and iPad at all.
 

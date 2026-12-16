@@ -1,5 +1,5 @@
 /**
- * What the Docket shows: panels (Mod+number), search providers and result actions. Core and plugins add
+ * What the Jetty shows: panels (Mod+number), search providers and result actions. Core and plugins add
  * to it; each `add…` returns a function that removes the entry again (plugins call it on unload).
  */
 import { Events } from './events';
@@ -59,10 +59,10 @@ export interface SearchProvider {
 	title: string;
 	/**
 	 * Prefixes it answers ("" is the unprefixed search). A plugin may add its own: one character that is not a
-	 * letter, digit or one of the Docket's ("~"); it is then listed in the cheat sheet (`?`) under its title.
+	 * letter, digit or one of the Jetty's ("~"); it is then listed in the cheat sheet (`?`) under its title.
 	 */
 	prefixes: string[];
-	/** What the Docket says when this provider's prefix has nothing yet, or no matches ("Type words to …"). */
+	/** What the Jetty says when this provider's prefix has nothing yet, or no matches ("Type words to …"). */
 	empty?: string;
 	/**
 	 * Results for the query. A provider may return only its best results with `totals` saying how many
@@ -82,9 +82,9 @@ export interface ResultAction {
 }
 
 /** An action offered for a row (→ or Mod+.), or in a list of actions. */
-export interface DocketAction { title: string; icon?: string; run(): unknown }
+export interface JettyAction { title: string; icon?: string; run(): unknown }
 
-export interface DocketRowOptions {
+export interface JettyRowOptions {
 	/** A second line of smaller text, or text after the title. */
 	detail?: string | null;
 	icon?: string | null;
@@ -94,7 +94,7 @@ export interface DocketRowOptions {
 	/** Indent, in levels. */
 	level?: number;
 	/** The row's actions, offered by → (or Mod+.). */
-	actions?: () => DocketAction[];
+	actions?: () => JettyAction[];
 	/** Extra classes for the row. */
 	cls?: string;
 	/** A fuller name for screen readers and the tooltip. */
@@ -102,11 +102,11 @@ export interface DocketRowOptions {
 }
 
 /**
- * What a panel draws with, so its rows look and move like the Docket's own: ↑↓ between rows, Enter or a click
+ * What a panel draws with, so its rows look and move like the Jetty's own: ↑↓ between rows, Enter or a click
  * runs one (Mod+Enter: to the right; Shift+Enter: insert), → offers its actions.
  */
-export interface DocketPanelUI {
-	row(parent: HTMLElement, title: string, run: (where: OpenWhere | 'insert') => unknown, options?: DocketRowOptions): HTMLElement;
+export interface JettyPanelUI {
+	row(parent: HTMLElement, title: string, run: (where: OpenWhere | 'insert') => unknown, options?: JettyRowOptions): HTMLElement;
 	/** A titled section; rows go in the element it returns. */
 	section(parent: HTMLElement, title: string, count?: number): HTMLElement;
 	/** A line saying there is nothing to show. */
@@ -114,29 +114,29 @@ export interface DocketPanelUI {
 	/** Draw the panel again (keeping the selected row). */
 	refresh(): Promise<void>;
 	/** A list of actions in place of the panel (Escape goes back). */
-	showActions(title: string, actions: DocketAction[]): void;
-	/** Close the Docket (as Escape does). */
+	showActions(title: string, actions: JettyAction[]): void;
+	/** Close the Jetty (as Escape does). */
 	close(): void;
 }
 
-export interface DocketPanel {
+export interface JettyPanel {
 	id: string;
 	title: string;
 	icon?: string;
 	/** Position for Mod+1 … Mod+9; plugins without one take the next free number, or none. */
 	order?: number;
 	/**
-	 * Fill `el` (called each time the panel is shown). `focus` is what the Docket opened on, such as the
-	 * case name under the cursor for the Authorities panel. Items marked `data-docket-item` can be reached
+	 * Fill `el` (called each time the panel is shown). `focus` is what the Jetty opened on, such as the
+	 * case name under the cursor for the Authorities panel. Items marked `data-jetty-item` can be reached
 	 * with the arrow keys.
 	 */
-	render(el: HTMLElement, opts: { focus?: string; ui?: DocketPanelUI }): void | Promise<void>;
+	render(el: HTMLElement, opts: { focus?: string; ui?: JettyPanelUI }): void | Promise<void>;
 	/** Called when the panel is hidden. */
 	hide?(): void;
 	source?: string;
 }
 
-/** How the user arranged the Docket's tabs (saved by the app in .fen/panels.json). */
+/** How the user arranged the Jetty's tabs (saved by the app in .fen/panels.json). */
 export interface PanelArrangement { order: string[]; hidden: string[] }
 
 /** `panels` (in their default order) with those named in `order` first, in that order; the rest keep theirs. */
@@ -145,8 +145,8 @@ export function arrangePanels<T extends { id: string }>(panels: T[], order: stri
 	return panels.map((p, i) => ({ p, key: at.has(p.id) ? at.get(p.id)! : order.length + i })).sort((a, b) => a.key - b.key).map((x) => x.p);
 }
 
-export class DocketRegistry extends Events {
-	panels = new Map<string, DocketPanel>();
+export class JettyRegistry extends Events {
+	panels = new Map<string, JettyPanel>();
 	providers = new Map<string, SearchProvider>();
 	actions = new Map<string, ResultAction>();
 
@@ -177,12 +177,12 @@ export class DocketRegistry extends Events {
 		};
 	}
 
-	addPanel(p: DocketPanel): () => void { return this.add(this.panels, p); }
+	addPanel(p: JettyPanel): () => void { return this.add(this.panels, p); }
 
-	/** Open the Docket on the panel `id` (a plugin's full id: "plugin-id:panel"). */
+	/** Open the Jetty on the panel `id` (a plugin's full id: "plugin-id:panel"). */
 	showPanel(id: string): void { this.trigger('show-panel', id); }
 
-	/** Open the Docket with `text` in its search ("~" for a plugin's own prefix, ready to type after). */
+	/** Open the Jetty with `text` in its search ("~" for a plugin's own prefix, ready to type after). */
 	search(text: string): void { this.trigger('search', text); }
 
 	/** Draw the panel `id` again if it is the one shown (its data changed). */
@@ -203,14 +203,14 @@ export class DocketRegistry extends Events {
 	}
 
 	/** Every panel, shown or not: in the order chosen, then the rest in their default order. */
-	allPanels(): DocketPanel[] {
+	allPanels(): JettyPanel[] {
 		const all = [...this.panels.values()];
 		const byDefault = [...all.filter((p) => p.order !== undefined).sort((a, b) => a.order! - b.order!), ...all.filter((p) => p.order === undefined)];
 		return arrangePanels(byDefault, this.arrangement.order);
 	}
 
 	/** The panels shown as tabs (Mod+1 … Mod+9), in order. A hidden panel can still be opened by its id. */
-	orderedPanels(): DocketPanel[] {
+	orderedPanels(): JettyPanel[] {
 		const hidden = new Set(this.arrangement.hidden);
 		return this.allPanels().filter((p) => !hidden.has(p.id));
 	}

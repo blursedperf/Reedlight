@@ -35,8 +35,8 @@ export default class DatabasePlugin extends Plugin {
 
 		// The Properties panel in the Jetty, drawn again as notes' properties change.
 		const state: PanelState = { expanded: new Set() };
-		this.registerDocketPanel(propertiesPanel({ app: this.app, databaseFor: (key) => this.databaseFor(key), open: (f, where) => this.open(f, where) }, state));
-		const refresh = debounce(() => this.app.docket.refreshPanel(`${this.manifest.id}:properties`), 300, true);
+		this.registerJettyPanel(propertiesPanel({ app: this.app, databaseFor: (key) => this.databaseFor(key), open: (f, where) => this.open(f, where) }, state));
+		const refresh = debounce(() => this.app.jetty.refreshPanel(`${this.manifest.id}:properties`), 300, true);
 		this.registerEvent(this.app.metadataCache.on('changed', () => refresh()));
 		this.registerEvent(this.app.metadataCache.on('deleted', () => refresh()));
 

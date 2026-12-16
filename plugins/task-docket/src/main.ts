@@ -21,9 +21,9 @@ export default class TaskDocketPlugin extends Plugin {
 
 		this.index = this.addChild(new TaskIndex(this.app, () => this.excludedFolders()));
 		this.panelState = { status: "open", sort: this.settings.defaultSort, group: this.settings.defaultGroup, expanded: new Set() };
-		this.registerDocketPanel(tasksPanel(this, this.panelState));
+		this.registerJettyPanel(tasksPanel(this, this.panelState));
 		// The panel follows the homebase's tasks while it is shown.
-		this.register(this.index.onChange(() => this.app.docket.refreshPanel(`${this.manifest.id}:tasks`)));
+		this.register(this.index.onChange(() => this.app.jetty.refreshPanel(`${this.manifest.id}:tasks`)));
 
 		this.addRibbonIcon("list-checks", "Show tasks", (evt) => this.openRibbonMenu(evt));
 		this.addCommand({ id: "open", name: "Show tasks", icon: "list-checks", callback: () => void this.activateView() });
@@ -104,9 +104,9 @@ export default class TaskDocketPlugin extends Plugin {
 
 	/* ---------- view ---------- */
 
-	/** Open the Docket on the Tasks panel. */
+	/** Open the Jetty on the Tasks panel. */
 	async activateView(): Promise<void> {
-		this.app.docket.showPanel(`${this.manifest.id}:tasks`);
+		this.app.jetty.showPanel(`${this.manifest.id}:tasks`);
 	}
 
 	refreshStatusBar(): void {
@@ -153,7 +153,7 @@ export default class TaskDocketPlugin extends Plugin {
 		return { overdue, dueToday };
 	}
 
-	/** The ribbon button: today's counts at a glance, then the docket's actions. */
+	/** The ribbon button: today's counts at a glance, then the jetty's actions. */
 	private openRibbonMenu(evt: MouseEvent): void {
 		const { overdue, dueToday } = this.dueCounts();
 		const summary = [overdue ? `${overdue} overdue` : "", dueToday ? `${dueToday} due today` : ""].filter(Boolean).join(" · ") || "No tasks due today";
@@ -168,7 +168,7 @@ export default class TaskDocketPlugin extends Plugin {
 	/* ---------- editing ---------- */
 
 	/**
-	 * Rewrite a task's line in its note. The line must still be exactly what the docket showed; if it
+	 * Rewrite a task's line in its note. The line must still be exactly what the jetty showed; if it
 	 * moved, it is found by its text, and if it changed the edit is skipped instead of guessed.
 	 */
 	private async editTask(task: Task, transform: (line: string) => string): Promise<void> {

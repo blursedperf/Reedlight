@@ -57,7 +57,7 @@ Read this section before every phase.
 | `packages/app/src/renderer/main.ts` | Renderer entry; calls `getHost()` synchronously at start | Needs `window.fen` installed **before** it loads |
 | `packages/api/src/util.ts` → `Platform` | Hard-coded desktop flags (`isMobile: false`, `isIosApp: false`, …); `isMacOS` from the UA | Must come from the host on iOS (an iPhone's UA also matches `/Mac OS X/`) |
 | `packages/api/src/workspace.ts:1359`, `app.ts:715` | Save and load `.fen/workspace.json` (pane layout) | Needs a separate file per device |
-| `packages/app/src/renderer/tiling.ts`, `docket/` | Panes and the Docket | Compact layout on iPhone |
+| `packages/app/src/renderer/tiling.ts`, `jetty/` | Panes and the Jetty | Compact layout on iPhone |
 | `packages/api/src/lock/` | Locked notes (Web Crypto) | Works in WKWebView; locking on background is new |
 | `plugins/aglc4`, `plugins/task-docket` | Built-in plugins | Bundled. AGLC4 exports write into the homebase with `vault.createBinary` |
 | `scripts/offline-audit.mjs` | Fails the build on network code | Extend to Swift and Xcode files |
@@ -173,7 +173,7 @@ synchronously (`sendSync('host:info')`). On iOS:
   - Everywhere: a rescan by mtime when the app returns to the foreground.
   - Both send the existing `fs:events` shape.
 - **Conflicts:** iCloud keeps conflicting versions with `NSFileVersion` (unresolved conflict versions), and
-  Syncthing writes `*.sync-conflict-*` files. Add an optional `fs.conflicts()` and a Docket notice or panel
+  Syncthing writes `*.sync-conflict-*` files. Add an optional `fs.conflicts()` and a Jetty notice or panel
   where the user picks "keep this" or "keep that".
 - **No silent overwrites:** native remembers the mtime it last served for each path. A write whose file
   changed on disk since then is refused with error code `conflict`. The renderer then saves the editor's text
@@ -267,7 +267,7 @@ that editing feels right, or decides what changes. Stop here and report.
       the app's Documents folder. Port the new-homebase layout from `homebase-layout.ts`.
 - [x] Change watching (`NSMetadataQuery`, plus a rescan on returning to the foreground) sends `fs:events`.
       Also a file presenter and a 20-second rescan while open (decisions.md §5); to check on a device with iCloud.
-- [x] Conflicts: `fs.conflicts()`, the `conflict` write error, saving a conflict copy, and the Docket UI
+- [x] Conflicts: `fs.conflicts()`, the `conflict` write error, saving a conflict copy, and the Jetty UI
       (§2.6). iCloud's own conflict versions are to be checked on a device (the simulator has no iCloud).
 - [x] `fen://app/vault/<path>` with the `vaultType()` allow-list and HTTP Range (206) responses, ported from
       `homebase-files.ts`. Seeking in a real recording is to be tried on a device.
@@ -320,8 +320,8 @@ hidden. Items the iPad also needs (export with Share, the PDF viewer, settings) 
       - open tabs behind a "show open tabs" button instead of the tab bar (the owner's suggestion after
         trying Phase 0 on an iPhone);
       - Phone, and an iPad in Slide Over, both use it.
-- [x] The Docket as a sheet (it is too wide for the iPhone now), **from the bottom** (decisions.md §9):
-      - A full-width Docket button at the bottom, away from the Dynamic Island and in reach of a thumb.
+- [x] The Jetty as a sheet (it is too wide for the iPhone now), **from the bottom** (decisions.md §9):
+      - A full-width Jetty button at the bottom, away from the Dynamic Island and in reach of a thumb.
       - The search field gets focus and the keyboard opens; the sheet stays above the keyboard.
       - Panels become tabs in the order set in `panels-model.ts`, scrolling within the sheet.
       - Dismiss by swiping down on its top or pressing Escape.
@@ -330,7 +330,7 @@ hidden. Items the iPad also needs (export with Share, the PDF viewer, settings) 
         hide the keyboard;
       - each button runs an existing command id.
 - [x] Touch: long-press opens the menus a right-click opens on desktop. Context menus are in `markdown-view.ts`,
-      `workspace.ts`, `embeds-editor.ts`, `docket/docket.ts`, `docket/panels/common.ts` and `pdf/view.ts`.
+      `workspace.ts`, `embeds-editor.ts`, `jetty/jetty.ts`, `jetty/panels/common.ts` and `pdf/view.ts`.
       Done in one place (`long-press.ts`): a still hold sends `contextmenu`; in note text only on a link, an
       embed or a misspelt word, so the system's cursor and selection hold stays.
 - [x] Export: AGLC4 Word, HTML and Markdown exports still write into the homebase. Add an optional
@@ -352,12 +352,12 @@ hidden. Items the iPad also needs (export with Share, the PDF viewer, settings) 
       `touchDensity`, since a homebase's settings are shared with the Mac: decisions.md §11.)
 - [x] Locking: lock when the app goes to the background (when locking is enabled). **Face ID / Touch ID
       unlock is design only:**
-      - Write the design in `docs/docket/locking.md`: wrap the homebase key in the Keychain with
+      - Write the design in `docs/jetty/locking.md`: wrap the homebase key in the Keychain with
         `.biometryCurrentSet`, and add a fallback to the passphrase.
       - Stop for the user's sign-off before implementing it.
       Done: background locking came in Phase 0 (enteredBackground sends app:system-lock); added here a cover over
       the window for the app switcher's picture while locked notes are open (`app:coverInBackground`). The Face
-      ID design is written in `docs/docket/locking.md` and **waits for the owner's sign-off**.
+      ID design is written in `docs/jetty/locking.md` and **waits for the owner's sign-off**.
 - [x] The simulator smoke run on an iPhone-sized window as well as the iPad-sized one. (Checks of what a phone
       leaves out on purpose say they are skipped there: `WIDE_ONLY` in `smoke/harness.ts`.)
 - [x] Screenshots: iPhone viewports, portrait and with the keyboard up, with baselines in `test/visual/ios/`.
@@ -376,13 +376,13 @@ until the owner asks for it.
 - [ ] Pointer and trackpad: hover preview and context menus work.
 - [ ] Keyboard:
       - Every keymap works with a hardware keyboard.
-      - Register a `UIKeyCommand` for each Docket-level command and forward it to the command id, so iPadOS
+      - Register a `UIKeyCommand` for each Jetty-level command and forward it to the command id, so iPadOS
         shows it in the ⌘-hold overlay and doesn't take the key itself.
       - ⌘. as Escape (a `UIKeyCommand` that sends the page an Escape key): many iPad keyboards, such as the
         owner's Logitech one, have no Escape key.
 - [ ] Multitasking: Split View, Slide Over and Stage Manager resize cleanly between the compact and regular
       layouts.
-- [ ] Docket drag-to-rearrange (`docket/drag.ts`, `drag-paths.ts`) works with touch and with the pointer.
+- [ ] Jetty drag-to-rearrange (`jetty/drag.ts`, `drag-paths.ts`) works with touch and with the pointer.
 - [ ] AGLC4 page preview:
       - Bundle a metric-compatible serif for Times New Roman (Tinos or Liberation Serif).
       - Check its licence and add it to `THIRD_PARTY_NOTICES`.

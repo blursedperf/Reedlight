@@ -27,8 +27,8 @@ has landed (its *Status* says *done*):
 | Settings folder and file | | `…/Fen/fen.json`, `Fen Dev` | `…/Reedlight/settings.json`, `Reedlight Dev` | `Obiterism`, `Caselore`, `Docketeer`, `Quire`; `obiterism.json`, `quire.json` | 2.2, 4.6, 5.1 | 2.2 done (nothing copied from old folders) |
 | A folder of notes | pond | `homebase`, `pond` (and `vault` in our own words) | trove / `trove` | homebase | 4.4 | to do |
 | Its config folder | | `.fen/` | `.reedlight/` | `.obiterism/`, `.quire/` | 2.2, 4.6 | 2.2 done (old folders ignored) |
-| The tray | Jetty | `docket` (`Docket`, `docket/`, `docket-*` CSS, `app:docket*`) | Jetty / `jetty` | Docket | 4.1 | to do |
-| Its sections | plank | `panel` (`DocketPanel`, `registerDocketPanel`, `panels.json`) | plank / `plank` (`JettyPlank`, `registerJettyPlank`, `planks.json`) | panel | 4.2 | to do |
+| The tray | Jetty | `jetty` (`Jetty`, `jetty/`, `jetty-*` CSS, `app:jetty*`) | | Docket | 4.1 | done |
+| Its sections | plank | `panel` (`JettyPanel`, `registerJettyPanel`, `panels.json`) | plank / `plank` (`JettyPlank`, `registerJettyPlank`, `planks.json`) | panel | 4.2 | to do |
 | Top folders you mark | stash | `subject`, `unit` (`subjects.json`, `core:subjects`) | stash / `stash` (`stashes.json`, `core:stashes`) | subject, unit | 2.2, 4.3 | 2.2 done (`units.json`, `core:units` gone) |
 | The tasks plugin | Task Docket | `task-docket` | Tasks / `tasks` | | 4.5 | to do |
 | Locked notes | | `fen-locked`, AAD `fen-note-v3` | `reedlight-locked`, AAD `reedlight-note-v1` (one format) | the v1 and v2 formats | 2.3, 4.6 | 2.3 done (only the current format is read) |

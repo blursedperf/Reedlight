@@ -1,13 +1,13 @@
 /**
- * Actions on notes, wherever a note appears in the Docket (search results, Subjects, Authorities): the
+ * Actions on notes, wherever a note appears in the Jetty (search results, Subjects, Authorities): the
  * file commands, pin and archive, links to and from the note, and every action plugins add to the file
  * menu (export to Word, version history …), so nothing that was a right-click away is out of reach.
  */
 import { type App, Menu, Notice, type SearchResult, TFile, TFolder, escapeRegExp } from '@fen/api';
-import type { ActionItem, Docket } from './docket';
+import type { ActionItem, Jetty } from './jetty';
 import { openFileIn } from './providers';
 
-/** Pin and archive, as commands (so they are in the Docket, the palette and Hotkeys). */
+/** Pin and archive, as commands (so they are in the Jetty, the palette and Hotkeys). */
 export function registerNoteCommands(app: App): void {
 	const fileArg = (args: Record<string, unknown>) => (args.file instanceof TFile ? args.file : app.workspace.getActiveFile());
 	app.commands.addCommand({
@@ -60,12 +60,12 @@ async function archive(app: App, f: TFile): Promise<void> {
 /** The plugins' file-menu items for `file`, as actions. */
 export function pluginFileActions(app: App, file: TFile | TFolder): ActionItem[] {
 	const menu = new Menu();
-	app.workspace.trigger('file-menu', menu, file, 'docket', null);
+	app.workspace.trigger('file-menu', menu, file, 'jetty', null);
 	return menu.listItems().map((i) => ({ title: i.title, icon: i.icon ?? undefined, run: () => i.run() }));
 }
 
 /** Everything that can be done to a note. */
-export function noteActions(app: App, docket: Docket, file: TFile): ActionItem[] {
+export function noteActions(app: App, jetty: Jetty, file: TFile): ActionItem[] {
 	const cmd = (id: string, title?: string): ActionItem | null => {
 		const c = app.commands.findCommand(id);
 		const args = { file };
@@ -77,9 +77,9 @@ export function noteActions(app: App, docket: Docket, file: TFile): ActionItem[]
 		{ title: 'Open to the right', icon: 'separator-vertical', run: () => openFileIn(app, file, 'right') },
 		{ title: 'Open below', icon: 'separator-horizontal', run: () => openFileIn(app, file, 'below') },
 		cmd('app:open-in-new-tab'),
-		{ title: 'Notes linking here', icon: 'link', run: () => showLinksTo(app, docket, file) },
-		{ title: 'Links from this note', icon: 'arrow-up-right', run: () => showLinksFrom(app, docket, file) },
-		{ title: 'Mentions (not linked)', icon: 'text-search', run: () => showMentions(app, docket, file) },
+		{ title: 'Notes linking here', icon: 'link', run: () => showLinksTo(app, jetty, file) },
+		{ title: 'Links from this note', icon: 'arrow-up-right', run: () => showLinksFrom(app, jetty, file) },
+		{ title: 'Mentions (not linked)', icon: 'text-search', run: () => showMentions(app, jetty, file) },
 		cmd('app:toggle-pin-note', isPinned(app, file) ? 'Unpin from Stashes' : 'Pin to Stashes'),
 		cmd('app:rename-file', 'Rename…'),
 		cmd('app:move-file', 'Move to…'),
@@ -105,8 +105,8 @@ function noteResult(app: App, file: TFile, detail?: string, at?: { from: number;
 	};
 }
 
-/** Notes linking to `file`, with the line of each link (Backlinks, in the Docket). */
-export async function showLinksTo(app: App, docket: Docket, file: TFile): Promise<void> {
+/** Notes linking to `file`, with the line of each link (Backlinks, in the Jetty). */
+export async function showLinksTo(app: App, jetty: Jetty, file: TFile): Promise<void> {
 	const out: SearchResult[] = [];
 	for (const [path, links] of app.metadataCache.getBacklinksForFile(file)) {
 		const src = app.vault.getFileByPath(path);
@@ -118,11 +118,11 @@ export async function showLinksTo(app: App, docket: Docket, file: TFile): Promis
 			out.push(noteResult(app, src, line, { from: a, to: l.position.end.offset }));
 		}
 	}
-	docket.showList(`Links to ${file.basename}`, out);
+	jetty.showList(`Links to ${file.basename}`, out);
 }
 
 /** Links from `file`: notes it links to, and links to notes that do not exist yet (Enter creates them). */
-export function showLinksFrom(app: App, docket: Docket, file: TFile): void {
+export function showLinksFrom(app: App, jetty: Jetty, file: TFile): void {
 	const out: SearchResult[] = [];
 	for (const path of Object.keys(app.metadataCache.resolvedLinks[file.path] ?? {})) {
 		const f = app.vault.getFileByPath(path);
@@ -134,7 +134,7 @@ export function showLinksFrom(app: App, docket: Docket, file: TFile): void {
 			open: (where) => app.workspace.openLinkText(name, file.path, where === 'current' ? false : 'split'),
 		});
 	}
-	docket.showList(`Links from ${file.basename}`, out);
+	jetty.showList(`Links from ${file.basename}`, out);
 }
 
 export interface Mention { file: TFile; from: number; to: number; written: string; line: string }
@@ -187,27 +187,27 @@ export async function linkMention(app: App, target: TFile, m: Mention): Promise<
 	return ok;
 }
 
-/** Unlinked mentions of `file`, in the Docket; → on one offers "Turn into a link". */
-export async function showMentions(app: App, docket: Docket, file: TFile): Promise<void> {
+/** Unlinked mentions of `file`, in the Jetty; → on one offers "Turn into a link". */
+export async function showMentions(app: App, jetty: Jetty, file: TFile): Promise<void> {
 	const list = (await findMentions(app, file)) ?? [];
 	const results: SearchResult[] = list.map((m) => ({
 		...noteResult(app, m.file, m.line, { from: m.from, to: m.to }),
 		id: `mention:${m.file.path}:${m.from}`,
 	}));
 	const byId = new Map(results.map((r, i) => [r.id, list[i]!]));
-	docket.showList(`Mentions of ${file.basename}`, results);
-	mentionTargets.set(docket, { file, byId });
+	jetty.showList(`Mentions of ${file.basename}`, results);
+	mentionTargets.set(jetty, { file, byId });
 }
 
-const mentionTargets = new WeakMap<Docket, { file: TFile; byId: Map<string, Mention> }>();
+const mentionTargets = new WeakMap<Jetty, { file: TFile; byId: Map<string, Mention> }>();
 
 /** The "Turn into a link" action on mentions. */
-export function registerMentionAction(app: App, docket: Docket): () => void {
-	return app.docket.addResultAction({
+export function registerMentionAction(app: App, jetty: Jetty): () => void {
+	return app.jetty.addResultAction({
 		id: 'core:link-mention', title: 'Turn into a link', icon: 'link', source: 'core',
-		appliesTo: (r) => !!mentionTargets.get(docket)?.byId.has(r.id),
+		appliesTo: (r) => !!mentionTargets.get(jetty)?.byId.has(r.id),
 		run: async (r) => {
-			const t = mentionTargets.get(docket);
+			const t = mentionTargets.get(jetty);
 			const m = t?.byId.get(r.id);
 			if (!t || !m) return;
 			new Notice((await linkMention(app, t.file, m)) ? `Linked to ${t.file.basename}.` : 'The note changed; look again and retry.');

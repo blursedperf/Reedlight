@@ -10,9 +10,9 @@ Fen ships no fonts. Each setting falls back to what the computer has:
 |---|---|---|
 | Interface (menus, settings, note text by default) | `system-ui, -apple-system, "Segoe UI", "Inter", "Cantarell", "Noto Sans"` | Segoe UI on Windows, SF Pro on macOS, whatever the desktop uses on Linux |
 | Text (notes) | the interface font | the same |
-| Monospace (tabs, file tree, status bar, Docket, code) | `"JetBrains Mono", "Iosevka", "Fira Code", "Source Code Pro", "Cascadia Code", ui-monospace` | JetBrains Mono only if installed (rare): Cascadia Mono/Consolas on Windows, SF Mono/Menlo on macOS |
+| Monospace (tabs, file tree, status bar, Jetty, code) | `"JetBrains Mono", "Iosevka", "Fira Code", "Source Code Pro", "Cascadia Code", ui-monospace` | JetBrains Mono only if installed (rare): Cascadia Mono/Consolas on Windows, SF Mono/Menlo on macOS |
 
-The monospace font matters more than usual: Fen's chrome (tabs, the file tree, the status bar, the Docket bar and
+The monospace font matters more than usual: Fen's chrome (tabs, the file tree, the status bar, the Jetty bar and
 headings in dialogs) is set in it. The screenshots and the design assume JetBrains Mono, so on a typical Windows
 laptop Fen looks noticeably different from how it was designed, and the three systems all differ.
 

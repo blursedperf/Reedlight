@@ -20,11 +20,11 @@ export async function noteChecks(app: App, check: CheckFn): Promise<void> {
 	await check('links resolved', () => metadataCache.resolvedLinks['Welcome.md']?.['Second note.md'] === 1 || JSON.stringify(metadataCache.resolvedLinks));
 	// The Jetty's own key is the one shown in the chrome, beside its name in the top bar (checked with the Jetty key).
 	await check('first run: no inline shortcut hint banners clutter the chrome', async () => {
-		const noHint = !document.querySelector('.docket-hint');
-		const ui = (app as unknown as { docketUI?: { open(): number; close(hide?: boolean): void } }).docketUI;
+		const noHint = !document.querySelector('.jetty-hint');
+		const ui = (app as unknown as { jettyUI?: { open(): number; close(hide?: boolean): void } }).jettyUI;
 		ui?.open();
-		const noFoot = !document.querySelector('.docket-foot');
-		const noTabKeys = !document.querySelector('.docket-tab-key');
+		const noFoot = !document.querySelector('.jetty-foot');
+		const noTabKeys = !document.querySelector('.jetty-tab-key');
 		ui?.close(true);
 		await sleep(50);
 		return (noHint && noFoot && noTabKeys) || `noHint=${noHint} noFoot=${noFoot} noTabKeys=${noTabKeys}`;
@@ -41,13 +41,13 @@ export async function noteChecks(app: App, check: CheckFn): Promise<void> {
 		// Toggle closes it
 		commands.executeCommandById('app:context-shortcuts');
 		const closedOnToggle = !tip();
-		// 2. Docket open on Outline shows Docket · Outline
-		const ui = (app as unknown as { docketUI?: { open(o?: { panel?: string }): number; close(hide?: boolean): void } }).docketUI;
+		// 2. Jetty open on Outline shows Jetty · Outline
+		const ui = (app as unknown as { jettyUI?: { open(o?: { panel?: string }): number; close(hide?: boolean): void } }).jettyUI;
 		ui?.open({ panel: 'core:outline' });
 		await sleep(40);
 		commands.executeCommandById('app:context-shortcuts');
 		await sleep(30);
-		const docketOk = tip()?.dataset.region === 'docket-panel' && !!tip()?.textContent?.includes('Outline');
+		const jettyOk = tip()?.dataset.region === 'jetty-panel' && !!tip()?.textContent?.includes('Outline');
 		// Escape closes tooltip without error
 		window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
 		await sleep(20);
@@ -64,12 +64,12 @@ export async function noteChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(30);
 		const tabBarOk = !tabBar || tip()?.dataset.region === 'tab-bar';
 		commands.executeCommandById('app:context-shortcuts');
-		return (editorOk && closedOnToggle && docketOk && closedOnEsc && tabBarOk)
-			|| `editorOk=${editorOk} closedOnToggle=${closedOnToggle} docketOk=${docketOk} closedOnEsc=${closedOnEsc} tabBarOk=${tabBarOk}`;
+		return (editorOk && closedOnToggle && jettyOk && closedOnEsc && tabBarOk)
+			|| `editorOk=${editorOk} closedOnToggle=${closedOnToggle} jettyOk=${jettyOk} closedOnEsc=${closedOnEsc} tabBarOk=${tabBarOk}`;
 	});
 	await check('no sidebars or ribbon: the Jetty is the way in', () => {
 		const hidden = !document.querySelector('.workspace-ribbon, .mod-sidedock, .workspace-sidedock-resize-handle');
-		const handle = !!document.querySelector('.docket-handle');
+		const handle = !!document.querySelector('.jetty-handle');
 		const sideLeaves = workspace.getLeavesOfType('file-explorer').length + workspace.getLeavesOfType('backlink').length;
 		return (hidden && handle && sideLeaves === 0) || `hidden=${hidden} handle=${handle} sideLeaves=${sideLeaves}`;
 	});

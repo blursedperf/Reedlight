@@ -85,9 +85,9 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 			void this.scanVaultCards().then(() => this.refreshStudyViews());
 		}));
 
-		// The Study panel in the Docket: the timer, decks with what is due, the streak.
-		this.registerDocketPanel(studyPanel(this));
-		this.registerEvent(this.app.on("lock-change", () => this.app.docket.refreshPanel(`${this.manifest.id}:${STUDY_PANEL}`)));
+		// The Study panel in the Jetty: the timer, decks with what is due, the streak.
+		this.registerJettyPanel(studyPanel(this));
+		this.registerEvent(this.app.on("lock-change", () => this.app.jetty.refreshPanel(`${this.manifest.id}:${STUDY_PANEL}`)));
 
 		// Register Study View
 		this.registerView(
@@ -457,7 +457,7 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 	private cardsChanged(): void {
 		this.cards = [...this.cardsByPath.values()].flat();
 		this.dueCache = null;
-		this.app.docket.refreshPanel(`${this.manifest.id}:${STUDY_PANEL}`);
+		this.app.jetty.refreshPanel(`${this.manifest.id}:${STUDY_PANEL}`);
 		this.updateStatusBar(this.pomodoro.getState());
 	}
 

@@ -146,7 +146,7 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 		document.body.classList.add('is-compact');
 		try {
 			for (const id of cmds) if (available(id)) problems.push(`${id} is offered while compact`);
-			if (!available('app:docket')) problems.push('the Jetty is not offered while compact');
+			if (!available('app:jetty')) problems.push('the Jetty is not offered while compact');
 			const tabs = (app.setting as unknown as { coreTabs: { id: string; shown(): boolean }[] }).coreTabs;
 			if (tabs.find((t) => t.id === 'hotkeys')?.shown() !== false) problems.push('the hotkey editor shows while compact');
 			if (tabs.filter((t) => t.shown()).length < 4) problems.push('other settings pages went too');
@@ -171,16 +171,16 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 		await keyboardAway();
 		const real = Object.getOwnPropertyDescriptor(window, 'innerWidth');
 		const width = (w: number) => { Object.defineProperty(window, 'innerWidth', { value: w, configurable: true }); window.dispatchEvent(new Event('resize')); };
-		const ui = (app as unknown as { docketUI?: { close(hide?: boolean): void } }).docketUI;
-		const docketEl = document.querySelector<HTMLElement>('.docket')!;
-		const isOpen = () => !docketEl.hidden;
+		const ui = (app as unknown as { jettyUI?: { close(hide?: boolean): void } }).jettyUI;
+		const jettyEl = document.querySelector<HTMLElement>('.jetty')!;
+		const isOpen = () => !jettyEl.hidden;
 		try {
 			ui?.close(true);
 			width(393);
 			await sleep(150);
-			const handle = document.querySelector<HTMLElement>('.docket-handle');
+			const handle = document.querySelector<HTMLElement>('.jetty-handle');
 			if (handle && handle.offsetParent !== null) problems.push('the top Jetty handle shows');
-			const button = document.querySelector<HTMLElement>('.compact-docket-button');
+			const button = document.querySelector<HTMLElement>('.compact-jetty-button');
 			const b = button?.getBoundingClientRect();
 			if (!button || button.offsetParent === null || !b) problems.push('no Jetty button');
 			else {
@@ -191,19 +191,19 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 			await sleep(250);
 			if (!isOpen()) problems.push('the button did not open the Jetty');
 			// A touch screen: no cursor in the search field, so no keyboard covers the panels. A mouse: the cursor is there.
-			const typing = document.activeElement instanceof HTMLInputElement && docketEl.contains(document.activeElement);
+			const typing = document.activeElement instanceof HTMLInputElement && jettyEl.contains(document.activeElement);
 			if (typing !== !document.body.classList.contains('is-touch')) problems.push(typing ? 'the search field took the keyboard on a touch screen' : 'no cursor in the search field with a mouse');
-			const d = docketEl.getBoundingClientRect();
+			const d = jettyEl.getBoundingClientRect();
 			if (Math.abs(d.bottom - window.innerHeight) > 2) problems.push(`the sheet ends at ${Math.round(d.bottom)}, not the bottom (${window.innerHeight})`);
 			// Widths against the page's real layout width (the check only pretends the window is narrow).
 			const pageW = document.documentElement.clientWidth;
 			if (d.left < -1 || d.right > pageW + 1) problems.push(`the sheet is ${Math.round(d.left)}..${Math.round(d.right)} of ${pageW}`);
-			const tabs = docketEl.querySelector<HTMLElement>('.docket-tabs')!.getBoundingClientRect();
+			const tabs = jettyEl.querySelector<HTMLElement>('.jetty-tabs')!.getBoundingClientRect();
 			if (tabs.right > pageW + 1) problems.push('the panel tabs run past the window');
-			for (const sel of ['.docket-foot', '.docket-resize', '.docket-mode']) if (docketEl.querySelector<HTMLElement>(sel)?.offsetParent) problems.push(`${sel} shows`);
-			if (!docketEl.querySelector<HTMLElement>('.compact-docket-grab')?.offsetParent) problems.push('no grab bar');
+			for (const sel of ['.jetty-foot', '.jetty-resize', '.jetty-mode']) if (jettyEl.querySelector<HTMLElement>(sel)?.offsetParent) problems.push(`${sel} shows`);
+			if (!jettyEl.querySelector<HTMLElement>('.compact-jetty-grab')?.offsetParent) problems.push('no grab bar');
 			// A swipe down on its top closes it.
-			const head = docketEl.querySelector<HTMLElement>('.docket-head')!;
+			const head = jettyEl.querySelector<HTMLElement>('.jetty-head')!;
 			const touch = (type: string, y: number) => head.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: type === 'touchend' ? [] : [new Touch({ identifier: 2, target: head, clientX: 200, clientY: y })] }));
 			touch('touchstart', d.top + 20); touch('touchmove', d.top + 60); touch('touchmove', d.top + 120); touch('touchend', d.top + 120);
 			await sleep(200);
@@ -216,7 +216,7 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 			ui?.close(true);
 			width(1200);
 			await sleep(150);
-			if (document.querySelector<HTMLElement>('.compact-docket-button')?.offsetParent) problems.push('the bottom button shows on a wide window');
+			if (document.querySelector<HTMLElement>('.compact-jetty-button')?.offsetParent) problems.push('the bottom button shows on a wide window');
 		} finally {
 			ui?.close(true);
 			if (real) Object.defineProperty(window, 'innerWidth', real); else delete (window as { innerWidth?: number }).innerWidth;

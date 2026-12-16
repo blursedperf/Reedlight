@@ -64,7 +64,7 @@ Documents, whose *Start here* note is a tour and a checklist. Its source is in
 part. Every new pond starts with a *Welcome* note on how to use Reedlight.
 
 The [website](https://blursedperf.github.io/Reedlight/) has the full user guide. For the design: [PLAN.md](PLAN.md)
-(the architecture, the plugin API and the roadmap) and [docs/docket](docs/docket) (the Jetty's design, its panels
+(the architecture, the plugin API and the roadmap) and [docs/jetty](docs/jetty) (the Jetty's design, its panels
 and every shortcut).
 
 ## Install

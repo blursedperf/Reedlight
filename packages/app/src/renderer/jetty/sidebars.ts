@@ -1,13 +1,13 @@
 /**
- * Pinned Docket panel sidebars: drag any Docket panel tab to the left or right edge of the workspace
+ * Pinned Jetty panel sidebars: drag any Jetty panel tab to the left or right edge of the workspace
  * (or right-click a tab / run a command) to pin it as a collapsible, resizable sidebar beside your notes.
  * When no panels are pinned on a side, nothing is rendered on that side.
  */
-import { type App, type DocketPanel, type DocketPanelUI, Menu, Notice, Platform, setIcon } from '@fen/api';
-import { type Docket, revealInList } from './docket';
+import { type App, type JettyPanel, type JettyPanelUI, Menu, Notice, Platform, setIcon } from '@fen/api';
+import { type Jetty, revealInList } from './jetty';
 import { empty, row, section } from './panels/common';
 import {
-	type DocketSidebarsConfig,
+	type JettySidebarsConfig,
 	type SidebarSide,
 	clampSidebarWidth,
 	parseSidebarsConfig,
@@ -35,20 +35,20 @@ interface SideDom {
 	resize: HTMLElement;
 	dropzone: HTMLElement;
 	renderedId: string | null;
-	shownPanel: DocketPanel | null;
+	shownPanel: JettyPanel | null;
 	renderSeq: number;
 }
 
-export class DocketSidebars {
+export class JettySidebars {
 	private sides: Record<SidebarSide, SideDom>;
 	private draggingPanel: string | null = null;
 	private detach: (() => void)[] = [];
 	private refreshTimer = 0;
 	private editTimer = 0;
 
-	constructor(private app: App, private docket: Docket) {
+	constructor(private app: App, private jetty: Jetty) {
 		const ws = app.workspace.containerEl;
-		ws.addClass('has-docket-sidebars');
+		ws.addClass('has-jetty-sidebars');
 		const rootSplit = ws.querySelector<HTMLElement>('.workspace-split.mod-root');
 
 		this.sides = {
@@ -56,18 +56,18 @@ export class DocketSidebars {
 			right: this.buildSide('right', ws, rootSplit),
 		};
 
-		// Hook into Docket tab dragging, context menus, dock changes, and panel refreshes.
-		docket.onPanelDragStart = (id) => this.startDrag(id);
-		docket.onPanelDragEnd = () => this.endDrag();
-		docket.onTabContextMenu = (e, id) => this.showTabMenu(e, id);
-		docket.onPanelRefresh = () => this.scheduleRefresh(0);
-		docket.onDockChange = () => { this.endDrag(); this.renderAll(); };
+		// Hook into Jetty tab dragging, context menus, dock changes, and panel refreshes.
+		jetty.onPanelDragStart = (id) => this.startDrag(id);
+		jetty.onPanelDragEnd = () => this.endDrag();
+		jetty.onTabContextMenu = (e, id) => this.showTabMenu(e, id);
+		jetty.onPanelRefresh = () => this.scheduleRefresh(0);
+		jetty.onDockChange = () => { this.endDrag(); this.renderAll(); };
 
 		const on = <T extends { offref(r: unknown): void }>(target: T, ref: unknown) => {
 			this.detach.push(() => target.offref(ref));
 		};
-		on(app.docket, app.docket.on('changed', () => this.renderAll()));
-		on(app.docket, app.docket.on('refresh-panel', (id: string) => this.refreshPanelId(id)));
+		on(app.jetty, app.jetty.on('changed', () => this.renderAll()));
+		on(app.jetty, app.jetty.on('refresh-panel', (id: string) => this.refreshPanelId(id)));
 		on(app.workspace, app.workspace.on('active-leaf-change', () => this.scheduleRefresh(20)));
 		on(app.workspace, app.workspace.on('subjects-changed', () => this.scheduleRefresh(20)));
 		on(app.workspace, app.workspace.on('editor-change', () => this.scheduleEditRefresh()));
@@ -76,7 +76,7 @@ export class DocketSidebars {
 		}
 		on(app, app.on('lock-change', () => this.scheduleRefresh(20)));
 		on(app, app.on('config-changed', (key: string) => {
-			if (key === 'docketSidebars' || key === 'docketDock') this.renderAll();
+			if (key === 'jettySidebars' || key === 'jettyDock') this.renderAll();
 		}));
 
 		// Clean up drop zones if a drag ends outside the window.
@@ -91,38 +91,38 @@ export class DocketSidebars {
 		this.renderAll();
 	}
 
-	/** Pinned panel sidebars are only available while the Docket is docked at the top. */
-	private get allowed(): boolean { return !this.docket.isSidebar; }
+	/** Pinned panel sidebars are only available while the Jetty is docked at the top. */
+	private get allowed(): boolean { return !this.jetty.isSidebar; }
 
-	private config(): DocketSidebarsConfig {
-		return parseSidebarsConfig(this.app.config.docketSidebars);
+	private config(): JettySidebarsConfig {
+		return parseSidebarsConfig(this.app.config.jettySidebars);
 	}
 
-	private save(next: DocketSidebarsConfig): void {
-		void this.app.setConfig('docketSidebars', next);
+	private save(next: JettySidebarsConfig): void {
+		void this.app.setConfig('jettySidebars', next);
 		this.renderAll(next);
 	}
 
 	private buildSide(side: SidebarSide, ws: HTMLElement, rootSplit: HTMLElement | null): SideDom {
-		const root = createDiv({ cls: `docket-pinned-sidebar mod-${side}`, attr: { hidden: '', 'data-side': side } });
-		const rail = root.createDiv({ cls: 'docket-pinned-rail' });
-		const railTop = rail.createDiv({ cls: 'docket-pinned-rail-top' });
-		const railTabs = rail.createDiv({ cls: 'docket-pinned-rail-tabs' });
-		const pane = root.createDiv({ cls: 'docket-pinned-pane' });
-		const head = pane.createDiv({ cls: 'docket-pinned-head' });
-		const tabs = head.createDiv({ cls: 'docket-pinned-tabs', attr: { role: 'tablist', 'aria-label': `${side === 'left' ? 'Left' : 'Right'} pinned planks` } });
-		const controls = head.createDiv({ cls: 'docket-pinned-controls' });
-		const body = pane.createDiv({ cls: 'docket-panel docket-pinned-body', attr: { role: 'tabpanel', tabindex: '-1' } });
+		const root = createDiv({ cls: `jetty-pinned-sidebar mod-${side}`, attr: { hidden: '', 'data-side': side } });
+		const rail = root.createDiv({ cls: 'jetty-pinned-rail' });
+		const railTop = rail.createDiv({ cls: 'jetty-pinned-rail-top' });
+		const railTabs = rail.createDiv({ cls: 'jetty-pinned-rail-tabs' });
+		const pane = root.createDiv({ cls: 'jetty-pinned-pane' });
+		const head = pane.createDiv({ cls: 'jetty-pinned-head' });
+		const tabs = head.createDiv({ cls: 'jetty-pinned-tabs', attr: { role: 'tablist', 'aria-label': `${side === 'left' ? 'Left' : 'Right'} pinned planks` } });
+		const controls = head.createDiv({ cls: 'jetty-pinned-controls' });
+		const body = pane.createDiv({ cls: 'jetty-panel jetty-pinned-body', attr: { role: 'tabpanel', tabindex: '-1' } });
 		body.addEventListener('scroll', () => this.updateScrollFade(body), { passive: true });
 		const resize = root.createDiv({
-			cls: 'docket-pinned-resize',
+			cls: 'jetty-pinned-resize',
 			attr: { role: 'separator', 'aria-orientation': 'vertical', 'aria-label': `Resize ${side} sidebar`, 'aria-valuemin': '200', 'aria-valuemax': '560' },
 		});
 
-		// Drop zone shown along the edge of .workspace while dragging any Docket panel tab.
-		const dropzone = ws.createDiv({ cls: `docket-sidebar-dropzone mod-${side}`, attr: { hidden: '', 'data-drop-side': side } });
-		const badge = dropzone.createDiv({ cls: 'docket-sidebar-dropzone-label' });
-		setIcon(badge.createSpan({ cls: 'docket-option-icon' }), side === 'left' ? 'panel-left' : 'panel-right');
+		// Drop zone shown along the edge of .workspace while dragging any Jetty panel tab.
+		const dropzone = ws.createDiv({ cls: `jetty-sidebar-dropzone mod-${side}`, attr: { hidden: '', 'data-drop-side': side } });
+		const badge = dropzone.createDiv({ cls: 'jetty-sidebar-dropzone-label' });
+		setIcon(badge.createSpan({ cls: 'jetty-option-icon' }), side === 'left' ? 'panel-left' : 'panel-right');
 		badge.createSpan({ text: `Pin to ${side} sidebar` });
 
 		if (rootSplit) {
@@ -189,15 +189,15 @@ export class DocketSidebars {
 		}
 	}
 
-	/** Pin `panelId` to `side`, expand that sidebar, and dismiss peek Docket if open. Only active when Docket is at the top. */
+	/** Pin `panelId` to `side`, expand that sidebar, and dismiss peek Jetty if open. Only active when Jetty is at the top. */
 	pin(panelId: string, side: SidebarSide): void {
 		if (!this.allowed) return;
 		const id = panelId;
-		const panel = this.app.docket.panels.get(id);
+		const panel = this.app.jetty.panels.get(id);
 		if (!panel) return;
 		const next = pinPanelToSide(this.config(), id, side);
 		this.save(next);
-		if (this.docket.isOpen && this.docket.mode === 'peek' && !this.docket.isSidebar) this.docket.close(true);
+		if (this.jetty.isOpen && this.jetty.mode === 'peek' && !this.jetty.isSidebar) this.jetty.close(true);
 		new Notice(`Pinned “${panel.title}” to the ${side} sidebar.`);
 	}
 
@@ -213,13 +213,13 @@ export class DocketSidebars {
 	toggle(side: SidebarSide): boolean {
 		if (!this.allowed) return false;
 		const cur = this.config();
-		const live = cur[side].panels.filter((id) => this.app.docket.panels.has(id));
+		const live = cur[side].panels.filter((id) => this.app.jetty.panels.has(id));
 		if (!live.length) return false;
 		this.save(toggleSidebarCollapsed(cur, side));
 		return true;
 	}
 
-	/** Context menu for a Docket panel tab: pin to left/right sidebar, or unpin (top-docked Docket only). */
+	/** Context menu for a Jetty panel tab: pin to left/right sidebar, or unpin (top-docked Jetty only). */
 	showTabMenu(e: MouseEvent, panelId: string): void {
 		if (!this.allowed) return;
 		e.preventDefault();
@@ -258,7 +258,7 @@ export class DocketSidebars {
 		const cfg = this.config();
 		for (const side of ['left', 'right'] as const) {
 			const s = cfg[side];
-			if (s.collapsed || !s.active || !this.app.docket.panels.has(s.active)) continue;
+			if (s.collapsed || !s.active || !this.app.jetty.panels.has(s.active)) continue;
 			void this.renderBody(side, s.active);
 		}
 	}
@@ -268,13 +268,13 @@ export class DocketSidebars {
 		this.renderSide('right', cfg);
 	}
 
-	private renderSide(side: SidebarSide, cfg: DocketSidebarsConfig): void {
+	private renderSide(side: SidebarSide, cfg: JettySidebarsConfig): void {
 		const dom = this.sides[side];
 		const state = cfg[side];
 		const panels = this.allowed
 			? state.panels
-				.map((id) => this.app.docket.panels.get(id))
-				.filter((p): p is DocketPanel => Boolean(p))
+				.map((id) => this.app.jetty.panels.get(id))
+				.filter((p): p is JettyPanel => Boolean(p))
 			: [];
 
 		if (!panels.length) {
@@ -297,7 +297,7 @@ export class DocketSidebars {
 		// Collapsed rail: top header-band expand button + panel icon strip below the hairline.
 		dom.railTop.empty();
 		const expandBtn = dom.railTop.createEl('button', {
-			cls: 'clickable-icon docket-pinned-rail-btn',
+			cls: 'clickable-icon jetty-pinned-rail-btn',
 			attr: { type: 'button', 'aria-label': `Expand ${side} sidebar`, title: `Expand ${side} sidebar` },
 		});
 		setIcon(expandBtn, side === 'left' ? 'panel-left' : 'panel-right');
@@ -305,7 +305,7 @@ export class DocketSidebars {
 		dom.railTabs.empty();
 		for (const p of panels) {
 			const b = dom.railTabs.createEl('button', {
-				cls: `clickable-icon docket-pinned-rail-btn${p.id === activePanel.id ? ' is-active' : ''}`,
+				cls: `clickable-icon jetty-pinned-rail-btn${p.id === activePanel.id ? ' is-active' : ''}`,
 				attr: { type: 'button', 'aria-label': p.title, title: p.title, 'data-panel': p.id },
 			});
 			setIcon(b, p.icon ?? 'layout-panel-left');
@@ -326,11 +326,11 @@ export class DocketSidebars {
 		for (const p of panels) {
 			const active = p.id === activePanel.id;
 			const tab = dom.tabs.createEl('button', {
-				cls: `docket-pinned-tab${active ? ' is-active' : ''}`,
+				cls: `jetty-pinned-tab${active ? ' is-active' : ''}`,
 				attr: { type: 'button', role: 'tab', 'aria-selected': String(active), 'data-panel': p.id, title: p.title },
 			});
-			if (p.icon) setIcon(tab.createSpan({ cls: 'docket-tab-icon' }), p.icon);
-			tab.createSpan({ cls: 'docket-pinned-tab-title', text: p.title });
+			if (p.icon) setIcon(tab.createSpan({ cls: 'jetty-tab-icon' }), p.icon);
+			tab.createSpan({ cls: 'jetty-pinned-tab-title', text: p.title });
 			if (active) activeTabEl = tab;
 			tab.addEventListener('click', () => this.save(selectSidebarPanel(this.config(), side, p.id)));
 			tab.addEventListener('contextmenu', (e) => this.showTabMenu(e, p.id));
@@ -372,14 +372,14 @@ export class DocketSidebars {
 		// Header controls: unpin active panel + collapse sidebar.
 		dom.controls.empty();
 		const unpinBtn = dom.controls.createEl('button', {
-			cls: 'clickable-icon docket-pinned-unpin',
+			cls: 'clickable-icon jetty-pinned-unpin',
 			attr: { type: 'button', 'aria-label': `Unpin ${activePanel.title}`, title: `Unpin ${activePanel.title}` },
 		});
 		setIcon(unpinBtn, 'pin-off');
 		unpinBtn.addEventListener('click', () => this.unpin(activePanel.id));
 
 		const collapseBtn = dom.controls.createEl('button', {
-			cls: 'clickable-icon docket-pinned-collapse',
+			cls: 'clickable-icon jetty-pinned-collapse',
 			attr: { type: 'button', 'aria-label': `Collapse ${side} sidebar`, title: `Collapse ${side} sidebar` },
 		});
 		setIcon(collapseBtn, side === 'left' ? 'panel-left-close' : 'panel-right-close');
@@ -396,7 +396,7 @@ export class DocketSidebars {
 
 	private async renderBody(side: SidebarSide, panelId: string): Promise<void> {
 		const dom = this.sides[side];
-		const panel = this.app.docket.panels.get(panelId) ?? null;
+		const panel = this.app.jetty.panels.get(panelId) ?? null;
 		if (!panel) return;
 		const seq = ++dom.renderSeq;
 		if (dom.shownPanel && dom.shownPanel !== panel) dom.shownPanel.hide?.();
@@ -405,14 +405,14 @@ export class DocketSidebars {
 		const scroll = samePanel ? dom.body.scrollTop : 0;
 		dom.renderedId = panelId;
 		const stage = createDiv();
-		const ui: DocketPanelUI = {
-			row: (parent, title, run, o) => row(parent, this.docket, title, run, o),
+		const ui: JettyPanelUI = {
+			row: (parent, title, run, o) => row(parent, this.jetty, title, run, o),
 			section,
 			empty,
 			refresh: () => this.renderBody(side, panelId),
 			showActions: (title, actions) => {
-				if (!this.docket.isOpen) this.docket.open();
-				this.docket.showActionList(title, actions);
+				if (!this.jetty.isOpen) this.jetty.open();
+				this.jetty.showActionList(title, actions);
 			},
 			close: () => undefined,
 		};
@@ -465,7 +465,7 @@ export class DocketSidebars {
 		if (active && /^(INPUT|SELECT|TEXTAREA)$/.test(active.tagName)) return;
 		const mod = Platform.isMacOS ? e.metaKey : e.ctrlKey;
 		if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.altKey && !mod) {
-			const items = Array.from(body.querySelectorAll<HTMLElement>('[data-docket-item]'));
+			const items = Array.from(body.querySelectorAll<HTMLElement>('[data-jetty-item]'));
 			if (!items.length) return;
 			e.preventDefault();
 			const at = items.indexOf(active!);
@@ -475,15 +475,15 @@ export class DocketSidebars {
 			revealInList(body, next);
 			return;
 		}
-		if (e.key === 'Enter' && active?.dataset.docketItem !== undefined) {
+		if (e.key === 'Enter' && active?.dataset.jettyItem !== undefined) {
 			e.preventDefault();
 			const where = e.shiftKey ? 'insert' : mod ? 'right' : e.altKey ? 'below' : 'current';
-			active.dispatchEvent(new CustomEvent('docket-choose', { detail: where }));
+			active.dispatchEvent(new CustomEvent('jetty-choose', { detail: where }));
 			return;
 		}
-		if (((e.key === 'ArrowRight' && !e.altKey) || (e.key === '.' && mod)) && active?.dataset.docketActions !== undefined) {
+		if (((e.key === 'ArrowRight' && !e.altKey) || (e.key === '.' && mod)) && active?.dataset.jettyActions !== undefined) {
 			e.preventDefault();
-			active.dispatchEvent(new CustomEvent('docket-actions'));
+			active.dispatchEvent(new CustomEvent('jetty-actions'));
 			return;
 		}
 		if (e.key === 'ArrowLeft' && !e.altKey && active) {
@@ -492,7 +492,7 @@ export class DocketSidebars {
 			const slash = path ? path.lastIndexOf('/') : -1;
 			if (slash > 0) {
 				const parentPath = path!.slice(0, slash);
-				const parentRow = Array.from(body.querySelectorAll<HTMLElement>('[data-docket-item][data-path]')).find((r) => r.dataset.path === parentPath);
+				const parentRow = Array.from(body.querySelectorAll<HTMLElement>('[data-jetty-item][data-path]')).find((r) => r.dataset.path === parentPath);
 				if (parentRow) { e.preventDefault(); parentRow.focus({ preventScroll: true }); revealInList(body, parentRow); }
 			}
 		}
@@ -501,11 +501,11 @@ export class DocketSidebars {
 	destroy(): void {
 		window.clearTimeout(this.refreshTimer);
 		window.clearTimeout(this.editTimer);
-		this.docket.onPanelDragStart = null;
-		this.docket.onPanelDragEnd = null;
-		this.docket.onTabContextMenu = null;
-		this.docket.onPanelRefresh = null;
-		this.docket.onDockChange = null;
+		this.jetty.onPanelDragStart = null;
+		this.jetty.onPanelDragEnd = null;
+		this.jetty.onTabContextMenu = null;
+		this.jetty.onPanelRefresh = null;
+		this.jetty.onDockChange = null;
 		for (const d of this.detach) d();
 		this.detach = [];
 		for (const side of ['left', 'right'] as const) {
@@ -513,6 +513,6 @@ export class DocketSidebars {
 			this.sides[side].root.remove();
 			this.sides[side].dropzone.remove();
 		}
-		this.app.workspace.containerEl.removeClass('has-docket-sidebars');
+		this.app.workspace.containerEl.removeClass('has-jetty-sidebars');
 	}
 }

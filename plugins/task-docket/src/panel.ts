@@ -1,11 +1,11 @@
 /**
- * The Tasks panel in the Docket: every task in the homebase, grouped (by when it is due, by default) and
- * sorted (by urgency). Rows move like the Docket's own: ↑↓ choose, Enter opens the task in its note with the caret
+ * The Tasks panel in the Jetty: every task in the homebase, grouped (by when it is due, by default) and
+ * sorted (by urgency). Rows move like the Jetty's own: ↑↓ choose, Enter opens the task in its note with the caret
  * at the end of its line (Mod+Enter: to the right), Space or a click on its box checks it off, → offers its actions
  * (check off, due today or tomorrow, a date, a priority). The row above the
  * tasks chooses what is shown (open, done, all), the sort and the grouping, or adds a task.
  */
-import type { DocketPanel, DocketPanelUI, OpenWhere } from "@fen/api";
+import type { JettyPanel, JettyPanelUI, OpenWhere } from "@fen/api";
 import type TaskDocketPlugin from "./main";
 import { type GroupMode, type SortMode, type StatusFilter, addDays, dueLabel, filterTasks, groupTasks, isoDate, sortTasks, whenBucket } from "./arrange";
 import { GROUP_OPTIONS, SORT_OPTIONS } from "./settings";
@@ -38,7 +38,7 @@ export interface PanelState {
 	expanded: Set<string>;
 }
 
-export function tasksPanel(plugin: TaskDocketPlugin, state: PanelState): DocketPanel {
+export function tasksPanel(plugin: TaskDocketPlugin, state: PanelState): JettyPanel {
 	return {
 		id: "tasks",
 		title: "Tasks",
@@ -50,7 +50,7 @@ export function tasksPanel(plugin: TaskDocketPlugin, state: PanelState): DocketP
 	};
 }
 
-function render(plugin: TaskDocketPlugin, state: PanelState, el: HTMLElement, ui: DocketPanelUI): void {
+function render(plugin: TaskDocketPlugin, state: PanelState, el: HTMLElement, ui: JettyPanelUI): void {
 	el.addClass("task-docket-panel");
 	const now = new Date();
 	const today = isoDate(now);
@@ -58,17 +58,17 @@ function render(plugin: TaskDocketPlugin, state: PanelState, el: HTMLElement, ui
 	const redraw = () => void ui.refresh();
 
 	// What to show, and how.
-	const bar = el.createDiv({ cls: "docket-filter", attr: { role: "group", "aria-label": "Show" } });
+	const bar = el.createDiv({ cls: "jetty-filter", attr: { role: "group", "aria-label": "Show" } });
 	for (const [value, label] of [["open", "Open"], ["done", "Done"], ["all", "All"]] as [StatusFilter, string][]) {
-		const b = ui.row(bar, label, () => { state.status = value; state.expanded.clear(); redraw(); }, { cls: `docket-chip${state.status === value ? " is-active" : ""}` });
+		const b = ui.row(bar, label, () => { state.status = value; state.expanded.clear(); redraw(); }, { cls: `jetty-chip${state.status === value ? " is-active" : ""}` });
 		b.setAttribute("aria-pressed", String(state.status === value));
 	}
 	ui.row(bar, `Sort: ${SORT_OPTIONS[state.sort]}`, () => ui.showActions("Sort tasks by", (Object.keys(SORT_OPTIONS) as SortMode[]).map((k) => ({
 		title: SORT_OPTIONS[k], icon: k === state.sort ? "check" : undefined, run: () => { state.sort = k; redraw(); },
-	}))), { cls: "docket-chip" });
+	}))), { cls: "jetty-chip" });
 	ui.row(bar, `Group: ${GROUP_OPTIONS[state.group]}`, () => ui.showActions("Group tasks by", (Object.keys(GROUP_OPTIONS) as GroupMode[]).map((k) => ({
 		title: GROUP_OPTIONS[k], icon: k === state.group ? "check" : undefined, run: () => { state.group = k; state.expanded.clear(); redraw(); },
-	}))), { cls: "docket-chip" });
+	}))), { cls: "jetty-chip" });
 	const all = plugin.index.isReady ? plugin.index.all() : [];
 	const folders = [...new Set(all.map((t) => (t.path.includes("/") ? t.path.slice(0, t.path.indexOf("/")) : "")).filter(Boolean))].sort();
 	if (folders.length) {
@@ -76,9 +76,9 @@ function render(plugin: TaskDocketPlugin, state: PanelState, el: HTMLElement, ui
 		ui.row(bar, `Stash: ${state.folder || "All"}`, () => ui.showActions("Filter tasks by stash", [
 			{ title: "All stashes", icon: !state.folder ? "check" : undefined, run: () => { state.folder = ""; state.expanded.clear(); redraw(); } },
 			...folders.map((f) => ({ title: f, icon: state.folder === f ? "check" : undefined, run: () => { state.folder = f; state.expanded.clear(); redraw(); } })),
-		]), { cls: `docket-chip${state.folder ? " is-active" : ""}` });
+		]), { cls: `jetty-chip${state.folder ? " is-active" : ""}` });
 	}
-	ui.row(bar, "+ Add task", () => { ui.close(); plugin.openAddTask(); }, { cls: "docket-chip" });
+	ui.row(bar, "+ Add task", () => { ui.close(); plugin.openAddTask(); }, { cls: "jetty-chip" });
 
 	if (!plugin.index.isReady) { ui.empty(el, "Collecting tasks…"); return; }
 	const scoped = state.folder ? all.filter((t) => t.path.startsWith(`${state.folder}/`)) : all;
@@ -101,7 +101,7 @@ function render(plugin: TaskDocketPlugin, state: PanelState, el: HTMLElement, ui
 	}
 }
 
-function taskRow(plugin: TaskDocketPlugin, ui: DocketPanelUI, parent: HTMLElement, t: Task, today: string): void {
+function taskRow(plugin: TaskDocketPlugin, ui: JettyPanelUI, parent: HTMLElement, t: Task, today: string): void {
 	const closed = t.status === "done" || t.status === "cancelled";
 	const bucket = whenBucket(t, today);
 	const note = t.path.split("/").pop()!.replace(/\.md$/i, "");
@@ -135,7 +135,7 @@ function taskRow(plugin: TaskDocketPlugin, ui: DocketPanelUI, parent: HTMLElemen
 		},
 	});
 	// Checking it off from the list: a click on its box, or Space on its row (Enter still opens it).
-	const box = row.querySelector<HTMLElement>(".docket-option-icon");
+	const box = row.querySelector<HTMLElement>(".jetty-option-icon");
 	if (box) {
 		box.addClass("task-docket-box");
 		box.setAttribute("role", "checkbox");

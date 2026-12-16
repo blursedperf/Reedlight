@@ -7,7 +7,7 @@ import { MarkdownView } from './markdown-view';
 import { FileManager, MetadataCache } from './metadata';
 import type { Command, CommandContext, Hotkey, Plugin, PluginManifest } from './plugin';
 import { type KeyContext, eventString, formatHotkey as formatHotkeyFor, hotkeyString, isRecordableHotkey, reservedFor } from './keymap';
-import { DocketRegistry } from './docket-registry';
+import { JettyRegistry } from './jetty-registry';
 import { SearchService } from './search-service';
 import { LockService } from './lock/service';
 import { MediaPlayers } from './media';
@@ -36,7 +36,7 @@ export class Commands {
 	commands: Record<string, Command> = {};
 	/** User overrides in this homebase: command id to hotkeys (empty array removes the default). */
 	customKeys: Record<string, Hotkey[]> = {};
-	/** User overrides for every homebase, kept in the app's own settings (the Docket key). Under `customKeys`. */
+	/** User overrides for every homebase, kept in the app's own settings (the Jetty key). Under `customKeys`. */
 	appKeys: Record<string, Hotkey[]> = {};
 	/** Cached lookup from normalised key string to matching commands (scoped contexts before global). */
 	private hotkeyIndex: Map<string, Command[]> | null = null;
@@ -109,8 +109,8 @@ export class Commands {
 
 	/**
 	 * Commands (other than `except`) that a hotkey would also run. Two commands clash when they work in
-	 * the same place. A command for one place (the Docket, the editor) is not a clash with a global one:
-	 * there it wins on purpose (Mod+Alt+↑ resizes the Docket while it has the keyboard, moves between
+	 * the same place. A command for one place (the Jetty, the editor) is not a clash with a global one:
+	 * there it wins on purpose (Mod+Alt+↑ resizes the Jetty while it has the keyboard, moves between
 	 * panes elsewhere).
 	 */
 	conflicts(h: Hotkey, except?: string): Command[] {
@@ -204,10 +204,10 @@ export class Commands {
 		return cmd ? this.executeCommand(cmd, args) : false;
 	}
 
-	/** Where the keyboard is: the Docket, an editor, or elsewhere. */
+	/** Where the keyboard is: the Jetty, an editor, or elsewhere. */
 	private keyContexts(): Set<KeyContext> {
 		const set = new Set<KeyContext>(['global']);
-		if (this.app.docketOpen) set.add('docket');
+		if (this.app.jettyOpen) set.add('jetty');
 		const active = typeof document !== 'undefined' ? document.activeElement : null;
 		if (active?.closest?.('.cm-editor') && !active.closest('.cm-code-block-widget, .cm-media-embed')) set.add('editor');
 		return set;
@@ -217,7 +217,7 @@ export class Commands {
 		if (this.hotkeyIndex) return this.hotkeyIndex;
 		const index = new Map<string, Command[]>();
 		const plat = platform();
-		// Commands for where the keyboard is (the Docket, the editor) before global ones with the same keys.
+		// Commands for where the keyboard is (the Jetty, the editor) before global ones with the same keys.
 		const ordered = Object.values(this.commands).sort((a, b) => ((a.context ?? 'global') === 'global' ? 1 : 0) - ((b.context ?? 'global') === 'global' ? 1 : 0));
 		for (const cmd of ordered) {
 			for (const h of this.hotkeysFor(cmd)) {
@@ -240,12 +240,12 @@ export class Commands {
 		const matches = this.getHotkeyIndex().get(eventString(e));
 		if (!matches) return;
 		const where = this.keyContexts();
-		let claimedByDocket = false;
+		let claimedByJetty = false;
 		for (const cmd of matches) {
 			const ctx = cmd.context ?? 'global';
 			if (!where.has(ctx)) continue;
-			if (ctx === 'global' && claimedByDocket) continue;
-			if (ctx === 'docket') claimedByDocket = true;
+			if (ctx === 'global' && claimedByJetty) continue;
+			if (ctx === 'jetty') claimedByJetty = true;
 			if (this.executeCommand(cmd)) {
 				e.preventDefault();
 				e.stopPropagation();
@@ -535,8 +535,8 @@ export interface AppConfig {
 	/** Where pasted and dropped files go: a folder from the root, "./" (the note's folder) or "./name". */
 	attachmentFolder: string;
 	alwaysUpdateLinks: boolean;
-	/** Notes opened from the Docket go in a new tab (or the tab already showing them), not over the note in use. */
-	docketNewTab: boolean;
+	/** Notes opened from the Jetty go in a new tab (or the tab already showing them), not over the note in use. */
+	jettyNewTab: boolean;
 	vimMode: boolean;
 	/** Show Markdown formatted while writing (as written only where the cursor is). */
 	livePreview: boolean;
@@ -566,29 +566,29 @@ export interface AppConfig {
 	/** Installed CSS theme (folder name in .fen/themes), or empty. */
 	cssTheme: string;
 	enabledSnippets: string[];
-	/** The Docket (always on; false only while tests take it down and build it again). */
-	docket: boolean;
+	/** The Jetty (always on; false only while tests take it down and build it again). */
+	jetty: boolean;
 	/** Peek overlays the editor; pinned docks above it. */
-	docketMode: 'peek' | 'pinned';
-	/** Where the Docket docks: top tray (default) or collapsible left/right sidebar. */
-	docketDock: 'top' | 'left' | 'right';
-	/** Width of the Docket when docked as a left or right sidebar (px). */
-	docketSidebarWidth: number;
-	/** Whether the Docket sidebar is expanded (only used when docketDock is left or right). */
-	docketSidebarOpen: boolean;
+	jettyMode: 'peek' | 'pinned';
+	/** Where the Jetty docks: top tray (default) or collapsible left/right sidebar. */
+	jettyDock: 'top' | 'left' | 'right';
+	/** Width of the Jetty when docked as a left or right sidebar (px). */
+	jettySidebarWidth: number;
+	/** Whether the Jetty sidebar is expanded (only used when jettyDock is left or right). */
+	jettySidebarOpen: boolean;
 	/** Panels dragged out and pinned as collapsible left/right sidebars. */
-	docketSidebars: {
+	jettySidebars: {
 		left: { panels: string[]; active: string | null; collapsed: boolean; width: number };
 		right: { panels: string[]; active: string | null; collapsed: boolean; width: number };
 	};
 	/** Height as a fraction of the window (0.2–0.8). */
-	docketHeight: number;
+	jettyHeight: number;
 	/** The top tray's width: 'readable' (the editor's readable line length, centred) or 'window' (edge to edge). */
-	docketWidth: 'readable' | 'window';
+	jettyWidth: 'readable' | 'window';
 	/** The last panel shown. */
-	docketPanel: string;
-	/** The first-run hint ("Press the Docket key for everything") was seen. */
-	docketHintSeen: boolean;
+	jettyPanel: string;
+	/** The first-run hint ("Press the Jetty key for everything") was seen. */
+	jettyHintSeen: boolean;
 	/** Notes pinned in the Subjects panel (paths). */
 	pinnedNotes: string[];
 	/** Lock the homebase after this many idle minutes (0: never). */
@@ -610,7 +610,7 @@ export interface AppConfig {
  */
 const RETIRED_DEFAULTS: Partial<Record<keyof AppConfig, unknown[]>> = {
 	fontSize: [16],
-	docketHeight: [0.35, 0.5],
+	jettyHeight: [0.35, 0.5],
 };
 /** Settings files written since only chosen settings are saved: retired defaults in them were chosen. */
 const SETTINGS_FORMAT = 2;
@@ -661,7 +661,7 @@ export const DEFAULT_CONFIG: AppConfig = {
 	newFileFolderPath: '',
 	attachmentFolder: 'attachments',
 	alwaysUpdateLinks: true,
-	docketNewTab: true,
+	jettyNewTab: true,
 	vimMode: false,
 	livePreview: true,
 	inlineTitle: true,
@@ -680,19 +680,19 @@ export const DEFAULT_CONFIG: AppConfig = {
 	tableDensity: 'compact',
 	cssTheme: '',
 	enabledSnippets: [],
-	docket: true,
-	docketMode: 'peek',
-	docketDock: 'top',
-	docketSidebarWidth: 240,
-	docketSidebarOpen: true,
-	docketSidebars: {
+	jetty: true,
+	jettyMode: 'peek',
+	jettyDock: 'top',
+	jettySidebarWidth: 240,
+	jettySidebarOpen: true,
+	jettySidebars: {
 		left: { panels: [], active: null, collapsed: false, width: 280 },
 		right: { panels: [], active: null, collapsed: false, width: 280 },
 	},
-	docketHeight: 0.7,
-	docketWidth: 'readable',
-	docketPanel: 'core:outline',
-	docketHintSeen: false,
+	jettyHeight: 0.7,
+	jettyWidth: 'readable',
+	jettyPanel: 'core:outline',
+	jettyHintSeen: false,
 	pinnedNotes: [],
 	archiveFolder: 'Archive',
 	lockIdleMinutes: 15,
@@ -715,16 +715,16 @@ export class App extends Events {
 	customCss: CustomCss;
 	/** Offline spellcheck (dictionaries ship with the app). */
 	spellchecker: Spellchecker;
-	/** Docket panels, search providers and result actions (core and plugins). */
-	docket: DocketRegistry;
+	/** Jetty panels, search providers and result actions (core and plugins). */
+	jetty: JettyRegistry;
 	/** Audio and video players on screen, and the one in use. */
 	readonly media = new MediaPlayers();
 	/** Where you were in each recording and PDF (.fen/positions.json). */
 	readonly positions = new Positions(this);
 	/** The in-memory search index and the record of what is used (for ranking). */
 	search: SearchService;
-	/** True while the Docket is open (for shortcuts that only work there). */
-	docketOpen = false;
+	/** True while the Jetty is open (for shortcuts that only work there). */
+	jettyOpen = false;
 	statusBarEl: HTMLElement;
 	config: AppConfig = { ...DEFAULT_CONFIG };
 	editorSuggests: EditorSuggest<any>[] = [];
@@ -746,7 +746,7 @@ export class App extends Events {
 		this.setting = new SettingsModal(this);
 		this.customCss = new CustomCss(this);
 		this.spellchecker = new Spellchecker(this);
-		this.docket = new DocketRegistry();
+		this.jetty = new JettyRegistry();
 		this.search = new SearchService(this);
 		this.lock = new LockService(this);
 		this.lock.on('before-lock', (wait: (p: Promise<unknown>) => void) => wait(this.closeLockedViews()));

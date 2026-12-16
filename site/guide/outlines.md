@@ -5,7 +5,7 @@ line with your word and loses the branch it sits on. **Whole-Tree Search**, buil
 
 Type `~` in the Jetty and a few words:
 
-![Whole-tree search for "foresee"](/screenshots/46-docket-whole-tree.png){.shot}
+![Whole-tree search for "foresee"](/screenshots/46-jetty-whole-tree.png){.shot}
 
 Each match shows:
 

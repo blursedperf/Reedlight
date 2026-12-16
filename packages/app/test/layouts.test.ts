@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { applyHomebaseLayout, hasHomebaseConfigDir, openWelcomeAtStart, writeGenericPlugins, writeWelcomeNote } from '../src/main/homebase-layout';
 import { welcomeLayoutFile, welcomeNote } from '../src/renderer/welcome-note';
-import { type PanelsConfig, describeTemplate, genericPanels, parsePanelsConfig, parseTemplates, safeFolders, templateFolders, withTemplate } from '../src/renderer/docket/panels-model';
-import { moveTarget } from '../src/renderer/docket/drag-paths';
+import { type PanelsConfig, describeTemplate, genericPanels, parsePanelsConfig, parseTemplates, safeFolders, templateFolders, withTemplate } from '../src/renderer/jetty/panels-model';
+import { moveTarget } from '../src/renderer/jetty/drag-paths';
 
 const tmp = mkdtempSync(join(tmpdir(), 'fen-layout-'));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));

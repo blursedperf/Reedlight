@@ -5,8 +5,8 @@
  */
 
 export type ShortcutRegion =
-	| 'docket-search'
-	| 'docket-panel'
+	| 'jetty-search'
+	| 'jetty-panel'
 	| 'pinned-panel'
 	| 'tab-bar'
 	| 'editor-table'
@@ -33,7 +33,7 @@ export interface ShortcutContextSnapshot {
 	panelId?: string | null;
 	panelTitle?: string | null;
 	isMac: boolean;
-	docketIsSidebar?: boolean;
+	jettyIsSidebar?: boolean;
 	hasMultiplePanes?: boolean;
 	/** Live formatted hotkey for a registered command ID, or null if unbound/unavailable. */
 	keyOf: (commandId: string) => string | null;
@@ -127,7 +127,7 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 	};
 
 	switch (snap.region) {
-		case 'docket-search': {
+		case 'jetty-search': {
 			addGroup('Results', [
 				{ keys: '↑ ↓', label: 'Move selection' },
 				{ keys: '↵', label: 'Open' },
@@ -148,14 +148,14 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 			return { heading: 'Jetty · Search', groups };
 		}
 
-		case 'docket-panel': {
+		case 'jetty-panel': {
 			const name = snap.panelTitle || 'Plank';
 			addGroup(name, panelSpecificItems(snap.panelId, snap.isMac));
 			addGroup('Jetty', [
 				{ keys: `${mod}1–9`, label: 'Switch plank' },
 				{ keys: '← →', label: 'Switch planks (in tab bar)' },
-				!snap.docketIsSidebar && cmdEntry(snap, 'app:docket-toggle-mode', 'Pin / peek above editor'),
-				cmdEntry(snap, 'app:docket', snap.docketIsSidebar ? 'Collapse or focus sidebar' : 'Close the Jetty'),
+				!snap.jettyIsSidebar && cmdEntry(snap, 'app:jetty-toggle-mode', 'Pin / peek above editor'),
+				cmdEntry(snap, 'app:jetty', snap.jettyIsSidebar ? 'Collapse or focus sidebar' : 'Close the Jetty'),
 			]);
 			return { heading: `Jetty · ${name}`, groups };
 		}
@@ -165,7 +165,7 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 			addGroup(name, panelSpecificItems(snap.panelId, snap.isMac));
 			addGroup('Sidebar', [
 				{ keys: '←', label: 'Collapse folder or go to parent' },
-				cmdEntry(snap, 'app:docket', 'Open the Jetty'),
+				cmdEntry(snap, 'app:jetty', 'Open the Jetty'),
 			]);
 			return { heading: `Sidebar · ${name}`, groups };
 		}
@@ -196,7 +196,7 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 				cmdEntry(snap, 'editor:toggle-italics', 'Italic'),
 			]);
 			addGroup('Navigation', [
-				cmdEntry(snap, 'app:docket', 'Open the Jetty'),
+				cmdEntry(snap, 'app:jetty', 'Open the Jetty'),
 				cmdEntry(snap, 'app:toggle-reading', 'Toggle reading view'),
 			]);
 			return { heading: 'Editing · Table', groups };
@@ -204,7 +204,7 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 
 		case 'editor-citation': {
 			addGroup('Citation at cursor', [
-				cmdEntry(snap, 'app:docket', 'Open Authorities / Cite in the Jetty'),
+				cmdEntry(snap, 'app:jetty', 'Open Authorities / Cite in the Jetty'),
 				cmdEntry(snap, 'aglc-citations:insert-footnote', 'Insert AGLC4 footnote'),
 				cmdEntry(snap, 'bluebook-citations:insert-footnote', 'Insert Bluebook footnote'),
 				cmdEntry(snap, 'editor:toggle-italics', 'Italicise case name'),
@@ -225,7 +225,7 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 				cmdEntry(snap, 'editor:toggle-task', 'Toggle task'),
 			]);
 			addGroup('Workspace', [
-				cmdEntry(snap, 'app:docket', 'Open the Jetty'),
+				cmdEntry(snap, 'app:jetty', 'Open the Jetty'),
 				cmdEntry(snap, 'app:toggle-reading', 'Toggle reading view'),
 			]);
 			return { heading: 'Editing · Selection', groups };
@@ -243,7 +243,7 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 				cmdEntry(snap, 'app:save', 'Save note'),
 			]);
 			addGroup('Navigate', [
-				cmdEntry(snap, 'app:docket', 'Open the Jetty'),
+				cmdEntry(snap, 'app:jetty', 'Open the Jetty'),
 				cmdEntry(snap, 'app:quick-switcher', 'Find a note'),
 				cmdEntry(snap, 'app:new-note', 'New note'),
 				cmdEntry(snap, 'app:split-right', 'Split right'),
@@ -255,7 +255,7 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 		case 'reading': {
 			addGroup('Reading view', [
 				cmdEntry(snap, 'app:toggle-reading', 'Switch to editing view'),
-				cmdEntry(snap, 'app:docket', 'Open the Jetty'),
+				cmdEntry(snap, 'app:jetty', 'Open the Jetty'),
 				cmdEntry(snap, 'app:quick-switcher', 'Find a note'),
 				cmdEntry(snap, 'app:go-back', 'Go back'),
 				cmdEntry(snap, 'app:go-forward', 'Go forward'),
@@ -269,7 +269,7 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 				cmdEntry(snap, 'pdf:quote-selection', 'Quote selection into note'),
 				{ keys: `${mod}F`, label: 'Find in PDF' },
 				{ keys: `${mod}+ / -`, label: 'Zoom in or out' },
-				cmdEntry(snap, 'app:docket', 'Open the Jetty'),
+				cmdEntry(snap, 'app:jetty', 'Open the Jetty'),
 				cmdEntry(snap, 'app:close-tab', 'Close tab'),
 			]);
 			return { heading: 'PDF viewer', groups };
@@ -289,7 +289,7 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 
 		default: {
 			addGroup('Workspace', [
-				cmdEntry(snap, 'app:docket', 'Open the Jetty'),
+				cmdEntry(snap, 'app:jetty', 'Open the Jetty'),
 				cmdEntry(snap, 'app:quick-switcher', 'Find a note'),
 				cmdEntry(snap, 'app:new-note', 'New note'),
 				cmdEntry(snap, 'app:new-tab', 'New tab'),

@@ -1,11 +1,11 @@
-/* Task Docket in Fen: the Tasks panel's rows (drawn by the Docket; these only add the tasks' own marks). */
-.task-docket-panel .task-docket-row.is-done .docket-option-title { color: var(--text-muted); text-decoration: line-through; }
-.task-docket-panel .task-docket-row.is-overdue .docket-badge { color: var(--text-error); border-color: currentColor; }
-.task-docket-panel .task-docket-row.is-overdue .docket-option-icon { color: var(--text-error); }
-.task-docket-panel .task-docket-row.is-p5 .docket-option-icon,
-.task-docket-panel .task-docket-row.is-p4 .docket-option-icon { color: var(--text-warning); }
-.task-docket-panel .docket-section-wrap.is-overdue .docket-section-title { color: var(--text-error); }
-.task-docket-panel .docket-section-wrap.is-today .docket-section-title { color: var(--text-accent); }
+/* Task Docket in Fen: the Tasks panel's rows (drawn by the Jetty; these only add the tasks' own marks). */
+.task-docket-panel .task-docket-row.is-done .jetty-option-title { color: var(--text-muted); text-decoration: line-through; }
+.task-docket-panel .task-docket-row.is-overdue .jetty-badge { color: var(--text-error); border-color: currentColor; }
+.task-docket-panel .task-docket-row.is-overdue .jetty-option-icon { color: var(--text-error); }
+.task-docket-panel .task-docket-row.is-p5 .jetty-option-icon,
+.task-docket-panel .task-docket-row.is-p4 .jetty-option-icon { color: var(--text-warning); }
+.task-docket-panel .jetty-section-wrap.is-overdue .jetty-section-title { color: var(--text-error); }
+.task-docket-panel .jetty-section-wrap.is-today .jetty-section-title { color: var(--text-accent); }
 .task-docket-panel .task-docket-more { color: var(--text-muted); }
 .task-docket-status.has-overdue { color: var(--text-error); }
 .task-docket-panel .task-docket-box { cursor: var(--cursor); border-radius: var(--radius-s); }

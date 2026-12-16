@@ -29,7 +29,7 @@ export const HOVER_DELAY = 450;
 export const HOVER_DELAY_RANGE = [100, 2000] as const;
 const GRACE = 300;
 /** Popups and dialogs a note's pane opens outside itself (menus, suggestions, the passphrase): a click there is not elsewhere. */
-const OWN_LAYERS = '.menu, .suggestion-container, .modal-container, .modal-bg, .notice-container, .docket-hint';
+const OWN_LAYERS = '.menu, .suggestion-container, .modal-container, .modal-bg, .notice-container, .jetty-hint';
 
 export type HoverMode = 'hover' | 'mod' | 'off';
 

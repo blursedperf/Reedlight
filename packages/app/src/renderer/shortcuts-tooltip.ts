@@ -4,7 +4,7 @@
  * compact floating tooltip of the shortcuts available right there.
  */
 import { type App, MarkdownView, Platform, contextPanel, formatHotkey, setIcon } from '@fen/api';
-import type { Docket } from './docket/docket';
+import type { Jetty } from './jetty/jetty';
 import { type ShortcutContextSnapshot, type ShortcutRegion, buildContextShortcuts } from './shortcuts-context';
 
 interface AnchorPoint {
@@ -17,7 +17,7 @@ export class ShortcutsTooltip {
 	private lastPointer: { x: number; y: number; target: Element | null } | null = null;
 	private detach: (() => void)[] = [];
 
-	constructor(private app: App, private docket: Docket) {
+	constructor(private app: App, private jetty: Jetty) {
 		const onMove = (e: PointerEvent) => {
 			const el = e.target instanceof Element ? e.target : null;
 			this.lastPointer = { x: e.clientX, y: e.clientY, target: el };
@@ -92,7 +92,7 @@ export class ShortcutsTooltip {
 		const allBtn = foot.createEl('button', { cls: 'shortcuts-tooltip-all', text: 'All shortcuts…', attr: { type: 'button' } });
 		allBtn.addEventListener('click', () => {
 			this.hide();
-			this.docket.open({ query: '?' });
+			this.jetty.open({ query: '?' });
 		});
 
 		this.el = pop;
@@ -136,7 +136,7 @@ export class ShortcutsTooltip {
 			snapshot: {
 				region,
 				isMac: Platform.isMacOS,
-				docketIsSidebar: this.docket.isSidebar,
+				jettyIsSidebar: this.jetty.isSidebar,
 				hasMultiplePanes,
 				keyOf: (id: string) => this.keyOf(id),
 				...extra,
@@ -149,26 +149,26 @@ export class ShortcutsTooltip {
 		if (hoveredTabBar) return make('tab-bar', fallbackAnchor);
 
 		// 2. Focused or hovered pinned panel sidebar.
-		const pinnedEl = activeEl?.closest<HTMLElement>('.docket-pinned-sidebar') ?? hoverEl?.closest<HTMLElement>('.docket-pinned-sidebar');
+		const pinnedEl = activeEl?.closest<HTMLElement>('.jetty-pinned-sidebar') ?? hoverEl?.closest<HTMLElement>('.jetty-pinned-sidebar');
 		if (pinnedEl && !pinnedEl.hasAttribute('hidden') && !pinnedEl.hasClass('is-collapsed')) {
-			const activeTab = pinnedEl.querySelector<HTMLElement>('.docket-pinned-tab.is-active');
+			const activeTab = pinnedEl.querySelector<HTMLElement>('.jetty-pinned-tab.is-active');
 			const panelId = activeTab?.dataset.panel ?? null;
-			const panel = panelId ? this.app.docket.panels.get(panelId) : null;
+			const panel = panelId ? this.app.jetty.panels.get(panelId) : null;
 			const anchor = activeEl && pinnedEl.contains(activeEl) ? rectAnchor(activeEl) : fallbackAnchor;
 			return make('pinned-panel', anchor, { panelId, panelTitle: panel?.title ?? null });
 		}
 
-		// 3. Focused or hovered Docket (or open peek Docket).
-		const inDocket = !!(activeEl && this.docket.el.contains(activeEl));
-		const hoverDocket = !!(hoverEl && this.docket.el.contains(hoverEl));
-		if (this.docket.isOpen && (inDocket || hoverDocket || (this.docket.mode === 'peek' && !this.docket.isSidebar))) {
-			const resultsEl = this.docket.el.querySelector<HTMLElement>('.docket-results');
+		// 3. Focused or hovered Jetty (or open peek Jetty).
+		const inJetty = !!(activeEl && this.jetty.el.contains(activeEl));
+		const hoverJetty = !!(hoverEl && this.jetty.el.contains(hoverEl));
+		if (this.jetty.isOpen && (inJetty || hoverJetty || (this.jetty.mode === 'peek' && !this.jetty.isSidebar))) {
+			const resultsEl = this.jetty.el.querySelector<HTMLElement>('.jetty-results');
 			const searching = !!resultsEl && !resultsEl.hasAttribute('hidden');
-			const anchor = inDocket ? rectAnchor(activeEl) : fallbackAnchor;
-			if (searching) return make('docket-search', anchor);
-			const panelId = this.docket.shownPanelId ?? this.docket.activePanelId;
-			const panel = panelId ? this.app.docket.panels.get(panelId) : null;
-			return make('docket-panel', anchor, { panelId, panelTitle: panel?.title ?? null });
+			const anchor = inJetty ? rectAnchor(activeEl) : fallbackAnchor;
+			if (searching) return make('jetty-search', anchor);
+			const panelId = this.jetty.shownPanelId ?? this.jetty.activePanelId;
+			const panel = panelId ? this.app.jetty.panels.get(panelId) : null;
+			return make('jetty-panel', anchor, { panelId, panelTitle: panel?.title ?? null });
 		}
 
 		// 4. Active view context (caret-aware for Markdown editor).

@@ -2,7 +2,7 @@
  * The compact layout (body.is-compact: a narrow window, such as an iPhone; docs/mobile/PLAN.md, Phase 2): one pane
  * at a time, its tabs behind an "Open tabs" button in the view header instead of a tab bar, no tiling, and a
  * swipe in from the left edge to go back. Panes already open stay open, out of sight: widening the window shows
- * them again. The Docket is a sheet that rises from a button at the bottom, within thumb's reach and away from
+ * them again. The Jetty is a sheet that rises from a button at the bottom, within thumb's reach and away from
  * the iPhone's Dynamic Island (decisions.md §9), and stays above the keyboard.
  */
 import { type App, ItemView, Modal, type WorkspaceLeaf, setIcon } from '@fen/api';
@@ -14,11 +14,11 @@ export function isCompact(): boolean {
 
 /**
  * Not offered in the compact layout (docs/mobile/PLAN.md, Phase 2): making or moving between panes, arranging and
- * editing the Docket's panels, and AGLC4's page preview, which needs a page's width beside the note.
+ * editing the Jetty's panels, and AGLC4's page preview, which needs a page's width beside the note.
  */
 export const COMPACT_HIDDEN = new RegExp([
 	/^app:(split-|focus-pane-|move-tab-|pane-|equalise-panes|zoom-pane|next-pane|previous-pane|rotate-split|close-pane|close-other-panes|merge-panes|layout-|save-layout|apply-layout|saved-layout-|toggle-stacked-tabs)/.source,
-	/^app:(?:arrange-panels|new-panel|docket-dock-(?:top|left|right)|docket-pin-panel-(?:left|right)|docket-toggle-(?:left|right)-sidebar)$/.source,
+	/^app:(?:arrange-panels|new-panel|jetty-dock-(?:top|left|right)|jetty-pin-panel-(?:left|right)|jetty-toggle-(?:left|right)-sidebar)$/.source,
 	/^aglc-citations:(page-preview|ribbon-open-aglc4-page-preview)$/.source,
 	/^bluebook-citations:(page-preview|ribbon-open-bluebook-page-preview)$/.source,
 ].join('|'));
@@ -94,23 +94,23 @@ export function registerCompact(app: App): void {
 	dockAtTheBottom(app);
 }
 
-/** How far a swipe down on the Docket's top closes it (CSS pixels). */
+/** How far a swipe down on the Jetty's top closes it (CSS pixels). */
 export const SHEET_SWIPE = 70;
 
 /**
- * The Docket on a narrow window: a full-width button at the bottom opens it, it rises as a sheet (styles in
+ * The Jetty on a narrow window: a full-width button at the bottom opens it, it rises as a sheet (styles in
  * styles/compact.css), sits above the keyboard, and a swipe down on its grab bar or search row closes it.
  */
 function dockAtTheBottom(app: App): void {
 	const container = document.querySelector<HTMLElement>('.app-container');
 	if (!container) return;
-	const button = container.createEl('button', { cls: 'compact-docket-button', attr: { type: 'button', 'aria-label': 'Open the Jetty: notes, search, commands and planks' } });
-	setIcon(button.createSpan({ cls: 'compact-docket-icon' }), 'search');
+	const button = container.createEl('button', { cls: 'compact-jetty-button', attr: { type: 'button', 'aria-label': 'Open the Jetty: notes, search, commands and planks' } });
+	setIcon(button.createSpan({ cls: 'compact-jetty-icon' }), 'search');
 	button.createSpan({ text: 'Jetty' });
 	// On a touch screen it opens without the cursor in its search field, so no keyboard covers the panels (a tap on
 	// the field brings it); with a mouse, the cursor is there as usual.
 	button.addEventListener('click', () => {
-		const ui = (app as unknown as { docketUI?: { isOpen: boolean; open(o?: { focus?: boolean }): void; close(hide?: boolean): void } }).docketUI;
+		const ui = (app as unknown as { jettyUI?: { isOpen: boolean; open(o?: { focus?: boolean }): void; close(hide?: boolean): void } }).jettyUI;
 		if (!ui) return;
 		if (ui.isOpen) ui.close(true);
 		else ui.open({ focus: !document.body.classList.contains('is-touch') });
@@ -118,10 +118,10 @@ function dockAtTheBottom(app: App): void {
 
 	// The sheet stands on the keyboard (--keyboard-inset: layout-mode.ts).
 
-	// A grab bar on the Docket, whenever one is built (it is built after this, and again in tests).
+	// A grab bar on the Jetty, whenever one is built (it is built after this, and again in tests).
 	const grab = () => {
-		for (const d of Array.from(container.querySelectorAll<HTMLElement>('.docket'))) {
-			if (!d.querySelector(':scope > .compact-docket-grab')) d.prepend(createDiv({ cls: 'compact-docket-grab', attr: { 'aria-hidden': 'true' } }));
+		for (const d of Array.from(container.querySelectorAll<HTMLElement>('.jetty'))) {
+			if (!d.querySelector(':scope > .compact-jetty-grab')) d.prepend(createDiv({ cls: 'compact-jetty-grab', attr: { 'aria-hidden': 'true' } }));
 		}
 	};
 	grab();
@@ -131,7 +131,7 @@ function dockAtTheBottom(app: App): void {
 	let from: number | null = null;
 	document.addEventListener('touchstart', (e) => {
 		const t = e.touches[0];
-		const onTop = e.target instanceof Element && !!e.target.closest('.docket .compact-docket-grab, .docket .docket-head');
+		const onTop = e.target instanceof Element && !!e.target.closest('.jetty .compact-jetty-grab, .jetty .jetty-head');
 		from = isCompact() && onTop && t ? t.clientY : null;
 	}, { passive: true });
 	document.addEventListener('touchmove', (e) => {
@@ -139,7 +139,7 @@ function dockAtTheBottom(app: App): void {
 		if (from === null || !t) return;
 		if (t.clientY - from >= SHEET_SWIPE) {
 			from = null;
-			(app as unknown as { docketUI?: { close(hide?: boolean): void } }).docketUI?.close(true);
+			(app as unknown as { jettyUI?: { close(hide?: boolean): void } }).jettyUI?.close(true);
 		}
 	}, { passive: true });
 	document.addEventListener('touchend', () => { from = null; }, { passive: true });

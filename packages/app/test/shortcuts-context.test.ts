@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { buildContextShortcuts } from '../src/renderer/shortcuts-context';
 
 const MOCK_KEYS: Record<string, string> = {
-	'app:docket': '⌘J',
-	'app:docket-toggle-mode': '⌘⇧J',
+	'app:jetty': '⌘J',
+	'app:jetty-toggle-mode': '⌘⇧J',
 	'app:quick-switcher': '⌘O',
 	'app:new-note': '⌘N',
 	'app:new-tab': '⌘T',
@@ -51,10 +51,10 @@ describe('buildContextShortcuts', () => {
 	});
 
 	it('returns panel-specific shortcuts for Jetty and pinned sidebars', () => {
-		const outline = buildContextShortcuts({ region: 'docket-panel', panelId: 'core:outline', panelTitle: 'Outline', isMac: true, docketIsSidebar: true, keyOf });
+		const outline = buildContextShortcuts({ region: 'jetty-panel', panelId: 'core:outline', panelTitle: 'Outline', isMac: true, jettyIsSidebar: true, keyOf });
 		expect(outline.heading).toBe('Jetty · Outline');
 		expect(outline.groups[0]!.items.some((i) => i.label.includes('Move section'))).toBe(true);
-		// Peek/pin toggle is omitted when Docket is docked as a sidebar.
+		// Peek/pin toggle is omitted when Jetty is docked as a sidebar.
 		expect(outline.groups[1]!.items.some((i) => i.keys === '⌘⇧J')).toBe(false);
 
 		const subjects = buildContextShortcuts({ region: 'pinned-panel', panelId: 'core:subjects', panelTitle: 'Subjects', isMac: false, keyOf });

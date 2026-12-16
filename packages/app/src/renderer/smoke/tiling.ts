@@ -261,10 +261,10 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 	});
 
 	await check('Jetty: a list that scrolls further fades at its foot, and not at its end', async () => {
-		const ui = (app as unknown as { docketUI?: { open(opts?: { query?: string }): number; close(hide?: boolean): void } }).docketUI!;
+		const ui = (app as unknown as { jettyUI?: { open(opts?: { query?: string }): number; close(hide?: boolean): void } }).jettyUI!;
 		ui.open({ query: '>' });
 		await sleep(300);
-		const list = document.querySelector<HTMLElement>('.docket-results')!;
+		const list = document.querySelector<HTMLElement>('.jetty-results')!;
 		const shade = () => Number(getComputedStyle(list, '::after').opacity);
 		const problems: string[] = [];
 		if (list.scrollHeight <= list.clientHeight) problems.push('the command list does not scroll');

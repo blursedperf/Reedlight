@@ -3,7 +3,7 @@ import { type App } from '@fen/api';
 import { type Check, sleep, startupTimes } from './harness';
 
 /**
- * Performance budgets on a large homebase (npm run bench: 10,000 generated notes): the Docket opens in
+ * Performance budgets on a large homebase (npm run bench: 10,000 generated notes): the Jetty opens in
  * under 50 ms, each keystroke filters in under 16 ms, a pane split opens in under 100 ms.
  */
 export async function runBench(app: App): Promise<void> {
@@ -12,10 +12,10 @@ export async function runBench(app: App): Promise<void> {
 	const t0 = performance.now();
 	await app.search.ready;
 	const indexMs = performance.now() - t0;
-	await app.setConfig('docket', true);
-	type DocketUI = { open(o?: object): number; close(hide?: boolean): void; update(): Promise<void> };
-	const ui = (app as unknown as { docketUI: DocketUI }).docketUI;
-	const input = () => document.querySelector<HTMLInputElement>('.docket-input')!;
+	await app.setConfig('jetty', true);
+	type JettyUI = { open(o?: object): number; close(hide?: boolean): void; update(): Promise<void> };
+	const ui = (app as unknown as { jettyUI: JettyUI }).jettyUI;
+	const input = () => document.querySelector<HTMLInputElement>('.jetty-input')!;
 	const note = vault.getMarkdownFiles()[0]!;
 	await workspace.getLeaf(false).openFile(note);
 	await sleep(300);
@@ -37,7 +37,7 @@ export async function runBench(app: App): Promise<void> {
 		keys.push(performance.now() - t);
 		await sleep(10);
 	}
-	const results = document.querySelectorAll('.docket-option').length;
+	const results = document.querySelectorAll('.jetty-option').length;
 	ui.close(true);
 	const key = stats(keys);
 	// Diagnosis: each provider alone, on a fresh index cache, for the slow first keystrokes.
@@ -46,7 +46,7 @@ export async function runBench(app: App): Promise<void> {
 		const parts: string[] = [];
 		const prefix = q.startsWith('#') ? '#' : '';
 		const text = q.replace(/^#/, '');
-		for (const p of app.docket.providers.values()) {
+		for (const p of app.jetty.providers.values()) {
 			if (!p.prefixes.includes(prefix)) continue;
 			(app.search.index as unknown as { lastNames: null; lastHeadings: null }).lastNames = null;
 			(app.search.index as unknown as { lastHeadings: null }).lastHeadings = null;
@@ -74,6 +74,6 @@ export async function runBench(app: App): Promise<void> {
 	const split = stats(splits);
 	checks.push({ name: `A pane split opens in under 100 ms (median ${round(split.median)}, worst ${round(split.worst)})`, ok: split.worst < 100 });
 	checks.push({ name: `Index of ${app.search.index.size} notes ready ${Math.round(indexMs)} ms after the window`, ok: app.search.index.size === vault.getMarkdownFiles().length });
-	await app.setConfig('docket', false);
+	await app.setConfig('jetty', false);
 	app.host.app.smokeReport?.({ ok: checks.every((c) => c.ok), checks, notices: [], startup: startupTimes() });
 }

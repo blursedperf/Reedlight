@@ -1,4 +1,4 @@
-# Plan: The Docket + Tiled Tabs
+# Plan: The Jetty + Tiled Tabs
 
 A plan for Claude Code. Work through it phase by phase.
 
@@ -8,8 +8,8 @@ This is a Markdown note app for Australian law students. Later it will grow into
 lawyers. Its core values are offline-first, security and keyboard-first.
 
 The app currently uses sidebars, which look and feel too much like Obsidian. They will be replaced by the
-Docket, a tray that drops down from the top of the window. Every command, search, panel and plugin action will
-be reachable from the keyboard inside the Docket. The editor will also gain tiling: tabs can be split into
+Jetty, a tray that drops down from the top of the window. Every command, search, panel and plugin action will
+be reachable from the keyboard inside the Jetty. The editor will also gain tiling: tabs can be split into
 panes and rearranged entirely from the keyboard.
 
 ## How to work through this plan
@@ -19,10 +19,10 @@ panes and rearranged entirely from the keyboard.
   codebase, its framework and its existing conventions.
 - Work one phase at a time. Commit at the end of each phase with a clear message.
 - At each 🛑 Checkpoint, stop. Summarise what you did, what's left and any decisions you made, then wait for review.
-- Don't remove or break the existing sidebars until Phase 6. Until then, the Docket is built behind a feature flag.
+- Don't remove or break the existing sidebars until Phase 6. Until then, the Jetty is built behind a feature flag.
 - Don't add new runtime dependencies without asking. Prefer what's already in the project.
 - When this plan conflicts with something real in the codebase, follow the codebase and note the deviation in
-  `docs/docket/decisions.md`.
+  `docs/jetty/decisions.md`.
 
 ## Non-negotiable constraints
 
@@ -35,7 +35,7 @@ panes and rearranged entirely from the keyboard.
   the only way.
 - **Accessibility.** Use correct ARIA roles, manage focus properly, keep everything usable with a screen reader
   and honour reduced-motion settings.
-- **Performance budgets.** With 10,000 notes: the Docket opens in under 50 ms; filtering on each keystroke takes
+- **Performance budgets.** With 10,000 notes: the Jetty opens in under 50 ms; filtering on each keystroke takes
   under 16 ms; opening a pane split takes under 100 ms.
 
 ## Phase 0: Discovery
@@ -45,8 +45,8 @@ Goal: understand what exists before changing it.
 - Identify the stack: framework, state management, editor component, test runner, build tooling and target platforms.
 - Inventory every sidebar feature: each function, its current shortcut (if any) and where the code lives.
 - Inventory all existing commands, keyboard shortcuts, search features and the plugin API.
-- Write `docs/docket/inventory.md` with a parity table: existing feature | where it lives now | new home
-  (Docket panel or command) | planned improvement.
+- Write `docs/jetty/inventory.md` with a parity table: existing feature | where it lives now | new home
+  (Jetty panel or command) | planned improvement.
 - Find out how notes are organised on disk (folders, frontmatter or tags) so the Units panel can be mapped onto it.
 
 🛑 Checkpoint 0: present the inventory and parity table, and list any open questions.
@@ -65,14 +65,14 @@ registry commands instead of their own handlers.
 
 Keybinding manager: a single keymap (`Mod` = Cmd on macOS, Ctrl elsewhere); conflict detection between commands
 and with common OS and browser shortcuts; user remapping stored locally; context-dependent shortcuts (editor,
-Docket open, pane focused).
+Jetty open, pane focused).
 
-Plugin API: `registerCommand`, `registerDocketPanel`, `registerSearchProvider`, `registerResultAction`.
+Plugin API: `registerCommand`, `registerJettyPanel`, `registerSearchProvider`, `registerResultAction`.
 Everything a plugin registers is namespaced and removed automatically when the plugin is unloaded.
 
 Tests: the registry, `when` checks, conflict detection, remapping and plugin unload cleanup.
 
-## Phase 2: The Docket shell
+## Phase 2: The Jetty shell
 
 Goal: the tray itself, with keyboard control.
 
@@ -81,7 +81,7 @@ Behaviour:
 - Two modes: **Peek** (default; overlays the editor, focus stays inside until dismissed) and **Pinned** (docked,
   pushes the editor down). Mod+Shift+K switches; the last choice is remembered.
 - Height defaults to 35% of the window, resizable between 20% and 60% with the keyboard (Mod+Alt+↑/↓ while the
-  Docket is focused) or by dragging; remembered.
+  Jetty is focused) or by dragging; remembered.
 - On open the cursor is in the input line. Esc closes it and returns focus to the exact cursor position and
   selection the user had before.
 - A thin handle at the top of the window, with a "⌘K" hint, opens it with the mouse.
@@ -94,7 +94,7 @@ results list and the panel actions.
 
 Navigation: ↑/↓ move through results; Enter opens in the current pane; Mod+Enter opens in a new pane to the
 right; Alt+Enter opens in a new pane below; Shift+Enter inserts as a link or citation at the cursor; → or Mod+.
-shows more actions for the selected result; Esc goes back one level or closes the Docket.
+shows more actions for the selected result; Esc goes back one level or closes the Jetty.
 
 Context-aware opening: cursor on a case name → Authorities with that case selected; cursor in a footnote →
 Cite; otherwise the last-used panel.
@@ -113,7 +113,7 @@ Accessibility: dialog, combobox and listbox ARIA roles; result counts announced;
 - The index is local and updated as notes change, and follows the security rules above.
 - A benchmark using a generated 10,000-note fixture.
 
-## Phase 4: Docket panels
+## Phase 4: Jetty panels
 
 Each panel replaces one or more sidebar features and improves on them. Everything in the Phase 0 parity table
 must end up in a panel or a command.
@@ -144,7 +144,7 @@ Plugins can add panels, which take the next free number or none.
 Layout model: a tree of splits (horizontal or vertical, adjustable ratios); each leaf is a pane holding an
 ordered list of tabs. Layout logic as pure, well-tested functions, separate from the UI.
 
-Operations (all registry commands, so they appear in the Docket):
+Operations (all registry commands, so they appear in the Jetty):
 
 | Default shortcut | Action |
 |---|---|
@@ -167,7 +167,7 @@ workspace and restored on launch. Dragging tabs to dock them is optional, only a
 
 ## Phase 6: Retire the sidebars
 
-- Turn the Docket on by default.
+- Turn the Jetty on by default.
 - Keep a temporary "Classic sidebars (deprecated)" setting only if asked for at Checkpoint 4.
 - Remove the old sidebar code and shortcuts once parity is confirmed; map old shortcuts to new commands where sensible.
 
@@ -175,7 +175,7 @@ workspace and restored on launch. Dragging tabs to dock them is optional, only a
 
 ## Phase 7: Polish and QA
 
-- A `?` cheat sheet in the Docket, generated from the keymap.
+- A `?` cheat sheet in the Jetty, generated from the keymap.
 - A first-run hint ("Press ⌘K for everything"), dismissable and never shown again.
 - Keyboard-only end-to-end tests: create a case brief; cite it in an essay with AGLC footnotes; split the screen
   to show the brief beside the essay; find every note citing a given case; lock the vault.
@@ -187,14 +187,14 @@ workspace and restored on launch. Dragging tabs to dock them is optional, only a
 ## Definition of done
 
 - Every row in the parity table is covered, and the sidebars are removed.
-- Every command, search result, panel action and plugin action can be reached from the Docket using only the keyboard.
+- Every command, search result, panel action and plugin action can be reached from the Jetty using only the keyboard.
 - Tiling works entirely from the keyboard and persists between sessions.
 - All tests pass, including the no-network, performance and accessibility checks.
-- `docs/docket/` contains the inventory, a decisions log and a user-facing shortcuts reference.
+- `docs/jetty/` contains the inventory, a decisions log and a user-facing shortcuts reference.
 
 ## Questions to settle at Checkpoint 0
 
-- What's the default Docket shortcut: Mod+K, or a double-tap of a modifier key?
+- What's the default Jetty shortcut: Mod+K, or a double-tap of a modifier key?
 - Should Peek or Pinned be the default mode?
 - Are units and topics stored as folders, frontmatter or tags?
 - Is the "Classic sidebars" fallback needed for existing users?

@@ -1,15 +1,15 @@
 # Shortcuts
 
-The live list, generated from the keymap with your changes, is in the Docket: type `?`.
+The live list, generated from the keymap with your changes, is in the Jetty: type `?`.
 Mod is Ctrl on Linux and Windows, ⌘ on macOS. All can be changed in Settings → Hotkeys.
 
-## Docket (with the Docket setting on)
+## Jetty (with the Jetty setting on)
 
 | Keys | Action |
 |---|---|
-| Super+D (⌘D on macOS, Ctrl+P on Windows) | Open or close the Docket (change it under Settings → Hotkeys → Docket key; it applies to every homebase) |
+| Super+D (⌘D on macOS, Ctrl+P on Windows) | Open or close the Jetty (change it under Settings → Hotkeys → Jetty key; it applies to every homebase) |
 | Super+Shift+D (⇧⌘D, Ctrl+Shift+P on Windows) | Switch between peek and pinned |
-| Mod+1 … Mod+9 | Show a panel (while the Docket has the keyboard) |
+| Mod+1 … Mod+9 | Show a panel (while the Jetty has the keyboard) |
 | Mod+Alt+↓ / ↑ | Taller / shorter |
 | ↑ ↓ | Move through results and panel rows; ↑ at the top goes back to the search |
 | ← → (nothing typed) | Previous / next panel |
@@ -96,7 +96,7 @@ The homebase's name at the left of the status bar opens the same list.
 |---|---|
 | Mod+L | Lock now |
 
-Lock a note or folder from its actions (→ in the Docket), or with "Lock note" / "Lock folder". Unlock by
+Lock a note or folder from its actions (→ in the Jetty), or with "Lock note" / "Lock folder". Unlock by
 opening a locked note, from the status bar lock, or with "Unlock".
 
 ## In Subjects

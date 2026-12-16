@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('../src/ui', async (orig) => ({ ...(await orig<object>()), Notice: class { constructor(public message: string) {} } }));
 
 import { Commands } from '../src/app';
-import { DocketRegistry } from '../src/docket-registry';
-import { defaultDocketKey, defaultDocketModeKey, eventString, formatHotkey, hotkeyString, parseHotkey, reservedFor } from '../src/keymap';
+import { JettyRegistry } from '../src/jetty-registry';
+import { defaultJettyKey, defaultJettyModeKey, eventString, formatHotkey, hotkeyString, parseHotkey, reservedFor } from '../src/keymap';
 import { Plugin } from '../src/plugin';
 
 const linux = { isMacOS: false };
@@ -22,7 +22,7 @@ function fakeApp() {
 			},
 		},
 		workspace: null,
-		docket: new DocketRegistry(),
+		jetty: new JettyRegistry(),
 		isLocked: () => false,
 		trigger: vi.fn(),
 	};
@@ -95,13 +95,13 @@ describe('conflicts and remapping', () => {
 		const k = { modifiers: ['Mod' as const], key: 'k' };
 		cmds.addCommand({ id: 'a:global', name: 'G', hotkeys: [k], callback: () => 0 });
 		cmds.addCommand({ id: 'a:editor', name: 'E', hotkeys: [k], context: 'editor', callback: () => 0 });
-		cmds.addCommand({ id: 'a:docket', name: 'D', hotkeys: [k], context: 'docket', callback: () => 0 });
+		cmds.addCommand({ id: 'a:jetty', name: 'D', hotkeys: [k], context: 'jetty', callback: () => 0 });
 		// A command for one place wins over a global one there: not a clash.
 		expect(cmds.conflicts(k, 'a:editor')).toEqual([]);
 		cmds.addCommand({ id: 'a:global2', name: 'G2', hotkeys: [k], callback: () => 0 });
 		expect(cmds.conflicts(k, 'a:global').map((c) => c.id)).toEqual(['a:global2']);
-		cmds.addCommand({ id: 'a:docket2', name: 'D2', hotkeys: [k], context: 'docket', callback: () => 0 });
-		expect(cmds.conflicts(k, 'a:docket').map((c) => c.id)).toEqual(['a:docket2']);
+		cmds.addCommand({ id: 'a:jetty2', name: 'D2', hotkeys: [k], context: 'jetty', callback: () => 0 });
+		expect(cmds.conflicts(k, 'a:jetty').map((c) => c.id)).toEqual(['a:jetty2']);
 	});
 	it('stores remapped keys and goes back to the default', async () => {
 		const { cmds, files } = fakeApp();
@@ -143,27 +143,27 @@ describe('plugins', () => {
 	class TestPlugin extends Plugin {
 		override onload(): void {
 			this.registerCommand({ id: 'go', name: 'Go', callback: () => 0 });
-			this.registerDocketPanel({ id: 'panel', title: 'Panel', render: () => undefined });
+			this.registerJettyPanel({ id: 'panel', title: 'Panel', render: () => undefined });
 			this.registerSearchProvider({ id: 'prov', title: 'Prov', prefixes: [''], search: () => [] });
 			this.registerResultAction({ id: 'act', title: 'Act', appliesTo: () => true, run: () => undefined });
 		}
 	}
 	it('namespaces what it registers and removes it all on unload', () => {
 		const { app, cmds } = fakeApp();
-		const docket = app.docket as DocketRegistry;
+		const jetty = app.jetty as JettyRegistry;
 		const p = new TestPlugin(app as never, { id: 'demo', name: 'Demo', version: '1', minAppVersion: '0' } as never);
 		p.load();
 		expect(cmds.findCommand('demo:go')?.source).toBe('plugin:demo');
 		expect(cmds.findCommand('demo:go')?.section).toBe('Demo');
-		expect([...docket.panels.keys()]).toEqual(['demo:panel']);
-		expect([...docket.providers.keys()]).toEqual(['demo:prov']);
-		expect(docket.actionsFor({ id: 'r', type: 'Notes', title: 't' }).map((a) => a.id)).toEqual(['demo:act']);
+		expect([...jetty.panels.keys()]).toEqual(['demo:panel']);
+		expect([...jetty.providers.keys()]).toEqual(['demo:prov']);
+		expect(jetty.actionsFor({ id: 'r', type: 'Notes', title: 't' }).map((a) => a.id)).toEqual(['demo:act']);
 		p.unload();
 		expect(cmds.findCommand('demo:go')).toBeUndefined();
-		expect(docket.panels.size + docket.providers.size + docket.actions.size).toBe(0);
+		expect(jetty.panels.size + jetty.providers.size + jetty.actions.size).toBe(0);
 	});
 	it('orders panels: numbered first, then the rest as added', () => {
-		const r = new DocketRegistry();
+		const r = new JettyRegistry();
 		r.addPanel({ id: 'late', title: 'L', render: () => undefined });
 		r.addPanel({ id: 'two', title: '2', order: 2, render: () => undefined });
 		r.addPanel({ id: 'one', title: '1', order: 1, render: () => undefined });
@@ -172,12 +172,12 @@ describe('plugins', () => {
 	});
 });
 
-import { caseNameAt, clampHeight, consolidateNoteHits, contextPanel, groupResults, inFootnote, parsePrefix } from '../src/docket-logic';
+import { caseNameAt, clampHeight, consolidateNoteHits, contextPanel, groupResults, inFootnote, parsePrefix } from '../src/jetty-logic';
 
-describe('docket logic', () => {
+describe('jetty logic', () => {
 	it('reads prefixes', () => {
 		expect(parsePrefix('> new note')).toEqual({ prefix: '>', text: 'new note' });
-		// A plugin's own prefix counts only when a provider answers it; letters, digits and the Docket's own are not plugins'.
+		// A plugin's own prefix counts only when a provider answers it; letters, digits and the Jetty's own are not plugins'.
 		expect(parsePrefix('~duty breach', ['~'])).toEqual({ prefix: '~', text: 'duty breach' });
 		expect(parsePrefix('~duty', [])).toEqual({ prefix: '', text: '~duty' });
 		expect(parsePrefix('xduty', ['x'])).toEqual({ prefix: '', text: 'xduty' });
@@ -228,13 +228,13 @@ describe('shifted keys', () => {
 	});
 	it('runs the Jetty-only command before a global one on the same keys', () => {
 		const { app, cmds } = fakeApp();
-		app.docketOpen = true;
+		app.jettyOpen = true;
 		const order: string[] = [];
 		const k = { modifiers: ['Mod' as const, 'Alt' as const], key: 'ArrowUp' };
 		cmds.addCommand({ id: 'a:global', name: 'G', hotkeys: [k], run: () => order.push('global') });
-		cmds.addCommand({ id: 'a:docket', name: 'D', hotkeys: [k], context: 'docket', run: () => order.push('docket') });
+		cmds.addCommand({ id: 'a:jetty', name: 'D', hotkeys: [k], context: 'jetty', run: () => order.push('jetty') });
 		(cmds as unknown as { onKeyDown(e: KeyboardEvent): void }).onKeyDown({ key: 'ArrowUp', code: 'ArrowUp', ctrlKey: true, altKey: true, shiftKey: false, metaKey: false, isComposing: false, preventDefault() {}, stopPropagation() {} } as unknown as KeyboardEvent);
-		expect(order).toEqual(['docket']);
+		expect(order).toEqual(['jetty']);
 	});
 });
 
@@ -320,7 +320,7 @@ describe('app-wide hotkeys (the Jetty key)', () => {
 describe('panel arrangement', () => {
 	const panel = (id: string, order?: number) => ({ id, title: id, order, render: () => undefined });
 	it('orders the chosen panels first, hides the hidden ones, and keeps the rest in their default order', () => {
-		const r = new DocketRegistry();
+		const r = new JettyRegistry();
 		for (const p of [panel('a', 1), panel('b', 2), panel('c', 3), panel('plugin')]) r.addPanel(p);
 		expect(r.orderedPanels().map((p) => p.id)).toEqual(['a', 'b', 'c', 'plugin']);
 		r.setArrangement({ order: ['c', 'missing', 'a'], hidden: ['b'] });
@@ -335,11 +335,11 @@ describe('the Jetty key and the Super key', () => {
 	const mac = { isMacOS: true };
 	const win = { isMacOS: false, isWin: true };
 	it('is Super+J (⌘J on macOS), and Ctrl+P on Windows, which keeps the Win key for itself', () => {
-		expect(formatHotkey(defaultDocketKey(linux), linux)).toBe('Super+J');
-		expect(formatHotkey(defaultDocketKey(mac), mac)).toBe('⌘J');
-		expect(formatHotkey(defaultDocketKey(win), win)).toBe('Ctrl+P');
-		expect(formatHotkey(defaultDocketModeKey(linux), linux)).toBe('Super+Shift+J');
-		expect(formatHotkey(defaultDocketModeKey(win), win)).toBe('Ctrl+Shift+P');
+		expect(formatHotkey(defaultJettyKey(linux), linux)).toBe('Super+J');
+		expect(formatHotkey(defaultJettyKey(mac), mac)).toBe('⌘J');
+		expect(formatHotkey(defaultJettyKey(win), win)).toBe('Ctrl+P');
+		expect(formatHotkey(defaultJettyModeKey(linux), linux)).toBe('Super+Shift+J');
+		expect(formatHotkey(defaultJettyModeKey(win), win)).toBe('Ctrl+Shift+P');
 	});
 	it('calls the Meta key Super on Linux and Win on Windows', () => {
 		const footnote = { modifiers: ['Meta' as const, 'Alt' as const], key: 'f' };

@@ -1,7 +1,7 @@
 /**
  * Export to PDF: a note drawn as in reading view (properties, headings, lists, tables, pictures, embedded notes,
  * footnotes), on white pages, printed to a PDF saved beside the note. Recordings become their names. In the file
- * menu (so a tab's, a Docket row's and a note's actions offer it), the editor's right-click menu, and a command.
+ * menu (so a tab's, a Jetty row's and a note's actions offer it), the editor's right-click menu, and a command.
  *
  * Plugins print their own page with `exportHtmlToPdf` (AGLC4 Citations does, for its footnotes).
  */

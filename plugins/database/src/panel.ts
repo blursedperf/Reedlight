@@ -3,7 +3,7 @@
  * has (with how many notes each), and a value for its notes (with their folders). Enter opens and closes a level
  * as in the Subjects panel; → on a property makes a database of it.
  */
-import { type App, type DocketPanel, type DocketPanelUI, type OpenWhere, PROPERTY_TYPES, type TFile, formatPropertyDate } from '@fen/api';
+import { type App, type JettyPanel, type JettyPanelUI, type OpenWhere, PROPERTY_TYPES, type TFile, formatPropertyDate } from '@fen/api';
 import { isEmpty, text } from './expr';
 import { pondRows, propertyValues } from './view';
 
@@ -22,7 +22,7 @@ export interface PanelHost {
 	open(file: TFile, where: OpenWhere): Promise<void>;
 }
 
-export function propertiesPanel(host: PanelHost, state: PanelState): DocketPanel {
+export function propertiesPanel(host: PanelHost, state: PanelState): JettyPanel {
 	return {
 		id: 'properties',
 		title: 'Properties',
@@ -42,7 +42,7 @@ function valueLabel(v: unknown, type: string): string {
 	return link ? link[2] ?? link[1]!.slice(link[1]!.lastIndexOf('/') + 1) : s;
 }
 
-function render(host: PanelHost, state: PanelState, el: HTMLElement, ui: DocketPanelUI): void {
+function render(host: PanelHost, state: PanelState, el: HTMLElement, ui: JettyPanelUI): void {
 	const { app } = host;
 	const props = app.metadataCache.getPropertyKeys();
 	if (!props.length) {
@@ -70,7 +70,7 @@ function render(host: PanelHost, state: PanelState, el: HTMLElement, ui: DocketP
 			ui.row(sec, p.key, () => toggle(pid), {
 				icon: open ? 'chevron-down' : kind.icon,
 				badge: String(p.count),
-				cls: 'docket-folder',
+				cls: 'jetty-folder',
 				label: `${p.key}: ${kind.name.toLowerCase()}, in ${p.count} ${p.count === 1 ? 'note' : 'notes'}. Enter shows its values`,
 				actions: () => [
 					{ title: open ? 'Hide its values' : 'Show its values', icon: open ? 'chevron-up' : 'chevron-down', run: () => toggle(pid) },
@@ -86,7 +86,7 @@ function render(host: PanelHost, state: PanelState, el: HTMLElement, ui: DocketP
 					icon: vOpen ? 'chevron-down' : 'chevron-right',
 					level: 1,
 					badge: String(v.count),
-					cls: 'docket-folder',
+					cls: 'jetty-folder',
 					label: `${p.key} is ${valueLabel(v.value, p.type)}: ${v.count} ${v.count === 1 ? 'note' : 'notes'}`,
 				});
 				if (vOpen) for (const path of [...v.paths].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))) noteRow(sec, path, 2);
@@ -96,7 +96,7 @@ function render(host: PanelHost, state: PanelState, el: HTMLElement, ui: DocketP
 			if (empty.length) {
 				const eid = `v:${p.key}\u0000`;
 				const eOpen = state.expanded.has(eid);
-				ui.row(sec, 'No value', () => toggle(eid), { icon: eOpen ? 'chevron-down' : 'chevron-right', level: 1, badge: String(empty.length), italic: true, cls: 'docket-folder' });
+				ui.row(sec, 'No value', () => toggle(eid), { icon: eOpen ? 'chevron-down' : 'chevron-right', level: 1, badge: String(empty.length), italic: true, cls: 'jetty-folder' });
 				if (eOpen) for (const r of empty) noteRow(sec, r.path, 2);
 			}
 			if (values.length > MAX_VALUES) {

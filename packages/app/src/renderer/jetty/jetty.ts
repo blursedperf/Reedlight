@@ -1,18 +1,18 @@
 /**
- * The Docket: a tray that drops from the top of the window with search, commands and panels, all from
+ * The Jetty: a tray that drops from the top of the window with search, commands and panels, all from
  * the keyboard. Peek overlays the editor and keeps focus until dismissed; pinned docks above the editor.
- * It replaced the sidebars in Phase 6 (docs/docket/PLAN.md).
+ * It replaced the sidebars in Phase 6 (docs/jetty/PLAN.md).
  */
 import type { EditorSelection } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
 import {
-	type App, type DocketPanel, type DocketPanelUI, type OpenWhere, type SearchResult,
+	type App, type JettyPanel, type JettyPanelUI, type OpenWhere, type SearchResult,
 	DEFAULT_CONFIG, MarkdownView, Menu, Notice, Platform, TFile, clampHeight, contextPanel, formatHotkey, groupResults, isPluginPrefix, mergeResults, parsePrefix, pointerMoved, setIcon, topModal,
 } from '@fen/api';
 
 import { noteActions } from './actions';
 import { empty, row, section } from './panels/common';
-import { DEFAULT_DOCKET_SIDEBAR_WIDTH, type DocketDock, clampSidebarWidth, parseDocketDock } from './sidebars-model';
+import { DEFAULT_JETTY_SIDEBAR_WIDTH, type JettyDock, clampSidebarWidth, parseJettyDock } from './sidebars-model';
 
 type Zone = 'input' | 'results' | 'panel' | 'tabs';
 type Where = OpenWhere | 'insert';
@@ -32,7 +32,7 @@ const PREFIX_LABEL: Record<string, string> = { '': 'All', '>': 'Commands', '@': 
 
 export interface ActionItem { title: string; icon?: string; run: () => unknown }
 
-export class Docket {
+export class Jetty {
 	readonly el: HTMLElement;
 	private containerEl: HTMLElement;
 	private handleEl: HTMLElement;
@@ -55,7 +55,7 @@ export class Docket {
 	onPanelDragStart: ((panelId: string) => void) | null = null;
 	onPanelDragEnd: (() => void) | null = null;
 	onTabContextMenu: ((e: MouseEvent, panelId: string) => void) | null = null;
-	onDockChange: ((dock: DocketDock) => void) | null = null;
+	onDockChange: ((dock: JettyDock) => void) | null = null;
 
 	private draggingPanelId: string | null = null;
 
@@ -71,7 +71,7 @@ export class Docket {
 	/** The panel on screen (not hidden behind search results), if any. */
 	get shownPanelId(): string | null { return this.panelEl.hasAttribute('hidden') ? null : this.shownPanel?.id ?? null; }
 	private panelFocus: string | undefined;
-	private shownPanel: DocketPanel | null = null;
+	private shownPanel: JettyPanel | null = null;
 	private saved: { cm: EditorView | null; selection: EditorSelection | null; el: Element | null; quiet?: boolean } | null = null;
 	private seq = 0;
 	/** "Show all" of one group. */
@@ -85,13 +85,13 @@ export class Docket {
 	constructor(readonly app: App) {
 		const container = document.querySelector<HTMLElement>('.app-container')!;
 		this.containerEl = container;
-		this.handleEl = createDiv({ cls: 'docket-handle' });
-		const handleBtn = this.handleEl.createEl('button', { cls: 'docket-handle-button', attr: { type: 'button', 'data-docket-key': 'handle' } });
-		this.handleIconEl = handleBtn.createSpan({ cls: 'docket-handle-icon' });
+		this.handleEl = createDiv({ cls: 'jetty-handle' });
+		const handleBtn = this.handleEl.createEl('button', { cls: 'jetty-handle-button', attr: { type: 'button', 'data-jetty-key': 'handle' } });
+		this.handleIconEl = handleBtn.createSpan({ cls: 'jetty-handle-icon' });
 		setIcon(this.handleIconEl, 'chevron-down');
 		handleBtn.createSpan({ text: 'Jetty' });
 		// Its key beside the word, so it is learnt by looking (the label already says it to a screen reader).
-		const handleKeyEl = handleBtn.createEl('kbd', { cls: 'docket-handle-key', attr: { 'aria-hidden': 'true' } });
+		const handleKeyEl = handleBtn.createEl('kbd', { cls: 'jetty-handle-key', attr: { 'aria-hidden': 'true' } });
 		const syncHandleTitle = () => {
 			const k = this.shortcutText();
 			handleBtn.title = k ? `Open or close the Jetty (${k})` : 'Open or close the Jetty';
@@ -116,44 +116,44 @@ export class Docket {
 			if (handleBtn.getClientRects().length) { e.preventDefault(); handleBtn.focus(); }
 		});
 
-		this.railEl = createDiv({ cls: 'docket-sidebar-rail', attr: { hidden: '' } });
-		const railTop = this.railEl.createDiv({ cls: 'docket-sidebar-rail-top' });
-		this.railBtn = railTop.createEl('button', { cls: 'clickable-icon docket-sidebar-rail-btn', attr: { type: 'button', 'aria-label': 'Expand Jetty sidebar', title: 'Expand Jetty sidebar' } });
+		this.railEl = createDiv({ cls: 'jetty-sidebar-rail', attr: { hidden: '' } });
+		const railTop = this.railEl.createDiv({ cls: 'jetty-sidebar-rail-top' });
+		this.railBtn = railTop.createEl('button', { cls: 'clickable-icon jetty-sidebar-rail-btn', attr: { type: 'button', 'aria-label': 'Expand Jetty sidebar', title: 'Expand Jetty sidebar' } });
 		setIcon(this.railBtn, 'panel-left');
 		this.railBtn.addEventListener('click', () => this.open());
 
-		this.el = createDiv({ cls: 'docket', attr: { role: 'dialog', 'aria-label': 'Jetty', hidden: '' } });
-		const head = this.el.createDiv({ cls: 'docket-head' });
-		this.prefixEl = head.createEl('button', { cls: 'docket-prefix', attr: { type: 'button', 'aria-label': 'Choose search mode', 'aria-haspopup': 'menu' } });
+		this.el = createDiv({ cls: 'jetty', attr: { role: 'dialog', 'aria-label': 'Jetty', hidden: '' } });
+		const head = this.el.createDiv({ cls: 'jetty-head' });
+		this.prefixEl = head.createEl('button', { cls: 'jetty-prefix', attr: { type: 'button', 'aria-label': 'Choose search mode', 'aria-haspopup': 'menu' } });
 		this.prefixEl.addEventListener('click', () => this.showPrefixMenu());
 		this.inputEl = head.createEl('input', {
-			cls: 'docket-input',
+			cls: 'jetty-input',
 			attr: {
-				type: 'text', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'docket-results', 'aria-autocomplete': 'list',
+				type: 'text', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'jetty-results', 'aria-autocomplete': 'list',
 				spellcheck: 'false', autocomplete: 'off',
 			},
 		});
-		const headControls = head.createDiv({ cls: 'docket-head-controls' });
-		this.dockBtn = headControls.createEl('button', { cls: 'clickable-icon docket-dock', attr: { type: 'button', 'aria-haspopup': 'menu' } });
+		const headControls = head.createDiv({ cls: 'jetty-head-controls' });
+		this.dockBtn = headControls.createEl('button', { cls: 'clickable-icon jetty-dock', attr: { type: 'button', 'aria-haspopup': 'menu' } });
 		this.dockBtn.addEventListener('click', () => this.showDockMenu());
-		this.modeBtn = headControls.createEl('button', { cls: 'clickable-icon docket-mode', attr: { type: 'button' } });
+		this.modeBtn = headControls.createEl('button', { cls: 'clickable-icon jetty-mode', attr: { type: 'button' } });
 		this.modeBtn.addEventListener('click', () => this.toggleMode());
-		this.closeBtn = headControls.createEl('button', { cls: 'clickable-icon docket-close', attr: { type: 'button', 'aria-label': 'Close the Jetty (Esc)' } });
+		this.closeBtn = headControls.createEl('button', { cls: 'clickable-icon jetty-close', attr: { type: 'button', 'aria-label': 'Close the Jetty (Esc)' } });
 		setIcon(this.closeBtn, 'x');
 		this.closeBtn.addEventListener('click', () => this.close(true));
 
-		this.tabsEl = this.el.createDiv({ cls: 'docket-tabs', attr: { role: 'tablist', 'aria-label': 'Planks' } });
-		const body = this.el.createDiv({ cls: 'docket-body' });
-		this.resultsEl = body.createDiv({ cls: 'docket-results', attr: { id: 'docket-results', role: 'listbox', 'aria-label': 'Results', tabindex: '-1', hidden: '' } });
-		this.panelEl = body.createDiv({ cls: 'docket-panel', attr: { role: 'tabpanel', tabindex: '-1' } });
+		this.tabsEl = this.el.createDiv({ cls: 'jetty-tabs', attr: { role: 'tablist', 'aria-label': 'Planks' } });
+		const body = this.el.createDiv({ cls: 'jetty-body' });
+		this.resultsEl = body.createDiv({ cls: 'jetty-results', attr: { id: 'jetty-results', role: 'listbox', 'aria-label': 'Results', tabindex: '-1', hidden: '' } });
+		this.panelEl = body.createDiv({ cls: 'jetty-panel', attr: { role: 'tabpanel', tabindex: '-1' } });
 		this.resultsEl.addEventListener('scroll', () => this.updateScrollFade(this.resultsEl), { passive: true });
 		this.panelEl.addEventListener('scroll', () => this.updateScrollFade(this.panelEl), { passive: true });
-		this.resizeEl = this.el.createDiv({ cls: 'docket-resize', attr: { role: 'separator', 'aria-orientation': 'horizontal', 'aria-label': 'Jetty height', 'aria-valuemin': '20', 'aria-valuemax': '80' } });
+		this.resizeEl = this.el.createDiv({ cls: 'jetty-resize', attr: { role: 'separator', 'aria-orientation': 'horizontal', 'aria-label': 'Jetty height', 'aria-valuemin': '20', 'aria-valuemax': '80' } });
 		this.liveEl = this.el.createDiv({ cls: 'sr-only', attr: { 'aria-live': 'polite', role: 'status' } });
 
 		container.prepend(this.handleEl, this.el);
-		container.addClass('has-docket');
-		this.panelId = String(app.config.docketPanel || 'core:outline');
+		container.addClass('has-jetty');
+		this.panelId = String(app.config.jettyPanel || 'core:outline');
 		this.applyMode();
 		this.applyDock();
 		this.applyHeight();
@@ -174,8 +174,8 @@ export class Docket {
 		});
 		this.el.addEventListener('keydown', (e) => this.onKey(e));
 		this.el.addEventListener('focusin', (e) => {
-			app.docketOpen = true;
-			const rows = Array.from(this.panelEl.querySelectorAll('[data-docket-item]'));
+			app.jettyOpen = true;
+			const rows = Array.from(this.panelEl.querySelectorAll('[data-jetty-item]'));
 			const i = rows.indexOf(e.target as Element);
 			if (i >= 0) this.lastPanelRow = i;
 		});
@@ -184,10 +184,10 @@ export class Docket {
 		document.addEventListener('mousedown', this.onOutsideMouseDown, true);
 		this.detach.push(() => document.removeEventListener('mousedown', this.onOutsideMouseDown, true));
 		this.describePrefixes();
-		const ref = app.docket.on('changed', () => {
+		const ref = app.jetty.on('changed', () => {
 			this.describePrefixes();
 			if (this.opened) {
-				const visible = app.docket.orderedPanels();
+				const visible = app.jetty.orderedPanels();
 				if (visible.length && !visible.some((p) => p.id === this.panelId) && !this.inputEl.value.trim() && !this.custom && !this.actions) {
 					this.panelId = visible[0]!.id;
 					void this.update();
@@ -195,10 +195,10 @@ export class Docket {
 				this.renderTabs();
 			}
 		});
-		this.detach.push(() => app.docket.offref(ref));
-		// The Docket key can be changed (Settings → Hotkeys): keep the handle tooltip in sync.
+		this.detach.push(() => app.jetty.offref(ref));
+		// The Jetty key can be changed (Settings → Hotkeys): keep the handle tooltip in sync.
 		const keys = app.on('hotkeys-changed', (id: string) => {
-			if (id !== 'app:docket') return;
+			if (id !== 'app:jetty') return;
 			syncHandleTitle();
 		});
 		this.detach.push(() => app.offref(keys));
@@ -207,16 +207,16 @@ export class Docket {
 	get isOpen(): boolean { return this.opened; }
 
 	dismissHint(): void {
-		if (!this.app.config.docketHintSeen) void this.app.setConfig('docketHintSeen', true);
+		if (!this.app.config.jettyHintSeen) void this.app.setConfig('jettyHintSeen', true);
 	}
-	get mode(): 'peek' | 'pinned' { return this.app.config.docketMode === 'pinned' ? 'pinned' : 'peek'; }
-	get dock(): DocketDock { return parseDocketDock(this.app.config.docketDock); }
+	get mode(): 'peek' | 'pinned' { return this.app.config.jettyMode === 'pinned' ? 'pinned' : 'peek'; }
+	get dock(): JettyDock { return parseJettyDock(this.app.config.jettyDock); }
 	/** The top tray's width: the readable line length (the default), or the whole window. */
-	get width(): 'readable' | 'window' { return this.app.config.docketWidth === 'window' ? 'window' : 'readable'; }
+	get width(): 'readable' | 'window' { return this.app.config.jettyWidth === 'window' ? 'window' : 'readable'; }
 
 	/** Narrow the top tray to the readable line length, or widen it to the window. */
 	setWidth(width: 'readable' | 'window'): void {
-		void this.app.setConfig('docketWidth', width);
+		void this.app.setConfig('jettyWidth', width);
 		this.applyWidth(width);
 	}
 
@@ -224,7 +224,7 @@ export class Docket {
 		this.el.toggleClass('is-window-width', width === 'window');
 	}
 	get isSidebar(): boolean { return this.dock !== 'top'; }
-	/** The panel currently selected in the Docket (for "Pin current panel to sidebar"). */
+	/** The panel currently selected in the Jetty (for "Pin current panel to sidebar"). */
 	get activePanelId(): string { return this.panelId; }
 
 	destroy(): void {
@@ -234,12 +234,12 @@ export class Docket {
 		this.el.remove();
 		this.railEl.remove();
 		this.handleEl.remove();
-		this.containerEl.removeClass('has-docket');
-		this.app.docketOpen = false;
+		this.containerEl.removeClass('has-jetty');
+		this.app.jettyOpen = false;
 	}
 
 	private shortcutText(): string {
-		const cmd = this.app.commands.findCommand('app:docket');
+		const cmd = this.app.commands.findCommand('app:jetty');
 		const key = cmd ? this.app.commands.hotkeysFor(cmd)[0] : undefined;
 		return key ? formatHotkey(key) : '';
 	}
@@ -247,7 +247,7 @@ export class Docket {
 	// -----------------------------------------------------------------------------------------------
 	// Opening and closing
 
-	/** The Docket key (Super+J unless changed): open (on the panel the cursor suggests), focus it when pinned/sidebar elsewhere, or close/collapse. */
+	/** The Jetty key (Super+J unless changed): open (on the panel the cursor suggests), focus it when pinned/sidebar elsewhere, or close/collapse. */
 	toggle(): void {
 		if (!this.opened) this.open();
 		else if ((this.mode === 'pinned' || this.isSidebar) && !this.el.contains(document.activeElement)) this.focusZone('input');
@@ -255,16 +255,16 @@ export class Docket {
 	}
 
 	/**
-	 * Open, with the cursor in the input (unless `focus` is false: a phone's Docket button, so no keyboard rises
+	 * Open, with the cursor in the input (unless `focus` is false: a phone's Jetty button, so no keyboard rises
 	 * and the panels can be scrolled; tapping the search field brings it). Returns how long it took (ms).
 	 */
 	open(opts: { panel?: string; query?: string; focus?: boolean } = {}): number {
 		const t0 = performance.now();
-		if (!this.app.config.docketHintSeen) this.dismissHint();
+		if (!this.app.config.jettyHintSeen) this.dismissHint();
 		if (!this.opened) this.saveFocus();
 		let panel = opts.panel;
 		this.panelFocus = undefined;
-		const visibleIds = new Set(this.app.docket.orderedPanels().map((p) => p.id));
+		const visibleIds = new Set(this.app.jetty.orderedPanels().map((p) => p.id));
 		if (!panel && this.saved?.cm) {
 			const cm = this.saved.cm;
 			const head = cm.state.selection.main.head;
@@ -273,9 +273,9 @@ export class Docket {
 			if (ctx?.panel === 'cite' && visibleIds.has('core:cite')) panel = 'core:cite';
 			else if (ctx?.panel === 'authorities' && visibleIds.has('core:authorities')) { panel = 'core:authorities'; this.panelFocus = ctx.focus; }
 		}
-		if (panel && this.app.docket.panels.has(panel)) this.panelId = panel;
-		if (!this.app.docket.panels.has(this.panelId) || (!panel && visibleIds.size > 0 && !visibleIds.has(this.panelId))) {
-			this.panelId = this.app.docket.orderedPanels()[0]?.id ?? '';
+		if (panel && this.app.jetty.panels.has(panel)) this.panelId = panel;
+		if (!this.app.jetty.panels.has(this.panelId) || (!panel && visibleIds.size > 0 && !visibleIds.has(this.panelId))) {
+			this.panelId = this.app.jetty.orderedPanels()[0]?.id ?? '';
 		}
 		this.opened = true;
 		window.clearTimeout(this.hiding);
@@ -285,7 +285,7 @@ export class Docket {
 		this.el.addClass('is-open');
 		this.handleEl.addClass('is-open');
 		this.syncSidebarRail();
-		if (this.isSidebar && this.app.config.docketSidebarOpen !== true) void this.app.setConfig('docketSidebarOpen', true);
+		if (this.isSidebar && this.app.config.jettySidebarOpen !== true) void this.app.setConfig('jettySidebarOpen', true);
 		this.inputEl.value = opts.query ?? '';
 		this.only = null;
 		this.custom = null;
@@ -301,8 +301,8 @@ export class Docket {
 			if (!this.saved.cm?.hasFocus) this.saved.quiet = true;
 			(document.activeElement as HTMLElement | null)?.blur();
 		}
-		this.app.docketOpen = true;
-		this.app.trigger('docket-open');
+		this.app.jettyOpen = true;
+		this.app.trigger('jetty-open');
 		return performance.now() - t0;
 	}
 
@@ -315,11 +315,11 @@ export class Docket {
 			this.shownPanel = null;
 			this.hideEl();
 			this.syncSidebarRail();
-			if (this.isSidebar && this.app.config.docketSidebarOpen !== false) void this.app.setConfig('docketSidebarOpen', false);
+			if (this.isSidebar && this.app.config.jettySidebarOpen !== false) void this.app.setConfig('jettySidebarOpen', false);
 		}
 		this.restoreFocus();
 		if (hide) this.saved = null;
-		this.app.docketOpen = false;
+		this.app.jettyOpen = false;
 	}
 
 	private saveFocus(): void {
@@ -332,7 +332,7 @@ export class Docket {
 	private restoreFocus(): void {
 		const s = this.saved;
 		if (!s) return;
-		// Opened without the cursor (a phone's Docket button) while the note was only being read: focusing it would
+		// Opened without the cursor (a phone's Jetty button) while the note was only being read: focusing it would
 		// bring up the keyboard.
 		if (s.quiet) return;
 		if (s.cm?.dom.isConnected) {
@@ -347,13 +347,13 @@ export class Docket {
 	private onFocusOut(): void {
 		const active = document.activeElement;
 		const inside = this.el.contains(active);
-		// Focus can drop to the page when the Docket redraws the row that had it (clicking a panel tab or a
-		// panel row redraws them). That is not leaving: keep the keyboard in the Docket.
+		// Focus can drop to the page when the Jetty redraws the row that had it (clicking a panel tab or a
+		// panel row redraws them). That is not leaving: keep the keyboard in the Jetty.
 		if (!inside && this.opened && (!active || active === document.body) && !topModal() && !document.querySelector('.menu')) {
 			this.focusZone('input');
 			return;
 		}
-		this.app.docketOpen = inside;
+		this.app.jettyOpen = inside;
 		if (inside || !this.opened || this.mode !== 'peek' || this.isSidebar) return;
 		// Peek keeps the keyboard until dismissed: moving focus elsewhere (into the note, say) dismisses it.
 		// A dialog or menu opened from it (a confirmation) is not leaving.
@@ -367,14 +367,14 @@ export class Docket {
 		this.shownPanel = null;
 		this.saved = null;
 		this.hideEl();
-		this.app.docketOpen = false;
+		this.app.jettyOpen = false;
 	}
 
-	/** The timer that hides the Docket once it has lifted away (see hideEl). */
+	/** The timer that hides the Jetty once it has lifted away (see hideEl). */
 	private hiding = 0;
 
 	/**
-	 * Take the Docket off screen. Floating over the notes (peek), it lifts away first, out of reach of the pointer
+	 * Take the Jetty off screen. Floating over the notes (peek), it lifts away first, out of reach of the pointer
 	 * and keys meanwhile; nothing moves under it, so nothing waits on it. Elsewhere it goes at once.
 	 */
 	private hideEl(): void {
@@ -393,13 +393,13 @@ export class Docket {
 		}, 110);
 	}
 
-	/** A click outside the Docket dismisses it in peek mode, even on something that cannot take focus. */
+	/** A click outside the Jetty dismisses it in peek mode, even on something that cannot take focus. */
 	private onOutsideMouseDown = (e: MouseEvent): void => {
 		if (!this.opened || this.mode !== 'peek' || this.isSidebar) return;
 		const t = e.target as Node | null;
 		if (!t || this.el.contains(t) || this.handleEl.contains(t)) return;
-		// Other ways in (the Docket button at the bottom of a narrow window) open and close it themselves.
-		if (topModal() || (t instanceof Element && t.closest('.menu, .modal-container, .notice-container, .compact-docket-button'))) return;
+		// Other ways in (the Jetty button at the bottom of a narrow window) open and close it themselves.
+		if (topModal() || (t instanceof Element && t.closest('.menu, .modal-container, .notice-container, .compact-jetty-button'))) return;
 		this.dismissPeek();
 	};
 
@@ -408,7 +408,7 @@ export class Docket {
 
 	toggleMode(): void {
 		// setConfig changes the value at once (and saves in the background).
-		void this.app.setConfig('docketMode', this.mode === 'peek' ? 'pinned' : 'peek');
+		void this.app.setConfig('jettyMode', this.mode === 'peek' ? 'pinned' : 'peek');
 		this.applyMode();
 		new Notice(this.mode === 'pinned' ? 'Jetty pinned above the editor.' : 'Jetty in peek mode: it closes when you are done.');
 	}
@@ -416,11 +416,11 @@ export class Docket {
 	/** Show the mode the settings now say (after a layout preset changed it). */
 	applyModeFromConfig(): void { this.applyMode(); }
 
-	/** Switch where the Docket docks: top tray, left sidebar, or right sidebar. */
-	setDock(dock: DocketDock, opts: { announce?: boolean; open?: boolean } = {}): void {
+	/** Switch where the Jetty docks: top tray, left sidebar, or right sidebar. */
+	setDock(dock: JettyDock, opts: { announce?: boolean; open?: boolean } = {}): void {
 		const prev = this.dock;
-		void this.app.setConfig('docketDock', dock);
-		if (dock !== 'top') void this.app.setConfig('docketSidebarOpen', true);
+		void this.app.setConfig('jettyDock', dock);
+		if (dock !== 'top') void this.app.setConfig('jettySidebarOpen', true);
 		this.applyDock(dock);
 		if (opts.open !== false && dock !== 'top' && !this.opened) this.open({ focus: false });
 		if (opts.announce !== false && prev !== dock) {
@@ -432,12 +432,12 @@ export class Docket {
 	/** Show the dock position the settings now say. */
 	applyDockFromConfig(): void {
 		this.applyDock();
-		if (this.isSidebar && this.app.config.docketSidebarOpen !== false && !this.opened) this.open({ focus: false });
+		if (this.isSidebar && this.app.config.jettySidebarOpen !== false && !this.opened) this.open({ focus: false });
 	}
 
 	/** Restore expanded sidebar if saved on launch (called after panels are registered). */
 	restoreSidebarIfOpen(): void {
-		if (this.isSidebar && this.app.config.docketSidebarOpen !== false && !this.opened) this.open({ focus: false });
+		if (this.isSidebar && this.app.config.jettySidebarOpen !== false && !this.opened) this.open({ focus: false });
 	}
 
 	private applyDock(dock = this.dock): void {
@@ -499,7 +499,7 @@ export class Docket {
 	private showDockMenu(): void {
 		const menu = new Menu();
 		const cur = this.dock;
-		const addOpt = (dock: DocketDock, title: string, icon: string) => {
+		const addOpt = (dock: JettyDock, title: string, icon: string) => {
 			menu.addItem((i) => i.setTitle(cur === dock ? `${title} ✓` : title).setIcon(icon).onClick(() => this.setDock(dock)));
 		};
 		addOpt('top', 'Top tray', 'panel-top');
@@ -528,24 +528,24 @@ export class Docket {
 	/** Change the height by `delta` (top tray) or width by `delta * 600` px (sidebar). */
 	resize(delta: number): void {
 		if (this.isSidebar) {
-			const w = clampSidebarWidth(Number(this.app.config.docketSidebarWidth || DEFAULT_DOCKET_SIDEBAR_WIDTH) + delta * 600, DEFAULT_DOCKET_SIDEBAR_WIDTH);
-			void this.app.setConfig('docketSidebarWidth', w);
+			const w = clampSidebarWidth(Number(this.app.config.jettySidebarWidth || DEFAULT_JETTY_SIDEBAR_WIDTH) + delta * 600, DEFAULT_JETTY_SIDEBAR_WIDTH);
+			void this.app.setConfig('jettySidebarWidth', w);
 			this.applySidebarWidth(w);
 			return;
 		}
-		const h = clampHeight(Number(this.app.config.docketHeight || DEFAULT_CONFIG.docketHeight) + delta);
-		void this.app.setConfig('docketHeight', h);
+		const h = clampHeight(Number(this.app.config.jettyHeight || DEFAULT_CONFIG.jettyHeight) + delta);
+		void this.app.setConfig('jettyHeight', h);
 		this.applyHeight(h);
 	}
 
-	private applyHeight(h = clampHeight(Number(this.app.config.docketHeight || DEFAULT_CONFIG.docketHeight))): void {
-		this.el.style.setProperty('--docket-height', `${Math.round(h * 100)}vh`);
+	private applyHeight(h = clampHeight(Number(this.app.config.jettyHeight || DEFAULT_CONFIG.jettyHeight))): void {
+		this.el.style.setProperty('--jetty-height', `${Math.round(h * 100)}vh`);
 		if (!this.isSidebar) this.resizeEl.setAttribute('aria-valuenow', String(Math.round(h * 100)));
 		this.syncScrollFades();
 	}
 
-	private applySidebarWidth(w = clampSidebarWidth(this.app.config.docketSidebarWidth, DEFAULT_DOCKET_SIDEBAR_WIDTH)): void {
-		this.el.style.setProperty('--docket-sidebar-width', `${w}px`);
+	private applySidebarWidth(w = clampSidebarWidth(this.app.config.jettySidebarWidth, DEFAULT_JETTY_SIDEBAR_WIDTH)): void {
+		this.el.style.setProperty('--jetty-sidebar-width', `${w}px`);
 		if (this.isSidebar) this.resizeEl.setAttribute('aria-valuenow', String(w));
 		this.syncScrollFades();
 	}
@@ -605,9 +605,9 @@ export class Docket {
 		const rect = this.el.getBoundingClientRect();
 		if (this.isSidebar) {
 			const dock = this.dock;
-			let w = clampSidebarWidth(rect.width || this.app.config.docketSidebarWidth, DEFAULT_DOCKET_SIDEBAR_WIDTH);
+			let w = clampSidebarWidth(rect.width || this.app.config.jettySidebarWidth, DEFAULT_JETTY_SIDEBAR_WIDTH);
 			const move = (ev: PointerEvent) => {
-				w = clampSidebarWidth(dock === 'left' ? ev.clientX - rect.left : rect.right - ev.clientX, DEFAULT_DOCKET_SIDEBAR_WIDTH);
+				w = clampSidebarWidth(dock === 'left' ? ev.clientX - rect.left : rect.right - ev.clientX, DEFAULT_JETTY_SIDEBAR_WIDTH);
 				this.applySidebarWidth(w);
 				this.app.workspace.trigger('resize');
 			};
@@ -618,7 +618,7 @@ export class Docket {
 				window.removeEventListener('pointercancel', up);
 				this.resizeEl.removeClass('is-dragging');
 				document.body.removeClass('is-resizing');
-				void this.app.setConfig('docketSidebarWidth', w);
+				void this.app.setConfig('jettySidebarWidth', w);
 				this.app.workspace.trigger('resize');
 			};
 			this.resizeEl.addClass('is-dragging');
@@ -629,16 +629,16 @@ export class Docket {
 			return;
 		}
 		const top = rect.top;
-		let h = Number(this.app.config.docketHeight || DEFAULT_CONFIG.docketHeight);
+		let h = Number(this.app.config.jettyHeight || DEFAULT_CONFIG.jettyHeight);
 		const move = (ev: PointerEvent) => { h = clampHeight((ev.clientY - top) / window.innerHeight); this.applyHeight(h); };
 		const up = () => {
 			window.removeEventListener('pointermove', move);
 			window.removeEventListener('pointerup', up);
 			window.removeEventListener('pointercancel', up);
-			document.body.removeClass('is-resizing-docket');
-			void this.app.setConfig('docketHeight', h);
+			document.body.removeClass('is-resizing-jetty');
+			void this.app.setConfig('jettyHeight', h);
 		};
-		document.body.addClass('is-resizing-docket');
+		document.body.addClass('is-resizing-jetty');
 		window.addEventListener('pointermove', move);
 		window.addEventListener('pointerup', up);
 		window.addEventListener('pointercancel', up);
@@ -649,7 +649,7 @@ export class Docket {
 
 	/** Show panel number `n` (1-based, in Mod+number order). */
 	showPanelNumber(n: number): boolean {
-		const p = this.app.docket.orderedPanels()[n - 1];
+		const p = this.app.jetty.orderedPanels()[n - 1];
 		if (!p) return false;
 		this.showPanel(p.id);
 		return true;
@@ -659,7 +659,7 @@ export class Docket {
 		if (!this.opened) { this.open({ panel: id }); return; }
 		this.panelId = id;
 		this.panelFocus = focus;
-		void this.app.setConfig('docketPanel', id);
+		void this.app.setConfig('jettyPanel', id);
 		this.inputEl.value = '';
 		this.actions = null;
 		this.allActions = null;
@@ -670,7 +670,7 @@ export class Docket {
 		void this.update();
 	}
 
-	/** The editor the Docket was opened from (or the active note's editor for pinned sidebars), if connected. */
+	/** The editor the Jetty was opened from (or the active note's editor for pinned sidebars), if connected. */
 	get targetEditor(): EditorView | null {
 		const cm = this.saved?.cm;
 		if (cm?.dom.isConnected) return cm;
@@ -678,7 +678,7 @@ export class Docket {
 		return view && view.getMode() === 'source' ? view.editor.cm : null;
 	}
 
-	/** Insert `text` into the target editor (Shift+Enter / Shift+Click) and close the Docket. */
+	/** Insert `text` into the target editor (Shift+Enter / Shift+Click) and close the Jetty. */
 	insertText(text: string): boolean {
 		const cm = this.targetEditor;
 		if (!cm) { new Notice('Open a note in editing view to insert a link.'); return false; }
@@ -720,7 +720,7 @@ export class Docket {
 		this.inputEl.value = '';
 		this.allActions = actions;
 		this.actions = actions;
-		this.actionsOf = { id: 'docket:panel', type: '', title };
+		this.actionsOf = { id: 'jetty:panel', type: '', title };
 		this.renderActions();
 		this.focusZone('input');
 	}
@@ -759,14 +759,14 @@ export class Docket {
 
 	private renderTabs(): void {
 		this.tabsEl.empty();
-		this.app.docket.orderedPanels().forEach((p, i) => {
+		this.app.jetty.orderedPanels().forEach((p, i) => {
 			const active = p.id === this.panelId;
 			const tab = this.tabsEl.createEl('button', {
-				cls: 'docket-tab',
-				attr: { type: 'button', role: 'tab', id: `docket-tab-${i}`, 'aria-selected': String(active), tabindex: active ? '0' : '-1', 'data-panel': p.id, title: p.title },
+				cls: 'jetty-tab',
+				attr: { type: 'button', role: 'tab', id: `jetty-tab-${i}`, 'aria-selected': String(active), tabindex: active ? '0' : '-1', 'data-panel': p.id, title: p.title },
 			});
-			if (p.icon) setIcon(tab.createSpan({ cls: 'docket-tab-icon' }), p.icon);
-			tab.createSpan({ cls: 'docket-tab-title', text: p.title });
+			if (p.icon) setIcon(tab.createSpan({ cls: 'jetty-tab-icon' }), p.icon);
+			tab.createSpan({ cls: 'jetty-tab-title', text: p.title });
 			tab.toggleClass('is-active', active);
 			tab.addEventListener('click', () => { this.showPanel(p.id); this.focusZone('tabs'); });
 			// Drag a tab onto another to reorder, or (when docked at top) onto a window edge to pin it as a sidebar.
@@ -805,21 +805,21 @@ export class Docket {
 				e.preventDefault();
 				e.stopPropagation();
 				this.onPanelDragEnd?.();
-				this.app.workspace.trigger('docket-move-panel', id, p.id);
+				this.app.workspace.trigger('jetty-move-panel', id, p.id);
 			});
 			if (active) this.panelEl.setAttribute('aria-labelledby', tab.id);
 		});
-		if (this.isSidebar) this.tabsEl.querySelector<HTMLElement>('.docket-tab.is-active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+		if (this.isSidebar) this.tabsEl.querySelector<HTMLElement>('.jetty-tab.is-active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 	}
 
 	private renderPanel(): Promise<void> {
-		const panel = this.app.docket.panels.get(this.panelId) ?? null;
+		const panel = this.app.jetty.panels.get(this.panelId) ?? null;
 		if (this.shownPanel && this.shownPanel !== panel) this.shownPanel.hide?.();
 		this.shownPanel = panel;
 		this.panelEl.empty();
-		if (!panel) { this.panelEl.createDiv({ cls: 'docket-empty', text: 'No planks.' }); return Promise.resolve(); }
+		if (!panel) { this.panelEl.createDiv({ cls: 'jetty-empty', text: 'No planks.' }); return Promise.resolve(); }
 		try {
-			const ui: DocketPanelUI = {
+			const ui: JettyPanelUI = {
 				row: (parent, title, run, o) => row(parent, this, title, run, o),
 				section, empty,
 				refresh: () => this.refreshPanel(),
@@ -847,7 +847,7 @@ export class Docket {
 	async refreshPanel(focusIndex?: number): Promise<void> {
 		this.onPanelRefresh?.();
 		if (!this.opened) return;
-		const rows = () => Array.from(this.panelEl.querySelectorAll<HTMLElement>('[data-docket-item]'));
+		const rows = () => Array.from(this.panelEl.querySelectorAll<HTMLElement>('[data-jetty-item]'));
 		const now = rows().indexOf(document.activeElement as HTMLElement);
 		// Focus may have dropped to the page (a confirmation closed, its row deleted): use the last row it was on.
 		const dropped = !this.el.contains(document.activeElement) && (document.activeElement === document.body || !document.activeElement) && this.lastPanelRow >= 0;
@@ -893,14 +893,14 @@ export class Docket {
 			this.inputEl.setAttribute('aria-expanded', 'false');
 			this.inputEl.removeAttribute('aria-activedescendant');
 			this.items = [];
-			// Entering a panel (opening the Docket, choosing a panel, clearing the search) starts at its top, not where
+			// Entering a panel (opening the Jetty, choosing a panel, clearing the search) starts at its top, not where
 			// this or another panel was left.
 			this.panelEl.scrollTop = 0;
 			await this.renderPanel();
 			return;
 		}
 		const seq = ++this.seq;
-		const providers = [...this.app.docket.providers.values()].filter((p) => p.prefixes.includes(q.prefix));
+		const providers = [...this.app.jetty.providers.values()].filter((p) => p.prefixes.includes(q.prefix));
 		const only = this.only ?? undefined;
 		const lists = await Promise.all(providers.map(async (p) => {
 			try { return await p.search({ ...q, only }); } catch { console.error(`Jetty search provider ${p.id} failed`); return []; }
@@ -916,7 +916,7 @@ export class Docket {
 		for (const g of groups) {
 			this.items.push(...g.items);
 			if (!only && g.total > g.items.length) {
-				const more: SearchResult = { id: `docket:more:${g.type}`, type: g.type, title: `Show all ${g.total}`, icon: 'chevrons-down', open: () => this.showAll(g.type) };
+				const more: SearchResult = { id: `jetty:more:${g.type}`, type: g.type, title: `Show all ${g.total}`, icon: 'chevrons-down', open: () => this.showAll(g.type) };
 				g.items = [...g.items, more];
 				this.items.push(more);
 			}
@@ -925,7 +925,7 @@ export class Docket {
 		this.renderResults(groups, q.prefix);
 	}
 
-	/** The search's placeholder and label: the Docket's prefixes, then those plugins add ("~"). */
+	/** The search's placeholder and label: the Jetty's prefixes, then those plugins add ("~"). */
 	private describePrefixes(): void {
 		const extra = [...new Set(this.pluginPrefixes())];
 		this.inputEl.placeholder = `Search, or type ${['>', '#', '/', '@', '+', ...extra, '?'].join(' ')}`;
@@ -933,14 +933,14 @@ export class Docket {
 		this.inputEl.setAttribute('aria-label', `Search notes, commands and more. Type > for commands, # for folders and tags, / for headings${theirs}, ? for shortcuts.`);
 	}
 
-	/** Prefixes plugins' search providers answer ("~"), besides the Docket's own. */
+	/** Prefixes plugins' search providers answer ("~"), besides the Jetty's own. */
 	private pluginPrefixes(): string[] {
-		return [...this.app.docket.providers.values()].flatMap((p) => p.prefixes.filter(isPluginPrefix));
+		return [...this.app.jetty.providers.values()].flatMap((p) => p.prefixes.filter(isPluginPrefix));
 	}
 
 	/** The plugin provider answering a prefix of its own, for its label and what to say with nothing found. */
 	private providerFor(prefix: string) {
-		return isPluginPrefix(prefix) ? [...this.app.docket.providers.values()].find((p) => p.prefixes.includes(prefix)) : undefined;
+		return isPluginPrefix(prefix) ? [...this.app.jetty.providers.values()].find((p) => p.prefixes.includes(prefix)) : undefined;
 	}
 
 	private emptyText(prefix: string): string {
@@ -956,21 +956,21 @@ export class Docket {
 		let i = 0;
 		for (const g of groups) {
 			// Full-text matches keep the matching line under the note's name: two lines for every row of that group.
-			const group = this.resultsEl.createDiv({ cls: `docket-group${g.type === 'In notes' ? ' mod-two-line' : ''}`, attr: { role: 'group', 'aria-label': g.type } });
-			const head = group.createDiv({ cls: 'docket-group-title', attr: { 'aria-hidden': 'true' } });
+			const group = this.resultsEl.createDiv({ cls: `jetty-group${g.type === 'In notes' ? ' mod-two-line' : ''}`, attr: { role: 'group', 'aria-label': g.type } });
+			const head = group.createDiv({ cls: 'jetty-group-title', attr: { 'aria-hidden': 'true' } });
 			head.createSpan({ text: g.type });
-			const shown = g.items.filter((r) => !r.id.startsWith('docket:more:')).length;
-			if (g.total > shown) head.createSpan({ cls: 'docket-group-more', text: `${shown} of ${g.total}` });
+			const shown = g.items.filter((r) => !r.id.startsWith('jetty:more:')).length;
+			if (g.total > shown) head.createSpan({ cls: 'jetty-group-more', text: `${shown} of ${g.total}` });
 			for (const r of g.items) {
 				const el = this.renderOption(group, i++, r.title, r.tree ? undefined : r.detail, r.icon, r.hint, r.detailRanges);
 				if (r.tip) { el.title = r.tip; el.setAttribute('aria-description', r.tip); }
 				if (r.detailRanges?.length && !r.tree) el.addClass('mod-two-line');
 				if (r.tree) this.renderTree(el, r.tree);
-				if (r.id.startsWith('docket:more:')) el.addClass('is-more');
+				if (r.id.startsWith('jetty:more:')) el.addClass('is-more');
 				if (r.reorder) this.reorderable(el, r);
 			}
 		}
-		if (!this.items.length) this.resultsEl.createDiv({ cls: 'docket-empty', text: this.emptyText(prefix) });
+		if (!this.items.length) this.resultsEl.createDiv({ cls: 'jetty-empty', text: this.emptyText(prefix) });
 		this.resultsEl.scrollTop = 0;
 		this.select(0, false); // the first row is in view: no need to make the browser lay out to scroll
 		this.syncScrollFades();
@@ -981,9 +981,9 @@ export class Docket {
 	/** A result's outline lines under its title, each indented by its depth, the matching line marked. */
 	private renderTree(opt: HTMLElement, lines: NonNullable<SearchResult['tree']>): void {
 		opt.addClass('mod-tree');
-		const box = opt.querySelector('.docket-option-text')!.createDiv({ cls: 'docket-option-tree' });
+		const box = opt.querySelector('.jetty-option-text')!.createDiv({ cls: 'jetty-option-tree' });
 		for (const l of lines.slice(0, 40)) {
-			const el = box.createDiv({ cls: `docket-tree-line${l.match ? ' is-match' : ''}` });
+			const el = box.createDiv({ cls: `jetty-tree-line${l.match ? ' is-match' : ''}` });
 			el.style.setProperty('--depth', String(Math.max(0, Math.min(l.depth, 12))));
 			let at = 0;
 			for (const [a, b] of [...(l.ranges ?? [])].sort((x, y) => x[0] - y[0])) {
@@ -994,16 +994,16 @@ export class Docket {
 			}
 			el.appendText(l.text.slice(at));
 		}
-		if (lines.length > 40) box.createDiv({ cls: 'docket-tree-line is-more', text: `${lines.length - 40} more lines` });
+		if (lines.length > 40) box.createDiv({ cls: 'jetty-tree-line is-more', text: `${lines.length - 40} more lines` });
 	}
 
 	private renderOption(parent: HTMLElement, i: number, title: string, detail?: string, icon?: string, hint?: string, ranges?: [number, number][]): HTMLElement {
-		const opt = parent.createDiv({ cls: 'docket-option', attr: { role: 'option', id: `docket-opt-${i}`, 'aria-selected': 'false' } });
-		if (icon) setIcon(opt.createSpan({ cls: 'docket-option-icon' }), icon);
-		const text = opt.createDiv({ cls: 'docket-option-text' });
-		text.createDiv({ cls: 'docket-option-title', text: title });
+		const opt = parent.createDiv({ cls: 'jetty-option', attr: { role: 'option', id: `jetty-opt-${i}`, 'aria-selected': 'false' } });
+		if (icon) setIcon(opt.createSpan({ cls: 'jetty-option-icon' }), icon);
+		const text = opt.createDiv({ cls: 'jetty-option-text' });
+		text.createDiv({ cls: 'jetty-option-title', text: title });
 		if (detail) {
-			const d = text.createDiv({ cls: 'docket-option-detail' });
+			const d = text.createDiv({ cls: 'jetty-option-detail' });
 			let at = 0;
 			for (const [a, b] of ranges ?? []) {
 				if (a < at) continue;
@@ -1013,13 +1013,13 @@ export class Docket {
 			}
 			d.appendText(detail.slice(at));
 		}
-		if (hint) opt.createEl('kbd', { cls: 'docket-option-hint', text: hint });
+		if (hint) opt.createEl('kbd', { cls: 'jetty-option-hint', text: hint });
 		opt.addEventListener('mousemove', (e) => { if (pointerMoved(e) && this.selected !== i) this.select(i, false); });
 		opt.addEventListener('click', (e) => { this.select(i); this.choose(this.whereFor(e)); });
 		// Right-click: a result's actions as a menu (not in a list of actions, which is already one).
 		opt.addEventListener('contextmenu', (e) => {
 			const r = this.actions ? null : this.items[i];
-			if (!r || r.id.startsWith('docket:more:')) { e.preventDefault(); return; }
+			if (!r || r.id.startsWith('jetty:more:')) { e.preventDefault(); return; }
 			this.select(i, false);
 			this.showMenu(e, this.resultActions(r));
 		});
@@ -1029,9 +1029,9 @@ export class Docket {
 	private select(i: number, scroll = true): void {
 		const count = this.actions ? this.actions.length : this.items.length;
 		if (!count) { this.inputEl.removeAttribute('aria-activedescendant'); return; }
-		const prev = this.resultsEl.querySelector<HTMLElement>('.docket-option.is-selected');
+		const prev = this.resultsEl.querySelector<HTMLElement>('.jetty-option.is-selected');
 		this.selected = Math.max(0, Math.min(count - 1, i));
-		const next = document.getElementById(`docket-opt-${this.selected}`);
+		const next = document.getElementById(`jetty-opt-${this.selected}`);
 		if (prev && prev !== next) {
 			prev.removeClass('is-selected');
 			prev.setAttribute('aria-selected', 'false');
@@ -1041,8 +1041,8 @@ export class Docket {
 			next.setAttribute('aria-selected', 'true');
 			if (scroll) revealInList(this.resultsEl, next);
 		}
-		this.inputEl.setAttribute('aria-activedescendant', `docket-opt-${this.selected}`);
-		this.resultsEl.setAttribute('aria-activedescendant', `docket-opt-${this.selected}`);
+		this.inputEl.setAttribute('aria-activedescendant', `jetty-opt-${this.selected}`);
+		this.resultsEl.setAttribute('aria-activedescendant', `jetty-opt-${this.selected}`);
 	}
 
 	private whereFor(e: KeyboardEvent | MouseEvent): Where {
@@ -1063,7 +1063,7 @@ export class Docket {
 		}
 		const r = this.items[this.selected];
 		if (!r) return;
-		if (r.id.startsWith('docket:more:')) { this.showAll(r.type); return; }
+		if (r.id.startsWith('jetty:more:')) { this.showAll(r.type); return; }
 		if (where === 'insert') {
 			const text = r.insert?.() ?? null;
 			if (!text) { new Notice(`"${r.title}" cannot be inserted as a link.`); return; }
@@ -1085,7 +1085,7 @@ export class Docket {
 	/** → or Mod+.: the actions for the selected result. */
 	private showActions(): boolean {
 		const r = this.items[this.selected];
-		if (!r || this.actions || r.id.startsWith('docket:more:')) return false;
+		if (!r || this.actions || r.id.startsWith('jetty:more:')) return false;
 		const list = this.resultActions(r);
 		if (!list.length) return false;
 		this.savedQuery = this.inputEl.value;
@@ -1099,7 +1099,7 @@ export class Docket {
 	}
 
 	/**
-	 * A right-click menu of `items` at the mouse: the same actions → offers. The keyboard comes back to the Docket
+	 * A right-click menu of `items` at the mouse: the same actions → offers. The keyboard comes back to the Jetty
 	 * when it closes.
 	 */
 	showMenu(e: MouseEvent, items: ActionItem[]): void {
@@ -1124,7 +1124,7 @@ export class Docket {
 		if (r.file instanceof TFile) list.push(...noteActions(this.app, this, r.file).filter((a) => !/^Open( to the right| below)?$/.test(a.title)));
 		const targetCm = this.targetEditor;
 		if (r.insert?.()) list.push({ title: 'Insert as a link', icon: 'link', run: () => { const cm = targetCm?.dom.isConnected ? targetCm : this.targetEditor; const t = r.insert!(); if (cm && t) { cm.dispatch(cm.state.replaceSelection(t)); cm.focus(); } } });
-		for (const a of this.app.docket.actionsFor(r)) list.push({ title: a.title, icon: a.icon, run: () => a.run(r) });
+		for (const a of this.app.jetty.actionsFor(r)) list.push({ title: a.title, icon: a.icon, run: () => a.run(r) });
 		return list;
 	}
 
@@ -1135,10 +1135,10 @@ export class Docket {
 		this.resultsEl.empty();
 		const title = `Actions for ${this.actionsOf?.title ?? ''}`;
 		this.resultsEl.setAttribute('aria-label', title);
-		const group = this.resultsEl.createDiv({ cls: 'docket-group', attr: { role: 'group', 'aria-label': title } });
-		const head = group.createDiv({ cls: 'docket-group-title', attr: { 'aria-hidden': 'true' } });
+		const group = this.resultsEl.createDiv({ cls: 'jetty-group', attr: { role: 'group', 'aria-label': title } });
+		const head = group.createDiv({ cls: 'jetty-group-title', attr: { 'aria-hidden': 'true' } });
 		head.createSpan({ text: title });
-		head.createSpan({ cls: 'docket-group-more', text: '← back' });
+		head.createSpan({ cls: 'jetty-group-more', text: '← back' });
 		list.forEach((a, i) => this.renderOption(group, i, a.title, undefined, a.icon));
 		this.select(0);
 		this.syncScrollFades();
@@ -1153,7 +1153,7 @@ export class Docket {
 		this.savedQuery = null;
 		this.actionsOf = null;
 		if (prevQuery !== null) this.inputEl.value = prevQuery;
-		if (of?.id === 'docket:panel') {
+		if (of?.id === 'jetty:panel') {
 			void this.update().then(() => this.focusZone('panel'));
 			return;
 		}
@@ -1179,8 +1179,8 @@ export class Docket {
 	private focusZone(z: Zone): void {
 		if (z === 'input') this.inputEl.focus();
 		else if (z === 'results') this.resultsEl.focus();
-		else if (z === 'tabs') this.tabsEl.querySelector<HTMLElement>('.docket-tab.is-active')?.focus();
-		else (this.panelEl.querySelector<HTMLElement>('[data-docket-item]') ?? this.panelEl).focus();
+		else if (z === 'tabs') this.tabsEl.querySelector<HTMLElement>('.jetty-tab.is-active')?.focus();
+		else (this.panelEl.querySelector<HTMLElement>('[data-jetty-item]') ?? this.panelEl).focus();
 	}
 
 	private onKey(e: KeyboardEvent): void {
@@ -1206,7 +1206,7 @@ export class Docket {
 				if (zone === 'panel') {
 					const fields = Array.from(this.panelEl.querySelectorAll<HTMLElement>('input, select, textarea, button, [tabindex="0"]')).filter((x) => x.offsetParent !== null);
 					const at = fields.indexOf(document.activeElement as HTMLElement);
-					if (at >= 0 && fields.length > 1 && (e.shiftKey ? at > 0 : at < fields.length - 1) && document.activeElement?.closest('[data-docket-form]')) return;
+					if (at >= 0 && fields.length > 1 && (e.shiftKey ? at > 0 : at < fields.length - 1) && document.activeElement?.closest('[data-jetty-form]')) return;
 				}
 				handled();
 				const zs = this.zones();
@@ -1228,10 +1228,10 @@ export class Docket {
 						this.focusZone('results');
 						this.select(Math.max(0, this.selected));
 					} else if (!this.panelEl.hasAttribute('hidden')) {
-						const first = this.panelEl.querySelector<HTMLElement>('[data-docket-item], [data-docket-form] input, [data-docket-form] select, [data-docket-form] textarea, [data-docket-form] button');
+						const first = this.panelEl.querySelector<HTMLElement>('[data-jetty-item], [data-jetty-form] input, [data-jetty-form] select, [data-jetty-form] textarea, [data-jetty-form] button');
 						if (first) {
 							first.focus({ preventScroll: true });
-							if (first.dataset.docketItem !== undefined) revealInList(this.panelEl, first);
+							if (first.dataset.jettyItem !== undefined) revealInList(this.panelEl, first);
 						} else {
 							this.panelEl.focus();
 						}
@@ -1246,7 +1246,7 @@ export class Docket {
 					return;
 				}
 				if (zone === 'panel' || (zone === 'input' && step === 1 && !this.panelEl.hasAttribute('hidden'))) {
-					const items = Array.from(this.panelEl.querySelectorAll<HTMLElement>('[data-docket-item]'));
+					const items = Array.from(this.panelEl.querySelectorAll<HTMLElement>('[data-jetty-item]'));
 					if (!items.length) return;
 					handled();
 					const at = items.indexOf(document.activeElement as HTMLElement);
@@ -1263,14 +1263,14 @@ export class Docket {
 				if (zone === 'panel') {
 					const el = document.activeElement as HTMLElement | null;
 					if (el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
-					if (e.key === 'ArrowRight' && !e.altKey && el?.dataset.docketActions !== undefined) { handled(); el.dispatchEvent(new CustomEvent('docket-actions')); return; }
+					if (e.key === 'ArrowRight' && !e.altKey && el?.dataset.jettyActions !== undefined) { handled(); el.dispatchEvent(new CustomEvent('jetty-actions')); return; }
 					if (e.key === 'ArrowLeft' && !e.altKey && el) {
 						if (el.getAttribute('aria-expanded') === 'true') { handled(); el.click(); return; }
 						const path = el.dataset.path;
 						const slash = path ? path.lastIndexOf('/') : -1;
 						if (slash > 0) {
 							const parentPath = path!.slice(0, slash);
-							const parentRow = Array.from(this.panelEl.querySelectorAll<HTMLElement>('[data-docket-item][data-path]')).find((row) => row.dataset.path === parentPath);
+							const parentRow = Array.from(this.panelEl.querySelectorAll<HTMLElement>('[data-jetty-item][data-path]')).find((row) => row.dataset.path === parentPath);
 							if (parentRow) { handled(); parentRow.focus({ preventScroll: true }); revealInList(this.panelEl, parentRow); }
 						}
 					}
@@ -1278,7 +1278,7 @@ export class Docket {
 				}
 				if (zone === 'tabs') {
 					handled();
-					const tabs = Array.from(this.tabsEl.querySelectorAll<HTMLElement>('.docket-tab'));
+					const tabs = Array.from(this.tabsEl.querySelectorAll<HTMLElement>('.jetty-tab'));
 					const at = tabs.indexOf(document.activeElement as HTMLElement);
 					const next = tabs[(at + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
 					if (next) { this.showPanel(next.dataset.panel!); this.focusZone('tabs'); }
@@ -1288,7 +1288,7 @@ export class Docket {
 				// With nothing typed, ← and → move to the previous or next panel.
 				if (zone === 'input' && !this.inputEl.value && !this.actions && !this.custom && !this.panelEl.hasAttribute('hidden') && !e.shiftKey && !mod && !e.altKey) {
 					handled();
-					const panels = this.app.docket.orderedPanels();
+					const panels = this.app.jetty.orderedPanels();
 					const at = panels.findIndex((p) => p.id === this.panelId);
 					const next = panels[(at + (e.key === 'ArrowRight' ? 1 : -1) + panels.length) % panels.length];
 					if (next) this.showPanel(next.id);
@@ -1301,13 +1301,13 @@ export class Docket {
 				return;
 			case '.':
 				if (mod && listy) { handled(); this.showActions(); }
-				else if (mod && zone === 'panel' && (document.activeElement as HTMLElement | null)?.dataset.docketActions !== undefined) { handled(); document.activeElement!.dispatchEvent(new CustomEvent('docket-actions')); }
+				else if (mod && zone === 'panel' && (document.activeElement as HTMLElement | null)?.dataset.jettyActions !== undefined) { handled(); document.activeElement!.dispatchEvent(new CustomEvent('jetty-actions')); }
 				return;
 			case 'Enter':
 				if (listy && !this.resultsEl.hasAttribute('hidden')) { handled(); this.choose(this.whereFor(e)); return; }
-				if (zone === 'panel' && document.activeElement instanceof HTMLElement && document.activeElement.dataset.docketItem !== undefined) {
+				if (zone === 'panel' && document.activeElement instanceof HTMLElement && document.activeElement.dataset.jettyItem !== undefined) {
 					handled();
-					document.activeElement.dispatchEvent(new CustomEvent('docket-choose', { detail: this.whereFor(e) }));
+					document.activeElement.dispatchEvent(new CustomEvent('jetty-choose', { detail: this.whereFor(e) }));
 				}
 				return;
 		}
@@ -1325,9 +1325,9 @@ export function revealInList(list: HTMLElement, el: HTMLElement): void {
 	const r = el.getBoundingClientRect();
 	// A row's height of room either side; a tall row (an outline from ~) keeps an ordinary row's worth, not its own.
 	const margin = Math.min(r.height, 48);
-	const group = el.closest<HTMLElement>('.docket-group, .docket-section-wrap');
-	const first = group?.querySelector('.docket-option, [data-docket-item]') === el;
-	const head = group?.querySelector<HTMLElement>(':scope > .docket-group-title, :scope > .docket-section-title');
+	const group = el.closest<HTMLElement>('.jetty-group, .jetty-section-wrap');
+	const first = group?.querySelector('.jetty-option, [data-jetty-item]') === el;
+	const head = group?.querySelector<HTMLElement>(':scope > .jetty-group-title, :scope > .jetty-section-title');
 	const top = (group && first ? group.getBoundingClientRect().top : r.top - (head?.offsetHeight ?? 0)) - margin;
 	const bottom = r.bottom + margin;
 	const box = list.getBoundingClientRect();

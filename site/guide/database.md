@@ -159,7 +159,7 @@ last row or card, takes you back to the text. If the database ends the note, a n
 
 ## The Properties plank
 
-![The Properties plank: court opened to its values, and HCA to its cases](/screenshots/55-docket-properties.png){.shot}
+![The Properties plank: court opened to its values, and HCA to its cases](/screenshots/55-jetty-properties.png){.shot}
 
 The Database plugin also adds a **Properties** plank to the Jetty: every property your notes use, under its kind
 (text, list, number, checkbox, date), with how many notes use it. **Enter** on a property shows its values, each with

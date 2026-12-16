@@ -35,7 +35,7 @@ export const KEYBOARD_MIN = 120;
 
 /**
  * How much of the window the keyboard covers (`inset`, from the bottom) and how much is left (`visible`):
- * `--keyboard-inset` and `--visible-height` for what stands on the keyboard (the Docket sheet, the keyboard
+ * `--keyboard-inset` and `--visible-height` for what stands on the keyboard (the Jetty sheet, the keyboard
  * toolbar), and `body.has-keyboard`, under which a touch screen's app shrinks to what is visible (styles/compact.css), so
  * iOS has no need to slide the page up to show the cursor; any slide it made is undone.
  */

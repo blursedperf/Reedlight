@@ -403,7 +403,7 @@ export class Menu extends Component {
 		this.dom = createDiv({ cls: 'menu', attr: { role: 'menu' } });
 	}
 
-	/** The items added so far (for offering a menu's actions elsewhere, such as in the Docket). */
+	/** The items added so far (for offering a menu's actions elsewhere, such as in the Jetty). */
 	listItems(): { title: string; icon: string | null; warning: boolean; run(): void }[] {
 		return this._items.filter((i): i is MenuItem => i !== 'separator' && !i.disabled).map((i) => ({
 			title: i.dom.querySelector('.menu-item-title')?.textContent ?? '',

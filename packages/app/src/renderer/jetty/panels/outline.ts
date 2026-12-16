@@ -3,9 +3,9 @@
  * it; Alt+←/→ promotes or demotes a heading with its subheadings. A case brief also lists its fields
  * (Facts, Issues, Held, Ratio, Obiter), and Enter on a missing one adds it. Links from the note follow.
  */
-import { type App, BRIEF_FIELDS, type DocketPanel, addBriefField, isCaseBrief, moveSection, outlineHeadings, parseFrontMatter, shiftLevel } from '@fen/api';
+import { type App, BRIEF_FIELDS, type JettyPanel, addBriefField, isCaseBrief, moveSection, outlineHeadings, parseFrontMatter, shiftLevel } from '@fen/api';
 import type { EditorView } from '@codemirror/view';
-import type { Docket } from '../docket';
+import type { Jetty } from '../jetty';
 import { showLinksFrom } from '../actions';
 import { openFileIn, plainHeading } from '../providers';
 import { currentNote, empty, jumpTo, row, section } from './common';
@@ -16,11 +16,11 @@ function apply(cm: EditorView, text: string, line: number): void {
 	cm.dispatch({ changes: { from: 0, to: cm.state.doc.length, insert: text }, selection: { anchor: pos }, scrollIntoView: true });
 }
 
-export function outlinePanel(app: App, docket: Docket): DocketPanel {
+export function outlinePanel(app: App, jetty: Jetty): JettyPanel {
 	return {
 		id: 'core:outline', title: 'Outline', icon: 'list-tree', order: 2, source: 'core',
 		render: async (el) => {
-			const note = await currentNote(app, docket);
+			const note = await currentNote(app, jetty);
 			if (!note) { empty(el, 'Open a note to see its outline.'); return; }
 			if (app.isLocked(note.file)) { empty(el, 'This note is locked.'); return; }
 			const { file, text, cm } = note;
@@ -31,9 +31,9 @@ export function outlinePanel(app: App, docket: Docket): DocketPanel {
 				const sec = section(el, 'Case brief');
 				for (const field of BRIEF_FIELDS) {
 					const h = heads.find((x) => x.text.trim().toLowerCase() === field.toLowerCase());
-					row(sec, docket, field, () => {
+					row(sec, jetty, field, () => {
 						if (!cm) return;
-						docket.close();
+						jetty.close();
 						if (h) jumpTo(cm, lineStart(h.line), undefined, { top: true });
 						else { const r = addBriefField(cm.state.doc.toString(), field); apply(cm, r.text, r.line + 2); cm.focus(); }
 					}, { icon: h ? 'circle-check' : 'circle-dashed', detail: h ? null : 'Missing: Enter adds it', cls: h ? '' : 'is-missing' });
@@ -41,20 +41,20 @@ export function outlinePanel(app: App, docket: Docket): DocketPanel {
 			}
 
 			const sec = section(el, `Headings in ${file.basename}`, heads.length);
-			sec.addClass('docket-tree');
+			sec.addClass('jetty-tree');
 			if (!heads.length) empty(sec, 'This note has no headings.');
 			if (heads.length && !cm) empty(sec, 'Open the note in editing view to rearrange it.');
 			const min = Math.min(...heads.map((h) => h.level));
 			heads.forEach((h, i) => {
-				const r = row(sec, docket, plainHeading(h.text), (where) => {
+				const r = row(sec, jetty, plainHeading(h.text), (where) => {
 					if (where === 'insert') {
-						docket.insertText(`[[#${h.text}]]`);
+						jetty.insertText(`[[#${h.text}]]`);
 						return;
 					}
-					docket.close();
+					jetty.close();
 					if (where === 'current' && cm) jumpTo(cm, lineStart(h.line), undefined, { top: true });
 					else void openFileIn(app, file, where, `#${h.text}`);
-				}, { level: h.level - min, cls: 'docket-outline-item' });
+				}, { level: h.level - min, cls: 'jetty-outline-item' });
 				r.setAttribute('aria-level', String(h.level));
 				r.setAttribute('aria-description', 'Alt+Up or Down moves the section; Alt+Left or Right changes its level');
 				r.addEventListener('keydown', (e) => {
@@ -67,12 +67,12 @@ export function outlinePanel(app: App, docket: Docket): DocketPanel {
 						if (!moved) return;
 						apply(cm, moved.text, moved.line);
 						const idx = outlineHeadings(moved.text).findIndex((x) => x.line === moved.line);
-						void docket.refreshPanel(rowIndexOf(el, idx, i));
+						void jetty.refreshPanel(rowIndexOf(el, idx, i));
 					} else {
 						const next = shiftLevel(current, h.line, e.key === 'ArrowLeft' ? -1 : 1);
 						if (!next) return;
 						apply(cm, next, h.line);
-						void docket.refreshPanel(rowIndexOf(el, i, i));
+						void jetty.refreshPanel(rowIndexOf(el, i, i));
 					}
 				});
 			});
@@ -80,7 +80,7 @@ export function outlinePanel(app: App, docket: Docket): DocketPanel {
 			const links = Object.keys(app.metadataCache.resolvedLinks[file.path] ?? {}).length + Object.keys(app.metadataCache.unresolvedLinks[file.path] ?? {}).length;
 			if (links) {
 				const ls = section(el, 'Links');
-				row(ls, docket, `Links from this note`, () => showLinksFrom(app, docket, file), { icon: 'arrow-up-right', badge: String(links) });
+				row(ls, jetty, `Links from this note`, () => showLinksFrom(app, jetty, file), { icon: 'arrow-up-right', badge: String(links) });
 			}
 		},
 	};
@@ -88,7 +88,7 @@ export function outlinePanel(app: App, docket: Docket): DocketPanel {
 
 /** The row number of heading `idx` (case-brief rows come first). */
 function rowIndexOf(el: HTMLElement, idx: number, fallback: number): number {
-	const rows = Array.from(el.querySelectorAll('[data-docket-item]'));
-	const first = rows.findIndex((r) => r.classList.contains('docket-outline-item'));
+	const rows = Array.from(el.querySelectorAll('[data-jetty-item]'));
+	const first = rows.findIndex((r) => r.classList.contains('jetty-outline-item'));
 	return (first < 0 ? 0 : first) + (idx < 0 ? fallback : idx);
 }

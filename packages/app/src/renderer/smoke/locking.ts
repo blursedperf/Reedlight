@@ -1,8 +1,8 @@
-/** Smoke checks: locking with real encryption, end to end (docs/docket/locking.md). */
+/** Smoke checks: locking with real encryption, end to end (docs/jetty/locking.md). */
 import { type App, MarkdownView, topModal } from '@fen/api';
 import { type CheckFn, modKeys, sleep, until } from './harness';
 
-/** Locking with real encryption, end to end (docs/docket/locking.md). */
+/** Locking with real encryption, end to end (docs/jetty/locking.md). */
 export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 	const { vault, workspace, commands } = app;
 	const PASS = 'correct horse battery staple';

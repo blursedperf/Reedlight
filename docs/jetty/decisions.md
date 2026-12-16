@@ -1,11 +1,11 @@
-# Docket: decisions log
+# Jetty: decisions log
 
-Where the plan (`docs/docket/PLAN.md`) meets the real codebase, and what was decided. Newest last.
+Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was decided. Newest last.
 
 ## Phase 0
 
 1. **"Vault" is "homebase" in the interface.** The plan's generic "vault" maps onto Fen's homebase (the
-   folder of notes). The API keeps `app.vault` for plugin compatibility. Whether the Docket's Mod+5 panel is
+   folder of notes). The API keeps `app.vault` for plugin compatibility. Whether the Jetty's Mod+5 panel is
    called "Vault" or "Homebase" is an open question for Checkpoint 0.
 2. **The command registry extends the existing `Command` interface rather than replacing it.** Plugins use
    the Obsidian-shaped `addCommand` (`callback`, `checkCallback`, `editorCallback`, `hotkeys`). The plan's
@@ -21,13 +21,13 @@ Where the plan (`docs/docket/PLAN.md`) meets the real codebase, and what was dec
 
 ## Checkpoint 0 (answers)
 
-5. **The Docket opens with Mod+P**, taking over the command palette's key; the palette lives on as the `>`
+5. **The Jetty opens with Mod+P**, taking over the command palette's key; the palette lives on as the `>`
    prefix. Peek/Pinned switching moves from Mod+Shift+K to **Mod+Shift+P**. "Insert internal link" keeps Mod+K.
 6. **Peek is the default mode.**
 7. **Units are folders**: subjects and topics are folders in the homebase (a frontmatter override may come
    later). Ready to become clients and matters.
 8. **The "Classic sidebars" fallback stays**, as a setting, as long as it does not add much overhead.
-9. **Plugins may add Docket panels, and views in tabs or splits** (existing `registerView`). Whether plugins
+9. **Plugins may add Jetty panels, and views in tabs or splits** (existing `registerView`). Whether plugins
    may search locked content once unlocked was not decided: until then, plugin search providers never receive
    locked notes, and this is revisited in the locking phase.
 10. **Locking and encryption get their own phase**, before the Homebase panel's lock features (new
@@ -45,7 +45,7 @@ Where the plan (`docs/docket/PLAN.md`) meets the real codebase, and what was dec
 14. **`title` is `name`, `defaultShortcut` is `hotkeys`** (the existing field names, kept for plugins). The plan's
     other fields are new optional fields on `Command`: `aliases`, `keywords`, `section`, `context`, `when`,
     `run(ctx, args)`, `requiresUnlocked`, `confirm`, `source`. Commands without `when`/`run` behave as before.
-15. **Shortcut contexts are `global`, `editor` and `docket`.** "Pane focused" from the plan is not a separate
+15. **Shortcut contexts are `global`, `editor` and `jetty`.** "Pane focused" from the plan is not a separate
     context yet: pane commands act on the active pane, which is always the focused one. Revisit in Phase 5.
 16. **Menus pass arguments to commands**: the file menu runs `app:rename-file` etc. with `{ file }`, the tab
     menu runs `app:close-tab`/`app:split-*` with `{ leaf }`, the explorer buttons run `app:new-note`/`app:new-folder`
@@ -53,7 +53,7 @@ Where the plan (`docs/docket/PLAN.md`) meets the real codebase, and what was dec
     own commands' business).
 17. **`app.isLocked()` exists and always returns false** until the locking phase, so `requiresUnlocked` is
     already enforced and search can already ask.
-18. **The command palette keeps Mod+P until the Docket ships (Phase 2)**, then the Docket takes Mod+P and the
+18. **The command palette keeps Mod+P until the Jetty ships (Phase 2)**, then the Jetty takes Mod+P and the
     palette becomes the `>` prefix.
 19. **Logs never carry error messages from file operations**, since Node puts the path in them: `errorSummary(e)`
     logs only the error's name and code. The two path-logging places from the inventory are fixed, and the
@@ -61,9 +61,9 @@ Where the plan (`docs/docket/PLAN.md`) meets the real codebase, and what was dec
 
 ## Phase 2
 
-20. **Feature flag**: Settings → Appearance → Docket → "Use the Docket (preview)" (`docket` in `.fen/app.json`,
-    off by default). Off, nothing of the Docket is built and Mod+P opens the command palette as before. On,
-    Mod+P opens the Docket and the palette's default shortcut is removed (its commands are the `>` prefix).
+20. **Feature flag**: Settings → Appearance → Jetty → "Use the Jetty (preview)" (`jetty` in `.fen/app.json`,
+    off by default). Off, nothing of the Jetty is built and Mod+P opens the command palette as before. On,
+    Mod+P opens the Jetty and the palette's default shortcut is removed (its commands are the `>` prefix).
 21. **Esc in steps**: actions → results; panel or tabs → input; text in the input → cleared (back to the panel);
     empty input → closes. This is the plan's "back one level", with clearing the query counted as a level.
 22. **Pinned mode and focus**: pinned stays docked. Esc (or choosing a result) gives the keyboard back to the
@@ -72,7 +72,7 @@ Where the plan (`docs/docket/PLAN.md`) meets the real codebase, and what was dec
     delete confirmation) do not close it.
 23. **Shortcut changes from the plan**, following Checkpoint 0: open/close is Mod+P; peek/pinned is
     Mod+Shift+P (which also opens it). The handle's hint shows whatever key is set.
-24. **Mod+1 … Mod+9** are commands with the `docket` context, so they only act while the Docket has the
+24. **Mod+1 … Mod+9** are commands with the `jetty` context, so they only act while the Jetty has the
     keyboard and never clash with anything in the editor.
 25. **Panel content is Phase 4.** Phase 2 ships the six panels in their final order; Outline already works
     (headings, arrows, Enter to jump, Mod+Enter / Alt+Enter to open in a split). The others describe what
@@ -80,12 +80,12 @@ Where the plan (`docs/docket/PLAN.md`) meets the real codebase, and what was dec
     the case name it was opened on.
 26. **Search is Phase 2 grade**: fuzzy matching on note names and paths, headings of the open note, commands
     (by name, alias, keyword, section; recently used first), folders and tags, shortcuts. Full text, the
-    index, ranking by use and "show all" are Phase 3. The Docket drops any result whose note is locked,
+    index, ranking by use and "show all" are Phase 3. The Jetty drops any result whose note is locked,
     whatever provider returned it.
 27. **Context-aware opening** reads the line at the cursor: a footnote definition or inline footnote opens Cite;
     a case name ("X v Y", with leading words such as "In" or "See" dropped) opens Authorities with it
     selected. Detection is deliberately simple until the Authorities parser (Phase 4).
-28. **Budget check**: the smoke test opens the Docket five times and requires each open under 50 ms (with the
+28. **Budget check**: the smoke test opens the Jetty five times and requires each open under 50 ms (with the
     small test homebase; the 10,000-note fixture comes in Phase 3).
 
 ## Phase 3
@@ -108,7 +108,7 @@ Where the plan (`docs/docket/PLAN.md`) meets the real codebase, and what was dec
     searches only the open note's headings. The unprefixed search shows up to five of each group, with a
     "Show all N" row; choosing it lists that group alone (up to 200) and Esc returns. Providers may return
     only their best results with `totals`, so counts are right without building every result.
-34. **Settings search** draws each settings page off screen once per session, when the Docket first opens,
+34. **Settings search** draws each settings page off screen once per session, when the Jetty first opens,
     and matches names (descriptions only for close matches).
 35. **Benchmark**: `scripts/fixture.mjs` generates a deterministic homebase (10,000 notes, 22 MB, subject
     and topic folders). `npm test` includes an index benchmark (90% of keystrokes under 16 ms); `npm run
@@ -155,16 +155,16 @@ Where the plan (`docs/docket/PLAN.md`) meets the real codebase, and what was dec
 45. **Export** (Homebase panel) writes Markdown or HTML to `Exports/` in the homebase after a dialog that says
     exactly what will be written, with options to drop comments and properties and to black out listed names
     or phrases (█). Nothing leaves the computer.
-46. **Panel items have actions**: → or Mod+. on a row opens its actions in the Docket (Esc or ← returns);
+46. **Panel items have actions**: → or Mod+. on a row opens its actions in the Jetty (Esc or ← returns);
     panels can show a list of results ("Notes citing …", "Links to …") the same way. Note actions everywhere
     include the plugins' `file-menu` items, read through a new `Menu.listItems()`.
 47. **Inside panel forms** (Cite), Tab moves between fields and arrows edit text; Esc goes back a step.
 
 ## Checkpoint 4 (answers)
 
-48. **Unlinked mentions move to a "Mentions" action** on notes in the Docket: each mention with its line,
+48. **Unlinked mentions move to a "Mentions" action** on notes in the Jetty: each mention with its line,
     Enter opens it there, → "Turn into a link".
-49. **No Classic sidebars.** The sidebars are replaced entirely by the Docket in Phase 6; no fallback setting
+49. **No Classic sidebars.** The sidebars are replaced entirely by the Jetty in Phase 6; no fallback setting
     (this replaces decision 8). The AGLC4 plugin's views that live in the right sidebar today, the page
     (Word export) preview and version history, must open in a normal tab instead; done in Phase 6 with the
     sidebar removal.
@@ -185,12 +185,12 @@ Where the plan (`docs/docket/PLAN.md`) meets the real codebase, and what was dec
 53. **Keys with Shift match by the physical key** (Shift+\ types "|"; Shift+= types "+"), so Mod+Shift+\ and
     Mod+Shift+= work as written.
 54. **A command for one place wins over a global one on the same keys, and is not reported as a clash**:
-    Mod+Alt+↑/↓ resizes the Docket while it has the keyboard and moves between panes elsewhere.
+    Mod+Alt+↑/↓ resizes the Jetty while it has the keyboard and moves between panes elsewhere.
 55. **Same note, two panes**: an edit in one is applied to the other at once (each keeps its own cursor,
     mapped through the change); the pane typed in saves, the other follows.
 56. **Presets** are columns over the current note: Single (every tab in one pane), Brief + Source (current
-    and the previously used note), Revision (the same, with the Docket pinned on Authorities: outline and
-    authorities are Docket panels, not panes), Exam (current note wider, an empty pane for scratch notes).
+    and the previously used note), Revision (the same, with the Jetty pinned on Authorities: outline and
+    authorities are Jetty panels, not panes), Exam (current note wider, an empty pane for scratch notes).
     Saved layouts are kept by name in app.json (`savedLayouts`).
 57. **Reopen closed tab** remembers the last 30 notes closed in the main area (in memory).
 58. **Fixed on the way**: a style rule gave the 1px divider between side-by-side panes a 120px minimum width,
@@ -201,31 +201,31 @@ Where the plan (`docs/docket/PLAN.md`) meets the real codebase, and what was dec
 
 ## Phase 6 (before Checkpoint 6)
 
-61. **The Docket is always on**; its setting is gone (Settings → Appearance → Docket now chooses Peek or Pinned).
-    The `docket` flag remains only so tests (and a future plugin reload) can take it down and build it again.
+61. **The Jetty is always on**; its setting is gone (Settings → Appearance → Jetty now chooses Peek or Pinned).
+    The `jetty` flag remains only so tests (and a future plugin reload) can take it down and build it again.
 62. **The sidebars and the ribbon are switched off, not yet deleted** (`Workspace.setSidebarsEnabled(false)`):
     hidden, their saved panes not restored, and the code kept until Checkpoint 6 approves deleting it.
 63. **Views plugins open "in a sidebar" open as normal tabs** in the active pane (`getRightLeaf` / `getLeftLeaf`
     / `ensureSideLeaf`). This is how the AGLC4 page preview (Word export preview) and version history now open,
     with no change to the plugin (decision 49). Mod+Alt+Shift+→ puts one beside the note.
 64. **Ribbon buttons become commands** (`Plugin.addRibbonIcon` also adds "<Plugin>: <title>" unless the plugin
-    already has a command of that name), so anything a plugin put on the ribbon is in the Docket.
+    already has a command of that name), so anything a plugin put on the ribbon is in the Jetty.
 65. **Old shortcuts, mapped** (same command ids, so remapped keys keep working):
 
     | Old | Now |
     |---|---|
-    | Mod+P command palette | Docket (Mod+P); `>` lists commands |
-    | Mod+O quick switcher | Docket |
-    | Mod+Shift+F search pane | Docket (full text under "In notes") |
-    | Show outline | Docket, Outline panel (Mod+2) |
-    | Show tags | Docket with `#` |
-    | Show backlinks / outgoing links | Docket list "Links to …" / "Links from …" for the open note |
-    | Reveal current file in navigation | Docket, Units panel (opens the way to the note) |
+    | Mod+P command palette | Jetty (Mod+P); `>` lists commands |
+    | Mod+O quick switcher | Jetty |
+    | Mod+Shift+F search pane | Jetty (full text under "In notes") |
+    | Show outline | Jetty, Outline panel (Mod+2) |
+    | Show tags | Jetty with `#` |
+    | Show backlinks / outgoing links | Jetty list "Links to …" / "Links from …" for the open note |
+    | Reveal current file in navigation | Jetty, Units panel (opens the way to the note) |
     | Toggle left / right sidebar, Collapse all folders | Unavailable (no sidebars); removed with the code |
-    | Status bar sidebar button | Status bar Docket button |
+    | Status bar sidebar button | Status bar Jetty button |
 
 66. **Screenshots**: the sidebar screens (file menu, search, outline, backlinks and tags panes, palette and
-    switcher) are replaced by "07-docket-commands" and "09-docket-note-actions"; the others cover the Docket.
+    switcher) are replaced by "07-jetty-commands" and "09-jetty-note-actions"; the others cover the Jetty.
 
 ## Phase 6 (after Checkpoint 6: deletion approved)
 
@@ -237,20 +237,20 @@ Where the plan (`docs/docket/PLAN.md`) meets the real codebase, and what was dec
     `leftRibbon.addRibbonItemButton` returns a detached element (the button is a command instead),
     `getRightLeaf` / `getLeftLeaf` / `ensureSideLeaf` give a tab in the active pane, `isSidebar()` is always
     false. A saved `workspace.json` with sidebar panes still loads (they are ignored).
-69. **The old commands keep their ids** and open the Docket (palette, switcher, search, outline, tags,
+69. **The old commands keep their ids** and open the Jetty (palette, switcher, search, outline, tags,
     backlinks, outgoing links, reveal file), plus a new "Show mentions of this note"; names now say what they do
     ("Find a note", "Show links to this note"). Mod+O and Mod+Shift+F keep working.
-70. **The quick switcher could create a note**; the Docket now offers "Create note “…”" when no note has exactly
+70. **The quick switcher could create a note**; the Jetty now offers "Create note “…”" when no note has exactly
     that name. "#" folder results open Units at that folder; tag results list the notes with that tag
     (including nested tags).
 
 ## Phase 7
 
-71. **Cheat sheet**: the `?` prefix lists "In the Docket" keys, the prefixes, then every command with a shortcut
+71. **Cheat sheet**: the `?` prefix lists "In the Jetty" keys, the prefixes, then every command with a shortcut
     grouped by its section, from the live keymap (remapped keys included).
-72. **First-run hint**: "Press Mod+P for everything …" under the Docket handle, shown until dismissed or the
-    Docket is first opened (`docketHintSeen` in app.json), then never again.
-73. **Keyboard-only journeys** are one smoke check: create a case brief from the Docket, add a missing brief
+72. **First-run hint**: "Press Mod+P for everything …" under the Jetty handle, shown until dismissed or the
+    Jetty is first opened (`jettyHintSeen` in app.json), then never again.
+73. **Keyboard-only journeys** are one smoke check: create a case brief from the Jetty, add a missing brief
     field from the Outline panel, create an essay and cite the case with an AGLC footnote from the Cite panel,
     split and show the brief beside the essay, and list every note citing the case from Authorities.
     **Locking the homebase** (the plan's fifth journey) waits for the locking phase.
@@ -259,11 +259,11 @@ Where the plan (`docs/docket/PLAN.md`) meets the real codebase, and what was dec
     check locks a note (through `app.isLocked`, as the locking phase will) and confirms it is absent from name,
     full-text, heading, `@` and `#` results and from Units, and that its own panels say it is locked. The
     no-network audit and the run-time request blocking are unchanged.
-75. **Accessibility checks** (automated): the Docket is a labelled dialog; the input a combobox controlling a
+75. **Accessibility checks** (automated): the Jetty is a labelled dialog; the input a combobox controlling a
     listbox with a valid active option; options have the option role; tabs are a tablist with one selected; a
-    live region announces counts; every control has a name; a reduced-motion rule covers the Docket's animation.
+    live region announces counts; every control has a name; a reduced-motion rule covers the Jetty's animation.
     **A screen-reader pass by a person is still to do** (the plan asks for it; it cannot be automated here).
-76. **Budgets with 10,000 notes** (`npm run bench`, this machine): the Docket opens in about 2 ms, keystrokes
+76. **Budgets with 10,000 notes** (`npm run bench`, this machine): the Jetty opens in about 2 ms, keystrokes
     take a median of 6 ms (90 % under 12 ms, worst 14 ms), a split about 9 ms; CI reports the same checks.
 
 ## After 0.5.0: Units and note creation (user feedback)
@@ -281,7 +281,7 @@ Where the plan (`docs/docket/PLAN.md`) meets the real codebase, and what was dec
     "Week 10"); folders before notes.
 82. **Fixed: two saves of the same file at once** (two settings changed together) shared a temporary file
     name, so one failed and could lose a change. Each write now has its own.
-77. **Mouse clicks inside the Docket keep it open** (fixed after 0.5.0): clicking a panel tab or a row that redraws the panel removed the clicked element, focus fell to the page, and peek mode took that for leaving. Focus dropping to the page now returns to the Docket's input; a click outside (on anything, focusable or not) still dismisses it in peek mode.
+77. **Mouse clicks inside the Jetty keep it open** (fixed after 0.5.0): clicking a panel tab or a row that redraws the panel removed the clicked element, focus fell to the page, and peek mode took that for leaving. Focus dropping to the page now returns to the Jetty's input; a click outside (on anything, focusable or not) still dismisses it in peek mode.
 83. **"Create note" is its own group, last** (caught by the 0.5.1 screenshot check): in the Notes group it could be the first, selected row when no note name matched but headings or text did, so Enter made a note instead of opening the best match. It now comes first only when nothing else matches.
 84. **The index benchmark in `npm test` keeps each keystroke's best of three runs**: CI's shared machine once put the 90th percentile at 17 ms (8 ms locally) and failed the build on noise. Best of three measures the code (now about 1–5 ms); `npm run bench` still measures the whole app under real conditions.
 
@@ -318,9 +318,9 @@ Where the plan (`docs/docket/PLAN.md`) meets the real codebase, and what was dec
     the drop as text. Mod+Alt+Shift+arrows remain the keyboard way; the layout, including the main area's
     direction, is saved and restored.
 
-## Docket review (before 0.6.0)
+## Jetty review (before 0.6.0)
 
-93. **Walking through the Docket as a new user** found: typing a subject's name ("torts") offered only to
+93. **Walking through the Jetty as a new user** found: typing a subject's name ("torts") offered only to
     create a note (subjects were only under `#`); notes matched by name were listed again under "In notes"
     with a blank line; the full command list was one A–Z jumble with plugin commands first; a plugin's ribbon
     buttons duplicated its own commands; headings said "# in …"; places read "Torts/Negligence".
@@ -330,17 +330,17 @@ Where the plan (`docs/docket/PLAN.md`) meets the real codebase, and what was dec
     are a ">" away); ribbon-made commands are dropped when the plugin has the same command (compared without
     the plugin's name); headings read "in <note>" and places "Torts / Negligence".
 
-## Arrow keys and deleting from the Docket (user request, before 0.7.0)
+## Arrow keys and deleting from the Jetty (user request, before 0.7.0)
 
 95. **↑ at the top goes back to the search**: from the first result (with the results list focused) and from
     the first row of a panel. Results no longer wrap from the top to the bottom.
 96. **← and → switch panels** when nothing is typed (with text, they move the caret as usual); in the panel
     tabs they did already.
-97. **Delete (⌘⌫ on macOS) and F2 on a Units row** delete or rename that note or folder. They are Docket-only
+97. **Delete (⌘⌫ on macOS) and F2 on a Units row** delete or rename that note or folder. They are Jetty-only
     commands, so they never act while typing in the search. Deleting a folder says how many notes it holds;
     locked notes are only deleted with the homebase unlocked. After a confirmation closes, the keyboard goes
     to the row where the deleted one was.
-98. **The Docket follows the homebase**: notes and folders made, renamed, moved or deleted while it is open
+98. **The Jetty follows the homebase**: notes and folders made, renamed, moved or deleted while it is open
     show at once (results and panels redraw, keeping the keyboard where it was). Before, Units stayed as it
     was until reopened.
 99. **Checked, no change needed**: after creating a note (search, Mod+N or Units) or opening one, the keyboard

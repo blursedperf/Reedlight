@@ -22,7 +22,7 @@ tutorial prep (problem question)            ─┘                              
   open-book exam), (b) problem answers (IRAC, MIRAT at Monash, ILAC, HIRAC at ANU), (c) research essays
   (thesis → annotated sources → outline → draft, AGLC4).
 - Open-book success is about **finding the rule fast**: "know the rules cold — either memorise them or
-  have them perfectly drafted in your outline." The Docket's search, offline guarantee and locking
+  have them perfectly drafted in your outline." The Jetty's search, offline guarantee and locking
   already fit this; what is missing is the scaffold itself and links from it back to sources.
 
 ## 2. Law scaffolds
@@ -31,10 +31,10 @@ tutorial prep (problem question)            ─┘                              
 | Fen today | Where |
 |---|---|
 | Case-brief detection (`type: case-brief`, tag, or 3 of Facts/Issues/Held/Ratio/Obiter) and "add a missing field" | `packages/api/src/outline-edit.ts:93` |
-| Outline panel: move sections (Alt+↑/↓), change levels | Docket → Outline |
+| Outline panel: move sections (Alt+↑/↓), change levels | Jetty → Outline |
 | Paragraph prompts for problem answers and essays (sentence-level IRAC guides, alternatives ⟳) | `plugins/aglc4/src/prompts/` |
-| Authorities panel (cases/legislation/secondary in the note), Cite panel, footnotes, Word export | Docket, AGLC4 plugin |
-| Layout presets "Brief + Source", "Revision", "Exam" | Docket → Layout |
+| Authorities panel (cases/legislation/secondary in the note), Cite panel, footnotes, Word export | Jetty, AGLC4 plugin |
+| Layout presets "Brief + Source", "Revision", "Exam" | Jetty → Layout |
 
 Your Obsidian suite already has the missing pieces, not yet ported: **Inline Schema Expander** (`#case-law`
 records, starter schemas for case / statute / principle / exam issue, schema table, promote-to-note),
@@ -60,7 +60,7 @@ ratio/held), **Legal Core** (shared authorities store across notes).
 - **Port Inline Schema Expander first.** It gives one-line records (`#case-law [court:: HCA] [ratio:: …]`)
   for fast lecture capture, a sortable table, and promote-to-note into the case-brief scaffold. It is also
   the data source for flashcards and for the authority store.
-- **Topic summary roll-up**: a Docket panel (or embedded block) that lists every case/statute note under a
+- **Topic summary roll-up**: a Jetty panel (or embedded block) that lists every case/statute note under a
   subject or topic folder with its ratio/elements, refreshed live. This is the student's "outline by topic"
   generated from briefs.
 - **Problem-answer builder**: select issues from an Exam-issue scaffold (or tick them in a checklist),

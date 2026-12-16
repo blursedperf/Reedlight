@@ -2,7 +2,7 @@
  * Locking, as the user meets it: setting up (passphrase, then the recovery key shown once), unlocking
  * (or recovering with the recovery key), changing the passphrase, the commands, the lock in the status
  * bar, the Security settings page, and auto-locking after idle time and when the computer sleeps or its
- * screen locks. The keys and the encryption are in @fen/api (lock/service.ts). See docs/docket/locking.md.
+ * screen locks. The keys and the encryption are in @fen/api (lock/service.ts). See docs/jetty/locking.md.
  */
 import { type App, Modal, Notice, Setting, SettingTab, Platform, TFile, TFolder, setIcon } from '@fen/api';
 

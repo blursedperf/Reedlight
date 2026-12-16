@@ -15,7 +15,7 @@ async function until(test: () => boolean, ms: number): Promise<boolean> {
 	return test();
 }
 
-type Docket = { open(o?: { panel?: string; query?: string }): void; close(hide?: boolean): void; dismissHint(): void };
+type Jetty = { open(o?: { panel?: string; query?: string }): void; close(hide?: boolean): void; dismissHint(): void };
 
 /** Whether the open pond is Fen's example pond. */
 export async function isExamplePond(app: App): Promise<boolean> {
@@ -24,7 +24,7 @@ export async function isExamplePond(app: App): Promise<boolean> {
 
 export async function runExampleCheck(app: App): Promise<void> {
 	const { workspace, vault } = app;
-	const docket = (app as unknown as { docketUI: Docket }).docketUI;
+	const jetty = (app as unknown as { jettyUI: Jetty }).jettyUI;
 	const checks: Check[] = [];
 	const shot = async (name: string) => { await sleep(400); await app.host.app.capture?.(`example-${name}`); };
 	const check = async (name: string, fn: () => Promise<true | string>) => {
@@ -36,7 +36,7 @@ export async function runExampleCheck(app: App): Promise<void> {
 			checks.push({ name, ok: false, detail: e instanceof Error ? e.message : String(e), ms: Math.round(performance.now() - start) });
 		}
 	};
-	docket.dismissHint();
+	jetty.dismissHint();
 	await until(() => app.spellchecker.ready, 15000);
 	const file = (path: string) => vault.getFileByPath(path);
 	const leaf = workspace.getLeaf(false);
@@ -209,42 +209,42 @@ export async function runExampleCheck(app: App): Promise<void> {
 	});
 	await check('Tasks: the panel lists them, overdue first', async () => {
 		await open('Tasks.md');
-		docket.open({ panel: 'task-docket:tasks' });
-		const ok = await until(() => document.querySelectorAll('.docket-panel .docket-item').length >= 6, 4000);
+		jetty.open({ panel: 'task-docket:tasks' });
+		const ok = await until(() => document.querySelectorAll('.jetty-panel .jetty-item').length >= 6, 4000);
 		await shot('tasks-panel');
-		const text = document.querySelector('.docket-panel')?.textContent ?? '';
-		docket.close(true);
+		const text = document.querySelector('.jetty-panel')?.textContent ?? '';
+		jetty.close(true);
 		if (!ok) return 'fewer than 6 tasks listed';
 		return /overdue/i.test(text) ? true : 'no overdue group';
 	});
 	await check('Flashcards: the Study panel has the Reedlight tour deck', async () => {
-		docket.open({ panel: 'pomodoro-flashcards:study' });
-		const ok = await until(() => (document.querySelector('.docket-panel')?.textContent ?? '').includes('Reedlight tour'), 4000);
+		jetty.open({ panel: 'pomodoro-flashcards:study' });
+		const ok = await until(() => (document.querySelector('.jetty-panel')?.textContent ?? '').includes('Reedlight tour'), 4000);
 		await shot('study-panel');
-		docket.close(true);
+		jetty.close(true);
 		return ok ? true : 'no Reedlight tour deck';
 	});
 	await check('The Properties panel', async () => {
-		docket.open({ panel: 'database:properties' });
-		const ok = await until(() => (document.querySelector('.docket-panel')?.textContent ?? '').includes('genres'), 4000);
+		jetty.open({ panel: 'database:properties' });
+		const ok = await until(() => (document.querySelector('.jetty-panel')?.textContent ?? '').includes('genres'), 4000);
 		await shot('properties-panel');
-		docket.close(true);
+		jetty.close(true);
 		return ok ? true : 'genres is not listed';
 	});
 	await check('Whole-tree search: ~membrane finds the outline', async () => {
-		docket.open({ query: '~membrane' });
-		const ok = await until(() => (document.querySelector('.docket')?.textContent ?? '').includes('Biology outline'), 4000);
+		jetty.open({ query: '~membrane' });
+		const ok = await until(() => (document.querySelector('.jetty')?.textContent ?? '').includes('Biology outline'), 4000);
 		await shot('outline-search');
-		docket.close(true);
+		jetty.close(true);
 		return ok ? true : 'Biology outline not found';
 	});
 	await check("Daily planner: the Daily plank comes after Pond, has today's note, and the planner opens", async () => {
-		const first = app.docket.orderedPanels().slice(0, 3).map((p) => p.id).join(', ');
+		const first = app.jetty.orderedPanels().slice(0, 3).map((p) => p.id).join(', ');
 		if (first !== 'core:homebase, daily-planner:daily, task-docket:tasks') return `the first planks are ${first}`;
-		docket.open({ panel: 'daily-planner:daily' });
-		const ok = await until(() => (document.querySelector('.docket-panel')?.textContent ?? '').includes('Torts tutorial'), 4000);
+		jetty.open({ panel: 'daily-planner:daily' });
+		const ok = await until(() => (document.querySelector('.jetty-panel')?.textContent ?? '').includes('Torts tutorial'), 4000);
 		await shot('daily-plank');
-		if (!ok) { docket.close(true); return "today's schedule is not in the Daily plank"; }
+		if (!ok) { jetty.close(true); return "today's schedule is not in the Daily plank"; }
 		// Another day chosen: a Today button joins the calendar's header, and everything in it stays inside the calendar.
 		const other = [...document.querySelectorAll<HTMLElement>('.dp-mini-cal-day')].find((d) => !d.matches('.is-today, .is-outside') && d.offsetParent);
 		other?.click();
@@ -258,7 +258,7 @@ export async function runExampleCheck(app: App): Promise<void> {
 		const expand = document.querySelector<HTMLElement>('.dp-mini-cal-expand');
 		if (expand?.offsetParent) outside.push('a Show full month button beside the whole month');
 		document.querySelector<HTMLElement>('.dp-mini-cal-today')?.click();
-		docket.close(true);
+		jetty.close(true);
 		if (!away) return 'no Today button with another day chosen';
 		if (outside.length) return `outside the calendar: ${outside.join(', ')}`;
 		app.commands.executeCommandById('daily-planner:open-planner');
@@ -269,10 +269,10 @@ export async function runExampleCheck(app: App): Promise<void> {
 		return opened ? true : 'the planner did not open';
 	});
 	await check('Subjects: Biology, History and Law', async () => {
-		docket.open({ panel: 'core:subjects' });
-		const ok = await until(() => { const t = document.querySelector('.docket-panel')?.textContent ?? ''; return ['Biology', 'History', 'Law'].every((n) => t.includes(n)); }, 4000);
+		jetty.open({ panel: 'core:subjects' });
+		const ok = await until(() => { const t = document.querySelector('.jetty-panel')?.textContent ?? ''; return ['Biology', 'History', 'Law'].every((n) => t.includes(n)); }, 4000);
 		await shot('subjects');
-		docket.close(true);
+		jetty.close(true);
 		return ok ? true : 'subjects not listed';
 	});
 	await check('Law: AGLC4 finds the mistake made on purpose in the essay', async () => {

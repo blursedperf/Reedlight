@@ -1,5 +1,5 @@
 /**
- * Your own Docket panels, and how all the panels are arranged: kept in `.fen/panels.json`.
+ * Your own Jetty panels, and how all the panels are arranged: kept in `.fen/panels.json`.
  *
  *   {
  *     "panels": [
@@ -35,7 +35,7 @@ export interface CustomPanel { id: string; title: string; icon?: string; element
 
 export interface PanelsConfig { panels: CustomPanel[]; order: string[]; hidden: string[] }
 
-/** The id a custom panel has in the Docket. */
+/** The id a custom panel has in the Jetty. */
 export const panelId = (p: { id: string }): string => `custom:${p.id}`;
 
 const str = (v: unknown): v is string => typeof v === 'string';
@@ -162,7 +162,7 @@ export function genericPluginsFile(): string {
 
 /**
  * The Generic layout: three panels, Pond (first, as in every layout), Files and Folders (the whole pond as a tree)
- * and Layout. The others are hidden, not removed: "Arrange the Docket's panels" shows them again.
+ * and Layout. The others are hidden, not removed: "Arrange the Jetty's panels" shows them again.
  */
 export function genericPanels(): PanelsConfig {
 	return {

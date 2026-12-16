@@ -1,7 +1,7 @@
-/** Pieces the Docket panels share: keyboard-reachable rows, section titles, and the note being worked on. */
+/** Pieces the Jetty panels share: keyboard-reachable rows, section titles, and the note being worked on. */
 import { type App, MarkdownView, type OpenWhere, Platform, type TFile, setIcon } from '@fen/api';
 import { EditorView } from '@codemirror/view';
-import type { ActionItem, Docket } from '../docket';
+import type { ActionItem, Jetty } from '../jetty';
 
 export type Where = OpenWhere | 'insert';
 
@@ -23,8 +23,8 @@ export interface RowOptions {
 }
 
 /** A row: arrows move between rows, Enter (and Mod/Alt/Shift+Enter) or a click runs it, → its actions. */
-export function row(parent: HTMLElement, docket: Docket, title: string, run: (where: Where) => unknown, o: RowOptions = {}): HTMLElement {
-	const el = parent.createEl('button', { cls: `docket-item${o.cls ? ` ${o.cls}` : ''}`, attr: { type: 'button', 'data-docket-item': '' } });
+export function row(parent: HTMLElement, jetty: Jetty, title: string, run: (where: Where) => unknown, o: RowOptions = {}): HTMLElement {
+	const el = parent.createEl('button', { cls: `jetty-item${o.cls ? ` ${o.cls}` : ''}`, attr: { type: 'button', 'data-jetty-item': '' } });
 	if (o.level) {
 		el.style.setProperty('--outline-level', String(o.level));
 		el.dataset.level = String(o.level);
@@ -32,21 +32,21 @@ export function row(parent: HTMLElement, docket: Docket, title: string, run: (wh
 	// A fuller name for screen readers and the tooltip, when the shown one leans on the row's place (its indent).
 	if (o.label) { el.setAttribute('aria-label', o.label); el.title = o.label; }
 	if (o.tip) { el.title = o.label ? `${o.label}: ${o.tip}` : o.tip; el.setAttribute('aria-description', o.tip); }
-	if (o.icon) setIcon(el.createSpan({ cls: 'docket-option-icon' }), o.icon);
-	const text = el.createSpan({ cls: 'docket-option-text' });
-	const t = text.createSpan({ cls: 'docket-option-title', text: title });
+	if (o.icon) setIcon(el.createSpan({ cls: 'jetty-option-icon' }), o.icon);
+	const text = el.createSpan({ cls: 'jetty-option-text' });
+	const t = text.createSpan({ cls: 'jetty-option-title', text: title });
 	if (o.italic) t.addClass('is-italic');
-	if (o.detail) text.createSpan({ cls: 'docket-option-detail', text: o.detail });
-	if (o.badge) el.createSpan({ cls: 'docket-badge', text: o.badge });
+	if (o.detail) text.createSpan({ cls: 'jetty-option-detail', text: o.detail });
+	if (o.badge) el.createSpan({ cls: 'jetty-badge', text: o.badge });
 	el.addEventListener('click', (e) => {
 		const where: Where = e.shiftKey ? 'insert' : (Platform.isMacOS ? e.metaKey : e.ctrlKey) ? 'right' : e.altKey ? 'below' : 'current';
 		run(where);
 	});
-	el.addEventListener('docket-choose', (e) => run((e as CustomEvent<Where>).detail));
+	el.addEventListener('jetty-choose', (e) => run((e as CustomEvent<Where>).detail));
 	// Right-click: the row's actions as a menu; a file's row (data-path) offers opening it first.
 	el.addEventListener('contextmenu', (e) => {
 		const items: ActionItem[] = [];
-		const file = el.dataset.path ? docket.app.vault.getFileByPath(el.dataset.path) : null;
+		const file = el.dataset.path ? jetty.app.vault.getFileByPath(el.dataset.path) : null;
 		if (file) {
 			items.push({ title: 'Open', icon: 'arrow-right', run: () => run('current') });
 			items.push({ title: 'Open to the right', icon: 'separator-vertical', run: () => run('right') });
@@ -55,35 +55,35 @@ export function row(parent: HTMLElement, docket: Docket, title: string, run: (wh
 		const more = o.actions?.() ?? [];
 		items.push(...more.filter((a) => !(file && /^Open( to the right| below)?$/.test(a.title))));
 		el.focus();
-		docket.showMenu(e, items);
+		jetty.showMenu(e, items);
 	});
 	if (o.actions) {
-		el.dataset.docketActions = '';
+		el.dataset.jettyActions = '';
 		el.setAttribute('aria-description', o.tip ? `${o.tip}. More actions: right arrow` : 'More actions: right arrow');
-		el.addEventListener('docket-actions', () => docket.showActionList(title, o.actions!()));
+		el.addEventListener('jetty-actions', () => jetty.showActionList(title, o.actions!()));
 	}
 	return el;
 }
 
 /** A titled section of a panel: the title and its rows share a box, so the title stays in view while its rows scroll. */
 export function section(parent: HTMLElement, title: string, count?: number): HTMLElement {
-	const wrap = parent.createDiv({ cls: 'docket-section-wrap' });
-	const head = wrap.createDiv({ cls: 'docket-section-title' });
+	const wrap = parent.createDiv({ cls: 'jetty-section-wrap' });
+	const head = wrap.createDiv({ cls: 'jetty-section-title' });
 	head.createSpan({ text: title });
-	if (count !== undefined) head.createSpan({ cls: 'docket-group-more', text: String(count) });
-	return wrap.createDiv({ cls: 'docket-section', attr: { role: 'group', 'aria-label': title } });
+	if (count !== undefined) head.createSpan({ cls: 'jetty-group-more', text: String(count) });
+	return wrap.createDiv({ cls: 'jetty-section', attr: { role: 'group', 'aria-label': title } });
 }
 
 export function empty(parent: HTMLElement, text: string): void {
-	parent.createDiv({ cls: 'docket-empty', text });
+	parent.createDiv({ cls: 'jetty-empty', text });
 }
 
-/** The note the Docket was opened over: its file, its editor (in editing view) and its current text. */
-export async function currentNote(app: App, docket: Docket): Promise<{ file: TFile; text: string; cm: EditorView | null } | null> {
+/** The note the Jetty was opened over: its file, its editor (in editing view) and its current text. */
+export async function currentNote(app: App, jetty: Jetty): Promise<{ file: TFile; text: string; cm: EditorView | null } | null> {
 	const file = app.workspace.getActiveFile();
 	if (!file || file.extension !== 'md') return null;
 	const view = app.workspace.getActiveViewOfType(MarkdownView);
-	const cm = view?.file === file && view.getMode() === 'source' ? docket.targetEditor ?? view.editor.cm : null;
+	const cm = view?.file === file && view.getMode() === 'source' ? jetty.targetEditor ?? view.editor.cm : null;
 	const text = cm ? cm.state.doc.toString() : await app.vault.cachedRead(file);
 	return { file, text, cm };
 }

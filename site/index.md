@@ -70,7 +70,7 @@ and `~` to search inside outlines. **Enter** opens a result, **⌘Enter** opens 
 links to it. Pin it above your note, dock it at either side, or stretch it to the full window: it is yours to place.
 
 </div>
-<img :src="shot('23-docket-search')" alt="The Jetty over a note, searching across notes, authorities and commands">
+<img :src="shot('23-jetty-search')" alt="The Jetty over a note, searching across notes, authorities and commands">
 </div>
 
 <div class="showcase-row">
@@ -83,7 +83,7 @@ hidden store. The **Pond** plank shows its files and folders, keeps encrypted no
 and sorts out versions that arrive from your other devices. Switch between ponds with **⇧⌘O**.
 
 </div>
-<img :src="shot('32-docket-homebase')" alt="The Pond plank in the Jetty: the pond's files and folders, and locking">
+<img :src="shot('32-jetty-homebase')" alt="The Pond plank in the Jetty: the pond's files and folders, and locking">
 </div>
 
 <div class="showcase-row">
@@ -120,7 +120,7 @@ With **Whole-Tree Search**, type `~` and a few words: each match comes with the 
 and everything nested under it. The whole branch, not a line out of context.
 
 </div>
-<img :src="shot('46-docket-whole-tree')" alt="Whole-tree search showing a match with its parent headings and nested points">
+<img :src="shot('46-jetty-whole-tree')" alt="Whole-tree search showing a match with its parent headings and nested points">
 </div>
 
 <div class="showcase-row">
@@ -133,7 +133,7 @@ suggestions, an **Authorities** plank, and Word or PDF export with real footnote
 and you will never see them.
 
 </div>
-<img :src="shot('26-docket-authorities')" alt="The optional Authorities plank listing cited cases and statutes">
+<img :src="shot('26-jetty-authorities')" alt="The optional Authorities plank listing cited cases and statutes">
 </div>
 
 <div class="showcase-cta">

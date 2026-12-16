@@ -349,7 +349,7 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		const nav = [...view.containerEl.querySelectorAll<HTMLElement>('.view-header-nav button')];
 		const [back, forward] = nav;
 		const title = view.contentEl.querySelector<HTMLTextAreaElement>('textarea.inline-title');
-		const handle = document.querySelector<HTMLElement>('.docket-handle-button');
+		const handle = document.querySelector<HTMLElement>('.jetty-handle-button');
 		if (!back || !forward || !title) return `the note has no Back, Forward or title (${nav.length}, ${!!title})`;
 		const steps: [string, HTMLElement | null, string][] = [
 			['ArrowUp', back, 'from the title to Back (with nowhere to go back to: it still takes the keyboard)'],
@@ -395,13 +395,13 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		if (view.file !== note) problems.push(`Back with nowhere to go opened ${view.file?.path}`);
 		// With the Jetty open along the top, ↑ from the tab goes to its search field.
 		leaf.tabHeaderEl.focus();
-		app.commands.executeCommandById('app:docket');
+		app.commands.executeCommandById('app:jetty');
 		await sleep(150);
 		leaf.tabHeaderEl.focus();
 		key('ArrowUp');
 		await sleep(40);
-		if (!document.activeElement?.classList.contains('docket-input')) problems.push(`with the Jetty open, the tab ↑ went to ${at()}`);
-		document.querySelector<HTMLElement>('.docket-close')?.click();
+		if (!document.activeElement?.classList.contains('jetty-input')) problems.push(`with the Jetty open, the tab ↑ went to ${at()}`);
+		document.querySelector<HTMLElement>('.jetty-close')?.click();
 		await sleep(150);
 		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
 		leaf.detach();
@@ -719,9 +719,9 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		if (trail() !== 'Props smoke') problems.push(`header says "${trail()}"`);
 		leaf.view.containerEl.querySelector<HTMLElement>('.view-header-crumb')?.click();
 		await sleep(150);
-		const unitsShown = app.docketOpen && document.querySelector('.docket-tab[aria-selected="true"]')?.getAttribute('data-panel') === 'core:subjects';
+		const unitsShown = app.jettyOpen && document.querySelector('.jetty-tab[aria-selected="true"]')?.getAttribute('data-panel') === 'core:subjects';
 		if (!unitsShown) problems.push('the header did not show the folder in Units');
-		(app as unknown as { docketUI?: { close(hide?: boolean): void } }).docketUI?.close(true);
+		(app as unknown as { jettyUI?: { close(hide?: boolean): void } }).jettyUI?.close(true);
 		// Broken YAML stays as written, so it can be fixed.
 		await leaf.openFile(broken);
 		view.editor.setCursor({ line: 4, ch: 0 });

@@ -1,16 +1,16 @@
 /**
  * The app's own features, built on the same API plugins use: core commands, settings pages, the mode
- * badge and word count. Search, navigation and panels are the Docket's (./docket).
+ * badge and word count. Search, navigation and panels are the Jetty's (./jetty).
  */
 import { EditorSelection } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
 import { Vim } from '@replit/codemirror-vim';
 import {
 	type App, type AppConfig, type Command, type CommandContext, fontStack, TAbstractFile, WorkspaceLeaf, FuzzySuggestModal, type FuzzyMatch, MarkdownView, Notice, type Palette, Setting, SettingTab,
-	TFile, TFolder, canShare, shareFile, formatHotkey, getIconPacks, defaultDocketKey, physicalKey, setIcon, type Hotkey, type Modifier, Platform, Modal, SPELL_LANGUAGES, type Menu, type TableOp, tableHere, tableOp, wrapActiveTableCell, addProperty, HoverPreview, HOVER_DELAY, HOVER_DELAY_RANGE,
+	TFile, TFolder, canShare, shareFile, formatHotkey, getIconPacks, defaultJettyKey, physicalKey, setIcon, type Hotkey, type Modifier, Platform, Modal, SPELL_LANGUAGES, type Menu, type TableOp, tableHere, tableOp, wrapActiveTableCell, addProperty, HoverPreview, HOVER_DELAY, HOVER_DELAY_RANGE,
 	commandLabel, isRecordableHotkey, countWords, countableText,
 } from '@fen/api';
-import { registerDocket } from './docket';
+import { registerJetty } from './jetty';
 import { WhatsNewModal } from './whats-new';
 import { isCompact, registerCompact } from './compact';
 import { registerKeyboardToolbar } from './keyboard-toolbar';
@@ -106,7 +106,7 @@ class FilesTab extends SettingTab {
 		const c = this.app.config;
 		new Setting(el).setName('Files and links').setHeading();
 		new Setting(el).setName('Open notes from the Jetty in a new tab').setDesc('A note chosen in the Jetty opens in a new tab (or the tab already showing it), so the note you were in stays where it is. Off: it replaces the note in the tab in use. Back (Alt+←, ⌘[ on a Mac) returns to what a tab showed before either way.')
-			.addToggle((t) => t.setValue(c.docketNewTab !== false).onChange((v) => { void this.app.setConfig('docketNewTab', v); }));
+			.addToggle((t) => t.setValue(c.jettyNewTab !== false).onChange((v) => { void this.app.setConfig('jettyNewTab', v); }));
 		new Setting(el).setName('Default location for new notes')
 			.addDropdown((d) => d.addOptions({ root: 'Top of the pond', current: 'Folder of the open note', folder: 'A folder I choose' })
 				.setValue(c.newFileLocation).onChange((v) => { void this.app.setConfig('newFileLocation', v as typeof c.newFileLocation); this.display(); }));
@@ -259,7 +259,7 @@ class AppearanceTab extends SettingTab {
 
 		// The window's title bar: a computer's (iPhone and iPad have none).
 		if (!Platform.isMobileApp) this.windowSettings(el);
-		if (!isCompact()) this.docketSettings(el);
+		if (!isCompact()) this.jettySettings(el);
 		new Setting(el).setName('Icons').setHeading();
 		const packs = getIconPacks();
 		const pack = packs.find((p) => p.id === c.iconSet) ?? packs[0]!;
@@ -339,21 +339,21 @@ class AppearanceTab extends SettingTab {
 		});
 	}
 
-	/** Top tray or collapsible sidebar, plus peek/pinned (a phone's Docket is always a sheet from the bottom). */
-	private docketSettings(el: HTMLElement): void {
+	/** Top tray or collapsible sidebar, plus peek/pinned (a phone's Jetty is always a sheet from the bottom). */
+	private jettySettings(el: HTMLElement): void {
 		const c = this.app.config;
 		new Setting(el).setName('Jetty').setHeading();
 		new Setting(el).setName('Position')
 			.setDesc('Top tray (default) or a collapsible sidebar on the left or right. Drag any Jetty plank tab to a window edge to pin that plank as its own sidebar.')
 			.addDropdown((d) => d.addOption('top', 'Top tray').addOption('left', 'Left sidebar').addOption('right', 'Right sidebar')
-				.setValue(c.docketDock === 'left' || c.docketDock === 'right' ? c.docketDock : 'top')
-				.onChange((v) => { void this.app.setConfig('docketDock', v as 'top' | 'left' | 'right'); }));
+				.setValue(c.jettyDock === 'left' || c.jettyDock === 'right' ? c.jettyDock : 'top')
+				.onChange((v) => { void this.app.setConfig('jettyDock', v as 'top' | 'left' | 'right'); }));
 		new Setting(el).setName('Width')
 			.setDesc('When docked at the top — Readable: as wide as a line of a note, centred. Window: edge to edge.')
-			.addDropdown((d) => d.addOption('readable', 'Readable').addOption('window', 'Window').setValue(c.docketWidth === 'window' ? 'window' : 'readable').onChange((v) => { void this.app.setConfig('docketWidth', v as 'readable' | 'window'); }));
+			.addDropdown((d) => d.addOption('readable', 'Readable').addOption('window', 'Window').setValue(c.jettyWidth === 'window' ? 'window' : 'readable').onChange((v) => { void this.app.setConfig('jettyWidth', v as 'readable' | 'window'); }));
 		new Setting(el).setName('Mode')
-			.setDesc(`When docked at the top — Peek: over the note, closing when you are done. Pinned: docked above the note. ${keyText(this.app, 'app:docket-toggle-mode') || 'A hotkey'} switches.`)
-			.addDropdown((d) => d.addOption('peek', 'Peek').addOption('pinned', 'Pinned').setValue(c.docketMode === 'pinned' ? 'pinned' : 'peek').onChange((v) => { void this.app.setConfig('docketMode', v as 'peek' | 'pinned'); }));
+			.setDesc(`When docked at the top — Peek: over the note, closing when you are done. Pinned: docked above the note. ${keyText(this.app, 'app:jetty-toggle-mode') || 'A hotkey'} switches.`)
+			.addDropdown((d) => d.addOption('peek', 'Peek').addOption('pinned', 'Pinned').setValue(c.jettyMode === 'pinned' ? 'pinned' : 'peek').onChange((v) => { void this.app.setConfig('jettyMode', v as 'peek' | 'pinned'); }));
 	}
 }
 
@@ -395,10 +395,10 @@ function recordHotkey(btn: HTMLElement, done: (h: Hotkey) => unknown, cancelled:
 }
 
 /**
- * Why `h` cannot be the Docket key, or null. It is the way into everything, so it must not type text
+ * Why `h` cannot be the Jetty key, or null. It is the way into everything, so it must not type text
  * (it needs Ctrl, ⌘ or Alt, or a function key) and must not be one the system keeps for itself.
  */
-export function docketKeyProblem(app: App, h: Hotkey): string | null {
+export function jettyKeyProblem(app: App, h: Hotkey): string | null {
 	const typing = !h.modifiers.some((m) => m === 'Mod' || m === 'Ctrl' || m === 'Meta' || m === 'Alt') && !/^F\d{1,2}$/.test(h.key);
 	if (typing) return `${formatHotkey(h)} types text: hold ${Platform.isMacOS ? '⌘, ⌃ or ⌥' : 'Ctrl or Alt'} with it, or use a function key.`;
 	const sys = app.commands.reservedFor(h);
@@ -406,10 +406,10 @@ export function docketKeyProblem(app: App, h: Hotkey): string | null {
 	return null;
 }
 
-/** Change the Docket key for every homebase. A homebase's own choice for it (in the list below) is dropped. */
-export async function setDocketKey(app: App, h: Hotkey | null): Promise<void> {
-	if (app.commands.isCustomised('app:docket')) await app.commands.setHotkeys('app:docket', null);
-	await app.commands.setAppHotkeys('app:docket', h ? [h] : null);
+/** Change the Jetty key for every homebase. A homebase's own choice for it (in the list below) is dropped. */
+export async function setJettyKey(app: App, h: Hotkey | null): Promise<void> {
+	if (app.commands.isCustomised('app:jetty')) await app.commands.setHotkeys('app:jetty', null);
+	await app.commands.setAppHotkeys('app:jetty', h ? [h] : null);
 }
 
 class HotkeysTab extends SettingTab {
@@ -423,7 +423,7 @@ class HotkeysTab extends SettingTab {
 		const el = this.containerEl;
 		el.empty();
 		new Setting(el).setName('Hotkeys').setHeading();
-		this.renderDocketKey(el.createDiv());
+		this.renderJettyKey(el.createDiv());
 		new Setting(el).setName('Find a command').setDesc('Click + and press the keys to add a hotkey; × removes one; the arrow goes back to the default. Saved in this pond (.fen/hotkeys.json).')
 			.addSearch((s) => {
 				s.setPlaceholder('Filter commands…').setValue(this.filter).onChange((v) => { this.filter = v; this.renderList(list); });
@@ -433,31 +433,31 @@ class HotkeysTab extends SettingTab {
 		this.renderList(list);
 	}
 
-	/** The Docket key, first: it is the way into everything, and it is the same in every homebase. */
-	private renderDocketKey(box: HTMLElement): void {
+	/** The Jetty key, first: it is the way into everything, and it is the same in every homebase. */
+	private renderJettyKey(box: HTMLElement): void {
 		box.empty();
 		const cmds = this.app.commands;
-		const cmd = cmds.findCommand('app:docket');
+		const cmd = cmds.findCommand('app:jetty');
 		if (!cmd) return;
 		const keys = cmds.hotkeysFor(cmd);
-		const row = new Setting(box).setName('Jetty key').setClass('mod-hotkeys').setClass('mod-docket-key');
+		const row = new Setting(box).setName('Jetty key').setClass('mod-hotkeys').setClass('mod-jetty-key');
 		const clashes = keys.flatMap((k) => cmds.conflicts(k, cmd.id).map((c) => `${formatHotkey(k)} also runs "${c.name}"`));
 		row.setDesc(clashes.length ? clashes.join('; ') : 'Opens and closes the Jetty, in every pond.');
 		if (clashes.length) row.descEl.addClass('mod-warning');
 		for (const k of keys) row.controlEl.createSpan({ cls: 'hotkey-pill', text: formatHotkey(k) });
 		if (keys.length === 0) row.controlEl.createSpan({ cls: 'hotkey-none', text: 'No key' });
 		if (cmds.isAppCustomised(cmd.id) || cmds.isCustomised(cmd.id)) {
-			row.addExtraButton((b) => b.setIcon('rotate-ccw').setTooltip(`Back to ${formatHotkey(defaultDocketKey(Platform))}`).onClick(async () => {
-				await setDocketKey(this.app, null);
+			row.addExtraButton((b) => b.setIcon('rotate-ccw').setTooltip(`Back to ${formatHotkey(defaultJettyKey(Platform))}`).onClick(async () => {
+				await setJettyKey(this.app, null);
 				this.display();
 			}));
 		}
 		row.addButton((b) => {
 			b.setButtonText('Change…');
 			b.onClick(() => recordHotkey(b.buttonEl, async (h) => {
-				const problem = docketKeyProblem(this.app, h);
+				const problem = jettyKeyProblem(this.app, h);
 				if (problem) new Notice(problem);
-				else await setDocketKey(this.app, h);
+				else await setJettyKey(this.app, h);
 				this.display();
 			}, () => this.display()));
 		});
@@ -468,7 +468,7 @@ class HotkeysTab extends SettingTab {
 		const cmds = this.app.commands;
 		const words = this.filter.toLowerCase().split(/\s+/).filter(Boolean);
 		const all = cmds.listCommands().filter((c) => {
-			if (c.id === 'app:docket') return false;
+			if (c.id === 'app:jetty') return false;
 			const hay = [c.name, c.section ?? '', ...(c.aliases ?? []), ...(c.keywords ?? [])].join(' ').toLowerCase();
 			return words.every((w) => hay.includes(w));
 		}).sort((a, b) => a.name.localeCompare(b.name));
@@ -664,7 +664,7 @@ export function registerCore(app: App): { reveal(): void } {
 
 	add({ id: 'app:open-settings', name: 'Open settings', icon: 'settings', section: 'App', aliases: ['Preferences', 'Options'], hotkeys: [{ modifiers: ['Mod'], key: ',' }], callback: () => app.setting.open() });
 	add({ id: 'app:open-homebase', name: 'Open folder as pond…', icon: 'folder-open', section: 'Pond', aliases: ['Open another pond', 'Open vault'], callback: () => { void app.host.app.chooseVault(false); } });
-	add({ id: 'app:change-docket-key', name: 'Change Jetty key', icon: 'keyboard', section: 'Jetty', aliases: ['Jetty hotkey', 'Jetty shortcut'], callback: () => app.setting.openTabById('hotkeys') });
+	add({ id: 'app:change-jetty-key', name: 'Change Jetty key', icon: 'keyboard', section: 'Jetty', aliases: ['Jetty hotkey', 'Jetty shortcut'], callback: () => app.setting.openTabById('hotkeys') });
 	/** Every note in a folder and the folders inside it. */
 	const notesIn = (folder: TFolder): TFile[] => {
 		const out: TFile[] = [];
@@ -811,7 +811,7 @@ export function registerCore(app: App): { reveal(): void } {
 		when: (ctx) => canShare(app) && ctx.args.file instanceof TFile,
 		run: (ctx) => { void shareFile(app, (ctx.args.file as TFile).path); },
 	});
-	// Share… in every file menu (tabs, the Docket's rows, a view's More options), where the system can share.
+	// Share… in every file menu (tabs, the Jetty's rows, a view's More options), where the system can share.
 	workspace.on('file-menu', (menu: Menu, file: TAbstractFile) => {
 		if (!canShare(app) || !(file instanceof TFile)) return;
 		menu.addItem((i) => i.setTitle('Share…').setIcon('share').onClick(() => { void shareFile(app, file.path); }));
@@ -822,7 +822,7 @@ export function registerCore(app: App): { reveal(): void } {
 	editorCmd('editor:toggle-bold', 'Bold', 'b', '**');
 	editorCmd('editor:toggle-italics', 'Italics', 'i', '*');
 	editorCmd('editor:insert-wikilink', 'Insert link', 'k', '[[', ']]');
-	// The keyboard toolbar's buttons (keyboard-toolbar.ts), and the Docket's commands anywhere: no keys of their own.
+	// The keyboard toolbar's buttons (keyboard-toolbar.ts), and the Jetty's commands anywhere: no keys of their own.
 	const eachLine = (cm: EditorView, change: (line: string) => string) => {
 		const lines = new Set<number>();
 		for (const r of cm.state.selection.ranges) {
@@ -901,10 +901,10 @@ export function registerCore(app: App): { reveal(): void } {
 	add({ id: 'editor:toggle-code', name: 'Inline code', section: 'Edit', context: 'editor', editorCallback: () => wrapSelection(app, '`') });
 	add({ id: 'editor:toggle-strikethrough', name: 'Strikethrough', section: 'Edit', context: 'editor', editorCallback: () => wrapSelection(app, '~~') });
 
-	// The status bar's Docket button (where the sidebar toggle was).
-	const docketBtn = app.statusBarEl.createDiv({ cls: 'status-bar-item mod-clickable', attr: { 'aria-label': 'Open the Jetty' } });
-	setIcon(docketBtn, 'panel-top');
-	docketBtn.addEventListener('click', () => app.commands.executeCommandById('app:docket'));
+	// The status bar's Jetty button (where the sidebar toggle was).
+	const jettyBtn = app.statusBarEl.createDiv({ cls: 'status-bar-item mod-clickable', attr: { 'aria-label': 'Open the Jetty' } });
+	setIcon(jettyBtn, 'panel-top');
+	jettyBtn.addEventListener('click', () => app.commands.executeCommandById('app:jetty'));
 
 	registerLocking(app);
 	new HoverPreview(app, () => app.config.hoverPreview ?? 'mod', () => app.config.hoverDelay ?? HOVER_DELAY).install();
@@ -915,13 +915,13 @@ export function registerCore(app: App): { reveal(): void } {
 	registerHomebases(app);
 	subjectsStore(app);
 	(app as unknown as { tiling: typeof tiling }).tiling = tiling;
-	const docket = registerDocket(app);
+	const jetty = registerJetty(app);
 	// Last: it narrows the tiling commands registered above while the window is compact.
 	registerCompact(app);
 	registerKeyboardToolbar(app);
 	registerLongPress();
 	registerContextKey();
 	return {
-		reveal: () => { docket.start(); },
+		reveal: () => { jetty.start(); },
 	};
 }

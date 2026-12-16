@@ -7,7 +7,7 @@ of the window, as wide as a line of your note (or docks as a collapsible, resiza
 Everything in it is named to be understood at a glance: a command is just its name ("New note", "Zoom PDF in"), and
 when a row has more to say, hovering it shows a tooltip.
 
-![The Jetty open over an essay](/screenshots/23-docket-search.png){.shot}
+![The Jetty open over an essay](/screenshots/23-jetty-search.png){.shot}
 
 ## Opening and closing
 

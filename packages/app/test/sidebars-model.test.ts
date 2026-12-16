@@ -5,7 +5,7 @@ import {
 	MIN_SIDEBAR_WIDTH,
 	clampSidebarWidth,
 	emptySidebarsConfig,
-	parseDocketDock,
+	parseJettyDock,
 	parseSidebarsConfig,
 	pinPanelToSide,
 	pinnedSideOf,
@@ -14,14 +14,14 @@ import {
 	setSidebarWidth,
 	toggleSidebarCollapsed,
 	unpinPanel,
-} from '../src/renderer/docket/sidebars-model';
+} from '../src/renderer/jetty/sidebars-model';
 
 describe('Jetty sidebar model', () => {
 	it('parses dock positions and clamps widths', () => {
-		expect(parseDocketDock('left')).toBe('left');
-		expect(parseDocketDock('right')).toBe('right');
-		expect(parseDocketDock('top')).toBe('top');
-		expect(parseDocketDock('bogus')).toBe('top');
+		expect(parseJettyDock('left')).toBe('left');
+		expect(parseJettyDock('right')).toBe('right');
+		expect(parseJettyDock('top')).toBe('top');
+		expect(parseJettyDock('bogus')).toBe('top');
 		expect(clampSidebarWidth(50)).toBe(MIN_SIDEBAR_WIDTH);
 		expect(clampSidebarWidth(9999)).toBe(MAX_SIDEBAR_WIDTH);
 		expect(clampSidebarWidth(310.4)).toBe(310);

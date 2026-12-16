@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { isConflict } from '@fen/api';
 import { createHost, fromBase64, hostError, NativeEvents, nativeFs, toBase64, type HostInfo } from '../src/host';
-import { genericPanels, genericPluginsFile, parsePanelsConfig } from '../../app/src/renderer/docket/panels-model';
+import { genericPanels, genericPluginsFile, parsePanelsConfig } from '../../app/src/renderer/jetty/panels-model';
 import { todayIso, welcomeLayoutFile, welcomeNote } from '../../app/src/renderer/welcome-note';
 
 const info: HostInfo = { platform: 'ios', appVersion: '0.20.0', formFactor: 'tablet', vault: { path: 'iCloud Drive/Law', name: 'Law' } };

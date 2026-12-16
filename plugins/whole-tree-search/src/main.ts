@@ -1,16 +1,16 @@
 /**
- * Whole-Tree Search for Fen: type ~ in the Docket to search outlines. Each match is shown with the heading
+ * Whole-Tree Search for Fen: type ~ in the Jetty to search outlines. Each match is shown with the heading
  * above it, its parent items and what is nested under it (tree.ts). Ported from the Obsidian plugin of the same
- * name: parser.ts is its outline logic as it was; the Docket replaces its search window.
+ * name: parser.ts is its outline logic as it was; the Jetty replaces its search window.
  *
  * Only notes the app's search index says contain every word are read, so a search touches a handful of notes
- * rather than the whole homebase. Locked notes are never read (and the Docket drops any result in one).
+ * rather than the whole homebase. Locked notes are never read (and the Jetty drops any result in one).
  */
 import { type OpenWhere, Plugin, type SearchResult, type TFile } from "@fen/api";
 import { DEFAULT_SETTINGS, type WholeTreeSearchSettings, WholeTreeSearchSettingTab, excludedFolders, isPathExcluded, readSettings } from "./settings";
 import { queryWords, searchTree } from "./tree";
 
-/** The Docket group its results are listed under. */
+/** The Jetty group its results are listed under. */
 export const GROUP = "In outlines";
 export const PREFIX = "~";
 
@@ -26,7 +26,7 @@ export default class WholeTreeSearchPlugin extends Plugin {
 			icon: "list-tree",
 			section: "Search",
 			aliases: ["Search outlines", "Outline search", "Search lists"],
-			callback: () => this.app.docket.search(`${PREFIX}`),
+			callback: () => this.app.jetty.search(`${PREFIX}`),
 		});
 		this.registerSearchProvider({
 			id: "outlines",
@@ -89,7 +89,7 @@ export default class WholeTreeSearchPlugin extends Plugin {
 	/** Open the note with the cursor on the line found: here, to the right or below. */
 	private async openAt(file: TFile, line: number, where: OpenWhere): Promise<void> {
 		const { workspace } = this.app;
-		const leaf = where === "current" ? workspace.getLeaf(this.app.config.docketNewTab !== false ? "tab" : false) : workspace.getLeaf("split", where === "right" ? "vertical" : "horizontal");
+		const leaf = where === "current" ? workspace.getLeaf(this.app.config.jettyNewTab !== false ? "tab" : false) : workspace.getLeaf("split", where === "right" ? "vertical" : "horizontal");
 		await leaf.openFile(file, { eState: { line } });
 		workspace.setActiveLeaf(leaf, { focus: true });
 	}

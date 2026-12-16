@@ -1,8 +1,8 @@
 /**
- * Whole-tree matching for the Docket. Each match comes back as lines with their depth (the outline around it:
+ * Whole-tree matching for the Jetty. Each match comes back as lines with their depth (the outline around it:
  * ancestors, the line found, its nested children, by parser.ts's rules), the nearest heading above it, and the
  * matched words marked. Several words may be spread down one branch: "duty breach" finds a child with "breach"
- * under a parent with "duty". Words match where a word starts, case ignored unless asked, as in the Docket's
+ * under a parent with "duty". Words match where a word starts, case ignored unless asked, as in the Jetty's
  * own search.
  *
  * Pure: no app or DOM, tested on its own.

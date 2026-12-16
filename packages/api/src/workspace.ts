@@ -188,7 +188,7 @@ export class WorkspaceSplit extends WorkspaceItem {
 
 /**
  * What plugins written for sidebars find at `workspace.leftSplit` / `rightSplit`. Fen has no sidebars
- * (the Docket replaces them): always collapsed, and expanding does nothing. Views such plugins open in a
+ * (the Jetty replaces them): always collapsed, and expanding does nothing. Views such plugins open in a
  * sidebar open as tabs instead (`getRightLeaf`).
  */
 export class WorkspaceSidedock {
@@ -759,7 +759,7 @@ export class WorkspaceLeaf extends Events {
 }
 
 /**
- * The app's panes: a tree of splits and tab groups. (No sidebars: the Docket replaces them.)
+ * The app's panes: a tree of splits and tab groups. (No sidebars: the Jetty replaces them.)
  */
 export class Workspace extends Events {
 	containerEl: HTMLElement;

@@ -2,8 +2,8 @@
  * Pond (Mod+1, the first panel in every layout): the homebase itself: what is in it, its lock status (locking comes in its own phase),
  * exporting a note with a confirmation step and redaction, and the homebase-wide tools.
  */
-import { type App, type DocketPanel, MarkdownRenderer, Component, Modal, Notice, Setting, TFile, TFolder, formatHotkey, isMedia, exportedNotice } from '@fen/api';
-import type { ActionItem, Docket } from '../docket';
+import { type App, type JettyPanel, MarkdownRenderer, Component, Modal, Notice, Setting, TFile, TFolder, formatHotkey, isMedia, exportedNotice } from '@fen/api';
+import type { ActionItem, Jetty } from '../jetty';
 import { archiveRoot, noteActions, pluginFileActions } from '../actions';
 import { NameModal, NewNoteModal, notePlaces, placeName } from '../../dialogs';
 import { openFileIn } from '../providers';
@@ -104,12 +104,12 @@ export function revealInHomebaseFiles(path: string): void { pendingFilesReveal =
  * row's folder, beside a file); hints beside the section's heading show those keys and, clicked, make one where the
  * highlight is (the top of the tree when nothing is highlighted).
  */
-export function filesTree(app: App, docket: Docket, parent: HTMLElement, open: Set<string>, root: TFolder = app.vault.getRoot(), showKeys = true): void {
-	parent.addClass('docket-tree');
+export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set<string>, root: TFolder = app.vault.getRoot(), showKeys = true): void {
+	parent.addClass('jetty-tree');
 	const store = subjectsStore(app);
 	/** New note in `folder`: the name first (the same dialog as Ctrl+N, with the place chosen). */
 	const newNote = (folder: TFolder) => {
-		docket.close();
+		jetty.close();
 		new NewNoteModal(app, folder, notePlaces(app, archiveRoot(app))).open();
 	};
 	/** New folder in `folder`: the name first; shown, opened, in the tree afterwards. */
@@ -123,7 +123,7 @@ export function filesTree(app: App, docket: Docket, parent: HTMLElement, open: S
 			app.vault.createFolder(path).then(() => {
 				if (!folder.isRoot()) open.add(folder.path);
 				open.add(path);
-				void docket.refreshPanel();
+				void jetty.refreshPanel();
 			}).catch((e: unknown) => new Notice(e instanceof Error ? e.message : String(e)));
 		}).open();
 	};
@@ -144,16 +144,16 @@ export function filesTree(app: App, docket: Docket, parent: HTMLElement, open: S
 	const here = (): TFolder => {
 		const active = document.activeElement as HTMLElement | null;
 		const at = (active && parent.contains(active) && active.dataset.newIn !== undefined ? active : null)
-			?? parent.querySelector<HTMLElement>('.docket-item.is-focus[data-new-in]');
+			?? parent.querySelector<HTMLElement>('.jetty-item.is-focus[data-new-in]');
 		return (at ? app.vault.getFolderByPath(at.dataset.newIn!) : null) ?? root;
 	};
 	// Beside the heading: the keys for a new note and a new folder, which go where the highlight is. A click does the same.
 	const head = parent.previousElementSibling as HTMLElement | null;
-	if (head?.hasClass('docket-section-title')) {
-		const hints = createSpan({ cls: 'docket-tree-hints' });
+	if (head?.hasClass('jetty-section-title')) {
+		const hints = createSpan({ cls: 'jetty-tree-hints' });
 		head.appendChild(hints); // after the title and its count
 		const hint = (key: string, what: string, make: (f: TFolder) => void) => {
-			const b = hints.createEl('button', { cls: 'docket-tree-hint', attr: { type: 'button', tabindex: '-1' } });
+			const b = hints.createEl('button', { cls: 'jetty-tree-hint', attr: { type: 'button', tabindex: '-1' } });
 			b.createEl('kbd', { text: key });
 			b.createSpan({ text: what });
 			// Keep the keyboard on the highlighted row, so the click knows where "here" is.
@@ -180,8 +180,8 @@ export function filesTree(app: App, docket: Docket, parent: HTMLElement, open: S
 		for (const f of folders) {
 			const expanded = open.has(f.path);
 			const kind = store.kind(f.path);
-			const r = row(parent, docket, f.name, () => { if (expanded) open.delete(f.path); else open.add(f.path); void docket.refreshPanel(); }, {
-				icon: expanded ? 'chevron-down' : 'chevron-right', level, cls: 'docket-folder', badge: `${kind ? `${kind} · ` : ''}${countFiles(f)}`,
+			const r = row(parent, jetty, f.name, () => { if (expanded) open.delete(f.path); else open.add(f.path); void jetty.refreshPanel(); }, {
+				icon: expanded ? 'chevron-down' : 'chevron-right', level, cls: 'jetty-folder', badge: `${kind ? `${kind} · ` : ''}${countFiles(f)}`,
 				actions: () => [
 					{ title: 'New note here (N)', icon: 'square-pen', run: () => newNote(f) },
 					{ title: 'New folder here (F)', icon: 'folder-plus', run: () => newFolder(f) },
@@ -199,16 +199,16 @@ export function filesTree(app: App, docket: Docket, parent: HTMLElement, open: S
 		}
 		for (const f of files) {
 			const locked = app.isLocked(f);
-			const r = row(parent, docket, f.extension === 'md' ? f.basename : f.name, (where) => {
+			const r = row(parent, jetty, f.extension === 'md' ? f.basename : f.name, (where) => {
 				if (where === 'insert') {
-					docket.insertText(`[[${app.metadataCache.fileToLinktext(f, app.workspace.getActiveFile()?.path ?? '')}]]`);
+					jetty.insertText(`[[${app.metadataCache.fileToLinktext(f, app.workspace.getActiveFile()?.path ?? '')}]]`);
 					return;
 				}
-				docket.close();
+				jetty.close();
 				void openFileIn(app, f, where);
 			}, {
 				icon: locked ? 'lock' : fileIcon(f), level,
-				actions: () => (f.extension === 'md' ? (locked ? [] : noteActions(app, docket, f)) : common(f)),
+				actions: () => (f.extension === 'md' ? (locked ? [] : noteActions(app, jetty, f)) : common(f)),
 			});
 			r.dataset.path = f.path;
 			if (app.workspace.getActiveFile()?.path === f.path) r.addClass('is-focus');
@@ -220,29 +220,29 @@ export function filesTree(app: App, docket: Docket, parent: HTMLElement, open: S
 	draw(root, 0);
 }
 
-export function homebasePanel(app: App, docket: Docket): DocketPanel {
+export function homebasePanel(app: App, jetty: Jetty): JettyPanel {
 	const filesOpen = new Set<string>();
 	let followed: string | null = null;
 	const keyFor = (id: string) => { const c = app.commands.findCommand(id); const k = c ? app.commands.hotkeysFor(c)[0] : undefined; return k ? formatHotkey(k) : undefined; };
 	const conflicts = conflictsStore(app);
-	conflicts.on('change', () => { if (docket.isOpen) void docket.refreshPanel(); });
+	conflicts.on('change', () => { if (jetty.isOpen) void jetty.refreshPanel(); });
 	return {
 		id: 'core:homebase', title: 'Pond', icon: 'house', order: 0, source: 'core',
 		render: (el) => {
 			const notes = app.vault.getMarkdownFiles().length;
 			const folders = app.vault.getAllFolders().length;
-			const head = el.createDiv({ cls: 'docket-selected' });
-			head.createSpan({ cls: 'docket-selected-name', text: app.vault.getName() });
-			head.createSpan({ cls: 'docket-option-detail', text: `${notes} notes · ${folders} folders · search index ${app.search.isReady ? `ready (${app.search.index.size} notes, in memory only)` : 'building…'}` });
+			const head = el.createDiv({ cls: 'jetty-selected' });
+			head.createSpan({ cls: 'jetty-selected-name', text: app.vault.getName() });
+			head.createSpan({ cls: 'jetty-option-detail', text: `${notes} notes · ${folders} folders · search index ${app.search.isReady ? `ready (${app.search.index.size} notes, in memory only)` : 'building…'}` });
 
 			// Versions from other devices the sync service kept apart (a host that lists them: iOS): first, until settled.
 			if (conflicts.list.length) {
 				const versions = section(el, 'Versions from other devices', conflicts.list.length);
 				for (const c of conflicts.list) {
 					const name = app.vault.getFileByPath(c.path)?.basename ?? c.path;
-					const compare = () => { docket.close(); new CompareModal(app, conflicts, c).open(); };
+					const compare = () => { jetty.close(); new CompareModal(app, conflicts, c).open(); };
 					const keep = (k: 'mine' | 'theirs' | 'both') => () => conflicts.resolve(c, k).catch((e: unknown) => new Notice(`Could not settle it: ${e instanceof Error ? e.message : String(e)}`));
-					row(versions, docket, name, compare, {
+					row(versions, jetty, name, compare, {
 						icon: 'merge', detail: `From ${c.from} · ${savedWhen(c.mtime)} · compare and choose`,
 						actions: () => [
 							{ title: 'Compare…', icon: 'columns-3', run: compare },
@@ -266,38 +266,38 @@ export function homebasePanel(app: App, docket: Docket): DocketPanel {
 				for (let i = 1; i <= parts.length; i++) filesOpen.add(parts.slice(0, i).join('/'));
 				pendingFilesReveal = null;
 			}
-			filesTree(app, docket, section(el, 'Files', app.vault.getFiles().length), filesOpen);
+			filesTree(app, jetty, section(el, 'Files', app.vault.getFiles().length), filesOpen);
 
 			const lock = section(el, 'Lock');
 			const l = app.lock;
-			const run = (id: string) => () => { docket.close(); app.commands.executeCommandById(id); };
+			const run = (id: string) => () => { jetty.close(); app.commands.executeCommandById(id); };
 			if (!l.isSetUp) {
-				row(lock, docket, 'Set up locking…', run('app:lock-setup'), { icon: 'shield', tip: 'Encrypt chosen notes and folders, opened with a passphrase' });
+				row(lock, jetty, 'Set up locking…', run('app:lock-setup'), { icon: 'shield', tip: 'Encrypt chosen notes and folders, opened with a passphrase' });
 			} else {
 				const what = `${l.sealedNotes.length} locked note${l.sealedNotes.length === 1 ? '' : 's'} · ${l.lockedFolders.length} locked folder${l.lockedFolders.length === 1 ? '' : 's'}`;
-				if (l.isUnlocked) row(lock, docket, 'Unlocked · Lock now', run('app:lock-now'), { icon: 'lock-open', tip: what, badge: keyFor('app:lock-now') });
-				else row(lock, docket, 'Locked · Unlock…', run('app:unlock'), { icon: 'lock', tip: what });
-				row(lock, docket, 'Change passphrase…', run('app:change-passphrase'), { icon: 'key-round' });
+				if (l.isUnlocked) row(lock, jetty, 'Unlocked · Lock now', run('app:lock-now'), { icon: 'lock-open', tip: what, badge: keyFor('app:lock-now') });
+				else row(lock, jetty, 'Locked · Unlock…', run('app:unlock'), { icon: 'lock', tip: what });
+				row(lock, jetty, 'Change passphrase…', run('app:change-passphrase'), { icon: 'key-round' });
 			}
 			const f0 = app.workspace.getActiveFile();
 			if (f0 && f0.extension === 'md') {
-				if (app.isEncrypted(f0)) row(lock, docket, `Remove lock from “${f0.basename}”…`, () => { docket.close(); app.commands.executeCommandById('app:remove-note-lock', { file: f0 }); }, { icon: 'lock-open' });
-				else row(lock, docket, `Lock “${f0.basename}”`, () => { docket.close(); app.commands.executeCommandById('app:lock-note', { file: f0 }); }, { icon: 'lock' });
+				if (app.isEncrypted(f0)) row(lock, jetty, `Remove lock from “${f0.basename}”…`, () => { jetty.close(); app.commands.executeCommandById('app:remove-note-lock', { file: f0 }); }, { icon: 'lock-open' });
+				else row(lock, jetty, `Lock “${f0.basename}”`, () => { jetty.close(); app.commands.executeCommandById('app:lock-note', { file: f0 }); }, { icon: 'lock' });
 			}
 
 			const file = app.workspace.getActiveFile();
 			const tools = section(el, 'This pond');
 			if (file && file.extension === 'md' && !app.isLocked(file)) {
-				row(tools, docket, `Export “${file.basename}”…`, () => { docket.close(); new ExportModal(app, file).open(); }, { icon: 'file-output', tip: 'Markdown or HTML, with redaction; asks first' });
+				row(tools, jetty, `Export “${file.basename}”…`, () => { jetty.close(); new ExportModal(app, file).open(); }, { icon: 'file-output', tip: 'Markdown or HTML, with redaction; asks first' });
 			}
 			const cmd = (id: string, label: string, tip?: string) => {
 				const c = app.commands.findCommand(id);
-				if (c && app.commands.isAvailable(c)) row(tools, docket, label, () => { docket.close(); app.commands.executeCommand(c); }, { icon: c.icon ?? 'terminal', tip });
+				if (c && app.commands.isAvailable(c)) row(tools, jetty, label, () => { jetty.close(); app.commands.executeCommand(c); }, { icon: c.icon ?? 'terminal', tip });
 			};
 			cmd('aglc-citations:show-version-history', 'Version history of this note');
 			cmd('aglc-citations:restore-deleted-note', 'Restore a deleted note');
 			cmd('app:show-in-folder', 'Show this note in the file manager');
-			row(tools, docket, 'Open the pond folder', () => { void app.host.app.showItemInFolder(''); }, { icon: 'folder-open' });
+			row(tools, jetty, 'Open the pond folder', () => { void app.host.app.showItemInFolder(''); }, { icon: 'folder-open' });
 			cmd('app:switch-homebase', 'Switch pond…', 'Recent ponds, another folder, or the example');
 			if (app.host.platform === 'win32') cmd('app:refresh-homebase', 'Refresh and nudge sync', 'Wake iCloud Drive and rescan files on disk');
 			cmd('app:arrange-panels', 'Arrange and customise the Jetty\'s planks…', 'Hide, reorder, or build your own from commands, file trees and note lists');

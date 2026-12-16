@@ -1,6 +1,6 @@
-# The Docket: keyboard-only walkthrough (Phase 2)
+# The Jetty: keyboard-only walkthrough (Phase 2)
 
-Turn it on first: Settings → Appearance → Docket → **Use the Docket (preview)**. (Mod is Ctrl on Linux and
+Turn it on first: Settings → Appearance → Jetty → **Use the Jetty (preview)**. (Mod is Ctrl on Linux and
 Windows, ⌘ on macOS.)
 
 1. **Open it.** In a note, press **Super+D** (⌘D on a Mac, Ctrl+P on Windows). The tray drops from the top with the cursor in the input. If the
@@ -43,7 +43,7 @@ results announced; panels are tabs. With "reduce motion" on, it appears without 
 
 ## Help (Phase 7)
 
-- **`?`** in the Docket is the cheat sheet: the Docket's own keys, the prefixes, then every shortcut by section,
+- **`?`** in the Jetty is the cheat sheet: the Jetty's own keys, the prefixes, then every shortcut by section,
   generated from the keymap (so it shows your remapped keys). Typing narrows it; Enter runs the command.
-- The first time Fen opens, a hint under the Docket handle says where everything is. It goes for good when
-  dismissed or when the Docket is first opened.
+- The first time Fen opens, a hint under the Jetty handle says where everything is. It goes for good when
+  dismissed or when the Jetty is first opened.

@@ -98,7 +98,7 @@ export function pointerMoved(e: MouseEvent): boolean {
 /** Below this width (CSS pixels) the window gets the compact layout: an iPhone, or an iPad in Slide Over. */
 export const COMPACT_WIDTH = 700;
 
-/** The layout for a window this wide: one pane and the Docket as a sheet ('compact'), or the full one ('regular'). */
+/** The layout for a window this wide: one pane and the Jetty as a sheet ('compact'), or the full one ('regular'). */
 export function layoutMode(width: number): 'compact' | 'regular' {
 	return width < COMPACT_WIDTH ? 'compact' : 'regular';
 }

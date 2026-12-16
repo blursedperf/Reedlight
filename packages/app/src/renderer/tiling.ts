@@ -1,6 +1,6 @@
 /**
  * Tiling from the keyboard: split, move between panes, move tabs between panes, resize, equalise, zoom,
- * reopen a closed tab; layout presets and saved layouts. All are commands, so they are in the Docket.
+ * reopen a closed tab; layout presets and saved layouts. All are commands, so they are in the Jetty.
  */
 import { type App, type Direction, type Hotkey, Notice, PRESETS, Platform, type Preset, TFile, type WorkspaceLeaf } from '@fen/api';
 import { NameModal } from './dialogs';
@@ -51,12 +51,12 @@ export function registerTiling(app: App): { applyPreset(p: Preset): Promise<void
 	add({
 		id: 'app:go-back', name: 'Go back', icon: 'arrow-left', aliases: ['Back', 'Previous note', 'Navigate back'],
 		hotkeys: [Platform.isMacOS ? { modifiers: ['Mod'], key: '[' } : { modifiers: ['Alt'], key: 'ArrowLeft' }],
-		when: () => !app.docketOpen && !!pane()?.canGoBack, run: () => pane()?.goBack(),
+		when: () => !app.jettyOpen && !!pane()?.canGoBack, run: () => pane()?.goBack(),
 	});
 	add({
 		id: 'app:go-forward', name: 'Go forward', icon: 'arrow-right', aliases: ['Forward', 'Navigate forward'],
 		hotkeys: [Platform.isMacOS ? { modifiers: ['Mod'], key: ']' } : { modifiers: ['Alt'], key: 'ArrowRight' }],
-		when: () => !app.docketOpen && !!pane()?.canGoForward, run: () => pane()?.goForward(),
+		when: () => !app.jettyOpen && !!pane()?.canGoForward, run: () => pane()?.goForward(),
 	});
 	// The mouse's back and forward buttons, over a pane.
 	workspace.containerEl.addEventListener('mouseup', (e) => {
@@ -121,9 +121,9 @@ export function registerTiling(app: App): { applyPreset(p: Preset): Promise<void
 		if (split && p.columns.length > 1) { split.children.forEach((c, i) => { c.weight = p.columns[i]?.weight ?? 1; }); split.render(); }
 		workspace.setActiveLeaf(first, { focus: true });
 		workspace.onResized();
-		if (p.docket) {
-			await app.setConfig('docketMode', p.docket.mode);
-			await app.setConfig('docketPanel', p.docket.panel);
+		if (p.jetty) {
+			await app.setConfig('jettyMode', p.jetty.mode);
+			await app.setConfig('jettyPanel', p.jetty.panel);
 		}
 		app.trigger('layout-preset', p.id);
 		new Notice(`Layout: ${p.name}.`);

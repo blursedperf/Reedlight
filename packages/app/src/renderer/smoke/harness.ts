@@ -1,5 +1,5 @@
 /** What every smoke check set shares: the check type, the checks a narrow window skips, waiting, key presses and test files. */
-import { type App, defaultDocketKey, Platform } from '@fen/api';
+import { type App, defaultJettyKey, Platform } from '@fen/api';
 
 export const splitCells = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|');
 
@@ -36,7 +36,7 @@ export const WIDE_ONLY: [string, string][] = [
 	['tiling', 'one pane at a time'],
 	['settings controls share one column', 'on a phone a control goes below its words, full width'],
 	['tab menus:', 'the tab bar is hidden, and its pane items with it'],
-	['docket sidebars:', 'sidebars belong on a wider window'],
+	['jetty sidebars:', 'sidebars belong on a wider window'],
 ];
 
 export const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
@@ -51,7 +51,7 @@ export function sameJSON(a: unknown, b: unknown): boolean {
 /**
  * Put any on-screen keyboard away and wait until it has gone. A check that leaves a field or the editor focused
  * can bring up the simulator's real keyboard, which covers the bottom of a phone-sized page: checks of what sits at
- * the bottom (the Docket button, the sheet, the keyboard toolbar) start with this.
+ * the bottom (the Jetty button, the sheet, the keyboard toolbar) start with this.
  */
 export async function keyboardAway(): Promise<void> {
 	(document.activeElement as HTMLElement | null)?.blur();
@@ -171,9 +171,9 @@ export function startupTimes(): Record<string, number> {
 export type CheckFn = (name: string, fn: () => Promise<CheckResult> | CheckResult) => Promise<void>;
 
 /** Press a key where the keyboard is (the window's capture handlers see it too). */
-/** Press the Docket key as it comes on this system (Super+J; Ctrl+P on Windows), with Shift for peek/pinned. */
-export function pressDocketKey(shift = false): void {
-	const k = defaultDocketKey(Platform);
+/** Press the Jetty key as it comes on this system (Super+J; Ctrl+P on Windows), with Shift for peek/pinned. */
+export function pressJettyKey(shift = false): void {
+	const k = defaultJettyKey(Platform);
 	const mod = k.modifiers.includes('Mod');
 	const target = document.activeElement ?? document.body;
 	target.dispatchEvent(new KeyboardEvent('keydown', {
