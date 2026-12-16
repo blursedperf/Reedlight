@@ -49,13 +49,16 @@ body {
 	--icon-sm: 14px;
 	--icon-md: 16px;
 	--icon-lg: 18px;
-	--icon-stroke: 1.75px;
+	/* Heavier than the sets draw them, so small icons hold their own beside firm lines. */
+	--icon-stroke: 2.15px;       /* stroked sets (Lucide), in 24ths of the icon */
+	--icon-fill-boost: 5px;      /* filled sets (Phosphor), in 256ths: a thin outline that thickens each shape */
 
 	/* Shapes. */
-	--radius-s: 5px;
-	--radius-m: 7px;
-	--radius-l: 10px;
-	--radius-xl: 12px;
+	/* Small, firm corners: 3px on small things (keys, badges, close buttons), 4px on everything else. */
+	--radius-s: 3px;
+	--radius-m: 4px;
+	--radius-l: 4px;
+	--radius-xl: 4px;
 	--border-width: 1px;
 
 	/* Widths. */
@@ -107,7 +110,8 @@ body.table-density-spacious {
 
 /* ------------------------------------------------------------------- palette (defaults)
    Crisp Dark and Crisp Light, so the welcome screen looks right before the app applies the
-   chosen palettes (which come later in the document and win). */
+   chosen palettes (which come later in the document and win). --rl-chrome, --rl-line, --rl-hairline and
+   --rl-border-subtle are what surfaceVars (packages/api/src/themes/contrast.ts) works out for them. */
 body.theme-dark {
 	color-scheme: dark;
 	--rl-bg: #11161b; --rl-bg-alt: #141a20; --rl-base0: #0d1216; --rl-base1: #1a222a; --rl-base2: #222c36;
@@ -120,12 +124,13 @@ body.theme-dark {
 	--rl-green-text: #4ade80; --rl-teal-text: #2dd4bf; --rl-red-text: #f87171; --rl-yellow-text: #fbbf24; --rl-cyan-text: #38bdf8;
 	--rl-blue-fill: #2dd4bf;
 	--rl-modeline-bg: #0e1419; --rl-modeline-fg: #f1f6f9; --rl-modeline-bar: #2dd4bf; --rl-modeline-badge-bg: #2dd4bf; --rl-modeline-badge-fg: #061a18;
-	--rl-text-muted: #cbd7e0; --rl-text-faint: #8a9ba8; --rl-hairline: #1e2730; --rl-border-subtle: #2a3642;
+	--rl-text-muted: #cbd7e0; --rl-text-faint: #8a9ba8; --rl-hairline: #42474c; --rl-border-subtle: #5f6469;
+	--rl-chrome: #1e2328; --rl-line: #5f6469;
 	--rl-border-strong: #6f8294; --rl-comment: #8fa1af; --rl-on-accent: #061a18; --rl-highlight-bg: #3d3518;
-	--rl-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 16px 40px -8px rgba(0, 0, 0, 0.58), 0 4px 12px -2px rgba(0, 0, 0, 0.36);
-	--rl-shadow-sm: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 4px 14px -2px rgba(0, 0, 0, 0.42), 0 1px 3px rgba(0, 0, 0, 0.26);
+	--rl-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55), 0 2px 6px -1px rgba(0, 0, 0, 0.35);
+	--rl-shadow-sm: 0 3px 8px -2px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.25);
 	--rl-scrim: rgba(4, 10, 14, 0.52);
-	--rl-stack-shadow: -2px 0 10px rgba(0, 0, 0, 0.34);
+	--rl-stack-shadow: -2px 0 6px -1px rgba(0, 0, 0, 0.4);
 }
 body.theme-light {
 	color-scheme: light;
@@ -141,12 +146,13 @@ body.theme-light {
 	--rl-green-text: #11743a; --rl-teal-text: #00747b; --rl-red-text: #c81e1e; --rl-yellow-text: #7a5200; --rl-cyan-text: #066694;
 	--rl-blue-fill: #008289;
 	--rl-modeline-bg: #f6fafa; --rl-modeline-fg: #0b1319; --rl-modeline-bar: #0097a0; --rl-modeline-badge-bg: #008289; --rl-modeline-badge-fg: #ffffff;
-	--rl-text-muted: #2c3b45; --rl-text-faint: #4c5e68; --rl-hairline: #e3ecec; --rl-border-subtle: #ccd9d9;
+	--rl-text-muted: #2c3b45; --rl-text-faint: #4c5e68; --rl-hairline: #b8bbbc; --rl-border-subtle: #919597;
+	--rl-chrome: #ebeced; --rl-line: #919597;
 	--rl-border-strong: #4c5e68; --rl-comment: #4c5e68; --rl-on-accent: #ffffff; --rl-highlight-bg: #fef08a;
-	--rl-shadow: 0 0 0 1px rgba(11, 19, 25, 0.05), 0 14px 36px -6px rgba(11, 19, 25, 0.11), 0 4px 10px -2px rgba(11, 19, 25, 0.05);
-	--rl-shadow-sm: 0 0 0 1px rgba(11, 19, 25, 0.04), 0 4px 12px -2px rgba(11, 19, 25, 0.07), 0 1px 3px rgba(11, 19, 25, 0.04);
+	--rl-shadow: 0 8px 20px -6px rgba(11, 19, 25, 0.18), 0 2px 6px -1px rgba(11, 19, 25, 0.08);
+	--rl-shadow-sm: 0 3px 8px -2px rgba(11, 19, 25, 0.12), 0 1px 2px rgba(11, 19, 25, 0.06);
 	--rl-scrim: rgba(11, 25, 29, 0.22);
-	--rl-stack-shadow: -2px 0 10px rgba(11, 19, 25, 0.08);
+	--rl-stack-shadow: -2px 0 6px -1px rgba(11, 19, 25, 0.12);
 }
 
 /* --------------------------------------------- shared variables, derived from the palette */
@@ -160,13 +166,16 @@ body.theme-dark, body.theme-light {
 	   keyboard's row, the open tab, the selected item: a stronger tint with an accent hairline). Where you already
 	   are (the open note in a list) is not highlighted; its icon is the accent colour. */
 	--rl-hover: rgba(var(--rl-blue-rgb), 0.09);
+	/* Pointing at something that sits on the chrome (a tab, a bottom-bar item, a settings page): a step toward the text. */
+	--rl-chrome-hover: color-mix(in srgb, var(--rl-chrome) 86%, var(--rl-fg));
 	--rl-selected: linear-gradient(90deg, rgba(var(--rl-blue-rgb), 0.2), rgba(var(--rl-blue-rgb), 0.11));
 	--rl-selected-ring: inset 0 0 0 var(--border-width) rgba(var(--rl-blue-rgb), 0.32);
 	--background-modifier-active-hover: rgba(var(--rl-blue-rgb), 0.18);
 	--background-modifier-border: var(--rl-border-subtle);
 	--background-modifier-border-hover: var(--rl-border-strong);
 	--background-modifier-border-focus: var(--rl-blue);
-	--background-modifier-form-field: var(--rl-base0);
+	/* Text fields: set a little into the surface, a step from the chrome-filled buttons beside them. */
+	--background-modifier-form-field: color-mix(in srgb, var(--rl-chrome) 45%, var(--rl-bg));
 	--background-modifier-error: rgba(var(--rl-red-rgb), 0.18);
 	--background-modifier-success: rgba(var(--rl-green-rgb), 0.18);
 	--text-normal: var(--rl-fg);

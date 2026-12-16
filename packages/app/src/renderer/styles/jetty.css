@@ -3,12 +3,18 @@
  */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .app-container.has-jetty { position: relative; }
-.jetty-handle { position: relative; display: flex; justify-content: center; flex-shrink: 0; height: var(--space-6); background: var(--rl-base0); border-bottom: var(--border-width) solid var(--rl-hairline); }
-.jetty-handle-button {
-	display: flex; align-items: center; gap: var(--space-2); height: 100%; padding: 0 var(--space-3); border-radius: var(--radius-s);
-	font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-muted); background: transparent; border: none; box-shadow: none; cursor: var(--cursor);
+/* The top bar: calm chrome, with the Jetty drawn as a framed button in it, like a search field in a title bar. */
+.jetty-handle {
+	position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; height: var(--space-6);
+	background: var(--rl-chrome); border-bottom: var(--border-width) solid var(--rl-line);
 }
-.jetty-handle-button:hover, .jetty-handle-button:focus-visible { background: var(--rl-base1); color: var(--rl-blue-text); }
+.jetty-handle-button {
+	display: flex; align-items: center; gap: var(--space-2); height: calc(100% - var(--space-1)); min-width: 160px; justify-content: center;
+	padding: 0 var(--space-3); border-radius: var(--radius-m);
+	font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-muted);
+	background: var(--rl-bg); border: var(--border-width) solid var(--rl-line); box-shadow: none; cursor: var(--cursor);
+}
+.jetty-handle-button:hover, .jetty-handle-button:focus-visible { border-color: var(--rl-border-strong); color: var(--text-normal); }
 .jetty-handle-icon { display: flex; }
 .jetty-handle-key { line-height: 1.4; }
 .jetty-handle-icon svg { width: var(--icon-sm); height: var(--icon-sm); }
@@ -25,7 +31,7 @@
 .jetty {
 	--jetty-height: 35vh;
 	display: flex; flex-direction: column; height: var(--jetty-height); min-height: 0;
-	background: var(--rl-bg-alt); border-bottom: var(--border-width) solid color-mix(in srgb, var(--rl-blue) 65%, var(--rl-border-subtle));
+	background: var(--rl-bg-alt); border-bottom: var(--border-width) solid var(--rl-line);
 }
 /* Light mode: deep dark slate-teal Jetty, sidebars & dialogs beside the bright high-contrast editor, unless Settings asks
    for them in the theme's own light colours (body.light-chrome). */
@@ -40,8 +46,10 @@ body.theme-light:not(.light-chrome) .modal {
 	--rl-base1: #1a3038;
 	--rl-base2: #223c46;
 	--rl-base3: #2d4c58;
-	--rl-hairline: #1d343d;
-	--rl-border-subtle: #27434e;
+	--rl-chrome: #1d2d33;
+	--rl-line: #5e6b70;
+	--rl-hairline: #3f4d52;
+	--rl-border-subtle: #5e6b70;
 	--rl-border-strong: #5f818e;
 	--rl-fg: #eef7f8;
 	--rl-text-muted: #b7d0d6;
@@ -84,7 +92,7 @@ body.theme-light:not(.light-chrome) .modal {
 	--background-primary-alt: #13252c;
 	--background-secondary: #13252c;
 	--background-secondary-alt: #0d1c22;
-	--background-modifier-border: #27434e;
+	--background-modifier-border: #5e6b70;
 	--background-modifier-border-hover: #5f818e;
 	--background-modifier-border-focus: #22d3ee;
 	--background-modifier-form-field: #0d1c22;
@@ -100,8 +108,8 @@ body.theme-light:not(.light-chrome) .modal {
 	--text-highlight-bg: #3d3518;
 	--table-accent: var(--interactive-accent);
 	--table-hover: rgba(34, 211, 238, 0.08);
-	--rl-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 16px 40px -8px rgba(0, 0, 0, 0.58), 0 4px 12px -2px rgba(0, 0, 0, 0.36);
-	--rl-shadow-sm: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 4px 14px -2px rgba(0, 0, 0, 0.42), 0 1px 3px rgba(0, 0, 0, 0.26);
+	--rl-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55), 0 2px 6px -1px rgba(0, 0, 0, 0.35);
+	--rl-shadow-sm: 0 3px 8px -2px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.25);
 	--shadow-s: var(--rl-shadow-sm);
 	--shadow-l: var(--rl-shadow);
 	--color-red: var(--rl-red); --color-orange: var(--rl-orange); --color-yellow: var(--rl-yellow);
@@ -112,14 +120,6 @@ body.theme-light:not(.light-chrome) .modal {
 	--color-purple-rgb: var(--rl-violet-rgb); --color-pink-rgb: var(--rl-magenta-rgb);
 	--code-background: #1a3038;
 	color: var(--text-normal);
-}
-body.theme-light .jetty.is-sidebar .jetty-tab.is-active,
-body.theme-light .jetty-pinned-tab.is-active,
-body.theme-dark .jetty.is-sidebar .jetty-tab.is-active,
-body.theme-dark .jetty-pinned-tab.is-active {
-	background: var(--rl-selected);
-	color: var(--text-normal);
-	box-shadow: var(--rl-selected-ring);
 }
 .jetty[hidden] { display: none; }
 .jetty.is-peek {
@@ -132,7 +132,7 @@ body.theme-dark .jetty-pinned-tab.is-active {
 .jetty.is-peek:not(.is-window-width), .jetty.is-pinned:not(.is-window-width) {
 	--jetty-readable-width: max(720px, calc(var(--file-line-width) + 2 * var(--space-6)));
 	width: min(100%, var(--jetty-readable-width)); margin-inline: auto;
-	border-inline: var(--border-width) solid color-mix(in srgb, var(--rl-blue) 65%, var(--rl-border-subtle));
+	border-inline: var(--border-width) solid var(--rl-line);
 	border-radius: 0 0 var(--radius-l) var(--radius-l);
 }
 .jetty.is-pinned:not(.is-window-width) { align-self: center; }
@@ -145,20 +145,13 @@ body.theme-dark .jetty-pinned-tab.is-active {
 .jetty.is-sidebar .jetty-mode { display: none; }
 .jetty.is-sidebar .jetty-head {
 	height: var(--header-band); flex-shrink: 0; gap: var(--space-1); padding: 0 var(--space-1) 0 var(--space-2);
-	border-bottom: none; box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--rl-hairline);
+	border-bottom: none;
 }
-.jetty.is-sidebar .jetty-head:focus-within { box-shadow: inset 0 calc(-1 * var(--border-width)) 0 rgba(var(--rl-blue-rgb), 0.55); }
 .jetty.is-sidebar .jetty-prefix { height: calc(var(--control-h) - var(--space-1)); padding: 0 var(--space-2); font-size: var(--text-xs); }
 .jetty.is-sidebar input.jetty-input { min-width: 0; height: 100%; font-size: var(--text-md); text-overflow: ellipsis; }
-.jetty.is-sidebar .jetty-tabs {
-	height: var(--subheader-band); flex-shrink: 0; flex-wrap: nowrap; align-items: center; gap: var(--space-1);
-	padding: 0 var(--space-2); overflow-x: auto; scrollbar-width: none;
-	border-bottom: var(--border-width) solid var(--rl-hairline);
-}
+.jetty.is-sidebar .jetty-tabs { height: var(--subheader-band); flex-shrink: 0; flex-wrap: nowrap; }
 .jetty.is-sidebar .jetty-tabs::-webkit-scrollbar { display: none; }
-.jetty.is-sidebar .jetty-tab {
-	flex-shrink: 0; height: calc(var(--subheader-band) - var(--space-2)); padding: 0 var(--space-2); font-size: var(--text-sm);
-}
+.jetty.is-sidebar .jetty-tab { flex-shrink: 0; height: calc(var(--subheader-band) - var(--space-1)); }
 .jetty.is-sidebar .jetty-tab-key { display: none; }
 .jetty.is-sidebar .jetty-tab:not(.is-active):has(.jetty-tab-icon) { width: var(--control-h); padding: 0; justify-content: center; }
 .jetty.is-sidebar .jetty-tab:not(.is-active):has(.jetty-tab-icon) .jetty-tab-title { display: none; }
@@ -179,14 +172,14 @@ body.theme-dark .jetty-pinned-tab.is-active {
 /* Collapsed edge rail when the Jetty itself is docked as a left or right sidebar. */
 .jetty-sidebar-rail {
 	display: flex; flex-direction: column; align-items: center; flex: 0 0 auto; width: var(--header-band);
-	padding: 0; background: var(--rl-base0);
+	padding: 0; background: var(--rl-chrome);
 }
 .jetty-sidebar-rail[hidden] { display: none; }
-.jetty-sidebar-rail.mod-left { border-right: var(--border-width) solid var(--rl-border-subtle); }
-.jetty-sidebar-rail.mod-right { border-left: var(--border-width) solid var(--rl-border-subtle); }
+.jetty-sidebar-rail.mod-left { border-right: var(--border-width) solid var(--rl-line); }
+.jetty-sidebar-rail.mod-right { border-left: var(--border-width) solid var(--rl-line); }
 .jetty-sidebar-rail-top, .jetty-pinned-rail-top {
 	display: flex; align-items: center; justify-content: center; width: 100%; height: var(--header-band); flex-shrink: 0;
-	box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--rl-hairline);
+	box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--rl-line);
 }
 
 /* Pinned Jetty plank sidebars (sidebars.ts): drag any plank tab to a workspace edge to pin it. */
@@ -197,7 +190,7 @@ body.theme-dark .jetty-pinned-tab.is-active {
 .jetty-pinned-sidebar[hidden] { display: none; }
 .jetty-pinned-sidebar.mod-left { border-right: var(--border-width) solid var(--rl-border-subtle); }
 .jetty-pinned-sidebar.mod-right { border-left: var(--border-width) solid var(--rl-border-subtle); }
-.jetty-pinned-sidebar.is-collapsed { width: var(--header-band); background: var(--rl-base0); }
+.jetty-pinned-sidebar.is-collapsed { width: var(--header-band); background: var(--rl-chrome); }
 .jetty-pinned-sidebar.is-collapsed .jetty-pinned-pane,
 .jetty-pinned-sidebar.is-collapsed .jetty-pinned-resize { display: none; }
 .jetty-pinned-sidebar:not(.is-collapsed) .jetty-pinned-rail { display: none; }
@@ -220,32 +213,18 @@ body.theme-dark .jetty-pinned-tab.is-active {
 
 .jetty-pinned-pane { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
 .jetty-pinned-head {
-	display: flex; align-items: center; gap: var(--space-1); height: var(--header-band); flex-shrink: 0;
-	padding: 0 var(--space-1) 0 var(--space-2); background: var(--rl-base0);
-	box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--rl-hairline);
+	display: flex; align-items: stretch; gap: var(--space-1); height: var(--header-band); flex-shrink: 0;
+	padding: 0 var(--space-1) 0 var(--space-2); background: var(--rl-chrome);
+	box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--rl-line);
 }
-.jetty-pinned-tabs {
-	display: flex; align-items: center; gap: var(--space-1); flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none;
-}
+.jetty-pinned-tabs { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .jetty-pinned-tabs::-webkit-scrollbar { display: none; }
-.jetty-pinned-tab {
-	display: inline-flex; align-items: center; gap: var(--space-1); height: var(--control-h); flex: 0 0 auto; max-width: 160px;
-	padding: 0 var(--space-2); border: none; border-radius: var(--radius-m); box-shadow: none; background: transparent;
-	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-muted); cursor: var(--cursor);
-}
 .jetty-pinned-tab:not(.is-active):has(.jetty-tab-icon) { width: var(--control-h); padding: 0; justify-content: center; }
 .jetty-pinned-tab:not(.is-active):has(.jetty-tab-icon) .jetty-pinned-tab-title { display: none; }
-.jetty-pinned-tab:hover:not(.is-active) { color: var(--text-normal); background: var(--rl-hover); }
-.jetty-pinned-tab.is-active {
-	color: var(--text-normal);
-	background: var(--rl-selected);
-	box-shadow: var(--rl-selected-ring);
-}
-.jetty-pinned-tab.is-active .jetty-tab-icon { color: var(--rl-blue-text); }
 .jetty-pinned-tab.is-dragging { opacity: 0.45; }
 .jetty-pinned-tab.is-drop-target { outline: 2px solid var(--interactive-accent); outline-offset: -2px; }
 .jetty-pinned-tab-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.jetty-pinned-controls { display: flex; align-items: center; gap: var(--space-1); flex-shrink: 0; }
+.jetty-pinned-controls { display: flex; align-self: center; align-items: center; gap: var(--space-1); flex-shrink: 0; }
 .jetty-pinned-body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: var(--space-1); }
 .jetty-pinned-resize {
 	position: absolute; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 10; touch-action: none;
@@ -282,9 +261,8 @@ body.theme-dark .jetty-pinned-tab.is-active {
 @keyframes jetty-drop { from { transform: translateY(-10px) scale(0.995); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes jetty-lift { from { transform: none; opacity: 1; } to { transform: translateY(-8px); opacity: 0; } }
 
-.jetty-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-3); background: var(--rl-base0); border-bottom: var(--border-width) solid var(--rl-border-subtle); }
+.jetty-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-3); background: var(--rl-chrome); }
 .jetty-head-controls { display: flex; align-items: center; gap: var(--space-1); flex-shrink: 0; }
-.jetty-head:focus-within { border-bottom-color: rgba(var(--rl-blue-rgb), 0.45); }
 .jetty-prefix {
 	flex-shrink: 0; height: auto; padding: var(--space-1) var(--space-2); border: none; border-radius: var(--radius-s); box-shadow: none;
 	font-family: var(--font-monospace); font-weight: var(--font-bold); font-size: var(--text-sm);
@@ -295,31 +273,32 @@ body.theme-dark .jetty-pinned-tab.is-active {
 input.jetty-input { flex: 1; height: var(--header-band); padding: 0; font-family: var(--font-chrome); font-size: var(--text-lg); border: none; background: transparent; box-shadow: none; }
 input.jetty-input:focus { box-shadow: none; }
 
-.jetty-tabs { display: flex; gap: var(--space-1); padding: var(--space-2); scrollbar-width: none; border-bottom: var(--border-width) solid var(--rl-border-subtle); overflow-x: auto; }
+/* Plank rows (at the top, docked at a side, pinned): connected tabs like the workspace's. The row is chrome with a firm
+   line along its foot; the chosen plank takes the Jetty's own colour, framed on three sides, over that line. */
+.jetty-tabs, .jetty-pinned-tabs {
+	display: flex; align-items: flex-end; gap: 0; padding: var(--space-1) var(--space-2) 0; scrollbar-width: none; overflow-x: auto;
+	background: var(--rl-chrome); box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--rl-line);
+}
+.jetty-pinned-tabs { padding: var(--space-1) 0 0; box-shadow: none; }
 .jetty-tabs::-webkit-scrollbar { display: none; }
-.jetty-tab {
-	display: flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); height: auto;
-	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-muted); background: transparent; border: none; box-shadow: none;
-	border-radius: var(--radius-m); cursor: var(--cursor);
+.jetty-tab, .jetty-pinned-tab {
+	position: relative; display: flex; align-items: center; gap: var(--space-1); height: var(--control-h); padding: 0 var(--space-2);
+	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-muted); background: transparent; box-shadow: none;
+	border: var(--border-width) solid transparent; border-bottom: none; border-radius: var(--radius-m) var(--radius-m) 0 0; cursor: var(--cursor);
 }
-.jetty-tab:hover:not(.is-active) { color: var(--text-normal); background: var(--rl-hover); }
-.jetty-tab.is-active {
-	color: var(--text-normal);
-	background: var(--rl-selected);
-	box-shadow: var(--rl-selected-ring);
+.jetty-tab:hover:not(.is-active), .jetty-pinned-tab:hover:not(.is-active) { color: var(--text-normal); background: var(--rl-chrome-hover); }
+.jetty-tab.is-active, .jetty-pinned-tab.is-active {
+	z-index: 1; color: var(--text-normal); font-weight: var(--font-medium); background: var(--rl-bg-alt); border-color: var(--rl-line);
 }
-.jetty-tab.is-active .jetty-tab-icon { color: var(--rl-blue-text); }
-.jetty.is-sidebar .jetty-tab.is-active {
-	color: var(--text-normal);
-	background: var(--rl-selected);
-	box-shadow: var(--rl-selected-ring);
+.jetty-tab.is-active .jetty-tab-icon, .jetty-pinned-tab.is-active .jetty-tab-icon { color: var(--rl-blue-text); }
+.jetty-pinned-tab { height: calc(var(--header-band) - var(--space-1)); flex: 0 0 auto; max-width: 160px; }
+/* Searching: the results come from everywhere, not the plank, so the plank isn't shown as chosen; a short accent line
+   marks the one Escape goes back to. */
+.jetty-tabs.is-searching .jetty-tab.is-active {
+	color: var(--text-muted); font-weight: var(--font-normal); background: transparent; border-color: transparent;
+	box-shadow: inset 0 -2px 0 rgba(var(--rl-blue-rgb), 0.5);
 }
-.jetty.is-sidebar .jetty-tab.is-active .jetty-tab-icon { color: var(--rl-blue-text); }
-/* Searching: the results come from everywhere, not the plank, so the plank isn't shown as chosen; a faint line marks
-   the one Escape goes back to. */
-.jetty-tabs.is-searching .jetty-tab.is-active,
-.jetty.is-sidebar .jetty-tabs.is-searching .jetty-tab.is-active { color: var(--text-muted); background: transparent; border-color: transparent; border-radius: var(--radius-m) var(--radius-m) 0 0; box-shadow: inset 0 -2px 0 rgba(var(--rl-blue-rgb), 0.38); }
-.jetty-tabs.is-searching .jetty-tab.is-active .jetty-tab-icon, .jetty.is-sidebar .jetty-tabs.is-searching .jetty-tab.is-active .jetty-tab-icon { color: inherit; }
+.jetty-tabs.is-searching .jetty-tab.is-active .jetty-tab-icon { color: inherit; }
 .jetty-tab-icon { display: flex; }
 .jetty-tab-icon svg { width: var(--icon-sm); height: var(--icon-sm); }
 .jetty-option-icon svg { width: var(--jetty-icon); height: var(--jetty-icon); }
@@ -498,7 +477,7 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 	display: flex; align-items: center; gap: var(--space-1); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
 	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-normal); white-space: nowrap;
 	background: color-mix(in srgb, var(--rl-bg-alt) 94%, transparent); backdrop-filter: blur(12px) saturate(1.15);
-	border: var(--border-width) solid color-mix(in srgb, var(--rl-border-strong) 55%, var(--rl-border-subtle));
+	border: var(--border-width) solid var(--rl-line);
 	border-radius: var(--radius-l); box-shadow: var(--rl-shadow);
 }
 .jetty-hint-close { margin-left: var(--space-2); }
@@ -518,7 +497,7 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 	position: fixed; z-index: 95; width: min(320px, calc(100vw - 2 * var(--space-3))); max-height: min(420px, calc(100vh - 2 * var(--space-4)));
 	display: flex; flex-direction: column; overflow: hidden;
 	background: color-mix(in srgb, var(--rl-bg-alt) 96%, transparent); backdrop-filter: blur(14px) saturate(1.15);
-	border: var(--border-width) solid color-mix(in srgb, var(--rl-border-strong) 45%, var(--rl-border-subtle));
+	border: var(--border-width) solid var(--rl-line);
 	border-radius: var(--radius-l); box-shadow: var(--rl-shadow);
 	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-normal);
 }
@@ -702,21 +681,22 @@ body.is-dragging-table-part, body.is-dragging-table-part * { cursor: grabbing !i
 	display: flex; flex: 1 0 var(--stack-width); flex-direction: row; position: sticky;
 	left: calc(var(--stack-before) * var(--spine-width));
 	right: calc(var(--stack-after) * var(--spine-width) - var(--stack-width) + var(--spine-width));
-	background: var(--rl-bg); border-left: var(--border-width) solid var(--rl-border-subtle); box-shadow: var(--rl-stack-shadow);
+	background: var(--rl-bg); border-left: var(--border-width) solid var(--rl-line); box-shadow: var(--rl-stack-shadow);
 }
 .workspace-tabs.mod-stacked .workspace-leaf > .workspace-leaf-content { flex: 1; min-width: 0; }
 .workspace-leaf-spine {
 	flex: 0 0 var(--spine-width); writing-mode: vertical-rl; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 	padding: var(--space-2) 0; font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-muted);
-	cursor: var(--cursor); border-right: var(--border-width) solid var(--rl-hairline); display: flex; align-items: center;
+	background: var(--rl-chrome); cursor: var(--cursor); border-right: var(--border-width) solid var(--rl-line); display: flex; align-items: center;
 }
 .workspace-leaf-spine-title { flex: 1; min-height: 0; overflow: hidden; text-overflow: ellipsis; }
 .workspace-leaf-spine-close { flex: none; width: 22px; height: 22px; margin-bottom: var(--space-1); display: flex; align-items: center; justify-content: center; opacity: 0; }
 .is-touch .workspace-leaf-spine-close { width: 32px; height: 32px; }
 .workspace-leaf-spine-close .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .workspace-leaf-spine:hover .workspace-leaf-spine-close, .workspace-leaf.is-stack-active > .workspace-leaf-spine .workspace-leaf-spine-close, .workspace-leaf-spine-close:focus-visible, .is-touch .workspace-leaf-spine-close { opacity: 1; }
-.workspace-leaf-spine:hover { color: var(--rl-blue-text); background: var(--rl-base2); }
-.workspace-leaf.is-stack-active > .workspace-leaf-spine { color: var(--rl-blue-text); box-shadow: inset 2px 0 0 var(--rl-blue); }
+.workspace-leaf-spine:hover { color: var(--text-normal); background: var(--rl-chrome-hover); }
+.workspace-leaf.is-stack-active > .workspace-leaf-spine { color: var(--text-normal); font-weight: var(--font-medium); box-shadow: inset 2px 0 0 var(--rl-blue); }
+.workspace-tabs:not(.mod-active) .workspace-leaf-spine { color: var(--text-faint); }
 
 /* Dialog buttons, one way everywhere: at the right, spaced, the main action last, with room above. */
 .modal-button-container { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }

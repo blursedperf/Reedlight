@@ -10,9 +10,9 @@ body.is-touch { --status-bar-effective: max(var(--status-h), 36px); }
 	gap: var(--space-1);
 	font-family: var(--font-chrome);
 	font-size: var(--text-xs);
-	color: var(--rl-modeline-fg, var(--rl-fg));
-	background: var(--rl-modeline-bg);
-	border-top: var(--border-width) solid var(--rl-hairline);
+	color: var(--rl-fg);
+	background: var(--rl-chrome);
+	border-top: var(--border-width) solid var(--rl-line);
 }
 /* A narrow window: the status bar scrolls within itself rather than making the page wider. */
 .is-compact .status-bar { overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); }
@@ -41,9 +41,9 @@ body.is-touch { --status-bar-effective: max(var(--status-h), 36px); }
 /* The settings gear sits just after the trove's name, and takes over pushing the other items to the right. */
 .status-bar-item.mod-trove:has(+ .mod-settings) { margin-right: 0; }
 .status-bar-item.mod-settings { margin-right: auto; padding: 0 var(--space-1); color: var(--text-muted); }
-.status-bar-item.mod-settings:hover { color: var(--text-normal); background: var(--rl-base1); }
+.status-bar-item.mod-settings:hover { color: var(--text-normal); background: var(--rl-chrome-hover); }
 .status-bar-item.mod-clickable { cursor: var(--cursor); }
-.status-bar-item.mod-clickable:hover { background: var(--rl-base1); color: var(--rl-blue-text); }
+.status-bar-item.mod-clickable:hover { background: var(--rl-chrome-hover); color: var(--text-normal); }
 .status-bar-item .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .status-bar-item.mod-word-count.is-warn { color: var(--rl-orange-text, var(--rl-orange)); }
 .status-bar-item.mod-word-count.is-over { color: var(--rl-red-text, var(--rl-red)); font-weight: var(--font-semibold); }

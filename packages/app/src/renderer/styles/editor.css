@@ -81,5 +81,5 @@ body.heading-rules .cm-line.cm-lp-h2 { border-bottom: 1px solid var(--rl-hairlin
 /* Tooltips in the theme's colours. CodeMirror's own theme (light grey, as the editor is never marked dark) has a
    stronger selector, so this one names the editor and the body to win over it. */
 body .cm-editor .cm-tooltip-section:not(:first-child) { border-top-color: var(--rl-hairline); }
-.cm-tooltip, body .cm-editor .cm-tooltip { background: var(--rl-bg-alt); color: var(--text-normal); border: var(--border-width) solid color-mix(in srgb, var(--rl-border-strong) 55%, var(--rl-border-subtle)) !important; border-radius: var(--radius-l); box-shadow: var(--rl-shadow); font-family: var(--font-interface); font-size: var(--text-sm); user-select: text; }
+.cm-tooltip, body .cm-editor .cm-tooltip { background: var(--rl-bg-alt); color: var(--text-normal); border: var(--border-width) solid var(--rl-line) !important; border-radius: var(--radius-l); box-shadow: var(--rl-shadow); font-family: var(--font-interface); font-size: var(--text-sm); user-select: text; }
 

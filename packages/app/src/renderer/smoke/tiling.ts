@@ -295,13 +295,20 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		if (domOrder.length !== tabs.children.length || tabs.children.some((l, i) => domOrder[i] !== l.tabHeaderEl)) problems.push('the tab strip is out of order with the tabs');
 		await sleep(500);
 		if (tabs.tabsEl.querySelector('.is-closing')) problems.push('a closed tab\'s copy stayed in the strip');
-		// The shown tab lifts as a crisp pill matching the page; hidden tabs sit flush on the strip.
+		// Connected tabs: the shown tab is the page's colour, framed on three sides and open at its foot, standing on the
+		// strip's line so tab and page are one sheet. Hidden tabs have no frame; every tab is one width.
 		workspace.setActiveLeaf(a, { focus: false });
 		await sleep(250); // the tabs' colours ease over
 		const activeStyle = getComputedStyle(a.tabHeaderEl);
 		const hiddenStyle = getComputedStyle(c.tabHeaderEl);
-		if (activeStyle.boxShadow === 'none') problems.push('the shown tab is not elevated');
-		if (hiddenStyle.boxShadow !== 'none') problems.push(`a hidden tab is elevated: ${hiddenStyle.boxShadow}`);
+		const page = getComputedStyle(a.containerEl.querySelector<HTMLElement>('.view-header')!).backgroundColor;
+		if (activeStyle.backgroundColor !== page) problems.push(`the shown tab (${activeStyle.backgroundColor}) is not the page's colour (${page})`);
+		if (activeStyle.borderTopWidth === '0px' || activeStyle.borderLeftStyle === 'none' || activeStyle.borderBottomStyle !== 'none') problems.push('the shown tab is not framed on three sides and open at its foot');
+		if (activeStyle.borderTopColor === activeStyle.backgroundColor) problems.push('the shown tab\'s frame does not show');
+		if (hiddenStyle.borderTopColor !== 'rgba(0, 0, 0, 0)') problems.push(`a hidden tab is framed: ${hiddenStyle.borderTopColor}`);
+		const strip = tabs.headerEl.getBoundingClientRect();
+		if (Math.abs(a.tabHeaderEl.getBoundingClientRect().bottom - strip.bottom) > 0.5) problems.push('the shown tab does not stand on the strip\'s line');
+		if (Math.abs(a.tabHeaderEl.offsetWidth - c.tabHeaderEl.offsetWidth) > 1) problems.push(`tabs differ in width: ${a.tabHeaderEl.offsetWidth} and ${c.tabHeaderEl.offsetWidth}`);
 		a.detach();
 		c.detach();
 		await sleep(80);

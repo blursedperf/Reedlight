@@ -162,7 +162,8 @@ describe('themes', () => {
 	});
 });
 
-import { CONTRAST_PAIRS, contrastFixes, contrastRatio, parseHex, resolveToken } from '../src/themes/contrast';
+import { CHROME_STEP, CONTRAST_PAIRS, contrastFixes, contrastRatio, finishPalette, LINE_CONTRAST, lightness, parseHex, resolveToken, surfaceVars } from '../src/themes/contrast';
+import { readFileSync } from 'node:fs';
 
 describe('contrast', () => {
 	const check = (vars: Record<string, string>) => CONTRAST_PAIRS.filter(([t, s, min]) => {
@@ -172,21 +173,35 @@ describe('contrast', () => {
 	}).map(([t, s]) => `${t} on ${s}`);
 
 	it('every built-in palette meets every pairing once the guard is applied', () => {
-		for (const p of BUILTIN_PALETTES) {
-			const vars = { ...p.vars, ...contrastFixes(p.vars) };
-			expect(check(vars), p.id).toEqual([]);
-		}
+		for (const p of BUILTIN_PALETTES) expect(check(finishPalette(p.vars)), p.id).toEqual([]);
 	});
-	it('leaves palettes that already pass untouched', () => {
-		const dark = BUILTIN_PALETTES.find((p) => p.id === 'crisp-dark')!;
-		const light = BUILTIN_PALETTES.find((p) => p.id === 'crisp-light')!;
-		expect(contrastFixes(dark.vars)).toEqual({});
-		expect(contrastFixes(light.vars)).toEqual({});
+	it('leaves the Crisp palettes as designed', () => {
+		for (const id of ['crisp-dark', 'crisp-light']) {
+			const p = BUILTIN_PALETTES.find((q) => q.id === id)!;
+			expect(contrastFixes({ ...p.vars, ...surfaceVars(p.vars) }), id).toEqual({});
+		}
 	});
 	it('fixes a custom accent that is too light for its text', () => {
 		const crisp = BUILTIN_PALETTES.find((p) => p.id === 'crisp-light')!;
-		const vars = { ...crisp.vars, ...accentVars('#ffee88')! };
-		expect(check({ ...vars, ...contrastFixes(vars) })).toEqual([]);
+		expect(check(finishPalette({ ...crisp.vars, ...accentVars('#ffee88')! }))).toEqual([]);
+	});
+	it('gives every palette the same structure: chrome a clear step from the note, lines at 3:1', () => {
+		for (const p of BUILTIN_PALETTES) {
+			const v = finishPalette(p.vars);
+			const [bg, chrome, line] = ['rl-bg', 'rl-chrome', 'rl-line'].map((t) => parseHex(resolveToken(v, t) ?? '')!);
+			expect(Math.abs(lightness(chrome!) - lightness(bg!)), p.id).toBeGreaterThanOrEqual(CHROME_STEP - 0.01);
+			expect(contrastRatio(line!, bg!), p.id).toBeGreaterThanOrEqual(LINE_CONTRAST - 0.01);
+			// Raised in a dark palette, set back in a light one.
+			expect(lightness(chrome!) > lightness(bg!), p.id).toBe(p.mode === 'dark');
+		}
+	});
+	it("the stylesheet's own Crisp defaults are the surfaces worked out for them", () => {
+		const css = readFileSync(new URL('../../app/src/renderer/styles/tokens.css', import.meta.url), 'utf8');
+		for (const [mode, id] of [['dark', 'crisp-dark'], ['light', 'crisp-light']] as const) {
+			const block = new RegExp(`body\\.theme-${mode} \\{([^}]*)\\}`).exec(css)![1]!;
+			const p = BUILTIN_PALETTES.find((q) => q.id === id)!;
+			for (const [k, v] of Object.entries(surfaceVars(p.vars))) expect(block, `${mode} --${k}`).toContain(`--${k}: ${v};`);
+		}
 	});
 });
 

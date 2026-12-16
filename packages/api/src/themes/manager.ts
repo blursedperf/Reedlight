@@ -4,7 +4,7 @@ import { Events, type EventRef } from '../events';
 import { getActiveIconPack, setIconPack } from '../icons';
 import { Notice } from '../ui';
 import { BUILTIN_PALETTES, type Palette } from './palettes';
-import { contrastFixes, meetContrast, parseHex, resolveToken, toHex } from './contrast';
+import { finishPalette, meetContrast, parseHex, resolveToken, toHex } from './contrast';
 
 export type { Palette };
 
@@ -161,8 +161,8 @@ export class CustomCss extends Events {
 		const darkP = this.getPalette(String(c.darkPalette)) ?? this.getPalette('crisp-dark')!;
 		const lightP = this.getPalette(String(c.lightPalette)) ?? this.getPalette('crisp-light')!;
 		const accent = c.accentColor ? accentVars(String(c.accentColor)) : null;
-		// Each mode's tokens, with the accent, then nudged where a pairing would fall short of WCAG AA.
-		const finish = (vars: Record<string, string>) => { const v = { ...vars, ...(accent ?? {}) }; return { ...v, ...contrastFixes(v) }; };
+		// Each mode's tokens, with the accent and the shared surfaces, then nudged where a pairing would fall short of WCAG AA.
+		const finish = (vars: Record<string, string>) => finishPalette({ ...vars, ...(accent ?? {}) });
 		const light = finish(lightP.vars);
 		// The dark chrome in light mode takes the light mode's accent too (yours, or the palette's).
 		const chrome = darkChromeAccentVars(String(c.accentColor || resolveToken(light, 'rl-blue') || ''));
@@ -195,6 +195,7 @@ export class CustomCss extends Events {
 		setIconPack(String(c.iconSet || 'phosphor'), String(c.iconWeight || 'regular'));
 		const after = getActiveIconPack();
 		body.dataset.iconSet = after.id;
+		body.dataset.iconWeight = after.weight;
 		void before;
 
 		this.app.workspace?.trigger('css-change');

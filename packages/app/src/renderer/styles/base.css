@@ -27,6 +27,10 @@ body.is-resizing * { pointer-events: none; }
 .cm-editor:focus-visible, .cm-scroller:focus-visible, .cm-content:focus-visible { outline: none; }
 
 .svg-icon { width: var(--icon-size, var(--icon-lg)); height: var(--icon-size, var(--icon-lg)); stroke-width: var(--icon-stroke); flex-shrink: 0; }
+/* A filled set's shapes take a thin outline of their own colour, unless the chosen weight is already heavy. */
+body:not([data-icon-weight="bold"], [data-icon-weight="fill"], [data-icon-weight="duotone"]) .svg-icon[fill="currentColor"] > path {
+	stroke: currentColor; stroke-width: var(--icon-fill-boost); stroke-linejoin: round;
+}
 /* Phosphor only ships a left-docked sidebar icon; mirror it so right-sidebar icons face right. */
 .svg-icon.icon-panel-right.icon-set-phosphor { transform: scaleX(-1); }
 .u-muted { color: var(--text-muted); }
@@ -43,23 +47,24 @@ button {
 	font: inherit;
 	font-size: var(--text-sm);
 	color: var(--text-normal);
-	background: var(--rl-base1);
-	border: var(--border-width) solid var(--rl-border-subtle);
+	/* Controls are filled with the chrome and framed by a firm line. */
+	background: var(--rl-chrome);
+	border: var(--border-width) solid var(--rl-line);
 	border-radius: var(--radius-m);
-	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 1px rgba(0, 0, 0, 0.06);
+	box-shadow: none;
 	white-space: nowrap;
 	cursor: var(--cursor);
 }
-button:hover { background: var(--rl-base2); border-color: var(--rl-border-strong); }
+button:hover { background: var(--rl-chrome-hover); border-color: var(--rl-border-strong); }
 button:disabled { opacity: 0.5; cursor: default; }
 button.mod-cta {
 	background: var(--interactive-accent); color: var(--text-on-accent); border-color: transparent; font-weight: var(--font-semibold);
-	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.16);
+	box-shadow: none;
 }
 button.mod-cta:hover { background: var(--interactive-accent-hover); border-color: transparent; }
 button.mod-warning {
 	background: var(--rl-red); color: var(--rl-base0); border-color: transparent; font-weight: var(--font-semibold);
-	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 0, 0, 0.16);
+	box-shadow: none;
 }
 body.theme-light button.mod-warning { background: var(--rl-red-text, var(--rl-red)); color: #ffffff; }
 button.mod-warning:hover { background: color-mix(in srgb, var(--rl-red) 84%, black); border-color: transparent; }
@@ -72,7 +77,7 @@ input[type="text"], input[type="search"], input[type="number"], input[type="pass
 	font-size: var(--text-sm);
 	color: var(--text-normal);
 	background: var(--background-modifier-form-field);
-	border: var(--border-width) solid var(--rl-border-subtle);
+	border: var(--border-width) solid var(--rl-line);
 	border-radius: var(--radius-m);
 	outline: none;
 }
@@ -109,7 +114,8 @@ select {
 	background-size: 5px 5px;
 	background-repeat: no-repeat;
 }
-select:hover { background-color: var(--rl-base2); }
+select { background-color: var(--rl-chrome); }
+select:hover { background-color: var(--rl-chrome-hover); border-color: var(--rl-border-strong); }
 select option, select optgroup { background: var(--rl-base1); color: var(--text-normal); }
 /* Number boxes: narrow, no spin buttons, the unit after them ("15 minutes"). */
 input[type="number"] { width: 5em; text-align: right; -moz-appearance: textfield; }
@@ -136,7 +142,7 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
 	cursor: var(--cursor);
 }
 .clickable-icon .svg-icon { width: var(--icon-md); height: var(--icon-md); }
-.clickable-icon:hover { background: var(--rl-base2); color: var(--rl-blue-text); }
+.clickable-icon:hover { background: var(--rl-chrome-hover); color: var(--text-normal); }
 .clickable-icon.is-active { color: var(--rl-blue-text); background: rgba(var(--rl-blue-rgb), 0.16); }
 .clickable-icon.is-disabled { opacity: 0.4; pointer-events: none; }
 /* Controls ease between colours on hover, as tabs do. A row the keyboard moves to lights at once (see the

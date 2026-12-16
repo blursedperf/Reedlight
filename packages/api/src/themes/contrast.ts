@@ -10,13 +10,17 @@ export const CONTRAST_PAIRS: [string, string, number, string][] = [
 	['rl-fg', 'rl-bg', 7, 'note text'],
 	['rl-fg', 'rl-bg-alt', 7, 'file tree, popups'],
 	['rl-fg', 'rl-base1', 7, 'buttons'],
-	['rl-text-muted', 'rl-bg-alt', 4.5, 'header line, descriptions'],
-	['rl-text-muted', 'rl-base0', 4.5, 'settings navigation'],
-	['rl-text-faint', 'rl-base0', 4.5, 'inactive tabs, prompt instructions'],
+	['rl-fg', 'rl-chrome', 4.5, 'controls, menus on the chrome'],
+	['rl-text-muted', 'rl-bg', 7, 'header line, breadcrumbs'],
+	['rl-text-muted', 'rl-bg-alt', 7, 'descriptions, popups'],
+	['rl-text-muted', 'rl-chrome', 6, 'tabs, bottom bar, settings navigation'],
+	['rl-text-faint', 'rl-chrome', 4.5, 'unfocused tabs, prompt instructions'],
+	['rl-text-faint', 'rl-bg', 4.5, 'placeholders, counts'],
 	['rl-text-faint', 'rl-bg-alt', 4.5, 'suggestion notes, command prefixes'],
 	['rl-blue-text', 'rl-bg', 4.5, 'active tab, links'],
 	['rl-blue-text', 'rl-bg-alt', 4.5, 'folders, selected rows'],
 	['rl-blue-text', 'rl-base0', 4.5, 'prompt label, key hints'],
+	['rl-blue-text', 'rl-chrome', 4.5, "the iPhone's Jetty button, key hints in the top bar"],
 	['rl-magenta-text', 'rl-bg-alt', 4.5, 'trove title'],
 	['rl-magenta-text', 'rl-base0', 4.5, 'settings group titles'],
 	['rl-magenta-text', 'rl-base1', 4.5, 'property keys'],
@@ -31,7 +35,6 @@ export const CONTRAST_PAIRS: [string, string, number, string][] = [
 	['rl-red-text', 'rl-bg-alt', 4.5, 'errors in popups'],
 	['rl-green-text', 'rl-bg', 4.5, 'italic'],
 	['rl-violet-text', 'rl-bg', 4.5, 'footnotes'],
-	['rl-modeline-fg', 'rl-modeline-bg', 4.5, 'modeline'],
 	['rl-modeline-badge-fg', 'rl-modeline-badge-bg', 4.5, 'modeline badge'],
 	['rl-on-accent', 'rl-blue-fill', 4.5, 'primary buttons'],
 ];
@@ -97,4 +100,55 @@ export function contrastFixes(vars: Record<string, string>): Record<string, stri
 		if (better !== fg) fixed[text] = toHex(better);
 	}
 	return fixed;
+}
+
+/** CIE L* (0 black to 100 white) of a colour: steps in it look alike whatever the palette. */
+export function lightness(c: RGB): number {
+	const y = luminance(c);
+	return y > 216 / 24389 ? 116 * Math.cbrt(y) - 16 : (24389 / 27) * y;
+}
+
+function mix(a: RGB, b: RGB, t: number): RGB {
+	return a.map((v, i) => v + (b[i]! - v) * t) as RGB;
+}
+
+/** `from` moved toward `to` in small steps until `done` says it has gone far enough. */
+function stepToward(from: RGB, to: RGB, done: (c: RGB) => boolean): RGB {
+	for (let t = 0.01; t <= 1.0001; t += 0.01) {
+		// Rounded as it will be written, so the colour kept is the one that was measured.
+		const c = mix(from, to, t).map(Math.round) as RGB;
+		if (done(c)) return c;
+	}
+	return to;
+}
+
+/** How far the chrome (tab strips, the bottom bar, settings' page list, controls) stands from the note, in L*. */
+export const CHROME_STEP = 6;
+/** Structural lines (under the tab strip, between panes, around boxes and popups): WCAG's 3:1 for UI against the note. */
+export const LINE_CONTRAST = 3;
+/** Minor separators (menu dividers, rows within a list): visible, quieter than a structural line. */
+export const HAIRLINE_CONTRAST = 1.9;
+
+/**
+ * The surfaces and lines every palette shares, worked out from its note background and text so that each palette
+ * has the same crisp structure: the chrome a clear step from the note (lighter in a dark palette, darker in a light
+ * one, toward the text colour so it keeps the palette's tint), and lines at fixed contrasts against the note.
+ */
+export function surfaceVars(vars: Record<string, string>): Record<string, string> {
+	const bg = parseHex(resolveToken(vars, 'rl-bg') ?? '');
+	const fg = parseHex(resolveToken(vars, 'rl-fg') ?? '');
+	if (!bg || !fg) return {};
+	const base = lightness(bg);
+	const chrome = stepToward(bg, fg, (c) => Math.abs(lightness(c) - base) >= CHROME_STEP);
+	const line = stepToward(bg, fg, (c) => contrastRatio(c, bg) >= LINE_CONTRAST);
+	const hairline = stepToward(bg, fg, (c) => contrastRatio(c, bg) >= HAIRLINE_CONTRAST);
+	return {
+		'rl-chrome': toHex(chrome), 'rl-line': toHex(line), 'rl-hairline': toHex(hairline), 'rl-border-subtle': toHex(line),
+	};
+}
+
+/** A palette's tokens as the app applies them: its shared surfaces, then nudged where a pairing falls short. */
+export function finishPalette(vars: Record<string, string>): Record<string, string> {
+	const v = { ...vars, ...surfaceVars(vars) };
+	return { ...v, ...contrastFixes(v) };
 }

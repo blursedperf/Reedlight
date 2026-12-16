@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- **A crisper look.** Every part of the window is set apart by a clear step in colour and a firm line: the tab strips,
+  the top bar and the bottom bar are a band of their own (lighter than the note in dark palettes, darker in light
+  ones), and lines between panes, around boxes and around popups are easy to see. Corners are small and square-ish,
+  shadows short, and secondary text and small icons are stronger. Every palette gets the same structure, worked out
+  from its own colours.
+- **Redesigned tabs.** The shown tab is the note's own colour and joins it, like a folder tab; every tab is the same
+  width and has its close button; the panes you are not working in step back, their tabs and header in fainter text.
+  The Jetty's plank row has the same tabs, and the Jetty button in the top bar is drawn as a button.
+- **Settings**: the page list and title bar are a band of their own, the page you are on has an accent bar beside it,
+  and buttons and menus are filled and framed alike.
+- For themes and snippets: `--rl-chrome` (the band colour), `--rl-line` (structural lines, 3:1 against the note) and
+  `--rl-chrome-hover` are new; `--rl-hairline` and `--rl-border-subtle` are now worked out for every palette.
+
 ## v2.0.0
 
 > **Upgrading from 1.x? Read [Moving to Reedlight 2](https://blursedperf.github.io/Reedlight/upgrading) first, and unlock your locked notes in 1.x before you

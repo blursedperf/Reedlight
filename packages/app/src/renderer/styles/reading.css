@@ -18,7 +18,7 @@ body.heading-rules .markdown-rendered h2 { border-bottom: 1px solid var(--rl-hai
 :is(.markdown-rendered, .cm-table-widget) a.is-unresolved { color: var(--text-muted); text-decoration-style: dashed; opacity: 0.9; }
 :is(.markdown-rendered, .cm-table-widget) a.external-link::after { content: " ↗"; font-size: 0.8em; color: var(--text-faint); }
 :is(.markdown-rendered, .cm-table-widget) code { font-family: var(--font-monospace); font-size: 0.88em; color: var(--rl-teal-text); background: var(--rl-base1); border: var(--border-width) solid var(--rl-hairline); border-radius: var(--radius-s); padding: 1px var(--space-1); }
-.markdown-rendered pre { background: var(--rl-base1); border: var(--border-width) solid var(--rl-hairline); border-radius: var(--radius-l); padding: var(--space-3) var(--space-4); overflow: auto; }
+.markdown-rendered pre { background: var(--rl-base1); border: var(--border-width) solid var(--rl-line); border-radius: var(--radius-l); padding: var(--space-3) var(--space-4); overflow: auto; }
 .markdown-rendered pre code { background: none; border: none; padding: 0; color: inherit; }
 .markdown-rendered blockquote { margin: 1em 0; padding: 0.4em 1em; border-left: 3px solid var(--rl-blue); border-radius: 0 var(--radius-m) var(--radius-m) 0; background: rgba(var(--rl-blue-rgb), 0.05); color: var(--text-muted); }
 .markdown-rendered table {

@@ -6,7 +6,7 @@
 .modal-bg { position: absolute; inset: 0; background: var(--rl-scrim); backdrop-filter: blur(2px); }
 .modal, .menu, .suggestion-container {
 	background: var(--rl-bg-alt);
-	border: var(--border-width) solid color-mix(in srgb, var(--rl-border-strong) 55%, var(--rl-border-subtle));
+	border: var(--border-width) solid var(--rl-line);
 	border-radius: var(--radius-l);
 	box-shadow: var(--rl-shadow);
 }
@@ -155,7 +155,7 @@ input.prompt-input:focus { box-shadow: none; }
 	color: var(--text-normal);
 	background: color-mix(in srgb, var(--rl-base0) 93%, transparent);
 	backdrop-filter: blur(12px) saturate(1.15);
-	border: var(--border-width) solid color-mix(in srgb, var(--rl-border-strong) 55%, var(--rl-border-subtle));
+	border: var(--border-width) solid var(--rl-line);
 	border-radius: var(--radius-l);
 	position: relative;
 	padding-left: var(--space-4);

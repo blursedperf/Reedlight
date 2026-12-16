@@ -7,11 +7,11 @@
 .settings-titlebar {
 	display: flex; align-items: center; gap: var(--space-1); height: var(--header-band); flex-shrink: 0; padding: 0 var(--space-4);
 	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-muted);
-	background: var(--rl-base0); border-bottom: var(--border-width) solid var(--rl-hairline);
+	background: var(--rl-chrome); border-bottom: var(--border-width) solid var(--rl-line);
 }
 .settings-titlebar-current { color: var(--rl-blue-text); font-weight: var(--font-semibold); }
 .vertical-tabs-container { display: flex; flex: 1; min-height: 0; }
-.vertical-tab-sidebar { display: flex; flex-direction: column; width: 220px; flex-shrink: 0; background: var(--rl-base0); border-right: var(--border-width) solid var(--rl-hairline); }
+.vertical-tab-sidebar { display: flex; flex-direction: column; width: 220px; flex-shrink: 0; background: var(--rl-chrome); border-right: var(--border-width) solid var(--rl-line); }
 input.settings-search { margin: var(--space-2) var(--space-2) 0; }
 .vertical-tab-header { flex: 1; overflow-y: auto; padding: var(--space-2); }
 .settings-search-group .setting-item-name { cursor: var(--cursor); }
@@ -23,11 +23,13 @@ input.settings-search { margin: var(--space-2) var(--space-2) 0; }
 	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-muted);
 	border-radius: var(--radius-m); cursor: var(--cursor);
 }
-.vertical-tab-nav-item:hover:not(.is-active) { background: var(--rl-hover); color: var(--text-normal); }
+.vertical-tab-nav-item:hover:not(.is-active) { background: var(--rl-chrome-hover); color: var(--text-normal); }
+/* The page you are on: an accent bar at its left and its name in full strength. */
 .vertical-tab-nav-item.is-active {
-	background: var(--rl-selected);
-	color: var(--rl-blue-text);
-	box-shadow: var(--rl-selected-ring);
+	color: var(--text-normal);
+	font-weight: var(--font-medium);
+	border-radius: 0 var(--radius-m) var(--radius-m) 0;
+	box-shadow: inset 2px 0 0 var(--rl-blue);
 }
 .vertical-tab-content-container { flex: 1; overflow-y: auto; scrollbar-gutter: stable; padding: var(--space-2) var(--space-8) var(--space-8); }
 /* A narrow window (an iPhone): settings fill the screen; the pages are a row of tabs along the top, under the
@@ -43,7 +45,7 @@ input.settings-search { margin: var(--space-2) var(--space-2) 0; }
 	min-width: 44px; min-height: 44px;
 }
 .is-compact .vertical-tabs-container { flex-direction: column; }
-.is-compact .vertical-tab-sidebar { width: auto; border-right: none; border-bottom: var(--border-width) solid var(--rl-hairline); }
+.is-compact .vertical-tab-sidebar { width: auto; border-right: none; border-bottom: var(--border-width) solid var(--rl-line); }
 .is-compact .vertical-tab-header { display: flex; flex: none; gap: var(--space-1); padding-bottom: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); }
 .is-compact .vertical-tab-header::-webkit-scrollbar { display: none; }
 .is-compact .vertical-tab-header-group-title { display: none; }
@@ -55,7 +57,7 @@ input.settings-search { margin: var(--space-2) var(--space-2) 0; }
 .is-compact .vertical-tab-content .setting-item:not(.setting-item-heading) .setting-item-control { width: auto; }
 .is-compact .vertical-tab-content .setting-item:not(.setting-item-heading):has(select, textarea, input[type="text"], input[type="search"], input:not([type]), input[type="range"]) .setting-item-control { flex-basis: 100%; justify-content: stretch; }
 
-.setting-item { display: flex; align-items: center; gap: var(--space-4); padding: var(--setting-pad) 0; border-top: var(--border-width) solid var(--rl-hairline); }
+.setting-item { display: flex; align-items: center; gap: var(--space-4); padding: var(--setting-pad) 0; border-top: var(--border-width) solid var(--rl-line); }
 .setting-item:first-child, .setting-item-heading + .setting-item { border-top: none; }
 .setting-item.is-disabled { opacity: 0.55; }
 .setting-item-heading { border-top: none; padding-top: var(--space-6); padding-bottom: var(--space-1); }
