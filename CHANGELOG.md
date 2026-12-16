@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **No line under the top bar.** The top bar with the Jetty button and the tab strip below it are one band of chrome.
+
 ## v2.1.2
 
 - **The Jetty button closes the Jetty when it is open.** Clicking it closed the Jetty and opened it again at once.
