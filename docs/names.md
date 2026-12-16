@@ -30,7 +30,7 @@ listed there with its reason; a new one needs a reason too, and the Phase 5 entr
 | The tasks plugin | Tasks | `tasks` (`plugins/tasks`, plank `tasks:tasks`) | | Task Docket | 4.5 | done |
 | Locked notes | | `reedlight-locked`, `reedlight-encrypted v1`, AAD `reedlight-note-v1` | | `fen-locked` and the earlier formats | 2.3, 4.6 | done |
 | Linux package and command | | `reedlight` | | `fen`, `quire`, `docketeer`, `caselore`, `obiterism` | 2.6, 5.2 | done (no replaces list: uninstall `fen` by hand) |
-| Desktop app id | | `io.github.blursedperf.fen` | `io.github.blursedperf.reedlight` | | 5.3 | to do |
+| Desktop app id | | `io.github.blursedperf.reedlight` | | `io.github.blursedperf.fen` | 5.3 | done (Windows: uninstall the old app first) |
 | iOS bundle id and iCloud container | | `io.github.blursedperf.fen`, `iCloud.io.github.blursedperf.fen` | `io.github.blursedperf.reedlight`, `iCloud.io.github.blursedperf.reedlight` | `…obiterism` container | 2.2, 5.4 | 2.2 done (the Mac no longer looks there) |
 | Xcode project | | `packages/ios/Fen/`, `FenTests/` | `packages/ios/Reedlight/`, `ReedlightTests/` | | 5.5 | to do |
 
