@@ -20,7 +20,7 @@ const appDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages', '
 // The Electron binary itself (the electron package's export is its path): npx is a .cmd script on Windows, which
 // Node runs only through a shell.
 // FEN_APP=<path to a packaged Fen> times that instead, as installed (its app.asar), not the source.
-const packaged = process.env.FEN_APP ?? process.env.OBITERISM_APP;
+const packaged = process.env.FEN_APP;
 const electron = packaged ?? createRequire(join(appDir, 'package.json'))('electron');
 const args = [...(packaged ? [] : ['.']), '--bench', `--homebase=${dir}`];
 const xvfb = process.platform === 'linux' && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY;

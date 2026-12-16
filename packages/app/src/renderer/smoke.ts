@@ -3518,7 +3518,7 @@ function startupTimes(): Record<string, number> {
 
 /**
  * Screenshot tour (npm run shots): the main surfaces in several palettes, densities and icon sets,
- * for design review. Files go to QUIRE_SMOKE_OUT.
+ * for design review. Files go to FEN_SMOKE_OUT.
  */
 export async function runShots(app: App): Promise<void> {
 	if (app.host.app.isStoreShots) { await runStoreShots(app); return; }

@@ -39,7 +39,7 @@ const xcode = (simulator, only, env) => run('xcodebuild', [
 	'-derivedDataPath', join(here, 'Fen', 'build'), 'CODE_SIGNING_ALLOWED=NO', '-quiet',
 	...(only ? [`-only-testing:FenTests/SmokeTests/${only}`] : []),
 ], env);
-const sim = process.env.FEN_SIMULATOR ?? process.env.OBITERISM_SIMULATOR;
+const sim = process.env.FEN_SIMULATOR;
 if (store) {
 	for (const s of STORE) {
 		console.log(`Store screenshots: ${s.device} on ${s.simulator}`);

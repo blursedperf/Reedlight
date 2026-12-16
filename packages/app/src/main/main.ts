@@ -450,7 +450,7 @@ function registerIpc() {
 	// Screenshot mode: the renderer asks for a capture of the window as it is now.
 	ipcMain.handle('smoke:capture', async (_e, name: string) => {
 		if (!SMOKE || !win || !/^[a-z0-9-]+$/.test(name)) return null;
-		const dir = process.env.FEN_SMOKE_OUT ?? process.env.OBITERISM_SMOKE_OUT ?? process.env.QUIRE_SMOKE_OUT ?? os.tmpdir();
+		const dir = process.env.FEN_SMOKE_OUT ?? os.tmpdir();
 		await fsp.mkdir(dir, { recursive: true });
 		const file = path.join(dir, `${name}.png`);
 		await fsp.writeFile(file, (await captureFrame()).toPNG());
@@ -675,7 +675,7 @@ async function finishSmoke(report: Record<string, unknown>) {
 		let mainFetchBlocked = false;
 		try { await session.defaultSession.fetch('https://example.com/'); } catch { mainFetchBlocked = true; }
 		// The screenshot is for review, not a check: a capture that fails (some CI GPUs) is reported only.
-		let shot: string | null = path.join(process.env.FEN_SMOKE_OUT ?? process.env.OBITERISM_SMOKE_OUT ?? process.env.QUIRE_SMOKE_OUT ?? os.tmpdir(), 'fen-smoke.png');
+		let shot: string | null = path.join(process.env.FEN_SMOKE_OUT ?? os.tmpdir(), 'fen-smoke.png');
 		let screenshotError: string | null = null;
 		try {
 			if (win) await fsp.writeFile(shot, (await captureFrame()).toPNG());
