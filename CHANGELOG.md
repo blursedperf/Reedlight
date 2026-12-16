@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.1.0
 
 - **A crisper look.** Every part of the window is set apart by a clear step in colour and a firm line: the tab strips,
   the top bar and the bottom bar are a band of their own (lighter than the note in dark palettes, darker in light
