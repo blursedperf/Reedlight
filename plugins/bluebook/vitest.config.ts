@@ -4,7 +4,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
 	resolve: {
 		alias: {
-			"@fen/api": fileURLToPath(new URL("./test/fen-stub.ts", import.meta.url)),
+			"@fen/api": fileURLToPath(new URL("../../test/api-stub.ts", import.meta.url)),
 		},
 	},
 	test: {
