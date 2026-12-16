@@ -223,6 +223,8 @@
 .aglc-status-warning-count { color: var(--text-warning); }
 .aglc-status-clean { color: var(--text-success); }
 .aglc-status-next { color: var(--text-muted); }
+/* The Preview button: pressed while the page preview is open. */
+.status-bar-item.aglc-status-preview.is-active { color: var(--text-accent); }
 
 /* Page preview */
 .workspace-leaf-content[data-type="aglc4-page-preview"] .view-content.aglc-pv-view {

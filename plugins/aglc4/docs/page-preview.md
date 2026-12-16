@@ -1,6 +1,6 @@
 # Page preview
 
-**Show or hide AGLC4 page preview** (**Super+Alt+P**, ⌥⌘P on a Mac, or the book icon) shows the active note as Word will paginate it: A4 pages with each footnote at the bottom of the page that cites it. It opens in a pane of its own beside the note (beside the note itself, not the footnote pane), and the same key hides it again. It follows the note you are editing and updates as you type. Use the toolbar to zoom in and out, fit the page to the pane, or refresh.
+**Show or hide AGLC4 page preview** (**Super+Alt+P**, ⌥⌘P on a Mac, the **Preview** button in the bottom bar while an AGLC4 note has the focus, or the book icon) shows the active note as Word will paginate it: A4 pages with each footnote at the bottom of the page that cites it. It opens in a pane of its own beside the note (beside the note itself, not the footnote pane), and the same key hides it again. It follows the note you are editing and updates as you type. Use the toolbar to zoom in and out, fit the page to the pane, or refresh.
 
 The preview keeps your place:
 

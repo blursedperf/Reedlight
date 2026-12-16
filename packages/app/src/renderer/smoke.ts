@@ -40,6 +40,7 @@ const WIDE_ONLY: [string, string][] = [
 	['AGLC4: page preview', 'the page preview needs a page\'s width beside the note'],
 	['AGLC4: the footnote pane is a strip', 'a phone writes footnotes in the note itself'],
 	['AGLC4: the page preview follows', 'the page preview needs a page\'s width beside the note'],
+	['AGLC4: the bottom bar', 'the page preview needs a page\'s width beside the note'],
 	['header bands line up across columns', 'one column at a time'],
 	['custom panels:', 'panels are arranged and made on a wider window'],
 	['drag and drop:', 'panels are arranged on a wider window'],
@@ -2590,6 +2591,32 @@ export async function runSmoke(app: App): Promise<void> {
 		const shown = await until(() => document.querySelectorAll('.aglc-pv-page').length > 1, 15000);
 		workspace.setActiveLeaf(main, { focus: true });
 		return (marked && !!clip && went && hidden && shown) || `marked=${marked} clip=${!!clip} went=${went} hidden=${hidden} shown=${shown}`;
+	});
+	await check('AGLC4: the bottom bar\'s Preview button shows for an AGLC4 note and hides and shows the preview', async () => {
+		const main = workspace.getLeavesOfType('markdown').find((l) => (l.view as MarkdownView).file?.basename === 'AGLC4 example essay');
+		if (!main) return 'no essay open';
+		workspace.setActiveLeaf(main, { focus: true });
+		await sleep(50);
+		const btn = document.querySelector<HTMLElement>('.status-bar-item.aglc-status-preview');
+		if (!btn) return 'no Preview button';
+		const shown = btn.style.display !== 'none';
+		const pressed = btn.classList.contains('is-active');
+		btn.click();
+		const hidden = await until(() => workspace.getLeavesOfType('aglc4-page-preview').length === 0, 2000);
+		const unpressed = !btn.classList.contains('is-active');
+		btn.click();
+		const back = await until(() => document.querySelectorAll('.aglc-pv-page').length > 1, 15000);
+		// Another kind of tab (version history) hides it.
+		commands.executeCommandById(`${id}:show-version-history`);
+		await until(() => !!workspace.getLeavesOfType('aglc4-version-history')[0], 3000);
+		const history = workspace.getLeavesOfType('aglc4-version-history')[0];
+		if (history) workspace.setActiveLeaf(history, { focus: true });
+		await sleep(50);
+		const hiddenElsewhere = btn.style.display === 'none';
+		history?.detach();
+		await sleep(80);
+		workspace.setActiveLeaf(main, { focus: true });
+		return (shown && pressed && hidden && unpressed && back && hiddenElsewhere) || `shown=${shown} pressed=${pressed} hidden=${hidden} unpressed=${unpressed} back=${back} hiddenElsewhere=${hiddenElsewhere}`;
 	});
 	await check('AGLC4: page preview and version history open beside the note, as PDFs do', async () => {
 		const preview = workspace.getLeavesOfType('aglc4-page-preview')[0];

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A Preview button in the bottom bar.** While an AGLC4 note has the focus, **Preview** in the bottom bar shows the note's pages beside it, and hides them again; it stays highlighted while the preview is open.
 - **The Charter of the United Nations in the bibliography.** The Charter and the Statute of the International Court of Justice, cited by their names alone, are now listed under Treaties; before, they were left out.
 - **Better first suggestion.** After an author and a title, the next-element list now leads with what that kind of source needs next (a journal article's year, a book's publication details) rather than a cross-reference to an earlier footnote.
 - **The AGLC4 page preview keeps your place.** As you move through a note, the paragraph or footnote the cursor is in is marked in the margin of its page and scrolled into view; click a paragraph, a footnote number or a footnote on a page to go to it in the note. **Show or hide AGLC4 page preview** (⌥⌘P on a Mac, Super+Alt+P elsewhere, or the book icon) now hides it too, and it always opens in a pane of its own beside the note, never over another note or beside the footnote pane. It no longer shows a note that has closed or been deleted, or one AGLC4 is off for.

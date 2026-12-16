@@ -1,4 +1,4 @@
-import { type App, type Editor, MarkdownView, exportedNotice, type Menu, Modal, Notice, Platform, Plugin, Setting, SuggestModal, type TAbstractFile, TFile, type WorkspaceLeaf, normalizePath, setIcon } from '@fen/api';
+import { type App, type Editor, MarkdownView, exportedNotice, formatHotkey, type Menu, Modal, Notice, Platform, Plugin, Setting, SuggestModal, type TAbstractFile, TFile, type WorkspaceLeaf, normalizePath, setIcon } from '@fen/api';
 import type { EditorView } from '@codemirror/view';
 import { type DocumentAnalysis, analyseDocument, applyFixes } from './aglc/document';
 import { suggestNext } from './aglc/citation';
@@ -163,6 +163,8 @@ export default class Aglc4Plugin extends Plugin {
 	readonly history = new HistoryManager(this.app, () => this.settings, (file) => this.settings.historyScope === 'all' || this.enabledFor(file));
 	/** True while the status bar shows that the active note is off. */
 	private statusOff = false;
+	/** The bottom bar's Preview button, shown while an AGLC4 note (or its page preview) has the focus. */
+	private previewBtn: HTMLElement | null = null;
 
 	async onload() {
 		await this.loadSettings();
@@ -216,6 +218,18 @@ export default class Aglc4Plugin extends Plugin {
 		});
 		this.updateStatusVisibility();
 
+		this.previewBtn = this.addStatusBarItem();
+		this.previewBtn.addClass('mod-clickable', 'aglc-status-preview');
+		this.previewBtn.setAttribute('role', 'button');
+		this.previewBtn.setAttribute('tabindex', '0');
+		setIcon(this.previewBtn.createSpan({ cls: 'status-bar-item-icon' }), 'book-open');
+		this.previewBtn.createSpan({ text: 'Preview' });
+		this.previewBtn.hide();
+		this.registerDomEvent(this.previewBtn, 'click', () => { void this.togglePreview(); });
+		this.registerDomEvent(this.previewBtn, 'keydown', (e: KeyboardEvent) => {
+			if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void this.togglePreview(); }
+		});
+
 		this.registerView(PAGE_PREVIEW_VIEW, (leaf) => new PagePreviewView(leaf, {
 			exportOptions: (file) => this.exportOptions(file),
 			enabled: (file) => this.enabledFor(file),
@@ -225,9 +239,11 @@ export default class Aglc4Plugin extends Plugin {
 
 		this.addCommands();
 
-		this.registerEvent(this.app.workspace.on('active-leaf-change', () => { void this.onLeafChange(); }));
+		this.registerEvent(this.app.workspace.on('active-leaf-change', () => { void this.onLeafChange(); this.updatePreviewButton(); }));
+		// Turning AGLC4 on or off for a note (its "aglc" property) shows or hides the Preview button.
+		this.registerEvent(this.app.metadataCache.on('changed', (file: TFile) => { if (file === this.app.workspace.getActiveFile()) this.updatePreviewButton(); }));
 		// The footnote pane serves one note: it closes when that note is closed or another opens in its place.
-		this.registerEvent(this.app.workspace.on('layout-change', () => this.checkFootnotePane()));
+		this.registerEvent(this.app.workspace.on('layout-change', () => { this.checkFootnotePane(); this.updatePreviewButton(); }));
 		this.registerEvent(this.app.workspace.on('file-open', () => this.checkFootnotePane()));
 		this.registerEvent(this.app.workspace.on('file-menu', (menu: Menu, file: TAbstractFile) => {
 			if (file instanceof TFile && file.extension === 'docx') {
@@ -250,6 +266,7 @@ export default class Aglc4Plugin extends Plugin {
 			this.customSets.set(file.path, { ...set, path: file.path, sources: [file.path], description: `Custom prompt set (${file.path})` });
 		}));
 		this.app.workspace.onLayoutReady(() => {
+			this.updatePreviewButton();
 			this.lastFile = this.app.workspace.getActiveFile();
 			void this.loadCustomSets();
 		});
@@ -561,6 +578,26 @@ export default class Aglc4Plugin extends Plugin {
 		}
 		if (next) part(null, `next: ${next}`, 'aglc-status-next');
 		this.statusEl.toggleClass('aglc-status-errors', errors > 0);
+	}
+
+	/**
+	 * Show the Preview button while an AGLC4 note has the focus, or its page preview does (so the button can hide
+	 * it again); mark it pressed while the preview is open.
+	 */
+	private updatePreviewButton() {
+		const btn = this.previewBtn;
+		if (!btn) return;
+		const view = this.app.workspace.activeLeaf?.view;
+		const open = this.app.workspace.getLeavesOfType(PAGE_PREVIEW_VIEW).length > 0;
+		const show = (view instanceof MarkdownView && this.enabledFor(view.file)) || (open && view instanceof PagePreviewView);
+		btn.toggle(show);
+		btn.toggleClass('is-active', open);
+		btn.setAttribute('aria-pressed', String(open));
+		const cmd = this.app.commands.findCommand(`${this.manifest.id}:page-preview`);
+		const key = cmd ? this.app.commands.hotkeysFor(cmd)[0] : undefined;
+		const label = `${open ? 'Hide' : 'Show'} the page preview${key ? ` (${formatHotkey(key)})` : ''}`;
+		btn.setAttribute('aria-label', label);
+		btn.setAttribute('title', label);
 	}
 
 	private updateStatusVisibility() {
@@ -1378,6 +1415,7 @@ export default class Aglc4Plugin extends Plugin {
 		await this.saveData(this.settings);
 		this.app.workspace.trigger('word-count-change');
 		this.updateStatusVisibility();
+		this.updatePreviewButton();
 		this.refreshEditors();
 		for (const leaf of this.app.workspace.getLeavesOfType(PAGE_PREVIEW_VIEW)) {
 			if (leaf.view instanceof PagePreviewView) leaf.view.rerender();
