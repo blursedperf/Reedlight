@@ -6,7 +6,7 @@
  * The checks are in smoke/, one file for each area, run in this order: later checks depend on what earlier ones
  * leave behind.
  */
-import { type App, MarkdownView, Platform, type TFile, topModal } from '@fen/api';
+import { type App, MarkdownView, Platform, type TFile } from '@fen/api';
 import { type Check, type CheckResult, keyboardAway, sleep, startupTimes, until, WIDE_ONLY } from './smoke/harness';
 import { noteChecks } from './smoke/notes';
 import { mediaChecks } from './smoke/media';
@@ -16,6 +16,7 @@ import { spellingChecks } from './smoke/spelling';
 import { previewChecks } from './smoke/preview';
 import { commandChecks } from './smoke/commands';
 import { aglc4Checks } from './smoke/aglc4';
+import { layoutChecks } from './smoke/layout';
 import { docketChecks } from './smoke/jetty';
 import { tilingChecks } from './smoke/tiling';
 import { lockingChecks } from './smoke/locking';
@@ -54,157 +55,7 @@ export async function runSmoke(app: App): Promise<void> {
 	await previewChecks(app, check);
 	await commandChecks(app, check);
 	await aglc4Checks(app, check, notices);
-
-	// Alignment (polish plan): bands line up across the three columns, in every density.
-	const visible = (root: Element | null, sel: string) => [...(root?.querySelectorAll<HTMLElement>(sel) ?? [])].find((e) => e.offsetParent !== null) ?? null;
-	// With the sidebars gone, the columns are the panes: split once so there are two to compare.
-	const firstLeaf = workspace.activeLeaf!;
-	const secondLeaf = await workspace.duplicateLeaf(firstLeaf, 'vertical');
-	await sleep(100);
-	const columns = () => workspace.rootTabs().map((t) => t.containerEl);
-	for (const density of ['compact', 'comfortable', 'spacious'] as const) {
-		await app.setConfig('density', density);
-		await sleep(50);
-		await check(`header bands line up across columns (${density})`, () => {
-			const tabs = columns().map((c) => visible(c, '.workspace-tab-header-container')?.getBoundingClientRect().bottom);
-			const heads = columns().map((c) => visible(c, '.view-header')?.getBoundingClientRect().bottom);
-			const same = (xs: (number | undefined)[]) => xs.every((x) => x !== undefined && Math.abs(x - xs[0]!) < 0.5);
-			return (same(tabs) && same(heads)) || `tab strips ${tabs.join('/')} · header lines ${heads.join('/')}`;
-		});
-	}
-	await app.setConfig('density', 'comfortable');
-	secondLeaf.detach();
-	await sleep(50);
-	await check('dialogs: a full-width text field has room for its focus ring at the sides', async () => {
-		const file = vault.getMarkdownFiles()[0]!;
-		commands.executeCommandById('app:rename-file', { file });
-		await sleep(100);
-		const input = document.querySelector<HTMLInputElement>('.modal input');
-		const content = input?.closest<HTMLElement>('.modal-content');
-		const modal = input?.closest<HTMLElement>('.modal');
-		let detail = 'no field';
-		let ok = false;
-		if (input && content && modal) {
-			input.focus();
-			const r = input.getBoundingClientRect();
-			const c = content.getBoundingClientRect();
-			const m = modal.getBoundingClientRect();
-			// The scroll box is the content's border box; the ring is 2px outside the field.
-			const room = Math.min(r.left - c.left, c.right - r.right);
-			ok = room >= 2;
-			detail = `room=${room} field ${Math.round(r.left - m.left)}px from the dialog edge`;
-		}
-		topModal()?.close();
-		return ok || detail;
-	});
-	await check('settings controls share one column', async () => {
-		app.setting.openTabById('appearance');
-		await sleep(50);
-		const widths = [...document.querySelectorAll<HTMLElement>('.vertical-tab-content .setting-item:not(.setting-item-heading):not(.mod-buttons) .setting-item-control')].filter((e) => !e.querySelector(':scope > button, :scope > select + select')).map((e) => Math.round(e.getBoundingClientRect().width));
-		app.setting.close();
-		return (widths.length > 5 && widths.every((w) => w === widths[0])) || widths.join(',');
-	});
-	await check('the fonts shipped with Reedlight load, and are the defaults', async () => {
-		const families = ['Inter', 'JetBrains Mono', 'Source Serif 4'];
-		for (const f of families) { await document.fonts.load(`16px "${f}"`, 'Mabo ā'); await document.fonts.load(`italic 16px "${f}"`, 'Mabo'); }
-		const loaded = families.map((f) => [...document.fonts].filter((x) => x.family.replace(/"/g, '') === f && x.status === 'loaded').length);
-		const ui = getComputedStyle(document.body).getPropertyValue('--font-interface');
-		const mono = getComputedStyle(document.body).getPropertyValue('--font-monospace');
-		return (loaded.every((n) => n >= 3) && /^\s*"Inter"/.test(ui) && /^\s*"JetBrains Mono"/.test(mono)) || `loaded=${loaded.join(',')} ui=${ui} mono=${mono}`;
-	});
-	await check('fonts are chosen from the installed fonts, with a sample', async () => {
-		if (Platform.isMobileApp) return { skip: 'iPhone and iPad offer only the fonts Reedlight ships' };
-		const fonts = ((await app.host.app.fonts?.()) ?? []).filter((f) => !['Inter', 'JetBrains Mono', 'Source Serif 4'].includes(f.family));
-		app.setting.openTabById('appearance');
-		await sleep(100);
-		const row = [...document.querySelectorAll<HTMLElement>('.setting-item.mod-font')].find((r) => r.textContent?.includes('Interface font'));
-		const sel = row?.querySelector('select');
-		const opts = sel ? [...sel.options].map((o) => o.value) : [];
-		const pick = fonts[0]?.family;
-		let applied = true;
-		if (sel && pick) {
-			sel.value = pick;
-			sel.dispatchEvent(new Event('change'));
-			await sleep(100);
-			applied = app.config.interfaceFont === pick && document.body.style.getPropertyValue('--font-interface').includes(pick) && !!row?.querySelector<HTMLElement>('.setting-font-sample')?.style.fontFamily.includes(pick);
-			await app.setConfig('interfaceFont', '');
-		}
-		app.setting.close();
-		const listed = fonts.every((f) => opts.includes(f.family)) && opts[0] === '' && opts.at(-1)?.endsWith('other');
-		return (fonts.length > 0 && listed && applied) || `fonts=${fonts.length} options=${opts.length} applied=${applied}`;
-	});
-	await check('the title bar is a setting of this computer: saved in the app, not the pond; a pond\'s old choice moves across', async () => {
-		if (Platform.isMobileApp) return { skip: 'iPhone and iPad have no title bar' };
-		const problems: string[] = [];
-		const appJson = `${vault.configDir}/app.json`;
-		const pondBefore = (await vault.adapter.exists(appJson)) ? await vault.adapter.read(appJson) : null;
-		const before = (await app.host.app.getConfig()).windowFrame;
-		await app.host.app.setConfig({ windowFrame: 'hidden' });
-		app.setting.openTabById('appearance');
-		await sleep(150);
-		const select = document.querySelector<HTMLSelectElement>('.setting-item.mod-title-bar select');
-		if (!select) problems.push('no title bar choice');
-		else {
-			if (select.value !== 'hidden') problems.push(`it showed ${select.value}, not the app's setting`);
-			select.value = 'native';
-			select.dispatchEvent(new Event('change'));
-			await sleep(150);
-			if ((await app.host.app.getConfig()).windowFrame !== 'native') problems.push('choosing System did not reach the app\'s settings');
-			const pond = (await vault.adapter.exists(appJson)) ? await vault.adapter.read(appJson) : '';
-			if (pond.includes('windowFrame')) problems.push('it was saved in the pond');
-			const again = document.querySelector<HTMLSelectElement>('.setting-item.mod-title-bar select');
-			if (again?.value !== 'native') problems.push(`drawn again, it shows ${again?.value}`);
-		}
-		app.setting.close();
-		// A pond that chose System before the setting moved: its choice moves to the app once, if the app has none.
-		await app.host.app.setConfig({ windowFrame: undefined });
-		await vault.adapter.write(appJson, JSON.stringify({ ...(pondBefore ? JSON.parse(pondBefore) : {}), settingsFormat: 2, windowFrame: 'native' }));
-		await app.loadConfig();
-		if ((await app.host.app.getConfig()).windowFrame !== 'native') problems.push('a pond\'s old choice did not move to the app');
-		if ('windowFrame' in app.config) problems.push('the pond\'s old choice is still read as a pond setting');
-		await app.host.app.setConfig({ windowFrame: 'hidden' });
-		await app.loadConfig();
-		if ((await app.host.app.getConfig()).windowFrame !== 'hidden') problems.push('a pond\'s old choice replaced the app\'s own');
-		if (pondBefore === null) await vault.adapter.remove(appJson); else await vault.adapter.write(appJson, pondBefore);
-		await app.loadConfig();
-		await app.host.app.setConfig({ windowFrame: before });
-		return problems.length === 0 || problems.join('; ');
-	});
-	await check('settings search finds settings on every page', async () => {
-		app.setting.open();
-		app.setting.search('accent');
-		const appearance = [...document.querySelectorAll('.settings-search-results .setting-item-name')].map((e) => e.textContent);
-		app.setting.search('footnote pane');
-		const plugin = document.querySelectorAll('.settings-search-results .setting-item:not(.setting-item-heading)').length;
-		app.setting.search('zzzz-nothing');
-		const none = !!document.querySelector('.settings-search-empty');
-		app.setting.close();
-		return (appearance.includes('Accent colour') && plugin > 0 && none) || `appearance=${appearance.join('|')} plugin=${plugin} none=${none}`;
-	});
-	await check('an empty tab is reused for "open in new tab"', async () => {
-		const blank = workspace.getLeaf('tab');
-		if (blank.view.getViewType() !== 'empty') return 'no blank tab';
-		workspace.setActiveLeaf(blank, { focus: false });
-		const again = workspace.getLeaf('tab');
-		const ok = again === blank;
-		await blank.openFile(vault.getFileByPath('Welcome.md')!);
-		const badge = document.querySelector('.status-bar-badge')?.textContent;
-		blank.detach();
-		if (ok && badge !== 'edit') return `reused, but listeners missed the new view (badge ${badge})`;
-		await sleep(50);
-		return ok || 'a second tab was opened';
-	});
-	await check('modeline badge shows the mode', async () => {
-		const leaf = workspace.getLeavesOfType('markdown')[0];
-		if (!leaf) return 'no note open';
-		workspace.setActiveLeaf(leaf, { focus: true });
-		await sleep(50);
-		const edit = document.querySelector('.status-bar-badge')?.textContent;
-		await (leaf.view as MarkdownView).setMode('preview');
-		const read = document.querySelector('.status-bar-badge')?.textContent;
-		await (leaf.view as MarkdownView).setMode('source');
-		return (edit === 'edit' && read === 'read') || `edit=${edit} read=${read} active=${workspace.activeLeaf?.view.getViewType()}`;
-	});
+	await layoutChecks(app, check);
 
 	// Theming.
 	const cssVar = (name: string) => getComputedStyle(document.body).getPropertyValue(name).trim();
