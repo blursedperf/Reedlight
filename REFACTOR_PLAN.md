@@ -296,6 +296,17 @@ every import, `set-version.mjs`), `fen-workspace`, `window.fen`, the `fen` WebKi
 `quire|docketeer|caselore|obiterism|\bfen\b|docket|homebase|\bponds?\b` outside an allow-list (`CHANGELOG.md` and
 Bluebook's "Docket No.").
 
+**Phase 4 done (2026-12-16).** As built:
+- 4.3 kept the university sense of *subject*, the note property `subject`, Bluebook's `${Subject}`, and the
+  search index's `unit` field; *New subject* and *Lock subject* stay as command aliases.
+- 4.4 left `site/why.md`'s story of ponds for the owner to reword; the guard allows it until then.
+- 4.6 also renamed the settings backups (`settings-<version>.json`), the palette lookup (only `rl-*` keys), the
+  example trove's `.reedlight/`, and the Swift `ReedlightSchemeHandler`. The Swift module, the Xcode project and
+  everything else in Phase 5 still say *Fen*.
+- 4.7 is its own script, `scripts/names-lint.mjs` (run by `npm run lint`), not part of `lint.mjs`: it reads every
+  tracked text file, not only `.ts` and `.mjs`. Each allowed line carries its reason, and the Phase 5 entries say
+  which step removes them.
+
 ### Phase 5: platform identities (outside the repo; do last, together)
 
 These change things no commit can undo. Each needs a manual step from the owner, listed with it. Do them together

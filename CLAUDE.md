@@ -40,7 +40,7 @@ Command names are short; Hotkeys shows a command's section beside it (the Jetty 
 
 ```bash
 npm ci
-npm test          # typecheck, CSS token lint, unit tests (api, app, every plugin), build, iOS web tests, offline audit
+npm test          # typecheck, lint (old names too: scripts/names-lint.mjs), CSS token lint, unit tests (api, app, every plugin), build, iOS web tests, offline audit
 npm run smoke     # builds, then runs the Electron app headless through every end-to-end check (~1 min)
 npm run shots     # screenshots; set REEDLIGHT_SMOKE_OUT=<dir> to choose where they go
 node scripts/shots-diff.mjs <dir> --platform linux   # compare with test/visual/linux/

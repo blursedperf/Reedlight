@@ -13,7 +13,7 @@
     "build": "npm run build -w plugins && npm run build -w @reedlight/app",
     "start": "npm run build && npm start -w @reedlight/app",
     "test": "npm run lint && npm test -w @reedlight/api && npm test -w @reedlight/app && npm test -w plugins && npm run build && npm test -w @reedlight/ios && node scripts/offline-audit.mjs",
-    "lint": "npm run typecheck && node scripts/lint.mjs && node scripts/css-lint.mjs",
+    "lint": "npm run typecheck && node scripts/lint.mjs && node scripts/names-lint.mjs && node scripts/css-lint.mjs",
     "audit": "node scripts/offline-audit.mjs",
     "smoke": "npm run build && npm run smoke -w @reedlight/app",
     "typecheck": "tsc -p packages/api --noEmit && tsc -p packages/app --noEmit && tsc -p packages/ios --noEmit && npm exec -w plugins -- tsc --noEmit",

@@ -8,14 +8,12 @@ The one place that says what each thing is called. `CLAUDE.md` and `AGENTS.md` l
 old names: the owner is the only user and starts fresh (decided 2026-12-16), so a stored name (a folder, a file, a
 settings key, a command id, a file format, an app id) is renamed like any other.
 
-The renames are under way, in the order set out in [`REFACTOR_PLAN.md`](../REFACTOR_PLAN.md). Until a row's rename
-has landed (its *Status* says *done*):
+Every rename inside the repo is done. Only the platform identities (Phase 5 of
+[`REFACTOR_PLAN.md`](../REFACTOR_PLAN.md): the app and bundle ids, the iCloud container and its folder, the Xcode
+project, the settings folder, the Linux package) still say *Fen*; until their step lands, code keeps them as they are.
 
-- **Code keeps the current code name**, in new code too, so the rename stays one mechanical step and the code never
-  mixes two names for one thing.
-- **Text people read uses the visible name in the table.**
-- **Don't add new aliases or compatibility code** for any old name, and don't remove existing ones outside the
-  plan's steps (Phase 2 removes them in reviewed groups).
+`scripts/names-lint.mjs` (part of `npm run lint`) fails on an old name in any tracked file. Each line it allows is
+listed there with its reason; a new one needs a reason too, and the Phase 5 entries go with their steps.
 
 ## The map
 
