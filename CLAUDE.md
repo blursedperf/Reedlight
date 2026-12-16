@@ -1,21 +1,17 @@
-# Reedlight (formerly Fen, Obiterism, Caselore, Docketeer and Quire): notes for coding agents
+# Reedlight: notes for coding agents
 
-**The app is called Reedlight** in everything a person reads (since 1.11.0): window title, product name, installers
-(`Reedlight-*`), the website and guide, the example pond (*Reedlight example*, *Reedlight tour*, *Reedlight guide*),
-the iOS display name, the iCloud folder's name and the GitHub repo (blursedperf/Reedlight since 2026-12-14; it was
-blursedperf/fen, and the local folder may still be `fen`). The rename was shallow, on purpose: the code, the bundle id, `@fen/*`, `window.fen`, `fen://`, `.fen/`, `fen.json`, `FEN_SMOKE_OUT`,
-`fen-locked`, the Xcode project (`packages/ios/Fen`) and the Linux package and command (`fen`) keep the name Fen.
-Two things keep "Fen" because they are stored: the user-data folder (`USER_DATA_NAME` in `user-data.ts`: settings
-in `…/Fen`, `Fen Dev` from source) and the iOS pond places (`iCloud Drive/Fen/…`, `On My iPhone/Fen/…`, keys of the
-saved list and the page's pond path), which the page shows as Reedlight (`displayLocation` in `homebases.ts`).
-Write *Reedlight* in new UI text and docs; keep Fen in code names.
+**Names: read [`docs/names.md`](docs/names.md) first.** One name per thing, the same in the UI and the code, and no
+aliases or migrations for old names (decided 2026-12-16; the owner is the only user and starts fresh). The renames
+are under way in the order of [`REFACTOR_PLAN.md`](REFACTOR_PLAN.md): until a name's step has landed, code keeps its
+current code name (`fen`, `docket`, `homebase`, `panel`, `subject`) and text people read uses the visible name
+(Reedlight, the Jetty, planks, stashes, and *pond* until troves land in step 4.4). Don't add compatibility code for
+old names, and don't remove the existing shims outside the plan's steps.
 
-
-A local-first, offline Markdown notes app for law students: a folder of plain `.md` files (a *pond*), a
-CodeMirror 6 editor with live preview, the **Jetty** (a keyboard-first tray of search and panels; called the Docket until 0.32.7), tiling panes,
-and a plugin API shaped like Obsidian's. GitHub: **blursedperf/Reedlight** (renamed from blursedperf/quire, then
-blursedperf/Docketeer, blursedperf/caselore, blursedperf/obiterism and blursedperf/fen; GitHub redirects the old URLs, but not the website's, which is
-at **blursedperf.github.io/Reedlight**; the site's base path follows the repo's name, from `GITHUB_REPOSITORY`). Default branch: **`master`**. History is kept linear.
+A local-first, offline Markdown notes app for law students: a folder of plain `.md` files (a *pond*, to be renamed
+*trove*), a CodeMirror 6 editor with live preview, the **Jetty** (a keyboard-first tray of search and planks), tiling
+panes, and a plugin API shaped like Obsidian's. GitHub: **blursedperf/Reedlight**; the website is
+**blursedperf.github.io/Reedlight** (its base path follows the repo's name, from `GITHUB_REPOSITORY`). The local
+folder may still be `fen`. Default branch: **`master`**. History is kept linear.
 
 Read `PLAN.md` for the design and its *Offline guarantees*; read **`docs/mobile/PLAN.md`** before any iOS work.
 
@@ -23,50 +19,23 @@ Read `PLAN.md` for the design and its *Offline guarantees*; read **`docs/mobile/
 
 | Path | What |
 |---|---|
-| `packages/api` | `@fen/api`: the plugin API and the renderer's runtime (vault, metadata cache, workspace, editor, live preview, Docket registry). `src/host.ts` is the contract with the platform (`window.fen`). |
-| `packages/app` | Electron app: `src/main` (main process, preload bridge, `homebase-files.ts`, `fen://app/` protocol, network lockdown), `src/renderer` (core UI, Docket, panels, `smoke.ts` end-to-end checks and screenshots), `build.mjs`; `packaging/` holds the icon and entitlements |
+| `packages/api` | `@fen/api`: the plugin API and the renderer's runtime (vault, metadata cache, workspace, editor, live preview, the Jetty's registry in `docket-registry.ts`). `src/host.ts` is the contract with the platform (`window.fen`). |
+| `packages/app` | Electron app: `src/main` (main process, preload bridge, `homebase-files.ts`, `fen://app/` protocol, network lockdown), `src/renderer` (core UI, the Jetty in `docket/` and its planks in `docket/panels/`, `smoke.ts` end-to-end checks and screenshots), `build.mjs`; `packaging/` holds the icon and entitlements |
 | `packages/ios` | `@fen/ios`: the Swift `WKWebView` shell (`Fen/`, `FenTests/`) and its web host bridge (`src/`), in progress (see *Mobile port* below) |
 | `plugins/aglc4` | Built-in plugin: AGLC4 citations (footnotes, checks, Word/HTML/PDF export) |
 | `plugins/bluebook` | Built-in plugin: US Bluebook citations (Whitepages and Bluepages, preview, Word export) |
-| `plugins/task-docket` | Built-in plugin: the Tasks panel in the Docket |
-| `plugins/pomodoro-flashcards` | Built-in plugin: flashcards in notes and case briefs, SM-2 review, a Pomodoro timer, the Study panel in the Docket |
-| `plugins/whole-tree-search` | Built-in plugin: `~` in the Docket searches outlines (`src/parser.ts` is the Obsidian plugin's, as it was) |
+| `plugins/task-docket` | Built-in plugin: the Tasks plank in the Jetty |
+| `plugins/pomodoro-flashcards` | Built-in plugin: flashcards in notes and case briefs, SM-2 review, a Pomodoro timer, the Study plank in the Jetty |
+| `plugins/whole-tree-search` | Built-in plugin: `~` in the Jetty searches outlines (`src/parser.ts` is the Obsidian plugin's, as it was) |
 | `plugins/database` | Built-in plugin: `.base` files (Obsidian Bases' YAML) open as tables of notes by their properties; `src/expr.ts` parses filter expressions by hand (no eval) |
 | `plugins/daily-planner` | Built-in plugin: daily plain-Markdown notes, a **Daily** plank in the Jetty, and a Day/Week/Month workspace tab |
 | `scripts/offline-audit.mjs` | Fails the build on any network API in shipped code |
 | `test/visual/linux/` | Screenshot references compared by CI |
 
-Internal names are Fen's (since 0.27.0): `@fen/*` workspaces, `fen://app/`, `window.fen`,
-the `.fen/` folder in each homebase, `subjects.json` (formerly units), `fen.json`, `--fen-*` CSS tokens,
-`core:subjects`, `FEN_SMOKE_OUT`. Use these in new code.
+Naming, compatibility shims and what each name will become: [`docs/names.md`](docs/names.md).
 
-Keep the old names working; never remove these compatibility shims: the `@obiterism/api` and `@quire/api` import map
-aliases, `window.obiterism` and `window.quire`, `--ob-*` and `--doom-*` CSS fallbacks, `core:units`, automatic
-migration from `.obiterism/`/`.quire/`, `units.json`, and `obiterism.json`/`quire.json`, `OBITERISM_SMOKE_OUT` and
-`QUIRE_SMOKE_OUT`, decryption of v2 (`obiterism-note-v2`) and v1 (`quire-note-v1`) locked notes (new notes are sealed
-as v3), and the `aglc-citations` plugin id. `AGENTS.md` lists the same rules; `docs/mobile/decisions.md` §1 has the
-history and how each old name keeps working.
-
-Ponds were called *homebases* until 0.32.6. Every word a person reads says *pond*, and so do new APIs (`app.pond`,
-`--pond=`); the code still says `homebase` (`homebases.ts`, `HomebaseFS`, `homebaseTemplates`), and these stay as
-they are because they are stored or public: the `core:homebase` panel id, the `app:*-homebase*` command ids, the
-`homebaseTemplates` setting, `app.homebase`, `--homebase=`, and the iOS `homebases` key. Command names are short;
-Hotkeys shows a command's section beside it (the Jetty shows the bare name), and `commandLabel()` drops a "Section: " prefix (a
-plugin's name) the name starts with.
-
-The Jetty was called the *Docket* until 0.32.7. Every word a person reads (labels, tooltips, aria labels, command
-names, the guide) says *Jetty*; the code still says `docket` everywhere, and it stays: the `Docket` class and
-`docket/` folder, `DocketPanel`, `registerDocketPanel`, `docket-*` CSS classes, the `app:docket*` command ids, the
-`docket` hotkey context and settings keys, and the screenshot names. "Docket" stays a search alias of "Open or close
-the Jetty". The **Task Docket** plugin keeps its name, and Bluebook's "Docket number" is the legal term.
-
-The Jetty's *panels* are called **planks**, and *subjects* (the top folders you mark, above topics) are called
-**stashes**, since 0.33.6. Every word a person reads says *plank* and *stash*; the code still says `panel` and
-`subject`/`unit` and stays that way, because much of it is stored or public: `DocketPanel`, `registerDocketPanel`,
-`app.docket.*Panel*`, `docket-panel` CSS classes, `.fen/panels.json`, the `core:subjects` panel id,
-`subjects.json` and its `"subject"` values, and command ids such as `app:arrange-panels` and `app:docket-panel-N`.
-Old words stay as search aliases of renamed commands. A note property named `subject` is the user's own and is
-not renamed; neither is "subject" meaning a university subject in prose.
+Command names are short; Hotkeys shows a command's section beside it (the Jetty shows the bare name), and
+`commandLabel()` drops a "Section: " prefix (a plugin's name) the name starts with.
 
 ## Commands
 

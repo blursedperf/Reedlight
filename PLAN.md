@@ -1,27 +1,30 @@
-# Fen — plan
+# Reedlight — plan
 
-A local-first Markdown notes app in the spirit of Obsidian: a folder of plain `.md` files (a *vault*),
+Names follow [docs/names.md](docs/names.md): code names in this file (`@fen/api`, `fen://`, `.fen/`) are today's,
+and change as the renames in [REFACTOR_PLAN.md](REFACTOR_PLAN.md) land.
+
+A local-first Markdown notes app in the spirit of Obsidian: a folder of plain `.md` files (a *pond*, to be renamed *trove*),
 a fast editor, links between notes, and a plugin API. It runs entirely offline, and that is
 enforced, not just intended. The first plugin is a port of `obsidian-aglc4` (AGLC4 Citations).
 
 ## Goals
 
-1. **Plain files.** A vault is an ordinary folder. Notes are Markdown; app state lives in `<vault>/.quire/`.
+1. **Plain files.** A pond is an ordinary folder. Notes are Markdown; app state lives in `<pond>/.fen/`.
    Nothing is locked in a database.
 2. **Offline by construction.** The app cannot reach the network, even if a plugin tries (see *Offline
    guarantees*).
 3. **Extensible.** Plugins add commands, views, editor extensions (CodeMirror 6), settings, status-bar
-   items, ribbon icons and context-menu items, and can read and write the vault.
+   items, ribbon icons and context-menu items, and can read and write the pond.
 4. **Low porting cost.** The plugin API deliberately follows the shape of the API subset that existing
    plugins use (`Plugin`, `Vault`, `Workspace`, `MarkdownView`, `ItemView`, `Modal`, `SuggestModal`,
-   `EditorSuggest`, `Setting`, `Notice`, …), so a plugin ports by changing its import to `@quire/api`
+   `EditorSuggest`, `Setting`, `Notice`, …), so a plugin ports by changing its import to `@fen/api`
    plus a few touch points, not by being rewritten.
 
 ## Architecture
 
 ```
-quire/
-  packages/api/      @quire/api — the plugin API: runtime classes + types (shared by app and plugins)
+fen/
+  packages/api/      @fen/api — the plugin API: runtime classes + types (shared by app and plugins)
   packages/app/      Electron app: main process, preload bridge, renderer (the UI)
   plugins/aglc4/     first plugin: AGLC4 citations (port of obsidian-aglc4)
 ```
@@ -33,20 +36,20 @@ once the API is stable, because the renderer does not depend on Electron.)
 
 | Process | Responsibility |
 |---|---|
-| **main** | windows, vault folder access (scoped to the vault root), file watching, native dialogs, trash, network block, `quire://` protocol |
-| **preload** | a narrow `contextBridge` API: `fs.*` for vault-relative paths, `dialog.*`, `app.*`. No Node in the renderer. |
-| **renderer** | the app UI and the plugin runtime. Owns the single copy of CodeMirror and `@quire/api`. |
+| **main** | windows, pond folder access (scoped to the pond's root), file watching, native dialogs, trash, network block, `fen://` protocol |
+| **preload** | a narrow `contextBridge` API: `fs.*` for pond-relative paths, `dialog.*`, `app.*`. No Node in the renderer. |
+| **renderer** | the app UI and the plugin runtime. Owns the single copy of CodeMirror and `@fen/api`. |
 
 ### Plugin loading
 
 - A plugin is a folder: `manifest.json`, `main.js` (an **ES module** whose default export is a `Plugin`
   subclass) and an optional `styles.css`. Built-in plugins ship in the app; others go in
-  `<vault>/.quire/plugins/<id>/`.
-- `main.js` is loaded with `import()` from `quire://plugin/<id>/main.js`. Bare imports (`@quire/api`,
+  `<pond>/.fen/plugins/<id>/`, and run only once the pond is trusted on the device.
+- `main.js` is loaded with `import()` from `fen://app/plugins/<id>/main.js`. Bare imports (`@fen/api`,
   `@codemirror/state`, `@codemirror/view`, …) resolve through an **import map** to small shim modules
   that re-export the renderer's own instances, so plugins and the app share one CodeMirror. This needs
   no `eval`, so the Content-Security-Policy can forbid it.
-- Enabled plugins are listed in `<vault>/.quire/plugins.json`; plugin data in `.quire/plugins/<id>/data.json`.
+- Enabled plugins are listed in `<pond>/.fen/plugins.json`; plugin data in `.fen/plugins/<id>/data.json`.
 - Lifecycle: `onload()` → registrations are tracked by `Component` → `onunload()` and automatic cleanup
   when disabled, so a plugin can be turned on and off without a restart.
 
@@ -66,21 +69,21 @@ once the API is stable, because the renderer does not depend on Electron.)
 ## Offline guarantees
 
 1. **Network blocked in the main process.** Every `http(s)`, `ws(s)` and `ftp` request from any
-   renderer is cancelled by `session.webRequest`. Only `quire://`, `file:`-free `data:` and `blob:` load.
-2. **Content-Security-Policy** on the page: `connect-src 'none'`, scripts only from `quire:`, no `unsafe-eval`.
+   renderer is cancelled by `session.webRequest`. Only `fen://`, `data:` and `blob:` load.
+2. **Content-Security-Policy** on the page: `connect-src 'none'`, scripts only from `fen://app` and the import map's hash, no `unsafe-eval`.
 3. **No navigation, no new windows, no permissions:** `will-navigate` is prevented, `window.open` is
    denied, and every permission request (camera, geolocation, notifications…) is refused.
 4. **No auto-update, telemetry or crash upload.** Nothing is configured, and the audit fails if any is added.
 5. **Offline audit** (`npm run audit`) scans the app source, the built bundles and every plugin for
    `fetch`, `XMLHttpRequest`, `WebSocket`, `eval`, `new Function`, `openExternal`, remote URLs in CSS and
    so on (the same rules as the AGLC4 plugin's audit). It is part of `npm test`.
-6. **Smoke test with the network off:** `npm run smoke` boots the app offscreen against a test vault, loads
+6. **Smoke test with the network off:** `npm run smoke` boots the app offscreen against a test pond, loads
    the plugins, runs commands and checks that no request was attempted.
 
 ## Phases
 
 ### Phase 1 — Core app (MVP) ✅ done
-- Open a folder as a vault; recent vaults; reopen the last one on start.
+- Open a folder as a pond; recent ponds; reopen the last one on start.
 - File explorer: tree, new note/folder, rename, delete (to the system trash), context menu with plugin items.
 - Workspace: tabs, splits (side by side and above/below), right sidebar for plugin views.
 - Editor: CodeMirror 6, Markdown/GFM highlighting, headings sized, footnotes and `[[wikilinks]]` styled,
@@ -88,7 +91,7 @@ once the API is stable, because the renderer does not depend on Electron.)
 - Reading view (Ctrl/Cmd+E): Markdown rendered with footnotes and wikilinks, sanitised.
 - Command palette (Ctrl/Cmd+P), quick switcher (Ctrl/Cmd+O), settings (appearance, editor, plugins, plugin tabs).
 - Metadata cache (frontmatter, headings, links, footnotes) and `processFrontMatter`.
-- Plugin runtime with the v0 API above; built-in plugins enabled per vault.
+- Plugin runtime with the v0 API above; built-in plugins enabled per pond.
 - Light and dark themes: the default look follows DoomEsque (doom-crisp-dark / doom-crisp-light palettes,
   modeline status bar, flat tabs with a top accent bar, Treemacs file tree, rainbow Org-style headings, M-x prompt).
 - Offline enforcement, offline audit and smoke test.
@@ -97,7 +100,7 @@ once the API is stable, because the renderer does not depend on Electron.)
 - Port `obsidian-aglc4` 1.16.0 to `plugins/aglc4`:
   - **Unchanged:** `aglc/*`, `footnotes`, `export/*`, `import/*`, `layout/{paginate,metrics,headings,preview}`,
     `history/{store,diff}`, `prompts/{engine,sets}`, `scope`, `example`, `editor/{context,snippet}`.
-  - **Import swap only** (`obsidian` → `@quire/api`): `editor/{extension,guide,suggest}`, `history/{manager,view}`,
+  - **Import swap only** (`obsidian` → `@fen/api`): `editor/{extension,guide,suggest}`, `history/{manager,view}`,
     `layout/view`, `prompts/ui`, `settings`, `main`.
   - Settings use the classic `display()` form; the declarative form is not in API v0.
 - Carry over its test suite (vitest) and offline audit; all must pass.
@@ -114,7 +117,7 @@ Phases 1 and 2 are built and verified:
 - `npm run smoke`: 23 end-to-end checks pass offscreen. The page's `fetch` is refused by the CSP; the
   main process's request is cancelled by the session's network block.
 - Port size: 9 of the plugin's source files differ from the original, and in each the only change is the
-  import line (`obsidian` → `@quire/api`). API changes the port
+  import line (`obsidian` → `@fen/api`). API changes the port
   needed: `appendText`, private-name clashes in base classes (now `_`-prefixed), and a refresh of editor
   extensions when a pane becomes active. The plugin relies on that refresh for its status bar after "open in new tab".
   Since 0.12: `history/view.ts` and `styles.css` also differ, for keyboard navigation of the version history
@@ -129,7 +132,7 @@ Known gaps, deliberately left for later phases:
 
 ### Status (later on 2026-11-24)
 
-- Done: homebase naming, theming (palettes, accent, fonts, density, icon sets, CSS themes and snippets),
+- Done: naming the folder of notes (now a pond, to be a trove), theming (palettes, accent, fonts, density, icon sets, CSS themes and snippets),
   Phosphor icons. See docs/theming.md and docs/design/.
 - Next: the polish plan in docs/design/polish-plan.md (tokens, header bands, explorer grid, rows,
   settings control column).
@@ -144,7 +147,7 @@ Progress:
       tags (nested, with counts; click to search), outline (follows the cursor).
 - [x] `[[` link autocomplete, with `#` for headings.
 - [x] Rename a note updates links to it (since 0.1); workspace layout saved and restored (since 0.1).
-- [x] Customisable hotkeys (Settings → Hotkeys; per homebase in `.quire/hotkeys.json`); vim mode (Editor
+- [x] Customisable hotkeys (Settings → Hotkeys; per pond in `.fen/hotkeys.json`); vim mode (Editor
       settings; `:w`, `:q`, `:wq`; the modeline shows the vim mode).
 - [x] Attachments and embeds: paste or drop files (Files and links → Folder for attachments); pictures shown
       under their embed in the editor; notes, sections and pictures embedded in the reading view (3 levels deep).
@@ -164,7 +167,7 @@ Items:
 - `[[` link autocomplete; rename a note updates links to it.
 - Live preview (render Markdown inline outside the cursor line).
 - Customisable hotkeys; vim mode (the AGLC4 plugin already checks `vault.getConfig('vimMode')`).
-- Workspace layout saved and restored per vault.
+- Workspace layout saved and restored per pond.
 - Attachments: paste/drop images into `attachments/`; embeds `![[...]]`.
 
 ### Phase 4 — Ecosystem
@@ -173,7 +176,7 @@ Items:
 - Port the other local plugins (`legal-core`, `inline-autocomplete`, `task-docket`, `outline-to-draft`,
   `whole-tree-search`, …) — each needs only the API surface it uses; extend API v0 as required.
 - Declarative settings (`getSettingDefinitions`) so settings render natively and are searchable.
-- Theme API and community-style CSS snippets in `.quire/snippets/`.
+- Theme API and community-style CSS snippets in `.fen/snippets/`.
 - Packaging: AppImage/pacman package (Linux), dmg, NSIS (Windows, from 2026-12); reproducible builds with build attestations.
 
 ### Mobile — iPhone and iPad (its own plan)
@@ -192,7 +195,7 @@ The iPhone and iPad app has its own plan, [docs/mobile/PLAN.md](docs/mobile/PLAN
 - `packages/api`: unit tests for vault indexing, path normalisation, frontmatter round-trips, events.
 - `plugins/aglc4`: the original suite (citation corpus, footnotes, export golden files, import, history crash
   simulation, prompts, docs coverage).
-- `npm run smoke`: Electron offscreen boot → open fixture vault → enable plugin → run AGLC4 commands
+- `npm run smoke`: Electron offscreen boot → open fixture pond → enable plugin → run AGLC4 commands
   (create example essay, list problems, export to Word) → screenshot → assert no network attempts and no
   console errors.
 - `npm run audit`: offline audit over everything that ships.
