@@ -244,6 +244,18 @@ a file it does not list). The built `app.css` was byte-identical, apart from the
 along their seams. Lowest priority; can come after Phase 4. *Deferred* until after 4.1, which renames
 `docket.ts` and its folder: splitting first would move the same code twice.
 
+*Done 2026-12-17*, after Phase 5, each file in its own commit, with the same 212 smoke checks in the same order:
+- `tables-editor.ts` (1,582 → 1,033): `tables-ops.ts` (commands, source-mode keys), `tables-cells.ts` (the cells'
+  editing), `tables-boundary.ts` (keys at a table's edges).
+- `workspace.ts` (1,866 → 1,158): a file per class, `workspace-item.ts`, `-split.ts`, `-tabs.ts`, `-leaf.ts`; the
+  imports among them that only name types are `import type`, so none of them runs in a loop at load.
+- `database/src/view.ts` (1,697 → 1,621): `rows.ts` and `file-view.ts`. `DatabaseBody` is one class whose
+  methods share its state; splitting it further (filters, sorts, board) means new classes, not moved code.
+- `jetty/jetty.ts` (1,340 → 1,288): `jetty/render.ts` (marked text, outlines, `revealInList`). The `Jetty` class
+  is in the same place as `DatabaseBody`.
+- `smoke/jetty.ts` (3,478 → 735): `smoke/database.ts`, `smoke/jetty-plugins.ts`, `smoke/planks.ts`, and the
+  helpers in `smoke/jetty-kit.ts`.
+
 ### Phase 4: renames inside the repo
 
 One concept per series, in this order (each is mostly independent; the order keeps later diffs smaller). In each

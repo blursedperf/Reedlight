@@ -11,7 +11,7 @@ tiled tabs replace the sidebars. Written for Checkpoint 0 of `docs/jetty/PLAN.md
 | UI framework | None: plain DOM through an Obsidian-shaped API (`createEl`, `Component`, `Modal`, `Setting`…) | `packages/api/src/` |
 | State | Classes with event emitters (`Vault`, `MetadataCache`, `Workspace`, `CustomCss`, `Spellchecker`); config in `.reedlight/app.json` | `packages/api/src/app.ts` |
 | Editor | CodeMirror 6 (lang-markdown + GFM, live preview, vim via `@replit/codemirror-vim`) | `markdown-view.ts`, `cm-setup.ts`, `live-preview.ts` |
-| Layout | Tree of `WorkspaceSplit` → `WorkspaceTabs` → `WorkspaceLeaf`, with left/right sidedocks; saved to `.reedlight/workspace.json` | `packages/api/src/workspace.ts` |
+| Layout | Tree of `WorkspaceSplit` → `WorkspaceTabs` → `WorkspaceLeaf`, with left/right sidedocks; saved to `.reedlight/workspace.json` | `packages/api/src/workspace*.ts` |
 | Plugins | ES modules loaded from `reedlight://app/plugins/<id>/main.js`; import map shares the app's API and CodeMirror | `app.ts` (`PluginManager`), `plugin.ts` |
 | Tests | Vitest (API 19, AGLC4 565); Electron offscreen smoke test (55 checks); screenshot comparison (32 screens) in CI; offline audit; design-token CSS lint | `packages/api/test`, `plugins/aglc4/test`, `packages/app/src/renderer/smoke.ts`, `scripts/` |
 | Build | esbuild; electron-builder (AppImage, deb, pacman, dmg, zip); GitHub Actions CI and release | `packages/app/build.mjs`, `.github/workflows/` |
@@ -51,7 +51,7 @@ tiled tabs replace the sidebars. Written for Checkpoint 0 of `docs/jetty/PLAN.md
 | Element | Functions | Code |
 |---|---|---|
 | Ribbon (left strip) | App: quick switcher, command palette, new note. Plugins: version history, page preview. Bottom: open another trove, settings | `workspace.ts`, `core.ts` |
-| Tab strips | Tabs per pane, new tab (+), close (×, middle-click), context menu (close, split right, split down) | `workspace.ts` |
+| Tab strips | Tabs per pane, new tab (+), close (×, middle-click), context menu (close, split right, split down) | `workspace-tabs.ts` |
 | Header line | View title and view actions (reading view toggle, explorer buttons, plugin buttons) | `view.ts` |
 | Status bar (modeline) | Mode badge (EDIT/READ/vim mode), word/character count, toggle sidebars, AGLC4 problem count (click lists problems) | `core.ts`, AGLC4 `main.ts` |
 | Command palette (Mod+P), quick switcher (Mod+O) | Fuzzy lists of commands and files | `core.ts` |

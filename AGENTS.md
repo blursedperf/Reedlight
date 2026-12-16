@@ -24,7 +24,7 @@ npm run bench       # Build and run scripts/bench.mjs
 ```
 
 ## 3. Architecture & Directory Map
-- `packages/api/src/` — `@reedlight/api`: plugin API and renderer runtime (`app.ts`, `vault.ts`, `workspace.ts`, `editor.ts`, `live-preview.ts`, `jetty-registry.ts`, `host.ts` contract for `window.reedlight`, `cite/`, `lock/`, `themes/`).
+- `packages/api/src/` — `@reedlight/api`: plugin API and renderer runtime (`app.ts`, `vault.ts`, `workspace*.ts`, `editor.ts`, `live-preview.ts`, `jetty-registry.ts`, `host.ts` contract for `window.reedlight`, `cite/`, `lock/`, `themes/`).
 - `packages/app/src/main/` — Electron main process (`main.ts`, `preload.ts`, `trove-files.ts`, `icloud.ts`, `user-data.ts`, `reedlight://app/` protocol, network lockdown).
 - `packages/app/src/renderer/` — Core UI (`main.ts`, `core.ts`, `styles/` (the stylesheet, joined into `app.css` by `build.mjs`), `tiling.ts`, `locking.ts`, `smoke.ts` (end-to-end checks, by area in `smoke/`), `stashes-{model,store}.ts`, `jetty/` + `jetty/planks/`, `pdf/`).
 - `packages/ios/` — Native Swift `WKWebView` shell (`Reedlight/{App,Bridge,Trove,Lockdown,Scheme}`, `ReedlightTests/`) and web host bridge (`src/{boot,host,start}.ts`).
