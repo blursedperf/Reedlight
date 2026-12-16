@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **A new palette, Reedlight.** The app's own story: very light, crisp blue notes, deeper blue bars and accents, and a
+  Jetty, sidebars and dialogs of brown timber. Choose it in Settings → Appearance → Light palette.
+- **For themes:** a light palette can bring its own dark Jetty and dialogs (`chrome` beside `vars`) and its own
+  `rl-chrome`; lines are still worked out for it.
 - **A new task's text is typed after its box.** **Make or tick task** (⌘Enter, or the keyboard bar on iPhone) leaves
   the cursor after "- [ ] ", not before the dash; a cursor in the text keeps its place.
 - **A note opens with the cursor after the bullet or task box under its heading.** When the line under a note's first

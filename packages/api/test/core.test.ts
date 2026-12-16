@@ -141,13 +141,31 @@ describe('themes', () => {
 		expect(darkChromeAccentVars('nope')).toBeNull();
 	});
 	it('has complete palettes', () => {
-		expect(BUILTIN_PALETTES).toHaveLength(18);
-		// Optional: heading colours (without them, the accent, magenta, violet, orange, green and teal) and a blue for
-		// plugins apart from the accent (without it, the accent).
-		const tokens = (vars: Record<string, string>) => Object.keys(vars).filter((k) => !/^(?:h[1-6]-color|color-blue(?:-rgb)?)$/.test(k)).sort();
+		expect(BUILTIN_PALETTES).toHaveLength(19);
+		// Optional: heading colours (without them, the accent, magenta, violet, orange, green and teal), a blue for
+		// plugins apart from the accent (without it, the accent), and a chrome colour of its own (without it, worked out).
+		const tokens = (vars: Record<string, string>) => Object.keys(vars).filter((k) => !/^(?:h[1-6]-color|color-blue(?:-rgb)?|rl-chrome)$/.test(k)).sort();
 		const keys = tokens(BUILTIN_PALETTES[0]!.vars);
 		for (const p of BUILTIN_PALETTES) expect(tokens(p.vars)).toEqual(keys);
 		expect(BUILTIN_PALETTES.filter((p) => p.mode === 'dark')).toHaveLength(10);
+	});
+
+	it('a light palette\'s own dark chrome (Reedlight\'s timber Jetty) is readable and has firm lines', async () => {
+		const { contrastRatio, parseHex } = await import('../src/themes/contrast');
+		const withChrome = BUILTIN_PALETTES.filter((p) => p.chrome);
+		expect(withChrome.map((p) => p.id)).toEqual(['reedlight']);
+		for (const p of withChrome) {
+			const c = (k: string) => parseHex(p.chrome![k]!)!;
+			const ratio = (a: string, b: string) => contrastRatio(c(a), c(b));
+			expect(p.mode).toBe('light');
+			for (const surface of ['rl-bg', 'rl-bg-alt', 'rl-chrome']) {
+				expect(ratio('rl-fg', surface)).toBeGreaterThanOrEqual(7);
+				expect(ratio('rl-text-muted', surface)).toBeGreaterThanOrEqual(6);
+				expect(ratio('rl-text-faint', surface)).toBeGreaterThanOrEqual(4.5);
+			}
+			expect(ratio('rl-line', 'rl-bg')).toBeGreaterThanOrEqual(3);
+			expect(p.chrome!['text-normal']).toBe(p.chrome!['rl-fg']);
+		}
 	});
 
 	it('a palette\'s own heading colours are readable and all different', async () => {

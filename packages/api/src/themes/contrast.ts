@@ -143,7 +143,8 @@ export function surfaceVars(vars: Record<string, string>): Record<string, string
 	const line = stepToward(bg, fg, (c) => contrastRatio(c, bg) >= LINE_CONTRAST);
 	const hairline = stepToward(bg, fg, (c) => contrastRatio(c, bg) >= HAIRLINE_CONTRAST);
 	return {
-		'rl-chrome': toHex(chrome), 'rl-line': toHex(line), 'rl-hairline': toHex(hairline), 'rl-border-subtle': toHex(line),
+		// A palette may choose its own chrome (Reedlight's deeper blue); lines are worked out for every palette.
+		'rl-chrome': parseHex(vars['rl-chrome'] ?? '') ? vars['rl-chrome']! : toHex(chrome), 'rl-line': toHex(line), 'rl-hairline': toHex(hairline), 'rl-border-subtle': toHex(line),
 	};
 }
 

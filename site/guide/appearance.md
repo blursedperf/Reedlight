@@ -7,13 +7,14 @@ is under **Appearance**.
 
 ## Palettes
 
-Eighteen colour palettes, one chosen for dark mode and one for light, and **Mode** picks light, dark, or whatever your
+Nineteen colour palettes, one chosen for dark mode and one for light, and **Mode** picks light, dark, or whatever your
 computer uses.
 
 - **Dark**: Crisp Dark (the default: luminous aqua-teal on deep slate), Doom One, Doom Vibrant, Dracula, Tokyo Night,
   Gruvbox, Cyberpunk, Retro Terminal, Suit and Tie, Chambers Dark.
 - **Light**: Crisp Light (the default: pure white editor beside a deep slate-teal sidebar and vivid teal accents),
-  Doom One Light, Nord Light, Gruvbox Light, Solarized Light, Tomorrow Day, Suit and Tie Light, Chambers Light.
+  Reedlight (the app's own story: very light, crisp blue notes, deeper blue bars and accents, and a Jetty of brown
+  timber), Doom One Light, Nord Light, Gruvbox Light, Solarized Light, Tomorrow Day, Suit and Tie Light, Chambers Light.
 
 <div class="shots">
 

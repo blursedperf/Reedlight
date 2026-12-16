@@ -69,12 +69,12 @@ const DARK_CHROME = 'body.theme-light:not(.light-chrome) :is(.jetty, .jetty-side
 const DARK_CHROME_SURFACE: [number, number, number] = [0x13, 0x25, 0x2c];
 
 /** The accent for the dark chrome in light mode: the same colour, lightened only as far as reading it there needs. */
-export function darkChromeAccentVars(hex: string): Record<string, string> | null {
+export function darkChromeAccentVars(hex: string, surface: [number, number, number] = DARK_CHROME_SURFACE): Record<string, string> | null {
 	const rgb = parseHex(hex);
 	if (!rgb) return null;
-	const fill = meetContrast(rgb, DARK_CHROME_SURFACE, 3);
-	const text = meetContrast(rgb, DARK_CHROME_SURFACE, 4.5);
-	const hover = meetContrast(text, DARK_CHROME_SURFACE, 7);
+	const fill = meetContrast(rgb, surface, 3);
+	const text = meetContrast(rgb, surface, 4.5);
+	const hover = meetContrast(text, surface, 7);
 	const on = luminance(fill) > 0.45 ? '#061b1e' : '#ffffff';
 	const [f, t, h] = [toHex(fill), toHex(text), toHex(hover)];
 	return {
@@ -165,8 +165,11 @@ export class CustomCss extends Events {
 		const finish = (vars: Record<string, string>) => finishPalette({ ...vars, ...(accent ?? {}) });
 		const light = finish(lightP.vars);
 		// The dark chrome in light mode takes the light mode's accent too (yours, or the palette's).
-		const chrome = darkChromeAccentVars(String(c.accentColor || resolveToken(light, 'rl-blue') || ''));
-		const css = block('body.theme-dark', finish(darkP.vars)) + block('body.theme-light', light) + (chrome ? block(DARK_CHROME, chrome) : '');
+		// A light palette may bring its own dark chrome (Reedlight's timber Jetty): the accent is measured against it.
+		const own = lightP.chrome ?? {};
+		const surface = parseHex(own['rl-bg'] ?? '') ?? DARK_CHROME_SURFACE;
+		const chrome = { ...own, ...(darkChromeAccentVars(String(c.accentColor || resolveToken(light, 'rl-blue') || ''), surface) ?? {}) };
+		const css = block('body.theme-dark', finish(darkP.vars)) + block('body.theme-light', light) + (Object.keys(chrome).length ? block(DARK_CHROME, chrome) : '');
 		if (!this.paletteEl) this.paletteEl = document.head.createEl('style', { attr: { id: 'reedlight-palette' } });
 		this.paletteEl.textContent = css;
 		body.dataset.paletteDark = darkP.id;
