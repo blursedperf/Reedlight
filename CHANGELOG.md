@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The Charter of the United Nations in the bibliography.** The Charter and the Statute of the International Court of Justice, cited by their names alone, are now listed under Treaties; before, they were left out.
+- **Better first suggestion.** After an author and a title, the next-element list now leads with what that kind of source needs next (a journal article's year, a book's publication details) rather than a cross-reference to an earlier footnote.
 - **The AGLC4 page preview keeps your place.** As you move through a note, the paragraph or footnote the cursor is in is marked in the margin of its page and scrolled into view; click a paragraph, a footnote number or a footnote on a page to go to it in the note. **Show or hide AGLC4 page preview** (⌥⌘P on a Mac, Super+Alt+P elsewhere, or the book icon) now hides it too, and it always opens in a pane of its own beside the note, never over another note or beside the footnote pane. It no longer shows a note that has closed or been deleted, or one AGLC4 is off for.
 - **The footnote pane is a strip, and follows its note.** It takes about a quarter of the note's height instead of half. Moving the cursor onto a footnote number in the text shows that footnote in the pane; **Jump between footnote and reference** goes to the pane and back. The pane closes when its note closes or another note opens in its place, and on Escape in a footnote you have not written anything in; **Close footnote pane** closes it at any time.
 - **Read a footnote from its number.** Hovering a footnote number in an AGLC4 note shows the footnote's text and how many problems it has, with **Edit footnote** to go to it.

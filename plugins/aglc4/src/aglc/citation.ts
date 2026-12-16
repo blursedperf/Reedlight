@@ -319,6 +319,8 @@ export interface Suggestion {
 	replaceLength: number;
 	/** The element typed last, which this follows (eg "series"). */
 	after?: string;
+	/** How many elements of its kind of source the text already has: the kind it fits further is more likely. */
+	matched?: number;
 }
 
 const FINISH: Suggestion = { label: 'End footnote', hint: 'Close the footnote with a full stop (AGLC4 r 1.1.4)', source: '', insert: '.', required: false, replaceLength: 0 };
@@ -373,8 +375,9 @@ export function suggestNext(before: string): Suggestion[] {
 			}
 		}
 	}
-	// Required elements first, so the "next required element" leads.
-	return out.sort((a, b) => Number(b.required) - Number(a.required));
+	// Required elements first, so the "next required element" leads; among them, the kind of source the text fits
+	// furthest: after "Jane Smith, 'Title' " a journal article's year, before a cross-reference to a footnote.
+	return out.sort((a, b) => Number(b.required) - Number(a.required) || (b.matched ?? 0) - (a.matched ?? 0));
 }
 
 /** The next elements for a citation body (no signal), from every kind of source it may be. */
@@ -416,7 +419,7 @@ function suggestFor(body: string, hasSignal: boolean): Suggestion[] {
 			const key = `${el.insert}|${replaceLength}`;
 			if (!seen.has(key)) {
 				seen.add(key);
-				out.push({ label: el.label, hint: el.hint, source: r.spec.label, insert: el.insert, required: !el.optional, replaceLength, after: lastId });
+				out.push({ label: el.label, hint: el.hint, source: r.spec.label, insert: el.insert, required: !el.optional, replaceLength, after: lastId, matched: r.elements.length });
 			}
 			if (!el.optional) break;
 		}
@@ -424,7 +427,7 @@ function suggestFor(body: string, hasSignal: boolean): Suggestion[] {
 			for (const s of [FINISH, ANOTHER]) {
 				if (!seen.has(s.insert)) {
 					seen.add(s.insert);
-					out.push({ ...s, source: r.spec.label, after: lastId });
+					out.push({ ...s, source: r.spec.label, after: lastId, matched: r.elements.length });
 				}
 			}
 		}

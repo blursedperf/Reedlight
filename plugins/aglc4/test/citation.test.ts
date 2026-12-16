@@ -122,6 +122,12 @@ describe('flags incorrect and incomplete citations', () => {
 
 describe('suggests the next element', () => {
 	const next = (t: string) => nextRequired(t)?.label;
+	it('puts the kind of source the text fits furthest first', () => {
+		// An author and an article title: the article's year, not a cross-reference to an earlier footnote.
+		const first = suggestNext("Jane Smith, 'The Title' ").find((s) => s.replaceLength === 0)!;
+		expect([first.label, first.source]).toEqual(['Year', 'Journal article']);
+		expect(nextRequired('Jane Smith, *Principles* ')?.label).toBe('Publication details');
+	});
 	it('case', () => {
 		expect(next('*Mabo v Queensland [No 2]*')).toBe('Year');
 		expect(next('*Mabo v Queensland [No 2]* (1992)')).toBe('Law report series');
