@@ -131,7 +131,7 @@ jobs:
             macOS) app=mac/Reedlight.app/Contents/MacOS/Reedlight ;;
             Windows) app=win-unpacked/Reedlight.exe ;;
             Linux)
-              app=$(ls -d linux-*unpacked | head -1)/fen
+              app=$(ls -d linux-*unpacked | head -1)/reedlight
               sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
               sudo apt-get install -y xvfb > /dev/null
               ;;

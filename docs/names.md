@@ -10,7 +10,7 @@ settings key, a command id, a file format, an app id) is renamed like any other.
 
 Every rename inside the repo is done. Only the platform identities (Phase 5 of
 [`REFACTOR_PLAN.md`](../REFACTOR_PLAN.md): the app and bundle ids, the iCloud container and its folder, the Xcode
-project, the Linux package) still say *Fen*; until their step lands, code keeps them as they are.
+project) still say *Fen*; until their step lands, code keeps them as they are.
 
 `scripts/names-lint.mjs` (part of `npm run lint`) fails on an old name in any tracked file. Each line it allows is
 listed there with its reason; a new one needs a reason too, and the Phase 5 entries go with their steps.
@@ -29,7 +29,7 @@ listed there with its reason; a new one needs a reason too, and the Phase 5 entr
 | Top folders you mark | stash | `stash` (`stashes.json`, `core:stashes`, `STASH_LABELS`) | | subject, unit | 2.2, 4.3 | done |
 | The tasks plugin | Tasks | `tasks` (`plugins/tasks`, plank `tasks:tasks`) | | Task Docket | 4.5 | done |
 | Locked notes | | `reedlight-locked`, `reedlight-encrypted v1`, AAD `reedlight-note-v1` | | `fen-locked` and the earlier formats | 2.3, 4.6 | done |
-| Linux package and command | | `fen` | `reedlight` | `quire`, `docketeer`, `caselore`, `obiterism` | 2.6, 5.2 | 2.6 done (no replaces list) |
+| Linux package and command | | `reedlight` | | `fen`, `quire`, `docketeer`, `caselore`, `obiterism` | 2.6, 5.2 | done (no replaces list: uninstall `fen` by hand) |
 | Desktop app id | | `io.github.blursedperf.fen` | `io.github.blursedperf.reedlight` | | 5.3 | to do |
 | iOS bundle id and iCloud container | | `io.github.blursedperf.fen`, `iCloud.io.github.blursedperf.fen` | `io.github.blursedperf.reedlight`, `iCloud.io.github.blursedperf.reedlight` | `…obiterism` container | 2.2, 5.4 | 2.2 done (the Mac no longer looks there) |
 | Xcode project | | `packages/ios/Fen/`, `FenTests/` | `packages/ios/Reedlight/`, `ReedlightTests/` | | 5.5 | to do |

@@ -4,7 +4,7 @@
 aliases or migrations for old names (decided 2026-12-16; the owner is the only user and starts fresh). The renames
 inside the repo are done: Reedlight (`reedlight`, `--rl-*` tokens), the Jetty, planks, stashes, troves. Only the
 platform identities still say *Fen* until Phase 5 of [`REFACTOR_PLAN.md`](REFACTOR_PLAN.md): the app and bundle ids,
-the iCloud container and its folder, the Xcode project (`packages/ios/Fen/`) and the Linux package. Don't add compatibility code for old names.
+the iCloud container and its folder, and the Xcode project (`packages/ios/Fen/`). Don't add compatibility code for old names.
 
 A local-first, offline Markdown notes app for law students: a folder of plain `.md` files (a *trove*), a CodeMirror 6 editor with live preview, the **Jetty** (a keyboard-first tray of search and planks), tiling
 panes, and a plugin API shaped like Obsidian's. GitHub: **blursedperf/Reedlight**; the website is

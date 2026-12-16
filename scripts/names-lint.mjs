@@ -30,8 +30,6 @@ const ALLOW = [
 	[/^packages\/app\/src\/renderer\/troves\.ts$/, /\\\/Fen\(\?=/, 'shows those folders by the new name (5.4)'],
 	[/^packages\/(?:app\/src\/main\/main\.ts|ios\/Fen\/Trove\/Troves\.swift)$/, /before the app became Reedlight/, 'says why the folders keep the old name (5.1, 5.4)'],
 	[/^packages\/app\/test\/rename\.test\.ts$/, /./, 'checks the folders keep the old name (5.1, 5.4)'],
-	[/^packages\/app\/electron-builder\.json$/, /"(?:executableName|packageName)": "fen"/, 'the Linux package and executable (5.2)'],
-	[/^\.github\/workflows\/release\.yml$/, /unpacked \| head -1\)\/fen$/, 'the Linux executable (5.2)'],
 	[/^(?:CLAUDE|AGENTS)\.md$/, /still say \*Fen\*|still be `fen`|Reedlight fen && cd fen/, 'the platform identities, and the local folder'],
 	[/^(?:PLAN\.md|docs\/mobile\/PLAN\.md|packages\/ios\/README\.md)$/, /^fen\/$|^\s*\|? ?`?Fen\//, 'the repo folder and the Xcode project (5.5)'],
 	[/^site\/why\.md$/, /\bponds?\b/i, 'the owner\'s own telling of why notes live in a trove'],

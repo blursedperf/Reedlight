@@ -29,7 +29,7 @@
       "deb"
     ],
     "category": "Office",
-    "executableName": "fen",
+    "executableName": "reedlight",
     "icon": "packaging/icon.png",
     "synopsis": "Offline Markdown notes with plugins",
     "maintainer": "blursedperf",
@@ -100,7 +100,7 @@
       "libnotify",
       "xdg-utils"
     ],
-    "packageName": "fen"
+    "packageName": "reedlight"
   },
   "deb": {
     "depends": [
@@ -112,6 +112,6 @@
       "libnotify4",
       "xdg-utils"
     ],
-    "packageName": "fen"
+    "packageName": "reedlight"
   }
 }
