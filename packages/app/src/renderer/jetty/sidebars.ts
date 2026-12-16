@@ -4,7 +4,8 @@
  * When no planks are pinned on a side, nothing is rendered on that side.
  */
 import { type App, type JettyPlank, type JettyPlankUI, Menu, Notice, Platform, setIcon } from '@reedlight/api';
-import { type Jetty, revealInList } from './jetty';
+import type { Jetty } from './jetty';
+import { revealInList } from './render';
 import { empty, row, section } from './planks/common';
 import {
 	type JettySidebarsConfig,
