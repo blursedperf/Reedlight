@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.16.0
 
 - **AGLC4 headings by default.** AGLC4 notes now number and format their headings in the AGLC4 hierarchy (I, A, 1, (a), (i)) unless you choose otherwise: new setups start with **Heading style** set to **AGLC4 hierarchy**, and `aglc-headings: plain` keeps one note's headings as written. If you have changed AGLC4 settings before, your saved heading style is kept.
 - **AGLC4 assignment template.** A built-in template with every AGLC4 property a note can have (headings, level one, bibliography, font and sizes, line spacing, page numbers, title, keeping footnotes together, paragraph prompts), each set to the default with a comment listing the values it takes. Find it in **New note from template…**, **Insert template…**, the New note dialog and the **/** menu.
