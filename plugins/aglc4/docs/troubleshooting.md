@@ -22,7 +22,7 @@ The export counts errors (red) only. Click the status bar, or run **List AGLC4 p
 
 ## My headings are numbered twice, or not at all
 
-- Numbers are added only with **Heading style** set to **AGLC4 hierarchy**, or `aglc-headings: aglc` in the note's properties.
+- Numbers are added only with **Heading style** set to **AGLC4 hierarchy** (the default), or `aglc-headings: aglc` in the note's properties; `aglc-headings: plain` turns them off for one note.
 - Write plain headings (`## Introduction`). A number you typed with a single space after it (`## I Introduction`) is kept as part of the heading; remove it ([headings](headings.md)).
 - Check **AGLC4 level one**: with Automatic, a note that opens with a single `#` heading uses `##` for level I.
 

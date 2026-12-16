@@ -42,7 +42,7 @@ Open **Settings → AGLC4 Citations**. Many style settings can also be set for o
 
 ## Headings
 
-- **Heading style**: as written, or the AGLC4 hierarchy I, A, 1, (a), (i) ([headings](headings.md)).
+- **Heading style**: the AGLC4 hierarchy I, A, 1, (a), (i) (the default), or as written ([headings](headings.md)).
 - **AGLC4 level one**: which Markdown heading is level I (automatic, `#` or `##`).
 
 ## Version history

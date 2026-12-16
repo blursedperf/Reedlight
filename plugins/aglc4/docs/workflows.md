@@ -19,7 +19,7 @@ Tip: give **Insert footnote** a hotkey in **Settings → Hotkeys** (for example 
 
 1. Run **Import Word document** and choose the `.docx`, or right-click a `.docx` in the vault and choose **Import as note with AGLC4 footnotes** ([import](import.md)).
 2. The note opens with its footnotes at the bottom, in order, ready to be checked. It is marked as an assignment note (property `aglc` ticked).
-3. Heading numbers typed in Word are removed. To number the headings again in the AGLC4 style, add `aglc-headings: aglc` to the note's properties, or set **Heading style** in settings ([headings](headings.md)).
+3. Heading numbers typed in Word are removed: AGLC4 headings (the default **Heading style**) number them again ([headings](headings.md)).
 4. Run **List AGLC4 problems** to see what needs attention, and **Fix all fixable AGLC4 problems** to fix what can be fixed automatically.
 
 ## Submitting

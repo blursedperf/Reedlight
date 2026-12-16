@@ -1,6 +1,6 @@
 # Headings
 
-AGLC4 sets out a hierarchy of numbered headings (r 1.12.2). Set **Heading style** to **AGLC4 hierarchy** in [settings](settings.md), or give one note `aglc-headings: aglc` in its properties ([a note's own style](notes.md#a-notes-own-style)), to use it:
+AGLC4 sets out a hierarchy of numbered headings (r 1.12.2). The plugin uses it by default: **Heading style** is **AGLC4 hierarchy** in [settings](settings.md). To keep headings as written, set it to **As written**, or give one note `aglc-headings: plain` in its properties ([a note's own style](notes.md#a-notes-own-style)). The hierarchy:
 
 | Level | Number | Style |
 | --- | --- | --- |

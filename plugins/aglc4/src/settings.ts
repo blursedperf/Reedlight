@@ -64,7 +64,7 @@ export const DEFAULT_SETTINGS: Aglc4Settings = {
 	smartQuotes: true,
 	pageNumbers: true,
 	useTitle: false,
-	headingScheme: 'plain',
+	headingScheme: 'aglc',
 	aglcTopLevel: 'auto',
 	footnoteEditing: 'pane',
 	chooseKindOnInsert: true,

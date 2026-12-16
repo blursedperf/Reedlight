@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **AGLC4 headings by default.** AGLC4 notes now number and format their headings in the AGLC4 hierarchy (I, A, 1, (a), (i)) unless you choose otherwise: new setups start with **Heading style** set to **AGLC4 hierarchy**, and `aglc-headings: plain` keeps one note's headings as written. If you have changed AGLC4 settings before, your saved heading style is kept.
 - **Word documents are in Australian English.** Exported documents are marked Australian English, so Word checks spelling as an Australian essay is written ("colour", "judgement") instead of underlining it as US English.
 - **Apostrophes where letters or digits are left out.** Export now writes the ’90s and ’tis with an apostrophe rather than an opening quotation mark.
 - **Word import keeps more, and fails less.** Text moved with tracked changes is kept where it was moved to (it was lost), and right-to-left text is kept. Documents that keep their text somewhere other than Word's usual place now import. Symbols inserted from the Symbol or Wingdings fonts come in as the characters themselves; lists in footnotes stay lists. A password-protected or old `.doc` file gets an explanation of what to do instead of "damaged", and the notice now mentions comments and footnote tables it left out.
