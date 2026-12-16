@@ -21,12 +21,6 @@ export interface BluebookOptions {
 	checkInline: boolean;
 }
 
-export const DEFAULT_BLUEBOOK_OPTIONS: BluebookOptions = {
-	mode: 'whitepages',
-	emphasis: 'italic',
-	checkInline: true,
-};
-
 export interface Fix {
 	/** 0-based character offset in the enclosing string (shifted to document offsets by shiftIssue). */
 	from: number;

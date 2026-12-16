@@ -55,13 +55,6 @@ export function bodyStart(state: EditorState): number {
 	return n < doc.lines ? doc.line(n + 1).from : doc.line(n).to;
 }
 
-/** The table's rows: each key with its value as text (lists joined with commas). */
-export function propertyRows(state: EditorState): [string, string][] | null {
-	const fm = parseFrontMatter(state.doc.sliceString(0, Math.min(state.doc.length, 20000)));
-	if (!fm || Object.keys(fm).length === 0) return null;
-	return Object.entries(fm).map(([k, v]) => [k, Array.isArray(v) ? v.join(', ') : typeof v === 'object' && v !== null ? JSON.stringify(v) : String(v ?? '')]);
-}
-
 // -------------------------------------------------------------------------------------------------
 // Changing the YAML
 

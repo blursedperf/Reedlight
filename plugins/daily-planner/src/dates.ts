@@ -37,10 +37,6 @@ export function parseIsoDate(iso: string): { year: number; month: number; day: n
 	return { year, month, day };
 }
 
-export function isIsoDate(s: string): boolean {
-	return parseIsoDate(s) !== null;
-}
-
 /** Shift an ISO date by `delta` calendar days. */
 export function addDays(iso: string, delta: number): string {
 	const p = parseIsoDate(iso);

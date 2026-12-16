@@ -66,8 +66,3 @@ export function registerBundledIconPacks(): void {
 		},
 	});
 }
-
-/** For tests: names the alias table points at that the set does not have. */
-export function missingAliases(): string[] {
-	return Object.entries(LUCIDE_TO_PHOSPHOR).filter(([, p]) => !phosphor.icons[p]).map(([l, p]) => `${l} -> ${p}`);
-}

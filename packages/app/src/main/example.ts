@@ -19,7 +19,6 @@ export const LEGACY_EXAMPLE_NAMES = ['Fen example', 'Obiterism example', 'Caselo
 export const EXAMPLE_MARKER = path.join('.fen', 'example.json');
 /** Earlier marker paths, kept so existing example copies are recognised. */
 export const LEGACY_EXAMPLE_MARKERS = [path.join('.obiterism', 'example.json'), path.join('.quire', 'example.json')];
-export const LEGACY_EXAMPLE_MARKER = LEGACY_EXAMPLE_MARKERS[0]!;
 
 const hasMarker = (dir: string) => [EXAMPLE_MARKER, ...LEGACY_EXAMPLE_MARKERS].some((m) => existsSync(path.join(dir, m)));
 
