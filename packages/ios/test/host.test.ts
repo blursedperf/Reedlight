@@ -130,7 +130,7 @@ describe('createHost', () => {
 		await host.app.chooseVault(true, 'legal');
 		await host.app.chooseVault(true, 'generic');
 		const panels = { panels: [{ id: 'week', title: 'My week', elements: [{ type: 'files', folder: 'Torts' }] }], order: [], hidden: ['core:cite'], junk: 1 };
-		await host.app.chooseVault(true, { panels: JSON.stringify(panels), folders: ['Torts', '../up', '.quire'] });
+		await host.app.chooseVault(true, { panels: JSON.stringify(panels), folders: ['Torts', '../up', '.fen'] });
 		expect(calls.slice(1)).toEqual([
 			['app:openVault', ['iCloud Drive/Law']], ['app:forgetVault', ['iCloud Drive/Old']], ['app:openExample', []],
 			['app:chooseVault', [false, 'generic', JSON.stringify(genericPanels(), null, '\t'), [], null, null, null]], ['app:chooseVault', [true, 'legal', null, [], welcome, null, welcomeLayoutFile()]],

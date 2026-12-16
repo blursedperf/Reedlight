@@ -176,9 +176,8 @@ export default class Hello extends Plugin {
 }
 ```
 
-Bundle with esbuild (`format: 'esm'`), marking `@fen/api`, `@codemirror/*` and `@lezer/*` external
-(plugins built against the old name, `@quire/api`, still load):
+Bundle with esbuild (`format: 'esm'`), marking `@fen/api`, `@codemirror/*` and `@lezer/*` external:
 the app supplies its own instances at run time through an import map. `plugins/aglc4/esbuild.config.mjs`
 is a working example. Reedlight calls the folder of notes a *pond*; in the API it is `app.vault`, with
-`app.pond` as an alias (and `app.homebase`, its earlier name). More on the
+`app.pond` as an alias. More on the
 website: [Writing plugins](https://blursedperf.github.io/Reedlight/plugins).

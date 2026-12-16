@@ -29,8 +29,7 @@ interface WebkitHandler { postMessage(message: unknown): Promise<unknown> }
 
 /** The native side, through WKScriptMessageHandlerWithReply. */
 export function webkitNative(): Native {
-	const handlers = (globalThis as { webkit?: { messageHandlers?: { fen?: WebkitHandler; obiterism?: WebkitHandler; quire?: WebkitHandler } } }).webkit?.messageHandlers;
-	const handler = handlers?.fen ?? handlers?.obiterism ?? handlers?.quire;
+	const handler = (globalThis as { webkit?: { messageHandlers?: { fen?: WebkitHandler } } }).webkit?.messageHandlers?.fen;
 	if (!handler) throw new Error('The native bridge is not available');
 	return (channel, ...args) => handler.postMessage({ channel, args });
 }

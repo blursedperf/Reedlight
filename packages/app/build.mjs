@@ -132,9 +132,6 @@ export async function buildApp({ dist = join(here, 'dist'), target = 'chrome130'
 		return [mod, `/modules/${file}`];
 	}));
 	const imports = Object.fromEntries(shimEntries);
-	// Backwards-compatible aliases so plugins built against @obiterism/api or @quire/api keep working.
-	imports['@obiterism/api'] = imports['@fen/api'];
-	imports['@quire/api'] = imports['@fen/api'];
 
 	await Promise.all(builds);
 

@@ -84,6 +84,3 @@ const bridge = {
 };
 
 contextBridge.exposeInMainWorld('fen', bridge);
-// Backwards-compatible aliases for plugins or scripts reading window.obiterism or window.quire.
-contextBridge.exposeInMainWorld('obiterism', bridge);
-contextBridge.exposeInMainWorld('quire', bridge);

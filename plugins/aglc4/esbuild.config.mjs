@@ -57,8 +57,6 @@ const context = await esbuild.context({
 	// Shared with the app: resolved at run time to the app's own instances (see the app's import map).
 	external: [
 		'@fen/api',
-		'@obiterism/api',
-		'@quire/api',
 		'@codemirror/autocomplete',
 		'@codemirror/commands',
 		'@codemirror/language',

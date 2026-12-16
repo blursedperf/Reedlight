@@ -56,7 +56,7 @@ export { canShare, shareFile, exportedNotice } from './share';
 export { App, Commands, PluginManager, DEFAULT_CONFIG, formatHotkey, type AppConfig } from './app';
 export { SettingsModal } from './settings-modal';
 export { getHost, isConflict, type FormFactor, type HostBridge, type HostFs, type HostStat, type HostEntry, type HostFsEvent, type HostConflict, type HostRefreshResult, type NewHomebaseLayout, type HostPluginInfo, type PluginManifestData } from './host';
-export { baseExtensions, fenHighlight, obiterismHighlight, quireHighlight, linkAt } from './cm-setup';
+export { baseExtensions, fenHighlight, linkAt } from './cm-setup';
 export { addProperty, editFrontmatter, PROPERTY_TYPES } from './properties-editor';
 export { InputSuggest } from './input-suggest';
 export { HOVER_DELAY, HOVER_DELAY_RANGE, HoverPreview, type HoverMode } from './hover-preview';

@@ -211,8 +211,7 @@ export interface HostBridge {
 }
 
 export function getHost(): HostBridge {
-	const g = globalThis as { fen?: HostBridge; obiterism?: HostBridge; quire?: HostBridge };
-	const h = g.fen ?? g.obiterism ?? g.quire;
+	const h = (globalThis as { fen?: HostBridge }).fen;
 	if (!h) throw new Error('Reedlight host bridge is not available');
 	return h;
 }

@@ -2925,7 +2925,7 @@ export async function runSmoke(app: App): Promise<void> {
 
 	// Theming.
 	const cssVar = (name: string) => getComputedStyle(document.body).getPropertyValue(name).trim();
-	await check('homebase is the vault', () => app.homebase === app.vault);
+	await check('pond is the vault', () => app.pond === app.vault);
 	await check('icons drawn from Phosphor by default', () => {
 		const svg = document.querySelector('.workspace-tab-header .svg-icon');
 		return svg?.getAttribute('viewBox') === '0 0 256 256' || `${svg?.getAttribute('class')} ${svg?.getAttribute('viewBox')}`;

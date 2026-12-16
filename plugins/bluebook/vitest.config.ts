@@ -5,8 +5,6 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			"@fen/api": fileURLToPath(new URL("./test/fen-stub.ts", import.meta.url)),
-			"@obiterism/api": fileURLToPath(new URL("./test/fen-stub.ts", import.meta.url)),
-			"@quire/api": fileURLToPath(new URL("./test/fen-stub.ts", import.meta.url)),
 		},
 	},
 	test: {

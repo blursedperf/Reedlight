@@ -12,12 +12,8 @@ export async function start(native: Native, load: (url: string) => Promise<unkno
 	// Native calls this for fs:events, app:system-lock and app:before-quit.
 	const nativeBridge = Object.freeze({ emit: (name: string, payload?: unknown) => events.emit(name, payload) });
 	scope.__fenNative = nativeBridge;
-	scope.__obiterismNative = nativeBridge;
-	scope.__quireNative = nativeBridge;
 	const info = await native('host:info') as HostInfo;
 	const host = createHost(native, info, events);
 	scope.fen = host;
-	scope.obiterism = host;
-	scope.quire = host;
 	await load(RENDERER);
 }

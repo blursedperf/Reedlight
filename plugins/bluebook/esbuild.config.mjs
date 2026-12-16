@@ -52,8 +52,6 @@ const context = await esbuild.context({
 	plugins: [removeBase64],
 	external: [
 		'@fen/api',
-		'@obiterism/api',
-		'@quire/api',
 		'@codemirror/autocomplete',
 		'@codemirror/commands',
 		'@codemirror/language',

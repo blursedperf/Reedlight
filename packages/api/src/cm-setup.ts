@@ -63,9 +63,6 @@ export const fenHighlight = HighlightStyle.define([
 	{ tag: t.propertyName, class: 'cm-property' },
 	{ tag: t.operator, class: 'cm-operator' },
 ]);
-/** Backwards-compatible aliases for `fenHighlight`. */
-export const obiterismHighlight = fenHighlight;
-export const quireHighlight = fenHighlight;
 
 const wikilinkMark = Decoration.mark({ class: 'cm-wikilink' });
 const footnoteRefMark = Decoration.mark({ class: 'cm-footnote-ref' });
@@ -298,7 +295,7 @@ export function baseExtensions(opts: SetupOptions): Extension[] {
 			},
 			drop(e, view) {
 				const pos = view.posAtCoords({ x: e.clientX, y: e.clientY }) ?? view.state.selection.main.head;
-				const path = e.dataTransfer?.getData('text/x-fen-path') || e.dataTransfer?.getData('text/x-obiterism-path') || e.dataTransfer?.getData('text/x-quire-path');
+				const path = e.dataTransfer?.getData('text/x-fen-path');
 				if (path && opts.onDropPath) { e.preventDefault(); return opts.onDropPath(path, pos); }
 				const files = [...(e.dataTransfer?.files ?? [])];
 				if (files.length === 0 || !opts.onFiles) return false;

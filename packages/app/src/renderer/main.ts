@@ -24,8 +24,6 @@ import { describeTemplate } from './docket/panels-model';
 
 const sharedModules = {
 	'@fen/api': api,
-	'@obiterism/api': api,
-	'@quire/api': api,
 	'@codemirror/state': cmState,
 	'@codemirror/view': cmView,
 	'@codemirror/language': cmLanguage,
@@ -38,8 +36,6 @@ const sharedModules = {
 	'@lezer/markdown': lezerMarkdown,
 };
 (globalThis as Record<string, unknown>).__fenModules = sharedModules;
-(globalThis as Record<string, unknown>).__obiterismModules = sharedModules;
-(globalThis as Record<string, unknown>).__quireModules = sharedModules;
 
 registerBundledIconPacks();
 setIconPack('phosphor');
