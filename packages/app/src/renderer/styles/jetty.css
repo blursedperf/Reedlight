@@ -47,6 +47,9 @@ body.theme-light:not(.light-chrome) .modal {
 	--rl-base2: #223c46;
 	--rl-base3: #2d4c58;
 	--rl-chrome: #1d2d33;
+	/* Worked out again here: a colour mixed on body keeps the light page's value inside (iOS showed a tapped drop-down
+	   pale grey under light text). */
+	--rl-chrome-hover: color-mix(in srgb, var(--rl-chrome) 86%, var(--rl-fg));
 	--rl-line: #5e6b70;
 	--rl-hairline: #3f4d52;
 	--rl-border-subtle: #5e6b70;
@@ -674,7 +677,8 @@ body.is-dragging-table-part, body.is-dragging-table-part * { cursor: grabbing !i
 /* Stacked tabs (WorkspaceTabs.stacked): side by side at a reading width, scrolling sideways; each tab sticks after the
    spines before it and before the spines after it, so tabs fold into spines at either edge. Tabs that do not fill
    the pane (one or two left after others are closed) grow to share its width, so no empty space is left beside them.
-   The tab strip stays: a tab there brings its sheet forward and slides it into view (selectTab, revealStacked). */
+   The tab strip, when Settings keeps it (layout.css), brings a sheet forward and slides it into view (selectTab,
+   revealStacked). */
 .workspace-tabs.mod-stacked { --stack-width: min(44rem, 85%); --spine-width: var(--space-8); }
 .workspace-tabs.mod-stacked .workspace-tab-container { display: flex; overflow-x: auto; overflow-y: hidden; }
 .workspace-tabs.mod-stacked .workspace-tab-container > .workspace-leaf {

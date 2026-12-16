@@ -38,6 +38,33 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		await app.setConfig('theme', 'dark');
 		return ok || cssVar('--rl-bg');
 	});
+	await check('light mode: the dark Jetty and dialogs have hover colours of their own, readable under their text', async () => {
+		await app.setConfig('theme', 'light');
+		await app.setConfig('chromeColours', 'dark');
+		// Chromium writes colours as rgb(…), rgba(…) or, mixed, color(srgb r g b).
+		const rgb = (c: string): number[] => {
+			const srgb = /color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)/.exec(c);
+			if (srgb) return srgb.slice(1, 4).map((v) => Number(v) * 255);
+			return (/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/.exec(c) ?? []).slice(1, 4).map(Number);
+		};
+		const lum = (c: number[]) => { const [r, g, b] = c.map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!; };
+		const problems: string[] = [];
+		for (const cls of ['modal', 'jetty']) {
+			const host = document.body.createDiv({ cls });
+			const probe = host.createDiv();
+			probe.style.background = 'var(--rl-chrome-hover)';
+			probe.style.color = 'var(--text-normal)';
+			const { backgroundColor: back, color: text } = getComputedStyle(probe);
+			const [bg, fg] = [rgb(back), rgb(text)];
+			host.remove();
+			if (bg.length !== 3 || fg.length !== 3) { problems.push(`${cls}: unread colours ${back} / ${text}`); continue; }
+			const [hi, lo] = [lum(bg), lum(fg)].sort((a, b) => b - a) as [number, number];
+			const ratio = (hi + 0.05) / (lo + 0.05);
+			if (ratio < 4.5) problems.push(`${cls}: text on a pointed-at control is ${ratio.toFixed(1)}:1 (${text} on ${back})`);
+		}
+		await app.setConfig('theme', 'dark');
+		return problems.length ? problems.join('; ') : true;
+	});
 	await check('accent colour override', async () => {
 		await app.setConfig('accentColor', '#ff8800');
 		const ok = cssVar('--rl-blue') === '#ff8800' && cssVar('--interactive-accent') === '#ff8800';

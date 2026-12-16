@@ -4,8 +4,13 @@
 
 - **Pointing at a tab is steady.** A tab under the pointer no longer covers the tab strip's line (it looked for a moment
   like the shown tab) and lightens like everything else on the chrome; the dividers beside it give way.
-- **Looseleaf tabs: the strip sits over the pages, not the spines.** It starts after the spines folded at the left and
-  follows them as the pages slide.
+- **Looseleaf tabs: the tab strip is a choice, off unless you turn it on.** The pages' spines are their tabs again;
+  **Tab strip in looseleaf tabs** (Settings → Files and links) keeps a tab for each page above them. Kept, the strip
+  sits over the pages, not the spines: it starts after the spines folded at the left and follows them as pages slide.
+- **Light mode: controls in the dark Jetty and dialogs stay readable when tapped or pointed at.** Their hover colour was
+  the light page's pale grey, under light text; on iPhone and iPad a tapped drop-down kept it.
+- **Databases: group rows stop at the table's edge.** Scrolled sideways, a group's row no longer runs past the
+  table's left edge into the margin.
 
 ## v2.1.1
 
