@@ -51,6 +51,7 @@ for (const file of files) {
 		rel.includes('/test/') ||
 		rel.endsWith('.test.ts') ||
 		rel.endsWith('/smoke.ts') ||
+		rel.includes('/renderer/smoke/') ||
 		rel.startsWith('scripts/') ||
 		rel.includes('/scripts/') ||
 		rel.endsWith('build.mjs') ||

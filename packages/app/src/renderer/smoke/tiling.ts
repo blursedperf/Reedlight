@@ -1,0 +1,362 @@
+/** Smoke checks: tiling, from the keyboard only. */
+import { type App, MarkdownView, paneRects, Platform, type WorkspaceLeaf } from '@fen/api';
+import { type CheckFn, press, sleep } from './harness';
+
+/** Tiling, from the keyboard only (Phase 5). */
+export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
+	const { workspace, vault } = app;
+	const panes = () => workspace.rootTabs().length;
+	const essay = vault.getFileByPath('AGLC4 example essay.md') ?? vault.getMarkdownFiles()[0]!;
+	const single = async () => { workspace.mergeAllPanes(); for (const t of workspace.rootTabs()) for (const l of [...t.children].slice(1)) l.detach(); await sleep(80); };
+	await single();
+	await workspace.getLeaf(false).openFile(essay);
+	await sleep(150);
+	const focusEditor = () => workspace.getActiveViewOfType(MarkdownView)?.editor.cm.focus();
+
+	await check('tiling: Mod+\\ splits right, Mod+Shift+\\ splits down; arrows move between panes', async () => {
+		focusEditor();
+		press('\\', { mod: true });
+		await sleep(150);
+		const two = panes() === 2;
+		press('\\', { mod: true, shift: true });
+		await sleep(150);
+		const three = panes() === 3;
+		const bottomRight = workspace.activeLeaf!;
+		press('ArrowUp', { mod: true, alt: true });
+		const up = workspace.activeLeaf !== bottomRight;
+		press('ArrowLeft', { mod: true, alt: true });
+		const left = workspace.activeLeaf;
+		press('ArrowRight', { mod: true, alt: true });
+		const right = workspace.activeLeaf !== left;
+		return (two && three && up && right) || `two=${two} three=${three} up=${up} right=${right} panes=${panes()}`;
+	});
+
+	await check('tiling: resize, equalise and zoom from the keyboard; sizes are saved', async () => {
+		const leaf = workspace.activeLeaf!;
+		const share = () => { const { tree, panes: ids } = workspace.layoutTree(); const id = [...ids].find(([, t]) => t === leaf.parent)![0]; return paneRects(tree).get(id)!.w; };
+		const before = share();
+		press(Platform.isMacOS ? 'ArrowRight' : ']', Platform.isMacOS ? { mod: true, ctrl: true } : { mod: true, alt: true });
+		const wider = share() > before + 0.01;
+		const saved = JSON.stringify(workspace.getLayout()).includes(String(leaf.parent!.parent!.children[0]!.weight).slice(0, 4));
+		press('=', { mod: true, shift: true });
+		const equal = workspace.rootSplit.children.every((c) => c.weight === 1);
+		press('Enter', { mod: true, shift: true });
+		await sleep(50);
+		const hidden = workspace.rootTabs().filter((t) => t.containerEl.offsetParent === null).length;
+		const zoomed = workspace.zoomed && hidden === panes() - 1;
+		press('Enter', { mod: true, shift: true });
+		await sleep(50);
+		const back = !workspace.zoomed && workspace.rootTabs().every((t) => t.containerEl.offsetParent !== null);
+		return (wider && saved && equal && zoomed && back) || `wider=${wider} saved=${saved} equal=${equal} zoomed=${zoomed} back=${back}`;
+	});
+
+	await check('tiling: a tab moved to a new pane takes the highlight with it, at once', async () => {
+		await single();
+		const second = vault.getMarkdownFiles().find((f) => f !== essay)!;
+		await workspace.getLeaf('tab').openFile(second);
+		await sleep(120);
+		const moved = workspace.activeLeaf!;
+		const from = moved.parent!;
+		workspace.moveLeafToPane(moved, 'right');
+		await sleep(80);
+		const problems: string[] = [];
+		const activePanes = [...document.querySelectorAll('.workspace-tabs.mod-active')];
+		const activeTabs = [...document.querySelectorAll('.workspace-leaf.mod-active')];
+		if (moved.parent === from) problems.push('not moved');
+		if (!moved.parent?.containerEl.hasClass('mod-active')) problems.push('its new pane is not highlighted');
+		if (from.containerEl.hasClass('mod-active')) problems.push('its old pane is still highlighted');
+		if (activePanes.length !== 1 || activeTabs.length !== 1) problems.push(`${activePanes.length} panes and ${activeTabs.length} tabs highlighted`);
+		await single();
+		await workspace.getLeaf(false).openFile(essay);
+		await sleep(80);
+		return problems.length === 0 || problems.join('; ');
+	});
+
+	await check('tiling: move a tab to the next pane; close it; Mod+Shift+T reopens it', async () => {
+		const leaf = workspace.getLeaf('tab');
+		await leaf.openFile(vault.getFileByPath('Welcome.md')!);
+		workspace.setActiveLeaf(leaf, { focus: true });
+		const from = leaf.parent;
+		press('ArrowLeft', { mod: true, alt: true, shift: true });
+		await sleep(50);
+		const moved = leaf.parent !== from && workspace.activeLeaf === leaf;
+		const before = panes();
+		press('w', { mod: true });
+		await sleep(150);
+		const closed = !workspace.getLeavesOfType('markdown').some((l) => l === leaf);
+		press('t', { mod: true, shift: true });
+		await sleep(200);
+		const reopened = workspace.getActiveFile()?.path === 'Welcome.md';
+		return (moved && closed && reopened && panes() <= before) || `moved=${moved} closed=${closed} reopened=${reopened}`;
+	});
+
+	await check('tiling: the same note in two panes stays in sync, each with its own cursor', async () => {
+		await single();
+		const note = await vault.create('Sync test.md', 'Hello world\n');
+		const a = workspace.getLeaf(false);
+		await a.openFile(note);
+		const b = await workspace.duplicateLeaf(a, 'vertical');
+		await sleep(150);
+		const ca = (a.view as MarkdownView).editor.cm;
+		const cb = (b.view as MarkdownView).editor.cm;
+		cb.dispatch({ selection: { anchor: 0 } });
+		ca.dispatch({ changes: { from: 5, insert: ',' }, selection: { anchor: 6 }, userEvent: 'input' });
+		const same = ca.state.doc.toString() === cb.state.doc.toString() && cb.state.doc.toString() === 'Hello, world\n';
+		const own = cb.state.selection.main.head === 0 && ca.state.selection.main.head === 6;
+		b.detach();
+		await sleep(50);
+		return (same && own) || `a=${JSON.stringify(ca.state.doc.toString())} b=${JSON.stringify(cb.state.doc.toString())} own=${own}`;
+	});
+
+	await check('tiling: drag tabs along the bar, onto a pane\'s edge or middle, and to the window\'s edges', async () => {
+		await single();
+		const names = ['Welcome.md', 'Renamed note.md', 'Folder/Inside.md'];
+		const leaves: WorkspaceLeaf[] = [];
+		for (const n of names) { const l = workspace.getLeaf('tab'); await l.openFile(vault.getFileByPath(n) ?? vault.getMarkdownFiles()[0]!); leaves.push(l); }
+		await sleep(150);
+		const textBefore = leaves.map((l) => (l.view as MarkdownView).editor?.getValue?.() ?? '');
+		const drag = async (leaf: WorkspaceLeaf, x: number, y: number) => {
+			const dt = new DataTransfer();
+			leaf.tabHeaderEl.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dt }));
+			const target = document.elementFromPoint(x, y) ?? workspace.containerEl;
+			target.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, clientX: x, clientY: y, dataTransfer: dt }));
+			const overlay = !!document.querySelector(':is(.workspace-drop-overlay, .workspace-tab-drop-marker):not(.is-hidden)');
+			target.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, clientX: x, clientY: y, dataTransfer: dt }));
+			leaf.tabHeaderEl.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: dt }));
+			await sleep(80);
+			return overlay;
+		};
+		const titlesOf = (t: WorkspaceLeaf['parent']) => t!.children.map((l) => l.getDisplayText());
+		// 1. Along the bar: the last tab to before the first of these three.
+		const tabs = leaves[0]!.parent!;
+		const first = leaves[0]!.tabHeaderEl.getBoundingClientRect();
+		const shown1 = await drag(leaves[2]!, first.left + 3, first.top + first.height / 2);
+		const order = titlesOf(tabs);
+		const reordered = order.indexOf(leaves[2]!.getDisplayText()) < order.indexOf(leaves[0]!.getDisplayText());
+		// 2. Onto the right edge of the pane: a split.
+		const r = tabs.contentEl.getBoundingClientRect();
+		const panesBefore = workspace.rootTabs().length;
+		const shown2 = await drag(leaves[1]!, r.right - 40, r.top + r.height / 2);
+		const newPane = leaves[1]!.parent!;
+		const nb = newPane.containerEl.getBoundingClientRect();
+		const split = workspace.rootTabs().length === panesBefore + 1 && newPane !== tabs && nb.left >= r.left + r.width / 2 - 2;
+		// 3. Into the middle of the other pane: moves there.
+		const other = leaves[1]!.parent!.contentEl.getBoundingClientRect();
+		await drag(leaves[0]!, other.left + other.width / 2, other.top + other.height / 2);
+		const moved = leaves[0]!.parent === leaves[1]!.parent;
+		// 4. The window's left edge: a new pane down the whole left side.
+		const root = workspace.rootSplit.containerEl.getBoundingClientRect();
+		const shown4 = await drag(leaves[0]!, root.left + 8, root.top + root.height / 2);
+		const leftmost = workspace.rootSplit.children[0] === leaves[0]!.parent;
+		// 5. The window's bottom edge: the main area becomes a column, the new pane across the bottom.
+		await drag(leaves[2]!, root.left + root.width / 2, root.bottom - 8);
+		const bottom = workspace.rootSplit.direction === 'horizontal' && workspace.rootSplit.children[workspace.rootSplit.children.length - 1] === leaves[2]!.parent;
+		const saved = (workspace.getLayout().main as { direction?: string }).direction === 'horizontal';
+		const textAfter = leaves.map((l) => (l.view as MarkdownView).editor?.getValue?.() ?? '');
+		const untouched = textBefore.every((t, i) => t === textAfter[i]);
+		workspace.rootSplit.setDirection('vertical');
+		await single();
+		const ok = shown1 && reordered && shown2 && split && moved && shown4 && leftmost && bottom && saved && untouched;
+		return ok || `marker=${shown1} reordered=${reordered} overlay=${shown2} split=${split} moved=${moved} edgeOverlay=${shown4} leftmost=${leftmost} bottom=${bottom} saved=${saved} untouched=${untouched}`;
+	});
+
+	await check('tiling: presets and saved layouts', async () => {
+		await workspace.getLeaf(false).openFile(essay);
+		await sleep(80);
+		app.commands.executeCommandById('app:layout-brief-source');
+		await sleep(250);
+		const two = panes() === 2;
+		const files = workspace.rootTabs().map((t) => (t.activeLeaf?.view as MarkdownView | undefined)?.file?.basename);
+		const saved = workspace.getMainLayout();
+		await app.setConfig('savedLayouts', { Test: saved });
+		app.commands.executeCommandById('app:layout-single');
+		await sleep(150);
+		const one = panes() === 1;
+		await (app as unknown as { tiling: { applySaved(n: string): Promise<void> } }).tiling.applySaved('Test');
+		await sleep(150);
+		const restored = panes() === 2;
+		await app.setConfig('savedLayouts', {});
+		app.commands.executeCommandById('app:layout-single');
+		await sleep(100);
+		return (two && files[0] === essay.basename && !!files[1] && one && restored) || `two=${two} files=${files.join('|')} one=${one} restored=${restored}`;
+	});
+
+	await check('tab menus: a tab closes others or those to its right, pins, duplicates, moves; the tab bar splits and manages panes', async () => {
+		const problems: string[] = [];
+		await single();
+		const files = vault.getMarkdownFiles().slice(0, 3);
+		await workspace.getLeaf(false).openFile(files[0]!);
+		for (const f of files.slice(1)) await workspace.getLeaf('tab').openFile(f);
+		await sleep(100);
+		const tabs = workspace.rootTabs()[0]!;
+		const titles = () => [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].map((i) => i.textContent ?? '');
+		const click = async (title: string) => { [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent === title)?.click(); await sleep(120); };
+		const rightClick = (el: HTMLElement) => { const r = el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 5, clientY: r.top + 5 })); };
+		const n = tabs.children.length;
+		// The first tab: close those to its right, after duplicating it and pinning the copy (pinned tabs stay).
+		rightClick(tabs.children[0]!.tabHeaderEl);
+		for (const want of ['Close', 'Close the other tabs', 'Close tabs to the right', 'Pin', 'Duplicate tab', 'Split left', 'Move to the pane right']) if (!titles().includes(want)) problems.push(`tab menu lacks ${want}: ${titles().join('|')}`);
+		await click('Duplicate tab');
+		if (tabs.children.length !== n + 1) problems.push(`duplicate: ${tabs.children.length} tabs`);
+		const copy = tabs.children[1]!;
+		rightClick(copy.tabHeaderEl);
+		await click('Pin');
+		if (!copy.pinned) problems.push('not pinned');
+		rightClick(tabs.children[0]!.tabHeaderEl);
+		await click('Close tabs to the right');
+		if (tabs.children.length !== 2 || !tabs.children.includes(copy)) problems.push(`close to the right left ${tabs.children.length} tabs (pinned kept: ${tabs.children.includes(copy)})`);
+		copy.setPinned(false);
+		// Move a tab into a new pane to the right.
+		rightClick(copy.tabHeaderEl);
+		await click('Move to the pane right');
+		if (panes() !== 2) problems.push(`move: ${panes()} panes`);
+		// The empty part of a tab bar: its own menu.
+		const bar = workspace.rootTabs()[0]!.headerEl;
+		const spacer = bar.querySelector<HTMLElement>('.workspace-tab-header-spacer') ?? bar;
+		rightClick(spacer);
+		for (const want of ['New tab', 'Split right', 'Looseleaf tabs', 'Close other panes', 'Close pane']) if (!titles().includes(want)) problems.push(`tab bar menu lacks ${want}: ${titles().join('|')}`);
+		if (titles().includes('Pin')) problems.push('the tab bar showed a tab\'s menu');
+		await click('Close other panes');
+		if (panes() !== 1) problems.push(`close other panes from the bar: ${panes()}`);
+		document.querySelectorAll('.menu').forEach((m) => m.remove());
+		await single();
+		await workspace.getLeaf(false).openFile(essay);
+		return problems.length === 0 || problems.join('; ');
+	});
+
+	await check('too many tabs to fit: the wheel scrolls the strip, the shown tab stays in view, the ends fade, a tab list lists them all', async () => {
+		const problems: string[] = [];
+		await single();
+		await workspace.getLeaf(false).openFile(essay);
+		const tabs = workspace.rootTabs()[0]!;
+		const first = tabs.activeLeaf!;
+		const strip = tabs.tabsEl;
+		const button = tabs.headerEl.querySelector<HTMLElement>('.workspace-tab-header-tab-list')!;
+		const inView = (l: WorkspaceLeaf) => { const s = strip.getBoundingClientRect(), t = l.tabHeaderEl.getBoundingClientRect(); return t.left >= s.left - 1 && t.right <= s.right + 1; };
+		if (tabs.headerEl.hasClass('mod-overflowing') || button.offsetParent) problems.push('one tab: the strip counts as overflowing');
+		const extra = Math.ceil(strip.parentElement!.clientWidth / 80) + 4;
+		for (let i = 0; i < extra; i++) workspace.setActiveLeaf(workspace.createLeafInTabs(tabs), { focus: false });
+		await sleep(500); // the strip glides to the new tab
+		const last = tabs.activeLeaf!;
+		if (!tabs.headerEl.hasClass('mod-overflowing') || !button.offsetParent) problems.push('many tabs: no tab list button');
+		if (!inView(last)) problems.push('the new tab is out of view');
+		if (!strip.hasClass('mod-hidden-start') || strip.hasClass('mod-hidden-end')) problems.push(`fades at the end: ${strip.className}`);
+		const before = strip.scrollLeft;
+		strip.dispatchEvent(new WheelEvent('wheel', { deltaY: -120, bubbles: true, cancelable: true }));
+		await sleep(400);
+		if (!(strip.scrollLeft < before)) problems.push(`the wheel did not scroll: ${before} → ${strip.scrollLeft}`);
+		if (!strip.hasClass('mod-hidden-end')) problems.push('no fade at the end after scrolling back');
+		button.click();
+		await sleep(50);
+		const items = [...document.querySelectorAll<HTMLElement>('.menu .menu-item')];
+		if (items.length !== tabs.children.length) problems.push(`tab list: ${items.length} items for ${tabs.children.length} tabs`);
+		items[0]?.click();
+		await sleep(600);
+		if (tabs.activeLeaf !== first || !inView(first)) problems.push(`choosing the first tab: shown=${tabs.activeLeaf === first} in view=${inView(first)}`);
+		document.querySelectorAll('.menu').forEach((m) => m.remove());
+		for (const l of tabs.children.filter((l) => l !== first)) l.detach();
+		await sleep(500); // closed tabs shrink away
+		if (tabs.headerEl.hasClass('mod-overflowing')) problems.push('still overflowing after closing the extra tabs');
+		return problems.length === 0 || problems.join('; ');
+	});
+
+	await check('Jetty: a list that scrolls further fades at its foot, and not at its end', async () => {
+		const ui = (app as unknown as { docketUI?: { open(opts?: { query?: string }): number; close(hide?: boolean): void } }).docketUI!;
+		ui.open({ query: '>' });
+		await sleep(300);
+		const list = document.querySelector<HTMLElement>('.docket-results')!;
+		const shade = () => Number(getComputedStyle(list, '::after').opacity);
+		const problems: string[] = [];
+		if (list.scrollHeight <= list.clientHeight) problems.push('the command list does not scroll');
+		list.scrollTop = 0;
+		await sleep(100);
+		if (!(shade() > 0.5)) problems.push(`no fade at the top of a long list: ${shade()}`);
+		list.scrollTop = list.scrollHeight;
+		await sleep(100);
+		if (!(shade() < 0.1)) problems.push(`a fade at the end of the list: ${shade()}`);
+		ui.close(true);
+		await sleep(200);
+		return problems.length === 0 || problems.join('; ');
+	});
+
+	await check('tabs: a closed tab shrinks away without upsetting the order of new ones; the shown tab opens into its page', async () => {
+		const problems: string[] = [];
+		await single();
+		await workspace.getLeaf(false).openFile(essay);
+		const tabs = workspace.rootTabs()[0]!;
+		const a = workspace.createLeafInTabs(tabs);
+		const b = workspace.createLeafInTabs(tabs);
+		await sleep(80);
+		b.detach();
+		await sleep(10);
+		// A new tab where the closed one was, while its copy may still be shrinking there.
+		const c = workspace.createLeafInTabs(tabs, tabs.children.indexOf(a) + 1);
+		const domOrder = [...tabs.tabsEl.children].filter((el) => !el.hasClass('is-closing'));
+		if (domOrder.length !== tabs.children.length || tabs.children.some((l, i) => domOrder[i] !== l.tabHeaderEl)) problems.push('the tab strip is out of order with the tabs');
+		await sleep(500);
+		if (tabs.tabsEl.querySelector('.is-closing')) problems.push('a closed tab\'s copy stayed in the strip');
+		// The shown tab lifts as a crisp pill matching the page; hidden tabs sit flush on the strip.
+		workspace.setActiveLeaf(a, { focus: false });
+		await sleep(250); // the tabs' colours ease over
+		const activeStyle = getComputedStyle(a.tabHeaderEl);
+		const hiddenStyle = getComputedStyle(c.tabHeaderEl);
+		if (activeStyle.boxShadow === 'none') problems.push('the shown tab is not elevated');
+		if (hiddenStyle.boxShadow !== 'none') problems.push(`a hidden tab is elevated: ${hiddenStyle.boxShadow}`);
+		a.detach();
+		c.detach();
+		await sleep(80);
+		return problems.length === 0 || problems.join('; ');
+	});
+
+	await check('tiling commands: split left and up, swap, next pane, pane by number, turn the split, close panes and tabs, saved layouts', async () => {
+		const problems: string[] = [];
+		const run = (id: string) => { if (!app.commands.executeCommandById(id)) problems.push(`${id} did not run`); };
+		await single();
+		const second = vault.getMarkdownFiles().find((f) => f !== essay)!;
+		await workspace.getLeaf(false).openFile(essay);
+		const first = workspace.activeLeaf!;
+		run('app:split-left');
+		await sleep(120);
+		const order = () => workspace.rootTabs().map((t) => t.activeLeaf?.view.getState().file);
+		if (panes() !== 2 || workspace.rootTabs()[0]!.activeLeaf !== workspace.activeLeaf) problems.push(`split left: ${panes()} panes, new one first=${workspace.rootTabs()[0]!.activeLeaf === workspace.activeLeaf}`);
+		await workspace.activeLeaf!.openFile(second);
+		await sleep(80);
+		// The new pane (left, holding `second`) swaps with the one to its right.
+		run('app:swap-pane-right');
+		await sleep(80);
+		if (order()[1] !== second.path || workspace.activeLeaf?.view.getState().file !== second.path) problems.push(`swap: ${order().join(' | ')}`);
+		run('app:next-pane');
+		if (workspace.activeLeaf?.parent !== workspace.rootTabs()[0]) problems.push('next pane did not go round');
+		run('app:focus-pane-2');
+		if (workspace.activeLeaf?.parent !== workspace.rootTabs()[1]) problems.push('pane 2');
+		const split = workspace.activeLeaf!.parent!.parent!;
+		const dir = split.direction;
+		run('app:rotate-split');
+		if (split.direction === dir) problems.push('the split did not turn');
+		run('app:rotate-split');
+		run('app:split-up');
+		await sleep(120);
+		if (panes() !== 3) problems.push(`split up: ${panes()} panes`);
+		run('app:close-pane');
+		await sleep(80);
+		if (panes() !== 2) problems.push(`close pane: ${panes()} panes`);
+		run('app:close-other-panes');
+		await sleep(80);
+		if (panes() !== 1) problems.push(`close other panes: ${panes()} panes`);
+		await workspace.getLeaf('tab').openFile(essay);
+		run('app:close-other-tabs');
+		await sleep(80);
+		if (workspace.rootTabs()[0]!.children.length !== 1) problems.push(`close other tabs: ${workspace.rootTabs().map((t) => t.children.map((l) => `${l.view.getViewType()}${l.pinned ? '(pinned)' : ''}${l === workspace.activeLeaf ? '*' : ''}`).join(',')).join(' / ')}`);
+		// A saved layout is a command of its own (so it can have a hotkey).
+		await app.setConfig('savedLayouts', { ...(app.config.savedLayouts ?? {}), 'Smoke desk': workspace.getMainLayout() });
+		if (!app.commands.findCommand('app:saved-layout-smoke-desk')) problems.push('no command for a saved layout');
+		const rest = { ...app.config.savedLayouts };
+		delete rest['Smoke desk'];
+		await app.setConfig('savedLayouts', rest);
+		if (app.commands.findCommand('app:saved-layout-smoke-desk')) problems.push('a deleted layout kept its command');
+		void first;
+		await single();
+		await workspace.getLeaf(false).openFile(essay);
+		return problems.length === 0 || problems.join('; ');
+	});
+}

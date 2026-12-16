@@ -19,7 +19,7 @@ final class SmokeTests: XCTestCase {
 	}
 
 	/**
-	 * The iPhone's screenshots (runShots in smoke.ts), written to the folder FEN_SHOTS names; skipped without
+	 * The iPhone's screenshots (runShots in smoke/shots.ts), written to the folder FEN_SHOTS names; skipped without
 	 * it. `npm run shots:ios -w @fen/ios` runs this alone and compares them with test/visual/ios/.
 	 */
 	func testPhoneScreenshots() throws {

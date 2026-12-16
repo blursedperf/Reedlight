@@ -1,0 +1,198 @@
+/** What every smoke check set shares: the check type, the checks a narrow window skips, waiting, key presses and test files. */
+import { type App, defaultDocketKey, Platform } from '@fen/api';
+
+export const splitCells = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|');
+
+/** A check's result; `ms` is how long it took, so a slow or stuck one can be found. */
+export interface Check { name: string; ok: boolean; detail?: string; skipped?: string; ms?: number }
+
+/**
+ * What a check returns: true when it passes, text saying what went wrong, or `{ skip }` when it tests a host feature
+ * this host does not have (desktop has them all; the iOS run skips, for instance, printing to PDF). A skipped check
+ * is reported with its reason and is not a failure.
+ */
+export type CheckResult = boolean | string | { skip: string };
+
+/**
+ * Checks of what a narrow window (one pane at a time: the compact layout, an iPhone) leaves out on purpose, by the
+ * start of their names, and why. The rest of the suite runs on a narrow window as on a wide one.
+ */
+export const WIDE_ONLY: [string, string][] = [
+	['hotkeys:', 'the hotkey editor is not on a phone'],
+	['AGLC4: insert footnote opens the footnote pane', 'a phone writes footnotes in the note itself'],
+	['AGLC4: page preview', 'the page preview needs a page\'s width beside the note'],
+	['AGLC4: the footnote pane is a strip', 'a phone writes footnotes in the note itself'],
+	['AGLC4: the footnote pane lets go', 'a phone writes footnotes in the note itself'],
+	['AGLC4: the page preview follows', 'the page preview needs a page\'s width beside the note'],
+	['AGLC4: the page preview follows a note', 'the page preview needs a page\'s width beside the note'],
+	['AGLC4: the bottom bar', 'the page preview needs a page\'s width beside the note'],
+	['header bands line up across columns', 'one column at a time'],
+	['custom panels:', 'panels are arranged and made on a wider window'],
+	['drag and drop:', 'panels are arranged on a wider window'],
+	['list fixes:', 'it closes a split'],
+	['Back and Forward in a pane', 'looseleaf tabs need several panes'],
+	['layout: open panes listed', 'one pane at a time'],
+	['journey (keyboard only)', 'it works side by side'],
+	['tiling', 'one pane at a time'],
+	['settings controls share one column', 'on a phone a control goes below its words, full width'],
+	['tab menus:', 'the tab bar is hidden, and its pane items with it'],
+	['docket sidebars:', 'sidebars belong on a wider window'],
+];
+
+export const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+
+/** The same JSON value, whatever the order of object keys (a host may store settings in an unordered map). */
+export function sameJSON(a: unknown, b: unknown): boolean {
+	const norm = (v: unknown): unknown => Array.isArray(v) ? v.map(norm)
+		: v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, norm((v as Record<string, unknown>)[k])])) : v;
+	return JSON.stringify(norm(a)) === JSON.stringify(norm(b));
+}
+
+/**
+ * Put any on-screen keyboard away and wait until it has gone. A check that leaves a field or the editor focused
+ * can bring up the simulator's real keyboard, which covers the bottom of a phone-sized page: checks of what sits at
+ * the bottom (the Docket button, the sheet, the keyboard toolbar) start with this.
+ */
+export async function keyboardAway(): Promise<void> {
+	(document.activeElement as HTMLElement | null)?.blur();
+	await until(() => !document.body.classList.contains('has-keyboard'), 3000);
+}
+
+/**
+ * In a database scrolled sideways, what shows beside and on its notes' names, which stay put: only their own column
+ * (or the background), in the strip to their left and on them, with the pointer over a row and with the keyboard on a
+ * name. Anything else is a cell scrolling past, showing through.
+ */
+export async function namesCovered(app: App, root: HTMLElement, scroller: HTMLElement, label: string): Promise<string[]> {
+	const problems: string[] = [];
+	const cells = [...root.querySelectorAll<HTMLElement>('tbody td[data-col="file.name"]')];
+	if (!cells.length) return [`${label}: no names`];
+	const box = scroller.getBoundingClientRect();
+	// A colour's alpha, as Chromium writes it: rgb(…), rgba(…, a) or color(srgb … / a).
+	const opaque = (el: HTMLElement) => {
+		const c = getComputedStyle(el).backgroundColor;
+		const a = /\/\s*([\d.]+)\s*\)$/.exec(c)?.[1] ?? /^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)$/.exec(c)?.[1];
+		return a === undefined ? c !== 'transparent' : Number(a) >= 0.999;
+	};
+	const strip = () => {
+		const seen = new Set<string>();
+		for (const cell of cells) {
+			const r = cell.getBoundingClientRect();
+			for (const y of [r.top + 2, r.top + r.height / 2, r.bottom - 2]) {
+				for (let x = Math.ceil(box.left); x <= r.left + 4; x++) {
+					const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>('td, th');
+					if (hit && hit.dataset.col !== 'file.name') seen.add(`${Math.round(x - box.left)}px:${hit.dataset.col}`);
+				}
+			}
+		}
+		return [...seen];
+	};
+	// From a little way along to the far end: a column passes every pixel of the strip on the way.
+	const max = scroller.scrollWidth - scroller.clientWidth;
+	for (const x of [...new Set([8, 40, Math.round(max / 2), max - 20, max].filter((x) => x > 0 && x <= max))]) {
+		scroller.scrollLeft = x;
+		await sleep(20);
+		const left = strip();
+		if (left.length) { problems.push(`${label}: scrolled ${x}px, cells show left of the names at ${left.slice(0, 6).join(', ')}`); break; }
+	}
+	scroller.scrollLeft = Math.min(40, max);
+	await sleep(20);
+	if (!opaque(cells[0]!)) problems.push(`${label}: a name's background lets cells show through (${getComputedStyle(cells[0]!).backgroundColor})`);
+	const r = cells[0]!.getBoundingClientRect();
+	if (app.host.app.pointerAt) {
+		await app.host.app.pointerAt(r.left + r.width / 2, r.top + r.height / 2);
+		await sleep(60);
+		if (!cells[0]!.matches(':hover')) problems.push(`${label}: the pointer did not reach the row`);
+		else if (!opaque(cells[0]!)) problems.push(`${label}: with the pointer on its row, a name lets cells show through (${getComputedStyle(cells[0]!).backgroundColor})`);
+		await app.host.app.pointerAt(1, 1);
+	}
+	cells[0]!.focus({ preventScroll: true });
+	await sleep(30);
+	if (!opaque(cells[0]!)) problems.push(`${label}: a name with the keyboard lets cells show through (${getComputedStyle(cells[0]!).backgroundColor})`);
+	cells[0]!.blur();
+	return problems;
+}
+
+export async function until(cond: () => boolean | Promise<boolean>, ms = 5000): Promise<boolean> {
+	const end = Date.now() + ms;
+	while (Date.now() < end) {
+		if (await cond()) return true;
+		await sleep(50);
+	}
+	return false;
+}
+
+/** `seconds` of 8 kHz 16-bit mono silence as a WAV file. */
+export function silentWav(seconds: number): ArrayBuffer {
+	const rate = 8000, data = rate * seconds * 2;
+	const wav = new DataView(new ArrayBuffer(44 + data));
+	const ascii = (at: number, s: string) => { for (let i = 0; i < s.length; i++) wav.setUint8(at + i, s.charCodeAt(i)); };
+	ascii(0, 'RIFF'); wav.setUint32(4, 36 + data, true); ascii(8, 'WAVE'); ascii(12, 'fmt ');
+	wav.setUint32(16, 16, true); wav.setUint16(20, 1, true); wav.setUint16(22, 1, true); wav.setUint32(24, rate, true);
+	wav.setUint32(28, rate * 2, true); wav.setUint16(32, 2, true); wav.setUint16(34, 16, true); ascii(36, 'data'); wav.setUint32(40, data, true);
+	return wav.buffer;
+}
+
+/** A small PDF: one line of Helvetica on each page; printed page labels start at `firstLabel`. */
+export function tinyPdf(pages: string[], firstLabel: number): ArrayBuffer {
+	const objs: string[] = [];
+	const ids = pages.map((_, i) => 4 + i * 2);
+	objs[1] = `<< /Type /Catalog /Pages 2 0 R /PageLabels << /Nums [0 << /S /D /St ${firstLabel} >>] >> >>`;
+	objs[2] = `<< /Type /Pages /Kids [${ids.map((id) => `${id} 0 R`).join(' ')}] /Count ${pages.length} >>`;
+	objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';
+	pages.forEach((text, i) => {
+		const stream = `BT /F1 18 Tf 72 720 Td (${text}) Tj ET`;
+		objs[4 + i * 2] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${5 + i * 2} 0 R >>`;
+		objs[5 + i * 2] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
+	});
+	let out = '%PDF-1.4\n';
+	const offsets: number[] = [];
+	for (let id = 1; id < objs.length; id++) { offsets[id] = out.length; out += `${id} 0 obj\n${objs[id]}\nendobj\n`; }
+	const xref = out.length;
+	out += `xref\n0 ${objs.length}\n0000000000 65535 f \n${offsets.slice(1).map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`;
+	out += `trailer\n<< /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+	return new TextEncoder().encode(out).buffer as ArrayBuffer;
+}
+
+/** Built-in plugins exercised by the smoke and screenshot suites (new homebases start with them off). */
+export const SUITE_PLUGINS = ['aglc-citations', 'task-docket', 'whole-tree-search', 'pomodoro-flashcards', 'database'] as const;
+
+export async function enableSuitePlugins(app: App): Promise<void> {
+	for (const id of SUITE_PLUGINS) await app.plugins.enablePlugin(id);
+	app.workspace.updateOptions();
+}
+
+/** When each start-up step ended, in ms after the page began to load (the marks App.start makes). */
+export function startupTimes(): Record<string, number> {
+	const marks = performance.getEntriesByType('mark').filter((m) => m.name.startsWith('fen:'));
+	return Object.fromEntries(marks.map((m) => [m.name.slice('fen:'.length), Math.round(m.startTime)]));
+}
+
+export type CheckFn = (name: string, fn: () => Promise<CheckResult> | CheckResult) => Promise<void>;
+
+/** Press a key where the keyboard is (the window's capture handlers see it too). */
+/** Press the Docket key as it comes on this system (Super+J; Ctrl+P on Windows), with Shift for peek/pinned. */
+export function pressDocketKey(shift = false): void {
+	const k = defaultDocketKey(Platform);
+	const mod = k.modifiers.includes('Mod');
+	const target = document.activeElement ?? document.body;
+	target.dispatchEvent(new KeyboardEvent('keydown', {
+		key: k.key, code: `Key${k.key.toUpperCase()}`, shiftKey: shift,
+		ctrlKey: mod && !Platform.isMacOS, metaKey: k.modifiers.includes('Meta') || (mod && Platform.isMacOS),
+		bubbles: true, cancelable: true,
+	}));
+}
+
+/** The modifier keys for Mod as this system has it: ⌘ on macOS, Ctrl elsewhere. */
+export function modKeys(): { ctrlKey: boolean; metaKey: boolean } {
+	return { ctrlKey: !Platform.isMacOS, metaKey: Platform.isMacOS };
+}
+
+/** Press a key where the keyboard is. `mod` is Mod (⌘ on macOS, Ctrl elsewhere); `ctrl` is the Ctrl key itself. */
+export function press(key: string, mods: { mod?: boolean; ctrl?: boolean; shift?: boolean; alt?: boolean } = {}): void {
+	const target = document.activeElement ?? document.body;
+	const mod = mods.mod ? modKeys() : { ctrlKey: false, metaKey: false };
+	target.dispatchEvent(new KeyboardEvent('keydown', {
+		key, ctrlKey: mod.ctrlKey || !!mods.ctrl, metaKey: mod.metaKey, shiftKey: !!mods.shift, altKey: !!mods.alt, bubbles: true, cancelable: true,
+	}));
+}
