@@ -545,3 +545,10 @@ body.is-touch .aglc-hist-row { min-height: 40px; }
 /* Keyboard: the list is focusable; the chosen version shows the focus ring while the list has the keyboard. */
 .aglc-hist-list:focus { outline: none; }
 .aglc-hist-list:focus-visible .aglc-hist-row.is-selected { outline: 2px solid var(--interactive-accent); outline-offset: -2px; }
+
+.aglc-tooltip-rule {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-faint);
+	background: none;
+	padding: 0;
+}

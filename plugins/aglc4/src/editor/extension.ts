@@ -282,6 +282,18 @@ export function fixChange(doc: Text, shownWith: Text, fix: NonNullable<Issue['fi
 	return { from: fix.from, to: fix.to, insert: fix.insert };
 }
 
+/** What a Fix button says it will do: "Remove “,”", "Add “,”", or the replacement. */
+export function fixLabel(doc: Text, fix: NonNullable<Issue['fix']>): string {
+	if (fix.label) return fix.label;
+	const quote = (s: string) => `“${s.length > 40 ? `${s.slice(0, 40)}…` : s}”`;
+	if (fix.insert === '') {
+		const removed = doc.sliceString(fix.from, fix.to).trim();
+		return removed ? `Remove ${quote(removed)}` : 'Remove the space';
+	}
+	if (fix.from === fix.to) return `Add ${quote(fix.insert)}`;
+	return `Fix: ${quote(fix.insert)}`;
+}
+
 function renderTooltip(view: EditorView, issues: Issue[], host: AglcHost): HTMLElement {
 	const dom = createDiv({ cls: 'aglc-tooltip' });
 	// The note as it was when the box opened: a fix only applies to that text.
@@ -297,13 +309,14 @@ function renderTooltip(view: EditorView, issues: Issue[], host: AglcHost): HTMLE
 		const item = dom.createDiv({ cls: `aglc-tooltip-item aglc-tooltip-${i.severity}` });
 		const head = item.createDiv({ cls: 'aglc-tooltip-head' });
 		head.createSpan({ cls: 'aglc-tooltip-severity', text: SEVERITY_LABEL[i.severity] });
-		if (i.ref) head.createSpan({ cls: 'aglc-tooltip-ref', text: `AGLC4 ${i.ref}` });
+		// The rule's identifier, to look it up in the rules reference or name it under Disabled rules.
+		const ref = head.createSpan({ cls: 'aglc-tooltip-ref', text: i.ref ? `AGLC4 ${i.ref} · ` : '' });
+		ref.createEl('code', { cls: 'aglc-tooltip-rule', text: i.rule });
 		item.createDiv({ cls: 'aglc-tooltip-message', text: i.message });
 		const actions = item.createDiv({ cls: 'aglc-tooltip-actions' });
 		if (i.fix) {
 			const fix = i.fix;
-			const preview = fix.insert === '' ? 'remove' : `“${fix.insert.length > 40 ? `${fix.insert.slice(0, 40)}…` : fix.insert}”`;
-			const btn = actions.createEl('button', { cls: 'mod-cta', text: fix.label ?? `Fix: ${preview}` });
+			const btn = actions.createEl('button', { cls: 'mod-cta', text: fixLabel(shownWith, fix) });
 			fixButtons.push(btn);
 			btn.addEventListener('click', (e) => {
 				e.preventDefault();
