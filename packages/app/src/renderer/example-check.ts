@@ -1,6 +1,6 @@
 /**
  * Checking the example pond (npm run check:example): the shots run, opened on a fresh copy of the example, goes
- * through its tour notes and panels, checks each draws what it should, and captures a screenshot of each to
+ * through its tour notes and planks, checks each draws what it should, and captures a screenshot of each to
  * FEN_SMOKE_OUT. Its report lists the checks, as the smoke run's does.
  */
 import { type App, MarkdownView, type TFile } from '@fen/api';
@@ -15,7 +15,7 @@ async function until(test: () => boolean, ms: number): Promise<boolean> {
 	return test();
 }
 
-type Jetty = { open(o?: { panel?: string; query?: string }): void; close(hide?: boolean): void; dismissHint(): void };
+type Jetty = { open(o?: { plank?: string; query?: string }): void; close(hide?: boolean): void; dismissHint(): void };
 
 /** Whether the open pond is Fen's example pond. */
 export async function isExamplePond(app: App): Promise<boolean> {
@@ -207,27 +207,27 @@ export async function runExampleCheck(app: App): Promise<void> {
 		await shot('lecture-tab');
 		return ok ? true : 'no player';
 	});
-	await check('Tasks: the panel lists them, overdue first', async () => {
+	await check('Tasks: the plank lists them, overdue first', async () => {
 		await open('Tasks.md');
-		jetty.open({ panel: 'task-docket:tasks' });
-		const ok = await until(() => document.querySelectorAll('.jetty-panel .jetty-item').length >= 6, 4000);
-		await shot('tasks-panel');
-		const text = document.querySelector('.jetty-panel')?.textContent ?? '';
+		jetty.open({ plank: 'task-docket:tasks' });
+		const ok = await until(() => document.querySelectorAll('.jetty-plank .jetty-item').length >= 6, 4000);
+		await shot('tasks-plank');
+		const text = document.querySelector('.jetty-plank')?.textContent ?? '';
 		jetty.close(true);
 		if (!ok) return 'fewer than 6 tasks listed';
 		return /overdue/i.test(text) ? true : 'no overdue group';
 	});
-	await check('Flashcards: the Study panel has the Reedlight tour deck', async () => {
-		jetty.open({ panel: 'pomodoro-flashcards:study' });
-		const ok = await until(() => (document.querySelector('.jetty-panel')?.textContent ?? '').includes('Reedlight tour'), 4000);
-		await shot('study-panel');
+	await check('Flashcards: the Study plank has the Reedlight tour deck', async () => {
+		jetty.open({ plank: 'pomodoro-flashcards:study' });
+		const ok = await until(() => (document.querySelector('.jetty-plank')?.textContent ?? '').includes('Reedlight tour'), 4000);
+		await shot('study-plank');
 		jetty.close(true);
 		return ok ? true : 'no Reedlight tour deck';
 	});
-	await check('The Properties panel', async () => {
-		jetty.open({ panel: 'database:properties' });
-		const ok = await until(() => (document.querySelector('.jetty-panel')?.textContent ?? '').includes('genres'), 4000);
-		await shot('properties-panel');
+	await check('The Properties plank', async () => {
+		jetty.open({ plank: 'database:properties' });
+		const ok = await until(() => (document.querySelector('.jetty-plank')?.textContent ?? '').includes('genres'), 4000);
+		await shot('properties-plank');
 		jetty.close(true);
 		return ok ? true : 'genres is not listed';
 	});
@@ -239,10 +239,10 @@ export async function runExampleCheck(app: App): Promise<void> {
 		return ok ? true : 'Biology outline not found';
 	});
 	await check("Daily planner: the Daily plank comes after Pond, has today's note, and the planner opens", async () => {
-		const first = app.jetty.orderedPanels().slice(0, 3).map((p) => p.id).join(', ');
+		const first = app.jetty.orderedPlanks().slice(0, 3).map((p) => p.id).join(', ');
 		if (first !== 'core:homebase, daily-planner:daily, task-docket:tasks') return `the first planks are ${first}`;
-		jetty.open({ panel: 'daily-planner:daily' });
-		const ok = await until(() => (document.querySelector('.jetty-panel')?.textContent ?? '').includes('Torts tutorial'), 4000);
+		jetty.open({ plank: 'daily-planner:daily' });
+		const ok = await until(() => (document.querySelector('.jetty-plank')?.textContent ?? '').includes('Torts tutorial'), 4000);
 		await shot('daily-plank');
 		if (!ok) { jetty.close(true); return "today's schedule is not in the Daily plank"; }
 		// Another day chosen: a Today button joins the calendar's header, and everything in it stays inside the calendar.
@@ -269,8 +269,8 @@ export async function runExampleCheck(app: App): Promise<void> {
 		return opened ? true : 'the planner did not open';
 	});
 	await check('Subjects: Biology, History and Law', async () => {
-		jetty.open({ panel: 'core:subjects' });
-		const ok = await until(() => { const t = document.querySelector('.jetty-panel')?.textContent ?? ''; return ['Biology', 'History', 'Law'].every((n) => t.includes(n)); }, 4000);
+		jetty.open({ plank: 'core:subjects' });
+		const ok = await until(() => { const t = document.querySelector('.jetty-plank')?.textContent ?? ''; return ['Biology', 'History', 'Law'].every((n) => t.includes(n)); }, 4000);
 		await shot('subjects');
 		jetty.close(true);
 		return ok ? true : 'subjects not listed';

@@ -5,7 +5,7 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 ## Phase 0
 
 1. **"Vault" is "homebase" in the interface.** The plan's generic "vault" maps onto Fen's homebase (the
-   folder of notes). The API keeps `app.vault` for plugin compatibility. Whether the Jetty's Mod+5 panel is
+   folder of notes). The API keeps `app.vault` for plugin compatibility. Whether the Jetty's Mod+5 plank is
    called "Vault" or "Homebase" is an open question for Checkpoint 0.
 2. **The command registry extends the existing `Command` interface rather than replacing it.** Plugins use
    the Obsidian-shaped `addCommand` (`callback`, `checkCallback`, `editorCallback`, `hotkeys`). The plan's
@@ -27,14 +27,14 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 7. **Units are folders**: subjects and topics are folders in the homebase (a frontmatter override may come
    later). Ready to become clients and matters.
 8. **The "Classic sidebars" fallback stays**, as a setting, as long as it does not add much overhead.
-9. **Plugins may add Jetty panels, and views in tabs or splits** (existing `registerView`). Whether plugins
+9. **Plugins may add Jetty planks, and views in tabs or splits** (existing `registerView`). Whether plugins
    may search locked content once unlocked was not decided: until then, plugin search providers never receive
    locked notes, and this is revisited in the locking phase.
-10. **Locking and encryption get their own phase**, before the Homebase panel's lock features (new
-    Phase 4b; see below). Phase 4's Homebase panel ships without lock actions until then.
+10. **Locking and encryption get their own phase**, before the Homebase plank's lock features (new
+    Phase 4b; see below). Phase 4's Homebase plank ships without lock actions until then.
 11. **Authorities and Cite are built into the app**, not provided by the AGLC4 plugin. The AGLC formatting
     code they need moves (or is shared) into a core module.
-12. **The Mod+5 panel is "Homebase"**, matching the rest of the app.
+12. **The Mod+5 plank is "Homebase"**, matching the rest of the app.
 
 ## Phase 1
 
@@ -64,7 +64,7 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 20. **Feature flag**: Settings → Appearance → Jetty → "Use the Jetty (preview)" (`jetty` in `.fen/app.json`,
     off by default). Off, nothing of the Jetty is built and Mod+P opens the command palette as before. On,
     Mod+P opens the Jetty and the palette's default shortcut is removed (its commands are the `>` prefix).
-21. **Esc in steps**: actions → results; panel or tabs → input; text in the input → cleared (back to the panel);
+21. **Esc in steps**: actions → results; plank or tabs → input; text in the input → cleared (back to the plank);
     empty input → closes. This is the plan's "back one level", with clearing the query counted as a level.
 22. **Pinned mode and focus**: pinned stays docked. Esc (or choosing a result) gives the keyboard back to the
     editor without hiding it; Mod+P then moves the keyboard into it, and Mod+P from inside hides it.
@@ -74,9 +74,9 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
     Mod+Shift+P (which also opens it). The handle's hint shows whatever key is set.
 24. **Mod+1 … Mod+9** are commands with the `jetty` context, so they only act while the Jetty has the
     keyboard and never clash with anything in the editor.
-25. **Panel content is Phase 4.** Phase 2 ships the six panels in their final order; Outline already works
+25. **Plank content is Phase 4.** Phase 2 ships the six planks in their final order; Outline already works
     (headings, arrows, Enter to jump, Mod+Enter / Alt+Enter to open in a split). The others describe what
-    they will hold and list today's commands for the same job, so no panel is a dead end. Authorities shows
+    they will hold and list today's commands for the same job, so no plank is a dead end. Authorities shows
     the case name it was opened on.
 26. **Search is Phase 2 grade**: fuzzy matching on note names and paths, headings of the open note, commands
     (by name, alias, keyword, section; recently used first), folders and tags, shortcuts. Full text, the
@@ -143,7 +143,7 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
     book. Ibid / "(n X)" / full is decided from the note's footnotes (Ibid when the previous footnote cites only
     this source, following earlier Ibids back; "(n X)" when cited earlier). Legislation's later references use
     the (short) title without "(n X)". All test expectations are marked `// VERIFY against AGLC`; nothing is
-    copied from the guide. The AGLC4 plugin keeps its own grammar and as-you-type suggestions; the Cite panel
+    copied from the guide. The AGLC4 plugin keeps its own grammar and as-you-type suggestions; the Cite plank
     lists its tools.
 42. **New footnotes** take the next free number, the reference at the cursor and the definition after the
     note's last footnote. The plugin's "Tidy footnotes" renumbers when references are out of order.
@@ -152,13 +152,13 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 44. **Units**: pinned notes are `pinnedNotes` in app.json (paths, followed on rename, dropped on delete);
     "Archive note" moves a note to `Archive/<its path>` (`archiveFolder` setting), listed last in Units. The
     words "Subject" and "Topic" live in one place (`UNIT_LABELS`) for clients and matters later.
-45. **Export** (Homebase panel) writes Markdown or HTML to `Exports/` in the homebase after a dialog that says
+45. **Export** (Homebase plank) writes Markdown or HTML to `Exports/` in the homebase after a dialog that says
     exactly what will be written, with options to drop comments and properties and to black out listed names
     or phrases (█). Nothing leaves the computer.
-46. **Panel items have actions**: → or Mod+. on a row opens its actions in the Jetty (Esc or ← returns);
-    panels can show a list of results ("Notes citing …", "Links to …") the same way. Note actions everywhere
+46. **Plank items have actions**: → or Mod+. on a row opens its actions in the Jetty (Esc or ← returns);
+    planks can show a list of results ("Notes citing …", "Links to …") the same way. Note actions everywhere
     include the plugins' `file-menu` items, read through a new `Menu.listItems()`.
-47. **Inside panel forms** (Cite), Tab moves between fields and arrows edit text; Esc goes back a step.
+47. **Inside plank forms** (Cite), Tab moves between fields and arrows edit text; Esc goes back a step.
 
 ## Checkpoint 4 (answers)
 
@@ -190,13 +190,13 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
     mapped through the change); the pane typed in saves, the other follows.
 56. **Presets** are columns over the current note: Single (every tab in one pane), Brief + Source (current
     and the previously used note), Revision (the same, with the Jetty pinned on Authorities: outline and
-    authorities are Jetty panels, not panes), Exam (current note wider, an empty pane for scratch notes).
+    authorities are Jetty planks, not panes), Exam (current note wider, an empty pane for scratch notes).
     Saved layouts are kept by name in app.json (`savedLayouts`).
 57. **Reopen closed tab** remembers the last 30 notes closed in the main area (in memory).
 58. **Fixed on the way**: a style rule gave the 1px divider between side-by-side panes a 120px minimum width,
     so every side-by-side split showed an empty band.
 59. **Dragging tabs to dock them is not added** (optional in the plan, keyboard first): tabs can already be
-    moved with Mod+Alt+Shift+arrows and from the Layout panel.
+    moved with Mod+Alt+Shift+arrows and from the Layout plank.
 60. **Commands and settings match word-wise** (`wordMatch`): typed letters must run on from the last match or start a word, so "mabo" no longer brings up "Move tab to the pane left" while "ntab" still finds "New tab". Notes keep the looser fuzzy match (names are short).
 
 ## Phase 6 (before Checkpoint 6)
@@ -217,10 +217,10 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
     | Mod+P command palette | Jetty (Mod+P); `>` lists commands |
     | Mod+O quick switcher | Jetty |
     | Mod+Shift+F search pane | Jetty (full text under "In notes") |
-    | Show outline | Jetty, Outline panel (Mod+2) |
+    | Show outline | Jetty, Outline plank (Mod+2) |
     | Show tags | Jetty with `#` |
     | Show backlinks / outgoing links | Jetty list "Links to …" / "Links from …" for the open note |
-    | Reveal current file in navigation | Jetty, Units panel (opens the way to the note) |
+    | Reveal current file in navigation | Jetty, Units plank (opens the way to the note) |
     | Toggle left / right sidebar, Collapse all folders | Unavailable (no sidebars); removed with the code |
     | Status bar sidebar button | Status bar Jetty button |
 
@@ -251,13 +251,13 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 72. **First-run hint**: "Press Mod+P for everything …" under the Jetty handle, shown until dismissed or the
     Jetty is first opened (`jettyHintSeen` in app.json), then never again.
 73. **Keyboard-only journeys** are one smoke check: create a case brief from the Jetty, add a missing brief
-    field from the Outline panel, create an essay and cite the case with an AGLC footnote from the Cite panel,
+    field from the Outline plank, create an essay and cite the case with an AGLC footnote from the Cite plank,
     split and show the brief beside the essay, and list every note citing the case from Authorities.
     **Locking the homebase** (the plan's fifth journey) waits for the locking phase.
 74. **Security checks**: the smoke homebase holds a private phrase, and the test types a private search; the
     main process fails the run if any console message contains either, or the note's path (`logsClean`). A
     check locks a note (through `app.isLocked`, as the locking phase will) and confirms it is absent from name,
-    full-text, heading, `@` and `#` results and from Units, and that its own panels say it is locked. The
+    full-text, heading, `@` and `#` results and from Units, and that its own planks say it is locked. The
     no-network audit and the run-time request blocking are unchanged.
 75. **Accessibility checks** (automated): the Jetty is a labelled dialog; the input a combobox controlling a
     listbox with a valid active option; options have the option role; tabs are a tablist with one selected; a
@@ -281,7 +281,7 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
     "Week 10"); folders before notes.
 82. **Fixed: two saves of the same file at once** (two settings changed together) shared a temporary file
     name, so one failed and could lose a change. Each write now has its own.
-77. **Mouse clicks inside the Jetty keep it open** (fixed after 0.5.0): clicking a panel tab or a row that redraws the panel removed the clicked element, focus fell to the page, and peek mode took that for leaving. Focus dropping to the page now returns to the Jetty's input; a click outside (on anything, focusable or not) still dismisses it in peek mode.
+77. **Mouse clicks inside the Jetty keep it open** (fixed after 0.5.0): clicking a plank tab or a row that redraws the plank removed the clicked element, focus fell to the page, and peek mode took that for leaving. Focus dropping to the page now returns to the Jetty's input; a click outside (on anything, focusable or not) still dismisses it in peek mode.
 83. **"Create note" is its own group, last** (caught by the 0.5.1 screenshot check): in the Notes group it could be the first, selected row when no note name matched but headings or text did, so Enter made a note instead of opening the best match. It now comes first only when nothing else matches.
 84. **The index benchmark in `npm test` keeps each keystroke's best of three runs**: CI's shared machine once put the 90th percentile at 17 ms (8 ms locally) and failed the build on noise. Best of three measures the code (now about 1–5 ms); `npm run bench` still measures the whole app under real conditions.
 
@@ -333,15 +333,15 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 ## Arrow keys and deleting from the Jetty (user request, before 0.7.0)
 
 95. **↑ at the top goes back to the search**: from the first result (with the results list focused) and from
-    the first row of a panel. Results no longer wrap from the top to the bottom.
-96. **← and → switch panels** when nothing is typed (with text, they move the caret as usual); in the panel
+    the first row of a plank. Results no longer wrap from the top to the bottom.
+96. **← and → switch planks** when nothing is typed (with text, they move the caret as usual); in the plank
     tabs they did already.
 97. **Delete (⌘⌫ on macOS) and F2 on a Units row** delete or rename that note or folder. They are Jetty-only
     commands, so they never act while typing in the search. Deleting a folder says how many notes it holds;
     locked notes are only deleted with the homebase unlocked. After a confirmation closes, the keyboard goes
     to the row where the deleted one was.
 98. **The Jetty follows the homebase**: notes and folders made, renamed, moved or deleted while it is open
-    show at once (results and panels redraw, keeping the keyboard where it was). Before, Units stayed as it
+    show at once (results and planks redraw, keeping the keyboard where it was). Before, Units stayed as it
     was until reopened.
 99. **Checked, no change needed**: after creating a note (search, Mod+N or Units) or opening one, the keyboard
     is in that note's editor.

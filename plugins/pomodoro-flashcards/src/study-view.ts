@@ -137,7 +137,7 @@ export class FlashcardStudyView extends ItemView {
 		this.contentEl.empty();
 	}
 
-	/** Study `deck` ("ALL" for every deck): its due cards, or all of them (cram). From the Jetty's Study panel. */
+	/** Study `deck` ("ALL" for every deck): its due cards, or all of them (cram). From the Jetty's Study plank. */
 	public startSession(deck: string, mode: "due" | "cram"): void {
 		this.selectedDeck = deck;
 		this.studyMode = mode;

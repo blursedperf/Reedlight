@@ -8,7 +8,7 @@
  *
  * Words for the levels live in UNIT_LABELS so subjects and topics can become clients and matters.
  */
-import { type App, type JettyPanel, Notice, TFile, TFolder } from '@fen/api';
+import { type App, type JettyPlank, Notice, TFile, TFolder } from '@fen/api';
 import type { ActionItem, Jetty } from '../jetty';
 import { archiveRoot, isArchived, noteActions, pluginFileActions } from '../actions';
 import { NameModal, NewNoteModal, notePlaces, placeName } from '../../dialogs';
@@ -29,7 +29,7 @@ export function byName(a: { name: string }, b: { name: string }): number {
 	return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
 }
 
-export function subjectsPanel(app: App, jetty: Jetty): JettyPanel {
+export function subjectsPlank(app: App, jetty: Jetty): JettyPlank {
 	const open = new Set<string>();
 	const archive = () => archiveRoot(app);
 
@@ -52,7 +52,7 @@ export function subjectsPanel(app: App, jetty: Jetty): JettyPanel {
 				await subjectsStore(app).set(path, folder.isRoot() ? 'subject' : 'topic');
 				if (!folder.isRoot()) open.add(folder.path);
 				open.add(path);
-				jetty.showPanel('core:subjects');
+				jetty.showPlank('core:subjects');
 			}).catch((e: unknown) => new Notice(e instanceof Error ? e.message : String(e)));
 		}).open();
 	};
@@ -111,7 +111,7 @@ export function subjectsPanel(app: App, jetty: Jetty): JettyPanel {
 	const unitRow = (parent: HTMLElement, folder: TFolder, level: number) => {
 		const store = subjectsStore(app);
 		const expanded = open.has(folder.path);
-		const r = row(parent, jetty, folder.name, () => { if (expanded) open.delete(folder.path); else open.add(folder.path); void jetty.refreshPanel(); }, {
+		const r = row(parent, jetty, folder.name, () => { if (expanded) open.delete(folder.path); else open.add(folder.path); void jetty.refreshPlank(); }, {
 			icon: expanded ? 'chevron-down' : 'chevron-right', level, badge: `${app.lock.isFolderLocked(folder) ? 'locked · ' : ''}${unitNoteCount(app, folder)}`, actions: () => folderActions(folder), cls: 'jetty-folder',
 		});
 		r.setAttribute('aria-expanded', String(expanded));
@@ -144,7 +144,7 @@ export function subjectsPanel(app: App, jetty: Jetty): JettyPanel {
 			.sort((a, b) => byName({ name: a.basename }, { name: b.basename }));
 		for (const c of folders) {
 			const expanded = open.has(c.path);
-			const r = row(parent, jetty, c.name, () => { if (expanded) open.delete(c.path); else open.add(c.path); void jetty.refreshPanel(); }, {
+			const r = row(parent, jetty, c.name, () => { if (expanded) open.delete(c.path); else open.add(c.path); void jetty.refreshPlank(); }, {
 				icon: expanded ? 'chevron-down' : 'chevron-right', level, badge: `${app.lock.isFolderLocked(c) ? 'locked · ' : ''}${countNotes(c)}`, actions: () => folderActions(c), cls: 'jetty-folder',
 			});
 			r.setAttribute('aria-expanded', String(expanded));
@@ -185,7 +185,7 @@ export function subjectsPanel(app: App, jetty: Jetty): JettyPanel {
 			sec.addClass('jetty-tree');
 			if (!store.loaded) empty(sec, 'Loading…');
 			else if (store.isEmpty) {
-				// Nothing tagged yet: offer to tag the folders as this panel used to show them, so nothing seems lost.
+				// Nothing tagged yet: offer to tag the folders as this plank used to show them, so nothing seems lost.
 				const suggested = suggestedTags(app);
 				const n = Object.keys(suggested).length;
 				if (n) {

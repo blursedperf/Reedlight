@@ -1,7 +1,7 @@
 /**
  * Long-press on a touch screen opens the menu a right-click opens on desktop (docs/mobile/PLAN.md, Phase 2).
  * iOS sends no `contextmenu` for a held finger, so after a still hold this sends one where the finger is, and
- * every right-click menu (tabs, view headers, the Jetty's rows and panels, PDFs, the editor's links) opens as it
+ * every right-click menu (tabs, view headers, the Jetty's rows and planks, PDFs, the editor's links) opens as it
  * would. In a note's text a hold is the system's own (the cursor, selecting words): there it opens the menu only on
  * a link, an embed or a misspelt word. A trackpad's right-click on an iPad already sends `contextmenu`.
  * While a finger is held where it would open a menu, nothing under it can be selected (body.is-holding), so the

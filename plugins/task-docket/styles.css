@@ -1,17 +1,17 @@
-/* Task Docket in Fen: the Tasks panel's rows (drawn by the Jetty; these only add the tasks' own marks). */
-.task-docket-panel .task-docket-row.is-done .jetty-option-title { color: var(--text-muted); text-decoration: line-through; }
-.task-docket-panel .task-docket-row.is-overdue .jetty-badge { color: var(--text-error); border-color: currentColor; }
-.task-docket-panel .task-docket-row.is-overdue .jetty-option-icon { color: var(--text-error); }
-.task-docket-panel .task-docket-row.is-p5 .jetty-option-icon,
-.task-docket-panel .task-docket-row.is-p4 .jetty-option-icon { color: var(--text-warning); }
-.task-docket-panel .jetty-section-wrap.is-overdue .jetty-section-title { color: var(--text-error); }
-.task-docket-panel .jetty-section-wrap.is-today .jetty-section-title { color: var(--text-accent); }
-.task-docket-panel .task-docket-more { color: var(--text-muted); }
+/* Task Docket in Fen: the Tasks plank's rows (drawn by the Jetty; these only add the tasks' own marks). */
+.task-docket-plank .task-docket-row.is-done .jetty-option-title { color: var(--text-muted); text-decoration: line-through; }
+.task-docket-plank .task-docket-row.is-overdue .jetty-badge { color: var(--text-error); border-color: currentColor; }
+.task-docket-plank .task-docket-row.is-overdue .jetty-option-icon { color: var(--text-error); }
+.task-docket-plank .task-docket-row.is-p5 .jetty-option-icon,
+.task-docket-plank .task-docket-row.is-p4 .jetty-option-icon { color: var(--text-warning); }
+.task-docket-plank .jetty-section-wrap.is-overdue .jetty-section-title { color: var(--text-error); }
+.task-docket-plank .jetty-section-wrap.is-today .jetty-section-title { color: var(--text-accent); }
+.task-docket-plank .task-docket-more { color: var(--text-muted); }
 .task-docket-status.has-overdue { color: var(--text-error); }
-.task-docket-panel .task-docket-box { cursor: var(--cursor); border-radius: var(--radius-s); }
-.task-docket-panel .task-docket-box:hover { color: var(--text-accent); background: var(--background-modifier-hover); }
+.task-docket-plank .task-docket-box { cursor: var(--cursor); border-radius: var(--radius-s); }
+.task-docket-plank .task-docket-box:hover { color: var(--text-accent); background: var(--background-modifier-hover); }
 @media (prefers-reduced-motion: no-preference) {
-	.task-docket-panel .task-docket-box { transition: background-color 100ms ease-out, color 100ms ease-out; }
+	.task-docket-plank .task-docket-box { transition: background-color 100ms ease-out, color 100ms ease-out; }
 }
 
 /* Inline @ task property suggest & Priority modal rows. */

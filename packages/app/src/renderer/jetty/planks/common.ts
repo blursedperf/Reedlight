@@ -1,4 +1,4 @@
-/** Pieces the Jetty panels share: keyboard-reachable rows, section titles, and the note being worked on. */
+/** Pieces the Jetty planks share: keyboard-reachable rows, section titles, and the note being worked on. */
 import { type App, MarkdownView, type OpenWhere, Platform, type TFile, setIcon } from '@fen/api';
 import { EditorView } from '@codemirror/view';
 import type { ActionItem, Jetty } from '../jetty';
@@ -65,7 +65,7 @@ export function row(parent: HTMLElement, jetty: Jetty, title: string, run: (wher
 	return el;
 }
 
-/** A titled section of a panel: the title and its rows share a box, so the title stays in view while its rows scroll. */
+/** A titled section of a plank: the title and its rows share a box, so the title stays in view while its rows scroll. */
 export function section(parent: HTMLElement, title: string, count?: number): HTMLElement {
 	const wrap = parent.createDiv({ cls: 'jetty-section-wrap' });
 	const head = wrap.createDiv({ cls: 'jetty-section-title' });

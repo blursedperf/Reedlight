@@ -243,7 +243,7 @@ export function buildCaseCards(record: CaseRecord, reverse: boolean): CaseCard[]
 	return cards;
 }
 
-/** The headings of a Fen case brief (its Outline panel adds them); Obiter makes no card. */
+/** The headings of a Fen case brief (its Outline plank adds them); Obiter makes no card. */
 const BRIEF_HEADINGS = ["facts", "issues", "held", "ratio", "obiter"];
 
 export interface BriefSections {

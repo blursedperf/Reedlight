@@ -65,7 +65,7 @@ Bytes are base64 strings.
 | `host:info` | | `{ platform: 'ios', appVersion, formFactor: 'phone' \| 'tablet', vault: { path, name } \| null }` |
 | `fs:*` | as desktop (`packages/app/src/main/main.ts`) | as desktop; `fs:readBinary` answers base64, `fs:writeBinary` takes it |
 | `app:recent` | | `[{ path, name, time, missing?, current? }]`; `path` is where the folder is, in words ("iCloud Drive/Law") |
-| `app:chooseVault` | `create`, `layout`, the Generic panels as JSON (or null) | true once a folder is picked and opened (the page reloads), false if cancelled |
+| `app:chooseVault` | `create`, `layout`, the Generic planks as JSON (or null) | true once a folder is picked and opened (the page reloads), false if cancelled |
 | `app:openVault` / `app:forgetVault` | `path` from the recent list | true if it opened (the page reloads) / nothing |
 | `app:openExample` | | where the example is: copied into the app's Documents once, then opened |
 | `app:getConfig` / `app:setConfig` | — / `patch` | the settings object (kept in `UserDefaults`) / nothing |

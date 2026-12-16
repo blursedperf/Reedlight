@@ -3,13 +3,13 @@
  * recent homebases, then opening a folder, creating one, and the example homebase. A homebase whose folder
  * has gone is marked as missing; "Remove a homebase from this list" takes entries off without touching folders.
  *
- * Templates: "Save this homebase's panels as a template…" keeps its Jetty panels (`.fen/panels.json`) by name in the
+ * Templates: "Save this homebase's planks as a template…" keeps its Jetty planks (`.fen/planks.json`) by name in the
  * app's settings; creating a homebase then offers them after Legal and Generic.
  */
 import { type App, type HostBridge, Notice, type SearchResult, formatHotkey, setIcon } from '@fen/api';
 import type { Jetty } from './jetty/jetty';
 import { ConfirmModal, NameModal } from './dialogs';
-import { type HomebaseTemplate, MAX_TEMPLATES, describeTemplate, parsePanelsConfig, parseTemplates, templateFolders, withTemplate } from './jetty/panels-model';
+import { type HomebaseTemplate, MAX_TEMPLATES, describeTemplate, parsePlanksConfig, parseTemplates, templateFolders, withTemplate } from './jetty/planks-model';
 
 type Recent = Awaited<ReturnType<App['host']['app']['recentVaults']>>[number];
 
@@ -174,20 +174,20 @@ export async function loadTemplates(host: Pick<HostBridge, 'app'>): Promise<Home
 	return parseTemplates((await host.app.getConfig()).homebaseTemplates);
 }
 
-/** Create a homebase from a template: the folder, then its panels and the folders they show. */
+/** Create a homebase from a template: the folder, then its planks and the folders they show. */
 export function createFromTemplate(host: Pick<HostBridge, 'app'>, t: HomebaseTemplate): Promise<boolean> {
-	return host.app.chooseVault(true, { panels: JSON.stringify(t.panels), folders: templateFolders(t.panels) });
+	return host.app.chooseVault(true, { planks: JSON.stringify(t.planks), folders: templateFolders(t.planks) });
 }
 
-/** This homebase's panels, as its panels file has them (the built-in panels when it has none). */
-async function currentPanels(app: App) {
-	const path = `${app.vault.configDir}/panels.json`;
-	return parsePanelsConfig((await app.vault.adapter.exists(path)) ? await app.vault.adapter.read(path) : '{}');
+/** This homebase's planks, as its planks file has them (the built-in planks when it has none). */
+async function currentPlanks(app: App) {
+	const path = `${app.vault.configDir}/planks.json`;
+	return parsePlanksConfig((await app.vault.adapter.exists(path)) ? await app.vault.adapter.read(path) : '{}');
 }
 
-/** Keep this homebase's panels as the template `name`, replacing one of that name. */
+/** Keep this homebase's planks as the template `name`, replacing one of that name. */
 export async function saveTemplate(app: App, name: string): Promise<HomebaseTemplate> {
-	const t: HomebaseTemplate = { name: name.trim(), panels: await currentPanels(app) };
+	const t: HomebaseTemplate = { name: name.trim(), planks: await currentPlanks(app) };
 	await app.host.app.setConfig({ homebaseTemplates: withTemplate(await loadTemplates(app.host), t) });
 	return t;
 }

@@ -29,7 +29,7 @@ export async function noteChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(50);
 		return (noHint && noFoot && noTabKeys) || `noHint=${noHint} noFoot=${noFoot} noTabKeys=${noTabKeys}`;
 	});
-	await check('context shortcuts tooltip: adapts to editor, citation, Jetty panel and tab bar', async () => {
+	await check('context shortcuts tooltip: adapts to editor, citation, Jetty plank and tab bar', async () => {
 		const tip = () => document.querySelector<HTMLElement>('.shortcuts-tooltip');
 		// 1. Editor caret on plain text
 		const f = vault.getFileByPath('Welcome.md')!;
@@ -42,12 +42,12 @@ export async function noteChecks(app: App, check: CheckFn): Promise<void> {
 		commands.executeCommandById('app:context-shortcuts');
 		const closedOnToggle = !tip();
 		// 2. Jetty open on Outline shows Jetty · Outline
-		const ui = (app as unknown as { jettyUI?: { open(o?: { panel?: string }): number; close(hide?: boolean): void } }).jettyUI;
-		ui?.open({ panel: 'core:outline' });
+		const ui = (app as unknown as { jettyUI?: { open(o?: { plank?: string }): number; close(hide?: boolean): void } }).jettyUI;
+		ui?.open({ plank: 'core:outline' });
 		await sleep(40);
 		commands.executeCommandById('app:context-shortcuts');
 		await sleep(30);
-		const jettyOk = tip()?.dataset.region === 'jetty-panel' && !!tip()?.textContent?.includes('Outline');
+		const jettyOk = tip()?.dataset.region === 'jetty-plank' && !!tip()?.textContent?.includes('Outline');
 		// Escape closes tooltip without error
 		window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
 		await sleep(20);

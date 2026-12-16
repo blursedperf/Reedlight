@@ -145,7 +145,7 @@ describe('the example pond', async () => {
 	});
 
 	it('puts the Daily plank after Pond, then Tasks', () => {
-		expect(JSON.parse(readFileSync(join(out, '.fen/panels.json'), 'utf8')).order.slice(0, 3)).toEqual(['core:homebase', 'daily-planner:daily', 'task-docket:tasks']);
+		expect(JSON.parse(readFileSync(join(out, '.fen/planks.json'), 'utf8')).order.slice(0, 3)).toEqual(['core:homebase', 'daily-planner:daily', 'task-docket:tasks']);
 	});
 
 	it('opens on notes that exist', () => {

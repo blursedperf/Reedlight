@@ -1,6 +1,6 @@
 /**
  * The app's own features, built on the same API plugins use: core commands, settings pages, the mode
- * badge and word count. Search, navigation and panels are the Jetty's (./jetty).
+ * badge and word count. Search, navigation and planks are the Jetty's (./jetty).
  */
 import { EditorSelection } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';

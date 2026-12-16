@@ -2,7 +2,7 @@
 import { type App, defaultJettyKey, formatHotkey, MarkdownView, Platform, type TFile, topModal, type WorkspaceLeaf } from '@fen/api';
 import { type CheckFn, namesCovered, press, pressJettyKey, sleep, splitCells, until } from './harness';
 import { subjectsStore } from '../subjects-store';
-import { genericPanels } from '../jetty/panels-model';
+import { genericPlanks } from '../jetty/planks-model';
 import { openFileIn } from '../jetty/providers';
 
 /** The Jetty, used only from the keyboard (Phase 2 of docs/jetty/PLAN.md). */
@@ -26,7 +26,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		return (fnKeys[0] === expectFn && (Platform.isWin || jettyKey === (Platform.isMacOS ? '⌘J' : 'Super+J')) && clashes.length === 0 && / \+ /.test(placeholder) && / ~ /.test(placeholder))
 			|| `footnote=${fnKeys.join(',')} jetty=${jettyKey} clashes=${clashes.join(',')} placeholder="${placeholder}"`;
 	});
-	await check('Task Docket: a Tasks panel in the Jetty; tasks checked off and rescheduled from it', async () => {
+	await check('Task Docket: a Tasks plank in the Jetty; tasks checked off and rescheduled from it', async () => {
 		const problems: string[] = [];
 		const plugin = app.plugins.getPlugin('task-docket') as unknown as { index: { all(): { text: string }[] } } | null;
 		if (!plugin) return `not loaded: ${app.plugins.loadError('task-docket')}`;
@@ -34,13 +34,13 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		if (!(await until(() => plugin.index.all().some((t) => t.text.includes('Later smoke task')), 4000))) problems.push('not indexed');
 		app.commands.executeCommandById('task-docket:open');
 		await sleep(200);
-		const shown = () => [...document.querySelectorAll<HTMLElement>('.task-docket-panel .jetty-option-title')].map((e) => e.textContent ?? '');
+		const shown = () => [...document.querySelectorAll<HTMLElement>('.task-docket-plank .jetty-option-title')].map((e) => e.textContent ?? '');
 		const t = shown();
 		if (!t.includes('Overdue smoke task') || !t.includes('Later smoke task') || t.includes('Done smoke task')) problems.push(`rows: ${t.join('|')}`);
-		const sections = [...document.querySelectorAll('.task-docket-panel .jetty-section-title')].map((e) => e.firstChild?.textContent);
+		const sections = [...document.querySelectorAll('.task-docket-plank .jetty-section-title')].map((e) => e.firstChild?.textContent);
 		if (sections[0] !== 'Overdue') problems.push(`sections: ${sections.join(',')}`);
 		// → on a row: its actions; "Check off" writes [x] into the note.
-		const rowOf = (title: string) => [...document.querySelectorAll<HTMLElement>('.task-docket-panel .jetty-item')].find((e) => e.querySelector('.jetty-option-title')?.textContent === title);
+		const rowOf = (title: string) => [...document.querySelectorAll<HTMLElement>('.task-docket-plank .jetty-item')].find((e) => e.querySelector('.jetty-option-title')?.textContent === title);
 		const action = (title: string) => [...document.querySelectorAll<HTMLElement>('.jetty-option')].find((e) => e.querySelector('.jetty-option-title')?.textContent === title);
 		rowOf('Later smoke task')?.dispatchEvent(new CustomEvent('jetty-actions'));
 		// The row's actions take a moment to show on a slow machine: wait for them, not a fixed time.
@@ -286,14 +286,14 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await vault.modify(base, 'filters: "court =="\nviews:\n  - type: table\n    name: T\n');
 		await until(() => !!el.querySelector('.database-problem'), 2000);
 		if (!/not understood/.test(el.querySelector('.database-problem')?.textContent ?? '')) problems.push(`problem: ${el.querySelector('.database-problem')?.textContent}`);
-		// The Properties panel: properties by kind; Enter on one shows its values with counts, on a value its notes.
-		ui()?.open({ panel: 'database:properties' });
+		// The Properties plank: properties by kind; Enter on one shows its values with counts, on a value its notes.
+		ui()?.open({ plank: 'database:properties' });
 		await sleep(200);
-		const optRow = (title: string) => [...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-item')].find((o) => o.querySelector('.jetty-option-title')?.textContent === title);
+		const optRow = (title: string) => [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((o) => o.querySelector('.jetty-option-title')?.textContent === title);
 		const sectionOf = (o: HTMLElement | undefined) => o?.closest('.jetty-section-wrap')?.querySelector('.jetty-section-title')?.textContent ?? '';
-		if (!optRow('court') || !/^Text/.test(sectionOf(optRow('court')))) problems.push(`panel: court in "${sectionOf(optRow('court'))}"`);
-		if (!/^Number/.test(sectionOf(optRow('year')))) problems.push(`panel: year in "${sectionOf(optRow('year'))}"`);
-		if (!/^List/.test(sectionOf(optRow('topics')))) problems.push(`panel: topics in "${sectionOf(optRow('topics'))}"`);
+		if (!optRow('court') || !/^Text/.test(sectionOf(optRow('court')))) problems.push(`plank: court in "${sectionOf(optRow('court'))}"`);
+		if (!/^Number/.test(sectionOf(optRow('year')))) problems.push(`plank: year in "${sectionOf(optRow('year'))}"`);
+		if (!/^List/.test(sectionOf(optRow('topics')))) problems.push(`plank: topics in "${sectionOf(optRow('topics'))}"`);
 		optRow('court')?.click();
 		await until(() => !!optRow('PC') || !!optRow('HL'), 2000);
 		const hl = optRow('HL');
@@ -306,7 +306,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await until(() => workspace.getActiveFile()?.path === 'DB smoke/Donoghue.md', 2000);
 		if (workspace.getActiveFile()?.path !== 'DB smoke/Donoghue.md') problems.push(`the note did not open: ${workspace.getActiveFile()?.path}`);
 		ui()?.close();
-		// A database of one property, from the panel's → action: its notes grouped by its values.
+		// A database of one property, from the plank's → action: its notes grouped by its values.
 		await (app.plugins.getPlugin('database') as unknown as { databaseFor(k: string): Promise<void> }).databaseFor('court');
 		await until(() => !!vault.getFileByPath('DB smoke/court.base'), 2000);
 		const byCourt = workspace.activeLeaf?.view.containerEl;
@@ -1322,7 +1322,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
-	await check('Pomodoro Flashcards: a case brief makes cards; the Study panel lists decks with what is due; the status bar has icons', async () => {
+	await check('Pomodoro Flashcards: a case brief makes cards; the Study plank lists decks with what is due; the status bar has icons', async () => {
 		const problems: string[] = [];
 		type Fc = { cards: { question: string; deck: string }[] };
 		const fc = app.plugins.getPlugin('pomodoro-flashcards') as unknown as Fc | null;
@@ -1331,10 +1331,10 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const deck = await vault.create('Smoke deck.md', '---\ndeck: Smoke deck\n---\nSmoke question :: smoke answer\n');
 		const qs = () => fc.cards.map((c) => c.question);
 		if (!(await until(() => qs().includes('What is the ratio of *Smoke v Brief*?') && qs().includes('Smoke question'), 4000))) problems.push(`cards: ${qs().join(' | ')}`);
-		ui()?.open({ panel: 'pomodoro-flashcards:study' });
+		ui()?.open({ plank: 'pomodoro-flashcards:study' });
 		await sleep(200);
-		const rows = [...document.querySelectorAll<HTMLElement>('.pomo-fc-panel [data-jetty-item]')].map((r) => r.textContent ?? '');
-		if (!rows.some((r) => r.startsWith('Focus')) || !rows.some((r) => r.startsWith('Smoke deck') && r.includes('1 due')) || !rows.some((r) => r.startsWith('All decks'))) problems.push(`panel: ${rows.join(' | ')}`);
+		const rows = [...document.querySelectorAll<HTMLElement>('.pomo-fc-plank [data-jetty-item]')].map((r) => r.textContent ?? '');
+		if (!rows.some((r) => r.startsWith('Focus')) || !rows.some((r) => r.startsWith('Smoke deck') && r.includes('1 due')) || !rows.some((r) => r.startsWith('All decks'))) problems.push(`plank: ${rows.join(' | ')}`);
 		ui()?.close(true);
 		const bar = document.querySelector<HTMLElement>('.status-bar .pomo-fc-statusbar');
 		if (bar && (!bar.querySelector('svg') || /[\u{1F345}\u{1F5C2}\u{23F8}\u{2615}]/u.test(bar.textContent ?? ''))) problems.push(`status bar: ${bar.textContent}`);
@@ -1448,9 +1448,9 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const yesterday = `${yDate.getFullYear()}-${pad(yDate.getMonth() + 1)}-${pad(yDate.getDate())}`;
 		const todayPath = `Daily/${today}.md`;
 		const yesterdayPath = `Daily/${yesterday}.md`;
-		const jettyUI = (app as unknown as { jettyUI?: { open(o?: { panel?: string }): number; close(hide?: boolean): void } }).jettyUI;
+		const jettyUI = (app as unknown as { jettyUI?: { open(o?: { plank?: string }): number; close(hide?: boolean): void } }).jettyUI;
 		try {
-			if (!app.jetty.panels.has('daily-planner:daily')) problems.push('Daily plank not registered');
+			if (!app.jetty.planks.has('daily-planner:daily')) problems.push('Daily plank not registered');
 			if (!app.commands.findCommand('daily-planner:open-planner')) problems.push('missing open-planner command');
 			// Seed yesterday's daily note with an unfinished task for carry-over verification.
 			if (!vault.getAbstractFileByPath('Daily')) await vault.createFolder('Daily');
@@ -1458,7 +1458,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			await sleep(450);
 
 			// 1. Open the Daily plank in the Jetty and confirm mini calendar and actions render.
-			jettyUI?.open({ panel: 'daily-planner:daily' });
+			jettyUI?.open({ plank: 'daily-planner:daily' });
 			await until(() => !!document.querySelector('.daily-planner-plank .dp-mini-cal'), 3000);
 			if (!document.querySelector('.daily-planner-plank .dp-mini-cal')) problems.push('Daily plank mini calendar missing');
 			if (!document.querySelector('.daily-planner-plank .jetty-chip')) problems.push('Daily plank action chips missing');
@@ -1589,10 +1589,10 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			if (!ui()?.isOpen) problems.push('the menu closed the Jetty');
 			await closeMenu();
 		}
-		// A panel row: Subjects' note row offers opening it and its actions.
+		// A plank row: Subjects' note row offers opening it and its actions.
 		app.commands.executeCommandById('app:reveal-file');
 		await sleep(200);
-		const row = document.querySelector<HTMLElement>('.jetty-panel .jetty-item[data-path$=".md"]');
+		const row = document.querySelector<HTMLElement>('.jetty-plank .jetty-item[data-path$=".md"]');
 		if (!row) problems.push('no note row in Subjects');
 		else {
 			const r = row.getBoundingClientRect();
@@ -1712,7 +1712,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		return (shown && back) || `actions=${acts.join('|')} back=${titles().join('|')}`;
 	});
 
-	await check('jetty: Mod+2 shows the outline; Tab moves between input, panel and tabs', async () => {
+	await check('jetty: Mod+2 shows the outline; Tab moves between input, plank and tabs', async () => {
 		cm.focus();
 		pressJettyKey();
 		press('3', { mod: true });
@@ -1720,7 +1720,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const outline = document.querySelectorAll('.jetty-outline-item').length > 3;
 		const tabActive = document.querySelector('.jetty-tab.is-active')?.textContent?.includes('Outline');
 		press('Tab');
-		const inPanel = !!document.activeElement?.closest('.jetty-panel');
+		const inPlank = !!document.activeElement?.closest('.jetty-plank');
 		press('ArrowDown');
 		const moved = document.activeElement?.classList.contains('jetty-outline-item');
 		press('Tab');
@@ -1730,12 +1730,12 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		document.querySelector<HTMLElement>('.jetty-tab.is-active')?.click();
 		await sleep(20);
 		press('ArrowDown');
-		const downToPanel = !!document.activeElement?.closest('.jetty-panel');
+		const downToPlank = !!document.activeElement?.closest('.jetty-plank');
 		press('Tab');
 		press('Tab');
 		const inInput = document.activeElement === input();
 		press('Escape');
-		return (outline && tabActive && inPanel && moved && inTabs && upToInput && downToPanel && inInput) || `outline=${outline} tab=${tabActive} panel=${inPanel} moved=${moved} tabs=${inTabs} upToInput=${upToInput} downToPanel=${downToPanel} input=${inInput}`;
+		return (outline && tabActive && inPlank && moved && inTabs && upToInput && downToPlank && inInput) || `outline=${outline} tab=${tabActive} plank=${inPlank} moved=${moved} tabs=${inTabs} upToInput=${upToInput} downToPlank=${downToPlank} input=${inInput}`;
 	});
 
 	await check('jetty: opens on Authorities for a case name, Cite in a footnote', async () => {
@@ -1799,8 +1799,8 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		return (pinned && taller && docked && refocused && app.config.jettyMode === 'peek') || `pinned=${pinned} taller=${taller} docked=${docked} refocused=${refocused} mode=${app.config.jettyMode}`;
 	});
 
-	await check('jetty sidebars: collapsible Jetty sidebar and drag-to-pin panel sidebars', async () => {
-		type DockUI = { setDock(d: 'top' | 'left' | 'right', o?: { announce?: boolean }): void; resize(d: number): void; close(hide?: boolean): void; open(o?: { panel?: string }): void; isOpen: boolean; el: HTMLElement };
+	await check('jetty sidebars: collapsible Jetty sidebar and drag-to-pin plank sidebars', async () => {
+		type DockUI = { setDock(d: 'top' | 'left' | 'right', o?: { announce?: boolean }): void; resize(d: number): void; close(hide?: boolean): void; open(o?: { plank?: string }): void; isOpen: boolean; el: HTMLElement };
 		type SidebarsUI = { pin(id: string, side: 'left' | 'right'): void; unpin(id: string): void; toggle(side: 'left' | 'right'): boolean };
 		const d = (app as unknown as { jettyUI?: DockUI }).jettyUI!;
 		const sb = (app as unknown as { jettySidebars?: SidebarsUI }).jettySidebars!;
@@ -1826,14 +1826,14 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, pointerType: 'mouse', clientX: sidebarRect.right + 48 }));
 		await sleep(30);
 		const draggedWider = d.el.getBoundingClientRect().width >= w0 + 40;
-		// While docked as a sidebar, pinning panels to sides is disabled AND dragging a tab reorders tabs.
+		// While docked as a sidebar, pinning planks to sides is disabled AND dragging a tab reorders tabs.
 		sb.pin('core:outline', 'right');
 		await sleep(30);
 		const noPinInSidebar = !!document.querySelector<HTMLElement>('.jetty-pinned-sidebar.mod-right')?.hasAttribute('hidden');
-		const tabIds = () => [...d.el.querySelectorAll<HTMLElement>('.jetty-tab')].map((t) => t.dataset.panel);
+		const tabIds = () => [...d.el.querySelectorAll<HTMLElement>('.jetty-tab')].map((t) => t.dataset.plank);
 		const orderBefore = tabIds();
-		const dragFrom = d.el.querySelector<HTMLElement>('.jetty-tab[data-panel="core:outline"]')!;
-		const dragTo = d.el.querySelector<HTMLElement>('.jetty-tab[data-panel="core:subjects"]')!;
+		const dragFrom = d.el.querySelector<HTMLElement>('.jetty-tab[data-plank="core:outline"]')!;
+		const dragTo = d.el.querySelector<HTMLElement>('.jetty-tab[data-plank="core:subjects"]')!;
 		const reorderDt = new DataTransfer();
 		dragFrom.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: reorderDt }));
 		const noDropzoneInSidebar = !!document.querySelector<HTMLElement>('.jetty-sidebar-dropzone.mod-right')?.hasAttribute('hidden');
@@ -1844,8 +1844,8 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const orderAfter = tabIds();
 		const sidebarReordered = orderAfter.indexOf('core:outline') === orderBefore.indexOf('core:subjects');
 		// Restore original tab order.
-		const restoreFrom = d.el.querySelector<HTMLElement>('.jetty-tab[data-panel="core:outline"]')!;
-		const restoreTo = d.el.querySelector<HTMLElement>(`.jetty-tab[data-panel="${orderBefore[orderBefore.indexOf('core:outline') + 1]}"]`);
+		const restoreFrom = d.el.querySelector<HTMLElement>('.jetty-tab[data-plank="core:outline"]')!;
+		const restoreTo = d.el.querySelector<HTMLElement>(`.jetty-tab[data-plank="${orderBefore[orderBefore.indexOf('core:outline') + 1]}"]`);
 		if (restoreFrom && restoreTo) {
 			const backDt = new DataTransfer();
 			restoreFrom.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: backDt }));
@@ -1866,10 +1866,10 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		d.close(true);
 		await sleep(30);
 
-		// 2. With Jetty at the top, drag a Jetty panel tab onto the right edge dropzone to pin it as a sidebar.
-		d.open({ panel: 'core:outline' });
+		// 2. With Jetty at the top, drag a Jetty plank tab onto the right edge dropzone to pin it as a sidebar.
+		d.open({ plank: 'core:outline' });
 		await sleep(40);
-		const tab = document.querySelector<HTMLElement>('.jetty-tab[data-panel="core:outline"]');
+		const tab = document.querySelector<HTMLElement>('.jetty-tab[data-plank="core:outline"]');
 		const dt = new DataTransfer();
 		tab?.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dt }));
 		const rightZone = document.querySelector<HTMLElement>('.jetty-sidebar-dropzone.mod-right');
@@ -1879,7 +1879,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		tab?.dispatchEvent(new DragEvent('dragend', { bubbles: true }));
 		await sleep(60);
 		const rightSidebar = document.querySelector<HTMLElement>('.jetty-pinned-sidebar.mod-right');
-		const pinnedRight = !!rightSidebar && !rightSidebar.hasAttribute('hidden') && !!rightSidebar.querySelector('.jetty-pinned-tab[data-panel="core:outline"]');
+		const pinnedRight = !!rightSidebar && !rightSidebar.hasAttribute('hidden') && !!rightSidebar.querySelector('.jetty-pinned-tab[data-plank="core:outline"]');
 		// Verify pinned sidebar header band aligns with editor tab bar and rapid pinning does not duplicate body content.
 		sb.pin('core:subjects', 'right');
 		sb.pin('core:outline', 'right');
@@ -1902,7 +1902,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		rightSidebar?.querySelector<HTMLElement>('.jetty-pinned-collapse')?.click();
 		await sleep(30);
 		const pinnedCollapsed = !!rightSidebar?.classList.contains('is-collapsed');
-		rightSidebar?.querySelector<HTMLElement>('.jetty-pinned-rail-btn[data-panel="core:outline"]')?.click();
+		rightSidebar?.querySelector<HTMLElement>('.jetty-pinned-rail-btn[data-plank="core:outline"]')?.click();
 		await sleep(40);
 		const pinnedExpanded = !rightSidebar?.classList.contains('is-collapsed');
 		// Clean up: unpin so later checks see the default workspace.
@@ -1913,19 +1913,19 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			|| `dockedLeft=${dockedLeft} dockIconOk=${dockIconOk} sidebarBandsAligned=${sidebarBandsAligned} handleOnInnerEdge=${handleOnInnerEdge} draggedWider=${draggedWider} noPinInSidebar=${noPinInSidebar} noDropzoneInSidebar=${noDropzoneInSidebar} sidebarReordered=${sidebarReordered} collapsedToRail=${collapsedToRail} expandedFromRail=${expandedFromRail} dropzoneShown=${dropzoneShown} pinnedRight=${pinnedRight} pinnedBandAligned=${pinnedBandAligned} noDupes=${noDupes} hiddenWhenJettySidebar=${hiddenWhenJettySidebar} restoredAtTop=${restoredAtTop} pinnedCollapsed=${pinnedCollapsed} pinnedExpanded=${pinnedExpanded} unpinnedClean=${unpinnedClean}`;
 	});
 
-	await check('jetty: "?" lists shortcuts; a plugin panel takes the next number', async () => {
+	await check('jetty: "?" lists shortcuts; a plugin plank takes the next number', async () => {
 		pressJettyKey();
 		await type('?new note');
 		const help = titles().includes('New note');
-		const remove = app.jetty.addPanel({ id: 'test:panel', title: 'Test panel', render: (el) => { el.setText('hello'); } });
+		const remove = app.jetty.addPlank({ id: 'test:plank', title: 'Test plank', render: (el) => { el.setText('hello'); } });
 		await type('');
-		// The next free number: after the core's panels and the built-in plugins' (Tasks).
-		// Only nine panels have numbers: the Database plugin's panel is the tenth, so it is off while this is checked.
+		// The next free number: after the core's planks and the built-in plugins' (Tasks).
+		// Only nine planks have numbers: the Database plugin's plank is the tenth, so it is off while this is checked.
 		await app.plugins.disablePlugin('database');
-		const n = app.jetty.orderedPanels().findIndex((p) => p.id === 'test:panel') + 1;
+		const n = app.jetty.orderedPlanks().findIndex((p) => p.id === 'test:plank') + 1;
 		press(String(n), { mod: true });
 		await sleep(30);
-		const plugin = n <= 9 && n === app.jetty.orderedPanels().length && document.querySelector('.jetty-panel')?.textContent === 'hello';
+		const plugin = n <= 9 && n === app.jetty.orderedPlanks().length && document.querySelector('.jetty-plank')?.textContent === 'hello';
 		await app.plugins.enablePlugin('database');
 		remove();
 		press('2', { mod: true });
@@ -1987,14 +1987,14 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		return (settings.some((t) => /spell/i.test(t ?? '')) && used) || `settings=${settings.join('|')} used=${used}`;
 	});
 
-	// ---- Phase 4: the panels ------------------------------------------------------------------------
+	// ---- Phase 4: the planks ------------------------------------------------------------------------
 	const essayFile = vault.getFileByPath('AGLC4 example essay.md');
 	const openEssay = async () => { if (essayFile) await workspace.getLeaf(false).openFile(essayFile); await sleep(150); const v = workspace.getActiveViewOfType(MarkdownView)!; if (v.getMode() !== 'source') await v.setMode('source'); return v.editor.cm; };
 	// A row's full name: its label when the title leans on its indent ("New note" in Torts is "New note in Torts").
 	const rowName = (x: Element) => x.getAttribute('aria-label') ?? x.querySelector('.jetty-option-title')?.textContent ?? '';
-	const rowsText = () => [...document.querySelectorAll('.jetty-panel .jetty-item')].map(rowName);
+	const rowsText = () => [...document.querySelectorAll('.jetty-plank .jetty-item')].map(rowName);
 	const focusEditorOrBody = () => { const v = workspace.getActiveViewOfType(MarkdownView); if (v) v.editor.cm.focus(); else (document.activeElement as HTMLElement | null)?.blur(); };
-	const focusRow = (title: string) => { const r = [...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-item')].find((x) => rowName(x) === title || x.querySelector('.jetty-option-title')?.textContent === title); r?.focus(); return r; };
+	const focusRow = (title: string) => { const r = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((x) => rowName(x) === title || x.querySelector('.jetty-option-title')?.textContent === title); r?.focus(); return r; };
 
 	await check('authorities: cases and legislation in the essay, Enter goes to the next place', async () => {
 		const ed = await openEssay();
@@ -2003,9 +2003,9 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		pressJettyKey();
 		press('2', { mod: true });
 		await sleep(150);
-		const groups = [...document.querySelectorAll('.jetty-panel .jetty-section-title')].map((e) => e.firstChild?.textContent);
+		const groups = [...document.querySelectorAll('.jetty-plank .jetty-section-title')].map((e) => e.firstChild?.textContent);
 		const r = focusRow(rowsText().find((t) => t.startsWith('Mabo v Queensland')) ?? '');
-		const chips = document.querySelectorAll('.jetty-panel .jetty-chip').length;
+		const chips = document.querySelectorAll('.jetty-plank .jetty-chip').length;
 		press('Enter');
 		await sleep(50);
 		const sel = ed.state.sliceDoc(ed.state.selection.main.from, ed.state.selection.main.to);
@@ -2044,12 +2044,12 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(100);
 		const fields = rowsText().slice(0, 5).join('|');
 		focusRow('Facts');
-		const facts = [...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-outline-item')].find((x) => x.textContent?.includes('Facts'))!;
+		const facts = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-outline-item')].find((x) => x.textContent?.includes('Facts'))!;
 		facts.focus();
 		facts.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, bubbles: true, cancelable: true }));
 		await sleep(100);
 		const moved = /## Held[\s\S]*## Facts/.test(ed.state.doc.toString());
-		const again = [...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-outline-item')].find((x) => x.textContent?.includes('Facts'))!;
+		const again = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-outline-item')].find((x) => x.textContent?.includes('Facts'))!;
 		again.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true, bubbles: true, cancelable: true }));
 		await sleep(100);
 		const demoted = ed.state.doc.toString().includes('### Facts');
@@ -2075,7 +2075,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			pressJettyKey();
 			press('3', { mod: true });
 			await sleep(100);
-			const item = [...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-outline-item')].find((x) => x.textContent?.trim() === name);
+			const item = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-outline-item')].find((x) => x.textContent?.trim() === name);
 			if (!item) { problems.push(`no ${name} in the Outline plank`); ui()?.close(true); continue; }
 			item.click();
 			await sleep(120);
@@ -2129,7 +2129,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		pressJettyKey();
 		press('5', { mod: true });
 		await sleep(80);
-		const kinds = [...document.querySelectorAll('.jetty-panel .jetty-item')].map((r) => r.textContent ?? '');
+		const kinds = [...document.querySelectorAll('.jetty-plank .jetty-item')].map((r) => r.textContent ?? '');
 		const listed = ['Government report', 'Productivity Commission report', 'Law reform commission', 'Web page', 'Treaty'].every((k) => kinds.some((t) => t.includes(k)));
 		press('Escape'); press('Escape');
 		const file = await vault.create('Treaty cite.md', 'Children have rights.\n');
@@ -2248,7 +2248,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		pressJettyKey();
 		press('1', { mod: true });
 		await sleep(150);
-		const hints = Array.from(document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-tree-hint'));
+		const hints = Array.from(document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-tree-hint'));
 		if (hints.map((h) => h.textContent).join(' ') !== 'Nnote Ffolder') problems.push(`hints beside Files: ${hints.map((h) => h.textContent).join(' | ')}`);
 		if (rowsText().some((t) => /^New (note|folder)/.test(t))) problems.push('"+ New" rows still in the tree');
 		const typeName = async (name: string) => {
@@ -2266,10 +2266,10 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(100);
 		if (!(await typeName('Sub'))) problems.push('F did not ask for a folder name');
 		if (!vault.getFolderByPath('Folder/Sub')) problems.push('Folder/Sub not made');
-		if (!rowsText().includes('Sub') || document.querySelector<HTMLElement>('.jetty-panel [data-path="Folder/Sub"]')?.getAttribute('aria-expanded') !== 'true') problems.push(`Sub not shown opened: ${rowsText().slice(0, 14).join(' | ')}`);
+		if (!rowsText().includes('Sub') || document.querySelector<HTMLElement>('.jetty-plank [data-path="Folder/Sub"]')?.getAttribute('aria-expanded') !== 'true') problems.push(`Sub not shown opened: ${rowsText().slice(0, 14).join(' | ')}`);
 		// The heading's folder hint, with Sub highlighted: a folder in Sub.
 		focusRow('Sub');
-		document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-tree-hint')[1]?.click();
+		document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-tree-hint')[1]?.click();
 		await sleep(100);
 		if (!(await typeName('Hinted'))) problems.push('the folder hint did not ask for a name');
 		if (!vault.getFolderByPath('Folder/Sub/Hinted')) problems.push('the folder hint did not make Folder/Sub/Hinted');
@@ -2280,7 +2280,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await typeName('A/B');
 		if (vault.getFolderByPath('Folder/A')) problems.push('a name with / was accepted');
 		// N on a folder: the new-note dialog, in that folder.
-		(app as unknown as { jettyUI?: { showPanel(id: string): void } }).jettyUI?.showPanel('core:homebase');
+		(app as unknown as { jettyUI?: { showPlank(id: string): void } }).jettyUI?.showPlank('core:homebase');
 		await sleep(150);
 		if (!focusRow('Sub')) problems.push(`no Sub row: ${rowsText().slice(0, 14).join(' | ')}`);
 		press('n');
@@ -2296,9 +2296,9 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(100);
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('custom panels: build one in the Jetty from commands, a file tree, a note list and a section; hide and reorder panels', async () => {
+	await check('custom planks: build one in the Jetty from commands, a file tree, a note list and a section; hide and reorder planks', async () => {
 		const problems: string[] = [];
-		const ui = (app as unknown as { jettyUI?: { close(hide?: boolean): void; showPanel(id: string): void } }).jettyUI!;
+		const ui = (app as unknown as { jettyUI?: { close(hide?: boolean): void; showPlank(id: string): void } }).jettyUI!;
 		const visible = () => titles().filter((t): t is string => !!t);
 		/** Choose the list item called `title` (or starting with it), with the keys. */
 		const pick = async (title: string) => {
@@ -2324,7 +2324,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
 			await sleep(250);
 		};
-		commands.executeCommandById('app:new-panel');
+		commands.executeCommandById('app:new-plank');
 		await sleep(100);
 		await typeName('My week');
 		if (await pick('Add commands…')) {
@@ -2337,16 +2337,16 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		if (await pick('Add a built-in section…')) await pick('Outline');
 		await pick('Show “My week”');
 		await sleep(200);
-		const tabs = () => [...document.querySelectorAll<HTMLElement>('.jetty-tab')].map((t) => t.getAttribute('data-panel'));
+		const tabs = () => [...document.querySelectorAll<HTMLElement>('.jetty-tab')].map((t) => t.getAttribute('data-plank'));
 		if (!tabs().includes('custom:my-week')) problems.push(`no tab: ${tabs().join(',')}`);
-		const headings = [...document.querySelectorAll('.jetty-panel .jetty-section-title')].map((e) => e.firstChild?.textContent);
+		const headings = [...document.querySelectorAll('.jetty-plank .jetty-section-title')].map((e) => e.firstChild?.textContent);
 		for (const h of ['Commands', 'Folder', 'Recent notes', 'Outline']) if (!headings.includes(h)) problems.push(`no "${h}" heading: ${headings.join(' | ')}`);
 		if (!rowsText().includes('Inside')) problems.push('the file tree does not show Folder\'s note');
 		if (!rowsText().includes('Customise this plank…')) problems.push('no way to customise it');
-		const saved = await vault.adapter.read('.fen/panels.json').catch(() => '');
-		if (!saved.includes('"id": "my-week"') || !saved.includes('"type": "files"') || !saved.includes('"kind": "recent"')) problems.push(`panels.json: ${saved.slice(0, 200)}`);
+		const saved = await vault.adapter.read('.fen/planks.json').catch(() => '');
+		if (!saved.includes('"id": "my-week"') || !saved.includes('"type": "files"') || !saved.includes('"kind": "recent"')) problems.push(`planks.json: ${saved.slice(0, 200)}`);
 		// Hide Cite: it leaves the tabs (and Mod+number), but can still be opened.
-		commands.executeCommandById('app:arrange-panels');
+		commands.executeCommandById('app:arrange-planks');
 		await sleep(150);
 		// Choosing in these lists keeps the Jetty down: it does not close and drop again (a flash).
 		const jetty = document.querySelector<HTMLElement>('.jetty')!;
@@ -2364,24 +2364,24 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		watch.disconnect();
 		if (closed) problems.push(`the Jetty closed ${closed}× while choosing`);
 		if (tabs().includes('core:cite')) problems.push('Cite still a tab');
-		if (app.jetty.orderedPanels().some((p) => p.id === 'core:cite')) problems.push('Cite still in the order');
-		if (!app.jetty.panels.has('core:cite')) problems.push('Cite unregistered');
-		// Put things back: every panel in its usual order, and the panel deleted.
+		if (app.jetty.orderedPlanks().some((p) => p.id === 'core:cite')) problems.push('Cite still in the order');
+		if (!app.jetty.planks.has('core:cite')) problems.push('Cite unregistered');
+		// Put things back: every plank in its usual order, and the plank deleted.
 		await pick('Back to all planks');
 		await pick('Show every plank in its usual order');
 		await pick('My week');
 		await pick('Delete this plank…');
 		document.querySelector<HTMLElement>('.modal .mod-cta, .modal button.mod-warning')?.click();
 		await sleep(250);
-		if (app.jetty.panels.has('custom:my-week')) problems.push('panel not deleted');
-		if (!app.jetty.orderedPanels().some((p) => p.id === 'core:cite')) problems.push('Cite not back');
+		if (app.jetty.planks.has('custom:my-week')) problems.push('plank not deleted');
+		if (!app.jetty.orderedPlanks().some((p) => p.id === 'core:cite')) problems.push('Cite not back');
 		ui.close(true);
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('drag and drop: files and folders onto folders and into notes; tabs, panels and elements into order; the Generic layout', async () => {
+	await check('drag and drop: files and folders onto folders and into notes; tabs, planks and elements into order; the Generic layout', async () => {
 		const problems: string[] = [];
 		// Looked up each time: turning the Jetty off and on again makes a new one.
-		const ui = { showPanel: (id: string) => (app as unknown as { jettyUI?: { showPanel(id: string): void } }).jettyUI?.showPanel(id) };
+		const ui = { showPlank: (id: string) => (app as unknown as { jettyUI?: { showPlank(id: string): void } }).jettyUI?.showPlank(id) };
 		const drag = async (from: Element | null | undefined, to: Element | null | undefined) => {
 			if (!from || !to) { problems.push(`nothing to drag (${!!from}) or to drop on (${!!to})`); return; }
 			const dt = new DataTransfer();
@@ -2391,22 +2391,22 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			from.dispatchEvent(new DragEvent('dragend', { dataTransfer: dt, bubbles: true }));
 			await sleep(300);
 		};
-		const rowEl = (title: string) => [...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-item')].find((x) => rowName(x) === title);
+		const rowEl = (title: string) => [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((x) => rowName(x) === title);
 		const optEl = (title: string) => [...document.querySelectorAll<HTMLElement>('.jetty-option')].find((x) => x.querySelector('.jetty-option-title')?.textContent === title);
-		const tabEl = (id: string) => document.querySelector<HTMLElement>(`.jetty-tab[data-panel="${id}"]`);
+		const tabEl = (id: string) => document.querySelector<HTMLElement>(`.jetty-tab[data-plank="${id}"]`);
 		// Files: a note onto a folder, then back to the top; a folder onto itself is refused.
 		await vault.create('Drag me.md', 'x');
-		ui.showPanel('core:homebase');
+		ui.showPlank('core:homebase');
 		await sleep(150);
 		await drag(rowEl('Drag me'), rowEl('Folder'));
 		if (!vault.getFileByPath('Folder/Drag me.md')) problems.push('the note did not move into Folder');
-		ui.showPanel('core:homebase');
+		ui.showPlank('core:homebase');
 		await sleep(150);
 		await drag(rowEl('Folder'), rowEl('Folder'));
 		if (!vault.getFolderByPath('Folder')) problems.push('Folder moved into itself');
 		const moved = vault.getFileByPath('Folder/Drag me.md');
 		if (moved) {
-			const top = document.querySelector<HTMLElement>('.jetty-panel .jetty-tree-hints')!.parentElement!;
+			const top = document.querySelector<HTMLElement>('.jetty-plank .jetty-tree-hints')!.parentElement!;
 			const src = createDiv();
 			src.draggable = true;
 			src.addEventListener('dragstart', (e) => e.dataTransfer?.setData('text/x-fen-path', 'Folder/Drag me.md'));
@@ -2418,7 +2418,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		// A file dragged from the Jetty into a note: a link.
 		const essay = workspace.getLeavesOfType('markdown').find((l) => (l.view as MarkdownView).file?.basename === 'AGLC4 example essay');
 		if (essay) {
-			ui.showPanel('core:homebase');
+			ui.showPlank('core:homebase');
 			await sleep(150);
 			const view = essay.view as MarkdownView;
 			const before = view.editor.getValue();
@@ -2430,43 +2430,43 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		}
 		await vault.delete(vault.getFileByPath('Drag me.md')!);
 		// Tabs: Layout dragged onto the first tab takes its place.
-		ui.showPanel('core:homebase');
+		ui.showPlank('core:homebase');
 		await sleep(150);
-		const first = app.jetty.orderedPanels()[0]!.id;
+		const first = app.jetty.orderedPlanks()[0]!.id;
 		await drag(tabEl('core:layout'), tabEl(first));
-		if (app.jetty.orderedPanels()[0]?.id !== 'core:layout') problems.push(`tab order: ${app.jetty.orderedPanels().map((p) => p.id).join(',')}`);
+		if (app.jetty.orderedPlanks()[0]?.id !== 'core:layout') problems.push(`tab order: ${app.jetty.orderedPlanks().map((p) => p.id).join(',')}`);
 		// The Arrange list: Homebase dragged onto Units.
-		commands.executeCommandById('app:arrange-panels');
+		commands.executeCommandById('app:arrange-planks');
 		await sleep(150);
-		const unitsAt = app.jetty.allPanels().findIndex((p) => p.id === 'core:subjects');
+		const unitsAt = app.jetty.allPlanks().findIndex((p) => p.id === 'core:subjects');
 		await drag(optEl('Pond'), optEl('Stashes'));
-		if (app.jetty.allPanels().findIndex((p) => p.id === 'core:homebase') !== unitsAt) problems.push(`arranged: ${app.jetty.allPanels().map((p) => p.id).join(',')}`);
-		// A panel's elements: the second dragged onto the first.
-		await vault.adapter.write('.fen/panels.json', JSON.stringify({ panels: [{ id: 'drag-test', title: 'Drag test', elements: [{ type: 'commands', commands: [] }, { type: 'files', folder: '' }] }] }));
+		if (app.jetty.allPlanks().findIndex((p) => p.id === 'core:homebase') !== unitsAt) problems.push(`arranged: ${app.jetty.allPlanks().map((p) => p.id).join(',')}`);
+		// A plank's elements: the second dragged onto the first.
+		await vault.adapter.write('.fen/planks.json', JSON.stringify({ planks: [{ id: 'drag-test', title: 'Drag test', elements: [{ type: 'commands', commands: [] }, { type: 'files', folder: '' }] }] }));
 		await app.setConfig('jetty', false);
 		await app.setConfig('jetty', true);
-		await until(() => app.jetty.panels.has('custom:drag-test'), 2000);
-		ui.showPanel('custom:drag-test');
+		await until(() => app.jetty.planks.has('custom:drag-test'), 2000);
+		ui.showPlank('custom:drag-test');
 		await sleep(150);
 		rowEl('Customise this plank…')?.click();
 		await sleep(250);
 		await drag(optEl('File tree: the whole pond'), optEl('Commands: 0 commands'));
-		const saved = await vault.adapter.read('.fen/panels.json');
+		const saved = await vault.adapter.read('.fen/planks.json');
 		if (!(saved.indexOf('"files"') >= 0 && saved.indexOf('"files"') < saved.indexOf('"commands"'))) problems.push(`elements: ${saved.slice(0, 160)}`);
 		// The Generic layout: Pond, Files and Folders, Layout.
-		await vault.adapter.write('.fen/panels.json', JSON.stringify(genericPanels()));
+		await vault.adapter.write('.fen/planks.json', JSON.stringify(genericPlanks()));
 		await app.setConfig('jetty', false);
 		await app.setConfig('jetty', true);
-		await until(() => app.jetty.panels.has('custom:files-and-folders'), 2000);
-		// Built-in plugins' panels (Tasks) come after the layout's own.
-		const own = () => app.jetty.orderedPanels().filter((p) => !p.source?.startsWith('plugin:'));
+		await until(() => app.jetty.planks.has('custom:files-and-folders'), 2000);
+		// Built-in plugins' planks (Tasks) come after the layout's own.
+		const own = () => app.jetty.orderedPlanks().filter((p) => !p.source?.startsWith('plugin:'));
 		const tabs = own().map((p) => p.id).join(',');
 		if (tabs !== 'core:homebase,custom:files-and-folders,core:layout') problems.push(`generic tabs: ${tabs}`);
-		ui.showPanel('custom:files-and-folders');
+		ui.showPlank('custom:files-and-folders');
 		await sleep(150);
 		if (!rowEl('Folder')) problems.push('Files and Folders shows no tree');
 		// Back as it was.
-		await vault.adapter.remove('.fen/panels.json');
+		await vault.adapter.remove('.fen/planks.json');
 		await app.setConfig('jetty', false);
 		await app.setConfig('jetty', true);
 		await sleep(150);
@@ -2882,7 +2882,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		pressJettyKey();
 		press('4', { mod: true });
 		await sleep(100);
-		const sections = [...document.querySelectorAll('.jetty-panel .jetty-section-title')].map((e) => e.firstChild?.textContent);
+		const sections = [...document.querySelectorAll('.jetty-plank .jetty-section-title')].map((e) => e.firstChild?.textContent);
 		const folder = focusRow('Folder');
 		press('Enter');
 		await sleep(80);
@@ -2903,7 +2903,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(80);
 		const lock = rowsText().includes('Set up locking…');
 		// A command row says what it does in a tooltip, not beside its name.
-		const exportRow = [...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-item')].find((r) => r.textContent?.startsWith('Export'));
+		const exportRow = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((r) => r.textContent?.startsWith('Export'));
 		const tipped = !!exportRow?.title.includes('redaction') && !exportRow.querySelector('.jetty-option-detail');
 		focusRow(rowsText().find((t) => t.startsWith('Export')) ?? '');
 		press('Enter');
@@ -2926,8 +2926,8 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		pressJettyKey();
 		press('6', { mod: true });
 		await sleep(80);
-		const panes = [...document.querySelectorAll('.jetty-panel .jetty-section-title')].map((e) => e.firstChild?.textContent).filter((t) => t?.startsWith('Pane')).length;
-		const rows = [...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-section[aria-label^="Pane"] .jetty-item')];
+		const panes = [...document.querySelectorAll('.jetty-plank .jetty-section-title')].map((e) => e.firstChild?.textContent).filter((t) => t?.startsWith('Pane')).length;
+		const rows = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-section[aria-label^="Pane"] .jetty-item')];
 		const other = rows.find((r) => !r.classList.contains('is-focus'));
 		other?.focus();
 		press('Enter');
@@ -3038,7 +3038,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		press('Enter');
 		await sleep(50);
 		if (!workspace.getActiveViewOfType(MarkdownView)!.editor.getValue().includes('## Held')) steps.push('add Held');
-		// 2. An essay citing it, with an AGLC footnote from the Cite panel.
+		// 2. An essay citing it, with an AGLC footnote from the Cite plank.
 		pressJettyKey();
 		await type('Journey essay');
 		if (!choose('Create note “Journey essay”')) steps.push('create essay');
@@ -3079,14 +3079,14 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const citing = titles().sort().join('|');
 		if (!citing.includes('Journey brief') || !citing.includes('Journey essay')) steps.push(`citing (${citing})`);
 		press('Escape'); press('Escape'); press('Escape');
-		// 5. Locking the homebase comes with the locking phase: the Homebase panel says so.
+		// 5. Locking the homebase comes with the locking phase: the Homebase plank says so.
 		for (const t of [...workspace.rootTabs()].slice(1)) for (const l of [...t.children]) l.detach();
 		for (const n of ['Journey brief', 'Journey essay']) { const f = vault.getMarkdownFiles().find((x) => x.basename === n); if (f) await vault.trash(f, true); }
 		await sleep(100);
 		return steps.length === 0 || steps.join('; ');
 	});
 
-	await check('mouse: clicking panel tabs and rows keeps the Jetty open; clicking outside closes it (peek)', async () => {
+	await check('mouse: clicking plank tabs and rows keeps the Jetty open; clicking outside closes it (peek)', async () => {
 		// As a real click: mousedown focuses the element, then click runs it.
 		const click = async (el: HTMLElement | null | undefined) => { if (!el) return false; el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); el.focus(); el.click(); el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); await sleep(60); return true; };
 		const jettyOpen = () => !!document.querySelector('.jetty.is-open');
@@ -3098,8 +3098,8 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await click(tabs()[1]); // Authorities
 		await click(tabs()[3]); // Subjects again
 		const afterTabs = jettyOpen();
-		const folder = [...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-item')].find((r) => r.querySelector('.jetty-option-title')?.textContent === 'Folder');
-		await click(folder); // redraws the panel
+		const folder = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((r) => r.querySelector('.jetty-option-title')?.textContent === 'Folder');
+		await click(folder); // redraws the plank
 		const afterRow = jettyOpen();
 		await click(document.querySelector<HTMLElement>('.status-bar'));
 		const outsideStatus = !jettyOpen();
@@ -3143,11 +3143,11 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		pressJettyKey();
 		press('4', { mod: true });
 		await sleep(100);
-		const noInlineHelp = !document.querySelector('.jetty-panel .jetty-help');
+		const noInlineHelp = !document.querySelector('.jetty-plank .jetty-help');
 		const rows = rowsText();
 		const order = rows.indexOf('Week 2') >= 0 && rows.indexOf('Week 2') < rows.indexOf('Week 10');
 		const plusRow = rows.includes('New note in Torts');
-		const noLabels = ![...document.querySelectorAll('.jetty-panel .jetty-folder .jetty-option-detail')].length;
+		const noLabels = ![...document.querySelectorAll('.jetty-plank .jetty-folder .jetty-option-detail')].length;
 		const torts = focusRow('Torts');
 		torts?.dispatchEvent(new KeyboardEvent('keydown', { key: 't', bubbles: true, cancelable: true }));
 		await sleep(80);
@@ -3169,7 +3169,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(100);
 		const rows2 = rowsText();
 		// The + rows show only what they make; the folder is in their indent (and their label, for screen readers).
-		const shown = [...document.querySelectorAll('.jetty-panel .jetty-item.is-command .jetty-option-title')].map((e) => e.textContent);
+		const shown = [...document.querySelectorAll('.jetty-plank .jetty-item.is-command .jetty-option-title')].map((e) => e.textContent);
 		const topicRow = rows2.includes('New topic in Torts') && !rows2.includes('New topic in Negligence') && shown.includes('New topic') && !shown.some((t) => / in /.test(t ?? ''));
 		focusRow('New topic in Torts');
 		press('Enter');
@@ -3226,16 +3226,16 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		if (n < 12 || groups < 3) problems.push(`only ${n} rows in ${groups} groups to move through`);
 		return problems.length === 0 || problems.slice(0, 4).join('; ');
 	});
-	await check('jetty panels: entered at the top, on the first row; ↓/↑ step evenly, the row in view below its title', async () => {
+	await check('jetty planks: entered at the top, on the first row; ↓/↑ step evenly, the row in view below its title', async () => {
 		const problems: string[] = [];
-		const list = document.querySelector<HTMLElement>('.jetty-panel')!;
+		const list = document.querySelector<HTMLElement>('.jetty-plank')!;
 		const input = document.querySelector<HTMLInputElement>('.jetty-input')!;
-		const panels = app.jetty.orderedPanels().filter((p) => p.id !== 'core:cite');
-		for (const [n, p] of panels.entries()) {
+		const planks = app.jetty.orderedPlanks().filter((p) => p.id !== 'core:cite');
+		for (const [n, p] of planks.entries()) {
 			pressJettyKey();
 			await sleep(60);
 			if (!app.jettyOpen) pressJettyKey();
-			press(String(app.jetty.orderedPanels().indexOf(p) + 1), { mod: true });
+			press(String(app.jetty.orderedPlanks().indexOf(p) + 1), { mod: true });
 			await sleep(150);
 			const rows = [...list.querySelectorAll<HTMLElement>('[data-jetty-item]')];
 			if (list.scrollTop !== 0) problems.push(`${p.title} opened scrolled to ${list.scrollTop}`);
@@ -3243,7 +3243,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			input.focus();
 			input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
 			if (document.activeElement !== rows[0]) problems.push(`${p.title}: ↓ from the search went to row ${rows.indexOf(document.activeElement as HTMLElement)}`);
-			// A row's height from an ordinary row: the chips above a panel's rows (Tasks, Study) are smaller.
+			// A row's height from an ordinary row: the chips above a plank's rows (Tasks, Study) are smaller.
 			const rowH = (rows.find((r) => !r.classList.contains('jetty-chip')) ?? rows[0]!).getBoundingClientRect().height;
 			const titleH = list.querySelector<HTMLElement>('.jetty-section-title')?.offsetHeight ?? 24;
 			const step = (key: 'ArrowDown' | 'ArrowUp') => {
@@ -3265,7 +3265,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			};
 			for (let i = 0; i < rows.length - 1; i++) step('ArrowDown');
 			for (let i = 0; i < rows.length - 1; i++) step('ArrowUp');
-			// Leave it scrolled down, with a row other than the first focused: the next panel must not inherit that.
+			// Leave it scrolled down, with a row other than the first focused: the next plank must not inherit that.
 			for (let i = 0; i < Math.min(rows.length - 1, 6); i++) step('ArrowDown');
 			void n;
 			press('Escape'); press('Escape');
@@ -3333,9 +3333,9 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			|| `first=${firstGroup} counted=${counted} named=${named} inNotesDup=${inNotesDup} groups=${groups.slice(0, 6).join('|')} preview=${dupPreview} history=${dupHistory}`;
 	});
 
-	await check('keys: ↑ from the top goes back to the search; ← → switch panels; Units deletes and renames, and follows changes', async () => {
+	await check('keys: ↑ from the top goes back to the search; ← → switch planks; Units deletes and renames, and follows changes', async () => {
 		const input = () => document.querySelector<HTMLInputElement>('.jetty-input')!;
-		// ↑ from the first result (keyboard in the list) and from the first panel row: back to the input.
+		// ↑ from the first result (keyboard in the list) and from the first plank row: back to the input.
 		pressJettyKey();
 		await type('welcome');
 		press('Tab'); // into the results list
@@ -3345,10 +3345,10 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		press('4', { mod: true }); // Units always has rows
 		await sleep(80);
 		press('ArrowDown');
-		const inRow = !!document.activeElement?.closest('.jetty-panel');
+		const inRow = !!document.activeElement?.closest('.jetty-plank');
 		press('ArrowUp');
-		const fromPanel = inRow && document.activeElement === input();
-		// ← and → with nothing typed: previous and next panel.
+		const fromPlank = inRow && document.activeElement === input();
+		// ← and → with nothing typed: previous and next plank.
 		const active = () => document.querySelector('.jetty-tab.is-active')?.textContent ?? '';
 		press('ArrowRight');
 		const next = active().includes('Cite');
@@ -3383,10 +3383,10 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		confirmBtn?.click();
 		await sleep(400);
 		const gone = !vault.getFolderByPath('Old subject') && !rowsText().includes('Old subject');
-		const keyboardBack = !!document.activeElement?.closest('.jetty-panel');
+		const keyboardBack = !!document.activeElement?.closest('.jetty-plank');
 		press('Escape'); press('Escape');
-		return (fromResults && fromPanel && next && prev && appeared && renamed && /2 notes/.test(question) && danger && gone && keyboardBack)
-			|| `fromResults=${fromResults} fromPanel=${fromPanel} next=${next} prev=${prev} appeared=${appeared} renamed=${renamed} question="${question}" danger=${danger} gone=${gone} keyboardBack=${keyboardBack}`;
+		return (fromResults && fromPlank && next && prev && appeared && renamed && /2 notes/.test(question) && danger && gone && keyboardBack)
+			|| `fromResults=${fromResults} fromPlank=${fromPlank} next=${next} prev=${prev} appeared=${appeared} renamed=${renamed} question="${question}" danger=${danger} gone=${gone} keyboardBack=${keyboardBack}`;
 	});
 
 	await check('cheat sheet: "?" lists the Jetty keys, prefixes and every shortcut by section', async () => {
@@ -3419,7 +3419,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			press('4', { mod: true });
 			await sleep(80);
 			// Units lists a locked note by name only, with a lock and no actions.
-			const lockedRow = [...document.querySelectorAll<HTMLElement>('.jetty-panel .jetty-item')].find((r) => r.querySelector('.jetty-option-title')?.textContent === 'AGLC4 example essay');
+			const lockedRow = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((r) => r.querySelector('.jetty-option-title')?.textContent === 'AGLC4 example essay');
 			if (lockedRow && (!lockedRow.classList.contains('is-locked') || lockedRow.dataset.jettyActions !== undefined && false)) seen.push('Units (not marked locked)');
 			press('Escape');
 			// Opening it does nothing without unlocking (locking is not set up yet here, so nothing asks).
@@ -3464,11 +3464,11 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 
 	await check('jetty: can be taken down and built again (plugins and tests)', async () => {
 		await app.setConfig('jetty', false);
-		await app.setConfig('jettyPanel', 'core:outline');
+		await app.setConfig('jettyPlank', 'core:outline');
 		const gone = !document.querySelector('.jetty') && !ui();
 		const palette = !commands.isAvailable(commands.findCommand('app:command-palette')!); // nothing to open without the Jetty
-		// The core's own go; plugins' panels (Tasks) and search providers (~ outlines) are theirs to keep.
-		const core = () => [...app.jetty.panels.values()].filter((p) => !p.source?.startsWith('plugin:')).length;
+		// The core's own go; plugins' planks (Tasks) and search providers (~ outlines) are theirs to keep.
+		const core = () => [...app.jetty.planks.values()].filter((p) => !p.source?.startsWith('plugin:')).length;
 		const coreProviders = () => [...app.jetty.providers.values()].filter((p) => !p.source?.startsWith('plugin:')).length;
 		const noProviders = coreProviders() === 0 && core() === 0;
 		await app.setConfig('jetty', true);

@@ -7,13 +7,13 @@ import {
 	emptySidebarsConfig,
 	parseJettyDock,
 	parseSidebarsConfig,
-	pinPanelToSide,
+	pinPlankToSide,
 	pinnedSideOf,
-	reorderSidebarPanel,
-	selectSidebarPanel,
+	reorderSidebarPlank,
+	selectSidebarPlank,
 	setSidebarWidth,
 	toggleSidebarCollapsed,
-	unpinPanel,
+	unpinPlank,
 } from '../src/renderer/jetty/sidebars-model';
 
 describe('Jetty sidebar model', () => {
@@ -28,50 +28,50 @@ describe('Jetty sidebar model', () => {
 		expect(clampSidebarWidth('bad')).toBe(DEFAULT_PINNED_SIDEBAR_WIDTH);
 	});
 
-	it('pins, moves across sides, selects, reorders, collapses and unpins panels cleanly', () => {
+	it('pins, moves across sides, selects, reorders, collapses and unpins planks cleanly', () => {
 		let cfg = emptySidebarsConfig();
-		cfg = pinPanelToSide(cfg, 'core:subjects', 'left');
-		expect(cfg.left.panels).toEqual(['core:subjects']);
+		cfg = pinPlankToSide(cfg, 'core:subjects', 'left');
+		expect(cfg.left.planks).toEqual(['core:subjects']);
 		expect(cfg.left.active).toBe('core:subjects');
 		expect(pinnedSideOf(cfg, 'core:subjects')).toBe('left');
 
-		cfg = pinPanelToSide(cfg, 'core:outline', 'left');
-		expect(cfg.left.panels).toEqual(['core:subjects', 'core:outline']);
+		cfg = pinPlankToSide(cfg, 'core:outline', 'left');
+		expect(cfg.left.planks).toEqual(['core:subjects', 'core:outline']);
 		expect(cfg.left.active).toBe('core:outline');
 
-		cfg = reorderSidebarPanel(cfg, 'left', 'core:outline', 'core:subjects');
-		expect(cfg.left.panels).toEqual(['core:outline', 'core:subjects']);
+		cfg = reorderSidebarPlank(cfg, 'left', 'core:outline', 'core:subjects');
+		expect(cfg.left.planks).toEqual(['core:outline', 'core:subjects']);
 
 		cfg = toggleSidebarCollapsed(cfg, 'left');
 		expect(cfg.left.collapsed).toBe(true);
 
-		// Selecting a panel expands the collapsed sidebar.
-		cfg = selectSidebarPanel(cfg, 'left', 'core:subjects');
+		// Selecting a plank expands the collapsed sidebar.
+		cfg = selectSidebarPlank(cfg, 'left', 'core:subjects');
 		expect(cfg.left.collapsed).toBe(false);
 		expect(cfg.left.active).toBe('core:subjects');
 
-		// Moving a panel to the right side removes it from the left side.
-		cfg = pinPanelToSide(cfg, 'core:outline', 'right');
-		expect(cfg.left.panels).toEqual(['core:subjects']);
-		expect(cfg.right.panels).toEqual(['core:outline']);
+		// Moving a plank to the right side removes it from the left side.
+		cfg = pinPlankToSide(cfg, 'core:outline', 'right');
+		expect(cfg.left.planks).toEqual(['core:subjects']);
+		expect(cfg.right.planks).toEqual(['core:outline']);
 		expect(pinnedSideOf(cfg, 'core:outline')).toBe('right');
 
 		cfg = setSidebarWidth(cfg, 'right', 360);
 		expect(cfg.right.width).toBe(360);
 
-		cfg = unpinPanel(cfg, 'core:outline');
-		expect(cfg.right.panels).toEqual([]);
+		cfg = unpinPlank(cfg, 'core:outline');
+		expect(cfg.right.planks).toEqual([]);
 		expect(cfg.right.active).toBeNull();
 		expect(pinnedSideOf(cfg, 'core:outline')).toBeNull();
 	});
 
-	it('deduplicates panels listed on both sides when reading saved config', () => {
+	it('deduplicates planks listed on both sides when reading saved config', () => {
 		const parsed = parseSidebarsConfig({
-			left: { panels: ['core:outline', 'core:outline'], active: 'core:outline', collapsed: false, width: 300 },
-			right: { panels: ['core:outline', 'core:authorities'], active: 'core:outline', collapsed: true, width: 10 },
+			left: { planks: ['core:outline', 'core:outline'], active: 'core:outline', collapsed: false, width: 300 },
+			right: { planks: ['core:outline', 'core:authorities'], active: 'core:outline', collapsed: true, width: 10 },
 		});
-		expect(parsed.left.panels).toEqual(['core:outline']);
-		expect(parsed.right.panels).toEqual(['core:authorities']);
+		expect(parsed.left.planks).toEqual(['core:outline']);
+		expect(parsed.right.planks).toEqual(['core:authorities']);
 		expect(parsed.right.active).toBe('core:authorities');
 		expect(parsed.right.width).toBe(MIN_SIDEBAR_WIDTH);
 	});

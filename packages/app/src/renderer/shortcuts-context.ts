@@ -1,13 +1,13 @@
 /**
  * Pure context-to-shortcuts builder for the contextual shortcuts tooltip (`app:context-shortcuts`).
- * Given the active/hovered region, panel, caret context, and a live command hotkey lookup, returns
+ * Given the active/hovered region, plank, caret context, and a live command hotkey lookup, returns
  * the concise set of shortcuts available right where the user is working.
  */
 
 export type ShortcutRegion =
 	| 'jetty-search'
-	| 'jetty-panel'
-	| 'pinned-panel'
+	| 'jetty-plank'
+	| 'pinned-plank'
 	| 'tab-bar'
 	| 'editor-table'
 	| 'editor-citation'
@@ -30,8 +30,8 @@ export interface ShortcutGroup {
 
 export interface ShortcutContextSnapshot {
 	region: ShortcutRegion;
-	panelId?: string | null;
-	panelTitle?: string | null;
+	plankId?: string | null;
+	plankTitle?: string | null;
 	isMac: boolean;
 	jettyIsSidebar?: boolean;
 	hasMultiplePanes?: boolean;
@@ -53,12 +53,12 @@ function compact(list: (ShortcutEntry | null | false | undefined)[]): ShortcutEn
 	return list.filter((x): x is ShortcutEntry => Boolean(x));
 }
 
-function panelSpecificItems(panelId: string | null | undefined, isMac: boolean): ShortcutEntry[] {
+function plankSpecificItems(plankId: string | null | undefined, isMac: boolean): ShortcutEntry[] {
 	const mod = isMac ? '⌘' : 'Ctrl+';
 	const alt = isMac ? '⌥' : 'Alt+';
 	const shift = isMac ? '⇧' : 'Shift+';
 	const del = isMac ? '⌘⌫' : 'Del';
-	switch (panelId) {
+	switch (plankId) {
 		case 'core:outline':
 			return [
 				{ keys: '↑ ↓', label: 'Move between headings' },
@@ -148,9 +148,9 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 			return { heading: 'Jetty · Search', groups };
 		}
 
-		case 'jetty-panel': {
-			const name = snap.panelTitle || 'Plank';
-			addGroup(name, panelSpecificItems(snap.panelId, snap.isMac));
+		case 'jetty-plank': {
+			const name = snap.plankTitle || 'Plank';
+			addGroup(name, plankSpecificItems(snap.plankId, snap.isMac));
 			addGroup('Jetty', [
 				{ keys: `${mod}1–9`, label: 'Switch plank' },
 				{ keys: '← →', label: 'Switch planks (in tab bar)' },
@@ -160,9 +160,9 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 			return { heading: `Jetty · ${name}`, groups };
 		}
 
-		case 'pinned-panel': {
-			const name = snap.panelTitle || 'Pinned plank';
-			addGroup(name, panelSpecificItems(snap.panelId, snap.isMac));
+		case 'pinned-plank': {
+			const name = snap.plankTitle || 'Pinned plank';
+			addGroup(name, plankSpecificItems(snap.plankId, snap.isMac));
 			addGroup('Sidebar', [
 				{ keys: '←', label: 'Collapse folder or go to parent' },
 				cmdEntry(snap, 'app:jetty', 'Open the Jetty'),

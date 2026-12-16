@@ -8,7 +8,7 @@ This is a Markdown note app for Australian law students. Later it will grow into
 lawyers. Its core values are offline-first, security and keyboard-first.
 
 The app currently uses sidebars, which look and feel too much like Obsidian. They will be replaced by the
-Jetty, a tray that drops down from the top of the window. Every command, search, panel and plugin action will
+Jetty, a tray that drops down from the top of the window. Every command, search, plank and plugin action will
 be reachable from the keyboard inside the Jetty. The editor will also gain tiling: tabs can be split into
 panes and rearranged entirely from the keyboard.
 
@@ -46,8 +46,8 @@ Goal: understand what exists before changing it.
 - Inventory every sidebar feature: each function, its current shortcut (if any) and where the code lives.
 - Inventory all existing commands, keyboard shortcuts, search features and the plugin API.
 - Write `docs/jetty/inventory.md` with a parity table: existing feature | where it lives now | new home
-  (Jetty panel or command) | planned improvement.
-- Find out how notes are organised on disk (folders, frontmatter or tags) so the Units panel can be mapped onto it.
+  (Jetty plank or command) | planned improvement.
+- Find out how notes are organised on disk (folders, frontmatter or tags) so the Units plank can be mapped onto it.
 
 🛑 Checkpoint 0: present the inventory and parity table, and list any open questions.
 
@@ -67,7 +67,7 @@ Keybinding manager: a single keymap (`Mod` = Cmd on macOS, Ctrl elsewhere); conf
 and with common OS and browser shortcuts; user remapping stored locally; context-dependent shortcuts (editor,
 Jetty open, pane focused).
 
-Plugin API: `registerCommand`, `registerJettyPanel`, `registerSearchProvider`, `registerResultAction`.
+Plugin API: `registerCommand`, `registerJettyPlank`, `registerSearchProvider`, `registerResultAction`.
 Everything a plugin registers is namespaced and removed automatically when the plugin is unloaded.
 
 Tests: the registry, `when` checks, conflict detection, remapping and plugin unload cleanup.
@@ -89,15 +89,15 @@ Behaviour:
 Input prefixes: (none) search everything (notes, headings, commands, authorities); `>` commands; `@`
 authorities; `#` units, topics and tags; `/` headings in the current note; `?` shortcut help.
 
-Panels: Mod+1 to Mod+6 switch panels (order from Phase 4). Tab / Shift+Tab move between the input line, the
-results list and the panel actions.
+Planks: Mod+1 to Mod+6 switch planks (order from Phase 4). Tab / Shift+Tab move between the input line, the
+results list and the plank actions.
 
 Navigation: ↑/↓ move through results; Enter opens in the current pane; Mod+Enter opens in a new pane to the
 right; Alt+Enter opens in a new pane below; Shift+Enter inserts as a link or citation at the cursor; → or Mod+.
 shows more actions for the selected result; Esc goes back one level or closes the Jetty.
 
 Context-aware opening: cursor on a case name → Authorities with that case selected; cursor in a footnote →
-Cite; otherwise the last-used panel.
+Cite; otherwise the last-used plank.
 
 Display: the shortcut next to every command in the results.
 
@@ -113,10 +113,10 @@ Accessibility: dialog, combobox and listbox ARIA roles; result counts announced;
 - The index is local and updated as notes change, and follows the security rules above.
 - A benchmark using a generated 10,000-note fixture.
 
-## Phase 4: Jetty panels
+## Phase 4: Jetty planks
 
-Each panel replaces one or more sidebar features and improves on them. Everything in the Phase 0 parity table
-must end up in a panel or a command.
+Each plank replaces one or more sidebar features and improves on them. Everything in the Phase 0 parity table
+must end up in a plank or a command.
 
 - **Authorities (Mod+1):** detect authorities in the current note: case names (X v Y), medium neutral citations
   (e.g. [2020] HCA 5), law report citations (e.g. (1992) 175 CLR 1), legislation (Act name, year and
@@ -135,7 +135,7 @@ must end up in a panel or a command.
   with a confirmation step and an option to redact.
 - **Layout (Mod+6):** layout presets and open panes, and switching between them (Phase 5).
 
-Plugins can add panels, which take the next free number or none.
+Plugins can add planks, which take the next free number or none.
 
 🛑 Checkpoint 4: present the parity table with every row ticked off or explained.
 
@@ -159,7 +159,7 @@ Operations (all registry commands, so they appear in the Jetty):
 | Mod+Shift+T | Reopen the last closed tab |
 | Ctrl+Tab / Ctrl+Shift+Tab | Next or previous tab in the pane |
 
-Presets (Layout panel), plus user-saved layouts: Single; Brief + Source (case brief beside the judgment or
+Presets (Layout plank), plus user-saved layouts: Single; Brief + Source (case brief beside the judgment or
 reading); Revision (outline, notes and Authorities); Exam (exam outline left, scratch notes right).
 
 The same note open in two panes stays in sync, with one cursor per pane. The layout is saved locally per
@@ -187,7 +187,7 @@ workspace and restored on launch. Dragging tabs to dock them is optional, only a
 ## Definition of done
 
 - Every row in the parity table is covered, and the sidebars are removed.
-- Every command, search result, panel action and plugin action can be reached from the Jetty using only the keyboard.
+- Every command, search result, plank action and plugin action can be reached from the Jetty using only the keyboard.
 - Tiling works entirely from the keyboard and persists between sessions.
 - All tests pass, including the no-network, performance and accessibility checks.
 - `docs/jetty/` contains the inventory, a decisions log and a user-facing shortcuts reference.
@@ -198,4 +198,4 @@ workspace and restored on launch. Dragging tabs to dock them is optional, only a
 - Should Peek or Pinned be the default mode?
 - Are units and topics stored as folders, frontmatter or tags?
 - Is the "Classic sidebars" fallback needed for existing users?
-- Which panels should plugins be allowed to add, and should plugins be able to search locked content once it's unlocked?
+- Which planks should plugins be allowed to add, and should plugins be able to search locked content once it's unlocked?

@@ -123,7 +123,7 @@ export function registerTiling(app: App): { applyPreset(p: Preset): Promise<void
 		workspace.onResized();
 		if (p.jetty) {
 			await app.setConfig('jettyMode', p.jetty.mode);
-			await app.setConfig('jettyPanel', p.jetty.panel);
+			await app.setConfig('jettyPlank', p.jetty.plank);
 		}
 		app.trigger('layout-preset', p.id);
 		new Notice(`Layout: ${p.name}.`);

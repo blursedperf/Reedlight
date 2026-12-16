@@ -1,6 +1,6 @@
 import { type Editor, Menu, Notice, Plugin, TFile, debounce, normalizePath, setIcon } from "@fen/api";
 import { TaskIndex } from "./index";
-import { type PanelState, tasksPanel } from "./panel";
+import { type PlankState, tasksPlank } from "./plank";
 import { DEFAULT_SETTINGS, TaskDocketSettingTab, TaskDocketSettings } from "./settings";
 import { AddTaskModal, DueDateModal, NewTask, PriorityModal } from "./modals";
 import { TaskPropertySuggest, inCodeOrFrontmatter, rewriteTaskLine, taskOnLine } from "./suggest";
@@ -11,8 +11,8 @@ export default class TaskDocketPlugin extends Plugin {
 	settings: TaskDocketSettings = { ...DEFAULT_SETTINGS };
 	index!: TaskIndex;
 	private statusEl: HTMLElement | null = null;
-	/** What the Tasks panel shows (kept while Fen runs; it starts from the settings' defaults). */
-	panelState!: PanelState;
+	/** What the Tasks plank shows (kept while Fen runs; it starts from the settings' defaults). */
+	plankState!: PlankState;
 
 	requestRebuild = debounce(() => void this.index.rebuild(), 600, true);
 
@@ -20,10 +20,10 @@ export default class TaskDocketPlugin extends Plugin {
 		await this.loadSettings();
 
 		this.index = this.addChild(new TaskIndex(this.app, () => this.excludedFolders()));
-		this.panelState = { status: "open", sort: this.settings.defaultSort, group: this.settings.defaultGroup, expanded: new Set() };
-		this.registerJettyPanel(tasksPanel(this, this.panelState));
-		// The panel follows the homebase's tasks while it is shown.
-		this.register(this.index.onChange(() => this.app.jetty.refreshPanel(`${this.manifest.id}:tasks`)));
+		this.plankState = { status: "open", sort: this.settings.defaultSort, group: this.settings.defaultGroup, expanded: new Set() };
+		this.registerJettyPlank(tasksPlank(this, this.plankState));
+		// The plank follows the homebase's tasks while it is shown.
+		this.register(this.index.onChange(() => this.app.jetty.refreshPlank(`${this.manifest.id}:tasks`)));
 
 		this.addRibbonIcon("list-checks", "Show tasks", (evt) => this.openRibbonMenu(evt));
 		this.addCommand({ id: "open", name: "Show tasks", icon: "list-checks", callback: () => void this.activateView() });
@@ -104,9 +104,9 @@ export default class TaskDocketPlugin extends Plugin {
 
 	/* ---------- view ---------- */
 
-	/** Open the Jetty on the Tasks panel. */
+	/** Open the Jetty on the Tasks plank. */
 	async activateView(): Promise<void> {
-		this.app.jetty.showPanel(`${this.manifest.id}:tasks`);
+		this.app.jetty.showPlank(`${this.manifest.id}:tasks`);
 	}
 
 	refreshStatusBar(): void {

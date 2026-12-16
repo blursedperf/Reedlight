@@ -20,7 +20,7 @@ import { registerCore } from './core';
 import { showLaunchNotes } from './whats-new';
 import { registerBundledIconPacks } from './icon-packs';
 import { LAYOUTS, createFromTemplate, displayLocation, loadTemplates } from './homebases';
-import { describeTemplate } from './jetty/panels-model';
+import { describeTemplate } from './jetty/planks-model';
 
 const sharedModules = {
 	'@fen/api': api,
@@ -62,7 +62,7 @@ async function welcome() {
 			? 'Ponds made on your iPhone or iPad appear here by themselves, from iCloud Drive › Reedlight; make one there to have it on them too. macOS keeps it in sync; Reedlight itself never goes online.'
 			: null;
 	if (sync) box.createEl('p', { cls: 'welcome-note', text: sync });
-	// Creating: first which panels it starts with, Generic (the default) or Legal.
+	// Creating: first which planks it starts with, Generic (the default) or Legal.
 	const layouts = box.createDiv({ cls: 'welcome-layouts', attr: { hidden: '', role: 'group', 'aria-label': 'Planks for the new pond' } });
 	layouts.createEl('p', { cls: 'welcome-layouts-title', text: 'Which planks should it start with?' });
 	const layoutCard = (attr: Record<string, string>, icon: string, name: string, detail: string, run: () => unknown) => {
@@ -74,7 +74,7 @@ async function welcome() {
 		card.addEventListener('click', () => { void run(); });
 	};
 	for (const l of LAYOUTS) layoutCard({ 'data-layout': l.id }, l.icon, l.title, l.detail, () => host.app.chooseVault(true, l.id));
-	// Templates saved from a homebase ("Save panels as pond template…").
+	// Templates saved from a homebase ("Save planks as pond template…").
 	void loadTemplates(host).then((templates) => {
 		for (const t of templates) layoutCard({ 'data-template': t.name }, 'layout-list', t.name, describeTemplate(t), () => createFromTemplate(host, t));
 	}).catch((e: unknown) => console.error('Could not read the pond templates', e));

@@ -77,7 +77,7 @@ next place, every note citing it, and citing it again; a task offers checking it
 
 ## Planks
 
-The tabs under the search box are panels. New ponds start with **Generic** planks (**Pond**, **Files and Folders**, **Tasks**, **Daily** and **Layout**); **Pond** comes first in every layout. Any other built-in or plugin plank can be shown with **Arrange planks**. **⌘1** to **⌘9** jump to one; with nothing typed, **←** and **→** step
+The tabs under the search box are planks. New ponds start with **Generic** planks (**Pond**, **Files and Folders**, **Tasks**, **Daily** and **Layout**); **Pond** comes first in every layout. Any other built-in or plugin plank can be shown with **Arrange planks**. **⌘1** to **⌘9** jump to one; with nothing typed, **←** and **→** step
 through them. Inside a plank, **↑ ↓** move and **Enter** acts, as with results.
 
 | Plank | What it holds |

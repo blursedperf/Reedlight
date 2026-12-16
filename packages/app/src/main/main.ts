@@ -351,8 +351,8 @@ function registerIpc() {
 		const r = await dialog.showOpenDialog(win!, { title: create ? 'Create a pond in a folder' : 'Open a folder as a pond', properties: ['openDirectory', 'createDirectory'], ...(cloud ? { defaultPath: cloud } : {}) });
 		const p = r.filePaths[0];
 		if (r.canceled || !p) return false;
-		// A new homebase starts with the layout chosen (Generic by default, or a template; Legal leaves all built-in panels shown).
-		// Opening a plain folder that has never been a Fen homebase before also starts with Generic panels.
+		// A new homebase starts with the layout chosen (Generic by default, or a template; Legal leaves all built-in planks shown).
+		// Opening a plain folder that has never been a Fen homebase before also starts with Generic planks.
 		if (create) {
 			const chosen = layout === undefined ? 'generic' : layout;
 			if (chosen === 'generic' || (!!chosen && typeof chosen === 'object')) await applyHomebaseLayout(p, chosen as Parameters<typeof applyHomebaseLayout>[1]);

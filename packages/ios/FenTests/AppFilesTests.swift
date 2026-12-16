@@ -402,47 +402,47 @@ final class ChannelsTests: XCTestCase {
 		XCTAssertThrowsError(try result?.get())
 	}
 
-	func testChoosingAFolderOpensItAndANewGenericOneGetsItsPanels() throws {
+	func testChoosingAFolderOpensItAndANewGenericOneGetsItsPlanks() throws {
 		let folder = root.appendingPathComponent("Picked/Law")
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 		let c = channels()
 		c.chooseFolder = { done in done(folder) }
-		let panels = #"[{"id":"files"}]"#
+		let planks = #"[{"id":"files"}]"#
 		var result: Result<Any, Error>?
-		c.answerLater("app:chooseVault", [true, "generic", panels]) { result = $0 }
+		c.answerLater("app:chooseVault", [true, "generic", planks]) { result = $0 }
 		XCTAssertEqual(try result?.get() as? Bool, true)
-		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".fen/panels.json"), encoding: .utf8), panels)
+		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".fen/planks.json"), encoding: .utf8), planks)
 		XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appendingPathComponent(".fen/plugins.json").path))
 		let recent = try c.answer("app:recent", []) as? [[String: Any]]
 		XCTAssertEqual(recent?.first?["name"] as? String, "Law")
 		XCTAssertEqual(recent?.first?["current"] as? Bool, true)
 
-		// An existing panels file is left as it is; opening a fresh plain folder gets Generic panels (existing homebases are untouched); a cancelled picker answers false; bad panels are refused.
+		// An existing planks file is left as it is; opening a fresh plain folder gets Generic planks (existing homebases are untouched); a cancelled picker answers false; bad planks are refused.
 		c.answerLater("app:chooseVault", [true, "generic", #"[{"id":"other"}]"#]) { result = $0 }
-		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".fen/panels.json"), encoding: .utf8), panels)
+		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".fen/planks.json"), encoding: .utf8), planks)
 		let plain = root.appendingPathComponent("Picked/Plain")
 		try FileManager.default.createDirectory(at: plain, withIntermediateDirectories: true)
 		c.chooseFolder = { done in done(plain) }
-		c.answerLater("app:chooseVault", [false, "generic", panels]) { result = $0 }
+		c.answerLater("app:chooseVault", [false, "generic", planks]) { result = $0 }
 		XCTAssertEqual(try result?.get() as? Bool, true)
-		XCTAssertEqual(try String(contentsOf: plain.appendingPathComponent(".fen/panels.json"), encoding: .utf8), panels)
+		XCTAssertEqual(try String(contentsOf: plain.appendingPathComponent(".fen/planks.json"), encoding: .utf8), planks)
 		c.chooseFolder = { done in done(nil) }
-		c.answerLater("app:chooseVault", [false, "generic", panels]) { result = $0 }
+		c.answerLater("app:chooseVault", [false, "generic", planks]) { result = $0 }
 		XCTAssertEqual(try result?.get() as? Bool, false)
 		c.answerLater("app:chooseVault", [true, "generic", "{not json"]) { result = $0 }
 		XCTAssertThrowsError(try result?.get())
 	}
 
-	func testANewHomebaseFromATemplateGetsItsPanelsAndOnlySafeFolders() throws {
+	func testANewHomebaseFromATemplateGetsItsPlanksAndOnlySafeFolders() throws {
 		let folder = root.appendingPathComponent("Picked/Semester")
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 		let c = channels()
 		c.chooseFolder = { done in done(folder) }
-		let panels = #"{"panels":[],"order":[],"hidden":["core:cite"]}"#
+		let planks = #"{"planks":[],"order":[],"hidden":["core:cite"]}"#
 		var result: Result<Any, Error>?
-		c.answerLater("app:chooseVault", [true, "template", panels, ["Torts/Cases", "Contracts", "../Outside", "/abs", ".fen/x", "a/./b"]]) { result = $0 }
+		c.answerLater("app:chooseVault", [true, "template", planks, ["Torts/Cases", "Contracts", "../Outside", "/abs", ".fen/x", "a/./b"]]) { result = $0 }
 		XCTAssertEqual(try result?.get() as? Bool, true)
-		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".fen/panels.json"), encoding: .utf8), panels)
+		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".fen/planks.json"), encoding: .utf8), planks)
 		var isDir: ObjCBool = false
 		XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appendingPathComponent("Torts/Cases").path, isDirectory: &isDir) && isDir.boolValue)
 		XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appendingPathComponent("Contracts").path))
@@ -466,7 +466,7 @@ final class ChannelsTests: XCTestCase {
 		let folder = root.appendingPathComponent("Picked/Share")
 		try FileManager.default.createDirectory(at: folder.appendingPathComponent(".fen"), withIntermediateDirectories: true)
 		try Data("# Essay".utf8).write(to: folder.appendingPathComponent("Essay.md"))
-		try Data("{}".utf8).write(to: folder.appendingPathComponent(".fen/panels.json"))
+		try Data("{}".utf8).write(to: folder.appendingPathComponent(".fen/planks.json"))
 		try FileManager.default.createDirectory(at: folder.appendingPathComponent("Torts"), withIntermediateDirectories: true)
 		let c = channels()
 		c.chooseFolder = { done in done(folder) }
@@ -484,7 +484,7 @@ final class ChannelsTests: XCTestCase {
 		XCTAssertFalse(shared!.url.path.hasPrefix(folder.path), "the homebase file itself was handed over")
 		XCTAssertFalse(FileManager.default.fileExists(atPath: shared!.url.path), "the copy stays after the sheet closed")
 		// Not Fen's own files, not a folder, nothing outside the homebase.
-		for path in [".fen/panels.json", "Torts", "../../escape.md", "Missing.md"] {
+		for path in [".fen/planks.json", "Torts", "../../escape.md", "Missing.md"] {
 			result = nil
 			c.answerLater("app:shareFile", [path]) { result = $0 }
 			XCTAssertThrowsError(try result?.get(), path)

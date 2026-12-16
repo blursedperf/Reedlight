@@ -71,19 +71,19 @@ export async function homebaseChecks(app: App, check: CheckFn): Promise<void> {
 		if (diff.added !== 0 || diff.modified !== 0 || diff.removed !== 0) return `rescan saw unexpected diff: ${JSON.stringify(diff)}`;
 		return true;
 	});
-	await check("homebase templates: this homebase's panels saved by name, offered when creating one, with the folders they show", async () => {
+	await check("homebase templates: this homebase's planks saved by name, offered when creating one, with the folders they show", async () => {
 		const problems: string[] = [];
-		const file = '.fen/panels.json';
+		const file = '.fen/planks.json';
 		const before = (await vault.adapter.exists(file)) ? await vault.adapter.read(file) : null;
 		const settingBefore = (await app.host.app.getConfig()).homebaseTemplates;
 		try {
-			const panels = { panels: [{ id: 'semester', title: 'Semester', elements: [{ type: 'files', folder: 'Template smoke/Cases' }] }], order: ['custom:semester'], hidden: ['core:cite'] };
-			await vault.adapter.write(file, JSON.stringify(panels));
+			const planks = { planks: [{ id: 'semester', title: 'Semester', elements: [{ type: 'files', folder: 'Template smoke/Cases' }] }], order: ['custom:semester'], hidden: ['core:cite'] };
+			await vault.adapter.write(file, JSON.stringify(planks));
 			await saveTemplate(app, 'Smoke template');
 			await saveTemplate(app, 'smoke TEMPLATE'); // the same name: replaced, not added
 			const saved = (await loadTemplates(app.host)).filter((t) => t.name.toLowerCase() === 'smoke template');
-			if (saved.length !== 1 || JSON.stringify(saved[0]!.panels) !== JSON.stringify(panels)) problems.push(`saved: ${JSON.stringify(saved)}`);
-			// Creating a homebase lists it after Legal and Generic; choosing it sends its panels and folders (to a
+			if (saved.length !== 1 || JSON.stringify(saved[0]!.planks) !== JSON.stringify(planks)) problems.push(`saved: ${JSON.stringify(saved)}`);
+			// Creating a homebase lists it after Legal and Generic; choosing it sends its planks and folders (to a
 			// stand-in for the host, as the real one would show the folder picker).
 			createHomebase(app);
 			const text = () => document.querySelector('.jetty')?.textContent ?? '';
@@ -95,8 +95,8 @@ export async function homebaseChecks(app: App, check: CheckFn): Promise<void> {
 			const chosen: unknown[] = [];
 			const stand = { app: { chooseVault: async (...args: unknown[]) => { chosen.push(args); return false; } } } as unknown as Pick<HostBridge, 'app'>;
 			await createFromTemplate(stand, saved[0]!);
-			const [create, layout] = (chosen[0] as [boolean, { panels: string; folders: string[] }] | undefined) ?? [];
-			if (create !== true || !layout || JSON.parse(layout.panels).panels?.[0]?.id !== 'semester' || layout.folders.join() !== 'Template smoke/Cases') problems.push(`chose ${JSON.stringify(chosen)}`);
+			const [create, layout] = (chosen[0] as [boolean, { planks: string; folders: string[] }] | undefined) ?? [];
+			if (create !== true || !layout || JSON.parse(layout.planks).planks?.[0]?.id !== 'semester' || layout.folders.join() !== 'Template smoke/Cases') problems.push(`chose ${JSON.stringify(chosen)}`);
 			await removeTemplate(app, 'Smoke Template');
 			if ((await loadTemplates(app.host)).some((t) => t.name.toLowerCase() === 'smoke template')) problems.push('not removed');
 		} finally {

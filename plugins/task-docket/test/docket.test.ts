@@ -210,10 +210,10 @@ const T = (raw: string, line = 0) => {
 
 console.log("All Task Docket tests passed!");
 
-// Fen's Tasks panel: a task's title without its Markdown or tags.
+// Fen's Tasks plank: a task's title without its Markdown or tags.
 {
-	const { plainText } = require("../src/panel") as typeof import("../src/panel");
+	const { plainText } = require("../src/plank") as typeof import("../src/plank");
 	assert.strictEqual(plainText("Read *Donoghue v Stevenson* and [[Duty|the duty]] #torts"), "Read Donoghue v Stevenson and the duty");
 	assert.strictEqual(plainText("**Moot** `code` [web](https://x.y) snake_case_word"), "Moot code web snake_case_word");
-	console.log("Panel text tests passed.");
+	console.log("Plank text tests passed.");
 }

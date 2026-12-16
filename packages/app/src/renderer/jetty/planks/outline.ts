@@ -3,7 +3,7 @@
  * it; Alt+←/→ promotes or demotes a heading with its subheadings. A case brief also lists its fields
  * (Facts, Issues, Held, Ratio, Obiter), and Enter on a missing one adds it. Links from the note follow.
  */
-import { type App, BRIEF_FIELDS, type JettyPanel, addBriefField, isCaseBrief, moveSection, outlineHeadings, parseFrontMatter, shiftLevel } from '@fen/api';
+import { type App, BRIEF_FIELDS, type JettyPlank, addBriefField, isCaseBrief, moveSection, outlineHeadings, parseFrontMatter, shiftLevel } from '@fen/api';
 import type { EditorView } from '@codemirror/view';
 import type { Jetty } from '../jetty';
 import { showLinksFrom } from '../actions';
@@ -16,7 +16,7 @@ function apply(cm: EditorView, text: string, line: number): void {
 	cm.dispatch({ changes: { from: 0, to: cm.state.doc.length, insert: text }, selection: { anchor: pos }, scrollIntoView: true });
 }
 
-export function outlinePanel(app: App, jetty: Jetty): JettyPanel {
+export function outlinePlank(app: App, jetty: Jetty): JettyPlank {
 	return {
 		id: 'core:outline', title: 'Outline', icon: 'list-tree', order: 2, source: 'core',
 		render: async (el) => {
@@ -67,12 +67,12 @@ export function outlinePanel(app: App, jetty: Jetty): JettyPanel {
 						if (!moved) return;
 						apply(cm, moved.text, moved.line);
 						const idx = outlineHeadings(moved.text).findIndex((x) => x.line === moved.line);
-						void jetty.refreshPanel(rowIndexOf(el, idx, i));
+						void jetty.refreshPlank(rowIndexOf(el, idx, i));
 					} else {
 						const next = shiftLevel(current, h.line, e.key === 'ArrowLeft' ? -1 : 1);
 						if (!next) return;
 						apply(cm, next, h.line);
-						void jetty.refreshPanel(rowIndexOf(el, i, i));
+						void jetty.refreshPlank(rowIndexOf(el, i, i));
 					}
 				});
 			});

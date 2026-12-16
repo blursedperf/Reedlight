@@ -163,7 +163,7 @@ body.theme-dark .jetty-pinned-tab.is-active {
 .jetty.is-sidebar .jetty-tab:not(.is-active):has(.jetty-tab-icon) { width: var(--control-h); padding: 0; justify-content: center; }
 .jetty.is-sidebar .jetty-tab:not(.is-active):has(.jetty-tab-icon) .jetty-tab-title { display: none; }
 .jetty.is-sidebar .jetty-foot { display: none; }
-.jetty.is-sidebar .jetty-panel, .jetty.is-sidebar .jetty-results { overflow-x: hidden; padding: var(--space-1); }
+.jetty.is-sidebar .jetty-plank, .jetty.is-sidebar .jetty-results { overflow-x: hidden; padding: var(--space-1); }
 .jetty.is-sidebar .jetty-option { padding-left: var(--space-2); padding-right: var(--space-2); }
 .jetty.is-sidebar .jetty-resize {
 	position: absolute; top: 0; bottom: 0; width: 8px; height: auto; cursor: col-resize; z-index: 10; touch-action: none;
@@ -189,7 +189,7 @@ body.theme-dark .jetty-pinned-tab.is-active {
 	box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--fen-hairline);
 }
 
-/* Pinned Jetty panel sidebars (sidebars.ts): drag any panel tab to a workspace edge to pin it. */
+/* Pinned Jetty plank sidebars (sidebars.ts): drag any plank tab to a workspace edge to pin it. */
 .jetty-pinned-sidebar {
 	position: relative; display: flex; flex: 0 0 auto; width: var(--sidebar-width, 220px); min-height: 0;
 	background: var(--fen-bg-alt);
@@ -253,7 +253,7 @@ body.theme-dark .jetty-pinned-tab.is-active {
 .jetty-pinned-sidebar.mod-left .jetty-pinned-resize { left: auto; right: -4px; }
 .jetty-pinned-sidebar.mod-right .jetty-pinned-resize { left: -4px; right: auto; }
 
-/* Edge drop zones shown while dragging a Jetty panel tab to pin it as a sidebar. */
+/* Edge drop zones shown while dragging a Jetty plank tab to pin it as a sidebar. */
 .jetty-sidebar-dropzone {
 	position: absolute; top: var(--space-2); bottom: var(--space-2); width: 120px; z-index: 85;
 	display: flex; align-items: center; justify-content: center;
@@ -325,26 +325,26 @@ input.jetty-input:focus { box-shadow: none; }
 .jetty-option-icon svg { width: var(--jetty-icon); height: var(--jetty-icon); }
 
 .jetty-body { flex: 1; min-height: 0; display: flex; }
-.jetty-results, .jetty-panel {
+.jetty-results, .jetty-plank {
 	--jetty-pad-y: var(--space-2);
 	flex: 1; overflow-y: auto; scrollbar-gutter: stable; padding: var(--jetty-pad-y) var(--space-3); outline: none;
 	scroll-padding: var(--jetty-title-h, 20px) 0 var(--jetty-row, 20px);
 }
-.jetty.is-sidebar :is(.jetty-results, .jetty-panel), .jetty-pinned-body { --jetty-pad-y: var(--space-1); }
-.jetty-results[hidden], .jetty-panel[hidden] { display: none; }
+.jetty.is-sidebar :is(.jetty-results, .jetty-plank), .jetty-pinned-body { --jetty-pad-y: var(--space-1); }
+.jetty-results[hidden], .jetty-plank[hidden] { display: none; }
 /* On a wide window the lists keep a readable width (left-aligned under the tabs), so a row's highlight and badge stay near its text. */
-:is(.jetty-results, .jetty-panel) > * { max-width: var(--jetty-content-max, 960px); }
+:is(.jetty-results, .jetty-plank) > * { max-width: var(--jetty-content-max, 960px); }
 /* The foot of a list that scrolls further fades, so a row cut short by the edge reads as "more below". A shade laid
    over the foot (not a mask, which would cost the text its sharpest rendering) follows the scroll: a scroll-driven
    animation shows it until the end of the list, and with nothing to scroll there is no timeline, so it stays hidden. */
-.jetty-results::after, .jetty-panel::after {
+.jetty-results::after, .jetty-plank::after {
 	content: ""; display: block; position: sticky; bottom: calc(-1 * var(--jetty-pad-y, var(--space-2))); height: var(--space-6); margin-top: calc(-1 * var(--space-6));
 	background: linear-gradient(to bottom, transparent, var(--fen-bg-alt)); pointer-events: none; opacity: 0;
 }
-.jetty-results.has-more-below::after, .jetty-panel.has-more-below::after { opacity: 1; }
+.jetty-results.has-more-below::after, .jetty-plank.has-more-below::after { opacity: 1; }
 @supports (animation-timeline: scroll()) {
 	@media (prefers-reduced-motion: no-preference) {
-		.jetty-results::after, .jetty-panel::after { animation: jetty-more linear both; animation-timeline: scroll(); }
+		.jetty-results::after, .jetty-plank::after { animation: jetty-more linear both; animation-timeline: scroll(); }
 	}
 }
 @keyframes jetty-more { from { opacity: 1; } 90% { opacity: 1; } to { opacity: 0; } }
@@ -368,9 +368,9 @@ input.jetty-input:focus { box-shadow: none; }
 .jetty-tree-hint:hover { color: var(--text-muted); background: var(--fen-hover); }
 .jetty-tree-hint kbd { line-height: 1.3; }
 .jetty-section-title.is-drop-target { outline: 2px solid var(--interactive-accent); outline-offset: -2px; }
-/* Jetty rows, one rhythm (see docs/research/jetty-rows.md): results and panel rows the same height, icon and name at
+/* Jetty rows, one rhythm (see docs/research/jetty-rows.md): results and plank rows the same height, icon and name at
    the same place, the detail on the same line after the name (muted, cut short when long), so ↑/↓ step evenly. A
-   panel row's level indents it. */
+   plank row's level indents it. */
 .jetty-option, .jetty-item {
 	position: relative; display: flex; align-items: center; justify-content: flex-start; gap: var(--space-2); width: 100%;
 	height: var(--jetty-row); min-height: var(--jetty-row);
@@ -407,7 +407,7 @@ input.jetty-input:focus { box-shadow: none; }
 .jetty-option:has(> .jetty-option-hint) .jetty-option-detail { flex: 0 1 auto; }
 .jetty-outline-item { padding-left: calc(var(--tree-pad-x) + var(--outline-level, 0) * var(--tree-indent)); }
 .jetty-empty { padding: var(--space-2) var(--tree-pad-x); color: var(--text-muted); }
-/* A panel's own heading (Homebase: the homebase's name and what is in it): one line, like a section title but in full colour. */
+/* A plank's own heading (Homebase: the homebase's name and what is in it): one line, like a section title but in full colour. */
 .jetty-selected { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); padding: var(--space-1) var(--tree-pad-x) var(--space-2); }
 .jetty-selected .jetty-section-title { position: static; height: auto; padding: 0; background: none; }
 .jetty-selected-name { font-family: var(--font-chrome); font-size: var(--text-md); font-weight: var(--font-semibold); color: var(--text-normal); }
@@ -419,7 +419,7 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 .jetty-option.is-more .jetty-option-title { font-size: var(--text-xs); color: var(--text-muted); }
 .jetty-option.is-more.is-selected .jetty-option-title { color: inherit; }
 
-/* Jetty panels (Phase 4). */
+/* Jetty planks (Phase 4). */
 .jetty-section { display: flex; flex-direction: column; margin-bottom: var(--space-3); }
 /* Indentation guides for nested rows in file trees, subjects and outlines. */
 .jetty-item[data-level]::before {
@@ -454,7 +454,7 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 .jetty-item.is-missing { color: var(--text-muted); }
 .jetty-item.is-focus .jetty-option-icon { color: var(--fen-blue-text); }
 .jetty-item.is-command .jetty-option-title { color: var(--text-muted); }
-/* A panel's filters and actions ("All / Cth", "Open / Done", "Focus session"): the same shape and highlight as the tabs. */
+/* A plank's filters and actions ("All / Cth", "Open / Done", "Focus session"): the same shape and highlight as the tabs. */
 .jetty-filter { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-1) calc(var(--tree-pad-x) - var(--space-2)) var(--space-3); }
 .jetty-item.jetty-chip {
 	width: auto; min-height: 0; height: auto; padding: 2px var(--space-2); border: none; border-radius: var(--radius-m);
@@ -467,7 +467,7 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 }
 .jetty-form { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-1) var(--tree-pad-x); }
 .jetty-form > .jetty-section-title { position: static; padding: 0; background: none; }
-/* The citation and its buttons stay in view at the panel's foot while the fields above scroll. */
+/* The citation and its buttons stay in view at the plank's foot while the fields above scroll. */
 .jetty-form-foot {
 	position: sticky; bottom: calc(-1 * var(--jetty-pad-y, var(--space-2))); z-index: 2; display: flex; align-items: center; gap: var(--space-3);
 	margin: 0 calc(-1 * var(--tree-pad-x)); padding: var(--space-2) var(--tree-pad-x); background: var(--fen-bg-alt);
@@ -602,7 +602,7 @@ textarea.inline-title:focus { border-bottom-color: var(--fen-blue); box-shadow: 
 .jetty-item.is-drop-target, .jetty-option.is-drop-target, .jetty-tab.is-drop-target { outline: 2px solid var(--interactive-accent); outline-offset: -2px; background: var(--fen-base2); }
 .jetty-option.is-reorderable { cursor: grab; }
 
-/* The welcome screen's choice of panels for a new homebase. */
+/* The welcome screen's choice of planks for a new homebase. */
 .welcome-layouts { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-3) 0; text-align: left; }
 .welcome-layouts[hidden] { display: none; }
 .welcome-layouts-title { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }

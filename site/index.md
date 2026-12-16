@@ -30,7 +30,7 @@ features:
     details: A pond is a folder of ordinary Markdown files. Open them in any editor, sync them however you like, and keep them long after any app. Have one pond for everything or one for each subject.
   - icon: ⌨️
     title: The Jetty
-    details: "⌘J (Super+J on Linux, Ctrl+P on Windows) and the Jetty comes down over your note, as wide as a line of it: find a note, run a command, open a panel. Your hands never leave the keys."
+    details: "⌘J (Super+J on Linux, Ctrl+P on Windows) and the Jetty comes down over your note, as wide as a line of it: find a note, run a command, open a plank. Your hands never leave the keys."
   - icon: 🔒
     title: Kept safe, kept offline
     details: Reedlight cannot reach the internet; the app itself refuses every request, whatever a plugin tries. No account, no tracking, no cloud. Lock the notes that matter with a passphrase only you know.
@@ -105,7 +105,7 @@ from commands, file trees and note lists. However you set it, it stays calm.
 ## Study from your own notes
 
 Turn on **Pomodoro Flashcards** and write `Question :: Answer`, clozes or `Q:`/`A:` blocks anywhere in your notes.
-Review them with spaced repetition beside a focus timer, and see what is due from the **Study** panel.
+Review them with spaced repetition beside a focus timer, and see what is due from the **Study** plank.
 
 </div>
 <img :src="shot('48-study-view')" alt="The study view: a focus timer above a flashcard">

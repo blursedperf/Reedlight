@@ -2,9 +2,9 @@
  * The Daily plank in the Jetty: quick actions, a responsive mini calendar (2-column beside today's
  * agenda in the wide Jetty, compact week strip with month toggle in narrow sidebars), the selected
  * day's note, schedule blocks, tasks (from the daily note and due across the pond), and recent notes.
- * Rows use JettyPanelUI so ↑↓, Enter, Mod+Enter, Space (check off) and → (actions) work natively.
+ * Rows use JettyPlankUI so ↑↓, Enter, Mod+Enter, Space (check off) and → (actions) work natively.
  */
-import { type JettyAction, type JettyPanel, type JettyPanelUI, Notice, type OpenWhere, setIcon } from '@fen/api';
+import { type JettyAction, type JettyPlank, type JettyPlankUI, Notice, type OpenWhere, setIcon } from '@fen/api';
 import {
 	addDays,
 	addMonths,
@@ -21,9 +21,9 @@ import {
 import { type PlannerTask, type TimeBlock, plainTaskText } from './parser';
 import type DailyPlannerPlugin from './main';
 
-export const DAILY_PANEL = 'daily';
+export const DAILY_PLANK = 'daily';
 
-export interface DailyPanelState {
+export interface DailyPlankState {
 	selectedDate: string;
 	viewYear: number;
 	viewMonth: number;
@@ -31,15 +31,15 @@ export interface DailyPanelState {
 	expandNarrowCalendar: boolean;
 }
 
-export function createDailyPanelState(): DailyPanelState {
+export function createDailyPlankState(): DailyPlankState {
 	const today = isoDate();
 	const p = parseIsoDate(today)!;
 	return { selectedDate: today, viewYear: p.year, viewMonth: p.month, expandNarrowCalendar: false };
 }
 
-export function dailyPanel(plugin: DailyPlannerPlugin, state: DailyPanelState): JettyPanel {
+export function dailyPlank(plugin: DailyPlannerPlugin, state: DailyPlankState): JettyPlank {
 	return {
-		id: DAILY_PANEL,
+		id: DAILY_PLANK,
 		title: 'Daily',
 		icon: 'calendar-days',
 		render: (el, { ui }) => {
@@ -49,7 +49,7 @@ export function dailyPanel(plugin: DailyPlannerPlugin, state: DailyPanelState): 
 	};
 }
 
-function selectDate(state: DailyPanelState, iso: string): void {
+function selectDate(state: DailyPlankState, iso: string): void {
 	state.selectedDate = iso;
 	const p = parseIsoDate(iso);
 	if (p) {
@@ -60,11 +60,11 @@ function selectDate(state: DailyPanelState, iso: string): void {
 
 function renderDailyPlank(
 	plugin: DailyPlannerPlugin,
-	state: DailyPanelState,
+	state: DailyPlankState,
 	el: HTMLElement,
-	ui: JettyPanelUI,
+	ui: JettyPlankUI,
 ): void {
-	el.addClass('daily-planner-panel');
+	el.addClass('daily-planner-plank');
 	const root = el.createDiv({ cls: 'daily-planner-plank' });
 	const today = isoDate();
 	const selected = state.selectedDate || today;
@@ -225,7 +225,7 @@ function renderDailyPlank(
 function renderMiniCalendar(
 	parent: HTMLElement,
 	plugin: DailyPlannerPlugin,
-	state: DailyPanelState,
+	state: DailyPlankState,
 	today: string,
 	onRefresh: () => void,
 	onOpenNote: (iso: string) => void,
@@ -363,7 +363,7 @@ function attachCheckboxBehaviour(
 
 function renderBlockRow(
 	plugin: DailyPlannerPlugin,
-	ui: JettyPanelUI,
+	ui: JettyPlankUI,
 	parent: HTMLElement,
 	block: TimeBlock,
 ): void {
@@ -394,7 +394,7 @@ function renderBlockRow(
 
 function renderTaskRow(
 	plugin: DailyPlannerPlugin,
-	ui: JettyPanelUI,
+	ui: JettyPlankUI,
 	parent: HTMLElement,
 	task: PlannerTask,
 	selectedIso: string,

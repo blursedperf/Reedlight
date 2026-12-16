@@ -124,7 +124,7 @@ export const MATERIALS: Material[] = [
 		id: 'final-report', group: REPORTS, label: 'Final report',
 		hint: 'The final report of an inquiry, royal commission, commission or committee',
 		template: '${Name of Inquiry or Commission}, *${Title}* (Final Report, ${Month Year})',
-		example: 'Example Review Panel, *Review of the Example Act* (Final Report, September 2002) 3', ref: 'ch 7',
+		example: 'Example Review Plank, *Review of the Example Act* (Final Report, September 2002) 3', ref: 'ch 7',
 	},
 	{
 		id: 'royal-commission', group: REPORTS, label: 'Royal commission report',

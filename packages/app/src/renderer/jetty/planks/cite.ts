@@ -7,7 +7,7 @@
  * Esc goes back to the list of kinds. The AGLC4 plugin's tools (problems, bibliography, page preview)
  * are listed too.
  */
-import { AUTHORITIES_FILE, type App, CITATION_STYLES, type CitationStyle, type JettyPanel, Notice, type Source, type SourceKind, type TFile, addToAuthorities, citationHtml, citationText, footnoteChanges, planCitation } from '@fen/api';
+import { AUTHORITIES_FILE, type App, CITATION_STYLES, type CitationStyle, type JettyPlank, Notice, type Source, type SourceKind, type TFile, addToAuthorities, citationHtml, citationText, footnoteChanges, planCitation } from '@fen/api';
 import type { Jetty } from '../jetty';
 import { currentNote, empty, row, section } from './common';
 
@@ -30,9 +30,9 @@ const BLUEBOOK_TOOLS: [string, string][] = [
 	['bluebook-citations:export-docx', 'Export to Word (Bluebook)'],
 ];
 
-export interface CitePanel extends JettyPanel { prefill(s: Source): void }
+export interface CitePlank extends JettyPlank { prefill(s: Source): void }
 
-export function citePanel(app: App, jetty: Jetty): CitePanel {
+export function citePlank(app: App, jetty: Jetty): CitePlank {
 	let kind: SourceKind | null = null;
 	let values: Record<string, string> = {};
 	let pin = '';
@@ -40,21 +40,21 @@ export function citePanel(app: App, jetty: Jetty): CitePanel {
 	let focusForm = false;
 	const style = (): CitationStyle => CITATION_STYLES[String(app.config.citationStyle)] ?? CITATION_STYLES.aglc4!;
 
-	const panel: CitePanel = {
+	const plank: CitePlank = {
 		id: 'core:cite', title: 'Cite', icon: 'quote', order: 4, source: 'core',
 		prefill(s) {
 			kind = s.kind;
 			values = { ...s.fields };
 			pin = '';
 			focusForm = true;
-			jetty.showPanel('core:cite');
+			jetty.showPlank('core:cite');
 		},
 		render: async (el) => {
 			const st = style();
 			const note = await currentNote(app, jetty);
 			if (!kind) {
 				const sec = section(el, `New citation · ${st.name}`);
-				for (const k of st.kinds) row(sec, jetty, k.label, () => { kind = k.id; values = {}; pin = ''; focusForm = true; void jetty.refreshPanel(); }, { icon: 'plus' });
+				for (const k of st.kinds) row(sec, jetty, k.label, () => { kind = k.id; values = {}; pin = ''; focusForm = true; void jetty.refreshPlank(); }, { icon: 'plus' });
 				const tools = PLUGIN_TOOLS.map(([id, label]) => [app.commands.findCommand(id), label] as const).filter(([c]) => c && app.commands.isAvailable(c));
 				if (tools.length) {
 					const ts = section(el, 'AGLC4 tools');
@@ -72,7 +72,7 @@ export function citePanel(app: App, jetty: Jetty): CitePanel {
 			const form = el.createEl('form', { cls: 'jetty-form', attr: { 'data-jetty-form': '', 'aria-label': `${def.label} citation` } });
 			form.createDiv({ cls: 'jetty-section-title', text: def.label });
 			const grid = form.createDiv({ cls: 'jetty-form-grid' });
-			// The citation as it will be, with Back and Insert beside it: kept in view at the panel's foot.
+			// The citation as it will be, with Back and Insert beside it: kept in view at the plank's foot.
 			const foot = form.createDiv({ cls: 'jetty-form-foot' });
 			const preview = foot.createDiv({ cls: 'jetty-preview', attr: { 'aria-live': 'polite' } });
 			const source = (): Source => ({ kind: kind!, fields: values });
@@ -119,7 +119,7 @@ export function citePanel(app: App, jetty: Jetty): CitePanel {
 
 			const goBack = () => {
 				kind = null;
-				void jetty.refreshPanel(0);
+				void jetty.refreshPlank(0);
 			};
 			const ready = () => {
 				if (!st.missing(source()).length) return true;
@@ -180,7 +180,7 @@ export function citePanel(app: App, jetty: Jetty): CitePanel {
 			if (focusForm) { focusForm = false; window.setTimeout(() => first?.focus(), 0); }
 		},
 	};
-	return panel;
+	return plank;
 }
 
 /** A citation on the clipboard: formatted (italics) for a word processor, plain words for anything else. */

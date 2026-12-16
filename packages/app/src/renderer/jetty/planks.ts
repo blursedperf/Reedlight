@@ -1,29 +1,29 @@
 /**
- * The core Jetty panels, Mod+1 to Mod+6, and the "@" search over the open note's authorities.
+ * The core Jetty planks, Mod+1 to Mod+6, and the "@" search over the open note's authorities.
  */
 import { type App, findAuthorities, nextOccurrence } from '@fen/api';
 import type { Jetty } from './jetty';
 import { AuthorityStore } from './authority-store';
 import { registerMentionAction } from './actions';
-import { authoritiesPanel } from './panels/authorities';
-import { citePanel } from './panels/cite';
-import { currentNote, jumpTo } from './panels/common';
-import { homebasePanel } from './panels/homebase';
-import { layoutPanel } from './panels/layout';
-import { outlinePanel } from './panels/outline';
-import { subjectsPanel } from './panels/subjects';
+import { authoritiesPlank } from './planks/authorities';
+import { citePlank } from './planks/cite';
+import { currentNote, jumpTo } from './planks/common';
+import { homebasePlank } from './planks/homebase';
+import { layoutPlank } from './planks/layout';
+import { outlinePlank } from './planks/outline';
+import { subjectsPlank } from './planks/subjects';
 
-export function registerCorePanels(app: App, jetty: Jetty): () => void {
+export function registerCorePlanks(app: App, jetty: Jetty): () => void {
 	const store = new AuthorityStore(app);
-	const cite = citePanel(app, jetty);
+	const cite = citePlank(app, jetty);
 	const removers = [
 		registerMentionAction(app, jetty),
-		app.jetty.addPanel(authoritiesPanel(app, jetty, store, (s) => cite.prefill(s))),
-		app.jetty.addPanel(outlinePanel(app, jetty)),
-		app.jetty.addPanel(subjectsPanel(app, jetty)),
-		app.jetty.addPanel(cite),
-		app.jetty.addPanel(homebasePanel(app, jetty)),
-		app.jetty.addPanel(layoutPanel(app, jetty)),
+		app.jetty.addPlank(authoritiesPlank(app, jetty, store, (s) => cite.prefill(s))),
+		app.jetty.addPlank(outlinePlank(app, jetty)),
+		app.jetty.addPlank(subjectsPlank(app, jetty)),
+		app.jetty.addPlank(cite),
+		app.jetty.addPlank(homebasePlank(app, jetty)),
+		app.jetty.addPlank(layoutPlank(app, jetty)),
 		app.jetty.addSearchProvider({
 			id: 'core:authorities', title: 'Authorities in this note', prefixes: ['@', ''], source: 'core',
 			search: async ({ text, prefix }) => {

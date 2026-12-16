@@ -1,11 +1,11 @@
 /**
- * The Tasks panel in the Jetty: every task in the homebase, grouped (by when it is due, by default) and
+ * The Tasks plank in the Jetty: every task in the homebase, grouped (by when it is due, by default) and
  * sorted (by urgency). Rows move like the Jetty's own: ↑↓ choose, Enter opens the task in its note with the caret
  * at the end of its line (Mod+Enter: to the right), Space or a click on its box checks it off, → offers its actions
  * (check off, due today or tomorrow, a date, a priority). The row above the
  * tasks chooses what is shown (open, done, all), the sort and the grouping, or adds a task.
  */
-import type { JettyPanel, JettyPanelUI, OpenWhere } from "@fen/api";
+import type { JettyPlank, JettyPlankUI, OpenWhere } from "@fen/api";
 import type TaskDocketPlugin from "./main";
 import { type GroupMode, type SortMode, type StatusFilter, addDays, dueLabel, filterTasks, groupTasks, isoDate, sortTasks, whenBucket } from "./arrange";
 import { GROUP_OPTIONS, SORT_OPTIONS } from "./settings";
@@ -28,7 +28,7 @@ export function plainText(text: string): string {
 		.trim();
 }
 
-export interface PanelState {
+export interface PlankState {
 	status: StatusFilter;
 	sort: SortMode;
 	group: GroupMode;
@@ -38,7 +38,7 @@ export interface PanelState {
 	expanded: Set<string>;
 }
 
-export function tasksPanel(plugin: TaskDocketPlugin, state: PanelState): JettyPanel {
+export function tasksPlank(plugin: TaskDocketPlugin, state: PlankState): JettyPlank {
 	return {
 		id: "tasks",
 		title: "Tasks",
@@ -50,8 +50,8 @@ export function tasksPanel(plugin: TaskDocketPlugin, state: PanelState): JettyPa
 	};
 }
 
-function render(plugin: TaskDocketPlugin, state: PanelState, el: HTMLElement, ui: JettyPanelUI): void {
-	el.addClass("task-docket-panel");
+function render(plugin: TaskDocketPlugin, state: PlankState, el: HTMLElement, ui: JettyPlankUI): void {
+	el.addClass("task-docket-plank");
 	const now = new Date();
 	const today = isoDate(now);
 	const minutes = now.getHours() * 60 + now.getMinutes();
@@ -101,7 +101,7 @@ function render(plugin: TaskDocketPlugin, state: PanelState, el: HTMLElement, ui
 	}
 }
 
-function taskRow(plugin: TaskDocketPlugin, ui: JettyPanelUI, parent: HTMLElement, t: Task, today: string): void {
+function taskRow(plugin: TaskDocketPlugin, ui: JettyPlankUI, parent: HTMLElement, t: Task, today: string): void {
 	const closed = t.status === "done" || t.status === "cancelled";
 	const bucket = whenBucket(t, today);
 	const note = t.path.split("/").pop()!.replace(/\.md$/i, "");

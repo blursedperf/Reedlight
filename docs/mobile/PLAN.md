@@ -173,14 +173,14 @@ synchronously (`sendSync('host:info')`). On iOS:
   - Everywhere: a rescan by mtime when the app returns to the foreground.
   - Both send the existing `fs:events` shape.
 - **Conflicts:** iCloud keeps conflicting versions with `NSFileVersion` (unresolved conflict versions), and
-  Syncthing writes `*.sync-conflict-*` files. Add an optional `fs.conflicts()` and a Jetty notice or panel
+  Syncthing writes `*.sync-conflict-*` files. Add an optional `fs.conflicts()` and a Jetty notice or plank
   where the user picks "keep this" or "keep that".
 - **No silent overwrites:** native remembers the mtime it last served for each path. A write whose file
   changed on disk since then is refused with error code `conflict`. The renderer then saves the editor's text
   as `<name> (conflict <date>).md` and shows a notice.
 - **Per-device layout:** save the pane layout to `workspace.ipad.json` or `workspace.iphone.json` when
   `formFactor` is tablet or phone. On first open, fall back to reading `workspace.json`. Settings, units,
-  hotkeys and panels stay shared.
+  hotkeys and planks stay shared.
 
 ### 2.7 Offline enforcement on iOS
 
@@ -323,14 +323,14 @@ hidden. Items the iPad also needs (export with Share, the PDF viewer, settings) 
 - [x] The Jetty as a sheet (it is too wide for the iPhone now), **from the bottom** (decisions.md §9):
       - A full-width Jetty button at the bottom, away from the Dynamic Island and in reach of a thumb.
       - The search field gets focus and the keyboard opens; the sheet stays above the keyboard.
-      - Panels become tabs in the order set in `panels-model.ts`, scrolling within the sheet.
+      - Planks become tabs in the order set in `planks-model.ts`, scrolling within the sheet.
       - Dismiss by swiping down on its top or pressing Escape.
 - [x] Toolbar above the keyboard, positioned with `visualViewport`:
       - `[[` link, bold, task, heading, footnote, AGLC4 cite, slash menu (`slash.ts`), undo, and a button to
         hide the keyboard;
       - each button runs an existing command id.
 - [x] Touch: long-press opens the menus a right-click opens on desktop. Context menus are in `markdown-view.ts`,
-      `workspace.ts`, `embeds-editor.ts`, `jetty/jetty.ts`, `jetty/panels/common.ts` and `pdf/view.ts`.
+      `workspace.ts`, `embeds-editor.ts`, `jetty/jetty.ts`, `jetty/planks/common.ts` and `pdf/view.ts`.
       Done in one place (`long-press.ts`): a still hold sends `contextmenu`; in note text only on a link, an
       embed or a misspelt word, so the system's cursor and selection hold stays.
 - [x] Export: AGLC4 Word, HTML and Markdown exports still write into the homebase. Add an optional
@@ -344,7 +344,7 @@ hidden. Items the iPad also needs (export with Share, the PDF viewer, settings) 
 - [x] PDF viewer: pdf.js loads its engine, CMaps, standard fonts and wasm from the bundle, and opens a
       PDF from the homebase. (The bundle and `pdf:asset` came in Phase 0; the WebKit smoke run opens one.) Added
       for the phone: two fingers zoom the PDF, since the page itself does not zoom (`maximum-scale=1`).
-- [x] Hide these in compact mode: tiling commands, the hotkey editor, vim mode, custom-panel editing and AGLC4
+- [x] Hide these in compact mode: tiling commands, the hotkey editor, vim mode, custom-plank editing and AGLC4
       page preview.
 - [x] Settings: hide desktop-only items, such as title bar colours and relaunch.
 - [x] Safe areas: `viewport-fit=cover` and `env(safe-area-inset-*)` in the app's stylesheet (`styles/`).

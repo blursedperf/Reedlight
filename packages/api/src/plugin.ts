@@ -15,7 +15,7 @@ import type { ViewCreator } from './workspace';
 import type { Palette } from './themes/palettes';
 import type { KeyContext } from './keymap';
 import type { TFile } from './files';
-import type { JettyPanel, ResultAction, SearchProvider } from './jetty-registry';
+import type { JettyPlank, ResultAction, SearchProvider } from './jetty-registry';
 
 export type PluginManifest = PluginManifestData;
 export type Modifier = 'Mod' | 'Ctrl' | 'Meta' | 'Shift' | 'Alt';
@@ -117,10 +117,10 @@ export abstract class Plugin extends Component {
 		return this.addCommand(command);
 	}
 
-	/** A panel in the Jetty (Mod+number). Removed when the plugin is unloaded. */
-	registerJettyPanel(panel: JettyPanel): JettyPanel {
-		const full: JettyPanel = { ...panel, id: `${this.manifest.id}:${panel.id}`, source: `plugin:${this.manifest.id}` };
-		this.register(this.app.jetty.addPanel(full));
+	/** A plank in the Jetty (Mod+number). Removed when the plugin is unloaded. */
+	registerJettyPlank(plank: JettyPlank): JettyPlank {
+		const full: JettyPlank = { ...plank, id: `${this.manifest.id}:${plank.id}`, source: `plugin:${this.manifest.id}` };
+		this.register(this.app.jetty.addPlank(full));
 		return full;
 	}
 

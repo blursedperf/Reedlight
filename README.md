@@ -30,19 +30,19 @@ I'm always on my laptop, where sidebars take up too much room, and I wanted a ke
 that lets me barely take my hands off the keyboard while creating and placing notes, editing and searching.
 Everything is reached through **the Jetty**, a tray that drops from the top of the window — or docks as a collapsible
 left or right sidebar (**⌘J** on macOS, **Ctrl+P** on Windows, **Super+J** on Linux): search across notes, commands,
-and panels. New ponds start with **Generic** panels (*Files and Folders*, *Pond* and *Layout*), and panels can
+and planks. New ponds start with **Generic** planks (*Files and Folders*, *Pond* and *Layout*), and planks can
 be hidden, reordered, pinned to either window edge, and built from commands, file trees, note lists and built-in
 sections. Notes tile into panes from the keyboard.
 
 ## What is in it
 
-- **The Jetty**: search, commands and panels in one tray or dockable sidebar, with prefixes (`>` commands, `+` new
+- **The Jetty**: search, commands and planks in one tray or dockable sidebar, with prefixes (`>` commands, `+` new
   note, `#` folders and tags, `/` headings, `~` outlines, `?` every shortcut). [Guide](https://blursedperf.github.io/Reedlight/guide/jetty)
 - **Writing**: live preview, a `/` menu for headings, lists, tables, tasks, links, footnotes and a built-in calculator,
   properties, templates, offline spelling, PDFs with page quotes, audio recordings with timestamps, and export to PDF.
 - **Locking**: lock a note or a whole folder and it is encrypted on disk.
   [Guide](https://blursedperf.github.io/Reedlight/guide/locking)
-- **Ponds**: starts with a clean *Generic* panel layout by default, with an optional *Legal* preset (Subjects,
+- **Ponds**: starts with a clean *Generic* plank layout by default, with an optional *Legal* preset (Subjects,
   Authorities, Outline, Cite, Pond and Layout) or templates saved from your own ponds.
 
 Seven optional plugins ship built in (turn on only what you want in Settings → Plugins):
@@ -50,9 +50,9 @@ Seven optional plugins ship built in (turn on only what you want in Settings →
 | Plugin | What it does |
 |---|---|
 | **Daily Planner** (`plugins/daily-planner`) | Daily plain-Markdown notes with a **Daily** plank in the Jetty (mini calendar, schedule, tasks, recent notes) and a **Daily Planner** workspace tab with Day timeline, Week, and Month views, pond-wide due tasks, and task carry-over |
-| **Task Docket** (`plugins/task-docket`) | Every checkbox task in your pond in a Tasks panel in the Jetty, grouped by when it is due |
+| **Task Docket** (`plugins/task-docket`) | Every checkbox task in your pond in a Tasks plank in the Jetty, grouped by when it is due |
 | **Whole-Tree Search** (`plugins/whole-tree-search`) | `~` in the Jetty finds words in structured notes and outlines, each match with the heading above it, its parents and what is nested under it |
-| **Pomodoro Flashcards** (`plugins/pomodoro-flashcards`) | Flashcards written in your notes (`Question :: Answer`, clozes, `Q:`/`A:` blocks), studied with spaced repetition beside a focus timer, with a Study panel in the Jetty |
+| **Pomodoro Flashcards** (`plugins/pomodoro-flashcards`) | Flashcards written in your notes (`Question :: Answer`, clozes, `Q:`/`A:` blocks), studied with spaced repetition beside a focus timer, with a Study plank in the Jetty |
 | **Database** (`plugins/database`) | The pond's notes in a table by their properties: filter by folder or value, group by a value or folder, sort by any column; saved as `.base` files, the same as Obsidian's Bases |
 | **AGLC4 Citations** (`plugins/aglc4`) | Optional legal citations to the *Australian Guide to Legal Citation*, checked as you write; Word, HTML and PDF export with a bibliography; version history |
 | **Bluebook Citations** (`plugins/bluebook`) | Optional US *Bluebook* (21st ed.) citations (Whitepages and Bluepages): checks and fixes as you write, a Table of Authorities, a paginated US Letter preview, and Word, HTML and PDF export |
@@ -64,7 +64,7 @@ Documents, whose *Start here* note is a tour and a checklist. Its source is in
 part. Every new pond starts with a *Welcome* note on how to use Reedlight.
 
 The [website](https://blursedperf.github.io/Reedlight/) has the full user guide. For the design: [PLAN.md](PLAN.md)
-(the architecture, the plugin API and the roadmap) and [docs/jetty](docs/jetty) (the Jetty's design, its panels
+(the architecture, the plugin API and the roadmap) and [docs/jetty](docs/jetty) (the Jetty's design, its planks
 and every shortcut).
 
 ## Install
@@ -88,7 +88,7 @@ each.
 - **Made for touch:** the Jetty rises from the bottom of the screen; a row of buttons sits above the keyboard; touch
   and hold opens the menus a right-click opens on a computer; exports (Word, HTML, PDF, Markdown) can be passed on
   with *Share…*; PDFs zoom with a pinch. A touch screen keeps its own Density (*Spacious* to start).
-- **Left on the computer:** splitting panes, arranging and making Jetty panels, AGLC4's page preview, the Hotkeys
+- **Left on the computer:** splitting panes, arranging and making Jetty planks, AGLC4's page preview, the Hotkeys
   page and Vim key bindings.
 - **Locking:** leaving the app locks it, when locking is on (Settings → Security).
 - **iPad:** it runs with the same features as the iPhone. Pointer, hardware keyboard and Split View support comes
@@ -133,7 +133,7 @@ Releases are built by `.github/workflows/release.yml` when a `v*` tag is pushed:
 test first, then packages on Linux x64, Linux arm64, macOS and Windows, then a GitHub release with checksums and
 build attestations.
 
-`npm run smoke` prints a JSON report of its end-to-end checks (editing, links, the Jetty and its panels, tiling,
+`npm run smoke` prints a JSON report of its end-to-end checks (editing, links, the Jetty and its planks, tiling,
 locking, every built-in plugin, export, settings, and that requests from both the page and the main process are
 refused) and saves a screenshot. Set `FEN_SMOKE_OUT` to choose where.
 
@@ -146,9 +146,9 @@ workflow publishes it to GitHub Pages on every release tag, so its download link
 | `packages/app` | Electron shell: `src/main` (main process, preload), `src/renderer` (core UI, theme, smoke test) |
 | `plugins/aglc4` | AGLC4 Citations |
 | `plugins/bluebook` | Bluebook Citations |
-| `plugins/task-docket` | Task Docket: the Tasks panel |
+| `plugins/task-docket` | Task Docket: the Tasks plank |
 | `plugins/whole-tree-search` | Whole-Tree Search: `~` in the Jetty searches outlines |
-| `plugins/pomodoro-flashcards` | Pomodoro Flashcards: flashcards, spaced repetition, a focus timer and the Study panel |
+| `plugins/pomodoro-flashcards` | Pomodoro Flashcards: flashcards, spaced repetition, a focus timer and the Study plank |
 | `plugins/database` | Database: `.base` files shown as tables of notes by their properties |
 | `packages/ios` | the iPhone and iPad app (a Swift shell around the same page), in testing |
 | `site` | the website: user guide and downloads |

@@ -16,7 +16,7 @@ When you switch away from all notes, the plugin offers to mark the notes that al
 
 - Run **Turn AGLC4 on for this note** (or **Turn AGLC4 off for this note**).
 - Click **AGLC4 off** in the status bar to turn the note on.
-- Tick or untick the note's `aglc` property in the Properties panel.
+- Tick or untick the `aglc` property in the note's properties, at its top.
 
 The `aglc` property always wins: a note with `aglc` unticked is off even with **All notes**, and a note with it ticked is on wherever it is. The example essay is marked automatically, and so is an imported Word document you say is an assignment ([importing](import.md)).
 

@@ -719,7 +719,7 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		if (trail() !== 'Props smoke') problems.push(`header says "${trail()}"`);
 		leaf.view.containerEl.querySelector<HTMLElement>('.view-header-crumb')?.click();
 		await sleep(150);
-		const unitsShown = app.jettyOpen && document.querySelector('.jetty-tab[aria-selected="true"]')?.getAttribute('data-panel') === 'core:subjects';
+		const unitsShown = app.jettyOpen && document.querySelector('.jetty-tab[aria-selected="true"]')?.getAttribute('data-plank') === 'core:subjects';
 		if (!unitsShown) problems.push('the header did not show the folder in Units');
 		(app as unknown as { jettyUI?: { close(hide?: boolean): void } }).jettyUI?.close(true);
 		// Broken YAML stays as written, so it can be fixed.

@@ -3,7 +3,7 @@
 **Names: read [`docs/names.md`](docs/names.md) first.** One name per thing, the same in the UI and the code, and no
 aliases or migrations for old names (decided 2026-12-16; the owner is the only user and starts fresh). The renames
 are under way in the order of [`REFACTOR_PLAN.md`](REFACTOR_PLAN.md): until a name's step has landed, code keeps its
-current code name (`fen`, `homebase`, `panel`, `subject`) and text people read uses the visible name
+current code name (`fen`, `homebase`, `subject`) and text people read uses the visible name
 (Reedlight, the Jetty, planks, stashes, and *pond* until troves land in step 4.4). Don't add compatibility code for
 old names, and don't remove the existing shims outside the plan's steps.
 
@@ -20,7 +20,7 @@ Read `PLAN.md` for the design and its *Offline guarantees*; read **`docs/mobile/
 | Path | What |
 |---|---|
 | `packages/api` | `@fen/api`: the plugin API and the renderer's runtime (vault, metadata cache, workspace, editor, live preview, the Jetty's registry in `jetty-registry.ts`). `src/host.ts` is the contract with the platform (`window.fen`). |
-| `packages/app` | Electron app: `src/main` (main process, preload bridge, `homebase-files.ts`, `fen://app/` protocol, network lockdown), `src/renderer` (core UI, the Jetty in `jetty/` and its planks in `jetty/panels/`, `smoke.ts` end-to-end checks and screenshots, by area in `smoke/`), `build.mjs`; `packaging/` holds the icon and entitlements |
+| `packages/app` | Electron app: `src/main` (main process, preload bridge, `homebase-files.ts`, `fen://app/` protocol, network lockdown), `src/renderer` (core UI, the Jetty in `jetty/` and its planks in `jetty/planks/`, `smoke.ts` end-to-end checks and screenshots, by area in `smoke/`), `build.mjs`; `packaging/` holds the icon and entitlements |
 | `packages/ios` | `@fen/ios`: the Swift `WKWebView` shell (`Fen/`, `FenTests/`) and its web host bridge (`src/`), in progress (see *Mobile port* below) |
 | `plugins/aglc4` | Built-in plugin: AGLC4 citations (footnotes, checks, Word/HTML/PDF export) |
 | `plugins/bluebook` | Built-in plugin: US Bluebook citations (Whitepages and Bluepages, preview, Word export) |

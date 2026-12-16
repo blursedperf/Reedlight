@@ -14,11 +14,11 @@ export function isCompact(): boolean {
 
 /**
  * Not offered in the compact layout (docs/mobile/PLAN.md, Phase 2): making or moving between panes, arranging and
- * editing the Jetty's panels, and AGLC4's page preview, which needs a page's width beside the note.
+ * editing the Jetty's planks, and AGLC4's page preview, which needs a page's width beside the note.
  */
 export const COMPACT_HIDDEN = new RegExp([
 	/^app:(split-|focus-pane-|move-tab-|pane-|equalise-panes|zoom-pane|next-pane|previous-pane|rotate-split|close-pane|close-other-panes|merge-panes|layout-|save-layout|apply-layout|saved-layout-|toggle-stacked-tabs)/.source,
-	/^app:(?:arrange-panels|new-panel|jetty-dock-(?:top|left|right)|jetty-pin-panel-(?:left|right)|jetty-toggle-(?:left|right)-sidebar)$/.source,
+	/^app:(?:arrange-planks|new-plank|jetty-dock-(?:top|left|right)|jetty-pin-plank-(?:left|right)|jetty-toggle-(?:left|right)-sidebar)$/.source,
 	/^aglc-citations:(page-preview|ribbon-open-aglc4-page-preview)$/.source,
 	/^bluebook-citations:(page-preview|ribbon-open-bluebook-page-preview)$/.source,
 ].join('|'));
@@ -107,7 +107,7 @@ function dockAtTheBottom(app: App): void {
 	const button = container.createEl('button', { cls: 'compact-jetty-button', attr: { type: 'button', 'aria-label': 'Open the Jetty: notes, search, commands and planks' } });
 	setIcon(button.createSpan({ cls: 'compact-jetty-icon' }), 'search');
 	button.createSpan({ text: 'Jetty' });
-	// On a touch screen it opens without the cursor in its search field, so no keyboard covers the panels (a tap on
+	// On a touch screen it opens without the cursor in its search field, so no keyboard covers the planks (a tap on
 	// the field brings it); with a mouse, the cursor is there as usual.
 	button.addEventListener('click', () => {
 		const ui = (app as unknown as { jettyUI?: { isOpen: boolean; open(o?: { focus?: boolean }): void; close(hide?: boolean): void } }).jettyUI;

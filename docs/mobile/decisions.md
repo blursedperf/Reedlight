@@ -183,9 +183,9 @@ root, Range answers, conflict detection, a bookmark round trip.
 - **`vault.path` is where the folder is, in words** ("iCloud Drive/Law/Torts", "On My iPad/Fen/Fen
   example"), because the start screen and the switcher show it. It is also the key of the folder's bookmark, so
   the page still never sees a real path.
-- **A new Generic homebase's panels come from the page.** `genericPanels()` lives in the renderer, so the iOS
+- **A new Generic homebase's planks come from the page.** `genericPlanks()` lives in the renderer, so the iOS
   bridge sends it as JSON with `app:chooseVault`; native checks it is JSON, under 1 MB, and writes
-  `.fen/panels.json` only if the folder has none (as `applyHomebaseLayout()` on desktop).
+  `.fen/planks.json` only if the folder has none (as `applyHomebaseLayout()` on desktop).
 - **The app's Documents folder shows in Files** (`UIFileSharingEnabled`, `LSSupportsOpeningDocumentsInPlace`),
   so the example homebase can be seen and backed up there. This was a Phase 4 item, brought forward.
 
@@ -223,7 +223,7 @@ root, Range answers, conflict detection, a bookmark round trip.
   version is saved beside the note as a conflict copy (the same name as the guard's copies), so choosing never
   has to lose anything. The version not kept is removed only when you choose.
 - **Where they show:** a notice when one appears, and *Versions from other devices* at the top of the Homebase
-  panel while any are there. A row opens Compare (both texts side by side); its actions settle it directly.
+  plank while any are there. A row opens Compare (both texts side by side); its actions settle it directly.
 - **How they are found:** iCloud's unresolved `NSFileVersion`s, asked only for files whose "has unresolved
   conflicts" flag is set, and Syncthing's `.sync-conflict-` files beside their note. An id names the note and the
   version; native finds the version again from it, through the usual path checks, and refuses anything else.
@@ -309,7 +309,7 @@ are, in order, macOS, then the iPhone, with the iPad a distant third. So:
 
 - **Phase 2 is now the iPhone**, and it is more than a companion: reading, search, capture, tasks and citation
   checks, and comfortable for real writing (the toolbar above the keyboard, footnotes and AGLC4 citing, and
-  exports with the share sheet). Tiling, the hotkey editor, vim mode, custom-panel editing and the AGLC4 page
+  exports with the share sheet). Tiling, the hotkey editor, vim mode, custom-plank editing and the AGLC4 page
   preview stay hidden on a narrow window.
 - **Items the iPad also needs are done with the iPhone**, once: export and Share, Export to PDF, the PDF viewer,
   long-press menus, the settings to hide.
@@ -358,7 +358,7 @@ homebase used on a Mac always has a density saved, and the phone would never get
 `density`. The Density setting edits whichever this screen uses (`app.densityKey()`).
 
 Left out of the compact layout as well as tiling (`COMPACT_HIDDEN` in `compact.ts`, through
-`app.commands.hidden`, which plugins' commands go through too): arranging and making Jetty panels, and AGLC4's
+`app.commands.hidden`, which plugins' commands go through too): arranging and making Jetty planks, and AGLC4's
 page preview. The Hotkeys page (`SettingTab.shown()`), Vim key bindings, the Jetty's peek/pinned mode and, on a
 touch phone, hover preview are not shown while compact; the Window section and the developer-tools note are not
 shown on iPhone and iPad at all.

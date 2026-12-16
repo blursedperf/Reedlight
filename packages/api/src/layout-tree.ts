@@ -113,11 +113,11 @@ export function zoomChain(root: LayoutNode, id: string): number[][] {
 }
 
 /** Layout presets: columns of panes; each says what it shows. */
-export interface Preset { id: string; name: string; description: string; columns: { weight: number; show: 'current' | 'previous' | 'empty' }[]; jetty?: { mode: 'peek' | 'pinned'; panel: string } }
+export interface Preset { id: string; name: string; description: string; columns: { weight: number; show: 'current' | 'previous' | 'empty' }[]; jetty?: { mode: 'peek' | 'pinned'; plank: string } }
 
 export const PRESETS: Preset[] = [
 	{ id: 'single', name: 'Single', description: 'One pane with every tab in it', columns: [{ weight: 1, show: 'current' }] },
 	{ id: 'brief-source', name: 'Brief + Source', description: 'Your brief on the left, the judgment or reading on the right', columns: [{ weight: 1, show: 'current' }, { weight: 1, show: 'previous' }] },
-	{ id: 'revision', name: 'Revision', description: 'Notes side by side, with the Jetty pinned on Authorities', columns: [{ weight: 1, show: 'current' }, { weight: 1, show: 'previous' }], jetty: { mode: 'pinned', panel: 'core:authorities' } },
+	{ id: 'revision', name: 'Revision', description: 'Notes side by side, with the Jetty pinned on Authorities', columns: [{ weight: 1, show: 'current' }, { weight: 1, show: 'previous' }], jetty: { mode: 'pinned', plank: 'core:authorities' } },
 	{ id: 'exam', name: 'Exam', description: 'Exam outline on the left (wider), scratch notes on the right', columns: [{ weight: 3, show: 'current' }, { weight: 2, show: 'empty' }] },
 ];

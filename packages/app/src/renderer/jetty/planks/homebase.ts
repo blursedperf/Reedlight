@@ -1,8 +1,8 @@
 /**
- * Pond (Mod+1, the first panel in every layout): the homebase itself: what is in it, its lock status (locking comes in its own phase),
+ * Pond (Mod+1, the first plank in every layout): the homebase itself: what is in it, its lock status (locking comes in its own phase),
  * exporting a note with a confirmation step and redaction, and the homebase-wide tools.
  */
-import { type App, type JettyPanel, MarkdownRenderer, Component, Modal, Notice, Setting, TFile, TFolder, formatHotkey, isMedia, exportedNotice } from '@fen/api';
+import { type App, type JettyPlank, MarkdownRenderer, Component, Modal, Notice, Setting, TFile, TFolder, formatHotkey, isMedia, exportedNotice } from '@fen/api';
 import type { ActionItem, Jetty } from '../jetty';
 import { archiveRoot, noteActions, pluginFileActions } from '../actions';
 import { NameModal, NewNoteModal, notePlaces, placeName } from '../../dialogs';
@@ -123,7 +123,7 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 			app.vault.createFolder(path).then(() => {
 				if (!folder.isRoot()) open.add(folder.path);
 				open.add(path);
-				void jetty.refreshPanel();
+				void jetty.refreshPlank();
 			}).catch((e: unknown) => new Notice(e instanceof Error ? e.message : String(e)));
 		}).open();
 	};
@@ -180,7 +180,7 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 		for (const f of folders) {
 			const expanded = open.has(f.path);
 			const kind = store.kind(f.path);
-			const r = row(parent, jetty, f.name, () => { if (expanded) open.delete(f.path); else open.add(f.path); void jetty.refreshPanel(); }, {
+			const r = row(parent, jetty, f.name, () => { if (expanded) open.delete(f.path); else open.add(f.path); void jetty.refreshPlank(); }, {
 				icon: expanded ? 'chevron-down' : 'chevron-right', level, cls: 'jetty-folder', badge: `${kind ? `${kind} · ` : ''}${countFiles(f)}`,
 				actions: () => [
 					{ title: 'New note here (N)', icon: 'square-pen', run: () => newNote(f) },
@@ -220,12 +220,12 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 	draw(root, 0);
 }
 
-export function homebasePanel(app: App, jetty: Jetty): JettyPanel {
+export function homebasePlank(app: App, jetty: Jetty): JettyPlank {
 	const filesOpen = new Set<string>();
 	let followed: string | null = null;
 	const keyFor = (id: string) => { const c = app.commands.findCommand(id); const k = c ? app.commands.hotkeysFor(c)[0] : undefined; return k ? formatHotkey(k) : undefined; };
 	const conflicts = conflictsStore(app);
-	conflicts.on('change', () => { if (jetty.isOpen) void jetty.refreshPanel(); });
+	conflicts.on('change', () => { if (jetty.isOpen) void jetty.refreshPlank(); });
 	return {
 		id: 'core:homebase', title: 'Pond', icon: 'house', order: 0, source: 'core',
 		render: (el) => {
@@ -300,7 +300,7 @@ export function homebasePanel(app: App, jetty: Jetty): JettyPanel {
 			row(tools, jetty, 'Open the pond folder', () => { void app.host.app.showItemInFolder(''); }, { icon: 'folder-open' });
 			cmd('app:switch-homebase', 'Switch pond…', 'Recent ponds, another folder, or the example');
 			if (app.host.platform === 'win32') cmd('app:refresh-homebase', 'Refresh and nudge sync', 'Wake iCloud Drive and rescan files on disk');
-			cmd('app:arrange-panels', 'Arrange and customise the Jetty\'s planks…', 'Hide, reorder, or build your own from commands, file trees and note lists');
+			cmd('app:arrange-planks', 'Arrange and customise the Jetty\'s planks…', 'Hide, reorder, or build your own from commands, file trees and note lists');
 			cmd('app:open-settings', 'Settings');
 		},
 	};

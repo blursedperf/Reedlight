@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { isConflict } from '@fen/api';
 import { createHost, fromBase64, hostError, NativeEvents, nativeFs, toBase64, type HostInfo } from '../src/host';
-import { genericPanels, genericPluginsFile, parsePanelsConfig } from '../../app/src/renderer/jetty/panels-model';
+import { genericPlanks, genericPluginsFile, parsePlanksConfig } from '../../app/src/renderer/jetty/planks-model';
 import { todayIso, welcomeLayoutFile, welcomeNote } from '../../app/src/renderer/welcome-note';
 
 const info: HostInfo = { platform: 'ios', appVersion: '0.20.0', formFactor: 'tablet', vault: { path: 'iCloud Drive/Law', name: 'Law' } };
@@ -129,14 +129,14 @@ describe('createHost', () => {
 		await host.app.chooseVault(false);
 		await host.app.chooseVault(true, 'legal');
 		await host.app.chooseVault(true, 'generic');
-		const panels = { panels: [{ id: 'week', title: 'My week', elements: [{ type: 'files', folder: 'Torts' }] }], order: [], hidden: ['core:cite'], junk: 1 };
-		await host.app.chooseVault(true, { panels: JSON.stringify(panels), folders: ['Torts', '../up', '.fen'] });
+		const planks = { planks: [{ id: 'week', title: 'My week', elements: [{ type: 'files', folder: 'Torts' }] }], order: [], hidden: ['core:cite'], junk: 1 };
+		await host.app.chooseVault(true, { planks: JSON.stringify(planks), folders: ['Torts', '../up', '.fen'] });
 		expect(calls.slice(1)).toEqual([
 			['app:openVault', ['iCloud Drive/Law']], ['app:forgetVault', ['iCloud Drive/Old']], ['app:openExample', []],
-			['app:chooseVault', [false, 'generic', JSON.stringify(genericPanels(), null, '\t'), [], null, null, null]], ['app:chooseVault', [true, 'legal', null, [], welcome, null, welcomeLayoutFile()]],
-			['app:chooseVault', [true, 'generic', JSON.stringify(genericPanels(), null, '\t'), [], welcome, genericPluginsFile(), welcomeLayoutFile()]],
-			// A template: its panels read again (only what Fen understands), and only safe folders.
-			['app:chooseVault', [true, 'template', JSON.stringify(parsePanelsConfig(JSON.stringify(panels)), null, '\t'), ['Torts'], welcome, null, welcomeLayoutFile()]],
+			['app:chooseVault', [false, 'generic', JSON.stringify(genericPlanks(), null, '\t'), [], null, null, null]], ['app:chooseVault', [true, 'legal', null, [], welcome, null, welcomeLayoutFile()]],
+			['app:chooseVault', [true, 'generic', JSON.stringify(genericPlanks(), null, '\t'), [], welcome, genericPluginsFile(), welcomeLayoutFile()]],
+			// A template: its planks read again (only what Fen understands), and only safe folders.
+			['app:chooseVault', [true, 'template', JSON.stringify(parsePlanksConfig(JSON.stringify(planks)), null, '\t'), ['Torts'], welcome, null, welcomeLayoutFile()]],
 		]);
 		expect(await host.app.fonts!()).toEqual([]);
 	});

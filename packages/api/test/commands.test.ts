@@ -143,7 +143,7 @@ describe('plugins', () => {
 	class TestPlugin extends Plugin {
 		override onload(): void {
 			this.registerCommand({ id: 'go', name: 'Go', callback: () => 0 });
-			this.registerJettyPanel({ id: 'panel', title: 'Panel', render: () => undefined });
+			this.registerJettyPlank({ id: 'plank', title: 'Plank', render: () => undefined });
 			this.registerSearchProvider({ id: 'prov', title: 'Prov', prefixes: [''], search: () => [] });
 			this.registerResultAction({ id: 'act', title: 'Act', appliesTo: () => true, run: () => undefined });
 		}
@@ -155,24 +155,24 @@ describe('plugins', () => {
 		p.load();
 		expect(cmds.findCommand('demo:go')?.source).toBe('plugin:demo');
 		expect(cmds.findCommand('demo:go')?.section).toBe('Demo');
-		expect([...jetty.panels.keys()]).toEqual(['demo:panel']);
+		expect([...jetty.planks.keys()]).toEqual(['demo:plank']);
 		expect([...jetty.providers.keys()]).toEqual(['demo:prov']);
 		expect(jetty.actionsFor({ id: 'r', type: 'Notes', title: 't' }).map((a) => a.id)).toEqual(['demo:act']);
 		p.unload();
 		expect(cmds.findCommand('demo:go')).toBeUndefined();
-		expect(jetty.panels.size + jetty.providers.size + jetty.actions.size).toBe(0);
+		expect(jetty.planks.size + jetty.providers.size + jetty.actions.size).toBe(0);
 	});
-	it('orders panels: numbered first, then the rest as added', () => {
+	it('orders planks: numbered first, then the rest as added', () => {
 		const r = new JettyRegistry();
-		r.addPanel({ id: 'late', title: 'L', render: () => undefined });
-		r.addPanel({ id: 'two', title: '2', order: 2, render: () => undefined });
-		r.addPanel({ id: 'one', title: '1', order: 1, render: () => undefined });
-		expect(r.orderedPanels().map((p) => p.id)).toEqual(['one', 'two', 'late']);
-		expect(() => r.addPanel({ id: 'one', title: 'again', render: () => undefined })).toThrow();
+		r.addPlank({ id: 'late', title: 'L', render: () => undefined });
+		r.addPlank({ id: 'two', title: '2', order: 2, render: () => undefined });
+		r.addPlank({ id: 'one', title: '1', order: 1, render: () => undefined });
+		expect(r.orderedPlanks().map((p) => p.id)).toEqual(['one', 'two', 'late']);
+		expect(() => r.addPlank({ id: 'one', title: 'again', render: () => undefined })).toThrow();
 	});
 });
 
-import { caseNameAt, clampHeight, consolidateNoteHits, contextPanel, groupResults, inFootnote, parsePrefix } from '../src/jetty-logic';
+import { caseNameAt, clampHeight, consolidateNoteHits, contextPlank, groupResults, inFootnote, parsePrefix } from '../src/jetty-logic';
 
 describe('jetty logic', () => {
 	it('reads prefixes', () => {
@@ -196,10 +196,10 @@ describe('jetty logic', () => {
 		expect(inFootnote('Text^[Ibid 4.] more', 8)).toBe(true);
 		expect(inFootnote('Text^[Ibid 4.] more', 17)).toBe(false);
 	});
-	it('chooses the panel from the context', () => {
-		expect(contextPanel('[^1]: Mabo v Queensland [No 2] (1992) 175 CLR 1.', 10)).toEqual({ panel: 'cite' });
-		expect(contextPanel('Mabo v Queensland [No 2] decided', 3)).toEqual({ panel: 'authorities', focus: 'Mabo v Queensland [No 2]' });
-		expect(contextPanel('Nothing here', 3)).toBeNull();
+	it('chooses the plank from the context', () => {
+		expect(contextPlank('[^1]: Mabo v Queensland [No 2] (1992) 175 CLR 1.', 10)).toEqual({ plank: 'cite' });
+		expect(contextPlank('Mabo v Queensland [No 2] decided', 3)).toEqual({ plank: 'authorities', focus: 'Mabo v Queensland [No 2]' });
+		expect(contextPlank('Nothing here', 3)).toBeNull();
 	});
 	it('groups and limits results', () => {
 		const g = groupResults([
@@ -317,16 +317,16 @@ describe('app-wide hotkeys (the Jetty key)', () => {
 	});
 });
 
-describe('panel arrangement', () => {
-	const panel = (id: string, order?: number) => ({ id, title: id, order, render: () => undefined });
-	it('orders the chosen panels first, hides the hidden ones, and keeps the rest in their default order', () => {
+describe('plank arrangement', () => {
+	const plank = (id: string, order?: number) => ({ id, title: id, order, render: () => undefined });
+	it('orders the chosen planks first, hides the hidden ones, and keeps the rest in their default order', () => {
 		const r = new JettyRegistry();
-		for (const p of [panel('a', 1), panel('b', 2), panel('c', 3), panel('plugin')]) r.addPanel(p);
-		expect(r.orderedPanels().map((p) => p.id)).toEqual(['a', 'b', 'c', 'plugin']);
+		for (const p of [plank('a', 1), plank('b', 2), plank('c', 3), plank('plugin')]) r.addPlank(p);
+		expect(r.orderedPlanks().map((p) => p.id)).toEqual(['a', 'b', 'c', 'plugin']);
 		r.setArrangement({ order: ['c', 'missing', 'a'], hidden: ['b'] });
-		expect(r.allPanels().map((p) => p.id)).toEqual(['c', 'a', 'b', 'plugin']);
-		expect(r.orderedPanels().map((p) => p.id)).toEqual(['c', 'a', 'plugin']);
-		expect(r.panels.has('b')).toBe(true);
+		expect(r.allPlanks().map((p) => p.id)).toEqual(['c', 'a', 'b', 'plugin']);
+		expect(r.orderedPlanks().map((p) => p.id)).toEqual(['c', 'a', 'plugin']);
+		expect(r.planks.has('b')).toBe(true);
 	});
 });
 

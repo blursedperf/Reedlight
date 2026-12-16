@@ -2,13 +2,13 @@
  * Layout (Mod+6): presets and saved layouts (Enter applies), the panes and tabs open now (Enter moves to
  * one; → splits, closes or moves it), and the tiling commands with their shortcuts.
  */
-import { type App, type JettyPanel, PRESETS, type Preset, type WorkspaceLeaf, commandLabel, formatHotkey } from '@fen/api';
+import { type App, type JettyPlank, PRESETS, type Preset, type WorkspaceLeaf, commandLabel, formatHotkey } from '@fen/api';
 import type { Jetty } from '../jetty';
 import { row, section } from './common';
 
 interface Tiling { applyPreset(p: Preset): Promise<void>; saveLayout(): void; applySaved(name: string): Promise<void> }
 
-export function layoutPanel(app: App, jetty: Jetty): JettyPanel {
+export function layoutPlank(app: App, jetty: Jetty): JettyPlank {
 	const tiling = () => (app as unknown as { tiling: Tiling }).tiling;
 	const keyOf = (id: string) => { const c = app.commands.findCommand(id); const k = c ? app.commands.hotkeysFor(c)[0] : undefined; return k ? formatHotkey(k) : undefined; };
 	return {
@@ -22,7 +22,7 @@ export function layoutPanel(app: App, jetty: Jetty): JettyPanel {
 			for (const name of saved) {
 				row(sv, jetty, name, () => { jetty.close(); void tiling().applySaved(name); }, {
 					icon: 'layout-dashboard',
-					actions: () => [{ title: 'Delete', icon: 'trash-2', run: async () => { const next = { ...app.config.savedLayouts }; delete next[name]; await app.setConfig('savedLayouts', next); await jetty.refreshPanel(); } }],
+					actions: () => [{ title: 'Delete', icon: 'trash-2', run: async () => { const next = { ...app.config.savedLayouts }; delete next[name]; await app.setConfig('savedLayouts', next); await jetty.refreshPlank(); } }],
 				});
 			}
 			row(sv, jetty, 'Save layout…', () => { jetty.close(); tiling().saveLayout(); }, { icon: 'save', cls: 'is-command' });

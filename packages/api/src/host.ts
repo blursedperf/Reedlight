@@ -113,7 +113,7 @@ export interface HostRefreshResult {
 }
 
 /** How a new homebase's Jetty starts (see HostBridge.app.chooseVault). */
-export type NewHomebaseLayout = 'legal' | 'generic' | { panels: string; folders?: string[] };
+export type NewHomebaseLayout = 'legal' | 'generic' | { planks: string; folders?: string[] };
 
 export interface HostBridge {
 	platform: string;
@@ -138,8 +138,8 @@ export interface HostBridge {
 		openExample?(): Promise<string>;
 		/**
 		 * Ask for a folder and open it as a homebase (reloads the window). Creating one, `layout` is how its Jetty
-		 * starts: 'legal' (the panels as they come), 'generic' (Files and Folders, Homebase, Layout), or a saved
-		 * template: `panels`, the text of its `.fen/panels.json`, and `folders` to make (homebase paths).
+		 * starts: 'legal' (the planks as they come), 'generic' (Files and Folders, Homebase, Layout), or a saved
+		 * template: `planks`, the text of its `.fen/planks.json`, and `folders` to make (homebase paths).
 		 */
 		chooseVault(create?: boolean, layout?: NewHomebaseLayout): Promise<boolean>;
 		openVault(path: string): Promise<boolean>;

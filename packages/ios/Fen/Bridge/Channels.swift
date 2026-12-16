@@ -57,8 +57,8 @@ final class Channels {
 		static let later: Set<String> = ["app:chooseVault", "app:printToPdf", "app:shareFile", "smoke:capture"]
 	/** Channels that change which homebase is open, or touch UIKit: answered on the main thread. */
 	static let mainThread: Set<String> = ["clipboard:readText", "clipboard:writeText", "app:quit-ready", "app:recent", "app:openVault", "app:forgetVault", "app:openExample", "app:showItemInFolder", "app:coverInBackground"]
-	/** The most a new homebase's panels file may hold. */
-	static let maxPanelsJSON = 1_000_000
+	/** The most a new homebase's planks file may hold. */
+	static let maxPlanksJSON = 1_000_000
 	/** The most a page printed to PDF may hold, as desktop. */
 	static let maxPrintHTML = 50_000_000
 
@@ -174,7 +174,7 @@ final class Channels {
 
 	/**
 	 * Answer a channel that shows something first (Channels.later), on the main thread. app:chooseVault: the folder
-	 * picker; the folder becomes the open homebase, a new Generic one or one from a template gets the panels the page
+	 * picker; the folder becomes the open homebase, a new Generic one or one from a template gets the planks the page
 	 * sent (written only if it has none) and a template's folders, and the page reloads. Answers false if the picker was cancelled.
 	 */
 	func answerLater(_ channel: String, _ args: [Any], _ reply: @escaping (Result<Any, Error>) -> Void) {
@@ -240,21 +240,21 @@ final class Channels {
 
 	private func chooseLater(_ args: [Any], _ reply: @escaping (Result<Any, Error>) -> Void) {
 		let create = args.first as? Bool ?? false
-		let panels = args.count > 2 ? args[2] as? String : nil
+		let planks = args.count > 2 ? args[2] as? String : nil
 		let folders = (args.count > 3 ? args[3] as? [String] : nil).map(Self.safeFolders) ?? []
 		let welcome = args.count > 4 ? args[4] as? String : nil
 		let start = StartFiles(plugins: args.count > 5 ? args[5] as? String : nil, workspace: args.count > 6 ? args[6] as? String : nil)
-		if let welcome, welcome.utf8.count > Self.maxPanelsJSON {
+		if let welcome, welcome.utf8.count > Self.maxPlanksJSON {
 			reply(.failure(BridgeError("The welcome note for the new pond is too long")))
 			return
 		}
 		for file in [start.plugins, start.workspace] {
-			if let file, file.utf8.count > Self.maxPanelsJSON || (try? JSONSerialization.jsonObject(with: Data(file.utf8))) == nil {
+			if let file, file.utf8.count > Self.maxPlanksJSON || (try? JSONSerialization.jsonObject(with: Data(file.utf8))) == nil {
 				reply(.failure(BridgeError("The settings for the new pond are not valid")))
 				return
 			}
 		}
-		if let panels, panels.utf8.count > Self.maxPanelsJSON || (try? JSONSerialization.jsonObject(with: Data(panels.utf8))) == nil {
+		if let planks, planks.utf8.count > Self.maxPlanksJSON || (try? JSONSerialization.jsonObject(with: Data(planks.utf8))) == nil {
 			reply(.failure(BridgeError("The planks for the new pond are not valid")))
 			return
 		}
@@ -265,11 +265,11 @@ final class Channels {
 				guard let self else { return }
 				switch choice {
 				case .cancelled: reply(.success(false))
-				case .elsewhere: self.pickFolder(create: create, panels: panels, folders: folders, welcome: welcome, start: start, reply)
+				case .elsewhere: self.pickFolder(create: create, planks: planks, folders: folders, welcome: welcome, start: start, reply)
 				case .inCloud(let name):
 					do {
 						try self.homebases.createInCloud(name: name)
-						try self.startNewHomebase(panels: panels, folders: folders)
+						try self.startNewHomebase(planks: planks, folders: folders)
 						try self.writeStart(start, welcomed: self.writeWelcome(welcome))
 						reply(.success(true))
 						self.afterOpening()
@@ -280,18 +280,18 @@ final class Channels {
 			}
 			return
 		}
-		pickFolder(create: create, panels: panels, folders: folders, welcome: welcome, start: start, reply)
+		pickFolder(create: create, planks: planks, folders: folders, welcome: welcome, start: start, reply)
 	}
 
-	/** The folder picker: the folder becomes the open homebase (a new one gets its panels and folders; a fresh plain folder gets Generic panels). */
-	private func pickFolder(create: Bool, panels: String?, folders: [String], welcome: String?, start: StartFiles, _ reply: @escaping (Result<Any, Error>) -> Void) {
+	/** The folder picker: the folder becomes the open homebase (a new one gets its planks and folders; a fresh plain folder gets Generic planks). */
+	private func pickFolder(create: Bool, planks: String?, folders: [String], welcome: String?, start: StartFiles, _ reply: @escaping (Result<Any, Error>) -> Void) {
 		guard let chooseFolder else { reply(.failure(BridgeError("The folder picker is not available"))); return }
 		chooseFolder { [weak self] url in
 			guard let self, let url else { reply(.success(false)); return }
 			do {
 				try self.homebases.add(folder: url)
-				if create { try self.startNewHomebase(panels: panels, folders: folders); try self.writeStart(start, welcomed: self.writeWelcome(welcome)) }
-				else { try self.startFreshHomebase(panels: panels) }
+				if create { try self.startNewHomebase(planks: planks, folders: folders); try self.writeStart(start, welcomed: self.writeWelcome(welcome)) }
+				else { try self.startFreshHomebase(planks: planks) }
 				reply(.success(true))
 				self.afterOpening()
 			} catch {
@@ -300,10 +300,10 @@ final class Channels {
 		}
 	}
 
-	/** A new homebase's panels (only if it has none) and a template's folders, made inside it only (fs refuses others). */
-	private func startNewHomebase(panels: String?, folders: [String]) throws {
-		guard let panels, let fs = homebases.fs, !(try fs.exists(".fen/panels.json")) else { return }
-		try fs.write(".fen/panels.json", Data(panels.utf8))
+	/** A new homebase's planks (only if it has none) and a template's folders, made inside it only (fs refuses others). */
+	private func startNewHomebase(planks: String?, folders: [String]) throws {
+		guard let planks, let fs = homebases.fs, !(try fs.exists(".fen/planks.json")) else { return }
+		try fs.write(".fen/planks.json", Data(planks.utf8))
 		for folder in folders where !(try fs.exists(folder)) { try fs.mkdir(folder) }
 	}
 
@@ -328,10 +328,10 @@ final class Channels {
 		if welcomed, let workspace = start.workspace, try none("workspace.json") { _ = try fs.write(".fen/workspace.json", Data(workspace.utf8)) }
 	}
 
-	/** Opening an existing plain folder for the first time (no .fen yet): start it with Generic panels. */
-	private func startFreshHomebase(panels: String?) throws {
-		guard let panels, let fs = homebases.fs, !(try fs.exists(".fen")) else { return }
-		try fs.write(".fen/panels.json", Data(panels.utf8))
+	/** Opening an existing plain folder for the first time (no .fen yet): start it with Generic planks. */
+	private func startFreshHomebase(planks: String?) throws {
+		guard let planks, let fs = homebases.fs, !(try fs.exists(".fen")) else { return }
+		try fs.write(".fen/planks.json", Data(planks.utf8))
 	}
 
 	/** A template's folders that are safe to make: relative, no hidden, "." or ".." parts (as safeFolders on the page). */

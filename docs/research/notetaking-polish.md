@@ -52,7 +52,7 @@ the white page is the brightest thing on screen. ![](img/reading-beside-pdf.png)
 superscript number with the footnote's text on hover. The AGLC4 plugin relies on the syntax, so the change must
 leave the text and the plugin's underlines alone. *Medium (needs checking with the plugin).*
 
-**V8. Jetty details.** While search results are shown, the last panel's tab (e.g. *Outline*) stays highlighted, as
+**V8. Jetty details.** While search results are shown, the last plank's tab (e.g. *Outline*) stays highlighted, as
 if it were what the results belong to; highlight no tab while searching. The keys row at the bottom could be hidden
 once the user has used the Jetty for a while (a setting). *Small.*
 
@@ -76,7 +76,7 @@ open, quote into the one beside the PDF.
 
 **W5. Keys for everyday formatting.** Bold, italics and links have keys; highlight, strikethrough, code and tasks
 do not. Add Mod+Shift+H (highlight), Mod+Enter (toggle a task box: the most frequent action in a checklist), and
-Alt+1 … Alt+6 for heading levels (Mod+1 … 9 are the Jetty's panels).
+Alt+1 … Alt+6 for heading levels (Mod+1 … 9 are the Jetty's planks).
 
 **W6. A word target in the status bar.** Essays have limits. With `words: 3000` in a note's properties (the Outline
 to Draft plugin already uses it), the status bar shows *1,374 / 3,000* and turns amber near the limit and red past

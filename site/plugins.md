@@ -34,7 +34,7 @@ is kept in Reedlight's own settings on each device, never in the pond, so a pond
 - Commands, with default keys, that appear in the Jetty.
 - Views in tabs, settings tabs, the status bar, menus and notices.
 - CodeMirror 6 editor extensions and suggestions as you type.
-- **Jetty planks**: rows, sections and actions that move and behave like the Jetty's own (`registerJettyPanel`).
+- **Jetty planks**: rows, sections and actions that move and behave like the Jetty's own (`registerJettyPlank`).
 - **Search providers**: results of its own in the Jetty's search, on a prefix of its own, as `~` is (`registerSearchProvider`).
 - Read and write notes through the vault, and their links, tags, headings and properties through the metadata cache.
 - **Code blocks and embeds of its own**: draw ```` ```lang ```` blocks (`registerMarkdownCodeBlockProcessor`, as in

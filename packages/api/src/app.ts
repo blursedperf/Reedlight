@@ -135,7 +135,7 @@ export class Commands {
 	}
 
 	/** Whether the command can run now: its `when`, or its callbacks' own checks. */
-	/** Commands the layout leaves out (the compact layout: tiling, editing panels …): never available. */
+	/** Commands the layout leaves out (the compact layout: tiling, editing planks …): never available. */
 	hidden: ((cmd: Command) => boolean) | null = null;
 
 	isAvailable(cmd: Command, args: Record<string, unknown> = {}): boolean {
@@ -576,20 +576,20 @@ export interface AppConfig {
 	jettySidebarWidth: number;
 	/** Whether the Jetty sidebar is expanded (only used when jettyDock is left or right). */
 	jettySidebarOpen: boolean;
-	/** Panels dragged out and pinned as collapsible left/right sidebars. */
+	/** Planks dragged out and pinned as collapsible left/right sidebars. */
 	jettySidebars: {
-		left: { panels: string[]; active: string | null; collapsed: boolean; width: number };
-		right: { panels: string[]; active: string | null; collapsed: boolean; width: number };
+		left: { planks: string[]; active: string | null; collapsed: boolean; width: number };
+		right: { planks: string[]; active: string | null; collapsed: boolean; width: number };
 	};
 	/** Height as a fraction of the window (0.2–0.8). */
 	jettyHeight: number;
 	/** The top tray's width: 'readable' (the editor's readable line length, centred) or 'window' (edge to edge). */
 	jettyWidth: 'readable' | 'window';
-	/** The last panel shown. */
-	jettyPanel: string;
+	/** The last plank shown. */
+	jettyPlank: string;
 	/** The first-run hint ("Press the Jetty key for everything") was seen. */
 	jettyHintSeen: boolean;
-	/** Notes pinned in the Subjects panel (paths). */
+	/** Notes pinned in the Subjects plank (paths). */
 	pinnedNotes: string[];
 	/** Lock the homebase after this many idle minutes (0: never). */
 	lockIdleMinutes: number;
@@ -597,7 +597,7 @@ export interface AppConfig {
 	lockOnSleep: boolean;
 	/** Where archived notes go (keeping their folders). */
 	archiveFolder: string;
-	/** Citation style for the Cite panel. */
+	/** Citation style for the Cite plank. */
 	citationStyle: string;
 	/** Layouts saved by name (the main area's panes and tabs). */
 	savedLayouts: Record<string, unknown>;
@@ -686,12 +686,12 @@ export const DEFAULT_CONFIG: AppConfig = {
 	jettySidebarWidth: 240,
 	jettySidebarOpen: true,
 	jettySidebars: {
-		left: { panels: [], active: null, collapsed: false, width: 280 },
-		right: { panels: [], active: null, collapsed: false, width: 280 },
+		left: { planks: [], active: null, collapsed: false, width: 280 },
+		right: { planks: [], active: null, collapsed: false, width: 280 },
 	},
 	jettyHeight: 0.7,
 	jettyWidth: 'readable',
-	jettyPanel: 'core:outline',
+	jettyPlank: 'core:outline',
 	jettyHintSeen: false,
 	pinnedNotes: [],
 	archiveFolder: 'Archive',
@@ -715,7 +715,7 @@ export class App extends Events {
 	customCss: CustomCss;
 	/** Offline spellcheck (dictionaries ship with the app). */
 	spellchecker: Spellchecker;
-	/** Jetty panels, search providers and result actions (core and plugins). */
+	/** Jetty planks, search providers and result actions (core and plugins). */
 	jetty: JettyRegistry;
 	/** Audio and video players on screen, and the one in use. */
 	readonly media = new MediaPlayers();

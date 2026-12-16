@@ -1,6 +1,6 @@
 /**
  * The Jetty's decisions that do not need a screen, kept pure so they are unit-tested: reading the prefix
- * off the input, choosing the panel to open from where the cursor is, and grouping results.
+ * off the input, choosing the plank to open from where the cursor is, and grouping results.
  */
 import type { SearchResult } from './jetty-registry';
 import type { HeadingHit, IndexedHeading, NameHit, TextHit } from './search-index';
@@ -44,11 +44,11 @@ export function inFootnote(line: string, ch: number): boolean {
 	return false;
 }
 
-/** Which panel to open from the cursor: Authorities on a case name, Cite in a footnote, else none. */
-export function contextPanel(line: string, ch: number): { panel: 'authorities'; focus: string } | { panel: 'cite' } | null {
-	if (inFootnote(line, ch)) return { panel: 'cite' };
+/** Which plank to open from the cursor: Authorities on a case name, Cite in a footnote, else none. */
+export function contextPlank(line: string, ch: number): { plank: 'authorities'; focus: string } | { plank: 'cite' } | null {
+	if (inFootnote(line, ch)) return { plank: 'cite' };
 	const name = caseNameAt(line, ch);
-	return name ? { panel: 'authorities', focus: name } : null;
+	return name ? { plank: 'authorities', focus: name } : null;
 }
 
 /** Group heading order for the unprefixed search. Other types follow, alphabetically. */

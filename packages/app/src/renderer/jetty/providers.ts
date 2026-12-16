@@ -8,8 +8,8 @@ import {
 	commandLabel,
 } from '@fen/api';
 import type { Jetty } from './jetty';
-import { countNotes, revealInSubjects } from './panels/subjects';
-import { revealInHomebaseFiles } from './panels/homebase';
+import { countNotes, revealInSubjects } from './planks/subjects';
+import { revealInHomebaseFiles } from './planks/homebase';
 import { subjectsStore } from '../subjects-store';
 import { taggedParent } from '../subjects-model';
 import { createNote, notePlaces, placeName } from '../dialogs';
@@ -233,8 +233,8 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 							id: `folder:${folder.path}`, type: 'Folders', title: folder.name, icon: 'folder',
 							detail: `${folder.parent && !folder.parent.isRoot() ? `in ${placeName(folder.parent)} · ` : ''}${notes} note${notes === 1 ? '' : 's'} · Enter shows it in ${inSubjects ? 'Stashes' : 'Pond › Files'}`,
 							score: s, open: () => {
-								if (inSubjects) { revealInSubjects(folder.path); ui.showPanel('core:subjects'); }
-								else { revealInHomebaseFiles(folder.path); ui.showPanel('core:homebase'); }
+								if (inSubjects) { revealInSubjects(folder.path); ui.showPlank('core:subjects'); }
+								else { revealInHomebaseFiles(folder.path); ui.showPlank('core:homebase'); }
 							},
 						});
 					}
@@ -325,8 +325,8 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 						id: folder.path, type: 'Folders', title: folder.name, detail: `${folder.path} · ${notes} note${notes === 1 ? '' : 's'}`,
 						icon: 'folder', score: s,
 						open: () => {
-							if (inSubjects) { revealInSubjects(folder.path); ui.showPanel('core:subjects'); }
-							else { revealInHomebaseFiles(folder.path); ui.showPanel('core:homebase'); }
+							if (inSubjects) { revealInSubjects(folder.path); ui.showPlank('core:subjects'); }
+							else { revealInHomebaseFiles(folder.path); ui.showPlank('core:homebase'); }
 						},
 					});
 				}

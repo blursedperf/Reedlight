@@ -93,12 +93,12 @@ export async function conflictChecks(app: App, check: CheckFn): Promise<void> {
 		} };
 		setHost(listing);
 		const store = conflictsStore(app);
-		const ui = (app as unknown as { jettyUI?: { open(): number; close(hide?: boolean): void; showPanel(id: string): void } }).jettyUI;
+		const ui = (app as unknown as { jettyUI?: { open(): number; close(hide?: boolean): void; showPlank(id: string): void } }).jettyUI;
 		try {
 			await store.refresh();
 			const announced = [...document.querySelectorAll('.notice')].some((n) => /“Conflict smoke” has another version, from Smoke MacBook/.test(n.textContent ?? ''));
 			ui?.open();
-			ui?.showPanel('core:homebase');
+			ui?.showPlank('core:homebase');
 			await sleep(200);
 			const sectionShown = [...document.querySelectorAll('.jetty-section-title')].some((t) => /Versions from other devices/.test(t.textContent ?? ''));
 			const rowEl = [...document.querySelectorAll<HTMLElement>('.jetty-item')].find((r) => /Conflict smoke/.test(r.textContent ?? '') && /From Smoke MacBook · 27 Nov/.test(r.textContent ?? ''));

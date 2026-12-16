@@ -5,7 +5,7 @@
 import { type App, Modal, Notice, type OpenWhere, Plugin, type SearchResult, Setting, TFile, debounce, normalizePath, stringifyYaml } from '@fen/api';
 import { replaceBlock } from './blocks';
 import { type Base, newBase } from './base';
-import { type PanelState, propertiesPanel } from './panel';
+import { type PlankState, propertiesPlank } from './plank';
 import { type BaseSource, DATABASE_VIEW, DatabaseBody, DatabaseView, fileSource } from './view';
 
 export default class DatabasePlugin extends Plugin {
@@ -33,10 +33,10 @@ export default class DatabasePlugin extends Plugin {
 			ctx.addChild(new DatabaseBody(this.app, box, this.blockSource(ctx.sourcePath, source, ctx.keepDrawn), { embedded: true }));
 		});
 
-		// The Properties panel in the Jetty, drawn again as notes' properties change.
-		const state: PanelState = { expanded: new Set() };
-		this.registerJettyPanel(propertiesPanel({ app: this.app, databaseFor: (key) => this.databaseFor(key), open: (f, where) => this.open(f, where) }, state));
-		const refresh = debounce(() => this.app.jetty.refreshPanel(`${this.manifest.id}:properties`), 300, true);
+		// The Properties plank in the Jetty, drawn again as notes' properties change.
+		const state: PlankState = { expanded: new Set() };
+		this.registerJettyPlank(propertiesPlank({ app: this.app, databaseFor: (key) => this.databaseFor(key), open: (f, where) => this.open(f, where) }, state));
+		const refresh = debounce(() => this.app.jetty.refreshPlank(`${this.manifest.id}:properties`), 300, true);
 		this.registerEvent(this.app.metadataCache.on('changed', () => refresh()));
 		this.registerEvent(this.app.metadataCache.on('deleted', () => refresh()));
 
@@ -76,7 +76,7 @@ export default class DatabasePlugin extends Plugin {
 		if (name !== null) await this.make(name, newBase());
 	}
 
-	/** A database of the notes that have `key`, grouped by its values (from the Properties panel). */
+	/** A database of the notes that have `key`, grouped by its values (from the Properties plank). */
 	async databaseFor(key: string): Promise<void> {
 		const id = `note.${key}`;
 		await this.make(key, {

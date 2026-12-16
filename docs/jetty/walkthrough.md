@@ -5,7 +5,7 @@ Windows, ⌘ on macOS.)
 
 1. **Open it.** In a note, press **Super+D** (⌘D on a Mac, Ctrl+P on Windows). The tray drops from the top with the cursor in the input. If the
    cursor in the note was on a case name (say *Mabo v Queensland [No 2]*), it opens on **Authorities** with that
-   case shown; in a footnote it opens on **Cite**; otherwise on the panel you used last.
+   case shown; in a footnote it opens on **Cite**; otherwise on the plank you used last.
 2. **Close it.** Press **Esc**. The note has the keyboard again, with the same cursor and selection as before.
 3. **Find a note.** Super+D, type part of its name. Results are grouped (Notes, Headings, Commands …); **↑/↓**
    move, **Enter** opens it here, **Mod+Enter** opens it to the right, **Alt+Enter** below.
@@ -15,17 +15,17 @@ Windows, ⌘ on macOS.)
 6. **Run a command.** Type **>** then the command (`>split`). Each shows its shortcut; Enter runs it.
 7. **Other prefixes.** **#** folders and tags, **/** headings in this note, **?** every shortcut, **@** authorities
    (from Phase 4).
-8. **Panels.** **Mod+1 … Mod+6**: Authorities, Outline, Subjects, Cite, Homebase, Layout. **Tab / Shift+Tab** move
-   between the input, the panel (or results) and the panel tabs; in the tabs **←/→** switch panel; in a panel
+8. **Planks.** **Mod+1 … Mod+6**: Authorities, Outline, Subjects, Cite, Homebase, Layout. **Tab / Shift+Tab** move
+   between the input, the plank (or results) and the plank tabs; in the tabs **←/→** switch plank; in a plank
    **↑/↓** move and **Enter** runs the item (Outline: jump to the heading).
 9. **Pin it.** **Super+Shift+D** switches between peek (over the note, closes when done) and pinned (docked above
    the note). Pinned, Esc hands the keyboard back without hiding it; Super+D takes it again.
 10. **Height.** **Mod+Alt+↓ / ↑** while it has the keyboard (20–60 % of the window), or drag its lower edge.
-    Mode, height and the last panel are remembered.
+    Mode, height and the last plank are remembered.
 11. **Esc, step by step.** Actions → results → clear the input → close.
 
 Screen readers: the tray is a dialog; the input is a combobox over a listbox of results, with the number of
-results announced; panels are tabs. With "reduce motion" on, it appears without animation.
+results announced; planks are tabs. With "reduce motion" on, it appears without animation.
 
 ## Tiling (Phase 5)
 

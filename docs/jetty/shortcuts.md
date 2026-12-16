@@ -9,14 +9,14 @@ Mod is Ctrl on Linux and Windows, ⌘ on macOS. All can be changed in Settings �
 |---|---|
 | Super+D (⌘D on macOS, Ctrl+P on Windows) | Open or close the Jetty (change it under Settings → Hotkeys → Jetty key; it applies to every homebase) |
 | Super+Shift+D (⇧⌘D, Ctrl+Shift+P on Windows) | Switch between peek and pinned |
-| Mod+1 … Mod+9 | Show a panel (while the Jetty has the keyboard) |
+| Mod+1 … Mod+9 | Show a plank (while the Jetty has the keyboard) |
 | Mod+Alt+↓ / ↑ | Taller / shorter |
-| ↑ ↓ | Move through results and panel rows; ↑ at the top goes back to the search |
-| ← → (nothing typed) | Previous / next panel |
+| ↑ ↓ | Move through results and plank rows; ↑ at the top goes back to the search |
+| ← → (nothing typed) | Previous / next plank |
 | Enter / Mod+Enter / Alt+Enter | Open here / to the right / below |
 | Shift+Enter | Insert as a link at the cursor |
 | → or Mod+. | More actions for the result |
-| Tab / Shift+Tab | Input, results or panel, panel tabs |
+| Tab / Shift+Tab | Input, results or plank, plank tabs |
 | Esc | Back one step, or close |
 
 ## Prefixes
@@ -43,7 +43,7 @@ containing it: `negligence -contract`, `"duty of care" -"no duty"`.
 | Mod+Shift+T | Reopen the last closed tab |
 | Ctrl+Tab / Ctrl+Shift+Tab | Next / previous tab in the pane |
 
-Layouts: Layout panel (Mod+6) or `>layout`: Single, Brief + Source, Revision, Exam, and layouts you save.
+Layouts: Layout plank (Mod+6) or `>layout`: Single, Brief + Source, Revision, Exam, and layouts you save.
 
 ## Slash commands
 

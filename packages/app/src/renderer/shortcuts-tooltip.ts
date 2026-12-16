@@ -3,7 +3,7 @@
  * that inspects what is open plus where the mouse pointer or editor caret sits, and shows a
  * compact floating tooltip of the shortcuts available right there.
  */
-import { type App, MarkdownView, Platform, contextPanel, formatHotkey, setIcon } from '@fen/api';
+import { type App, MarkdownView, Platform, contextPlank, formatHotkey, setIcon } from '@fen/api';
 import type { Jetty } from './jetty/jetty';
 import { type ShortcutContextSnapshot, type ShortcutRegion, buildContextShortcuts } from './shortcuts-context';
 
@@ -148,14 +148,14 @@ export class ShortcutsTooltip {
 		const hoveredTabBar = hoverEl?.closest('.workspace-tab-header-container');
 		if (hoveredTabBar) return make('tab-bar', fallbackAnchor);
 
-		// 2. Focused or hovered pinned panel sidebar.
+		// 2. Focused or hovered pinned plank sidebar.
 		const pinnedEl = activeEl?.closest<HTMLElement>('.jetty-pinned-sidebar') ?? hoverEl?.closest<HTMLElement>('.jetty-pinned-sidebar');
 		if (pinnedEl && !pinnedEl.hasAttribute('hidden') && !pinnedEl.hasClass('is-collapsed')) {
 			const activeTab = pinnedEl.querySelector<HTMLElement>('.jetty-pinned-tab.is-active');
-			const panelId = activeTab?.dataset.panel ?? null;
-			const panel = panelId ? this.app.jetty.panels.get(panelId) : null;
+			const plankId = activeTab?.dataset.plank ?? null;
+			const plank = plankId ? this.app.jetty.planks.get(plankId) : null;
 			const anchor = activeEl && pinnedEl.contains(activeEl) ? rectAnchor(activeEl) : fallbackAnchor;
-			return make('pinned-panel', anchor, { panelId, panelTitle: panel?.title ?? null });
+			return make('pinned-plank', anchor, { plankId, plankTitle: plank?.title ?? null });
 		}
 
 		// 3. Focused or hovered Jetty (or open peek Jetty).
@@ -166,9 +166,9 @@ export class ShortcutsTooltip {
 			const searching = !!resultsEl && !resultsEl.hasAttribute('hidden');
 			const anchor = inJetty ? rectAnchor(activeEl) : fallbackAnchor;
 			if (searching) return make('jetty-search', anchor);
-			const panelId = this.jetty.shownPanelId ?? this.jetty.activePanelId;
-			const panel = panelId ? this.app.jetty.panels.get(panelId) : null;
-			return make('jetty-panel', anchor, { panelId, panelTitle: panel?.title ?? null });
+			const plankId = this.jetty.shownPlankId ?? this.jetty.activePlankId;
+			const plank = plankId ? this.app.jetty.planks.get(plankId) : null;
+			return make('jetty-plank', anchor, { plankId, plankTitle: plank?.title ?? null });
 		}
 
 		// 4. Active view context (caret-aware for Markdown editor).
@@ -191,8 +191,8 @@ export class ShortcutsTooltip {
 			}
 
 			// Citation / footnote context at caret.
-			const ctx = contextPanel(line.text, sel.head - line.from);
-			if (ctx?.panel === 'cite' || ctx?.panel === 'authorities') {
+			const ctx = contextPlank(line.text, sel.head - line.from);
+			if (ctx?.plank === 'cite' || ctx?.plank === 'authorities') {
 				return make('editor-citation', caretAnchor);
 			}
 

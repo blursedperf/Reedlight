@@ -3,7 +3,7 @@
  * often each appears. Enter goes to the next place it appears; → offers every note citing it, citing it
  * again, and confirming or merging unsure finds. A jurisdiction filter narrows the list.
  */
-import { type App, type Authority, type JettyPanel, JURISDICTIONS, MarkdownView, type SearchResult, type Source, findAuthorities, nextOccurrence } from '@fen/api';
+import { type App, type Authority, type JettyPlank, JURISDICTIONS, MarkdownView, type SearchResult, type Source, findAuthorities, nextOccurrence } from '@fen/api';
 import type { ActionItem, Jetty } from '../jetty';
 import type { AuthorityStore } from '../authority-store';
 import { openFileIn } from '../providers';
@@ -29,7 +29,7 @@ export function sourceFromAuthority(a: Authority): Source | null {
 	return null;
 }
 
-export function authoritiesPanel(app: App, jetty: Jetty, store: AuthorityStore, cite: (s: Source) => void): JettyPanel {
+export function authoritiesPlank(app: App, jetty: Jetty, store: AuthorityStore, cite: (s: Source) => void): JettyPlank {
 	let filter: string | null = null;
 	let lastPath = '';
 
@@ -80,7 +80,7 @@ export function authoritiesPanel(app: App, jetty: Jetty, store: AuthorityStore, 
 			if (present.length) {
 				const bar = el.createDiv({ cls: 'jetty-filter', attr: { role: 'group', 'aria-label': 'Jurisdiction' } });
 				for (const j of [null, ...present]) {
-					const b = row(bar, jetty, j ?? 'All', () => { filter = j; void jetty.refreshPanel(); }, { cls: `jetty-chip${filter === j ? ' is-active' : ''}` });
+					const b = row(bar, jetty, j ?? 'All', () => { filter = j; void jetty.refreshPlank(); }, { cls: `jetty-chip${filter === j ? ' is-active' : ''}` });
 					b.setAttribute('aria-pressed', String(filter === j));
 				}
 			}
@@ -99,8 +99,8 @@ export function authoritiesPanel(app: App, jetty: Jetty, store: AuthorityStore, 
 							{ title: 'Next place in this note', icon: 'arrow-down', run: () => go(a) },
 							{ title: 'Every note citing this', icon: 'files', run: () => citing(a) },
 							...(src ? [{ title: 'Cite this', icon: 'quote', run: () => cite(src) }] : []),
-							...(a.confirmed ? [] : [{ title: 'Confirm', icon: 'check', run: async () => { await store.confirm(a.key); await jetty.refreshPanel(); } }]),
-							...(others.length ? [{ title: 'Merge into…', icon: 'merge', run: () => jetty.showActionList(`Merge ${a.name} into`, others.map((o) => ({ title: o.name, run: async () => { await store.merge(a.key, o.key); await jetty.refreshPanel(); } }))) }] : []),
+							...(a.confirmed ? [] : [{ title: 'Confirm', icon: 'check', run: async () => { await store.confirm(a.key); await jetty.refreshPlank(); } }]),
+							...(others.length ? [{ title: 'Merge into…', icon: 'merge', run: () => jetty.showActionList(`Merge ${a.name} into`, others.map((o) => ({ title: o.name, run: async () => { await store.merge(a.key, o.key); await jetty.refreshPlank(); } }))) }] : []),
 							{ title: 'Copy name', icon: 'copy', run: () => app.host.clipboard.writeText(a.name) },
 						];
 					};
