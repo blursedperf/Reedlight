@@ -221,13 +221,20 @@ export function plainText(nodes: Inline[]): string {
  * Typographic quotation marks, as AGLC4 documents use them. Works across node boundaries so that
  * '*Title*' gets an opening quote before the italics and a closing one after.
  */
+/** What follows an apostrophe that starts a word: a decade ('90s) or a word with its first letters left out. */
+const ELIDED = /^(?:\d\ds\b|(?:[Tt]is|[Tt]was|em|til|cause|n)\b)/;
+
 export function smartenQuotes(nodes: Inline[], state = { prev: ' ' }): Inline[] {
 	for (const n of nodes) {
 		if (n.t === 'text') {
 			let out = '';
-			for (const ch of n.v) {
+			const chars = [...n.v];
+			for (let i = 0; i < chars.length; i++) {
+				const ch = chars[i]!;
 				const opening = /[\s([{\u2014\u2013‘“/-]/.test(state.prev);
-				if (ch === '\'') out += opening ? '‘' : '’';
+				// An apostrophe for left-out letters or digits, not an opening quote: the ’90s, ’tis, ’em.
+				if (ch === '\'' && opening && ELIDED.test(chars.slice(i + 1, i + 8).join(''))) out += '’';
+				else if (ch === '\'') out += opening ? '‘' : '’';
 				else if (ch === '"') out += opening ? '“' : '”';
 				else out += ch;
 				state.prev = ch;

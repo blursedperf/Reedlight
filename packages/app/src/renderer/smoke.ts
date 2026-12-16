@@ -39,6 +39,7 @@ const WIDE_ONLY: [string, string][] = [
 	['AGLC4: insert footnote opens the footnote pane', 'a phone writes footnotes in the note itself'],
 	['AGLC4: page preview', 'the page preview needs a page\'s width beside the note'],
 	['AGLC4: the footnote pane is a strip', 'a phone writes footnotes in the note itself'],
+	['AGLC4: the footnote pane lets go', 'a phone writes footnotes in the note itself'],
 	['AGLC4: the page preview follows', 'the page preview needs a page\'s width beside the note'],
 	['AGLC4: the bottom bar', 'the page preview needs a page\'s width beside the note'],
 	['header bands line up across columns', 'one column at a time'],
@@ -2554,6 +2555,27 @@ export async function runSmoke(app: App): Promise<void> {
 		workspace.setActiveLeaf(main, { focus: true });
 		await sleep(100);
 		return (share < 0.4 && closed) || `pane share ${share.toFixed(2)}; closed with its note: ${closed}`;
+	});
+	await check('AGLC4: the footnote pane lets go of a note you open in it yourself', async () => {
+		const main = workspace.getLeavesOfType('markdown').find((l) => (l.view as MarkdownView).file?.basename === 'AGLC4 example essay');
+		if (!main) return 'no essay open';
+		workspace.setActiveLeaf(main, { focus: true });
+		const ed = (main.view as MarkdownView).editor;
+		const text = ed.getValue();
+		ed.setCursor(ed.offsetToPos(text.indexOf('[^') + 2));
+		commands.executeCommandById(`${id}:jump-footnote`);
+		const opened = await until(() => workspace.getLeavesOfType('markdown').length === 2, 3000);
+		const pane = workspace.getLeavesOfType('markdown').find((l) => l !== main);
+		if (!opened || !pane) return `footnote pane opened: ${opened}`;
+		const other = vault.getMarkdownFiles().find((f) => f.basename === 'Welcome');
+		if (!other) return 'no Welcome note';
+		await pane.openFile(other);
+		await sleep(150);
+		const kept = workspace.getLeavesOfType('markdown').includes(pane) && (pane.view as MarkdownView).file === other;
+		pane.detach();
+		await sleep(80);
+		workspace.setActiveLeaf(main, { focus: true });
+		return kept || 'the pane closed when a note was opened in it';
 	});
 	await check('AGLC4: page preview lays out pages', async () => {
 		// Back to the essay's main pane, close the footnote pane, and open the preview.

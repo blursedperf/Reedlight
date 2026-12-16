@@ -222,7 +222,7 @@ export default class Aglc4Plugin extends Plugin {
 		this.previewBtn.addClass('mod-clickable', 'aglc-status-preview');
 		this.previewBtn.setAttribute('role', 'button');
 		this.previewBtn.setAttribute('tabindex', '0');
-		setIcon(this.previewBtn.createSpan({ cls: 'status-bar-item-icon' }), 'book-open');
+		setIcon(this.previewBtn.createSpan({ cls: 'status-bar-item-icon' }), 'files');
 		this.previewBtn.createSpan({ text: 'Preview' });
 		this.previewBtn.hide();
 		this.registerDomEvent(this.previewBtn, 'click', () => { void this.togglePreview(); });
@@ -235,7 +235,7 @@ export default class Aglc4Plugin extends Plugin {
 			enabled: (file) => this.enabledFor(file),
 			open: (file, offset, inNote) => { void this.openAt(file, offset, inNote); },
 		}));
-		this.addRibbonIcon('book-open', 'Show or hide AGLC4 page preview', () => { void this.togglePreview(); });
+		this.addRibbonIcon('files', 'Show or hide AGLC4 page preview', () => { void this.togglePreview(); });
 
 		this.addCommands();
 
@@ -713,6 +713,7 @@ export default class Aglc4Plugin extends Plugin {
 				await pane.openFile(file, { active: false });
 			}
 			this.footnoteMain = main.leaf;
+			this.footnoteFile = file;
 		} finally {
 			this.openingPane = false;
 		}
@@ -766,22 +767,28 @@ export default class Aglc4Plugin extends Plugin {
 		const main = this.footnoteMain;
 		this.footnotePane = null;
 		this.footnoteMain = null;
+		this.footnoteFile = null;
 		if (focusMain && this.isOpen(main)) this.app.workspace.setActiveLeaf(main, { focus: true });
 		window.setTimeout(() => pane?.detach(), 0);
 	}
 
-	/** Close the footnote pane once the note it serves has closed, or another note has opened in its place. */
+	/** The note the footnote pane was opened for. */
+	private footnoteFile: TFile | null = null;
+
+	/**
+	 * Close the footnote pane once the note it serves has closed, or another note has opened in its place. A pane
+	 * where you opened another note yourself (by a link, say) is left open as an ordinary pane: it is just no longer
+	 * the footnote pane.
+	 */
 	private checkFootnotePane() {
 		const pane = this.footnotePane;
 		if (this.openingPane || !pane) return;
-		if (!this.isOpen(pane)) {
-			this.footnotePane = null;
-			this.footnoteMain = null;
-			return;
-		}
+		const forget = () => { this.footnotePane = null; this.footnoteMain = null; this.footnoteFile = null; };
+		if (!this.isOpen(pane)) { forget(); return; }
 		const main = this.footnoteMain;
 		const paneFile = pane.view instanceof MarkdownView ? pane.view.file : null;
 		const mainFile = this.isOpen(main) && main.view instanceof MarkdownView ? main.view.file : null;
+		if (paneFile !== this.footnoteFile) { forget(); return; }
 		if (!mainFile || mainFile !== paneFile) this.closeFootnotePane(false);
 	}
 

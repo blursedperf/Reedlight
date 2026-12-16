@@ -42,7 +42,7 @@ export class PagePreviewView extends ItemView {
 
 	getViewType(): string { return PAGE_PREVIEW_VIEW; }
 	getDisplayText(): string { return this.file ? `Pages: ${this.file.basename}` : 'Page preview'; }
-	getIcon(): string { return 'book-open'; }
+	getIcon(): string { return 'files'; }
 
 	async onOpen(): Promise<void> {
 		const root = this.contentEl;
@@ -137,7 +137,8 @@ export class PagePreviewView extends ItemView {
 			el = this.pagesEl.querySelector<HTMLElement>(`.aglc-pv-clip[data-note="${t.note}"]`);
 		} else {
 			const want = t.words?.slice(0, 40);
-			const block = want ? this.words.findIndex((w) => w.length > 0 && (w.startsWith(want) || want.startsWith(w.slice(0, 40)))) : -1;
+			// The paragraph whose words start with the line's; a shorter one (a heading, say) only if it is the whole line.
+			const block = want ? this.words.findIndex((w) => w.length > 0 && (w.startsWith(want) || (t.words === w))) : -1;
 			if (block >= 0) el = this.pagesEl.querySelector<HTMLElement>(`.aglc-pv-clip[data-block="${block}"]`);
 			// A paragraph not found by its words: its last footnote reference.
 			if (!el && t.note !== null) el = this.pagesEl.querySelector<HTMLElement>(`.aglc-pv-ref[data-note="${t.note}"]`)?.closest<HTMLElement>('.aglc-pv-clip') ?? null;

@@ -251,6 +251,8 @@ export function buildExtension(host: AglcHost): Extension {
 			above: true,
 			create: () => {
 				const dom = createDiv({ cls: 'aglc-tooltip' });
+				// The drawn number's own "Footnote 3" tooltip would show on top of this box.
+				if (footnote) view.contentDOM.querySelectorAll('.cm-lp-footnote[title]').forEach((el) => el.removeAttribute('title'));
 				if (footnote) dom.appendChild(renderFootnote(view, footnote, analysis!, note.settings.underline, host));
 				if (issues.length > 0) dom.appendChild(renderTooltip(view, issues, host));
 				return { dom };

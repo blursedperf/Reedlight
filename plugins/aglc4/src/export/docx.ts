@@ -352,7 +352,8 @@ class DocxBuilder {
 			styles: {
 				default: {
 					document: {
-						run: { font: this.opts.font, size: pt(st.body.size) },
+						// Australian English, so Word checks spelling as an Australian essay is written ("colour", "judgement").
+						run: { font: this.opts.font, size: pt(st.body.size), language: { value: 'en-AU' } },
 						paragraph: { spacing: { line: Math.round(240 * st.body.multiple), after: twips(st.body.after) } },
 					},
 					footnoteText: {

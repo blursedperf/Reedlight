@@ -12,7 +12,7 @@ A version identical to the one before is not saved twice.
 
 ## Seeing and restoring versions
 
-Open the history with **Show version history**, the clock icon in the ribbon, or by right-clicking a note and choosing **Version history**. It shows the active note's versions, newest first, grouped by day, with the number of characters added or removed.
+Open the history with **Show version history**, or by right-clicking a note and choosing **Version history**. It shows the active note's versions, newest first, grouped by day, with the number of characters added or removed.
 
 Select a version to see what restoring it would change: lines it would bring back are green, lines it would remove are red. Then:
 

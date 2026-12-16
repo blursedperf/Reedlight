@@ -20,6 +20,8 @@ describe('page preview and note in step', () => {
 		expect(plainWords('The *High* Court[^1] held [[Mabo|this]].')).toBe('The High Court held this.');
 		expect(plainWords('## A heading')).toBe('A heading');
 		expect(plainWords('- [ ] A task')).toBe('A task');
+		// The pages use typographic quotes and drop escapes: both sides read the same.
+		expect(plainWords('"Native title" \\*is\\* it\'s')).toBe(plainWords('“Native title” *is* it’s'));
 	});
 
 	it('finds the footnote and paragraph for the cursor', () => {

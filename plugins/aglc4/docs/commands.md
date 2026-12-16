@@ -25,7 +25,7 @@ Run commands from the Jetty (Super+J: ⌘J on a Mac, Ctrl+P on Windows; type "AG
 
 | Command | What it does |
 | --- | --- |
-| **Show or hide AGLC4 page preview** | Shows the pages as Word will print them beside the note, or hides them (**Super+Alt+P**, ⌥⌘P on a Mac; also the book icon) ([page preview](page-preview.md)) |
+| **Show or hide AGLC4 page preview** | Shows the pages as Word will print them beside the note, or hides them (**Super+Alt+P**, ⌥⌘P on a Mac; also **Preview** in the bottom bar) ([page preview](page-preview.md)) |
 | **Export to Word with AGLC4 footnotes** | Writes a `.docx` with real footnotes (also: right-click a note) ([export](export.md)) |
 | **Export to HTML with AGLC4 footnotes** | Writes a standalone web page with the footnotes at the end |
 | **Export to PDF with AGLC4 footnotes** | Prints that web page to a PDF (in Fen): `Note name.pdf`, beside the Word and HTML files |

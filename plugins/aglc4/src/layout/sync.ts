@@ -35,8 +35,10 @@ export function plainWords(s: string): string {
 		.replace(/!?\[\[([^\]|]*\|)?([^\]]*)\]\]/g, '$2')
 		.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
 		.replace(/^\s{0,3}(?:#{1,6}\s+|>\s?|[-*+]\s+(?:\[.\]\s+)?|\d+[.)]\s+)/, '')
+		.replace(/\\(?=[^\s\w])/g, '')
 		.replace(/[*_`~=]+/g, '')
 		.replace(/['‘’]/g, '\'')
+		.replace(/["“”]/g, '"')
 		.replace(/\s+/g, ' ')
 		.trim();
 }

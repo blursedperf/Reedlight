@@ -37,6 +37,12 @@ describe('markdown inline parsing', () => {
 		const nodes = smartenQuotes(parseInline('\'*Mabo*\' and Smith\'s \'title\''));
 		expect(plainText(nodes)).toBe('‘Mabo’ and Smith’s ‘title’');
 	});
+
+	it('an apostrophe, not an opening quote, for left-out letters and digits', () => {
+		const q = (s: string) => plainText(smartenQuotes(parseInline(s)));
+		expect(q('the \'90s and \'tis so, rock \'n\' roll')).toBe('the ’90s and ’tis so, rock ’n’ roll');
+		expect(q('he said \'Em Smith\' and \'25 per cent\'')).toBe('he said ‘Em Smith’ and ‘25 per cent’');
+	});
 });
 
 describe('nested lists', () => {
@@ -155,6 +161,12 @@ describe('tasks in lists', () => {
 });
 
 describe('Word export: files Word opens', () => {
+	it('is in Australian English, so Word checks Australian spelling', async () => {
+		const zip = await JSZip.loadAsync((await exportDocx('Colour.[^1]\n\n[^1]: Judgement.\n', DEFAULT_EXPORT)).data);
+		const styles = await zip.file('word/styles.xml')!.async('string');
+		expect(/<w:docDefaults>.*?<\/w:docDefaults>/s.exec(styles)?.[0]).toContain('<w:lang w:val="en-AU"/>');
+	});
+
 	it('leaves out characters XML cannot hold', async () => {
 		const r = await exportDocx('Pasted\u000Btext￾ here\uD800.[^1]\n\n[^1]: Note\u0007 😀.\n', { ...DEFAULT_EXPORT, title: 'T￿' });
 		const zip = await JSZip.loadAsync(r.data);
