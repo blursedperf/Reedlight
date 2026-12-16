@@ -20,6 +20,9 @@ hero:
     - theme: alt
       text: Get started
       link: /guide/getting-started
+    - theme: alt
+      text: Upgrading from 1.x? Read this first
+      link: /upgrading
 
 features:
   - icon: 🌾

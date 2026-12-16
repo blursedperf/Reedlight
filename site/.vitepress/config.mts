@@ -38,6 +38,7 @@ export default defineConfig({
 			{ text: 'Download', link: '/download' },
 			{ text: `v${version} beta`, items: [
 				{ text: 'What’s new', link: `${repo}/blob/master/CHANGELOG.md` },
+				{ text: 'Moving to Reedlight 2', link: '/upgrading' },
 				{ text: 'All releases', link: `${repo}/releases` },
 			] },
 		],

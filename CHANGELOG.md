@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased
+
+> **Upgrading from 1.x? Read [Moving to Reedlight 2](https://blursedperf.github.io/Reedlight/upgrading) first, and unlock your locked notes in 1.x before you
+> install this version: Reedlight 2 cannot open notes locked by Reedlight 1.**
+
+Reedlight 2 is a full rework of the app's insides: every part now has one name, the same in the app and in its files,
+and the names left over from earlier versions are gone. Your notes are untouched, but Reedlight 2 starts fresh and
+reads nothing Reedlight 1 kept about them.
+
+- **Ponds are now troves.** A trove is the same thing, an ordinary folder of Markdown notes, so nothing needs to move:
+  open each of your old ponds with **Open folder as trove…** and every note is there.
+- **A fresh start for settings.** Each trove keeps its planks, stashes, plugins, themes and snippets in a new
+  `.reedlight` folder, and the app keeps its own settings in a new place; Reedlight 2 does not read Reedlight 1's.
+  Set them up again (themes and snippets can be moved across: see the guide), then delete the old `.fen` folders.
+- **Locked notes have one new format.** Unlock notes in Reedlight 1 before upgrading, then lock them again.
+- **Task Docket is now Tasks.** The plugin, its plank and its settings have the new name. Commands and search
+  answer only to today's names: the Jetty, planks, stashes, troves and Tasks.
+- **A new app to your system.** On Windows, uninstall Reedlight 1 before installing (otherwise you have both); on
+  Linux the package is now `reedlight` (remove the old `fen` package first). On macOS, replace the app as usual.
+- **Why Reedlight** on the website tells why a folder of notes is a trove: a hoard kept among the reeds.
+- For plugins: import from `@reedlight/api`. The Jetty's API is `app.jetty`, `registerJettyPlank`, `JettyPlank` and
+  `JettyRegistry` (were `app.docket`, `registerDocketPanel`, `DocketPanel`, `DocketRegistry`), a folder of notes is
+  `app.trove`, the bridge is `window.reedlight`, CSS tokens are `--rl-*`, and a plugin's files are in
+  `<trove>/.reedlight/plugins/<id>/`. The old names have no aliases: rebuild plugins made for 1.x.
+
 ## v1.16.1
 
 - **Importing a Word document asks whether it is an AGLC4 assignment.** Say yes and the new note gets every AGLC4 property, as the AGLC4 assignment template has them (headings, bibliography, font and sizes, line spacing, page numbers, keeping footnotes together, paragraph prompts), set to the defaults with AGLC4 headings and ready to change for that assignment. Say no and it gets none, following **Use AGLC4 in** like any other note; Cancel imports nothing. Before, every import was marked as an assignment.

@@ -19,10 +19,10 @@ listed there with its reason; a new one needs a reason too.
 
 | Thing | Visible name now | Code name now | New name (visible / code) | Earlier names, all to go | Step | Status |
 |---|---|---|---|---|---|---|
-| The app | Reedlight | `reedlight` (`@reedlight/*`, `window.reedlight`, `reedlight://app/`, `REEDLIGHT_*`) | | Quire, Docketeer, Caselore, Obiterism, Fen | 2.1, 4.6 | done in the repo; the platform ids below are Phase 5 |
+| The app | Reedlight | `reedlight` (`@reedlight/*`, `window.reedlight`, `reedlight://app/`, `REEDLIGHT_*`) | | Quire, Docketeer, Caselore, Obiterism, Fen | 2.1, 4.6 | done |
 | CSS tokens | | `--rl-*` | | `--fen-*`, `--ob-*`, `--doom-*` | 2.4, 4.6 | done |
 | Settings folder and file | | `…/Reedlight/settings.json`, `Reedlight Dev` | | `Fen`, `Obiterism`, `Caselore`, `Docketeer`, `Quire`; `fen.json`, `obiterism.json`, `quire.json` | 2.2, 4.6, 5.1 | done |
-| A folder of notes | trove | `trove` (`app.trove`, `troves.ts`, `TroveFS`, `--trove=`) | | homebase, pond | 4.4 | done (the website's *Why* page still tells its story with ponds) |
+| A folder of notes | trove | `trove` (`app.trove`, `troves.ts`, `TroveFS`, `--trove=`) | | homebase, pond | 4.4 | done (2.0.0's notes and *Moving to Reedlight 2* tell 1.x users) |
 | Its config folder | | `.reedlight/` | | `.fen/`, `.obiterism/`, `.quire/` | 2.2, 4.6 | done |
 | The tray | Jetty | `jetty` (`Jetty`, `jetty/`, `jetty-*` CSS, `app:jetty*`) | | Docket | 4.1 | done |
 | Its sections | plank | `plank` (`JettyPlank`, `registerJettyPlank`, `planks.json`) | | panel | 4.2 | done |

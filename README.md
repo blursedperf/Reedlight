@@ -9,6 +9,12 @@
 > **Beta**: Reedlight is in active development, with new features and fixes arriving often. Keep a backup of your notes, as
 > with any app, and please [report problems](../../issues).
 
+> [!CAUTION]
+> **Reedlight 2 is a full rework and starts fresh.** Coming from 1.x? Read
+> **[Moving to Reedlight 2](https://blursedperf.github.io/Reedlight/upgrading)** before you upgrade, and unlock your locked notes in 1.x first: Reedlight 2
+> cannot open them. Your ponds are now troves: open the same folders again, and set up their planks, stashes and
+> plugins anew.
+
 > [!IMPORTANT]
 > **Using iCloud Drive for your trove?** Set your trove folder to **Keep Downloaded** on **every device** so
 > iCloud never offloads your notes or settings to the cloud:

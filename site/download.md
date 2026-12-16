@@ -3,6 +3,11 @@
 Reedlight is free, for macOS, Windows and Linux. It needs no account and never connects to the internet, so it works the
 same on a plane, in a library or at home.
 
+::: danger Upgrading from Reedlight 1?
+Reedlight 2 starts fresh. Read [Moving to Reedlight 2](/upgrading) first, and unlock your locked notes in Reedlight 1
+before you install it: Reedlight 2 cannot open them. Your ponds are now troves: open the same folders again.
+:::
+
 ::: info Reedlight is in beta
 Reedlight is in active development, and new features and fixes arrive often. Your notes are ordinary files in your
 own folder, so nothing is locked in, but keep a backup of them, as you would with any app. If something goes wrong,
