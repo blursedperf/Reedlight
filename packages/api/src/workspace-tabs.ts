@@ -57,9 +57,11 @@ export class WorkspaceTabs extends WorkspaceItem {
 			s.scrollTo({ left: this.wheelTarget, behavior: 'smooth' });
 		}, { passive: false });
 		this.tabsEl.addEventListener('scroll', () => this.updateOverflow(), { passive: true });
-		this.tabsObserver = new ResizeObserver(() => this.updateOverflow());
+		this.tabsObserver = new ResizeObserver(() => { this.updateOverflow(); this.updateStackInsets(); });
 		this.tabsObserver.observe(this.tabsEl);
 		this.contentEl = this.containerEl.createDiv({ cls: 'workspace-tab-container' });
+		this.tabsObserver.observe(this.contentEl);
+		this.contentEl.addEventListener('scroll', () => this.updateStackInsets(), { passive: true });
 		// The empty part of the tab bar (a tab has a menu of its own).
 		this.headerEl.addEventListener('contextmenu', (e) => {
 			if ((e.target as HTMLElement).closest('.workspace-tab-header')) return;
@@ -163,7 +165,34 @@ export class WorkspaceTabs extends WorkspaceItem {
 		this.containerEl.toggleClass('mod-stacked', on);
 		const current = this.activeLeaf;
 		if (current) this.selectTab(current);
+		this.updateStackInsets();
 		this.workspace.requestSaveLayout();
+	}
+
+	/**
+	 * Looseleaf: keep the tab strip over the pages' bodies only. On the left it starts after the spine of the first page
+	 * that is not folded (those before it are folded spines); on the right it ends where the spines folded there begin.
+	 */
+	updateStackInsets(): void {
+		const strip = this.headerEl.style;
+		if (!this.stacked || !this.children.length) {
+			strip.removeProperty('--stack-inset-start');
+			strip.removeProperty('--stack-inset-end');
+			return;
+		}
+		const box = this.contentEl.getBoundingClientRect();
+		if (!box.width) return;
+		const rects = this.children.map((l) => l.containerEl.getBoundingClientRect());
+		const spines = this.children.map((l) => l.containerEl.querySelector<HTMLElement>('.workspace-leaf-spine')?.getBoundingClientRect() ?? null);
+		// A page is folded at the left when the next page lies over its body, at the right when it sits past the pane.
+		let first = 0;
+		while (first < rects.length - 1 && rects[first + 1]!.left <= (spines[first]?.right ?? rects[first]!.left) + 1) first++;
+		let last = rects.length - 1;
+		while (last > first && rects[last]!.left >= box.right - (rects.length - last) * (spines[last]?.width ?? 0) - 1) last--;
+		const start = Math.max(0, (spines[first]?.right ?? box.left) - box.left);
+		const end = last < rects.length - 1 ? Math.max(0, box.right - rects[last + 1]!.left) : 0;
+		strip.setProperty('--stack-inset-start', `${Math.round(start)}px`);
+		strip.setProperty('--stack-inset-end', `${Math.round(end)}px`);
 	}
 
 	removeChild(leaf: WorkspaceLeaf): void {

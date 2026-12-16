@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Pointing at a tab is steady.** A tab under the pointer no longer covers the tab strip's line (it looked for a moment
+  like the shown tab) and lightens like everything else on the chrome; the dividers beside it give way.
+- **Looseleaf tabs: the strip sits over the pages, not the spines.** It starts after the spines folded at the left and
+  follows them as the pages slide.
+
 ## v2.1.1
 
 - **iPhone and iPad: tapping no longer washes out what you tap.** Drop-downs in Settings, buttons and list items

@@ -819,6 +819,17 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 			const box = tabs.contentEl.getBoundingClientRect();
 			const r = last.containerEl.getBoundingClientRect();
 			if (r.left < box.left - 1 || r.right > box.right + 1) problems.push('a tab picked in the looseleaf strip did not slide its sheet into view');
+			// The strip lies over the pages' bodies only: never over the first page's spine or a spine folded at the left
+			// (a page whose body the next page lies over), and never past the pane.
+			await sleep(50);
+			const inner = tabs.tabsEl.getBoundingClientRect();
+			const spineOf = (i: number) => tabs.children[i]!.containerEl.querySelector<HTMLElement>('.workspace-leaf-spine')!.getBoundingClientRect();
+			let clear = spineOf(0).right;
+			for (let i = 0; i < tabs.children.length - 1; i++) {
+				if (tabs.children[i + 1]!.containerEl.getBoundingClientRect().left <= spineOf(i).right + 1) clear = Math.max(clear, spineOf(i + 1).right);
+			}
+			if (inner.left < clear - 1) problems.push(`the looseleaf strip starts over the spines (${Math.round(inner.left - box.left)}px, spines end at ${Math.round(clear - box.left)}px)`);
+			if (inner.right > box.right + 1) problems.push('the looseleaf strip runs past the pane');
 		}
 		if (!JSON.stringify(workspace.getLayout()).includes('"stacked":true')) problems.push('stacking is not saved');
 		// Spines drag as tabs do. Pressing one does not bring its tab forward (that would slide it from under the pointer).
@@ -903,6 +914,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(100);
 		if (tabs.stacked || tabs.contentEl.querySelector('.workspace-leaf-spine')) problems.push('not unstacked');
 		if (tabs.children.filter((l) => l.containerEl.getClientRects().length > 0).length !== 1) problems.push('unstacked shows more than one tab');
+		if (tabs.headerEl.style.getPropertyValue('--stack-inset-start')) problems.push('the tab strip kept its looseleaf inset once unstacked');
 		// Clean up.
 		await vault.delete(a);
 		await sleep(100);
