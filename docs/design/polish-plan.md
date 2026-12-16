@@ -64,7 +64,7 @@ Severity: **H** visibly broken or misaligned; **M** inconsistent; **L** refineme
 | # | Finding | Sev |
 |---|---|---|
 | M1 | Items are separated by hairlines but have uneven paddings; the AGLC4 count and the word count use different text weights. | L |
-| M2 | The "QUIRE" badge does not reflect the mode or the active pane (Doom's modeline shows the major mode). | L |
+| M2 | The app-name badge does not reflect the mode or the active pane (Doom's modeline shows the major mode). | L |
 
 ### Cross-cutting
 

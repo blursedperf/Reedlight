@@ -3,7 +3,7 @@
  * recent homebases, then opening a folder, creating one, and the example homebase. A homebase whose folder
  * has gone is marked as missing; "Remove a homebase from this list" takes entries off without touching folders.
  *
- * Templates: "Save this homebase's panels as a template…" keeps its Docket panels (`.quire/panels.json`) by name in the
+ * Templates: "Save this homebase's panels as a template…" keeps its Docket panels (`.fen/panels.json`) by name in the
  * app's settings; creating a homebase then offers them after Legal and Generic.
  */
 import { type App, type HostBridge, Notice, type SearchResult, formatHotkey, setIcon } from '@fen/api';

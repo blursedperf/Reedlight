@@ -54,7 +54,7 @@ does not have.
 
 ### How it works
 
-- `@quire/api` keeps a registry of icon sets (`registerIconPack`, `setIconPack`). `setIcon(el, name)`
+- `@fen/api` keeps a registry of icon sets (`registerIconPack`, `setIconPack`). `setIcon(el, name)`
   records the name on the element (`data-icon`), so switching set or weight redraws every icon on screen.
 - `packages/app/src/renderer/icon-packs.ts` holds the Lucide → Phosphor alias table (220 names, all checked
   to exist) and registers the set.

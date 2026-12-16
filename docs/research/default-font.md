@@ -30,7 +30,7 @@ macrons in Māori and Pacific names, European parties):
 | **Source Serif 4** | note text (optional) | 96 KB | a reading serif with optical sizes; suits essays and the Chambers palettes |
 
 Italics roughly double each figure. Even all four with italics come to well under 1 MB, against an app of 32 MB.
-They load from `quire://app` (the CSP already allows `font-src 'self' quire://app`), so they stay offline.
+They load from `fen://app` (the CSP already allows `font-src 'self' fen://app`), so they stay offline.
 
 ## Recommendation
 

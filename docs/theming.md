@@ -20,7 +20,7 @@ load anything from outside the app (a web font, `@import`, a remote image) is re
 ## Files
 
 ```
-<homebase>/.quire/
+<homebase>/.fen/
   themes/<name>/theme.css        a theme (manifest.json beside it is optional: name, version, author)
   snippets/<name>.css            a snippet
 ```

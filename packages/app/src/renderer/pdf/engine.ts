@@ -8,7 +8,7 @@
  * - Fonts and character maps come from the app through `readAsset` (an IPC call that only reads files
  *   shipped with the app), never fetched.
  * - No WebAssembly (it would need 'wasm-unsafe-eval'): JPEG 2000 and JBIG2 images use pdf.js's JavaScript
- *   decoders, imported from quire://app/pdf/wasm/.
+ *   decoders, imported from fen://app/pdf/wasm/.
  * - No scripting, no XFA forms, no annotation layer: links inside the PDF are not followed.
  */
 import { type PDFDocumentProxy, type PDFPageProxy, type PageViewport, type RenderTask, TextLayer, getDocument } from 'pdfjs-dist';

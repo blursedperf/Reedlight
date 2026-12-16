@@ -51,7 +51,7 @@ final class AppFilesTests: XCTestCase {
 	}
 
 	func testTheBuiltPageDoesNotZoomInOnFields() throws {
-		// The page in the app bundle (npm run build -w @quire/ios): iOS zooms in on a tapped field with text under
+		// The page in the app bundle (npm run build -w @fen/ios): iOS zooms in on a tapped field with text under
 		// 16px unless the page says not to, and a zoomed page pans sideways.
 		let page = try XCTUnwrap(Bundle.main.url(forResource: "app", withExtension: nil)?.appendingPathComponent("renderer/index.html"))
 		let html = try String(contentsOf: page, encoding: .utf8)

@@ -4,7 +4,7 @@ import WebKit
 /**
  * Export to PDF on iOS (docs/mobile/PLAN.md, Phase 2), as desktop does it (app:printToPdf in main.ts): the page
  * the renderer made is shown in a web view of its own that runs no scripts, under the same offline rules, with
- * pictures and fonts from quire://app/ only, and printed onto pages with WebKit's own print output.
+ * pictures and fonts from fen://app/ only, and printed onto pages with WebKit's own print output.
  */
 final class Printer: NSObject, WKNavigationDelegate {
 	/** Paper sizes, in points, portrait. */

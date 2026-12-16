@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 import WebKit
 
 /**
- * The one WKWebView, showing quire://app/index.html: the scheme handler serves the page, the bridge answers it, and
+ * The one WKWebView, showing fen://app/index.html: the scheme handler serves the page, the bridge answers it, and
  * the lockdown keeps it offline. The page is not loaded until the offline rules are in place.
  */
 final class PageViewController: UIViewController {

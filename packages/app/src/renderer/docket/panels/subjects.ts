@@ -1,6 +1,6 @@
 /**
  * Subjects (Mod+4 in the Legal layout; "units" in the code): pinned and recent notes, then the folders tagged as subjects and topics, each with
- * its notes, A–Z (numbers in order). Tags are kept in .quire/units.json (units-store.ts); other folders are
+ * its notes, A–Z (numbers in order). Tags are kept in .fen/subjects.json (subjects-store.ts); other folders are
  * not shown here (Homebase › Files lists everything). Enter opens a note, or opens and closes a folder (the arrow shows
  * which). On a row, N makes a new note there and T a new topic, both asking for the name first; each
  * opened folder ends with "+ New note" (and a subject with "+ New topic"); → offers renaming, moving, pinning, archiving and deleting. The

@@ -52,7 +52,7 @@ ratio/held), **Legal Core** (shared authorities store across notes).
    still retypes the rule and authority they already have in their notes.
 
 ### Recommendations
-- **Scaffold types** (built-in, editable files in `.quire/scaffolds/`): Case brief (citation, court,
+- **Scaffold types** (built-in, editable files in `.fen/scaffolds/`): Case brief (citation, court,
   judges, procedural history, facts, issues, held, ratio, obiter, dissent, *significance / use for*),
   Statute section (text, elements, defined terms, interpreting cases), Principle (elements, each with
   authorities), Lecture note (date, recording link, slide link), **Exam issue** (trigger facts, rule,
@@ -103,7 +103,7 @@ are unsupported.
 ### Current state (verified in code)
 - Dropping a PDF stores it in `attachments/` and inserts `[[x.pdf]]` (smoke test covers this), but it
   **cannot be opened in Fen**.
-- `quire://app/vault/…` serves **images only** (`packages/app/src/main/main.ts`, the `parts[0] === 'vault'`
+- `fen://app/vault/…` serves **images only** (`packages/app/src/main/main.ts`, the `parts[0] === 'vault'`
   branch) and `serve()` reads the whole file into memory.
 - CSP: `object-src 'none'`, `frame-src 'none'`, `worker-src 'none'`. Chromium's built-in PDF viewer is
   therefore unavailable (and should stay so: it is an extension surface outside the offline audit).
@@ -117,8 +117,8 @@ stay plain Markdown, which matches Fen's plain-files rule).
 ### Design
 - **Bundle pdf.js** (Apache-2.0, add to `THIRD_PARTY_NOTICES`) and add a `PdfView` tab: canvas + text
   layer, thumbnails, find, zoom.
-- **Security / offline**: serve `pdf.worker.mjs` from `quire://app` and relax CSP to
-  `worker-src 'self' quire://app` (or run without a worker for small files). Set `isEvalSupported: false`
+- **Security / offline**: serve `pdf.worker.mjs` from `fen://app` and relax CSP to
+  `worker-src 'self' fen://app` (or run without a worker for small files). Set `isEvalSupported: false`
   (CVE-2024-4367 path; recent pdf.js removed the eval) and `enableScripting: false`; no XFA; links inside
   the PDF go nowhere external. Extend `offline-audit.mjs` to scan the pdf.js bundle with an allow-list.
 - **Protocol**: allow `application/pdf` (and the media types below) on the vault route, streamed with Range
@@ -136,7 +136,7 @@ stay plain Markdown, which matches Fen's plain-files rule).
 ## 5. Lecture video (and audio) embeds
 
 ### Current state
-`media-src 'self' quire://app blob:` is already in the CSP, but the vault route refuses non-images and has
+`media-src 'self' fen://app blob:` is already in the CSP, but the vault route refuses non-images and has
 no Range support, so a 1–2 GB lecture recording would be read whole into memory and could not seek.
 Remote players (YouTube, Echo360 streams) are impossible by design and should stay so: **download first**.
 

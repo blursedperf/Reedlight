@@ -38,7 +38,7 @@ enum Lockdown {
 	}
 }
 
-/** The navigation and UI delegate: refuses leaving quire://app/, new windows and permission requests. */
+/** The navigation and UI delegate: refuses leaving fen://app/, new windows and permission requests. */
 final class LockdownDelegate: NSObject, WKNavigationDelegate, WKUIDelegate {
 	/** Navigations refused, for the smoke checks (PLAN Phase 1: blocked requests = 0). */
 	private(set) var refused: [String] = []

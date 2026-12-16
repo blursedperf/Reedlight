@@ -1,5 +1,5 @@
 /**
- * Serving homebase files over quire://app/vault/: pictures, PDFs, audio, video and captions. Files are
+ * Serving homebase files over fen://app/vault/: pictures, PDFs, audio, video and captions. Files are
  * streamed from disk (lecture recordings run to gigabytes) and byte ranges are honoured, which media
  * elements need in order to seek. Everything else in the homebase (notes, scripts, HTML) is refused: the
  * page reads notes through the fs bridge, never as URLs.

@@ -127,7 +127,7 @@ struct AppFiles {
 
 	/**
 	 * The decoded parts of the URL's path, or nil if one is unsafe: empty, `.`, `..`, or holding NUL, `\` or `/`
-	 * (an encoded slash). `quire://app/` has no parts.
+	 * (an encoded slash). `fen://app/` has no parts.
 	 */
 	static func parts(of url: URL) -> [String]? {
 		var path = URLComponents(url: url, resolvingAgainstBaseURL: false)?.percentEncodedPath ?? ""

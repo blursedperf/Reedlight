@@ -40,7 +40,7 @@ Where the plan (`docs/docket/PLAN.md`) meets the real codebase, and what was dec
 
 13. **Command ids keep Fen's existing form** (`app:new-note`, `editor:toggle-bold`, `<pluginId>:<name>`)
     rather than the plan's `core.note.new` / `plugin.<id>.<name>`. Renaming would break saved hotkeys in
-    `.quire/hotkeys.json` and any plugin calling `executeCommandById`. `source` ("core" or "plugin:<id>") and
+    `.fen/hotkeys.json` and any plugin calling `executeCommandById`. `source` ("core" or "plugin:<id>") and
     `section` carry the grouping the dotted names were for.
 14. **`title` is `name`, `defaultShortcut` is `hotkeys`** (the existing field names, kept for plugins). The plan's
     other fields are new optional fields on `Command`: `aliases`, `keywords`, `section`, `context`, `when`,
@@ -61,7 +61,7 @@ Where the plan (`docs/docket/PLAN.md`) meets the real codebase, and what was dec
 
 ## Phase 2
 
-20. **Feature flag**: Settings → Appearance → Docket → "Use the Docket (preview)" (`docket` in `.quire/app.json`,
+20. **Feature flag**: Settings → Appearance → Docket → "Use the Docket (preview)" (`docket` in `.fen/app.json`,
     off by default). Off, nothing of the Docket is built and Mod+P opens the command palette as before. On,
     Mod+P opens the Docket and the palette's default shortcut is removed (its commands are the `>` prefix).
 21. **Esc in steps**: actions → results; panel or tabs → input; text in the input → cleared (back to the panel);
@@ -99,7 +99,7 @@ Where the plan (`docs/docket/PLAN.md`) meets the real codebase, and what was dec
     of the first match with the words marked. Ranking: a cheap score for every match (use, same folder or
     unit, name matching), then the costly checks (whole phrase present, match near the top) for the best
     300 only, which keeps keystrokes inside the budget when thousands of notes match.
-31. **Use is recorded in `.quire/usage.json`**: note paths and command ids with a count and the last time,
+31. **Use is recorded in `.fen/usage.json`**: note paths and command ids with a count and the last time,
     no note text. Frecency halves every week. This is on disk like `workspace.json` (which already lists
     open notes); the locking phase must decide whether locked notes' paths may appear there.
 32. **Context**: notes in the same folder as the open note rank higher than notes in the same unit (top
@@ -134,7 +134,7 @@ Where the plan (`docs/docket/PLAN.md`) meets the real codebase, and what was dec
     jurisdiction and sections; secondary sources: journal articles and books in footnotes. Short titles
     defined with ('…') count later uses as occurrences. Jurisdiction comes from the court or report series.
     A case or Act found without a citation (or year and jurisdiction) is **unconfirmed**.
-39. **Confirm and merge decisions** are kept in `.quire/authorities.json` by authority key (kind and name),
+39. **Confirm and merge decisions** are kept in `.fen/authorities.json` by authority key (kind and name),
     not by note, so they apply in every note. No note text or paths are stored.
 40. **"Every note citing this"** uses the index's candidates (notes containing all words of the name), then
     detects authorities in just those, a hundred at a time so the window stays responsive.

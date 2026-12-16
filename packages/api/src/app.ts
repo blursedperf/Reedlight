@@ -563,7 +563,7 @@ export interface AppConfig {
 	touchDensity?: 'compact' | 'comfortable' | 'spacious';
 	/** How tightly rows and cells are spaced in Markdown tables (live preview and reading view). */
 	tableDensity: 'compact' | 'comfortable' | 'spacious';
-	/** Installed CSS theme (folder name in .quire/themes), or empty. */
+	/** Installed CSS theme (folder name in .fen/themes), or empty. */
 	cssTheme: string;
 	enabledSnippets: string[];
 	/** The Docket (always on; false only while tests take it down and build it again). */

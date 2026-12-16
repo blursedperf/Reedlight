@@ -1,6 +1,6 @@
 /**
  * What was used, how often and how lately: notes opened and commands run, for ranking search results.
- * Kept in `.quire/usage.json` (names and counts only, no note text), like the open tabs in workspace.json.
+ * Kept in `.fen/usage.json` (names and counts only, no note text), like the open tabs in workspace.json.
  */
 import { Events } from './events';
 

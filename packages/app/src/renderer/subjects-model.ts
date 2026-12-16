@@ -1,5 +1,5 @@
 /**
- * Which folders are units: subjects (units) and the topics inside them. Kept by path in `.quire/units.json`
+ * Which folders are units: subjects (units) and the topics inside them. Kept by path in `.fen/subjects.json`
  * ({ "Torts": "subject", "Torts/Negligence": "topic" }); the folders themselves are untouched. Pure functions
  * here (paths only), tested on their own; the store that loads and saves them is units-store.ts.
  */

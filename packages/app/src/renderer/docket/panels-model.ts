@@ -209,7 +209,7 @@ export function withTemplate(list: HomebaseTemplate[], t: HomebaseTemplate): Hom
 
 /**
  * Folders, as homebase paths, that are safe to make in a new homebase: relative, no "." or ".." parts, nothing hidden
- * (".quire"), no backslashes or drive letters. Others are left out.
+ * (".fen"), no backslashes or drive letters. Others are left out.
  */
 export function safeFolders(v: unknown): string[] {
 	const out: string[] = [];

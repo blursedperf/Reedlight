@@ -23,18 +23,18 @@ Decided with the user on 2026-11-25. Notes and folders can be locked; locked not
   homebase key (AES-GCM). A wrong passphrase fails the authentication check; nothing is compared directly.
 - **Recovery key**: 200 random bits shown as 8 groups of 5 letters and digits (no 0, O, 1 or I); it wraps the homebase key
   the same way (its own salt). Using it lets you set a new passphrase.
-- **`.quire/lock.json`**: format version, KDF parameters, the two wrapped keys, and the lists of locked
+- **`.fen/lock.json`**: format version, KDF parameters, the two wrapped keys, and the lists of locked
   folders. No note names beyond the locked folders' paths; no key or passphrase.
 - **A locked note on disk** keeps its file name and `.md` extension (so links and folders still work) and
   holds a short readable header for other apps, then the ciphertext:
 
   ```
   ---
-  quire-locked: 1
+  fen-locked: 1
   ---
-  This note is encrypted by Fen. Open it in Fen to read it.
+  This note is encrypted by Reedlight. Open it in Reedlight to read it.
 
-  <!-- quire-encrypted v1
+  <!-- fen-encrypted v3
   base64(iv ‖ ciphertext and tag)
   -->
   ```
@@ -93,7 +93,7 @@ off.** The passphrase stays the way in that always works; Face ID is a quicker w
   asked for. A passphrase change or recovery keeps the same homebase key, so the item stays good.
 - **Forgetting**: "Forget Face ID on this device", removing locking from the homebase, and forgetting the
   homebase on this device all delete the item.
-- **Bridge channels** (page ↔ Swift; only the main frame at quire://app/, as every channel):
+- **Bridge channels** (page ↔ Swift; only the main frame at fen://app/, as every channel):
   `lock:biometry` (what the device has: none, Face ID, Touch ID), `lock:biometryEnrol(raw)`,
   `lock:biometryUnlock()` → the raw key, or null when cancelled or gone, and `lock:biometryForget()`. Each acts
   on the open homebase only; the page never names another.

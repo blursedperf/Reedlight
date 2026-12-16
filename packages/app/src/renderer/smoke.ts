@@ -8275,7 +8275,7 @@ async function titleChecks(app: App, check: CheckFn): Promise<void> {
 /**
  * The iPhone's screens (docs/mobile/PLAN.md, Phase 2), in an iPhone-sized window: portrait, the Docket's sheet,
  * writing with the keyboard up (its room left empty: a snapshot of the page does not show the system keyboard),
- * Open tabs, a long-press menu and settings. References in test/visual/ios/ (npm run shots:ios -w @quire/ios).
+ * Open tabs, a long-press menu and settings. References in test/visual/ios/ (npm run shots:ios -w @fen/ios).
  */
 async function runPhoneShots(app: App): Promise<void> {
 	const shot = async (name: string) => { await sleep(400); await app.host.app.capture?.(name); };
@@ -8335,7 +8335,7 @@ async function runPhoneShots(app: App): Promise<void> {
 }
 
 /**
- * The App Store's screenshots (iPhone and iPad, npm run shots:store -w @quire/ios): a small law homebase (Torts as a
+ * The App Store's screenshots (iPhone and iPad, npm run shots:store -w @fen/ios): a small law homebase (Torts as a
  * subject, a case brief, an outline with flashcards, the AGLC4 example essay) shown at its best, in light mode. Each
  * screen is taken at the store's sizes by the native test; nothing here is compared with references.
  */

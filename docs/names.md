@@ -22,19 +22,19 @@ has landed (its *Status* says *done*):
 
 | Thing | Visible name now | Code name now | New name (visible / code) | Earlier names, all to go | Step | Status |
 |---|---|---|---|---|---|---|
-| The app | Reedlight | `fen` (`@fen/*`, `window.fen`, `fen://app/`, `FEN_*`) | Reedlight / `reedlight` (`@reedlight/*`, `window.reedlight`, `reedlight://app/`, `REEDLIGHT_*`) | Quire, Docketeer, Caselore, Obiterism, Fen | 4.6 | to do |
-| CSS tokens | | `--fen-*` | `--rl-*` | `--ob-*`, `--doom-*` | 2.4, 4.6 | to do |
-| Settings folder and file | | `…/Fen/fen.json`, `Fen Dev` | `…/Reedlight/settings.json`, `Reedlight Dev` | `Obiterism`, `Caselore`, `Docketeer`, `Quire`; `obiterism.json`, `quire.json` | 2.2, 4.6, 5.1 | to do |
+| The app | Reedlight | `fen` (`@fen/*`, `window.fen`, `fen://app/`, `FEN_*`) | Reedlight / `reedlight` (`@reedlight/*`, `window.reedlight`, `reedlight://app/`, `REEDLIGHT_*`) | Quire, Docketeer, Caselore, Obiterism, Fen | 2.1, 4.6 | 2.1 done (no aliases for the old names) |
+| CSS tokens | | `--fen-*` | `--rl-*` | `--ob-*`, `--doom-*` | 2.4, 4.6 | 2.4 done (no fallbacks) |
+| Settings folder and file | | `…/Fen/fen.json`, `Fen Dev` | `…/Reedlight/settings.json`, `Reedlight Dev` | `Obiterism`, `Caselore`, `Docketeer`, `Quire`; `obiterism.json`, `quire.json` | 2.2, 4.6, 5.1 | 2.2 done (nothing copied from old folders) |
 | A folder of notes | pond | `homebase`, `pond` (and `vault` in our own words) | trove / `trove` | homebase | 4.4 | to do |
-| Its config folder | | `.fen/` | `.reedlight/` | `.obiterism/`, `.quire/` | 2.2, 4.6 | to do |
+| Its config folder | | `.fen/` | `.reedlight/` | `.obiterism/`, `.quire/` | 2.2, 4.6 | 2.2 done (old folders ignored) |
 | The tray | Jetty | `docket` (`Docket`, `docket/`, `docket-*` CSS, `app:docket*`) | Jetty / `jetty` | Docket | 4.1 | to do |
 | Its sections | plank | `panel` (`DocketPanel`, `registerDocketPanel`, `panels.json`) | plank / `plank` (`JettyPlank`, `registerJettyPlank`, `planks.json`) | panel | 4.2 | to do |
-| Top folders you mark | stash | `subject`, `unit` (`subjects.json`, `core:subjects`, `core:units`) | stash / `stash` (`stashes.json`, `core:stashes`) | subject, unit | 4.3 | to do |
+| Top folders you mark | stash | `subject`, `unit` (`subjects.json`, `core:subjects`) | stash / `stash` (`stashes.json`, `core:stashes`) | subject, unit | 2.2, 4.3 | 2.2 done (`units.json`, `core:units` gone) |
 | The tasks plugin | Task Docket | `task-docket` | Tasks / `tasks` | | 4.5 | to do |
-| Locked notes | | `fen-locked`, AAD `fen-note-v3` (v1 `quire-…`, v2 `obiterism-…` still read) | `reedlight-locked`, AAD `reedlight-note-v1` (one format) | the v1 and v2 formats | 2.3, 4.6 | to do |
-| Linux package and command | | `fen` | `reedlight` | `quire`, `docketeer`, `caselore`, `obiterism` | 2.6, 5.2 | to do |
+| Locked notes | | `fen-locked`, AAD `fen-note-v3` | `reedlight-locked`, AAD `reedlight-note-v1` (one format) | the v1 and v2 formats | 2.3, 4.6 | 2.3 done (only the current format is read) |
+| Linux package and command | | `fen` | `reedlight` | `quire`, `docketeer`, `caselore`, `obiterism` | 2.6, 5.2 | 2.6 done (no replaces list) |
 | Desktop app id | | `io.github.blursedperf.fen` | `io.github.blursedperf.reedlight` | | 5.3 | to do |
-| iOS bundle id and iCloud container | | `io.github.blursedperf.fen`, `iCloud.io.github.blursedperf.fen` | `io.github.blursedperf.reedlight`, `iCloud.io.github.blursedperf.reedlight` | `…obiterism` container | 2.2, 5.4 | to do |
+| iOS bundle id and iCloud container | | `io.github.blursedperf.fen`, `iCloud.io.github.blursedperf.fen` | `io.github.blursedperf.reedlight`, `iCloud.io.github.blursedperf.reedlight` | `…obiterism` container | 2.2, 5.4 | 2.2 done (the Mac no longer looks there) |
 | Xcode project | | `packages/ios/Fen/`, `FenTests/` | `packages/ios/Reedlight/`, `ReedlightTests/` | | 5.5 | to do |
 
 When a step lands, set its rows to *done* and move the new name into the *now* columns.

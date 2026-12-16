@@ -26,8 +26,8 @@ Read this section before every phase.
 2. **The desktop app must not change behaviour.** `npm test` and `npm run smoke` must stay green on Linux after
    every commit. Changes to `HostBridge` (`packages/api/src/host.ts`) are **additive and optional**, and you
    update the Electron host (`packages/app/src/main/preload.ts`, `main.ts`) in the same commit.
-3. **`host.ts` is the contract.** The renderer, `@quire/api` and the plugins talk to the system only through
-   `window.quire`. Keep it that way. Don't import platform code into the renderer.
+3. **`host.ts` is the contract.** The renderer, `@fen/api` and the plugins talk to the system only through
+   `window.fen`. Keep it that way. Don't import platform code into the renderer.
 4. **Match the house style.** Use tabs, TypeScript strict, and Australian/British spelling in UI text and docs
    ("colour", "licence"). Keep the short, plain doc comments used across the codebase.
 5. **Small commits.** Make one commit per task, with a message saying what changed and why. Don't push tags,
@@ -48,22 +48,22 @@ Read this section before every phase.
 
 | Path | What it is | Relevance |
 |---|---|---|
-| `packages/api/src/host.ts` | `HostBridge`, `HostFs`, `getHost()` (reads `globalThis.quire`) | The interface the iOS host implements |
-| `packages/app/src/main/preload.ts` | The desktop bridge: `window.quire` over Electron IPC (~25 calls) | Reference for every method's behaviour |
-| `packages/app/src/main/main.ts` | Main process: IPC handlers, the `quire://app/` protocol, `lockDown()` network block, CSP header | Port its responsibilities to Swift |
-| `packages/app/src/main/vault-files.ts` | Serves homebase files over `quire://app/vault/` with Range support; `vaultType()` allow-list | Port to Swift |
+| `packages/api/src/host.ts` | `HostBridge`, `HostFs`, `getHost()` (reads `globalThis.fen`) | The interface the iOS host implements |
+| `packages/app/src/main/preload.ts` | The desktop bridge: `window.fen` over Electron IPC (~25 calls) | Reference for every method's behaviour |
+| `packages/app/src/main/main.ts` | Main process: IPC handlers, the `fen://app/` protocol, `lockDown()` network block, CSP header | Port its responsibilities to Swift |
+| `packages/app/src/main/homebase-files.ts` | Serves homebase files over `fen://app/vault/` with Range support; `vaultType()` allow-list | Port to Swift |
 | `packages/app/src/main/homebase-layout.ts`, `example.ts`, `fonts.ts` | New-homebase layout, example homebase, system fonts | Port (fonts: bundled only) |
 | `packages/app/build.mjs` | Builds `dist/renderer/` (renderer.js, modules/ shims, import map, index.html, csp.txt, pdf/, fonts/), bundles plugins and the example | Reuse; add an iOS target |
-| `packages/app/src/renderer/main.ts` | Renderer entry; calls `getHost()` synchronously at start | Needs `window.quire` installed **before** it loads |
+| `packages/app/src/renderer/main.ts` | Renderer entry; calls `getHost()` synchronously at start | Needs `window.fen` installed **before** it loads |
 | `packages/api/src/util.ts` → `Platform` | Hard-coded desktop flags (`isMobile: false`, `isIosApp: false`, …); `isMacOS` from the UA | Must come from the host on iOS (an iPhone's UA also matches `/Mac OS X/`) |
-| `packages/api/src/workspace.ts:1359`, `app.ts:715` | Save and load `.quire/workspace.json` (pane layout) | Needs a separate file per device |
+| `packages/api/src/workspace.ts:1359`, `app.ts:715` | Save and load `.fen/workspace.json` (pane layout) | Needs a separate file per device |
 | `packages/app/src/renderer/tiling.ts`, `docket/` | Panes and the Docket | Compact layout on iPhone |
 | `packages/api/src/lock/` | Locked notes (Web Crypto) | Works in WKWebView; locking on background is new |
 | `plugins/aglc4`, `plugins/task-docket` | Built-in plugins | Bundled. AGLC4 exports write into the homebase with `vault.createBinary` |
 | `scripts/offline-audit.mjs` | Fails the build on network code | Extend to Swift and Xcode files |
 | `packages/app/src/renderer/smoke.ts` | End-to-end checks | Split into renderer checks and host checks; run on the simulator |
 
-Everything the renderer loads comes from **`quire://app/`**:
+Everything the renderer loads comes from **`fen://app/`**:
 
 - `index.html` (served with the CSP header)
 - `renderer.js`
@@ -83,7 +83,7 @@ The iOS shell must serve this same URL space.
 
 The earlier plan proposed Capacitor. The code points to something simpler:
 
-- The renderer needs a **single custom-scheme handler** that serves `quire://app/*`, including the homebase
+- The renderer needs a **single custom-scheme handler** that serves `fen://app/*`, including the homebase
   and plugins.
 - The bridge is about 25 calls.
 
@@ -91,7 +91,7 @@ A plain Swift app gives full control of both, with no third-party dependencies a
 It would have:
 
 - one `WKWebView`;
-- a `WKURLSchemeHandler` for `quire`;
+- a `WKURLSchemeHandler` for `fen`;
 - a `WKScriptMessageHandlerWithReply` for the bridge.
 
 Capacitor serves its own scheme from its own handler, which makes `/vault/` and `/plugins/` awkward to serve.
@@ -104,16 +104,16 @@ Capacitor serves its own scheme from its own handler, which makes `/vault/` and 
 
 ```
 packages/ios/
-  package.json            workspace "@quire/ios": scripts build, test (vitest for web/), build:xcode (macOS only)
+  package.json            workspace "@fen/ios": scripts build, test (vitest for src/), build:xcode (macOS only)
   build.mjs               runs packages/app's renderer build with an iOS target, copies output into Fen/Resources/app/
-  web/
-    boot.ts               entry: asks native for host info, installs window.quire, then import('/renderer.js')
-    host.ts               HostBridge over webkit.messageHandlers.quire (request/reply), event subscriptions
+  src/
+    boot.ts               entry: asks native for host info, installs window.fen, then import('/renderer.js')
+    host.ts               HostBridge over webkit.messageHandlers.fen (request/reply), event subscriptions
     host.test.ts          unit tests with a fake native side
   Fen/              Xcode project (universal iPhone + iPad)
     App/                  app lifecycle, scene, window, WKWebView setup
     Bridge/               message handler: dispatch by channel name, mirrors preload.ts
-    Scheme/               QuireSchemeHandler: quire://app/* (bundle, plugins, vault with Range, CSP header)
+    Scheme/               FenSchemeHandler: fen://app/* (bundle, plugins, vault with Range, CSP header)
     Homebase/             HomebaseFS (all HostFs calls), bookmarks, NSFileCoordinator, change watching, conflicts
     Lockdown/             WKContentRuleList, navigation and UI delegates
     Resources/app/        build output (git-ignored)
@@ -121,28 +121,28 @@ packages/ios/
 ```
 
 Add `packages/ios` to the root `workspaces`. Root `npm test` must still pass on Linux, so iOS's own test
-script runs the `web/` unit tests only. Xcode steps live behind `npm run build:xcode`, which exits with a
+script runs the `src/` unit tests only. Xcode steps live behind `npm run build:xcode`, which exits with a
 clear message off macOS.
 
 ### 2.3 Boot order
 
-`getHost()` must find `window.quire` the moment `renderer.js` runs, and the desktop preload fills it
+`getHost()` must find `window.fen` the moment `renderer.js` runs, and the desktop preload fills it
 synchronously (`sendSync('host:info')`). On iOS:
 
 1. `index.html` loads `/boot.js` before the renderer. This is an iOS-only `index.html`, generated by the build
    with the same CSP. `boot.js` is `'self'`, so the CSP already allows it.
 2. `boot.ts` awaits `native('host:info')`, which returns platform, appVersion, vault, flags and form factor.
-3. `boot.ts` sets `globalThis.quire` to the full bridge, then calls `await import('/renderer.js')`.
+3. `boot.ts` sets `globalThis.fen` to the full bridge, then calls `await import('/renderer.js')`.
 
 ### 2.4 Bridge protocol
 
-- **JavaScript to native:** `webkit.messageHandlers.quire.postMessage({ channel, args })` returns a promise
+- **JavaScript to native:** `webkit.messageHandlers.fen.postMessage({ channel, args })` returns a promise
   (`WKScriptMessageHandlerWithReply`). Channel names are the same as the desktop IPC (`fs:read`,
   `app:recent`, …), so `preload.ts` is the reference.
 - **Binary data:** base64 in both directions for `readBinary` and `writeBinary`. Large media is never sent over
-  the bridge: the renderer already loads it from `quire://app/vault/`.
+  the bridge: the renderer already loads it from `fen://app/vault/`.
 - **Native to JavaScript events** (`fs:events`, `app:system-lock`, `app:before-quit`): native calls
-  `evaluateJavaScript("window.__quireNative.emit(name, payload)")`. `boot.ts` defines that function, and it
+  `evaluateJavaScript("window.__fenNative.emit(name, payload)")`. `boot.ts` defines that function, and it
   only calls handlers that were registered.
 - Every native handler validates its arguments' types and refuses unknown channels.
 
@@ -187,53 +187,24 @@ synchronously (`sendSync('host:info')`). On iOS:
 iOS apps always have network access, so enforcement is in layers:
 
 - A `WKContentRuleList` blocks every `http(s)`, `ws(s)` and `ftp` load, and blocked loads are logged.
-- The scheme handler serves only `quire://app/`.
+- The scheme handler serves only `fen://app/`.
 - The same CSP as desktop, served as a header on `index.html`.
-- `WKNavigationDelegate` refuses any navigation that isn't to `quire://app/`, and `WKUIDelegate` refuses new
+- `WKNavigationDelegate` refuses any navigation that isn't to `fen://app/`, and `WKUIDelegate` refuses new
   windows.
 - The `data:`/`blob:` rules match desktop.
 - Every permission request is refused.
 - No `NSAppTransportSecurity` exceptions.
 - The audit fails the build on network APIs in Swift (see Phase 1).
 
-### 2.8 The new name: Fen
+### 2.8 Names
 
-The app was renamed from **Quire** to **Docketeer** as the first task of Phase 0, because another app already
-uses the name Quire, and then from **Docketeer** to **Caselore** (2026-11-28), because a Docker tool already uses
-the name Docketeer (`decisions.md` §12), and then to **Fen** (2026-11-29), because a phone case shop is
-called Caselore (`decisions.md` §13). The list below was written for the first rename; the others followed it.
-
-**Rename now (everything a user sees):**
-
-- `productName`, the window title, the welcome screen, About and notices;
-- `README.md`, `PLAN.md` and `docs/`;
-- `electron-builder.json` (product name, `appId`, artifact names) and the release names;
-- the example homebase folder ("Quire example" became "Docketeer example", then "Caselore example", now
-  "Fen example");
-- the iOS display name and bundle id;
-- `"name"` in the root `package.json` (`fen-workspace`).
+What each thing is called is in [docs/names.md](../names.md); the rename history is in git.
 
 **Icons:**
 
 - Both icons come from `docs/design/app-icon-source.jpeg` (the reeds), rendered by
   `scripts/app-icon.swift`: `packages/app/packaging/icon.png` (rounded, transparent corners) and the full-bleed,
   opaque 1024 px App Store icon in the Xcode asset catalogue (iOS applies its own mask).
-
-**Keep for now (internal names a user never sees):** `@quire/api`, the `quire://` scheme, `window.quire`
-and the `.quire/` folder in every homebase. Renaming `.quire/` would cut every existing homebase off from its
-settings, units, hotkeys and layout. Record this in `docs/mobile/decisions.md`. If the user later wants these
-renamed, that needs a migration: read `.quire/` when `.fen/` is missing and move it, and give plugins an
-alias for `@quire/api`.
-
-**Migration that is needed now:** Electron names its user-data folder after the app. After the rename, the
-app-level config, recent homebases and the example homebase's location move to a new folder. On first launch,
-if the Fen user-data folder is empty and a Caselore, Docketeer or Quire one exists, copy its config
-across. Add a test for this. Also check for a "Caselore example", "Docketeer example" or "Quire example" folder in
-Documents and keep using it if it
-exists.
-
-**Left to the user:** renaming the GitHub repository (GitHub redirects the old URL) and the old release
-artifacts.
 
 ---
 
@@ -256,9 +227,9 @@ with a Magic Keyboard?
       `target: 'safari17'` instead of `chrome130`, the iOS `index.html` with `/boot.js` (§2.3), and output
       to `Fen/Resources/app/`. Refactor `packages/app/build.mjs` into a reusable function rather than
       copying it.
-- [x] Swift shell: one scene, one `WKWebView`, and `QuireSchemeHandler` serving bundled files for
-      `quire://app/*` with the CSP header on `index.html`. Start the page at `quire://app/index.html`.
-- [x] `web/boot.ts` and `web/host.ts`, with an **in-memory `HostFs`** seeded from the bundled example
+- [x] Swift shell: one scene, one `WKWebView`, and `FenSchemeHandler` serving bundled files for
+      `fen://app/*` with the CSP header on `index.html`. Start the page at `fen://app/index.html`.
+- [x] `src/boot.ts` and `src/host.ts`, with an **in-memory `HostFs`** seeded from the bundled example
       homebase. Add enough of `app.*` to open it (`recentVaults`, `getConfig`/`setConfig` in
       `UserDefaults`, `dictionary`, `notices`). The Swift shell answers the channels listed in
       `packages/ios/README.md`.
@@ -298,9 +269,9 @@ that editing feels right, or decides what changes. Stop here and report.
       Also a file presenter and a 20-second rescan while open (decisions.md §5); to check on a device with iCloud.
 - [x] Conflicts: `fs.conflicts()`, the `conflict` write error, saving a conflict copy, and the Docket UI
       (§2.6). iCloud's own conflict versions are to be checked on a device (the simulator has no iCloud).
-- [x] `quire://app/vault/<path>` with the `vaultType()` allow-list and HTTP Range (206) responses, ported from
-      `vault-files.ts`. Seeking in a real recording is to be tried on a device.
-- [x] `quire://app/plugins/<id>/<file>`: built-in plugins only. `plugins.list()` returns the built-ins, and
+- [x] `fen://app/vault/<path>` with the `vaultType()` allow-list and HTTP Range (206) responses, ported from
+      `homebase-files.ts`. Seeking in a real recording is to be tried on a device.
+- [x] `fen://app/plugins/<id>/<file>`: built-in plugins only. `plugins.list()` returns the built-ins, and
       the loader skips manifests with `isDesktopOnly: true` on iOS.
 - [x] Assets:
       - `dictionary`, `notices` and `pdfAsset` read from the bundle.
@@ -390,7 +361,7 @@ hidden. Items the iPad also needs (export with Share, the PDF viewer, settings) 
 - [x] The simulator smoke run on an iPhone-sized window as well as the iPad-sized one. (Checks of what a phone
       leaves out on purpose say they are skipped there: `WIDE_ONLY` in `smoke.ts`.)
 - [x] Screenshots: iPhone viewports, portrait and with the keyboard up, with baselines in `test/visual/ios/`.
-      (`npm run shots:ios -w @quire/ios`, on a Mac: CI has no simulator. They found the tab menu offering splits,
+      (`npm run shots:ios -w @fen/ios`, on a Mac: CI has no simulator. They found the tab menu offering splits,
       settings in two cramped columns, and the tab's menu out of reach with the tab bar hidden: all fixed.)
 
 **Exit check:** all suites are green. **The user uses it daily on their iPhone for a week.** Stop and report.
@@ -473,6 +444,5 @@ are listed below.
 - [ ] Several windows on iPad (one homebase per window), or later?
 - [x] Sync: the owner uses **iCloud Drive**, not Syncthing (2026-11-27). Phase 1 is tested with iCloud Drive;
       Syncthing's conflict files are still recognised, but no Syncthing client is tested.
-- [x] Bundle id **`io.github.blursedperf.fen`**, the same as the desktop app (2026-11-27; renamed from
-      `…docketeer` to `…caselore` with the app on 2026-11-28, then to `…obiterism` on 2026-11-29). The App Store
-      name is still to settle in Phase 4.
+- [x] Bundle id **`io.github.blursedperf.fen`**, the same as the desktop app (2026-11-27; to become
+      `…reedlight`, step 5.4 of `REFACTOR_PLAN.md`). The App Store name is still to settle in Phase 4.

@@ -1,44 +1,15 @@
-# Fen for iPhone and iPad: decisions
+# Reedlight for iPhone and iPad: decisions
 
 Decisions made while working through [PLAN.md](PLAN.md), with the reason for each.
 
-## 1. The rename: what users see first (Phase 0), then the internal names (0.27.0)
+## 1. Names
 
-Everything a user sees says Fen: the window title, the welcome screen, settings, notices, the docs, the
-installers (`Fen-<version>-…`, the `fen` package and executable, app id
-`io.github.blursedperf.fen`) and the example homebase ("Fen example").
+What each thing is called, in the app and in the code, is in [docs/names.md](../names.md). Since 2026-12-16 there
+is one name per thing and no compatibility code for earlier names: the owner is the only user and starts fresh.
 
-**Phase 0 kept the internal names.** At first these kept the old name, because changing them without a migration
-would have broken what already existed: the `.quire/` folder in every homebase, `@quire/api`, the `quire://`
-scheme and `window.quire`, the locked-note format, `quire.json` and the `QUIRE_SMOKE_OUT` variable.
-
-**0.27.0 renamed them, with a migration.** That decision is replaced: the internal names are now Fen's, and
-the old ones keep working.
-
-| Now | Before | How the old name keeps working |
-|---|---|---|
-| `.fen/` in every homebase | `.quire/` | Moved to `.fen/` when a homebase opens and has no `.fen/` (`packages/api/src/vault.ts`) |
-| `.fen/subjects.json` | `units.json` | Moved to `subjects.json` the same way; the `core:units` panel id still means `core:subjects` |
-| `@fen/api` | `@quire/api` | The import map keeps `@quire/api` as an alias, so plugins built against it still load |
-| `fen://app/`, `window.fen` | `quire://app/`, `window.quire` | `window.quire` is kept as an alias of `window.fen` |
-| `fen.json` | `quire.json` | Copied across on launch when `fen.json` is missing (`packages/app/src/main/user-data.ts`) |
-| Locked notes in v3 (`fen-locked: 1`, `fen-encrypted v3`, `fen-note-v3`) | v2 (`obiterism-locked: 1`, `obiterism-encrypted v2`, `obiterism-note-v2`) and v1 (`quire-locked: 1`, `quire-encrypted v1`, `quire-note-v1`) | v2 and v1 notes are still read and unlocked, for good; notes are sealed as v3 when locked again |
-| `--fen-*` CSS tokens | `--doom-*` | The old tokens stay as fallbacks, so themes and snippets that use them still work |
-| `FEN_SMOKE_OUT` | `QUIRE_SMOKE_OUT` | Both are read; the new one wins |
-
-Never remove these aliases and migrations: homebases, plugins, themes and locked notes made before 0.27.0 depend
-on them. The AGLC4 plugin also keeps its manifest id, `aglc-citations`.
-
-**Moving across from the old names.** Electron names the user-data folder after the app, so it is now
-`Fen` (`~/.config/Fen`, `~/Library/Application Support/Fen`). On launch, when it has no
-`fen.json`, the settings are copied in from its own `quire.json` or, failing that, from an old `Caselore`,
-`Docketeer` or `Quire` folder, the newest name's first (`src/main/user-data.ts`). The old folders are left alone. Test runs skip this, so they never write the user's
-settings. A "Caselore example", "Docketeer example" or "Quire example" folder already in Documents keeps being opened as the
-example.
-
-**Packages.** The Arch and Debian packages are now `fen`, and declare that they replace and conflict with
-`quire`, `docketeer` and `caselore`, so installing one removes the others. On macOS each name has had its own
-bundle id, so an older app (Quire.app, Docketeer.app) stays until it is deleted.
+One lesson from the earlier renames still applies: **on iOS a new bundle id makes a new app**, with its own iCloud
+container. Ponds in the old app's iCloud folder are not seen by the new one until they are moved across, and
+deleting the old app can remove its iCloud folder's local copy, so move them first.
 
 ## 2. The web side of the shell (Phase 0)
 
@@ -50,8 +21,8 @@ bundle id, so an older app (Quire.app, Docketeer.app) stays until it is deleted.
 - **The example homebase is sent to the page once** (`example:files`, about 0.9 MB as base64) and held in memory.
   *(Phase 0 only: from Phase 1 the homebase is a folder on disk, and the example is copied into the app's
   Documents folder; `example:files` and the in-memory homebase are gone.)*
-  The CSP's `connect-src 'none'` rules out fetching it from `quire://app/`. Media still loads from
-  `quire://app/vault/`, which the shell serves from the bundled example in Phase 0, so files added in memory
+  The CSP's `connect-src 'none'` rules out fetching it from `fen://app/`. Media still loads from
+  `fen://app/vault/`, which the shell serves from the bundled example in Phase 0, so files added in memory
   (an AGLC4 Word export, say) cannot be opened as media until Phase 1.
 - **Not in the host yet:** `formFactor` and the `Platform` flags (Phase 1 task), `openExample`, picking
   and opening homebases, and `printToPdf`. Settings → Fonts lists only the shipped fonts.
@@ -65,7 +36,7 @@ PLAN §0 rule 8: the scheme handler is security-sensitive, so this was written b
 signed it off on 2026-11-26. It mirrors
 `registerProtocol()` and `lockDown()` in `packages/app/src/main/main.ts`.
 
-**`QuireSchemeHandler`** (`WKURLSchemeHandler` for `quire`):
+**`FenSchemeHandler`** (`WKURLSchemeHandler` for `fen`):
 
 - Only the host `app`; anything else answers 404.
 - The path is split on `/` and each part percent-decoded. A part that is empty, `.`, `..`, or holds NUL, `\` or
@@ -86,9 +57,9 @@ signed it off on 2026-11-26. It mirrors
   sees them as it does on desktop.
 - Files are read off the main thread. A task that WebKit stopped is never answered (answering one crashes).
 
-**Bridge** (`WKScriptMessageHandlerWithReply`, name `quire`, in the page's content world):
+**Bridge** (`WKScriptMessageHandlerWithReply`, name `fen`, in the page's content world):
 
-- Messages are answered only from the main frame of `quire://app`; others are refused.
+- Messages are answered only from the main frame of `fen://app`; others are refused.
 - The message must be `{ channel: String, args: [Any] }`. Each channel checks its arguments' types. An unknown
   channel answers an error. The channels are the Phase 0 list in `packages/ios/README.md`.
 - `pdf:asset` and `spell:dictionary` take the desktop's checks unchanged (the kind and name pattern; the three
@@ -98,10 +69,10 @@ signed it off on 2026-11-26. It mirrors
 
 **Lockdown** (PLAN §2.7):
 
-- A `WKContentRuleList` that blocks every load, then lets through `^quire://app/`, `^data:` and `^blob:`
+- A `WKContentRuleList` that blocks every load, then lets through `^fen://app/`, `^data:` and `^blob:`
   (`ignore-previous-rules`). WebKit does not tell the app about loads a rule list blocks, so these are not
   logged; navigations refused by the delegate are.
-- `WKNavigationDelegate` allows only `quire://app/`; nothing is handed to other apps (no `openURL`).
+- `WKNavigationDelegate` allows only `fen://app/`; nothing is handed to other apps (no `openURL`).
 - `WKUIDelegate` refuses new windows and denies camera, microphone and motion permission requests.
 - Off: Safari's fraudulent-website warning (it asks a server), link previews, data detectors.
 - No `NSAppTransportSecurity` exceptions in `Info.plist`, and no Swift packages.
@@ -167,14 +138,14 @@ Drive (PLAN §6).
 - Every read and write goes through `NSFileCoordinator`, so iCloud is not halfway through changing a file
   while Fen reads or replaces it.
 - **Writes are atomic.** The new contents go to a temporary file beside the old one
-  (`.<name>.<uuid>.quire-tmp`, hidden, so `tree()` and watching skip it), which then replaces the old file.
+  (`.<name>.<uuid>.fen-tmp`, hidden, so `tree()` and watching skip it), which then replaces the old file.
   Missing parent folders are created. If anything fails, the temporary file is removed.
 - **`trash()`** uses `FileManager.trashItem`. Where the folder has no trash (some iCloud Drive and "On My iPad"
   folders), it moves the item to `<homebase>/.trash/` with a unique name and returns `true`.
 - **Nothing is overwritten silently.** Native remembers the modification time it last served or wrote for each
   file. A `write` to a file that changed on disk since then is refused with the error code `conflict`. The
   renderer then saves the editor's text as `<name> (conflict <date>).md` and shows a notice, so neither version
-  is lost. This applies to notes and attachments; the settings in `.quire/` stay last-write-wins, as on desktop
+  is lost. This applies to notes and attachments; the settings in `.fen/` stay last-write-wins, as on desktop
   (the pane layout gets a file per device, PLAN §2.6).
 
 ### iCloud Drive
@@ -189,7 +160,7 @@ Drive (PLAN §6).
   listed by a new optional `fs.conflicts()`. The Docket shows a notice and lets you keep one version or the other;
   the other version is removed only when you choose.
 
-### Serving homebase files (`quire://app/vault/`)
+### Serving homebase files (`fen://app/vault/`)
 
 - The same allow-list of types as desktop (`vaultType()`); everything else answers 403. Path checks as above.
 - **Byte ranges** (206, and 416 when unsatisfiable) ported from `parseRange()` with the same tests, so lecture
@@ -214,7 +185,7 @@ root, Range answers, conflict detection, a bookmark round trip.
   the page still never sees a real path.
 - **A new Generic homebase's panels come from the page.** `genericPanels()` lives in the renderer, so the iOS
   bridge sends it as JSON with `app:chooseVault`; native checks it is JSON, under 1 MB, and writes
-  `.quire/panels.json` only if the folder has none (as `applyHomebaseLayout()` on desktop).
+  `.fen/panels.json` only if the folder has none (as `applyHomebaseLayout()` on desktop).
 - **The app's Documents folder shows in Files** (`UIFileSharingEnabled`, `LSSupportsOpeningDocumentsInPlace`),
   so the example homebase can be seen and backed up there. This was a Phase 4 item, brought forward.
 
@@ -241,7 +212,7 @@ root, Range answers, conflict detection, a bookmark round trip.
 - **Only notes download by themselves.** The design said every pending file starts downloading. Notes do, as soon
   as the homebase is listed; pictures, PDFs and recordings download when they are opened (or shown), so a homebase
   with gigabytes of lecture recordings does not fill the device. Until it arrives, such a file answers 404 from
-  `quire://app/vault/`.
+  `fen://app/vault/`.
 - **Reading waits.** Opening a note that is still downloading waits up to a minute, then says it is still on its
   way. The search and link index know pending notes by name only, and take them in when the watcher reports them
   (an arrival counts as a change even when the file's time is the same).
@@ -259,7 +230,7 @@ root, Range answers, conflict detection, a bookmark round trip.
   *Changed after the owner's test:* the version was named by its saved time, which failed when several conflicts
   on one note were left unsettled (older ones could not be settled). It is now a token native keeps for iCloud's
   own `persistentIdentifier` of the version, stable while it is listed; a version whose contents are not on the
-  device says so. Settings in `.quire/` are not listed (they stay last-write-wins).
+  device says so. Settings in `.fen/` are not listed (they stay last-write-wins).
 - **Tested:** Syncthing completely in XCTests; for iCloud, refusing bad ids, since the simulator cannot make
   conflict versions. The first real iCloud conflict is part of the Phase 1 exit check.
 
@@ -381,7 +352,7 @@ The plan had the Docket pull down from the top. On the iPhone its handle sat jus
 ## 11. A touch screen's density is its own (Phase 2)
 
 The plan said a touch screen defaults to "spacious" when no density has been saved. But app settings live in the
-homebase (`.quire/app.json`), shared with the Mac through iCloud, and every change writes the whole file, so a
+homebase (`.fen/app.json`), shared with the Mac through iCloud, and every change writes the whole file, so a
 homebase used on a Mac always has a density saved, and the phone would never get its default. A touch screen
 (`pointer: coarse`) therefore reads and writes `touchDensity` instead, spacious until chosen; a computer keeps
 `density`. The Density setting edits whichever this screen uses (`app.densityKey()`).
@@ -391,48 +362,6 @@ Left out of the compact layout as well as tiling (`COMPACT_HIDDEN` in `compact.t
 page preview. The Hotkeys page (`SettingTab.shown()`), Vim key bindings, the Docket's peek/pinned mode and, on a
 touch phone, hover preview are not shown while compact; the Window section and the developer-tools note are not
 shown on iPhone and iPad at all.
-
-## 12. Docketeer becomes Caselore (2026-11-28)
-
-The name Docketeer is already taken by a Docker tool, so the owner chose **Caselore**. Names checked first and
-turned down because they were taken: Obiter (an AGLC4 add-in for Word), Ibid (a Mac and iPhone workspace, and a
-citation manager), Docketry (legal document software), Casewright (litigation support), Docketbook (an
-Australian company with an app of that name), Folio and Marginalia (notes apps).
-
-- **Everything a user sees says Caselore**, as in §1: the window, the installers (`Caselore-<version>-…`, the
-  `caselore` package and executable), app id and bundle id `io.github.blursedperf.caselore`, the example
-  homebase ("Caselore example"), the iOS project (`packages/ios/Caselore/`, `Caselore.xcodeproj`,
-  `CaseloreTests/`) and the docs.
-- **The internal names in §1 still say quire**, for the same reasons.
-- **Settings and the example come across** from Docketeer (and from Quire), as described under §1.
-- **On iOS, the new bundle id makes it a new app**: a build installed before the rename stays on the device as
-  Docketeer, with its own list of homebases. The homebases themselves (folders in iCloud Drive or On My
-  iPhone) are untouched; choose them again in Caselore.
-- **The GitHub repository is `blursedperf/caselore`** and the website is at `blursedperf.github.io/caselore/`
-  (renamed by the owner the same day; GitHub redirects the old repository address, but not the old website
-  address).
-- **Releases up to 0.25.4 are called Docketeer**; the first one called Caselore is the next.
-
-## 13. Caselore becomes Fen (2026-11-29)
-
-The name Caselore is already used by a phone case shop, so the owner chose **Fen**: an *obiter* remark
-(something said in passing), as in "witticism". Names looked at and turned down: Dictum (a medical notes app and
-a legal-tech start-up), Headnote (notes software for lawyers), Proviso, Writ and Seriatim (apps of those names),
-Orbiters (space apps), Obiterist (sounds like "obituarist"), Docketism, Decidendi and Obiteresque. Obiter itself
-was turned down earlier (§12).
-
-- **Everything a user sees says Fen**, as in §1: the window, the installers (`Fen-<version>-…`, the
-  `fen` package and executable), app id and bundle id `io.github.blursedperf.fen`, the example
-  homebase ("Fen example"), the iOS project (`packages/ios/Fen/`, `Fen.xcodeproj`,
-  `FenTests/`) and the docs.
-- **The internal names in §1 still say quire.**
-- **Settings and the example come across** from Caselore (then Docketeer, then Quire), as described under §1.
-  No release was ever called Caselore, so this only matters for builds made from source.
-- **On iOS the new bundle id makes it a new app**, as in §12.
-- **The GitHub repository is `blursedperf/obiterism`** (renamed by the owner on 2026-11-29) and the website is at
-  `blursedperf.github.io/obiterism/`. GitHub redirects the old repository addresses, but not the old website's, so
-  every link to the website uses the new address.
-- **Releases up to 0.25.4 are called Docketeer**; the first one called Fen is the next.
 
 ## Export compliance (encryption), 2026-11-29
 

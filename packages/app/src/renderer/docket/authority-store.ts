@@ -1,4 +1,4 @@
-/** What the user decided about unsure authorities (confirmed, merged), kept in .quire/authorities.json. */
+/** What the user decided about unsure authorities (confirmed, merged), kept in .fen/authorities.json. */
 import type { App, AuthorityDecisions } from '@fen/api';
 
 export class AuthorityStore {
