@@ -1,7 +1,7 @@
 # AGENTS.md — Reedlight
 
 ## 1. Project Overview
-Reedlight is a local-first, strictly offline Markdown notes app for law students built around plain `.md` folders (*troves*), a CodeMirror 6 live-preview editor, the keyboard-first **Jetty** tray with its **planks** and **stashes**, tiling panes, and an Obsidian-shaped plugin API. It runs as a desktop Electron app for macOS, Windows and Linux (`packages/app`) alongside an in-progress native Swift `WKWebView` iOS shell (`packages/ios`) and seven bundled plugins. Only the platform identities (app ids, iCloud container, Xcode project, settings folder) still say *Fen*, until Phase 5: see [`docs/names.md`](docs/names.md).
+Reedlight is a local-first, strictly offline Markdown notes app for law students built around plain `.md` folders (*troves*), a CodeMirror 6 live-preview editor, the keyboard-first **Jetty** tray with its **planks** and **stashes**, tiling panes, and an Obsidian-shaped plugin API. It runs as a desktop Electron app for macOS, Windows and Linux (`packages/app`) alongside an in-progress native Swift `WKWebView` iOS shell (`packages/ios`) and seven bundled plugins. Only the platform identities (app ids, iCloud container, Xcode project, Linux package) still say *Fen*, until Phase 5: see [`docs/names.md`](docs/names.md).
 
 ## 2. Tech Stack & Key Commands
 - **Monorepo & Language**: npm workspaces (`type: "module"`), TypeScript `^7.0.2` (`ESNext`/`ES2022`, `moduleResolution: "bundler"`, `strict`, `noUncheckedIndexedAccess`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `isolatedModules`).
@@ -12,7 +12,7 @@ Reedlight is a local-first, strictly offline Markdown notes app for law students
 
 ```bash
 npm run build       # Build all 7 built-in plugins and @reedlight/app
-npm start           # Build and launch Electron from source (uses Fen Dev settings)
+npm start           # Build and launch Electron from source (uses Reedlight Dev settings)
 npm run typecheck   # tsc --noEmit across all 10 workspaces
 npm run lint:css    # Validate --space-* / --text-* CSS tokens (scripts/css-lint.mjs)
 npm run audit       # Static offline/security check (scripts/offline-audit.mjs)
@@ -42,7 +42,7 @@ npm run bench       # Build and run scripts/bench.mjs
 - **Comments & Copy**: Concise JSDoc describing purpose; Australian/British spelling in UI text and docs (`colour`, `licence`, `notarised`).
 - **Naming**: [`docs/names.md`](docs/names.md) is the authority. One name per thing, the same in UI and code; no aliases, fallbacks or migrations for old names (no other users; decided 2026-12-16). Until a name's step in [`REFACTOR_PLAN.md`](REFACTOR_PLAN.md) has landed, new code uses its current code name and UI text uses its visible name. Never add compatibility code for an old name; remove existing shims only as the plan's steps say.
 - **Safe DOM & Styling**: Build DOM with helpers (`createDiv`, `createEl`, `textContent`)—never `innerHTML`, `outerHTML`, `insertAdjacentHTML`, or `eval`. Use `--space-*` and `--text-*` tokens for spacing and font sizes in `app.css` and plugin CSS.
-- **Isolation**: Tests must never modify user or *Fen Dev* settings files; `smoke.ts` verifies `settingsUntouched`.
+- **Isolation**: Tests must never modify user or *Reedlight Dev* settings files; `smoke.ts` verifies `settingsUntouched`.
 
 ## 5. Guardrails
 - **No new packages without asking**: Do not add or upgrade npm or Swift dependencies without explicit user approval.

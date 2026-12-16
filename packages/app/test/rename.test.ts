@@ -3,8 +3,8 @@ import { USER_DATA_NAME } from '../src/main/user-data';
 import { displayLocation, shortPath } from '../src/renderer/troves';
 
 describe('the rename from Fen to Reedlight', () => {
-	it('keeps the settings in the folder they were in', () => {
-		expect(USER_DATA_NAME).toBe('Fen');
+	it('keeps the settings in a folder named for the app', () => {
+		expect(USER_DATA_NAME).toBe('Reedlight');
 	});
 
 	it('shows the app\'s folders on iPhone and iPad by the new name, and nothing else changes', () => {

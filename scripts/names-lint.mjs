@@ -26,7 +26,6 @@ const ALLOW = [
 	[/^packages\/ios\/Fen\/Fen\.xcodeproj\//, /./, 'the Xcode project, managed by Xcode (5.5)'],
 	[/^packages\/ios\/(?:scripts\/build-xcode\.mjs|build\.mjs)$|^scripts\/offline-audit\.mjs$/, /'Fen'/, 'the Xcode project\'s folder and scheme (5.5)'],
 	[/^packages\/ios\/FenTests\//, /@testable import Fen$/, 'the Swift module (5.5)'],
-	[/./, /Fen Dev|USER_DATA_NAME = 'Fen'|toBe\('Fen'\)/, 'the settings folder (5.1)'],
 	[/./, /iCloud Drive › Fen|(?:iCloud Drive|On My iP(?:hone|ad)|deviceStorage\)?)\/Fen\b|"iCloud Drive", "Fen"|\[deviceStorage, "Fen"\]/, 'the app\'s iCloud and device folders, named by the app id (5.4)'],
 	[/^packages\/app\/src\/renderer\/troves\.ts$/, /\\\/Fen\(\?=/, 'shows those folders by the new name (5.4)'],
 	[/^packages\/(?:app\/src\/main\/main\.ts|ios\/Fen\/Trove\/Troves\.swift)$/, /before the app became Reedlight/, 'says why the folders keep the old name (5.1, 5.4)'],

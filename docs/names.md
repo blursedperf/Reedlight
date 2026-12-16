@@ -10,7 +10,7 @@ settings key, a command id, a file format, an app id) is renamed like any other.
 
 Every rename inside the repo is done. Only the platform identities (Phase 5 of
 [`REFACTOR_PLAN.md`](../REFACTOR_PLAN.md): the app and bundle ids, the iCloud container and its folder, the Xcode
-project, the settings folder, the Linux package) still say *Fen*; until their step lands, code keeps them as they are.
+project, the Linux package) still say *Fen*; until their step lands, code keeps them as they are.
 
 `scripts/names-lint.mjs` (part of `npm run lint`) fails on an old name in any tracked file. Each line it allows is
 listed there with its reason; a new one needs a reason too, and the Phase 5 entries go with their steps.
@@ -21,7 +21,7 @@ listed there with its reason; a new one needs a reason too, and the Phase 5 entr
 |---|---|---|---|---|---|---|
 | The app | Reedlight | `reedlight` (`@reedlight/*`, `window.reedlight`, `reedlight://app/`, `REEDLIGHT_*`) | | Quire, Docketeer, Caselore, Obiterism, Fen | 2.1, 4.6 | done in the repo; the platform ids below are Phase 5 |
 | CSS tokens | | `--rl-*` | | `--fen-*`, `--ob-*`, `--doom-*` | 2.4, 4.6 | done |
-| Settings folder and file | | `…/Fen/settings.json`, `Fen Dev` | `…/Reedlight/settings.json`, `Reedlight Dev` | `Obiterism`, `Caselore`, `Docketeer`, `Quire`; `fen.json`, `obiterism.json`, `quire.json` | 2.2, 4.6, 5.1 | the file is done (4.6); the folder is 5.1 |
+| Settings folder and file | | `…/Reedlight/settings.json`, `Reedlight Dev` | | `Fen`, `Obiterism`, `Caselore`, `Docketeer`, `Quire`; `fen.json`, `obiterism.json`, `quire.json` | 2.2, 4.6, 5.1 | done |
 | A folder of notes | trove | `trove` (`app.trove`, `troves.ts`, `TroveFS`, `--trove=`) | | homebase, pond | 4.4 | done (the website's *Why* page still tells its story with ponds) |
 | Its config folder | | `.reedlight/` | | `.fen/`, `.obiterism/`, `.quire/` | 2.2, 4.6 | done |
 | The tray | Jetty | `jetty` (`Jetty`, `jetty/`, `jetty-*` CSS, `app:jetty*`) | | Docket | 4.1 | done |

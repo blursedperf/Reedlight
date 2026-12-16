@@ -26,8 +26,8 @@ const SHOTS = process.argv.includes('--shots');
 const BENCH = process.argv.includes('--bench');
 const SMOKE = process.argv.includes('--smoke') || SHOTS || BENCH;
 /**
- * Installed copies keep their settings in the folder named before the app became Reedlight ("Fen"), so nothing moves.
- * Run from source (npm start, the smoke runs), the app keeps them in a folder of its own ("Fen Dev"), so trying a
+ * Installed copies keep their settings in the "Reedlight" folder of the system's app data.
+ * Run from source (npm start, the smoke runs), the app keeps them in a folder of its own ("Reedlight Dev"), so trying a
  * change never touches the installed app's: its recent troves, hotkeys, and the version What's new counts from.
  */
 const FROM_SOURCE = !app.isPackaged;

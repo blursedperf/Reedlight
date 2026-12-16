@@ -4,8 +4,7 @@
 aliases or migrations for old names (decided 2026-12-16; the owner is the only user and starts fresh). The renames
 inside the repo are done: Reedlight (`reedlight`, `--rl-*` tokens), the Jetty, planks, stashes, troves. Only the
 platform identities still say *Fen* until Phase 5 of [`REFACTOR_PLAN.md`](REFACTOR_PLAN.md): the app and bundle ids,
-the iCloud container and its folder, the Xcode project (`packages/ios/Fen/`), the settings folder and the Linux
-package. Don't add compatibility code for old names.
+the iCloud container and its folder, the Xcode project (`packages/ios/Fen/`) and the Linux package. Don't add compatibility code for old names.
 
 A local-first, offline Markdown notes app for law students: a folder of plain `.md` files (a *trove*), a CodeMirror 6 editor with live preview, the **Jetty** (a keyboard-first tray of search and planks), tiling
 panes, and a plugin API shaped like Obsidian's. GitHub: **blursedperf/Reedlight**; the website is
@@ -48,8 +47,8 @@ npm run check:example   # a fresh copy of the example trove, opened in the app: 
 ```
 
 - `npm test` and `npm run smoke` must both be green before any commit you call done.
-- **Run from source (npm start, the smoke runs), the app uses its own settings folder**, *Fen Dev*
-  (`~/Library/Application Support/Fen Dev/` on macOS, `~/.config/Fen Dev/` on Linux), never the
+- **Run from source (npm start, the smoke runs), the app uses its own settings folder**, *Reedlight Dev*
+  (`~/Library/Application Support/Reedlight Dev/` on macOS, `~/.config/Reedlight Dev/` on Linux), never the
   installed app's. Test runs still never write even that file: the run reports `settingsUntouched: false` if it
   changed. Never write a settings file from tests.
 - **How the owner works on changes** (from source, test installers of a branch, betas, releases) is in

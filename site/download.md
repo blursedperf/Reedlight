@@ -42,7 +42,7 @@ to the cloud. See the [iCloud Drive guide](./guide/troves#your-notes-on-your-mac
    :::
 
 Reedlight works on Windows 10 and 11. To remove it: Settings → Apps → Installed apps → Reedlight → Uninstall. Your
-notes stay in your troves, and your settings stay in `%APPDATA%\Reedlight` (the folder keeps the app's earlier name).
+notes stay in your troves, and your settings stay in `%APPDATA%\Reedlight`.
 
 ## Linux
 

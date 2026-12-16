@@ -21,7 +21,7 @@ npm start                          # build and open Reedlight from source
 npm start -- --trove="$HOME/Reedlight test"   # or open a trove kept for testing
 ```
 
-- **Settings of its own.** Run from source, Reedlight keeps its settings in a separate *Fen Dev* folder, so
+- **Settings of its own.** Run from source, Reedlight keeps its settings in a separate *Reedlight Dev* folder, so
   your installed copy's recent troves, hotkeys and What's new are never touched.
 - **Your notes are real files.** A change being tried can edit any trove it opens, so try risky changes in a
   test trove: *Try the example trove*, or a copy of a real one.
