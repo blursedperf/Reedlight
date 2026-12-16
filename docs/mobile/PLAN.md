@@ -215,8 +215,8 @@ called Caselore (`decisions.md` §13). The list below was written for the first 
 
 **Icons:**
 
-- Both icons come from `docs/design/app-icon-source.jpeg` (the orange-red wax seal, recoloured by `scripts/recolour-seal.swift`), rendered by
-  `scripts/app-icon.swift`: `packages/app/build/icon.png` (rounded, transparent corners) and the full-bleed,
+- Both icons come from `docs/design/app-icon-source.jpeg` (the reeds), rendered by
+  `scripts/app-icon.swift`: `packages/app/packaging/icon.png` (rounded, transparent corners) and the full-bleed,
   opaque 1024 px App Store icon in the Xcode asset catalogue (iOS applies its own mask).
 
 **Keep for now (internal names a user never sees):** `@quire/api`, the `quire://` scheme, `window.quire`
@@ -264,7 +264,7 @@ with a Magic Keyboard?
       `packages/ios/README.md`.
 - [x] Lockdown basics: the content rule list and the navigation delegate (§2.7).
 - [x] Run on the iPhone and iPad simulators. Fix the crashes.
-- [x] Write `docs/mobile/spike.md`. Cover:
+- [x] Write up the spike (the write-up was removed on 2026-12-16 and is in git history). Cover:
       - typing, selection handles, autocorrect, dictation, IME composition, undo;
       - live preview on the cursor's line;
       - `[[` suggestions;
@@ -276,7 +276,7 @@ with a Magic Keyboard?
 **Exit check:** the app boots on both simulators. **The user tries it on a real iPhone and iPad** and confirms
 that editing feels right, or decides what changes. Stop here and report.
 
-*Passed on 2026-11-27: editing feels right on the owner's iPhone and iPad (`spike.md`).*
+*Passed on 2026-11-27: editing feels right on the owner's iPhone and iPad.*
 
 ### Phase 1: Host and iCloud (3 to 4 weeks)
 
@@ -347,9 +347,9 @@ hidden. Items the iPad also needs (export with Share, the PDF viewer, settings) 
       - one pane, with tiling turned off and the current pane kept;
       - a back gesture to the previous note;
       - open tabs behind a "show open tabs" button instead of the tab bar (the owner's suggestion after
-        trying Phase 0 on an iPhone, `spike.md`);
+        trying Phase 0 on an iPhone);
       - Phone, and an iPad in Slide Over, both use it.
-- [x] The Docket as a sheet (it is too wide for the iPhone now, `spike.md`), **from the bottom** (decisions.md §9):
+- [x] The Docket as a sheet (it is too wide for the iPhone now), **from the bottom** (decisions.md §9):
       - A full-width Docket button at the bottom, away from the Dynamic Island and in reach of a thumb.
       - The search field gets focus and the keyboard opens; the sheet stays above the keyboard.
       - Panels become tabs in the order set in `panels-model.ts`, scrolling within the sheet.
@@ -408,7 +408,7 @@ until the owner asks for it.
       - Register a `UIKeyCommand` for each Docket-level command and forward it to the command id, so iPadOS
         shows it in the ⌘-hold overlay and doesn't take the key itself.
       - ⌘. as Escape (a `UIKeyCommand` that sends the page an Escape key): many iPad keyboards, such as the
-        owner's Logitech one, have no Escape key (`spike.md`).
+        owner's Logitech one, have no Escape key.
 - [ ] Multitasking: Split View, Slide Over and Stage Manager resize cleanly between the compact and regular
       layouts.
 - [ ] Docket drag-to-rearrange (`docket/drag.ts`, `drag-paths.ts`) works with touch and with the pointer.

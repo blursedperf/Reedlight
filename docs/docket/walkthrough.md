@@ -3,8 +3,6 @@
 Turn it on first: Settings → Appearance → Docket → **Use the Docket (preview)**. (Mod is Ctrl on Linux and
 Windows, ⌘ on macOS.)
 
-Screenshots from the test tour are in [`phase2/`](phase2/).
-
 1. **Open it.** In a note, press **Super+D** (⌘D on a Mac, Ctrl+P on Windows). The tray drops from the top with the cursor in the input. If the
    cursor in the note was on a case name (say *Mabo v Queensland [No 2]*), it opens on **Authorities** with that
    case shown; in a footnote it opens on **Cite**; otherwise on the panel you used last.
