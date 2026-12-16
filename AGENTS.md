@@ -26,7 +26,7 @@ npm run bench       # Build and run scripts/bench.mjs
 ## 3. Architecture & Directory Map
 - `packages/api/src/` — `@fen/api`: plugin API and renderer runtime (`app.ts`, `vault.ts`, `workspace.ts`, `editor.ts`, `live-preview.ts`, `docket-registry.ts`, `host.ts` contract for `window.fen`, `cite/`, `lock/`, `themes/`).
 - `packages/app/src/main/` — Electron main process (`main.ts`, `preload.ts`, `homebase-files.ts`, `icloud.ts`, `user-data.ts`, `fen://app/` protocol, network lockdown).
-- `packages/app/src/renderer/` — Core UI (`main.ts`, `core.ts`, `app.css`, `tiling.ts`, `locking.ts`, `smoke.ts` (end-to-end checks, by area in `smoke/`), `subjects-{model,store}.ts`, `docket/` + `docket/panels/`, `pdf/`).
+- `packages/app/src/renderer/` — Core UI (`main.ts`, `core.ts`, `styles/` (the stylesheet, joined into `app.css` by `build.mjs`), `tiling.ts`, `locking.ts`, `smoke.ts` (end-to-end checks, by area in `smoke/`), `subjects-{model,store}.ts`, `docket/` + `docket/panels/`, `pdf/`).
 - `packages/ios/` — Native Swift `WKWebView` shell (`Fen/{App,Bridge,Homebase,Lockdown,Scheme}`, `FenTests/`) and web host bridge (`src/{boot,host,start}.ts`).
 - `plugins/aglc4/src/` — Built-in AGLC4 citations plugin (`aglc/`, `editor/`, `export/`, `history/`, `import/`, `layout/`, `prompts/`).
 - `plugins/task-docket/src/` — Built-in Tasks plank in the Jetty.

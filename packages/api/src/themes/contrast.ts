@@ -2,7 +2,7 @@
  * Contrast guard. Every text colour the stylesheet puts on a surface is listed here with the WCAG
  * minimum it must meet (4.5:1 for text, 7:1 for body text, 3:1 for icons). When a palette — built in,
  * from a plugin, or with a custom accent — falls short, the text colour is moved toward black or white
- * until it passes. Keep this list in step with app.css when a new pairing is added.
+ * until it passes. Keep this list in step with the app's stylesheet (packages/app/src/renderer/styles) when a new pairing is added.
  */
 
 /** [text token, surface token, minimum ratio, where it is used]. */

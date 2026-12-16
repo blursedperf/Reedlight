@@ -51,7 +51,7 @@ body.theme-dark {
 | Lines | `--fen-hairline`, `--fen-border-subtle`, `--fen-border-strong` |
 | Headings | `--h1-color` … `--h6-color` |
 | Modeline | `--fen-modeline-bar`, `--fen-modeline-badge-bg`, `--fen-modeline-badge-fg` |
-| Spacing and sizes | `--space-1` … `--space-8`, `--text-xs` … `--text-lg`, `--header-band`, `--subheader-band`, `--row-h`, `--control-h`, `--status-h`, `--icon-sm` … `--icon-lg`, `--control-width` (see the top of `app.css`) |
+| Spacing and sizes | `--space-1` … `--space-8`, `--text-xs` … `--text-lg`, `--header-band`, `--subheader-band`, `--row-h`, `--control-h`, `--status-h`, `--icon-sm` … `--icon-lg`, `--control-width` (see `packages/app/src/renderer/styles/tokens.css`) |
 
 The full list for each built-in palette is in `packages/api/src/themes/palettes.ts`. The standard
 variables plugins use (`--background-primary`, `--text-muted`, `--interactive-accent`, `--color-red` …)

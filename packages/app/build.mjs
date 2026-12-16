@@ -81,6 +81,12 @@ const changelog = {
  * Build the app into `dist`. `target` is the browser the renderer runs in; `electron` adds the main process and
  * preload; `boot` is a module the page loads instead of renderer.js (it imports renderer.js itself).
  */
+/** The app's stylesheet (src/renderer/styles), in cascade order: joined into one app.css after the font faces. */
+export const APP_STYLES = [
+	'tokens.css', 'base.css', 'layout.css', 'modeline.css', 'editor.css', 'reading.css', 'popups.css', 'settings.css',
+	'welcome.css', 'hotkeys.css', 'live-preview.css', 'embeds.css', 'docket.css', 'compact.css',
+];
+
 export async function buildApp({ dist = join(here, 'dist'), target = 'chrome130', electron = true, boot = null } = {}) {
 	const rendererOut = join(dist, 'renderer');
 	await rm(dist, { recursive: true, force: true });
@@ -197,7 +203,10 @@ export async function buildApp({ dist = join(here, 'dist'), target = 'chrome130'
 			}
 		}
 	}
-	await writeFile(join(rendererOut, 'app.css'), fontFaces + (await readFile(join(here, 'src/renderer/app.css'), 'utf8')));
+	const unlisted = (await readdir(join(here, 'src/renderer/styles'))).filter((f) => f.endsWith('.css') && !APP_STYLES.includes(f));
+	if (unlisted.length) throw new Error(`Add ${unlisted.join(', ')} to APP_STYLES in build.mjs (in cascade order).`);
+	const styles = await Promise.all(APP_STYLES.map((f) => readFile(join(here, 'src/renderer/styles', f), 'utf8')));
+	await writeFile(join(rendererOut, 'app.css'), fontFaces + styles.join(''));
 
 	// Spelling dictionaries (SCOWL, via wooorm/dictionaries), read by the main process on demand.
 	for (const [lang, pkg] of [['en-AU', 'dictionary-en-au'], ['en-GB', 'dictionary-en-gb'], ['en-US', 'dictionary-en']]) {

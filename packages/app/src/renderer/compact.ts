@@ -99,7 +99,7 @@ export const SHEET_SWIPE = 70;
 
 /**
  * The Docket on a narrow window: a full-width button at the bottom opens it, it rises as a sheet (styles in
- * app.css), sits above the keyboard, and a swipe down on its grab bar or search row closes it.
+ * styles/compact.css), sits above the keyboard, and a swipe down on its grab bar or search row closes it.
  */
 function dockAtTheBottom(app: App): void {
 	const container = document.querySelector<HTMLElement>('.app-container');

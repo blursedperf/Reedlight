@@ -347,7 +347,7 @@ hidden. Items the iPad also needs (export with Share, the PDF viewer, settings) 
 - [x] Hide these in compact mode: tiling commands, the hotkey editor, vim mode, custom-panel editing and AGLC4
       page preview.
 - [x] Settings: hide desktop-only items, such as title bar colours and relaunch.
-- [x] Safe areas: `viewport-fit=cover` and `env(safe-area-inset-*)` in `app.css`.
+- [x] Safe areas: `viewport-fit=cover` and `env(safe-area-inset-*)` in the app's stylesheet (`styles/`).
 - [x] On touch, density defaults to "spacious" when no density has been saved. (A touch screen keeps its own,
       `touchDensity`, since a homebase's settings are shared with the Mac: decisions.md §11.)
 - [x] Locking: lock when the app goes to the background (when locking is enabled). **Face ID / Touch ID

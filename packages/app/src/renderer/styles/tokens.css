@@ -1,0 +1,218 @@
+/* ==========================================================================================
+   Reedlight — stylesheet, one file for each part in styles/, joined in build.mjs's APP_STYLES order
+   One layer, built on the tokens below (docs/design/polish-plan.md §2). Components use tokens
+   only: spacing on a 4px grid, four UI text sizes, fixed row / control / band heights, three
+   icon sizes. Colours come from the --fen-* palette tokens (packages/api/src/themes), which
+   the app sets per mode; the shared variables plugins use are derived from them.
+   ========================================================================================== */
+
+/* ------------------------------------------------------------------------------- tokens */
+body {
+	/* Spacing: 4px grid. */
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-6: 24px;
+	--space-8: 32px;
+
+	/* UI text. Note text uses --font-text-size and em-based headings. */
+	--text-xs: 11px;
+	--text-sm: 12px;
+	--text-md: 13px;
+	--text-lg: 15px;
+	--font-text-size: 16px;
+	--font-normal: 400;
+	--font-medium: 500;
+	--font-semibold: 600;
+	--font-bold: 700;
+	--line-height-normal: 1.65;
+	--line-height-tight: 1.35;
+
+	/* Font roles: clean sans UI chrome; monospace reserved for code, key caps and tabular figures. */
+	/* Inter and JetBrains Mono ship with Fen (see build.mjs), so it looks the same on every computer. */
+	--font-interface: "Inter", system-ui, -apple-system, "Segoe UI", "Cantarell", "Noto Sans", sans-serif;
+	--font-monospace: "JetBrains Mono", "Iosevka", "Fira Code", "Source Code Pro", "Cascadia Code", ui-monospace, monospace;
+	--font-chrome: var(--font-interface);
+	--font-text-theme: var(--font-interface);
+	--font-text: var(--font-text-override, var(--font-text-theme));
+
+	/* Heights. Density scales these. */
+	--header-band: 34px;      /* tab strips, in every column */
+	--subheader-band: 28px;   /* the row under the tab strips, in every column */
+	--row-h: 26px;            /* tree, menu, palette, switcher rows */
+	--control-h: 28px;        /* buttons, inputs, selects */
+	--status-h: 24px;
+	--setting-pad: 12px;
+
+	/* Icons. */
+	--icon-sm: 14px;
+	--icon-md: 16px;
+	--icon-lg: 18px;
+	--icon-stroke: 1.75px;
+
+	/* Shapes. */
+	--radius-s: 5px;
+	--radius-m: 7px;
+	--radius-l: 10px;
+	--radius-xl: 12px;
+	--border-width: 1px;
+
+	/* Widths. */
+	--control-width: 200px;
+	--file-line-width: 78ch;
+	--prose-width: 76ch;
+
+	/* Headings: one scale for the editor and reading view. */
+	--h1-size: 1.34em; --h2-size: 1.2em; --h3-size: 1.1em; --h4-size: 1.03em; --h5-size: 1em; --h6-size: 0.92em;
+
+	/* Compatibility names that plugins written for Obsidian-style themes use. */
+	--size-2-1: 2px; --size-2-2: var(--space-1); --size-2-3: 6px;
+	--size-4-1: var(--space-1); --size-4-2: var(--space-2); --size-4-3: var(--space-3); --size-4-4: var(--space-4);
+	--size-4-5: 20px; --size-4-6: var(--space-6); --size-4-8: var(--space-8);
+	--font-ui-smaller: var(--text-xs);
+	--font-ui-small: var(--text-sm);
+	--font-ui-medium: var(--text-md);
+	--font-ui-large: var(--text-lg);
+	--header-height: var(--header-band);
+	--icon-size: var(--icon-lg);
+	--cursor: pointer;
+
+	/* Table cell sizing (Settings → Appearance → Table density). */
+	--table-pad-y: var(--space-2);
+	--table-pad-x: var(--space-3);
+	--table-cell-h: 2.2em;
+	--table-cell-min-w: 5em;
+	--table-line-height: 1.45;
+	--table-font-size: 1em;
+}
+body.density-compact {
+	--header-band: 30px; --subheader-band: 26px; --row-h: 22px; --control-h: 24px; --status-h: 22px; --setting-pad: 8px;
+	--line-height-normal: 1.5;
+}
+body.density-spacious {
+	--header-band: 40px; --subheader-band: 36px; --row-h: 30px; --control-h: 32px; --status-h: 30px; --setting-pad: 16px;
+	--line-height-normal: 1.75;
+}
+body.table-density-compact {
+	--table-pad-y: var(--space-1); --table-pad-x: var(--space-2);
+	--table-cell-h: 1.7em; --table-cell-min-w: 3.5em;
+	--table-line-height: var(--line-height-tight); --table-font-size: 0.92em;
+}
+body.table-density-spacious {
+	--table-pad-y: var(--space-3); --table-pad-x: var(--space-4);
+	--table-cell-h: 2.7em; --table-cell-min-w: 6em;
+	--table-line-height: var(--line-height-normal); --table-font-size: 1em;
+}
+
+/* ------------------------------------------------------------------- palette (defaults)
+   Crisp Dark and Crisp Light, so the welcome screen looks right before the app applies the
+   chosen palettes (which come later in the document and win). */
+body.theme-dark {
+	color-scheme: dark;
+	--fen-bg: #11161b; --fen-bg-alt: #141a20; --fen-base0: #0d1216; --fen-base1: #1a222a; --fen-base2: #222c36;
+	--fen-base3: #2e3b47; --fen-base4: #485867; --fen-base5: #6f8294; --fen-fg: #f1f6f9;
+	--fen-red: #f87171; --fen-orange: #fb923c; --fen-green: #4ade80; --fen-teal: #2dd4bf; --fen-yellow: #fbbf24;
+	--fen-blue: #2dd4bf; --fen-magenta: #f472b6; --fen-violet: #a78bfa; --fen-cyan: #38bdf8;
+	--fen-blue-rgb: 45, 212, 191; --fen-red-rgb: 248, 113, 113; --fen-orange-rgb: 251, 146, 60; --fen-yellow-rgb: 251, 191, 36;
+	--fen-green-rgb: 74, 222, 128; --fen-cyan-rgb: 56, 189, 248; --fen-violet-rgb: 167, 139, 250; --fen-magenta-rgb: 244, 114, 182;
+	--fen-blue-text: #2dd4bf; --fen-magenta-text: #f472b6; --fen-violet-text: #a78bfa; --fen-orange-text: #fb923c;
+	--fen-green-text: #4ade80; --fen-teal-text: #2dd4bf; --fen-red-text: #f87171; --fen-yellow-text: #fbbf24; --fen-cyan-text: #38bdf8;
+	--fen-blue-fill: #2dd4bf;
+	--fen-modeline-bg: #0e1419; --fen-modeline-fg: #f1f6f9; --fen-modeline-bar: #2dd4bf; --fen-modeline-badge-bg: #2dd4bf; --fen-modeline-badge-fg: #061a18;
+	--fen-text-muted: #cbd7e0; --fen-text-faint: #8a9ba8; --fen-hairline: #1e2730; --fen-border-subtle: #2a3642;
+	--fen-border-strong: #6f8294; --fen-comment: #8fa1af; --fen-on-accent: #061a18; --fen-highlight-bg: #3d3518;
+	--fen-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 16px 40px -8px rgba(0, 0, 0, 0.58), 0 4px 12px -2px rgba(0, 0, 0, 0.36);
+	--fen-shadow-sm: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 4px 14px -2px rgba(0, 0, 0, 0.42), 0 1px 3px rgba(0, 0, 0, 0.26);
+	--fen-scrim: rgba(4, 10, 14, 0.52);
+	--fen-stack-shadow: -2px 0 10px rgba(0, 0, 0, 0.34);
+}
+body.theme-light {
+	color-scheme: light;
+	/* Accent tints read stronger on white: tables ease them so text stays crisp. */
+	--table-hover-mix: 5%;
+	--fen-bg: #ffffff; --fen-bg-alt: #fafcfc; --fen-base0: #f2f6f6; --fen-base1: #eaf1f1; --fen-base2: #dde7e7;
+	--fen-base3: #ccd9d9; --fen-base4: #93a5ab; --fen-base5: #4c5e68; --fen-fg: #0b1319;
+	--fen-red: #c81e1e; --fen-orange: #b24308; --fen-green: #11743a; --fen-teal: #00747b; --fen-yellow: #7a5200;
+	--fen-blue: #0097a0; --fen-magenta: #a41c64; --fen-violet: #6428cc; --fen-cyan: #066694;
+	--fen-blue-rgb: 0, 151, 160; --fen-red-rgb: 200, 30, 30; --fen-orange-rgb: 178, 67, 8; --fen-yellow-rgb: 122, 82, 0;
+	--fen-green-rgb: 17, 116, 58; --fen-cyan-rgb: 6, 102, 148; --fen-violet-rgb: 100, 40, 204; --fen-magenta-rgb: 164, 28, 100;
+	--fen-blue-text: #00747b; --fen-magenta-text: #a41c64; --fen-violet-text: #6428cc; --fen-orange-text: #b24308;
+	--fen-green-text: #11743a; --fen-teal-text: #00747b; --fen-red-text: #c81e1e; --fen-yellow-text: #7a5200; --fen-cyan-text: #066694;
+	--fen-blue-fill: #008289;
+	--fen-modeline-bg: #f6fafa; --fen-modeline-fg: #0b1319; --fen-modeline-bar: #0097a0; --fen-modeline-badge-bg: #008289; --fen-modeline-badge-fg: #ffffff;
+	--fen-text-muted: #2c3b45; --fen-text-faint: #4c5e68; --fen-hairline: #e3ecec; --fen-border-subtle: #ccd9d9;
+	--fen-border-strong: #4c5e68; --fen-comment: #4c5e68; --fen-on-accent: #ffffff; --fen-highlight-bg: #fef08a;
+	--fen-shadow: 0 0 0 1px rgba(11, 19, 25, 0.05), 0 14px 36px -6px rgba(11, 19, 25, 0.11), 0 4px 10px -2px rgba(11, 19, 25, 0.05);
+	--fen-shadow-sm: 0 0 0 1px rgba(11, 19, 25, 0.04), 0 4px 12px -2px rgba(11, 19, 25, 0.07), 0 1px 3px rgba(11, 19, 25, 0.04);
+	--fen-scrim: rgba(11, 25, 29, 0.22);
+	--fen-stack-shadow: -2px 0 10px rgba(11, 19, 25, 0.08);
+}
+
+/* --------------------------------------------- shared variables, derived from the palette */
+body.theme-dark, body.theme-light {
+	--background-primary: var(--fen-bg);
+	--background-primary-alt: var(--fen-bg-alt);
+	--background-secondary: var(--fen-bg-alt);
+	--background-secondary-alt: var(--fen-base0);
+	--background-modifier-hover: rgba(var(--fen-blue-rgb), 0.12);
+	/* Highlights, one of each kind everywhere: pointing at a row or tab (a tint, no edge), and the chosen one (the
+	   keyboard's row, the open tab, the selected item: a stronger tint with an accent hairline). Where you already
+	   are (the open note in a list) is not highlighted; its icon is the accent colour. */
+	--fen-hover: rgba(var(--fen-blue-rgb), 0.09);
+	--fen-selected: linear-gradient(90deg, rgba(var(--fen-blue-rgb), 0.2), rgba(var(--fen-blue-rgb), 0.11));
+	--fen-selected-ring: inset 0 0 0 var(--border-width) rgba(var(--fen-blue-rgb), 0.32);
+	--background-modifier-active-hover: rgba(var(--fen-blue-rgb), 0.18);
+	--background-modifier-border: var(--fen-border-subtle);
+	--background-modifier-border-hover: var(--fen-border-strong);
+	--background-modifier-border-focus: var(--fen-blue);
+	--background-modifier-form-field: var(--fen-base0);
+	--background-modifier-error: rgba(var(--fen-red-rgb), 0.18);
+	--background-modifier-success: rgba(var(--fen-green-rgb), 0.18);
+	--text-normal: var(--fen-fg);
+	--text-muted: var(--fen-text-muted);
+	--text-faint: var(--fen-text-faint);
+	--text-on-accent: var(--fen-on-accent);
+	--text-accent: var(--fen-blue-text);
+	/* Hover: the accent, a little deeper (it was cyan, which no accent suits). */
+	--text-accent-hover: color-mix(in srgb, var(--fen-blue-text) 82%, var(--fen-fg));
+	--text-error: var(--fen-red-text);
+	--text-warning: var(--fen-orange-text);
+	--text-success: var(--fen-green-text);
+	--text-selection: var(--fen-text-selection);
+	/* The accent wash a properties row takes when pointed at. */
+	--table-accent: var(--interactive-accent);
+	--table-hover: color-mix(in srgb, var(--table-accent) var(--table-hover-mix, 7%), transparent);
+	/* One level of a list, in reading view and live preview alike. */
+	--list-indent: 1.6em;
+	--text-highlight-bg: var(--fen-highlight-bg);
+	--interactive-accent: var(--fen-blue-fill, var(--fen-blue));
+	--interactive-accent-hover: color-mix(in srgb, var(--interactive-accent) 85%, black);
+	--code-background: var(--fen-base1);
+	--shadow-s: var(--fen-shadow-sm);
+	--shadow-l: var(--fen-shadow);
+	--color-red-rgb: var(--fen-red-rgb); --color-orange-rgb: var(--fen-orange-rgb); --color-yellow-rgb: var(--fen-yellow-rgb);
+	--color-green-rgb: var(--fen-green-rgb); --color-cyan-rgb: var(--fen-cyan-rgb); --color-blue-rgb: var(--fen-blue-rgb);
+	--color-purple-rgb: var(--fen-violet-rgb); --color-pink-rgb: var(--fen-magenta-rgb);
+	--color-red: var(--fen-red); --color-orange: var(--fen-orange); --color-yellow: var(--fen-yellow);
+	--color-green: var(--fen-green); --color-cyan: var(--fen-cyan); --color-blue: var(--fen-blue);
+	--color-purple: var(--fen-violet); --color-pink: var(--fen-magenta);
+	--h1-color: var(--fen-blue-text);
+	--h2-color: var(--fen-magenta-text);
+	--h3-color: var(--fen-violet-text);
+	--h4-color: var(--fen-orange-text);
+	--h5-color: var(--fen-green-text);
+	--h6-color: var(--fen-teal-text);
+	--focus-ring: 2px solid var(--fen-blue);
+}
+/* Coloured headings off (Settings → Appearance): every level in the note's text colour, over any palette's own. */
+body.plain-headings.theme-dark, body.plain-headings.theme-light {
+	--h1-color: var(--fen-fg); --h2-color: var(--fen-fg); --h3-color: var(--fen-fg);
+	--h4-color: var(--fen-fg); --h5-color: var(--fen-fg); --h6-color: var(--fen-fg);
+}
+
+/* Windows: notes in Segoe UI, which Windows draws crisply. Inter (the default elsewhere) comes as a variable font
+   without hinting, which ClearType draws thin and uneven at the size of body text. Settings → Appearance → Text font
+   still chooses Inter, or any other font. */
+body.is-win32 { --font-text-theme: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+

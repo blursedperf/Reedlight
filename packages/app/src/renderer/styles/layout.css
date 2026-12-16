@@ -1,0 +1,149 @@
+/* --------------------------------------------------------------------------- layout */
+/* iPhone and iPad (viewport-fit=cover): clear of the home indicator and rounded corners; 0 on desktop. */
+.app-container { display: flex; flex-direction: column; height: 100vh; padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); box-sizing: border-box; }
+.is-compact .app-container { padding-bottom: 0; }
+.workspace { position: relative; flex: 1; display: flex; min-height: 0; }
+
+.workspace-split { display: flex; min-width: 0; min-height: 0; }
+.workspace-split.mod-vertical { flex-direction: row; }
+.workspace-split.mod-horizontal { flex-direction: column; }
+.workspace-split.mod-root { flex: 1; background: var(--fen-bg); }
+/* Panes keep a usable minimum; the 1px dividers between them must not (they would widen into a band). */
+.workspace-split.mod-root > :not(.workspace-leaf-resize-handle), .workspace-split > .workspace-split, .workspace-split > .workspace-tabs { min-width: 120px; min-height: 80px; }
+.workspace-tabs .workspace-leaf-content { background: var(--fen-bg); }
+.workspace-leaf-resize-handle { flex: 0 0 1px; background: var(--fen-border-subtle); position: relative; z-index: 4; touch-action: none; }
+.mod-vertical > .workspace-leaf-resize-handle { cursor: col-resize; }
+.mod-horizontal > .workspace-leaf-resize-handle { cursor: row-resize; }
+.workspace-leaf-resize-handle::after { content: ""; position: absolute; inset: -3px; }
+.workspace-leaf-resize-handle:hover, .workspace-leaf-resize-handle.is-dragging { background: var(--fen-blue); }
+/* The divider lights up only when the pointer rests on it, not as it passes over on the way somewhere else. */
+@media (prefers-reduced-motion: no-preference) {
+	.workspace-leaf-resize-handle { transition: background-color 120ms ease-out; }
+	.workspace-leaf-resize-handle:hover { transition-delay: 120ms; }
+	.workspace-leaf-resize-handle.is-dragging { transition-delay: 0s; }
+}
+
+/* Tab strips: one height in every column, smooth floating pill tabs over a calm chrome track. */
+.workspace-tabs { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.workspace-tab-header-container {
+	display: flex;
+	align-items: center;
+	height: var(--header-band);
+	flex-shrink: 0;
+	padding: 0 var(--space-1);
+	background: var(--fen-base0);
+	box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--fen-hairline);
+	overflow: hidden;
+}
+/* Tabs narrow to their minimum before the strip scrolls; past that, the wheel scrolls it (workspace.ts),
+   the ends fade where tabs are hidden, and a tab list button appears beside the new tab button. */
+@property --tab-fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --tab-fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.workspace-tab-header-container-inner {
+	display: flex; align-items: center; gap: var(--space-1); min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+	--tab-fade: var(--space-6);
+}
+/* Masked only while tabs are hidden: a mask draws the titles in a layer of their own, a little less sharp. */
+.workspace-tab-header-container.mod-overflowing .workspace-tab-header-container-inner {
+	mask-image: linear-gradient(to right, transparent, #000 var(--tab-fade-start), #000 calc(100% - var(--tab-fade-end)), transparent);
+}
+.workspace-tab-header-container-inner::-webkit-scrollbar { display: none; }
+.workspace-tab-header-container-inner.mod-hidden-start { --tab-fade-start: var(--tab-fade); }
+.workspace-tab-header-container-inner.mod-hidden-end { --tab-fade-end: var(--tab-fade); }
+.workspace-tab-header-tab-list { display: none; align-self: center; margin-right: var(--space-1); }
+.workspace-tab-header-container.mod-overflowing .workspace-tab-header-tab-list { display: flex; }
+.workspace-tab-header {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	height: var(--control-h);
+	min-width: 84px;
+	max-width: 220px;
+	padding: 0 var(--space-1) 0 var(--space-2);
+	font-family: var(--font-chrome);
+	font-size: var(--text-sm);
+	color: var(--text-faint);
+	background: transparent;
+	border: none;
+	border-radius: var(--radius-m);
+	box-shadow: none;
+	cursor: var(--cursor);
+}
+.workspace-tab-header:hover { background: color-mix(in srgb, var(--fen-bg) 55%, var(--fen-base1)); color: var(--text-normal); }
+/* The shown tab: a lifted crisp card matching the editor surface, with the accent on its icon in the focused pane. */
+.workspace-tab-header.is-active {
+	background: color-mix(in srgb, var(--fen-bg) 72%, var(--fen-base0));
+	color: var(--text-normal);
+	box-shadow: inset 0 0 0 var(--border-width) var(--fen-hairline);
+}
+.workspace-tabs.mod-active .workspace-tab-header.is-active {
+	background: var(--fen-bg);
+	color: var(--text-normal);
+	font-weight: var(--font-medium);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), inset 0 2px 0 var(--fen-blue), inset 0 0 0 var(--border-width) var(--fen-border-subtle);
+}
+.workspace-tabs.mod-active .workspace-tab-header.is-active .workspace-tab-header-inner-icon { color: var(--fen-blue-text); }
+.workspace-tab-header-inner-icon, .workspace-tab-header-inner-close-button { flex-shrink: 0; }
+.workspace-tab-header-inner-icon { display: flex; }
+.workspace-tab-header-inner-icon .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
+.workspace-tab-header-inner-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.workspace-tab-header-inner-close-button { width: 20px; height: 20px; border-radius: var(--radius-s); opacity: 0; }
+.is-touch .workspace-tab-header-inner-close-button { width: 32px; height: 32px; }
+/* A closed tab's place closes up (workspace.ts leaves a copy of it to shrink); a new one eases in. */
+.workspace-tab-header.is-closing { pointer-events: none; overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+	.workspace-tab-header-container-inner { transition: --tab-fade-start 160ms ease-out, --tab-fade-end 160ms ease-out; }
+	.workspace-tab-header { transition: background-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1), color 140ms ease-out, box-shadow 140ms ease-out; }
+	.workspace-tab-header-inner-close-button { transition: opacity 140ms ease-out, background-color 120ms ease-out; }
+	.workspace-tab-header.is-entering { animation: tab-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+	.workspace-tab-header.is-closing { animation: tab-out 150ms cubic-bezier(0.4, 0, 0.6, 1) forwards; }
+	.workspace-tab-header.is-sliding { transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 140ms ease-out, color 140ms ease-out, box-shadow 140ms ease-out; }
+}
+@keyframes tab-in { from { opacity: 0; transform: scale(0.96) translateY(2px); } to { opacity: 1; transform: none; } }
+@keyframes tab-out { from { opacity: 1; } to { opacity: 0; min-width: 0; max-width: 0; padding-left: 0; padding-right: 0; } }
+.workspace-tab-header-inner-close-button .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
+.workspace-tab-header:hover .workspace-tab-header-inner-close-button, .workspace-tab-header.is-active .workspace-tab-header-inner-close-button, .workspace-tab-header.is-pinned .workspace-tab-header-inner-close-button, .workspace-tab-header-inner-close-button:focus-visible { opacity: 1; }
+.workspace-tab-header.is-pinned .workspace-tab-header-inner-close-button { color: var(--fen-blue-text); }
+.workspace-tab-header-new-tab { align-self: center; margin: 0 var(--space-1); }
+.workspace-tab-header-spacer { flex: 1; }
+
+.workspace-tab-container { flex: 1; position: relative; min-height: 0; }
+.workspace-leaf { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.workspace-leaf-content { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+
+/* The row under the tab strips: the same band in every column (the view's header line). */
+.view-header {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	height: var(--subheader-band);
+	flex-shrink: 0;
+	padding: 0 var(--space-1) 0 var(--space-3);
+	background: var(--fen-bg-alt);
+	border-bottom: var(--border-width) solid var(--fen-hairline);
+}
+.view-header-title { flex: 1; min-width: 0; font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mod-root .view-header { display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; padding: 0 var(--space-1); }
+.mod-root .view-header-nav { grid-column: 1; justify-self: start; display: flex; }
+.mod-root .view-header-title { grid-column: 2; text-align: center; }
+.mod-root .view-actions { grid-column: 3; justify-self: end; }
+.workspace-leaf.mod-active .view-header,
+.workspace-tabs.mod-active:not(.mod-stacked) .view-header { background: var(--fen-bg); border-bottom-color: var(--fen-hairline); }
+.workspace-leaf.mod-active .view-header-title,
+.workspace-tabs.mod-active:not(.mod-stacked) .view-header-title { color: var(--text-muted); font-weight: var(--font-medium); }
+/* A note's header band: where it is (subject › topic), each part a way into Units. */
+.view-header-title.mod-trail { font-weight: var(--font-normal); }
+.view-header-crumb { cursor: var(--cursor); border-radius: var(--radius-s); padding: 0 var(--space-1); }
+.view-header-crumb:hover { color: var(--fen-blue-text); background: var(--fen-base2); }
+.view-header-crumb-sep { color: var(--text-faint); }
+.workspace-tabs:not(.mod-active) .view-header-title.mod-trail,
+.workspace-tabs.mod-stacked .workspace-leaf:not(.mod-active) .view-header-title.mod-trail { color: var(--text-faint); }
+.view-actions { display: flex; gap: 0; }
+.view-action { width: calc(var(--subheader-band) - 4px); height: calc(var(--subheader-band) - 4px); }
+.is-touch .view-header { min-height: 40px; height: auto; }
+.is-touch .view-action { min-width: 36px; min-height: 36px; }
+.is-compact .mod-root .view-header { display: flex; }
+.is-compact .mod-root .view-header-title { text-align: left; }
+.view-content { flex: 1; overflow: auto; min-height: 0; position: relative; }
+

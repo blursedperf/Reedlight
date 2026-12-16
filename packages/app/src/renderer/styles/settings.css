@@ -1,0 +1,122 @@
+/* --------------------------------------------------------------------------- settings
+   Name and description on the left (capped at a readable width), controls in a column of one
+   width on the right, so left and right edges both line up. */
+.modal.mod-settings { width: min(1000px, 94vw); height: min(760px, 88vh); max-height: none; padding: 0; overflow: hidden; }
+.modal.mod-settings .modal-close-button { top: calc((var(--header-band) - var(--control-h)) / 2); }
+.modal.mod-settings .modal-content { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.settings-titlebar {
+	display: flex; align-items: center; gap: var(--space-1); height: var(--header-band); flex-shrink: 0; padding: 0 var(--space-4);
+	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-muted);
+	background: var(--fen-base0); border-bottom: var(--border-width) solid var(--fen-hairline);
+}
+.settings-titlebar-current { color: var(--fen-blue-text); font-weight: var(--font-semibold); }
+.vertical-tabs-container { display: flex; flex: 1; min-height: 0; }
+.vertical-tab-sidebar { display: flex; flex-direction: column; width: 220px; flex-shrink: 0; background: var(--fen-base0); border-right: var(--border-width) solid var(--fen-hairline); }
+input.settings-search { margin: var(--space-2) var(--space-2) 0; }
+.vertical-tab-header { flex: 1; overflow-y: auto; padding: var(--space-2); }
+.settings-search-group .setting-item-name { cursor: var(--cursor); }
+.settings-search-group .setting-item-name:hover { text-decoration: underline; }
+.settings-search-empty { padding: var(--space-6) 0; color: var(--text-faint); }
+.vertical-tab-header-group-title { padding: var(--space-3) var(--space-3) var(--space-1); font-size: var(--text-xs); font-weight: var(--font-semibold); letter-spacing: 0.04em; text-transform: uppercase; color: var(--fen-blue-text); }
+.vertical-tab-nav-item {
+	display: flex; align-items: center; height: var(--row-h); padding: 0 var(--space-3);
+	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-muted);
+	border-radius: var(--radius-m); cursor: var(--cursor);
+}
+.vertical-tab-nav-item:hover:not(.is-active) { background: var(--fen-hover); color: var(--text-normal); }
+.vertical-tab-nav-item.is-active {
+	background: var(--fen-selected);
+	color: var(--fen-blue-text);
+	box-shadow: var(--fen-selected-ring);
+}
+.vertical-tab-content-container { flex: 1; overflow-y: auto; scrollbar-gutter: stable; padding: var(--space-2) var(--space-8) var(--space-8); }
+/* A narrow window (an iPhone): settings fill the screen; the pages are a row of tabs along the top, under the
+   search, and each setting's control goes below its words when it needs the width (a menu, a field). */
+.is-compact .modal.mod-settings {
+	width: 100vw; height: var(--visible-height, 100vh); border: none; border-radius: 0;
+	padding: env(safe-area-inset-top, 0px) 0 0;
+}
+.is-compact .settings-titlebar { min-height: 44px; height: auto; }
+.is-compact .modal.mod-settings .modal-close-button {
+	top: env(safe-area-inset-top, 0px);
+	right: var(--space-1);
+	min-width: 44px; min-height: 44px;
+}
+.is-compact .vertical-tabs-container { flex-direction: column; }
+.is-compact .vertical-tab-sidebar { width: auto; border-right: none; border-bottom: var(--border-width) solid var(--fen-hairline); }
+.is-compact .vertical-tab-header { display: flex; flex: none; gap: var(--space-1); padding-bottom: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); }
+.is-compact .vertical-tab-header::-webkit-scrollbar { display: none; }
+.is-compact .vertical-tab-header-group-title { display: none; }
+.is-compact .vertical-tab-nav-item { flex-shrink: 0; height: 44px; white-space: nowrap; border-bottom: 2px solid transparent; border-radius: 0; }
+.is-compact .vertical-tab-nav-item.is-active { background: transparent; box-shadow: none; border-bottom-color: var(--fen-blue); }
+.is-compact .vertical-tab-content-container { padding: var(--space-2) var(--space-4) calc(var(--space-8) + env(safe-area-inset-bottom, 0px)); scrollbar-gutter: auto; }
+.is-compact .vertical-tab-content .setting-item:not(.setting-item-heading) { flex-wrap: wrap; row-gap: var(--space-2); }
+.is-compact .vertical-tab-content .setting-item:not(.setting-item-heading) .setting-item-info { flex: 1 1 60%; }
+.is-compact .vertical-tab-content .setting-item:not(.setting-item-heading) .setting-item-control { width: auto; }
+.is-compact .vertical-tab-content .setting-item:not(.setting-item-heading):has(select, textarea, input[type="text"], input[type="search"], input:not([type]), input[type="range"]) .setting-item-control { flex-basis: 100%; justify-content: stretch; }
+
+.setting-item { display: flex; align-items: center; gap: var(--space-4); padding: var(--setting-pad) 0; border-top: var(--border-width) solid var(--fen-hairline); }
+.setting-item:first-child, .setting-item-heading + .setting-item { border-top: none; }
+.setting-item.is-disabled { opacity: 0.55; }
+.setting-item-heading { border-top: none; padding-top: var(--space-6); padding-bottom: var(--space-1); }
+.vertical-tab-content > .setting-item-heading:first-child { padding-top: var(--space-4); }
+.setting-item-heading .setting-item-name { font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--fen-blue-text); }
+.setting-item-heading .setting-item-control:empty { display: none; }
+.setting-item-info { flex: 1; min-width: 0; }
+.setting-item-name { font-size: var(--text-md); color: var(--text-normal); }
+.setting-item-description { max-width: var(--prose-width); padding-top: var(--space-1); font-size: var(--text-sm); line-height: 1.45; color: var(--text-muted); }
+.setting-item-description:empty { display: none; }
+.setting-item-control { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); flex-shrink: 0; }
+.vertical-tab-content .setting-item:not(.setting-item-heading) .setting-item-control { width: var(--control-width); }
+.vertical-tab-content .setting-item-control :is(select, input[type="text"], input[type="search"], input:not([type])) { flex: 1; min-width: 0; width: 100%; }
+.vertical-tab-content .setting-item-control textarea { width: 100%; }
+.vertical-tab-content .setting-item-control .slider-wrap { flex: 1; }
+/* Rows with buttons or two dropdowns keep the column's left edge but may grow to the left. */
+.vertical-tab-content .setting-item:not(.setting-item-heading) .setting-item-control:is(:has(> button), :has(> select + select)) { width: auto; min-width: var(--control-width); }
+.vertical-tab-content .setting-item .setting-item-control:has(> select + select) > select { flex: 1 0 auto; width: auto; min-width: max-content; }
+.is-compact .vertical-tab-content .setting-item:not(.setting-item-heading) .setting-item-control:is(:has(> button), :has(> select + select)) { min-width: 0; flex-wrap: wrap; }
+/* A row with only buttons: right-aligned like every other control. */
+.setting-item.mod-buttons .setting-item-info { display: none; }
+.vertical-tab-content .setting-item.mod-buttons .setting-item-control { width: auto; margin-left: auto; justify-content: flex-end; }
+/* Rows holding a text area: the name and description at the top, beside the box's top. */
+.setting-item:has(.setting-item-control textarea) { align-items: flex-start; }
+.setting-item:has(.setting-item-control textarea) .setting-item-info { padding-top: var(--space-1); }
+/* Fonts: a line of sample text in the chosen font. */
+.setting-font-sample { margin-top: var(--space-1); font-size: var(--text-md); color: var(--text-normal); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.modal-content > .setting-item:has(input[type="text"]) { flex-direction: column; align-items: stretch; gap: var(--space-2); }
+.modal-content > .setting-item:has(input[type="text"]) .setting-item-control input { width: 100%; }
+.setting-note { padding: var(--space-1) 0 var(--space-2); }
+.extra-setting-button { width: var(--control-h); height: var(--control-h); }
+
+.checkbox-container {
+	position: relative;
+	width: 36px;
+	height: 20px;
+	flex-shrink: 0;
+	border-radius: 999px;
+	background: var(--fen-base3);
+	cursor: var(--cursor);
+	outline: none;
+}
+.checkbox-container input { display: none; }
+.checkbox-container::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+.checkbox-container.is-enabled { background: var(--fen-blue-fill, var(--fen-blue)); }
+.checkbox-container.is-enabled::after { transform: translateX(16px); background: var(--fen-on-accent); }
+@media (prefers-reduced-motion: no-preference) {
+	.checkbox-container { transition: background-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+	.checkbox-container::after { transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), width 100ms ease-out; }
+	.checkbox-container:not(.is-disabled):active::after { width: 17px; }
+	.checkbox-container.is-enabled:not(.is-disabled):active::after { width: 17px; transform: translateX(13px); }
+}
+.checkbox-container:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.checkbox-container.is-disabled { opacity: 0.5; pointer-events: none; }
+.slider-wrap { display: flex; align-items: center; gap: var(--space-2); }
+.slider { flex: 1; min-width: 80px; accent-color: var(--fen-blue); }
+.slider-value { min-width: 28px; text-align: right; font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+.palette-swatch { display: flex; gap: 3px; margin-top: var(--space-2); }
+.palette-chip { width: 18px; height: 18px; border-radius: var(--radius-s); box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.35); }
+.icon-preview { display: flex; gap: var(--space-1); margin-top: var(--space-2); color: var(--text-normal); }
+.icon-preview-item { display: inline-flex; padding: var(--space-1); border-radius: var(--radius-s); background: var(--fen-base1); }
+.icon-preview-item .svg-icon { width: 20px; height: 20px; }
+

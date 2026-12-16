@@ -1,0 +1,85 @@
+/* ----------------------------------------------------------------------------- editor */
+.markdown-view { display: flex; flex-direction: column; overflow: hidden; }
+.markdown-source-view, .markdown-reading-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.markdown-source-view .cm-editor { flex: 1; min-height: 0; height: 100%; font-family: var(--font-text); font-size: var(--font-text-size); color: var(--text-normal); background: var(--fen-bg); }
+.markdown-source-view .cm-editor.cm-focused { outline: none; }
+/* The scrollbar's room is kept even before the note is long enough to scroll, so the text never moves sideways when
+   it gets there (Reedlight's scrollbars take space, unlike the system's overlay ones). */
+.markdown-source-view .cm-scroller { font-family: inherit; line-height: var(--line-height-normal); padding: var(--space-4) 0 40vh; overflow: auto; scrollbar-gutter: stable; }
+.markdown-source-view .cm-content { padding: 0 var(--space-6); caret-color: var(--fen-blue); user-select: text; }
+.is-readable-line-width .markdown-source-view .cm-content { max-width: calc(var(--file-line-width) + 2 * var(--space-6)); margin: 0 auto; width: 100%; }
+.markdown-source-view .cm-line { padding: 0; }
+.cm-editor .cm-cursor { border-left: 2px solid var(--fen-blue); }
+/* One selection: the one CodeMirror draws. The browser's own (::selection) is painted over it otherwise, and the two
+   see-through layers read as a double highlight. Widgets outside the lines (table cells) keep the browser's. */
+.cm-editor .cm-selectionBackground, .cm-editor.cm-focused .cm-selectionBackground { background: var(--fen-text-selection) !important; }
+.cm-editor .cm-line::selection, .cm-editor .cm-line ::selection { background: transparent !important; }
+/* A field drawn inside a note (a database's cell, a property): the theme's selection, not CodeMirror's system
+   Highlight (its rule is as specific as this one less a class, and !important too). */
+.cm-editor.cm-editor .cm-content :focus::selection, .cm-editor.cm-editor .cm-content :focus ::selection { background-color: var(--fen-text-selection) !important; }
+.cm-editor .cm-selectionMatch { background: rgba(var(--fen-yellow-rgb), 0.18); }
+
+.cm-header { font-weight: var(--font-bold); line-height: var(--line-height-tight); }
+/* Room under the larger headings, as in reading view; a rule under the first two only with Underline headings on. */
+.markdown-source-view .cm-line.cm-lp-h1 { padding-bottom: 0.4em; }
+.markdown-source-view .cm-line.cm-lp-h2 { padding-bottom: 0.32em; }
+.markdown-source-view .cm-line.cm-lp-h3 { padding-bottom: 0.24em; }
+body.heading-rules .cm-line.cm-lp-h1 { border-bottom: 1px solid var(--fen-border-subtle); margin-bottom: 0.2em; }
+body.heading-rules .cm-line.cm-lp-h2 { border-bottom: 1px solid var(--fen-hairline); margin-bottom: 0.16em; }
+.cm-header-1 { font-size: var(--h1-size); color: var(--h1-color); letter-spacing: -0.015em; }
+.cm-header-2 { font-size: var(--h2-size); color: var(--h2-color); letter-spacing: -0.01em; }
+.cm-header-3 { font-size: var(--h3-size); color: var(--h3-color); }
+.cm-header-4 { font-size: var(--h4-size); color: var(--h4-color); }
+.cm-header-5 { font-size: var(--h5-size); color: var(--h5-color); }
+.cm-header-6 { font-size: var(--h6-size); color: var(--h6-color); }
+.cm-header .cm-formatting, .cm-header.cm-formatting { opacity: 0.75; }
+.cm-strong { font-weight: var(--font-bold); color: var(--fen-orange-text); }
+.cm-em { font-style: italic; color: var(--fen-green-text); }
+/* Bold and italics in a heading keep the heading's colour (CodeMirror gives such text both classes on one span). */
+.cm-header .cm-strong, .cm-header .cm-em { color: inherit; }
+.cm-header-1.cm-strong, .cm-header-1.cm-em { color: var(--h1-color); }
+.cm-header-2.cm-strong, .cm-header-2.cm-em { color: var(--h2-color); }
+.cm-header-3.cm-strong, .cm-header-3.cm-em { color: var(--h3-color); }
+.cm-header-4.cm-strong, .cm-header-4.cm-em { color: var(--h4-color); }
+.cm-header-5.cm-strong, .cm-header-5.cm-em { color: var(--h5-color); }
+.cm-header-6.cm-strong, .cm-header-6.cm-em { color: var(--h6-color); }
+.cm-strikethrough { text-decoration: line-through; color: var(--text-muted); }
+.cm-link, .cm-wikilink { color: var(--fen-blue-text); text-decoration: underline; text-decoration-color: rgba(var(--fen-blue-rgb), 0.4); text-underline-offset: 2px; text-decoration-skip-ink: all; }
+.cm-url { color: var(--text-faint); text-decoration: underline; text-decoration-color: var(--fen-border-subtle); }
+.cm-inline-code { font-family: var(--font-monospace); font-size: 0.9em; color: var(--fen-teal-text); background: var(--fen-base1); border: var(--border-width) solid var(--fen-hairline); border-radius: var(--radius-s); padding: 1px 2px; }
+.cm-quote { color: var(--text-muted); font-style: italic; }
+.cm-formatting, .cm-meta { color: var(--text-faint); }
+.cm-hr { color: var(--text-faint); }
+.cm-comment { color: var(--fen-comment); }
+.cm-keyword { color: var(--fen-violet-text); }
+.cm-string { color: var(--fen-green-text); }
+.cm-number, .cm-atom { color: var(--fen-orange-text); }
+.cm-type, .cm-property { color: var(--fen-blue-text); }
+.cm-footnote-ref { color: var(--fen-violet-text); font-size: 0.85em; vertical-align: 0.15em; }
+.cm-lp-footnote { color: var(--fen-violet-text); font-size: 0.72em; line-height: 0; vertical-align: super; padding: 0 1px; cursor: text; font-variant-numeric: tabular-nums; }
+.cm-footnote-def { color: var(--fen-violet-text); font-weight: var(--font-semibold); }
+.cm-highlight { background: var(--text-highlight-bg); border-radius: 2px; }
+/* Raw YAML frontmatter (Source mode / "Edit as YAML"): compact tinted card matching live-preview properties. */
+.cm-frontmatter {
+	font-family: var(--font-monospace); font-size: var(--text-xs); line-height: 1.45; color: var(--fen-comment);
+	background: color-mix(in srgb, var(--fen-base1) 70%, var(--fen-bg));
+	border-left: var(--border-width) solid var(--fen-hairline); border-right: var(--border-width) solid var(--fen-hairline);
+	padding-left: var(--space-2) !important; padding-right: var(--space-2) !important;
+}
+.cm-frontmatter-start { border-top: var(--border-width) solid var(--fen-hairline); border-top-left-radius: var(--radius-m); border-top-right-radius: var(--radius-m); padding-top: var(--space-1) !important; }
+.cm-frontmatter-end { border-bottom: var(--border-width) solid var(--fen-hairline); border-bottom-left-radius: var(--radius-m); border-bottom-right-radius: var(--radius-m); padding-bottom: var(--space-1) !important; margin-bottom: var(--space-2); }
+/* %% comments %%: quieter than the note (smaller, muted, a light rule), not italic, so long comments stay readable. */
+.cm-percent-comment { color: var(--fen-comment); font-style: normal; }
+.cm-comment-line { font-size: 0.9em; border-left: 2px solid var(--fen-border-subtle); padding-left: var(--space-3) !important; }
+.cm-panels { background: var(--fen-base0); color: var(--text-normal); border-color: var(--fen-border-subtle) !important; font-family: var(--font-interface); font-size: var(--text-sm); }
+.cm-panel.cm-search { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); }
+.cm-panel.cm-search input, .cm-panel.cm-search button { margin: 0; }
+.cm-panel.cm-search label { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text-muted); }
+.cm-panel.cm-search [name=close] { position: static; margin-left: auto; border: none; background: none; font-size: 18px; }
+.cm-searchMatch { background: rgba(var(--fen-yellow-rgb), 0.3); outline: 1px solid rgba(var(--fen-yellow-rgb), 0.6); }
+.cm-searchMatch-selected { background: rgba(var(--fen-orange-rgb), 0.45); }
+/* Tooltips in the theme's colours. CodeMirror's own theme (light grey, as the editor is never marked dark) has a
+   stronger selector, so this one names the editor and the body to win over it. */
+body .cm-editor .cm-tooltip-section:not(:first-child) { border-top-color: var(--fen-hairline); }
+.cm-tooltip, body .cm-editor .cm-tooltip { background: var(--fen-bg-alt); color: var(--text-normal); border: var(--border-width) solid color-mix(in srgb, var(--fen-border-strong) 55%, var(--fen-border-subtle)) !important; border-radius: var(--radius-l); box-shadow: var(--fen-shadow); font-family: var(--font-interface); font-size: var(--text-sm); user-select: text; }
+

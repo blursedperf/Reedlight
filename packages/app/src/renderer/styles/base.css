@@ -1,0 +1,159 @@
+/* --------------------------------------------------------------------------------- base */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body {
+	font-family: var(--font-interface);
+	font-size: var(--text-md);
+	color: var(--text-normal);
+	background: var(--background-secondary);
+	-webkit-font-smoothing: antialiased;
+	user-select: none;
+}
+body.is-resizing { cursor: col-resize; }
+body.is-resizing.mod-rows { cursor: row-resize; }
+body.is-resizing * { pointer-events: none; }
+/* Selected text, everywhere: the accent (Appearance's, if one is chosen), worked out where the text is, so the
+   Docket's own accent and a theme's are followed too. */
+* { --fen-text-selection: color-mix(in srgb, var(--interactive-accent) 30%, transparent); }
+::selection { background: var(--fen-text-selection); }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--fen-border-strong) 36%, transparent); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--fen-border-strong) 72%, transparent); }
+::-webkit-scrollbar-thumb:active { background-color: var(--fen-blue); }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+
+/* One focus ring for everything that can take keyboard focus. */
+:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+.cm-editor:focus-visible, .cm-scroller:focus-visible, .cm-content:focus-visible { outline: none; }
+
+.svg-icon { width: var(--icon-size, var(--icon-lg)); height: var(--icon-size, var(--icon-lg)); stroke-width: var(--icon-stroke); flex-shrink: 0; }
+/* Phosphor only ships a left-docked sidebar icon; mirror it so right-sidebar icons face right. */
+.svg-icon.icon-panel-right.icon-set-phosphor { transform: scaleX(-1); }
+.u-muted { color: var(--text-muted); }
+.mod-warning { color: var(--text-error); }
+.mod-pre-wrap { white-space: pre-wrap; }
+
+button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-2);
+	height: var(--control-h);
+	padding: 0 var(--space-3);
+	font: inherit;
+	font-size: var(--text-sm);
+	color: var(--text-normal);
+	background: var(--fen-base1);
+	border: var(--border-width) solid var(--fen-border-subtle);
+	border-radius: var(--radius-m);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 1px rgba(0, 0, 0, 0.06);
+	white-space: nowrap;
+	cursor: var(--cursor);
+}
+button:hover { background: var(--fen-base2); border-color: var(--fen-border-strong); }
+button:disabled { opacity: 0.5; cursor: default; }
+button.mod-cta {
+	background: var(--interactive-accent); color: var(--text-on-accent); border-color: transparent; font-weight: var(--font-semibold);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+button.mod-cta:hover { background: var(--interactive-accent-hover); border-color: transparent; }
+button.mod-warning {
+	background: var(--fen-red); color: var(--fen-base0); border-color: transparent; font-weight: var(--font-semibold);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+body.theme-light button.mod-warning { background: var(--fen-red-text, var(--fen-red)); color: #ffffff; }
+button.mod-warning:hover { background: color-mix(in srgb, var(--fen-red) 84%, black); border-color: transparent; }
+button.mod-icon { padding: 0 var(--space-2); }
+
+input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="date"], input[type="time"], input:not([type]), textarea, select {
+	height: var(--control-h);
+	padding: 0 var(--space-2);
+	font: inherit;
+	font-size: var(--text-sm);
+	color: var(--text-normal);
+	background: var(--background-modifier-form-field);
+	border: var(--border-width) solid var(--fen-border-subtle);
+	border-radius: var(--radius-m);
+	outline: none;
+}
+input:not([type="checkbox"], [type="radio"], [type="range"]):focus, textarea:focus, select:focus { border-color: var(--fen-blue); box-shadow: 0 0 0 2px rgba(var(--fen-blue-rgb), 0.3); outline: none; }
+textarea { height: auto; padding: var(--space-2); resize: vertical; min-height: 60px; font-family: var(--font-monospace); line-height: 1.5; }
+/* Radio buttons in the accent colour (the system's blue otherwise), whatever the palette. */
+input[type="radio"] { accent-color: var(--fen-blue); }
+/* Checkboxes drawn here, from the accent: the system's own takes the accent only once ticked, and flashes its own
+   blue while being pressed or unticked. Sizes set elsewhere (13px in tables, larger for touch) still apply. */
+:where(input[type="checkbox"]) { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; }
+input[type="checkbox"] {
+	appearance: none; -webkit-appearance: none;
+	flex-shrink: 0;
+	border: var(--border-width) solid var(--fen-border-strong); border-radius: 3px;
+	background: var(--background-primary); color: var(--fen-on-accent);
+	cursor: var(--cursor); vertical-align: middle;
+}
+input[type="checkbox"]:hover { border-color: var(--fen-blue-fill, var(--fen-blue)); }
+input[type="checkbox"]:checked { border-color: var(--fen-blue-fill, var(--fen-blue)); background: var(--fen-blue-fill, var(--fen-blue)); }
+input[type="checkbox"]:checked::before {
+	/* The tick: two sides of a small box, turned. */
+	content: ''; box-sizing: border-box; width: 34%; height: 62%; margin-top: -12%;
+	border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+input[type="checkbox"]:focus-visible { outline: 2px solid rgba(var(--fen-blue-rgb), 0.55); outline-offset: 1px; }
+input[type="checkbox"]:disabled { opacity: 0.5; cursor: default; }
+/* Dropdowns draw their own arrow, in the theme's colour, with room from the right edge (the system's sat against it). */
+select {
+	appearance: none;
+	padding-right: var(--space-8);
+	cursor: var(--cursor);
+	background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+	background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55%;
+	background-size: 5px 5px;
+	background-repeat: no-repeat;
+}
+select:hover { background-color: var(--fen-base2); }
+select option, select optgroup { background: var(--fen-base1); color: var(--text-normal); }
+/* Number boxes: narrow, no spin buttons, the unit after them ("15 minutes"). */
+input[type="number"] { width: 5em; text-align: right; -moz-appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.setting-unit { color: var(--text-muted); font-size: var(--text-sm); }
+.vertical-tab-content .setting-item.mod-number .setting-item-control { justify-content: flex-end; }
+.vertical-tab-content .setting-item.mod-number .setting-item-control input[type="number"] { flex: 0 0 5em; width: 5em; }
+input.color-picker { width: 44px; height: var(--control-h); padding: 2px; overflow: hidden; cursor: var(--cursor); -webkit-appearance: none; appearance: none; }
+input.color-picker::-webkit-color-swatch-wrapper { padding: 0; }
+input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
+
+.clickable-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--control-h);
+	height: var(--control-h);
+	padding: 0;
+	border: none;
+	border-radius: var(--radius-s);
+	color: var(--text-muted);
+	background: transparent;
+	box-shadow: none;
+	cursor: var(--cursor);
+}
+.clickable-icon .svg-icon { width: var(--icon-md); height: var(--icon-md); }
+.clickable-icon:hover { background: var(--fen-base2); color: var(--fen-blue-text); }
+.clickable-icon.is-active { color: var(--fen-blue-text); background: rgba(var(--fen-blue-rgb), 0.16); }
+.clickable-icon.is-disabled { opacity: 0.4; pointer-events: none; }
+/* Controls ease between colours on hover, as tabs do. A row the keyboard moves to lights at once (see the
+   is-selected rules), so stepping with ↑/↓ never lags; the row it leaves fades. */
+@media (prefers-reduced-motion: no-preference) {
+	button, .clickable-icon, .menu-item, .suggestion-item, .docket-option, .docket-item, .docket-tab, .docket-pinned-tab, .docket-prefix,
+	.docket-handle-button, .status-bar-item, .view-header-crumb, .workspace-leaf-spine, .vertical-tab-nav-item,
+	.welcome-recent-item, .welcome-layout, .metadata-add-button, .open-tabs-item, .empty-state-action,
+	textarea.inline-title, input, textarea, select {
+		transition: background-color 100ms ease-out, color 100ms ease-out, border-color 100ms ease-out, box-shadow 100ms ease-out, transform 80ms ease-out;
+	}
+	.welcome-recent-remove, .metadata-header-actions, .metadata-property-dropdown, .cm-embed-edit, .workspace-leaf-spine-close {
+		transition: opacity 120ms ease-out, background-color 100ms ease-out, color 100ms ease-out;
+	}
+	.view-header { transition: background-color 140ms ease-out, border-bottom-color 140ms ease-out; }
+	.docket-handle-icon { transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+	button:not(:disabled, .cm-table-handle, .docket-item, .docket-tab, .docket-pinned-tab, .docket-handle-button, .compact-docket-button, .open-tabs-go, .welcome-layout, .keyboard-toolbar-button, .metadata-toggle):active, .clickable-icon:not(.is-disabled):active, .docket-prefix:active { transform: scale(0.97); }
+	.suggestion-item.is-selected, .docket-option.is-selected, .docket-item:focus-visible, .menu-item:focus { transition: none; }
+}
+
