@@ -18,7 +18,8 @@ import { Modal, Notice, topModal } from './ui';
 import { Platform } from './util';
 import { Vault } from './vault';
 import { EXAMPLE_MARKER_FILE, fillExampleDates, fillExamplePath, hasExampleDates, hasExamplePathDates } from './example-dates';
-import { Workspace, type WorkspaceLeaf, layoutFiles } from './workspace';
+import { Workspace, layoutFiles } from './workspace';
+import type { WorkspaceLeaf } from './workspace-leaf';
 import { CustomCss } from './themes/manager';
 import { Spellchecker } from './spellcheck';
 

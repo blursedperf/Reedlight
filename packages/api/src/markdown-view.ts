@@ -25,7 +25,7 @@ import { Notice } from './ui';
 import { isConflict } from './host';
 import { debounce } from './util';
 import { FileView, type ViewStateResult } from './view';
-import type { WorkspaceLeaf } from './workspace';
+import type { WorkspaceLeaf } from './workspace-leaf';
 
 export type MarkdownViewModeType = 'source' | 'preview';
 

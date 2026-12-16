@@ -5,7 +5,7 @@ import { Component } from './component';
 import { TFile } from './files';
 import { setIcon } from './icons';
 import type { Menu } from './ui';
-import type { WorkspaceLeaf } from './workspace';
+import type { WorkspaceLeaf } from './workspace-leaf';
 
 export interface ViewStateResult { history?: boolean; }
 

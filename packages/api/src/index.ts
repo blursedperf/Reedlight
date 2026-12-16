@@ -26,9 +26,12 @@ export {
 } from './metadata';
 export { View, ItemView, FileView, EmptyView, type ViewStateResult } from './view';
 export {
-	Workspace, WorkspaceLeaf, WorkspaceSplit, WorkspaceTabs, WorkspaceSidedock, WorkspaceItem,
-	type ViewState, type OpenViewState, type ViewCreator, type SplitDirection, type PaneType, layoutFiles,
+	Workspace, type ViewState, type OpenViewState, type ViewCreator, type SplitDirection, type PaneType, layoutFiles,
 } from './workspace';
+export { WorkspaceItem } from './workspace-item';
+export { WorkspaceSplit, WorkspaceSidedock } from './workspace-split';
+export { WorkspaceTabs } from './workspace-tabs';
+export { WorkspaceLeaf } from './workspace-leaf';
 export { Editor, editorInfoField, minimalChange, type EditorPosition, type EditorRange, type EditorSelectionRange, type MarkdownFileInfo } from './editor';
 export { MarkdownView, type MarkdownViewModeType } from './markdown-view';
 export { MarkdownRenderer, type MarkdownPostProcessor, type MarkdownPostProcessorContext } from './markdown-render';

@@ -19,7 +19,7 @@ import { setIcon } from './icons';
 import { MarkdownRenderer } from './markdown-render';
 import { MarkdownView } from './markdown-view';
 import type { TFile } from './files';
-import type { WorkspaceLeaf } from './workspace';
+import type { WorkspaceLeaf } from './workspace-leaf';
 
 /** Links that can be previewed: live preview's links, source mode's [[links]], reading view's internal links. */
 const LINKS = '.cm-lp-wikilink, .cm-lp-link[data-kind="wiki"], .cm-wikilink, .markdown-rendered a.internal-link, [data-hover-link]';

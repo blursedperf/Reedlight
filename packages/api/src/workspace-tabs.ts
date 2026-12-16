@@ -1,0 +1,265 @@
+/**
+ * A group of tabs, one showing at a time: its tab strip, dragging tabs and dropping them (workspace.ts).
+ */
+import { setIcon } from './icons';
+import { Menu } from './ui';
+import type { Workspace } from './workspace';
+import { motionOK, WorkspaceItem } from './workspace-item';
+import type { WorkspaceLeaf } from './workspace-leaf';
+import type { WorkspaceSplit } from './workspace-split';
+
+/** A group of tabs; one leaf shows at a time. */
+export class WorkspaceTabs extends WorkspaceItem {
+	children: WorkspaceLeaf[] = [];
+	currentTab = 0;
+	headerEl: HTMLElement;
+	tabsEl: HTMLElement;
+	contentEl: HTMLElement;
+	override parent: WorkspaceSplit | null = null;
+	private tabsObserver: ResizeObserver;
+
+	/** Always false: there are no sidebar tab groups (kept for plugins that check). */
+	readonly sidebar = false;
+
+	constructor(workspace: Workspace) {
+		super(workspace, 'workspace-tabs');
+		this.headerEl = this.containerEl.createDiv({ cls: 'workspace-tab-header-container' });
+		this.tabsEl = this.headerEl.createDiv({ cls: 'workspace-tab-header-container-inner', attr: { role: 'tablist' } });
+		{
+			const add = this.headerEl.createDiv({ cls: 'workspace-tab-header-new-tab clickable-icon', attr: { role: 'button', tabindex: '0', 'aria-label': 'New tab' } });
+			setIcon(add, 'plus');
+			const addTab = () => {
+				const leaf = this.workspace.createLeafInTabs(this);
+				this.workspace.setActiveLeaf(leaf, { focus: true });
+			};
+			add.addEventListener('click', addTab);
+			add.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); addTab(); } });
+			// Shown only when the tabs do not all fit: a menu of every tab in the pane.
+			const list = this.headerEl.createDiv({ cls: 'workspace-tab-header-tab-list clickable-icon', attr: { role: 'button', tabindex: '0', 'aria-label': 'All tabs in this pane' } });
+			setIcon(list, 'chevron-down');
+			list.addEventListener('click', () => this.showTabList(list));
+			list.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.showTabList(list); } });
+			this.headerEl.createDiv({ cls: 'workspace-tab-header-spacer' });
+		}
+		// Tabs that do not fit: the mouse wheel scrolls the strip, and its edges fade where tabs are hidden.
+		this.tabsEl.addEventListener('wheel', (e) => {
+			const s = this.tabsEl;
+			if (Math.abs(e.deltaX) >= Math.abs(e.deltaY) || s.scrollWidth <= s.clientWidth) return;
+			e.preventDefault();
+			const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * s.clientWidth : e.deltaY;
+			// A mouse wheel turns in notches: each glides, and quick turns add up. A trackpad's many small steps
+			// follow the fingers as they are.
+			if (Math.abs(px) < 50 || !motionOK()) { this.wheelTarget = null; s.scrollLeft += px; return; }
+			const now = performance.now();
+			const from = this.wheelTarget !== null && now - this.wheelTime < 250 ? this.wheelTarget : s.scrollLeft;
+			this.wheelTarget = Math.max(0, Math.min(s.scrollWidth - s.clientWidth, from + px));
+			this.wheelTime = now;
+			s.scrollTo({ left: this.wheelTarget, behavior: 'smooth' });
+		}, { passive: false });
+		this.tabsEl.addEventListener('scroll', () => this.updateOverflow(), { passive: true });
+		this.tabsObserver = new ResizeObserver(() => this.updateOverflow());
+		this.tabsObserver.observe(this.tabsEl);
+		this.contentEl = this.containerEl.createDiv({ cls: 'workspace-tab-container' });
+		// The empty part of the tab bar (a tab has a menu of its own).
+		this.headerEl.addEventListener('contextmenu', (e) => {
+			if ((e.target as HTMLElement).closest('.workspace-tab-header')) return;
+			this.workspace.showTabBarMenu(this, e);
+		});
+	}
+
+	/** Disconnect internal observers when this tab group is removed from the layout. */
+	destroy(): void { this.tabsObserver.disconnect(); }
+
+	/** Where a notched wheel is taking the strip, and when it last turned (see the wheel listener). */
+	private wheelTarget: number | null = null;
+	private wheelTime = 0;
+
+	insertChild(index: number, leaf: WorkspaceLeaf): void {
+		leaf.parent = this;
+		// Before the tab now at `index` (not the element there: a closing tab can still be shrinking in the strip).
+		const next = this.children[index];
+		this.children.splice(index, 0, leaf);
+		this.tabsEl.insertBefore(leaf.tabHeaderEl, next?.tabHeaderEl ?? null);
+		this.contentEl.insertBefore(leaf.containerEl, next?.containerEl ?? null);
+		this.selectTab(leaf);
+	}
+
+	/** A new tab rises into its place. */
+	animateIn(leaf: WorkspaceLeaf): void {
+		const el = leaf.tabHeaderEl;
+		if (!motionOK() || !this.workspace.layoutReady) return;
+		el.removeClass('is-entering');
+		void el.offsetWidth;
+		el.addClass('is-entering');
+		el.addEventListener('animationend', () => el.removeClass('is-entering'), { once: true });
+	}
+
+	/** Leave a copy of a tab about to close in its place, shrinking away, so the tabs after it close up smoothly. */
+	leaveClosingCopy(leaf: WorkspaceLeaf): void {
+		const el = leaf.tabHeaderEl;
+		if (!motionOK() || this.children.length < 2 || !el.isConnected || !el.offsetWidth) return;
+		const copy = el.cloneNode(true) as HTMLElement;
+		copy.removeAttribute('draggable');
+		copy.removeAttribute('aria-label');
+		copy.setAttribute('aria-hidden', 'true');
+		copy.removeClass('is-active', 'is-entering', 'is-sliding', 'is-dragging');
+		copy.addClass('is-closing');
+		copy.style.maxWidth = `${el.offsetWidth}px`;
+		el.before(copy);
+		let gone = false;
+		const done = () => { if (gone) return; gone = true; copy.remove(); this.updateOverflow(); };
+		copy.addEventListener('animationend', done, { once: true });
+		window.setTimeout(done, 400);
+	}
+
+	/** Move `leaf` one place along the strip (-1 left, 1 right), sliding; false at the end. Its tab keeps the keyboard. */
+	moveTab(leaf: WorkspaceLeaf, by: -1 | 1): boolean {
+		const at = this.children.indexOf(leaf);
+		const to = at + by;
+		if (at === -1 || to < 0 || to >= this.children.length) return false;
+		const had = document.activeElement === leaf.tabHeaderEl;
+		const open = this.workspace.activeLeaf === leaf;
+		this.slideTabs(() => { this.removeChild(leaf); this.insertChild(to, leaf); });
+		// Taken out and put back, it stays the tab open (and the one with the keyboard, if it had it).
+		if (open) this.workspace.setActiveLeaf(leaf, { focus: false });
+		if (had) leaf.tabHeaderEl.focus();
+		this.workspace.requestSaveLayout();
+		return true;
+	}
+
+	/** Rearrange the tabs, those that move sliding from where they were rather than jumping. */
+	slideTabs(change: () => void): void {
+		if (!motionOK()) { change(); return; }
+		const was = new Map(this.children.map((l) => [l, l.tabHeaderEl.getBoundingClientRect().left]));
+		change();
+		for (const l of this.children) {
+			const from = was.get(l);
+			const el = l.tabHeaderEl;
+			if (from === undefined || !el.offsetWidth) continue;
+			const dx = from - el.getBoundingClientRect().left;
+			if (Math.abs(dx) < 1) continue;
+			el.removeClass('is-sliding');
+			el.style.transform = `translateX(${dx}px)`;
+			void el.offsetWidth;
+			el.addClass('is-sliding');
+			el.style.transform = '';
+			const end = (e: TransitionEvent) => {
+				if (e.propertyName !== 'transform') return;
+				el.removeClass('is-sliding');
+				el.removeEventListener('transitionend', end);
+			};
+			el.addEventListener('transitionend', end);
+		}
+	}
+
+	/**
+	 * Stacked tabs: every tab shown side by side at a reading width, scrolling sideways, each with a spine carrying
+	 * its title; as they scroll, earlier tabs fold into spines at the left and later ones at the right.
+	 */
+	stacked = false;
+
+	setStacked(on: boolean): void {
+		this.stacked = on;
+		this.containerEl.toggleClass('mod-stacked', on);
+		const current = this.activeLeaf;
+		if (current) this.selectTab(current);
+		this.workspace.requestSaveLayout();
+	}
+
+	removeChild(leaf: WorkspaceLeaf): void {
+		const i = this.children.indexOf(leaf);
+		if (i === -1) return;
+		const active = this.activeLeaf;
+		this.children.splice(i, 1);
+		leaf.tabHeaderEl.detach();
+		leaf.containerEl.detach();
+		leaf.parent = null;
+		if (this.children.length) {
+			this.selectTab(active && active !== leaf ? active : this.children[Math.min(i, this.children.length - 1)]!);
+		}
+		this.updateOverflow();
+	}
+
+	/** Mark which ends of the tab strip hide tabs, and whether any are hidden at all (for the tab list button). */
+	updateOverflow(): void {
+		const s = this.tabsEl;
+		const over = s.scrollWidth - s.clientWidth > 1;
+		this.headerEl.toggleClass('mod-overflowing', over);
+		s.toggleClass('mod-hidden-start', over && s.scrollLeft > 1);
+		s.toggleClass('mod-hidden-end', over && s.scrollLeft < s.scrollWidth - s.clientWidth - 1);
+	}
+
+	/** Scroll the tab strip so a tab is in full view, clear of the faded edges. */
+	revealTab(leaf: WorkspaceLeaf): void {
+		const s = this.tabsEl;
+		if (s.scrollWidth <= s.clientWidth) return;
+		const strip = s.getBoundingClientRect();
+		const tab = leaf.tabHeaderEl.getBoundingClientRect();
+		if (!strip.width || !tab.width) return;
+		const fade = Math.min(24, (strip.width - tab.width) / 2);
+		let to: number | null = null;
+		if (tab.left < strip.left + fade) to = s.scrollLeft - (strip.left + fade - tab.left);
+		else if (tab.right > strip.right - fade) to = s.scrollLeft + tab.right - (strip.right - fade);
+		if (to !== null) {
+			this.wheelTarget = null;
+			s.scrollTo({ left: Math.max(0, Math.min(s.scrollWidth - s.clientWidth, to)), behavior: motionOK() ? 'smooth' : 'auto' });
+		}
+		this.updateOverflow();
+	}
+
+	/**
+	 * Slide looseleaf tabs so a tab is in full view, clear of the spines folded at either side. The tabs are sticky,
+	 * so scrollIntoView takes a folded one for shown: work from where each would sit unstuck instead.
+	 */
+	revealStacked(leaf: WorkspaceLeaf, smooth = motionOK()): void {
+		const s = this.contentEl;
+		const i = this.children.indexOf(leaf);
+		if (i === -1 || s.scrollWidth <= s.clientWidth) return;
+		let x = 0;
+		for (let k = 0; k < i; k++) x += this.children[k]!.containerEl.offsetWidth;
+		const w = leaf.containerEl.offsetWidth;
+		const spine = leaf.containerEl.querySelector<HTMLElement>('.workspace-leaf-spine')?.offsetWidth ?? 0;
+		const max = s.scrollWidth - s.clientWidth;
+		// Shown in full when its left edge is past the spines before it and its right edge short of those after it.
+		const lo = x + w - s.clientWidth + (this.children.length - 1 - i) * spine;
+		const hi = x - i * spine;
+		const to = Math.max(0, Math.min(max, s.scrollLeft > hi ? hi : s.scrollLeft < lo ? lo : s.scrollLeft));
+		if (Math.abs(to - s.scrollLeft) > 1) s.scrollTo({ left: to, behavior: smooth ? 'smooth' : 'auto' });
+	}
+
+	/** The tab list button's menu: every tab in the pane, the shown one ticked. */
+	showTabList(anchor: HTMLElement): void {
+		const menu = new Menu();
+		for (const leaf of this.children) {
+			menu.addItem((i) => {
+				i.setTitle(leaf.getDisplayText()).setIcon(leaf.getIcon()).onClick(() => {
+					this.workspace.setActiveLeaf(leaf, { focus: true });
+				});
+				if (leaf === this.activeLeaf) i.setChecked(true);
+			});
+		}
+		const r = anchor.getBoundingClientRect();
+		menu.showAtPosition({ x: r.left, y: r.bottom });
+	}
+
+	selectTab(leaf: WorkspaceLeaf): void {
+		this.currentTab = Math.max(0, this.children.indexOf(leaf));
+		const n = this.children.length;
+		this.children.forEach((l, i) => {
+			const on = i === this.currentTab;
+			l.containerEl.toggle(on || this.stacked);
+			l.tabHeaderEl.toggleClass('is-active', on);
+			l.tabHeaderEl.setAttr('aria-selected', String(on));
+			l.containerEl.toggleClass('is-stack-active', this.stacked && on);
+			l.setSpine(this.stacked);
+			// Where it sticks while scrolling: after the spines before it, before the spines after it.
+			l.containerEl.style.setProperty('--stack-before', String(i));
+			l.containerEl.style.setProperty('--stack-after', String(n - 1 - i));
+		});
+		if (this.stacked) this.revealStacked(leaf);
+		else this.revealTab(leaf);
+		if (leaf.view) leaf.view.onResize();
+	}
+
+	get activeLeaf(): WorkspaceLeaf | null { return this.children[this.currentTab] ?? null; }
+}
