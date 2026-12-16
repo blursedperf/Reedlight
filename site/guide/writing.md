@@ -100,7 +100,7 @@ The book icon at the top of a note switches to **reading view**. To share or han
 
 - **Export to PDF**: the note on A4 pages as it reads, saved beside it. In the note's menu and the Jetty's actions.
 - **Optional citation exports**: when the [AGLC4](./aglc4) or Bluebook plugin is on, export to Word (with real footnotes), HTML or PDF with footnotes and a bibliography.
-- The Pond plank can export a note to Markdown or HTML with comments, properties or names you list removed.
+- The Trove plank can export a note to Markdown or HTML with comments, properties or names you list removed.
 
 ## Vim
 

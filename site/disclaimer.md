@@ -18,11 +18,11 @@ liability is limited to the extent that law permits.
   Keep copies of anything that matters.
 - **Check your citations.** The AGLC4 and Bluebook tools help you format citations, but they can be wrong or out of
   date. Check anything you submit against the guide itself and your institution's rules.
-- **It is not legal advice.** Reedlight is a notes app. Nothing in it, its example pond, its guide or this website is
+- **It is not legal advice.** Reedlight is a notes app. Nothing in it, its example trove, its guide or this website is
   legal advice.
 - **Locked notes stay locked.** If you lose both your passphrase and your recovery key, no one can open your locked
   notes, including the author.
-- **Plugins are their authors' responsibility.** Plugins kept in a pond, not built into Reedlight, are written by
-  other people. Turn them on only for ponds you trust.
+- **Plugins are their authors' responsibility.** Plugins kept in a trove, not built into Reedlight, are written by
+  other people. Turn them on only for troves you trust.
 
 Using Reedlight means you accept this. If you don't, please don't use it.

@@ -4,7 +4,7 @@
  * name: parser.ts is its outline logic as it was; the Jetty replaces its search window.
  *
  * Only notes the app's search index says contain every word are read, so a search touches a handful of notes
- * rather than the whole homebase. Locked notes are never read (and the Jetty drops any result in one).
+ * rather than the whole trove. Locked notes are never read (and the Jetty drops any result in one).
  */
 import { type OpenWhere, Plugin, type SearchResult, type TFile } from "@fen/api";
 import { DEFAULT_SETTINGS, type WholeTreeSearchSettings, WholeTreeSearchSettingTab, excludedFolders, isPathExcluded, readSettings } from "./settings";

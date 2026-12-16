@@ -1,5 +1,5 @@
 /**
- * Locking for the homebase: holds the key while unlocked, knows which notes are sealed on disk and which
+ * Locking for the trove: holds the key while unlocked, knows which notes are sealed on disk and which
  * folders are locked, and sits under the vault so reading a locked note decrypts it (or refuses while
  * locked) and writing one encrypts it. See docs/jetty/locking.md.
  */
@@ -8,7 +8,7 @@ import { Events } from '../events';
 import { TFile, TFolder, type TAbstractFile } from '../files';
 import { type LockFile, PBKDF2_ITERATIONS, changePassphrase, createLock, isSealed, open, recover, seal, unlockWithPassphrase } from './crypto';
 
-/** Thrown when a locked note is read or written while the homebase is locked. Never names the note. */
+/** Thrown when a locked note is read or written while the trove is locked. Never names the note. */
 export class LockedError extends Error {
 	constructor(message = 'This note is locked. Unlock to open it.') { super(message); this.name = 'LockedError'; }
 }
@@ -69,7 +69,7 @@ export class LockService extends Events implements VaultCrypt {
 		return path.endsWith('.md') && (this.sealed.has(path) || this.inLockedFolder(path));
 	}
 
-	/** Locked and the homebase is locked: nothing about it may be shown. */
+	/** Locked and the trove is locked: nothing about it may be shown. */
 	isLocked(path: string): boolean {
 		return this.isEncrypted(path) && !this.key;
 	}

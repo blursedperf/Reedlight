@@ -89,7 +89,7 @@ function plankSpecificItems(plankId: string | null | undefined, isMac: boolean):
 				{ keys: '↵', label: 'Insert citation' },
 				{ keys: 'Esc', label: 'Back to source kinds' },
 			];
-		case 'core:homebase':
+		case 'core:trove':
 			return [
 				{ keys: '↑ ↓', label: 'Move through files and tools' },
 				{ keys: '↵', label: 'Open or toggle folder' },

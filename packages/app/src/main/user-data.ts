@@ -1,5 +1,5 @@
 /**
- * Where the app keeps its app-wide settings (recent ponds, the last one open, app-wide hotkeys): the settings
+ * Where the app keeps its app-wide settings (recent troves, the last one open, app-wide hotkeys): the settings
  * file in Electron's user-data folder.
  */
 

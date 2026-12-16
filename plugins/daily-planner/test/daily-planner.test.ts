@@ -23,7 +23,7 @@ import {
 	formatTimeBlockLine,
 	insertUnderHeading,
 	parseDailyNote,
-	parsePondTasks,
+	parseTroveTasks,
 	parseTimeBlockLine,
 	renderTemplate,
 	toggleLineCheck,
@@ -150,7 +150,7 @@ it('parses a full daily note, skipping frontmatter and code fences', () => {
 	assert.ok(parsed.notesMarkdown.includes('Key takeaway on remoteness.'));
 });
 
-it('parses pond-wide dated tasks in emoji and Dataview syntax', () => {
+it('parses trove-wide dated tasks in emoji and Dataview syntax', () => {
 	const md = [
 		'# Torts',
 		'- [ ] Prepare case note 📅 2026-12-10 ⏫ #torts',
@@ -158,7 +158,7 @@ it('parses pond-wide dated tasks in emoji and Dataview syntax', () => {
 		'- [ ] Undated task should not be included',
 	].join('\n');
 
-	const tasks = parsePondTasks(md, 'Torts/Reading.md');
+	const tasks = parseTroveTasks(md, 'Torts/Reading.md');
 	assert.strictEqual(tasks.length, 2);
 	assert.strictEqual(tasks[0].due, '2026-12-10');
 	assert.strictEqual(tasks[0].priority, 4);

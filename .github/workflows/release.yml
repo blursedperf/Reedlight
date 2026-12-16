@@ -214,7 +214,7 @@ jobs:
           needed) and adds it to the Start menu.
 
           **Upgrading:** download the new version and replace the old one (on a Mac, drag it into Applications and
-          choose **Replace**; on Windows, run the new installer). Your notes stay in your homebases and your settings are kept. The first time the new
+          choose **Replace**; on Windows, run the new installer). Your notes stay in your troves and your settings are kept. The first time the new
           version opens, it keeps a copy of your settings from before and shows what changed. Reedlight never
           connects to the internet, so it won't tell you about new versions: check this page when you like.
 

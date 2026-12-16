@@ -2,7 +2,7 @@
 tags: [tour]
 ---
 
-This is Reedlight's example pond: a term of study notes, with a working example of every part of the app. It is an ordinary folder of Markdown files, so change anything, or delete it when you are done. Your own ponds are not touched, and **Switch pond** (⇧⌘O) goes back to them.
+This is Reedlight's example trove: a term of study notes, with a working example of every part of the app. It is an ordinary folder of Markdown files, so change anything, or delete it when you are done. Your own troves are not touched, and **Switch trove** (⇧⌘O) goes back to them.
 
 Its dates (tasks, deadlines, reviews) were set around the day you first opened it.
 
@@ -52,4 +52,4 @@ Each row is one part of Reedlight: open the note and try what it says. After an 
 - **Reading list**: books with their authors, genres, ratings and status, gathered in [[Books.base]].
 - **Assignments**: due dates and weights as properties, gathered in [[Assignments.base]], with a kanban board by status.
 
-The recording and the reading are samples made for this pond: the recording is quiet, with a chime at each timestamp, and the reading is a short explanation written for it.
+The recording and the reading are samples made for this trove: the recording is quiet, with a chime at each timestamp, and the reading is a short explanation written for it.

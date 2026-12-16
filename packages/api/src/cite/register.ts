@@ -1,5 +1,5 @@
 /**
- * The pond's list of authorities (Authorities.md), kept by Cite: every source cited, under Cases, Legislation,
+ * The trove's list of authorities (Authorities.md), kept by Cite: every source cited, under Cases, Legislation,
  * Treaties or Secondary sources, in alphabetical order, each once, with the notes that cite it:
  *
  *   ## Cases

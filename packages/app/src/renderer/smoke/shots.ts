@@ -1,6 +1,6 @@
 /** Screenshot runs: desktop (npm run shots), iPhone (npm run shots:ios) and App Store screens. */
 import { type App, MarkdownView, Platform, saveAttachment, type TFile, topModal, WorkspaceTabs } from '@fen/api';
-import { isExamplePond, runExampleCheck } from '../example-check';
+import { isExampleTrove, runExampleCheck } from '../example-check';
 import { enableSuitePlugins, sleep, until } from './harness';
 import { stashesStore } from '../stashes-store';
 import { revealInStashes } from '../jetty/planks/stashes';
@@ -13,7 +13,7 @@ import { LongPress } from '../long-press';
  */
 export async function runShots(app: App): Promise<void> {
 	if (app.host.app.isStoreShots) { await runStoreShots(app); return; }
-	if (await isExamplePond(app)) { await runExampleCheck(app); return; }
+	if (await isExampleTrove(app)) { await runExampleCheck(app); return; }
 	if (Platform.isPhone) { await runPhoneShots(app); return; }
 	const shot = async (name: string) => { await sleep(350); await app.host.app.capture?.(name); };
 	const { workspace, commands } = app;
@@ -236,9 +236,9 @@ export async function runShots(app: App): Promise<void> {
 	[...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((r) => r.textContent?.startsWith('Negligence'))?.click();
 	await sleep(150);
 	await shot('31-jetty-stashes');
-	dp.showPlank('core:homebase');
+	dp.showPlank('core:trove');
 	await sleep(150);
-	await shot('32-jetty-homebase');
+	await shot('32-jetty-trove');
 	jetty.close(true);
 	// Tiling: three panes, then the Layout plank over them.
 	const first = workspace.activeLeaf!;
@@ -296,7 +296,7 @@ export async function runShots(app: App): Promise<void> {
 		// Due yesterday, today and tomorrow: labels that read the same whichever day the screenshots are taken.
 		const day = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 		const tasks = await app.vault.create('Torts/Negligence/Shot tasks.md', `- [ ] Read *Donoghue v Stevenson* and brief the ratio 📅 ${day(-1)} ⏫ #torts\n- [ ] Tutorial problem question 📅 ${day(0)} 14:00\n- [ ] Moot submissions [due:: ${day(1)}] [priority:: highest]\n- [x] Summarise *Wagon Mound*\n`);
-		const note = await app.vault.create('Properties and links.md', '---\ncourse: Torts\ntopics: [duty, breach]\ndue: 2026-12-01\nreviewed: false\n---\n\nSee [[Welcome]] for how this pond works.\n');
+		const note = await app.vault.create('Properties and links.md', '---\ncourse: Torts\ntopics: [duty, breach]\ndue: 2026-12-01\nreviewed: false\n---\n\nSee [[Welcome]] for how this trove works.\n');
 		const leaf = workspace.getLeaf('tab');
 		await leaf.openFile(note);
 		const v = leaf.view as MarkdownView;
@@ -540,7 +540,7 @@ async function runPhoneShots(app: App): Promise<void> {
 }
 
 /**
- * The App Store's screenshots (iPhone and iPad, npm run shots:store -w @fen/ios): a small law homebase (Torts as a
+ * The App Store's screenshots (iPhone and iPad, npm run shots:store -w @fen/ios): a small law trove (Torts as a
  * stash, a case brief, an outline with flashcards, the AGLC4 example essay) shown at its best, in light mode. Each
  * screen is taken at the store's sizes by the native test; nothing here is compared with references.
  */

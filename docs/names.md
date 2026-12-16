@@ -13,8 +13,7 @@ has landed (its *Status* says *done*):
 
 - **Code keeps the current code name**, in new code too, so the rename stays one mechanical step and the code never
   mixes two names for one thing.
-- **Text people read uses the visible name in the table.** For troves this is still *pond* until step 4.4, so the
-  app never says both.
+- **Text people read uses the visible name in the table.**
 - **Don't add new aliases or compatibility code** for any old name, and don't remove existing ones outside the
   plan's steps (Phase 2 removes them in reviewed groups).
 
@@ -25,7 +24,7 @@ has landed (its *Status* says *done*):
 | The app | Reedlight | `fen` (`@fen/*`, `window.fen`, `fen://app/`, `FEN_*`) | Reedlight / `reedlight` (`@reedlight/*`, `window.reedlight`, `reedlight://app/`, `REEDLIGHT_*`) | Quire, Docketeer, Caselore, Obiterism, Fen | 2.1, 4.6 | 2.1 done (no aliases for the old names) |
 | CSS tokens | | `--fen-*` | `--rl-*` | `--ob-*`, `--doom-*` | 2.4, 4.6 | 2.4 done (no fallbacks) |
 | Settings folder and file | | `…/Fen/fen.json`, `Fen Dev` | `…/Reedlight/settings.json`, `Reedlight Dev` | `Obiterism`, `Caselore`, `Docketeer`, `Quire`; `obiterism.json`, `quire.json` | 2.2, 4.6, 5.1 | 2.2 done (nothing copied from old folders) |
-| A folder of notes | pond | `homebase`, `pond` (and `vault` in our own words) | trove / `trove` | homebase | 4.4 | to do |
+| A folder of notes | trove | `trove` (`app.trove`, `troves.ts`, `TroveFS`, `--trove=`) | | homebase, pond | 4.4 | done (the website's *Why* page still tells its story with ponds) |
 | Its config folder | | `.fen/` | `.reedlight/` | `.obiterism/`, `.quire/` | 2.2, 4.6 | 2.2 done (old folders ignored) |
 | The tray | Jetty | `jetty` (`Jetty`, `jetty/`, `jetty-*` CSS, `app:jetty*`) | | Docket | 4.1 | done |
 | Its sections | plank | `plank` (`JettyPlank`, `registerJettyPlank`, `planks.json`) | | panel | 4.2 | done |

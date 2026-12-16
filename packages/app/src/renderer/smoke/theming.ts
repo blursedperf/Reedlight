@@ -7,7 +7,7 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 	const { vault, workspace } = app;
 	// Theming.
 	const cssVar = (name: string) => getComputedStyle(document.body).getPropertyValue(name).trim();
-	await check('pond is the vault', () => app.pond === app.vault);
+	await check('trove is the vault', () => app.trove === app.vault);
 	await check('icons drawn from Phosphor by default', () => {
 		const svg = document.querySelector('.workspace-tab-header .svg-icon');
 		return svg?.getAttribute('viewBox') === '0 0 256 256' || `${svg?.getAttribute('class')} ${svg?.getAttribute('viewBox')}`;
@@ -58,7 +58,7 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		await css.setSnippetEnabled('remote', false);
 		return (applied && !loaded && refused.includes('url(https')) || `applied=${applied} loaded=${loaded} refused=${refused}`;
 	});
-	await check("the question whether to trust a pond's plugins is drawn without the pond's own CSS", async () => {
+	await check("the question whether to trust a trove's plugins is drawn without the trove's own CSS", async () => {
 		const css = app.customCss;
 		const problems: string[] = [];
 		await vault.adapter.write(`${css.snippetsFolder}/hide-buttons.css`, '.modal-button-container { display: none !important; }');
@@ -70,7 +70,7 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		const modal = app.plugins.askToTrust();
 		await sleep(30);
 		const row = modal.contentEl.querySelector<HTMLElement>('.modal-button-container');
-		if (style()) problems.push("the pond's snippet stayed on while the question was open");
+		if (style()) problems.push("the trove's snippet stayed on while the question was open");
 		if (!row || getComputedStyle(row).display === 'none') problems.push('the buttons were hidden');
 		if (document.activeElement?.textContent !== 'Keep them off') problems.push(`focus was on ${document.activeElement?.textContent}`);
 		modal.close();

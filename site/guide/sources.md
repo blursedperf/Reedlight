@@ -1,6 +1,6 @@
 # PDFs and lecture recordings
 
-Judgments, readings and lecture recordings live in your pond beside your notes, and open in Reedlight itself. A link
+Judgments, readings and lecture recordings live in your trove beside your notes, and open in Reedlight itself. A link
 to one opens it in the pane beside your note (as a new tab there, or a new pane if the note is on its own), so your
 note keeps its width and you can read or listen on one side and write on the other. Each PDF and recording opens
 where you left it: a PDF at its page and zoom, a recording at its time and speed.

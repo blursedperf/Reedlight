@@ -3,7 +3,7 @@ import type { HostBridge } from '@fen/api';
 import { RENDERER, start } from '../src/start';
 
 describe('start', () => {
-	it('installs window.fen, with the homebase native opened, before it loads the renderer', async () => {
+	it('installs window.fen, with the trove native opened, before it loads the renderer', async () => {
 		const scope: Record<string, unknown> = {};
 		const order: string[] = [];
 		const native = async (channel: string) => {

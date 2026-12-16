@@ -18,13 +18,13 @@ git checkout master && git pull
 git checkout -b my-change          # one branch per feature or fix
 
 npm start                          # build and open Fen from source
-npm start -- --homebase="$HOME/Fen test"   # or open a homebase kept for testing
+npm start -- --trove="$HOME/Fen test"   # or open a trove kept for testing
 ```
 
 - **Settings of its own.** Run from source, Fen keeps its settings in a separate *Fen Dev* folder, so
-  your installed copy's recent homebases, hotkeys and What's new are never touched.
-- **Your notes are real files.** A change being tried can edit any homebase it opens, so try risky changes in a
-  test homebase: *Try the example homebase*, or a copy of a real one.
+  your installed copy's recent troves, hotkeys and What's new are never touched.
+- **Your notes are real files.** A change being tried can edit any trove it opens, so try risky changes in a
+  test trove: *Try the example trove*, or a copy of a real one.
 - **Checks**, before calling a change done (the same ones a release needs):
 
   ```bash

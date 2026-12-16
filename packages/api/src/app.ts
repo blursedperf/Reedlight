@@ -34,9 +34,9 @@ export function formatHotkey(h: Hotkey): string {
 /** The command registry: every action in the app, its shortcuts, and running it. */
 export class Commands {
 	commands: Record<string, Command> = {};
-	/** User overrides in this homebase: command id to hotkeys (empty array removes the default). */
+	/** User overrides in this trove: command id to hotkeys (empty array removes the default). */
 	customKeys: Record<string, Hotkey[]> = {};
-	/** User overrides for every homebase, kept in the app's own settings (the Jetty key). Under `customKeys`. */
+	/** User overrides for every trove, kept in the app's own settings (the Jetty key). Under `customKeys`. */
 	appKeys: Record<string, Hotkey[]> = {};
 	/** Cached lookup from normalised key string to matching commands (scoped contexts before global). */
 	private hotkeyIndex: Map<string, Command[]> | null = null;
@@ -58,7 +58,7 @@ export class Commands {
 		return this.customKeys[cmd.id] ?? this.appKeys[cmd.id] ?? cmd.hotkeys ?? [];
 	}
 
-	/** Whether the hotkeys were changed for every homebase. */
+	/** Whether the hotkeys were changed for every trove. */
 	isAppCustomised(id: string): boolean {
 		return id in this.appKeys;
 	}
@@ -98,7 +98,7 @@ export class Commands {
 		this.app.trigger('hotkeys-changed', id);
 	}
 
-	/** Set a command's hotkeys for every homebase (in the app's settings); null goes back to the default. */
+	/** Set a command's hotkeys for every trove (in the app's settings); null goes back to the default. */
 	async setAppHotkeys(id: string, keys: Hotkey[] | null): Promise<void> {
 		if (keys === null) delete this.appKeys[id];
 		else this.appKeys[id] = keys;
@@ -273,32 +273,32 @@ class ConfirmCommandModal extends Modal {
 }
 
 /**
- * Asked when a pond that is not trusted on this device turns on plugins kept in it: they are programs from whoever
- * made the pond. "Keep them off" (the default) runs nothing and asks again the next time the pond is opened.
+ * Asked when a trove that is not trusted on this device turns on plugins kept in it: they are programs from whoever
+ * made the trove. "Keep them off" (the default) runs nothing and asks again the next time the trove is opened.
  */
-class PondPluginsModal extends Modal {
+class TrovePluginsModal extends Modal {
 	constructor(app: App) {
 		super(app);
-		this.setTitle('Turn on this pond\'s own plugins?');
+		this.setTitle('Turn on this trove\'s own plugins?');
 	}
 	override onOpen(): void {
-		// Drawn as Fen draws it: the pond's own CSS could otherwise hide "Keep them off" or relabel the buttons.
-		this.app.customCss.setPondCssSuspended(true);
+		// Drawn as Fen draws it: the trove's own CSS could otherwise hide "Keep them off" or relabel the buttons.
+		this.app.customCss.setTroveCssSuspended(true);
 		const pm = this.app.plugins;
 		const names = pm.waitingForTrust.map((id) => pm.manifests[id]?.name ?? id);
-		this.contentEl.createEl('p', { text: `This pond comes with ${names.length === 1 ? 'a plugin' : `${names.length} plugins`} of its own, set to run when it opens:` });
+		this.contentEl.createEl('p', { text: `This trove comes with ${names.length === 1 ? 'a plugin' : `${names.length} plugins`} of its own, set to run when it opens:` });
 		const list = this.contentEl.createEl('ul');
 		for (const n of names) list.createEl('li', { text: n });
-		this.contentEl.createEl('p', { text: 'A plugin is a program: it can read and change every note in this pond. Turn them on only if you made this pond or trust whoever gave it to you. Reedlight\'s own plugins are not affected.' });
+		this.contentEl.createEl('p', { text: 'A plugin is a program: it can read and change every note in this trove. Turn them on only if you made this trove or trust whoever gave it to you. Reedlight\'s own plugins are not affected.' });
 		const row = this.contentEl.createDiv({ cls: 'modal-button-container' });
 		const no = row.createEl('button', { text: 'Keep them off' });
 		no.addEventListener('click', () => this.close());
-		const yes = row.createEl('button', { cls: 'mod-warning', text: 'Trust this pond and turn them on' });
+		const yes = row.createEl('button', { cls: 'mod-warning', text: 'Trust this trove and turn them on' });
 		yes.addEventListener('click', () => { this.close(); void pm.trustAndEnableWaiting(); });
 		window.setTimeout(() => no.focus(), 0);
 	}
 	override onClose(): void {
-		this.app.customCss.setPondCssSuspended(false);
+		this.app.customCss.setTroveCssSuspended(false);
 	}
 }
 
@@ -329,8 +329,8 @@ export class PluginManager {
 	plugins: Record<string, Plugin> = {};
 	enabledPlugins = new Set<string>();
 	/**
-	 * Plugins kept in this pond (its plugins folder, not built in) that its plugins file turns on, held back until
-	 * the pond is trusted on this device: a pond made by someone else must not run its code just by being opened.
+	 * Plugins kept in this trove (its plugins folder, not built in) that its plugins file turns on, held back until
+	 * the trove is trusted on this device: a trove made by someone else must not run its code just by being opened.
 	 */
 	waitingForTrust: string[] = [];
 	private info: Record<string, HostPluginInfo> = {};
@@ -372,8 +372,8 @@ export class PluginManager {
 			await adapter.write(this.configPath(), JSON.stringify(enabled, null, '\t'));
 		}
 		this.waitingForTrust = [];
-		const fromPond = enabled.filter((id) => this.info[id]?.source === 'vault');
-		const trusted = fromPond.length === 0 || await this.isPondTrusted();
+		const fromTrove = enabled.filter((id) => this.info[id]?.source === 'vault');
+		const trusted = fromTrove.length === 0 || await this.isTroveTrusted();
 		for (const id of enabled) {
 			if (!this.manifests[id]) continue;
 			if (!trusted && this.info[id]?.source === 'vault') { this.waitingForTrust.push(id); continue; }
@@ -381,42 +381,42 @@ export class PluginManager {
 		}
 	}
 
-	/** This pond's path, as trust is kept: in the app's own settings on this device, never in the pond. */
-	private pondKey(): string | null { return this.app.host.vault?.path ?? null; }
+	/** This trove's path, as trust is kept: in the app's own settings on this device, never in the trove. */
+	private troveKey(): string | null { return this.app.host.vault?.path ?? null; }
 
-	/** Whether this pond's own plugins may run on this device (its owner said so here, once). */
-	async isPondTrusted(): Promise<boolean> {
-		const key = this.pondKey();
+	/** Whether this trove's own plugins may run on this device (its owner said so here, once). */
+	async isTroveTrusted(): Promise<boolean> {
+		const key = this.troveKey();
 		if (!key) return false;
-		const list = (await this.app.host.app.getConfig()).trustedPonds;
+		const list = (await this.app.host.app.getConfig()).trustedTroves;
 		return Array.isArray(list) && list.includes(key);
 	}
 
-	/** Let this pond's own plugins run on this device from now on (the host keeps the list, for the open pond only). */
-	async trustPond(): Promise<void> {
-		if (!this.pondKey() || await this.isPondTrusted()) return;
-		await this.app.host.app.setPondTrusted(true);
+	/** Let this trove's own plugins run on this device from now on (the host keeps the list, for the open trove only). */
+	async trustTrove(): Promise<void> {
+		if (!this.troveKey() || await this.isTroveTrusted()) return;
+		await this.app.host.app.setTroveTrusted(true);
 	}
 
-	/** Stop trusting this pond on this device: its own plugins turn off and wait to be asked about again. */
-	async distrustPond(): Promise<void> {
-		const fromPond = [...this.enabledPlugins].filter((id) => this.info[id]?.source === 'vault');
-		for (const id of fromPond) await this.disablePlugin(id);
-		this.waitingForTrust = [...new Set([...this.waitingForTrust, ...fromPond])];
-		await this.app.host.app.setPondTrusted(false);
+	/** Stop trusting this trove on this device: its own plugins turn off and wait to be asked about again. */
+	async distrustTrove(): Promise<void> {
+		const fromTrove = [...this.enabledPlugins].filter((id) => this.info[id]?.source === 'vault');
+		for (const id of fromTrove) await this.disablePlugin(id);
+		this.waitingForTrust = [...new Set([...this.waitingForTrust, ...fromTrove])];
+		await this.app.host.app.setTroveTrusted(false);
 		await this.save();
 	}
 
-	/** Ask whether to trust this pond and turn on its plugins that are waiting (PondPluginsModal). */
+	/** Ask whether to trust this trove and turn on its plugins that are waiting (TrovePluginsModal). */
 	askToTrust(): Modal {
-		const modal = new PondPluginsModal(this.app);
+		const modal = new TrovePluginsModal(this.app);
 		modal.open();
 		return modal;
 	}
 
-	/** Trust this pond, then turn on the plugins that were waiting for it. */
+	/** Trust this trove, then turn on the plugins that were waiting for it. */
 	async trustAndEnableWaiting(): Promise<void> {
-		await this.trustPond();
+		await this.trustTrove();
 		const waiting = this.waitingForTrust;
 		this.waitingForTrust = [];
 		for (const id of waiting) await this.enablePlugin(id);
@@ -483,15 +483,15 @@ export class PluginManager {
 		this.app.workspace.updateOptions();
 	}
 
-	/** The plugins file: those on, and those still waiting for the pond to be trusted (kept on, not dropped). */
+	/** The plugins file: those on, and those still waiting for the trove to be trusted (kept on, not dropped). */
 	private async save(): Promise<void> {
 		await this.app.vault.adapter.write(this.configPath(), JSON.stringify([...new Set([...this.enabledPlugins, ...this.waitingForTrust])], null, '\t'));
 	}
 
-	/** Turn a plugin on (from its switch in Settings): one kept in the pond is the owner's choice, so the pond is trusted. */
+	/** Turn a plugin on (from its switch in Settings): one kept in the trove is the owner's choice, so the trove is trusted. */
 	async enablePluginAndSave(id: string): Promise<boolean> {
 		if (this.info[id]?.source === 'vault') {
-			await this.trustPond();
+			await this.trustTrove();
 			this.waitingForTrust = this.waitingForTrust.filter((w) => w !== id);
 		}
 		const ok = await this.enablePlugin(id);
@@ -591,7 +591,7 @@ export interface AppConfig {
 	jettyHintSeen: boolean;
 	/** Notes pinned in the Stashes plank (paths). */
 	pinnedNotes: string[];
-	/** Lock the homebase after this many idle minutes (0: never). */
+	/** Lock the trove after this many idle minutes (0: never). */
 	lockIdleMinutes: number;
 	/** Lock when the computer sleeps or its screen locks. */
 	lockOnSleep: boolean;
@@ -605,7 +605,7 @@ export interface AppConfig {
 }
 
 /**
- * Defaults since changed, by setting. Settings files used to hold every setting, chosen or not, so a pond would keep
+ * Defaults since changed, by setting. Settings files used to hold every setting, chosen or not, so a trove would keep
  * an old default for ever; one still holding a value listed here has it dropped once (the new default applies).
  */
 const RETIRED_DEFAULTS: Partial<Record<keyof AppConfig, unknown[]>> = {
@@ -625,8 +625,8 @@ export function chosenSettings(config: AppConfig): Partial<AppConfig> & { settin
 }
 
 /**
- * Settings that once were saved in each pond but belong to the device: the title bar is the window's, made before any
- * pond opens, so it is kept in the app's own settings (host.app.setConfig). A pond's old value is not read as a pond
+ * Settings that once were saved in each trove but belong to the device: the title bar is the window's, made before any
+ * trove opens, so it is kept in the app's own settings (host.app.setConfig). A trove's old value is not read as a trove
  * setting (moveDeviceSettings carries it across once).
  */
 const DEVICE_SETTINGS = ['windowFrame'] as const;
@@ -796,14 +796,14 @@ export class App extends Events {
 	}
 
 	/**
-	 * Whether the homebase, or `file`, is locked. Nothing can be locked until the locking phase; commands
+	 * Whether the trove, or `file`, is locked. Nothing can be locked until the locking phase; commands
 	 * and search already ask, so they need no change then.
 	 */
 	isLocked(file?: TFile | null): boolean {
 		return !!file && this.lock.isLocked(file.path);
 	}
 
-	/** Whether a note is locked on disk (encrypted), whether or not the homebase is unlocked now. */
+	/** Whether a note is locked on disk (encrypted), whether or not the trove is unlocked now. */
 	isEncrypted(file?: TFile | null): boolean {
 		return !!file && this.lock.isEncrypted(file.path);
 	}
@@ -811,15 +811,15 @@ export class App extends Events {
 	/** Locking: setting up, unlocking, locking notes and folders (lock/service.ts). */
 	lock: LockService;
 
-	/** The pond: the folder of notes Fen has open. (The API calls it `vault`, as plugins expect.) */
-	get pond(): Vault { return this.vault; }
+	/** The trove: the folder of notes Fen has open. (The API calls it `vault`, as plugins expect.) */
+	get trove(): Vault { return this.vault; }
 
 	// ---------------------------------------------------------------------------------------------
 	// Config
 
 	/**
-	 * The title bar chosen in this pond before it was a setting of the device (DEVICE_SETTINGS): taken across to the
-	 * app's settings once, when the app has none of its own yet. The pond's file loses it at its next save.
+	 * The title bar chosen in this trove before it was a setting of the device (DEVICE_SETTINGS): taken across to the
+	 * app's settings once, when the app has none of its own yet. The trove's file loses it at its next save.
 	 */
 	private async moveDeviceSettings(saved: Record<string, unknown>): Promise<void> {
 		const getConfig = this.host?.app?.getConfig;
@@ -939,7 +939,7 @@ export class App extends Events {
 	// ---------------------------------------------------------------------------------------------
 	// Start-up
 
-	/** In the example pond, its dates still to fill (example-dates.ts), counted from today, in notes and their names. Nowhere else. */
+	/** In the example trove, its dates still to fill (example-dates.ts), counted from today, in notes and their names. Nowhere else. */
 	private async fillExampleDates(): Promise<void> {
 		if (!(await this.vault.adapter.exists(`${this.vault.configDir}/${EXAMPLE_MARKER_FILE}`))) return;
 		const today = new Date();
@@ -976,7 +976,7 @@ export class App extends Events {
 		await this.positions.load();
 		this.vault.on('rename', (f, old) => this.positions.rename(old, f.path));
 		this.vault.on('delete', (f) => this.positions.remove(f.path));
-		done('homebase listed');
+		done('trove listed');
 		await this.customCss.load();
 		await this.lock.load();
 		done('themes and locking');
@@ -997,7 +997,7 @@ export class App extends Events {
 		}
 		await this.workspace.loadLayout(layout);
 		this.workspace.setLayoutReady();
-		// Plugins kept in a pond not trusted here wait for its owner's yes (PluginManager.waitingForTrust).
+		// Plugins kept in a trove not trusted here wait for its owner's yes (PluginManager.waitingForTrust).
 		if (this.plugins.waitingForTrust.length) this.plugins.askToTrust();
 		done('layout');
 		// The search index builds in the background (the notes' text is already in memory).

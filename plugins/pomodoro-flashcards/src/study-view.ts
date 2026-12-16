@@ -347,7 +347,7 @@ export class FlashcardStudyView extends ItemView {
 			cls: "pomo-fc-btn pomo-fc-rescan-btn",
 			attr: {
 				title: "Look for flashcards in every note again",
-				"aria-label": "Rescan the pond",
+				"aria-label": "Rescan the trove",
 			},
 		});
 		setIconLabel(rescanBtn, "refresh-cw", Platform.isMobile ? undefined : "Rescan");

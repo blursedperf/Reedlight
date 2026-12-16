@@ -110,7 +110,7 @@ function freePath(app: App, path: string): string {
 }
 
 /**
- * Print `html` (a whole page) to a PDF at `path` in the homebase, asking first if one is there. Resolves to the
+ * Print `html` (a whole page) to a PDF at `path` in the trove, asking first if one is there. Resolves to the
  * file written, or null (cancelled, or printing failed: a notice says why).
  */
 export async function exportHtmlToPdf(app: App, html: string, path: string): Promise<TFile | null> {

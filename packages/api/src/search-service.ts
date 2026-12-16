@@ -1,5 +1,5 @@
 /**
- * Keeps the search index and the usage record in step with the homebase: built from the notes' text
+ * Keeps the search index and the usage record in step with the trove: built from the notes' text
  * (already in memory) after start-up, in small batches so the window stays responsive, then updated on
  * every create, change, rename and delete. Locked notes are left out.
  */

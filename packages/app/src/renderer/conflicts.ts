@@ -1,7 +1,7 @@
 /**
  * Versions of notes from other devices that the sync service kept apart (iCloud's conflict versions, Syncthing's
  * `.sync-conflict-` files), for a host that lists them (HostFs.conflicts: iOS). They are shown at the top of the
- * Homebase plank, compared side by side, and settled by keeping this device's version, the other one, or both.
+ * Trove plank, compared side by side, and settled by keeping this device's version, the other one, or both.
  * Nothing is removed until you choose.
  */
 import { type App, type HostConflict, Events, Modal, Notice, conflictCopyPath, debounce } from '@fen/api';
@@ -37,8 +37,8 @@ export class ConflictsStore extends Events {
 			const first = fresh[0]!;
 			const name = this.app.vault.getFileByPath(first.path)?.basename ?? first.path;
 			new Notice(fresh.length === 1
-				? `“${name}” has another version, from ${first.from}. Pond (in the Jetty) lets you compare them and choose.`
-				: `${fresh.length} notes have versions from other devices. Pond (in the Jetty) lets you compare them and choose.`, 10000);
+				? `“${name}” has another version, from ${first.from}. Trove (in the Jetty) lets you compare them and choose.`
+				: `${fresh.length} notes have versions from other devices. Trove (in the Jetty) lets you compare them and choose.`, 10000);
 		}
 		if (changed) this.trigger('change');
 	}

@@ -1,10 +1,10 @@
 /**
- * The note every new pond starts with: how to use Fen, with working examples of headings, text, lists, tasks,
- * tables, links, templates, properties and a database. Written as `Welcome.md` when a pond is created in a folder with no notes
+ * The note every new trove starts with: how to use Fen, with working examples of headings, text, lists, tasks,
+ * tables, links, templates, properties and a database. Written as `Welcome.md` when a trove is created in a folder with no notes
  * (by the main process on desktop, by native on iOS; Fen never overwrites a note).
  */
 
-/** The name of the note in a new pond. */
+/** The name of the note in a new trove. */
 export const WELCOME_NOTE_NAME = 'Welcome.md';
 
 /** The welcome note's text; `today` (YYYY-MM-DD) is its `started` property. */
@@ -19,7 +19,7 @@ export function welcomeNote(today: string): string {
 		`started: ${today}`,
 		"---",
 		"",
-		"This pond is a folder of plain Markdown notes on your device. Nothing leaves it: Reedlight never goes online. This note shows how to use it, with working examples you can edit. Change it, or delete it when you no longer need it.",
+		"This trove is a folder of plain Markdown notes on your device. Nothing leaves it: Reedlight never goes online. This note shows how to use it, with working examples you can edit. Change it, or delete it when you no longer need it.",
 		"",
 		"## The Jetty",
 		"",
@@ -103,7 +103,7 @@ export function welcomeNote(today: string): string {
 		"",
 		"## Databases",
 		"",
-		"A database is a table of your notes, a row for each and a column for each property, to filter, group and sort. Turn on **Database** in **Settings › Plugins**, and this block becomes the notes in this pond, newest first:",
+		"A database is a table of your notes, a row for each and a column for each property, to filter, group and sort. Turn on **Database** in **Settings › Plugins**, and this block becomes the notes in this trove, newest first:",
 		"",
 		"```base",
 		"views:",
@@ -120,7 +120,7 @@ export function welcomeNote(today: string): string {
 		"",
 		"## More, in Settings › Plugins",
 		"",
-		"Reedlight's other parts are built in, and turned on or off in **Settings › Plugins**. A Generic pond starts with Task Docket and Daily Planner on; the rest wait until you want them:",
+		"Reedlight's other parts are built in, and turned on or off in **Settings › Plugins**. A Generic trove starts with Task Docket and Daily Planner on; the rest wait until you want them:",
 		"",
 		"- **Task Docket**: every task in every note in one Tasks plank, most urgent first.",
 		"- **Daily Planner**: a note for each day, with its schedule and tasks, in the Jetty's Daily plank and a day, week or month planner.",
@@ -134,10 +134,10 @@ export function welcomeNote(today: string): string {
 		"- **Split** a pane with ⌘\\\\ and drag tabs between panes.",
 		"- **Settings › Appearance** has palettes, fonts and density.",
 		"- **Lock** a note to encrypt it with a password (Settings › Security).",
-		"- **Save planks as pond template…** (in the Jetty) keeps this pond's planks, to start your next pond with.",
-		"- **Open example pond** (in the Jetty) opens a term of sample study notes with every part of Reedlight working, and the whole guide.",
+		"- **Save planks as trove template…** (in the Jetty) keeps this trove's planks, to start your next trove with.",
+		"- **Open example trove** (in the Jetty) opens a term of sample study notes with every part of Reedlight working, and the whole guide.",
 		"",
-		"The full guide is on Reedlight's website (blursedperf.github.io/Reedlight), and in the example pond's **Reedlight guide** folder, which works offline."
+		"The full guide is on Reedlight's website (blursedperf.github.io/Reedlight), and in the example trove's **Reedlight guide** folder, which works offline."
 	].join('\n') + '\n';
 }
 
@@ -146,13 +146,13 @@ export function todayIso(d = new Date()): string {
 	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-/** A new pond's pane layout (`.fen/workspace.json`): the welcome note open, so it is the first thing shown. */
+/** A new trove's pane layout (`.fen/workspace.json`): the welcome note open, so it is the first thing shown. */
 export function welcomeLayoutFile(): string {
 	const tab = { type: 'markdown', state: { file: WELCOME_NOTE_NAME }, active: true };
 	return JSON.stringify({ main: { type: 'split', direction: 'vertical', children: [{ type: 'tabs', current: 0, children: [tab] }] } }, null, '\t');
 }
 
-/** Whether a new pond should get the welcome note: none of its files at the top is a note. */
+/** Whether a new trove should get the welcome note: none of its files at the top is a note. */
 export function wantsWelcome(topFiles: string[]): boolean {
 	return !topFiles.some((f) => f.toLowerCase().endsWith('.md'));
 }

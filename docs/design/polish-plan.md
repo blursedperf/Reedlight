@@ -26,7 +26,7 @@ Severity: **H** visibly broken or misaligned; **M** inconsistent; **L** refineme
 |---|---|---|
 | E1 | File names do not align with folder names: folders start text after a 14px chevron, files are indented by a fixed 26px. Text should share one column at each depth. | H |
 | E2 | Indent guides are drawn at a fixed offset rather than under the parent chevron. | M |
-| E3 | The homebase title is the same size as items and crowds the action bar. | L |
+| E3 | The trove title is the same size as items and crowds the action bar. | L |
 | E4 | Rows have 1px gaps that show as stripes on hover in light palettes. | L |
 
 ### Editor and reading view
@@ -119,8 +119,8 @@ on `:focus-visible`.
 | 8. Focus and contrast | **Done.** One focus ring (X4). Contrast (X6): every text/surface pairing the stylesheet uses is listed in `packages/api/src/themes/contrast.ts` with its WCAG minimum; a guard nudges any colour that falls short when a palette is applied (5 pairings in 4 light palettes needed it; palettes that pass are untouched), and a unit test holds all 16 palettes to it. |
 | 9. Modeline | **Done.** Even padding, one weight; the badge shows the mode (EDIT, READ, PREVIEW …). M1, M2. |
 
-| Ribbon | **Done.** App actions, then plugin actions as their own group under a divider, then homebase and settings at the bottom (F5). |
-| Verifying | **Done.** `npm run shots` is deterministic (fixed homebase name, no caret or animations, frames taken from the offscreen renderer); `scripts/shots-diff.mjs` compares with reference images in `test/visual/<platform>/` and writes difference images; `.github/workflows/ci.yml` runs it on every push and pull request. |
+| Ribbon | **Done.** App actions, then plugin actions as their own group under a divider, then trove and settings at the bottom (F5). |
+| Verifying | **Done.** `npm run shots` is deterministic (fixed trove name, no caret or animations, frames taken from the offscreen renderer); `scripts/shots-diff.mjs` compares with reference images in `test/visual/<platform>/` and writes difference images; `.github/workflows/ci.yml` runs it on every push and pull request. |
 
 All items in the plan are done. The original audit's X6 finding was partly wrong: measured, the palettes' muted and faint text pass on the sidebar surface; the failures were the modeline badge and key/file-type labels in some light palettes.
 

@@ -1,13 +1,13 @@
-/** Smoke checks: ponds: the Jetty key, switching, refreshing, and pond templates. */
+/** Smoke checks: troves: the Jetty key, switching, refreshing, and trove templates. */
 import { type App, defaultJettyKey, formatHotkey, type HostBridge, Platform } from '@fen/api';
 import { type CheckFn, pressJettyKey, sameJSON, sleep, until } from './harness';
 import { jettyKeyProblem, setJettyKey } from '../core';
-import { createFromTemplate, createHomebase, loadTemplates, removeTemplate, saveTemplate } from '../homebases';
+import { createFromTemplate, createTrove, loadTemplates, removeTemplate, saveTemplate } from '../troves';
 
-/** Ponds: the Jetty key, switching, refreshing, and pond templates. */
-export async function homebaseChecks(app: App, check: CheckFn): Promise<void> {
+/** Troves: the Jetty key, switching, refreshing, and trove templates. */
+export async function troveChecks(app: App, check: CheckFn): Promise<void> {
 	const { vault } = app;
-	await check('the Jetty key can be changed for every homebase; the handle tooltip says the new one', async () => {
+	await check('the Jetty key can be changed for every trove; the handle tooltip says the new one', async () => {
 		const problems: string[] = [];
 		const ui = (app as unknown as { jettyUI?: { close(hide?: boolean): void } }).jettyUI;
 		const press = (key: string, code: string, shift: boolean) => window.dispatchEvent(new KeyboardEvent('keydown', {
@@ -41,14 +41,14 @@ export async function homebaseChecks(app: App, check: CheckFn): Promise<void> {
 		if (handleKey() !== modP) problems.push(`after reset the handle says ${handleKey()}`);
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('switch homebase: the name in the status bar opens recent homebases and the ways to open one', async () => {
-		const bar = document.querySelector<HTMLElement>('.status-bar .mod-homebase');
-		if (!bar) return 'no homebase in the status bar';
+	await check('switch trove: the name in the status bar opens recent troves and the ways to open one', async () => {
+		const bar = document.querySelector<HTMLElement>('.status-bar .mod-trove');
+		if (!bar) return 'no trove in the status bar';
 		if (!bar.textContent?.includes(app.host.vault!.name)) return `status bar says ${bar.textContent}`;
-		if (!bar.previousElementSibling?.classList.contains('status-bar-badge')) return 'the homebase is not beside the mode badge';
+		if (!bar.previousElementSibling?.classList.contains('status-bar-badge')) return 'the trove is not beside the mode badge';
 		// The settings gear comes next, and opens settings.
 		const gear = bar.nextElementSibling as HTMLElement | null;
-		if (!gear?.classList.contains('mod-settings') || !gear.querySelector('svg')) return 'no settings gear after the homebase';
+		if (!gear?.classList.contains('mod-settings') || !gear.querySelector('svg')) return 'no settings gear after the trove';
 		gear.click();
 		const opened = await until(() => !!document.querySelector('.modal.mod-settings, .modal-container .mod-settings, .vertical-tab-header'), 2000);
 		app.setting.close();
@@ -56,13 +56,13 @@ export async function homebaseChecks(app: App, check: CheckFn): Promise<void> {
 		if (!opened) return 'the gear did not open settings';
 		bar.click();
 		const text = () => document.querySelector('.jetty')?.textContent ?? '';
-		const shown = await until(() => app.jettyOpen && text().includes('Open example pond'), 3000);
-		const want = ['Switch pond', 'This pond', 'Open folder as pond', 'New pond', 'Open example pond', 'Refresh pond'];
+		const shown = await until(() => app.jettyOpen && text().includes('Open example trove'), 3000);
+		const want = ['Switch trove', 'This trove', 'Open folder as trove', 'New trove', 'Open example trove', 'Refresh trove'];
 		const missing = want.filter((w) => !text().includes(w));
 		(app as unknown as { jettyUI?: { close(hide?: boolean): void } }).jettyUI?.close(true);
 		return (shown && missing.length === 0) || `missing: ${missing.join(', ')}`;
 	});
-	await check('refresh homebase: soft nudge and rescan check files and refuse unknown paths', async () => {
+	await check('refresh trove: soft nudge and rescan check files and refuse unknown paths', async () => {
 		const res = await app.host.app.refreshVault?.();
 		if (!res || !res.ok || res.filesChecked < 3 || res.failed !== 0) return `unexpected refreshVault result: ${JSON.stringify(res)}`;
 		const bad = await app.host.app.refreshVault?.('/nonexistent-fen-path-check');
@@ -71,11 +71,11 @@ export async function homebaseChecks(app: App, check: CheckFn): Promise<void> {
 		if (diff.added !== 0 || diff.modified !== 0 || diff.removed !== 0) return `rescan saw unexpected diff: ${JSON.stringify(diff)}`;
 		return true;
 	});
-	await check("homebase templates: this homebase's planks saved by name, offered when creating one, with the folders they show", async () => {
+	await check("trove templates: this trove's planks saved by name, offered when creating one, with the folders they show", async () => {
 		const problems: string[] = [];
 		const file = '.fen/planks.json';
 		const before = (await vault.adapter.exists(file)) ? await vault.adapter.read(file) : null;
-		const settingBefore = (await app.host.app.getConfig()).homebaseTemplates;
+		const settingBefore = (await app.host.app.getConfig()).troveTemplates;
 		try {
 			const planks = { planks: [{ id: 'semester', title: 'Semester', elements: [{ type: 'files', folder: 'Template smoke/Cases' }] }], order: ['custom:semester'], hidden: ['core:cite'] };
 			await vault.adapter.write(file, JSON.stringify(planks));
@@ -83,9 +83,9 @@ export async function homebaseChecks(app: App, check: CheckFn): Promise<void> {
 			await saveTemplate(app, 'smoke TEMPLATE'); // the same name: replaced, not added
 			const saved = (await loadTemplates(app.host)).filter((t) => t.name.toLowerCase() === 'smoke template');
 			if (saved.length !== 1 || JSON.stringify(saved[0]!.planks) !== JSON.stringify(planks)) problems.push(`saved: ${JSON.stringify(saved)}`);
-			// Creating a homebase lists it after Legal and Generic; choosing it sends its planks and folders (to a
+			// Creating a trove lists it after Legal and Generic; choosing it sends its planks and folders (to a
 			// stand-in for the host, as the real one would show the folder picker).
-			createHomebase(app);
+			createTrove(app);
 			const text = () => document.querySelector('.jetty')?.textContent ?? '';
 			if (!(await until(() => app.jettyOpen && text().includes('smoke TEMPLATE'), 3000))) problems.push(`not listed: ${text().slice(0, 200)}`);
 			for (const w of ['Legal', 'Generic', 'Remove a template…']) if (!text().includes(w)) problems.push(`missing ${w}`);
@@ -101,7 +101,7 @@ export async function homebaseChecks(app: App, check: CheckFn): Promise<void> {
 			if ((await loadTemplates(app.host)).some((t) => t.name.toLowerCase() === 'smoke template')) problems.push('not removed');
 		} finally {
 			(app as unknown as { jettyUI?: { close(hide?: boolean): void } }).jettyUI?.close(true);
-			await app.host.app.setConfig({ homebaseTemplates: settingBefore ?? [] });
+			await app.host.app.setConfig({ troveTemplates: settingBefore ?? [] });
 			if (before === null) await vault.adapter.remove(file); else await vault.adapter.write(file, before);
 		}
 		return problems.length === 0 || problems.join('; ');

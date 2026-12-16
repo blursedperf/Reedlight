@@ -4,9 +4,9 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 
 ## Phase 0
 
-1. **"Vault" is "homebase" in the interface.** The plan's generic "vault" maps onto Fen's homebase (the
+1. **"Vault" is "trove" in the interface.** The plan's generic "vault" maps onto Fen's trove (the
    folder of notes). The API keeps `app.vault` for plugin compatibility. Whether the Jetty's Mod+5 plank is
-   called "Vault" or "Homebase" is an open question for Checkpoint 0.
+   called "Vault" or "Trove" is an open question for Checkpoint 0.
 2. **The command registry extends the existing `Command` interface rather than replacing it.** Plugins use
    the Obsidian-shaped `addCommand` (`callback`, `checkCallback`, `editorCallback`, `hotkeys`). The plan's
    fields (`when`, `run`, `section`, `aliases`, `keywords`, `requiresUnlocked`, `confirm`, `source`) will be
@@ -24,17 +24,17 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 5. **The Jetty opens with Mod+P**, taking over the command palette's key; the palette lives on as the `>`
    prefix. Peek/Pinned switching moves from Mod+Shift+K to **Mod+Shift+P**. "Insert internal link" keeps Mod+K.
 6. **Peek is the default mode.**
-7. **Stashes are folders**: stashes and topics are folders in the homebase (a frontmatter override may come
+7. **Stashes are folders**: stashes and topics are folders in the trove (a frontmatter override may come
    later). Ready to become clients and matters.
 8. **The "Classic sidebars" fallback stays**, as a setting, as long as it does not add much overhead.
 9. **Plugins may add Jetty planks, and views in tabs or splits** (existing `registerView`). Whether plugins
    may search locked content once unlocked was not decided: until then, plugin search providers never receive
    locked notes, and this is revisited in the locking phase.
-10. **Locking and encryption get their own phase**, before the Homebase plank's lock features (new
-    Phase 4b; see below). Phase 4's Homebase plank ships without lock actions until then.
+10. **Locking and encryption get their own phase**, before the Trove plank's lock features (new
+    Phase 4b; see below). Phase 4's Trove plank ships without lock actions until then.
 11. **Authorities and Cite are built into the app**, not provided by the AGLC4 plugin. The AGLC formatting
     code they need moves (or is shared) into a core module.
-12. **The Mod+5 plank is "Homebase"**, matching the rest of the app.
+12. **The Mod+5 plank is "Trove"**, matching the rest of the app.
 
 ## Phase 1
 
@@ -86,7 +86,7 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
     a case name ("X v Y", with leading words such as "In" or "See" dropped) opens Authorities with it
     selected. Detection is deliberately simple until the Authorities parser (Phase 4).
 28. **Budget check**: the smoke test opens the Jetty five times and requires each open under 50 ms (with the
-    small test homebase; the 10,000-note fixture comes in Phase 3).
+    small test trove; the 10,000-note fixture comes in Phase 3).
 
 ## Phase 3
 
@@ -110,7 +110,7 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
     only their best results with `totals`, so counts are right without building every result.
 34. **Settings search** draws each settings page off screen once per session, when the Jetty first opens,
     and matches names (descriptions only for close matches).
-35. **Benchmark**: `scripts/fixture.mjs` generates a deterministic homebase (10,000 notes, 22 MB, stash
+35. **Benchmark**: `scripts/fixture.mjs` generates a deterministic trove (10,000 notes, 22 MB, stash
     and topic folders). `npm test` includes an index benchmark (90% of keystrokes under 16 ms); `npm run
     bench` runs the app on the fixture and checks all three budgets. CI runs it and reports, without failing
     the build, since shared machines vary.
@@ -152,7 +152,7 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 44. **Stashes**: pinned notes are `pinnedNotes` in app.json (paths, followed on rename, dropped on delete);
     "Archive note" moves a note to `Archive/<its path>` (`archiveFolder` setting), listed last in Stashes. The
     words "Stash" and "Topic" live in one place (`STASH_LABELS`) for clients and matters later.
-45. **Export** (Homebase plank) writes Markdown or HTML to `Exports/` in the homebase after a dialog that says
+45. **Export** (Trove plank) writes Markdown or HTML to `Exports/` in the trove after a dialog that says
     exactly what will be written, with options to drop comments and properties and to black out listed names
     or phrases (█). Nothing leaves the computer.
 46. **Plank items have actions**: → or Mod+. on a row opens its actions in the Jetty (Esc or ← returns);
@@ -253,8 +253,8 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 73. **Keyboard-only journeys** are one smoke check: create a case brief from the Jetty, add a missing brief
     field from the Outline plank, create an essay and cite the case with an AGLC footnote from the Cite plank,
     split and show the brief beside the essay, and list every note citing the case from Authorities.
-    **Locking the homebase** (the plan's fifth journey) waits for the locking phase.
-74. **Security checks**: the smoke homebase holds a private phrase, and the test types a private search; the
+    **Locking the trove** (the plan's fifth journey) waits for the locking phase.
+74. **Security checks**: the smoke trove holds a private phrase, and the test types a private search; the
     main process fails the run if any console message contains either, or the note's path (`logsClean`). A
     check locks a note (through `app.isLocked`, as the locking phase will) and confirms it is absent from name,
     full-text, heading, `@` and `#` results and from Stashes, and that its own planks say it is locked. The
@@ -305,7 +305,7 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 90. **Plugins may read unlocked notes** through the vault (that is how they work on them); `app.isEncrypted`
     tells them a note is locked. The AGLC4 plugin keeps no version history of locked notes and erases a note's
     history when it is locked; its Word/HTML export of a locked note asks first (the file is not encrypted).
-    The Homebase export says the same.
+    The Trove export says the same.
 91. **Fixed while testing**: choosing "Use the recovery key…" reported "not unlocked" to whatever was waiting
     (a note being opened) before the recovery key was typed.
 
@@ -338,9 +338,9 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
     tabs they did already.
 97. **Delete (⌘⌫ on macOS) and F2 on a Stashes row** delete or rename that note or folder. They are Jetty-only
     commands, so they never act while typing in the search. Deleting a folder says how many notes it holds;
-    locked notes are only deleted with the homebase unlocked. After a confirmation closes, the keyboard goes
+    locked notes are only deleted with the trove unlocked. After a confirmation closes, the keyboard goes
     to the row where the deleted one was.
-98. **The Jetty follows the homebase**: notes and folders made, renamed, moved or deleted while it is open
+98. **The Jetty follows the trove**: notes and folders made, renamed, moved or deleted while it is open
     show at once (results and planks redraw, keeping the keyboard where it was). Before, Stashes stayed as it
     was until reopened.
 99. **Checked, no change needed**: after creating a note (search, Mod+N or Stashes) or opening one, the keyboard

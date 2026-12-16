@@ -2,12 +2,12 @@ import Foundation
 import WebKit
 
 /**
- * Serves fen://app/ (see AppFiles for what is answered). Files are read off the main thread. Homebase files are
+ * Serves fen://app/ (see AppFiles for what is answered). Files are read off the main thread. Trove files are
  * sent in pieces, inside a coordinated read, so a lecture recording is never held in memory whole; byte ranges
  * let media seek.
  */
 final class FenSchemeHandler: NSObject, WKURLSchemeHandler {
-	/** How much of a homebase file is read at a time. */
+	/** How much of a trove file is read at a time. */
 	static var chunk = 512 * 1024
 
 	private let files: AppFiles
@@ -46,7 +46,7 @@ final class FenSchemeHandler: NSObject, WKURLSchemeHandler {
 		let answer = files.answer(for: url, method: task.request.httpMethod ?? "GET", range: task.request.value(forHTTPHeaderField: "Range"))
 		queue.async { [weak self] in
 			guard let self else { return }
-			if answer.fromHomebase, let file = answer.file, let bytes = answer.bytes {
+			if answer.fromTrove, let file = answer.file, let bytes = answer.bytes {
 				self.stream(task, id, url, answer, file, bytes)
 			} else {
 				self.whole(task, id, url, answer)
@@ -86,7 +86,7 @@ final class FenSchemeHandler: NSObject, WKURLSchemeHandler {
 		}
 	}
 
-	/** A homebase file: the headers, then the bytes asked for, a piece at a time, until done or stopped. */
+	/** A trove file: the headers, then the bytes asked for, a piece at a time, until done or stopped. */
 	private func stream(_ task: WKURLSchemeTask, _ id: ObjectIdentifier, _ url: URL, _ answer: AppFiles.Answer, _ file: URL, _ bytes: Range<Int>) {
 		var failed: Error?
 		var coordError: NSError?

@@ -1,7 +1,7 @@
 # Theming Fen
 
 Everything about how Fen looks is under **Settings → Appearance**, and all of it can be extended with
-files in your homebase. Like the rest of Fen, themes work offline: a theme or snippet that tries to
+files in your trove. Like the rest of Fen, themes work offline: a theme or snippet that tries to
 load anything from outside the app (a web font, `@import`, a remote image) is refused.
 
 ## In the app
@@ -20,7 +20,7 @@ load anything from outside the app (a web font, `@import`, a remote image) is re
 ## Files
 
 ```
-<homebase>/.fen/
+<trove>/.fen/
   themes/<name>/theme.css        a theme (manifest.json beside it is optional: name, version, author)
   snippets/<name>.css            a snippet
 ```

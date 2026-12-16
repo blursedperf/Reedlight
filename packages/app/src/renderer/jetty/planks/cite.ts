@@ -1,6 +1,6 @@
 /**
  * Cite (Mod+5 in the Legal layout): build a citation and insert it as a footnote at the cursor; it is copied too, formatted for
- * pasting into a word processor, and the source is added to the pond's Authorities.md with the note citing it
+ * pasting into a word processor, and the source is added to the trove's Authorities.md with the note citing it
  * (Copy does all but the insert). The form follows the style's
  * fields; the preview shows what will go in, and whether it will be the full citation, Ibid, or a later
  * reference with "(n X)", worked out from the footnotes already in the note. Enter in any field inserts;
@@ -190,7 +190,7 @@ export function copyCitation(app: App, markdown: string): void {
 	else clip.writeText(citationText(markdown));
 }
 
-/** Add a cited source to the pond's Authorities.md (made the first time), with the note citing it. */
+/** Add a cited source to the trove's Authorities.md (made the first time), with the note citing it. */
 export async function recordAuthority(app: App, kind: SourceKind, citation: string, citing: TFile | null): Promise<void> {
 	try {
 		const note = citing ? app.metadataCache.fileToLinktext(citing, AUTHORITIES_FILE, true) : undefined;

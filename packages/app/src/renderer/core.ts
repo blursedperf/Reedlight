@@ -20,7 +20,7 @@ import { registerTiling } from './tiling';
 import { registerMedia } from './media';
 import { registerPdfEmbeds } from './pdf/embed';
 import { registerPdf } from './pdf/view';
-import { registerHomebases } from './homebases';
+import { registerTroves } from './troves';
 import { SLASH_ITEMS, SlashSuggest } from './slash';
 import { registerTemplates, templateSlashItems } from './templates';
 import { registerExportPdf } from './export-pdf';
@@ -88,7 +88,7 @@ class EditorTab extends SettingTab {
 		new Setting(el).setName('Check footnotes').setDesc('Also check footnotes. Off by default: citations (case names, report series, abbreviations) would be marked throughout.')
 			.addToggle((t) => t.setValue(c.spellcheckFootnotes).onChange((v) => { void this.app.setConfig('spellcheckFootnotes', v); }));
 		const words = this.app.spellchecker.personalWords();
-		new Setting(el).setName('Your dictionary').setDesc(`Words you added, one per line (${words.length}). Saved in this pond (.fen/dictionary.txt).`)
+		new Setting(el).setName('Your dictionary').setDesc(`Words you added, one per line (${words.length}). Saved in this trove (.fen/dictionary.txt).`)
 			.addTextArea((t) => {
 				t.setValue(words.join('\n'));
 				t.inputEl.rows = 5;
@@ -108,13 +108,13 @@ class FilesTab extends SettingTab {
 		new Setting(el).setName('Open notes from the Jetty in a new tab').setDesc('A note chosen in the Jetty opens in a new tab (or the tab already showing it), so the note you were in stays where it is. Off: it replaces the note in the tab in use. Back (Alt+←, ⌘[ on a Mac) returns to what a tab showed before either way.')
 			.addToggle((t) => t.setValue(c.jettyNewTab !== false).onChange((v) => { void this.app.setConfig('jettyNewTab', v); }));
 		new Setting(el).setName('Default location for new notes')
-			.addDropdown((d) => d.addOptions({ root: 'Top of the pond', current: 'Folder of the open note', folder: 'A folder I choose' })
+			.addDropdown((d) => d.addOptions({ root: 'Top of the trove', current: 'Folder of the open note', folder: 'A folder I choose' })
 				.setValue(c.newFileLocation).onChange((v) => { void this.app.setConfig('newFileLocation', v as typeof c.newFileLocation); this.display(); }));
 		if (c.newFileLocation === 'folder') {
 			new Setting(el).setName('Folder for new notes')
 				.addText((t) => t.setPlaceholder('Notes').setValue(c.newFileFolderPath).onChange((v) => { void this.app.setConfig('newFileFolderPath', v.trim().replace(/^\/+|\/+$/g, '')); }));
 		}
-		new Setting(el).setName('Folder for attachments').setDesc('Where pasted and dropped files go. A folder from the pond root (eg attachments), ./ for the same folder as the note, or ./name for a folder beside the note.')
+		new Setting(el).setName('Folder for attachments').setDesc('Where pasted and dropped files go. A folder from the trove root (eg attachments), ./ for the same folder as the note, or ./name for a folder beside the note.')
 			.addText((t) => t.setPlaceholder('attachments').setValue(c.attachmentFolder).onChange((v) => { void this.app.setConfig('attachmentFolder', v.trim() || 'attachments'); }));
 		new Setting(el).setName('Update links when renaming').setDesc('When a note is renamed, change [[links]] to it in other notes.')
 			.addToggle((t) => t.setValue(c.alwaysUpdateLinks).onChange((v) => { void this.app.setConfig('alwaysUpdateLinks', v); }));
@@ -321,12 +321,12 @@ class AppearanceTab extends SettingTab {
 			}));
 	}
 
-	/** The title bar: a setting of this computer, kept in the app's own settings (the window is made before any pond opens). */
+	/** The title bar: a setting of this computer, kept in the app's own settings (the window is made before any trove opens). */
 	private windowSettings(el: HTMLElement): void {
 		const { app } = this;
 		new Setting(el).setName('Window').setHeading();
 		const frame = new Setting(el).setName('Title bar')
-			.setDesc('Hidden: the window buttons sit in Reedlight\'s top bar, which moves the window. System: the title bar your system draws. For every pond on this computer; applies when Reedlight restarts.');
+			.setDesc('Hidden: the window buttons sit in Reedlight\'s top bar, which moves the window. System: the title bar your system draws. For every trove on this computer; applies when Reedlight restarts.');
 		frame.settingEl.addClass('mod-title-bar');
 		void app.host.app.getConfig().then((saved) => {
 			const chosen = saved.windowFrame === 'native' ? 'native' : 'hidden';
@@ -406,7 +406,7 @@ export function jettyKeyProblem(app: App, h: Hotkey): string | null {
 	return null;
 }
 
-/** Change the Jetty key for every homebase. A homebase's own choice for it (in the list below) is dropped. */
+/** Change the Jetty key for every trove. A trove's own choice for it (in the list below) is dropped. */
 export async function setJettyKey(app: App, h: Hotkey | null): Promise<void> {
 	if (app.commands.isCustomised('app:jetty')) await app.commands.setHotkeys('app:jetty', null);
 	await app.commands.setAppHotkeys('app:jetty', h ? [h] : null);
@@ -424,7 +424,7 @@ class HotkeysTab extends SettingTab {
 		el.empty();
 		new Setting(el).setName('Hotkeys').setHeading();
 		this.renderJettyKey(el.createDiv());
-		new Setting(el).setName('Find a command').setDesc('Click + and press the keys to add a hotkey; × removes one; the arrow goes back to the default. Saved in this pond (.fen/hotkeys.json).')
+		new Setting(el).setName('Find a command').setDesc('Click + and press the keys to add a hotkey; × removes one; the arrow goes back to the default. Saved in this trove (.fen/hotkeys.json).')
 			.addSearch((s) => {
 				s.setPlaceholder('Filter commands…').setValue(this.filter).onChange((v) => { this.filter = v; this.renderList(list); });
 				window.setTimeout(() => s.inputEl.focus(), 0);
@@ -433,7 +433,7 @@ class HotkeysTab extends SettingTab {
 		this.renderList(list);
 	}
 
-	/** The Jetty key, first: it is the way into everything, and it is the same in every homebase. */
+	/** The Jetty key, first: it is the way into everything, and it is the same in every trove. */
 	private renderJettyKey(box: HTMLElement): void {
 		box.empty();
 		const cmds = this.app.commands;
@@ -442,7 +442,7 @@ class HotkeysTab extends SettingTab {
 		const keys = cmds.hotkeysFor(cmd);
 		const row = new Setting(box).setName('Jetty key').setClass('mod-hotkeys').setClass('mod-jetty-key');
 		const clashes = keys.flatMap((k) => cmds.conflicts(k, cmd.id).map((c) => `${formatHotkey(k)} also runs "${c.name}"`));
-		row.setDesc(clashes.length ? clashes.join('; ') : 'Opens and closes the Jetty, in every pond.');
+		row.setDesc(clashes.length ? clashes.join('; ') : 'Opens and closes the Jetty, in every trove.');
 		if (clashes.length) row.descEl.addClass('mod-warning');
 		for (const k of keys) row.controlEl.createSpan({ cls: 'hotkey-pill', text: formatHotkey(k) });
 		if (keys.length === 0) row.controlEl.createSpan({ cls: 'hotkey-none', text: 'No key' });
@@ -515,7 +515,7 @@ class PluginsTab extends SettingTab {
 		new Setting(el).setName('Plugins').setHeading();
 		el.createEl('p', {
 			cls: 'setting-item-description',
-			text: `Built-in plugins start off in new ponds so you only turn on what you use. Plugins run inside Reedlight with the same offline protections as the app: they cannot reach the network. To add a plugin, put its folder (manifest.json, main.js, styles.css) in ${this.app.vault.configDir}/plugins/ in this pond, then reopen this page. A plugin kept in a pond runs only once you trust that pond on this device: turning one on here does that, and a pond from someone else asks first.`,
+			text: `Built-in plugins start off in new troves so you only turn on what you use. Plugins run inside Reedlight with the same offline protections as the app: they cannot reach the network. To add a plugin, put its folder (manifest.json, main.js, styles.css) in ${this.app.vault.configDir}/plugins/ in this trove, then reopen this page. A plugin kept in a trove runs only once you trust that trove on this device: turning one on here does that, and a trove from someone else asks first.`,
 		});
 		const pm = this.app.plugins;
 		const ids = Object.keys(pm.manifests).sort((a, b) => pm.manifests[a]!.name.localeCompare(pm.manifests[b]!.name));
@@ -523,7 +523,7 @@ class PluginsTab extends SettingTab {
 		for (const id of ids) {
 			const m = pm.manifests[id]!;
 			const s = new Setting(el).setName(`${m.name}`)
-				.setDesc(`${m.version}${m.author ? ` · by ${m.author}` : ''} · ${pm.source(id) === 'builtin' ? 'built in' : 'in this pond'}${m.description ? `\n${m.description}` : ''}`);
+				.setDesc(`${m.version}${m.author ? ` · by ${m.author}` : ''} · ${pm.source(id) === 'builtin' ? 'built in' : 'in this trove'}${m.description ? `\n${m.description}` : ''}`);
 			s.descEl.addClass('mod-pre-wrap');
 			const err = pm.loadError(id);
 			if (err) s.descEl.createDiv({ cls: 'mod-warning', text: `Failed to load: ${err}` });
@@ -536,12 +536,12 @@ class PluginsTab extends SettingTab {
 				this.display();
 			}));
 		}
-		// A pond trusted on this device: its own plugins run. Taking it back turns them off until asked again.
-		void pm.isPondTrusted().then((trusted) => {
+		// A trove trusted on this device: its own plugins run. Taking it back turns them off until asked again.
+		void pm.isTroveTrusted().then((trusted) => {
 			if (!trusted || !el.isConnected) return;
-			new Setting(el).setName('This pond is trusted on this device')
-				.setDesc("Its own plugins (those in its plugins folder) may run here. Stop trusting it to turn them off; Reedlight asks again the next time the pond opens.")
-				.addButton((b) => b.setButtonText('Stop trusting').setWarning().onClick(async () => { await pm.distrustPond(); this.display(); }));
+			new Setting(el).setName('This trove is trusted on this device')
+				.setDesc("Its own plugins (those in its plugins folder) may run here. Stop trusting it to turn them off; Reedlight asks again the next time the trove opens.")
+				.addButton((b) => b.setButtonText('Stop trusting').setWarning().onClick(async () => { await pm.distrustTrove(); this.display(); }));
 		});
 		new Setting(el).setName('Plugins folder').setDesc(`${this.app.vault.configDir}/plugins`)
 			.addButton((b) => b.setButtonText('Reload list').onClick(async () => { await pm.loadManifests(); this.display(); }));
@@ -556,9 +556,9 @@ class AboutTab extends SettingTab {
 		new Setting(el).setName('Reedlight').setHeading();
 		new Setting(el).setName('Version').setDesc(this.app.host.appVersion)
 			.addButton((b) => b.setButtonText("What's new").onClick(() => new WhatsNewModal(this.app).open()));
-		new Setting(el).setName('Pond').setDesc(this.app.host.vault?.path ?? '');
+		new Setting(el).setName('Trove').setDesc(this.app.host.vault?.path ?? '');
 		new Setting(el).setName('Offline').setDesc('Reedlight makes no network requests. Every request from the app or a plugin is blocked by the app itself, and there are no updates, accounts, telemetry or crash reports.');
-		if (!Platform.isMobileApp) new Setting(el).setName('Upgrading').setDesc('To upgrade, download the new version and replace this one (on a Mac, drag it into Applications and choose Replace). Your notes stay in your ponds and your settings are kept. The first time the new version opens, it keeps a copy of your settings from before and shows what changed.');
+		if (!Platform.isMobileApp) new Setting(el).setName('Upgrading').setDesc('To upgrade, download the new version and replace this one (on a Mac, drag it into Applications and choose Replace). Your notes stay in your troves and your settings are kept. The first time the new version opens, it keeps a copy of your settings from before and shows what changed.');
 		if (!Platform.isMobileApp) new Setting(el).setName('Developer tools').setDesc('F12 or Ctrl+Shift+I opens the developer tools, for plugin authors.');
 		new Setting(el).setName('Licences').setDesc('Reedlight is MIT-licensed. It includes libraries, icons and spelling dictionaries under their own licences.')
 			.addButton((b) => b.setButtonText('Show licences').onClick(() => { void showNotices(this.app); }));
@@ -663,7 +663,7 @@ export function registerCore(app: App): { reveal(): void } {
 	const activeMarkdown = () => workspace.getActiveViewOfType(MarkdownView);
 
 	add({ id: 'app:open-settings', name: 'Open settings', icon: 'settings', section: 'App', aliases: ['Preferences', 'Options'], hotkeys: [{ modifiers: ['Mod'], key: ',' }], callback: () => app.setting.open() });
-	add({ id: 'app:open-homebase', name: 'Open folder as pond…', icon: 'folder-open', section: 'Pond', aliases: ['Open another pond', 'Open vault'], callback: () => { void app.host.app.chooseVault(false); } });
+	add({ id: 'app:open-trove', name: 'Open folder as trove…', icon: 'folder-open', section: 'Trove', aliases: ['Open another trove', 'Open vault'], callback: () => { void app.host.app.chooseVault(false); } });
 	add({ id: 'app:change-jetty-key', name: 'Change Jetty key', icon: 'keyboard', section: 'Jetty', aliases: ['Jetty hotkey', 'Jetty shortcut'], callback: () => app.setting.openTabById('hotkeys') });
 	/** Every note in a folder and the folders inside it. */
 	const notesIn = (folder: TFolder): TFile[] => {
@@ -767,7 +767,7 @@ export function registerCore(app: App): { reveal(): void } {
 		},
 		run: async (ctx) => {
 			const f = fileArg(ctx)!;
-			// Locked notes are only deleted with the homebase unlocked.
+			// Locked notes are only deleted with the trove unlocked.
 			if ((f instanceof TFile ? [f] : f instanceof TFolder ? notesIn(f) : []).some((x) => app.isLocked(x)) && !(await app.lock.requestUnlock())) return;
 			await vault.trash(f, true).catch(report);
 		},
@@ -912,7 +912,7 @@ export function registerCore(app: App): { reveal(): void } {
 	registerMedia(app);
 	registerPdf(app);
 	registerPdfEmbeds(app);
-	registerHomebases(app);
+	registerTroves(app);
 	stashesStore(app);
 	(app as unknown as { tiling: typeof tiling }).tiling = tiling;
 	const jetty = registerJetty(app);

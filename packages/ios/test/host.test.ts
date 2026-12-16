@@ -61,7 +61,7 @@ describe('conflicts', () => {
 	it('a write native refused as a conflict rejects with that code; other errors pass as they are', async () => {
 		const fs = nativeFs(async (channel) => {
 			if (channel === 'fs:write') throw new Error('conflict: Torts/Duty.md changed on disk');
-			throw new Error('No homebase is open');
+			throw new Error('No trove is open');
 		});
 		expect(fs.guardsConflicts).toBe(true);
 		const e = await fs.write('Torts/Duty.md', 'x').catch((x: unknown) => x);
@@ -69,7 +69,7 @@ describe('conflicts', () => {
 		expect((e as Error).message).toBe('Torts/Duty.md changed on disk');
 		const other = await fs.read('a.md').catch((x: unknown) => x);
 		expect(isConflict(other)).toBe(false);
-		expect((other as Error).message).toBe('No homebase is open');
+		expect((other as Error).message).toBe('No trove is open');
 		expect(hostError('conflict: x')).toMatchObject({ code: 'conflict', message: 'x' });
 	});
 
@@ -114,7 +114,7 @@ describe('createHost', () => {
 		expect(calls).toContainEqual(['app:setConfig', [{ last: 'x' }]]);
 	});
 
-	it('asks native for recent homebases, and to open, forget and choose them', async () => {
+	it('asks native for recent troves, and to open, forget and choose them', async () => {
 		const recent = [{ path: 'iCloud Drive/Law', name: 'Law', time: 1, current: true }];
 		const { native, calls } = fakeNative({
 			'app:recent': recent, 'app:openVault': true, 'app:forgetVault': undefined, 'app:openExample': 'On My iPad/Fen/Reedlight example', 'app:chooseVault': true,
@@ -124,7 +124,7 @@ describe('createHost', () => {
 		expect(await host.app.openVault('iCloud Drive/Law')).toBe(true);
 		await host.app.forgetVault!('iCloud Drive/Old');
 		expect(await host.app.openExample!()).toBe('On My iPad/Fen/Reedlight example');
-		// A new pond also sends the welcome note, for native to write when the folder has no notes.
+		// A new trove also sends the welcome note, for native to write when the folder has no notes.
 		const welcome = welcomeNote(todayIso());
 		await host.app.chooseVault(false);
 		await host.app.chooseVault(true, 'legal');
@@ -141,7 +141,7 @@ describe('createHost', () => {
 		expect(await host.app.fonts!()).toEqual([]);
 	});
 
-	it('reads and writes the homebase through native', async () => {
+	it('reads and writes the trove through native', async () => {
 		const { native, calls } = fakeNative({ 'fs:tree': [{ path: 'a.md', type: 'file', size: 1, mtime: 1, ctime: 1 }] });
 		const host = createHost(native, info, new NativeEvents());
 		expect(await host.fs.tree('')).toHaveLength(1);

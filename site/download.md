@@ -9,10 +9,10 @@ own folder, so nothing is locked in, but keep a backup of them, as you would wit
 please [report it on GitHub](https://github.com/blursedperf/Reedlight/issues).
 :::
 
-::: warning Using iCloud Drive for your pond?
-Set your pond folder to **Keep Downloaded** on **every device** (Finder on macOS: right-click → **Keep
+::: warning Using iCloud Drive for your trove?
+Set your trove folder to **Keep Downloaded** on **every device** (Finder on macOS: right-click → **Keep
 Downloaded**; Files on iPhone/iPad: long-press → **Keep Downloaded**) so iCloud never offloads your notes or settings
-to the cloud. See the [iCloud Drive guide](./guide/ponds#your-notes-on-your-mac-and-iphone-icloud-drive).
+to the cloud. See the [iCloud Drive guide](./guide/troves#your-notes-on-your-mac-and-iphone-icloud-drive).
 :::
 
 <DownloadButtons />
@@ -42,7 +42,7 @@ to the cloud. See the [iCloud Drive guide](./guide/ponds#your-notes-on-your-mac-
    :::
 
 Reedlight works on Windows 10 and 11. To remove it: Settings → Apps → Installed apps → Reedlight → Uninstall. Your
-notes stay in your ponds, and your settings stay in `%APPDATA%\Fen` (the folder keeps the app's earlier name).
+notes stay in your troves, and your settings stay in `%APPDATA%\Fen` (the folder keeps the app's earlier name).
 
 ## Linux
 
@@ -56,8 +56,8 @@ Pick the package for your system. Each comes for ordinary PCs (x86-64) and for A
 
 ## Not yet available
 
-- **iPhone and iPad**: coming to the App Store. It opens the same ponds as your Mac, kept in sync by
-  [iCloud Drive](./guide/ponds#your-notes-on-your-mac-and-iphone-icloud-drive).
+- **iPhone and iPad**: coming to the App Store. It opens the same troves as your Mac, kept in sync by
+  [iCloud Drive](./guide/troves#your-notes-on-your-mac-and-iphone-icloud-drive).
 
 ## Checking a download
 

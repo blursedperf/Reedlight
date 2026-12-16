@@ -90,7 +90,7 @@ export function parsePlanksConfig(json: string): PlanksConfig {
 		});
 	}
 	out.order = Array.isArray(d.order) ? [...new Set(d.order.filter(str))] : [];
-	// The Generic layout's order as it was before Pond came first: a pond that never moved its tabs gets the new one.
+	// The Generic layout's order as it was before Trove came first: a trove that never moved its tabs gets the new one.
 	if (out.order.join('|') === OLD_GENERIC_ORDER.join('|')) out.order = genericPlanks().order;
 	out.hidden = Array.isArray(d.hidden) ? [...new Set(d.hidden.filter(str))] : [];
 	return out;
@@ -107,7 +107,7 @@ export function newPlankId(title: string, taken: string[]): string {
 /** What a note-list rule shows, in words ("Notes tagged #week"). */
 export function describeRule(r: NoteRule): string {
 	switch (r.kind) {
-		case 'folder': return r.folder ? `Notes in ${r.folder.replace(/\//g, ' › ')}` : 'Notes at the top of the pond';
+		case 'folder': return r.folder ? `Notes in ${r.folder.replace(/\//g, ' › ')}` : 'Notes at the top of the trove';
 		case 'tag': return `Notes tagged #${r.tag}`;
 		case 'recent': return 'Recent notes';
 		case 'pinned': return 'Pinned notes';
@@ -130,7 +130,7 @@ export function elementHeading(e: PlankElement, plankTitle: (id: string) => stri
 export function describeElement(e: PlankElement, plankTitle: (id: string) => string | null): string {
 	switch (e.type) {
 		case 'commands': return `Commands: ${e.commands.length} ${e.commands.length === 1 ? 'command' : 'commands'}`;
-		case 'files': return `File tree: ${e.folder ? e.folder.replace(/\//g, ' › ') : 'the whole pond'}`;
+		case 'files': return `File tree: ${e.folder ? e.folder.replace(/\//g, ' › ') : 'the whole trove'}`;
 		case 'notes': return `Note list: ${describeRule(e.rule)}${e.limit ? ` (up to ${e.limit})` : ''}`;
 		case 'section': return `Section: ${plankTitle(e.plank) ?? e.plank}`;
 	}
@@ -146,50 +146,50 @@ export function moveItem<T>(list: T[], i: number, by: number): T[] {
 	return out;
 }
 
-/** The Generic layout's tab order until 0.33.5, when Pond moved to the front. */
-const OLD_GENERIC_ORDER = ['custom:files-and-folders', 'core:homebase', 'core:layout'];
+/** The Generic layout's tab order until 0.33.5, when Trove moved to the front. */
+const OLD_GENERIC_ORDER = ['custom:files-and-folders', 'core:trove', 'core:layout'];
 
-/** Layouts a new homebase can start with: Generic (the default) or Legal (all built-in planks). */
-export type HomebaseLayout = 'generic' | 'legal';
+/** Layouts a new trove can start with: Generic (the default) or Legal (all built-in planks). */
+export type TroveLayout = 'generic' | 'legal';
 
-/** The plugins a new Generic pond starts with turned on: Task Docket (the Tasks plank) and Daily Planner (the Daily plank). */
+/** The plugins a new Generic trove starts with turned on: Task Docket (the Tasks plank) and Daily Planner (the Daily plank). */
 export const GENERIC_PLUGINS = ['task-docket', 'daily-planner'];
 
-/** A new Generic pond's plugins file (`.fen/plugins.json`): the plugins it starts with turned on. */
+/** A new Generic trove's plugins file (`.fen/plugins.json`): the plugins it starts with turned on. */
 export function genericPluginsFile(): string {
 	return JSON.stringify(GENERIC_PLUGINS, null, '\t');
 }
 
 /**
- * The Generic layout: three planks, Pond (first, as in every layout), Files and Folders (the whole pond as a tree)
+ * The Generic layout: three planks, Trove (first, as in every layout), Files and Folders (the whole trove as a tree)
  * and Layout. The others are hidden, not removed: "Arrange the Jetty's planks" shows them again.
  */
 export function genericPlanks(): PlanksConfig {
 	return {
 		planks: [{ id: 'files-and-folders', title: 'Files and Folders', icon: 'folder-tree', elements: [{ type: 'files', folder: '' }] }],
-		order: ['core:homebase', 'custom:files-and-folders', 'core:layout'],
+		order: ['core:trove', 'custom:files-and-folders', 'core:layout'],
 		hidden: ['core:authorities', 'core:outline', 'core:stashes', 'core:cite'],
 	};
 }
 
 // -------------------------------------------------------------------------------------------------
-// Homebase templates: a homebase's planks, saved by name to start new homebases with
+// Trove templates: a trove's planks, saved by name to start new troves with
 
 /**
- * A plank setup saved from a homebase ("Save planks as pond template…"), offered after Legal and Generic
- * when a homebase is created. Kept in the app's settings (`homebaseTemplates`), not in any homebase.
+ * A plank setup saved from a trove ("Save planks as trove template…"), offered after Legal and Generic
+ * when a trove is created. Kept in the app's settings (`troveTemplates`), not in any trove.
  */
-export interface HomebaseTemplate { name: string; planks: PlanksConfig }
+export interface TroveTemplate { name: string; planks: PlanksConfig }
 
 /** The most templates kept, and the longest name. */
 export const MAX_TEMPLATES = 50;
 const MAX_NAME = 80;
-/** The most folders a template makes in a new homebase. */
+/** The most folders a template makes in a new trove. */
 const MAX_FOLDERS = 100;
 
 /** Read the setting. Anything not understood is left out; names are unique (case ignored), the first kept. */
-export function parseTemplates(v: unknown): HomebaseTemplate[] {
-	const out: HomebaseTemplate[] = [];
+export function parseTemplates(v: unknown): TroveTemplate[] {
+	const out: TroveTemplate[] = [];
 	for (const t of Array.isArray(v) ? v : []) {
 		if (!t || typeof t !== 'object') continue;
 		const r = t as Record<string, unknown>;
@@ -202,13 +202,13 @@ export function parseTemplates(v: unknown): HomebaseTemplate[] {
 }
 
 /** The list with `t` in it: replacing one of the same name (case ignored) where it was, or added at the end. */
-export function withTemplate(list: HomebaseTemplate[], t: HomebaseTemplate): HomebaseTemplate[] {
+export function withTemplate(list: TroveTemplate[], t: TroveTemplate): TroveTemplate[] {
 	const i = list.findIndex((o) => o.name.toLowerCase() === t.name.toLowerCase());
 	return i < 0 ? [...list, t] : list.map((o, j) => (j === i ? t : o));
 }
 
 /**
- * Folders, as homebase paths, that are safe to make in a new homebase: relative, no "." or ".." parts, nothing hidden
+ * Folders, as trove paths, that are safe to make in a new trove: relative, no "." or ".." parts, nothing hidden
  * (".fen"), no backslashes or drive letters. Others are left out.
  */
 export function safeFolders(v: unknown): string[] {
@@ -224,7 +224,7 @@ export function safeFolders(v: unknown): string[] {
 	return out;
 }
 
-/** The folders a setup's planks show (file trees, notes in a folder): made in a new homebase so they are not empty. */
+/** The folders a setup's planks show (file trees, notes in a folder): made in a new trove so they are not empty. */
 export function templateFolders(cfg: PlanksConfig): string[] {
 	const folders: string[] = [];
 	for (const p of cfg.planks) {
@@ -237,7 +237,7 @@ export function templateFolders(cfg: PlanksConfig): string[] {
 }
 
 /** One line about a template, for the list it is chosen from ("Your planks: My week, Torts · 2 hidden · makes 1 folder"). */
-export function describeTemplate(t: HomebaseTemplate): string {
+export function describeTemplate(t: TroveTemplate): string {
 	const parts: string[] = [];
 	const own = t.planks.planks.map((p) => p.title);
 	parts.push(own.length ? `Your planks: ${own.join(', ')}` : 'The built-in planks');

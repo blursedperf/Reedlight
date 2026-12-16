@@ -5,7 +5,7 @@ same API as any other, so they are complete examples of what a plugin can do.
 
 ## A plugin
 
-A plugin is a folder in `<pond>/.fen/plugins/<id>/` with:
+A plugin is a folder in `<trove>/.fen/plugins/<id>/` with:
 
 - `manifest.json`: its id, name, version and the oldest Reedlight it needs (`minAppVersion`);
 - `main.js`: an **ES module** whose default export extends `Plugin`;
@@ -24,10 +24,10 @@ export default class Hello extends Plugin {
 Bundle it with esbuild (`format: 'esm'`), marking `@fen/api`, `@codemirror/*` and `@lezer/*` as external: Reedlight
 supplies its own copies when the plugin runs. Turn it on under **Settings → Plugins**.
 
-A plugin kept in a pond runs only once that pond is trusted on the device. Turning one on in Settings trusts the
-pond. When a pond that isn't trusted yet (one copied from someone else, say) opens with plugins of its own turned on,
+A plugin kept in a trove runs only once that trove is trusted on the device. Turning one on in Settings trusts the
+trove. When a trove that isn't trusted yet (one copied from someone else, say) opens with plugins of its own turned on,
 Reedlight lists them and asks before running any; until you say yes, they stay off and Reedlight asks again the next time. Trust
-is kept in Reedlight's own settings on each device, never in the pond, so a pond cannot trust itself.
+is kept in Reedlight's own settings on each device, never in the trove, so a trove cannot trust itself.
 
 ## What a plugin can do
 
@@ -45,8 +45,8 @@ is kept in Reedlight's own settings on each device, never in the pond, so a pond
 
 ## The rules
 
-A plugin cannot reach the network, but it can read every note in its pond and the clipboard, and write into the pond.
-If the pond is synced or shared, what a plugin writes travels with it, so a plugin must only ever write what its
+A plugin cannot reach the network, but it can read every note in its trove and the clipboard, and write into the trove.
+If the trove is synced or shared, what a plugin writes travels with it, so a plugin must only ever write what its
 user would expect to find there.
 
 **Offline is absolute.** A plugin cannot reach the network: requests are refused by the app whatever the code tries.

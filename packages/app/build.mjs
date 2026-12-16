@@ -7,7 +7,7 @@
  *   renderer/pdf/engine.js       pdf.js (loaded when a PDF is first opened) and its JavaScript image decoders
  *   pdfjs/                       fonts and character maps for PDFs, read by the main process on demand
  *   renderer/fonts/              Inter, JetBrains Mono and Source Serif 4 (Latin), the app's own fonts
- *   example-homebase/            the example homebase (example/), with its sample recording and reading
+ *   example-trove/            the example trove (example/), with its sample recording and reading
  *   plugins/<id>/                built-in plugins, copied from ../../plugins/*
  *
  * `node build.mjs` builds the desktop app. Other hosts call buildApp(): the iOS shell (packages/ios) builds for
@@ -248,8 +248,8 @@ export async function buildApp({ dist = join(here, 'dist'), target = 'chrome130'
 	}
 	await writeFile(join(dist, 'THIRD_PARTY_NOTICES.txt'), notices);
 
-	// The example homebase (example/build.mjs), copied into Documents when the user asks for it.
-	await buildExample(join(dist, 'example-homebase'));
+	// The example trove (example/build.mjs), copied into Documents when the user asks for it.
+	await buildExample(join(dist, 'example-trove'));
 
 	// Built-in plugins.
 	const pluginsRoot = join(here, '..', '..', 'plugins');

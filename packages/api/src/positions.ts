@@ -1,6 +1,6 @@
 /**
  * Where you were in each recording and PDF, so it opens there again: a recording's time and speed, a PDF's page
- * and zoom. Kept for the pond in `.fen/positions.json`, newest first, at most MAX_KEPT files; it follows a file
+ * and zoom. Kept for the trove in `.fen/positions.json`, newest first, at most MAX_KEPT files; it follows a file
  * renamed or moved, and forgets one deleted. Opening a link to a time or page still goes there.
  */
 import type { App } from './app';
@@ -63,7 +63,7 @@ export class Positions {
 
 	private get path(): string { return `${this.app.vault.configDir}/positions.json`; }
 
-	/** Read the pond's file (once). Until it is read, nothing is remembered. */
+	/** Read the trove's file (once). Until it is read, nothing is remembered. */
 	load(): Promise<void> {
 		this.loading ??= (async () => {
 			try {
@@ -110,7 +110,7 @@ export class Positions {
 		this.timer = setTimeout(() => { this.timer = null; void this.save(); }, SAVE_AFTER);
 	}
 
-	/** Write now, if anything changed (when the pond closes). */
+	/** Write now, if anything changed (when the trove closes). */
 	async save(): Promise<void> {
 		if (this.timer) { clearTimeout(this.timer); this.timer = null; }
 		if (!this.dirty) return;

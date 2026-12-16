@@ -1,7 +1,7 @@
 /**
  * The Daily plank in the Jetty: quick actions, a responsive mini calendar (2-column beside today's
  * agenda in the wide Jetty, compact week strip with month toggle in narrow sidebars), the selected
- * day's note, schedule blocks, tasks (from the daily note and due across the pond), and recent notes.
+ * day's note, schedule blocks, tasks (from the daily note and due across the trove), and recent notes.
  * Rows use JettyPlankUI so ↑↓, Enter, Mod+Enter, Space (check off) and → (actions) work natively.
  */
 import { type JettyAction, type JettyPlank, type JettyPlankUI, Notice, type OpenWhere, setIcon } from '@fen/api';
@@ -169,8 +169,8 @@ function renderDailyPlank(
 		}
 	}
 
-	// Tasks for the selected day (daily note tasks + pond tasks due/scheduled today).
-	const dayTasks = [...summary.dailyTasks, ...summary.pondTasks];
+	// Tasks for the selected day (daily note tasks + trove tasks due/scheduled today).
+	const dayTasks = [...summary.dailyTasks, ...summary.troveTasks];
 	if (dayTasks.length > 0) {
 		const tasksSec = ui.section(agendaCol, 'Tasks', dayTasks.length);
 		for (const task of dayTasks) {
@@ -178,7 +178,7 @@ function renderDailyPlank(
 		}
 	}
 
-	// Overdue pond tasks (shown when viewing today).
+	// Overdue trove tasks (shown when viewing today).
 	if (summary.overdueTasks.length > 0) {
 		const overSec = ui.section(agendaCol, 'Overdue', summary.overdueTasks.length);
 		overSec.parentElement?.addClass('is-overdue');

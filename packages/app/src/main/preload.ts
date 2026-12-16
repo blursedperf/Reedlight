@@ -1,5 +1,5 @@
 /**
- * The only bridge between the page and the system: homebase file access (paths are checked in the main
+ * The only bridge between the page and the system: trove file access (paths are checked in the main
  * process), plugin discovery and a few app actions. No Node APIs reach the page.
  */
 import { contextBridge, ipcRenderer } from 'electron';
@@ -58,7 +58,7 @@ const bridge = {
 		pointerAt: (x: number, y: number) => call<void>('smoke:pointer', x, y),
 		getConfig: () => call('app:getConfig'),
 		setConfig: (patch: Record<string, unknown>) => call('app:setConfig', patch),
-		setPondTrusted: (trusted: boolean) => call('app:setPondTrusted', trusted),
+		setTroveTrusted: (trusted: boolean) => call('app:setTroveTrusted', trusted),
 		recentVaults: () => call('app:recent'),
 		chooseVault: (create?: boolean, layout?: 'legal' | 'generic' | { planks: string; folders?: string[] }) => call('app:chooseVault', !!create, layout ?? 'generic'),
 		openVault: (p: string) => call('app:openVault', p),

@@ -1,11 +1,11 @@
 /**
- * The Properties plank in the Jetty: every property the pond's notes use, by its kind; open one for the values it
+ * The Properties plank in the Jetty: every property the trove's notes use, by its kind; open one for the values it
  * has (with how many notes each), and a value for its notes (with their folders). Enter opens and closes a level
  * as in the Stashes plank; → on a property makes a database of it.
  */
 import { type App, type JettyPlank, type JettyPlankUI, type OpenWhere, PROPERTY_TYPES, type TFile, formatPropertyDate } from '@fen/api';
 import { isEmpty, text } from './expr';
-import { pondRows, propertyValues } from './view';
+import { troveRows, propertyValues } from './view';
 
 /** Values listed under a property before the rest are left to a database. */
 const MAX_VALUES = 60;
@@ -49,7 +49,7 @@ function render(host: PlankHost, state: PlankState, el: HTMLElement, ui: JettyPl
 		ui.empty(el, 'No note has properties yet. Add one with “Add property” under a note’s title.');
 		return;
 	}
-	const rows = pondRows(app);
+	const rows = troveRows(app);
 	const toggle = (id: string) => {
 		if (state.expanded.has(id)) state.expanded.delete(id); else state.expanded.add(id);
 		void ui.refresh();

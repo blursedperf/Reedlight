@@ -154,7 +154,7 @@ export function tinyPdf(pages: string[], firstLabel: number): ArrayBuffer {
 	return new TextEncoder().encode(out).buffer as ArrayBuffer;
 }
 
-/** Built-in plugins exercised by the smoke and screenshot suites (new homebases start with them off). */
+/** Built-in plugins exercised by the smoke and screenshot suites (new troves start with them off). */
 export const SUITE_PLUGINS = ['aglc-citations', 'task-docket', 'whole-tree-search', 'pomodoro-flashcards', 'database'] as const;
 
 export async function enableSuitePlugins(app: App): Promise<void> {

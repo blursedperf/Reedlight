@@ -15,7 +15,7 @@ Windows, ⌘ on macOS.)
 6. **Run a command.** Type **>** then the command (`>split`). Each shows its shortcut; Enter runs it.
 7. **Other prefixes.** **#** folders and tags, **/** headings in this note, **?** every shortcut, **@** authorities
    (from Phase 4).
-8. **Planks.** **Mod+1 … Mod+6**: Authorities, Outline, Stashes, Cite, Homebase, Layout. **Tab / Shift+Tab** move
+8. **Planks.** **Mod+1 … Mod+6**: Authorities, Outline, Stashes, Cite, Trove, Layout. **Tab / Shift+Tab** move
    between the input, the plank (or results) and the plank tabs; in the tabs **←/→** switch plank; in a plank
    **↑/↓** move and **Enter** runs the item (Outline: jump to the heading).
 9. **Pin it.** **Super+Shift+D** switches between peek (over the note, closes when done) and pinned (docked above
@@ -39,7 +39,7 @@ results announced; planks are tabs. With "reduce motion" on, it appears without 
 7. With a mouse, drag a tab along its bar to reorder it, onto another pane to move it there (its edges split
    it), or to an edge of the window for a pane along that whole side.
 8. **Mod+6** (Layout): presets (Single, Brief + Source, Revision, Exam), your saved layouts, the open panes,
-   and the tiling commands with their keys. The layout is saved with the homebase and comes back on launch.
+   and the tiling commands with their keys. The layout is saved with the trove and comes back on launch.
 
 ## Help (Phase 7)
 

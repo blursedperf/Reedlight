@@ -1,7 +1,7 @@
 # AGLC4 citations
 
 Reedlight comes with **AGLC4 Citations**, which writes and checks footnotes to the *Australian Guide to Legal
-Citation* (4th ed). It is off in a new pond: turn it on in **Settings → Plugins**.
+Citation* (4th ed). It is off in a new trove: turn it on in **Settings → Plugins**.
 
 ::: tip Try it in two minutes
 Run **Create AGLC4 example essay** (`>example essay` in the Jetty). It adds a five-page essay on native title, correctly
@@ -28,7 +28,7 @@ Each citation is also **copied, formatted**: paste it into Word, Pages or Google
 are in italics; paste it into a plain field and you get the words without Markdown's asterisks. **Copy** (beside
 Insert) copies it without touching the note.
 
-Every source you cite this way is listed in **Authorities.md** at the top of the pond, made the first time you
+Every source you cite this way is listed in **Authorities.md** at the top of the trove, made the first time you
 cite: Cases, Legislation, Treaties and Secondary sources, each in alphabetical order, with the notes that cite it.
 A source is listed once, however often you cite it; citing it from another note adds that note to its line. It is
 an ordinary note, so add to it or rearrange it as you like: Cite only adds lines.

@@ -35,11 +35,11 @@ body.is-touch { --status-bar-effective: max(var(--status-h), 36px); }
 }
 .status-bar-item { display: flex; align-items: center; gap: var(--space-1); height: calc(var(--status-h) - var(--space-1)); padding: 0 var(--space-2); border-radius: var(--radius-s); white-space: nowrap; color: var(--text-muted); font-weight: var(--font-normal); font-variant-numeric: tabular-nums; }
 .status-bar-item:empty { display: none; }
-/* The homebase's name sits by the mode badge at the left; the rest of the items stay at the right. */
-.status-bar-badge:has(+ .mod-homebase) { margin-right: 0; }
-.status-bar-item.mod-homebase { margin-right: auto; color: var(--text-muted); }
-/* The settings gear sits just after the homebase's name, and takes over pushing the other items to the right. */
-.status-bar-item.mod-homebase:has(+ .mod-settings) { margin-right: 0; }
+/* The trove's name sits by the mode badge at the left; the rest of the items stay at the right. */
+.status-bar-badge:has(+ .mod-trove) { margin-right: 0; }
+.status-bar-item.mod-trove { margin-right: auto; color: var(--text-muted); }
+/* The settings gear sits just after the trove's name, and takes over pushing the other items to the right. */
+.status-bar-item.mod-trove:has(+ .mod-settings) { margin-right: 0; }
 .status-bar-item.mod-settings { margin-right: auto; padding: 0 var(--space-1); color: var(--text-muted); }
 .status-bar-item.mod-settings:hover { color: var(--text-normal); background: var(--fen-base1); }
 .status-bar-item.mod-clickable { cursor: var(--cursor); }

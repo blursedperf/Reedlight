@@ -11,7 +11,7 @@
 export interface Row {
 	path: string;
 	name: string;
-	/** The folder's path, "" at the top of the pond. */
+	/** The folder's path, "" at the top of the trove. */
 	folder: string;
 	ext: string;
 	mtime: number;

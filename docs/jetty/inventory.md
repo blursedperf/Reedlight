@@ -19,7 +19,7 @@ tiled tabs replace the sidebars. Written for Checkpoint 0 of `docs/jetty/PLAN.md
 
 ## 2. Notes on disk
 
-- A **homebase** (the plan says "vault") is a plain folder of `.md` files; any folder depth.
+- A **trove** (the plan says "vault") is a plain folder of `.md` files; any folder depth.
 - **Frontmatter** (YAML) is parsed into the metadata cache; the AGLC4 plugin reads `aglc`, `aglc-headings`,
   `aglc-prompts` and similar properties.
 - **Tags**: `#tag` and `#nested/tag` in text, and `tags:` in frontmatter.
@@ -50,7 +50,7 @@ tiled tabs replace the sidebars. Written for Checkpoint 0 of `docs/jetty/PLAN.md
 ### Other chrome
 | Element | Functions | Code |
 |---|---|---|
-| Ribbon (left strip) | App: quick switcher, command palette, new note. Plugins: version history, page preview. Bottom: open another homebase, settings | `workspace.ts`, `core.ts` |
+| Ribbon (left strip) | App: quick switcher, command palette, new note. Plugins: version history, page preview. Bottom: open another trove, settings | `workspace.ts`, `core.ts` |
 | Tab strips | Tabs per pane, new tab (+), close (×, middle-click), context menu (close, split right, split down) | `workspace.ts` |
 | Header line | View title and view actions (reading view toggle, explorer buttons, plugin buttons) | `view.ts` |
 | Status bar (modeline) | Mode badge (EDIT/READ/vim mode), word/character count, toggle sidebars, AGLC4 problem count (click lists problems) | `core.ts`, AGLC4 `main.ts` |
@@ -76,7 +76,7 @@ Core (`packages/app/src/renderer/core.ts`), with current defaults (all remappabl
 | app:rename-file | Rename file | F2 |
 | editor:toggle-bold / -italics | Bold / italics | Mod+B / Mod+I |
 | editor:insert-wikilink | Insert internal link | **Mod+K** (clashes with the plan's Jetty key) |
-| app:split-right, app:split-down, app:toggle-left-sidebar, app:toggle-right-sidebar, app:toggle-live-preview, app:delete-file, app:move-file, app:reveal-file, app:show-in-folder, app:new-folder, app:open-homebase, app:show-backlinks, app:show-outgoing-links, app:show-outline, app:show-tags, editor:toggle-highlight, editor:toggle-code, editor:toggle-strikethrough | — | none |
+| app:split-right, app:split-down, app:toggle-left-sidebar, app:toggle-right-sidebar, app:toggle-live-preview, app:delete-file, app:move-file, app:reveal-file, app:show-in-folder, app:new-folder, app:open-trove, app:show-backlinks, app:show-outgoing-links, app:show-outline, app:show-tags, editor:toggle-highlight, editor:toggle-code, editor:toggle-strikethrough | — | none |
 
 AGLC4 plugin (`aglc-citations:*`, 27 commands, no default shortcuts): insert footnote, cite a kind of source,
 suggest next element, tidy footnotes, list problems, fix all, choose paragraph prompts, five paragraph-guide
@@ -122,7 +122,7 @@ suggestions; Enter/Escape footnote return (AGLC4).
 | Ribbon buttons | Left strip | Commands (and the Jetty handle) | Ribbon removed in Phase 6 |
 | Toggle sidebars | Commands, status bar | Retired with the sidebars | — |
 | Splits, tabs | Tab strip, context menu, 2 commands | **Layout** plank (Mod+6) + tiling commands | Focus/move/resize/zoom/equalise from the keyboard; presets; reopen closed tab |
-| Open another homebase | Ribbon, command | Vault plank + command | — |
+| Open another trove | Ribbon, command | Vault plank + command | — |
 | Status bar | Bottom | Stays (not a sidebar) | Unchanged |
 | — (new) | — | **Authorities** plank (Mod+1) | Cases, legislation, secondary sources in the note; every note citing one |
 | — (new) | — | **Vault** plank: lock status, lock/unlock, encryption | Needs locking and encryption, which do not exist yet |
@@ -132,7 +132,7 @@ suggestions; Enter/Escape footnote return (AGLC4).
 1. **Shortcut clash:** Mod+K is "Insert internal link" today. The plan wants Mod+K for the Jetty.
 2. **No locking or encryption exists.** The plan's security rules (locked notes hidden from search,
    Authorities and previews; encrypted index) and the Vault plank need a design first: what is encrypted
-   (single notes, folders, the whole homebase), key handling, and what "locked" means for files on disk that
+   (single notes, folders, the whole trove), key handling, and what "locked" means for files on disk that
    other apps can read. This is the largest piece of new work and should be its own phase.
 3. **Logs contain file paths** in two places: `metadata.ts:188` (indexing errors) and `themes/manager.ts:192`
    (theme read errors). The plan forbids this; they will be fixed in Phase 1.
@@ -153,8 +153,8 @@ suggestions; Enter/Escape footnote return (AGLC4).
 9. **The command interface is Obsidian-shaped** (`callback`/`checkCallback`/`editorCallback`). The plan's
    registry fields (`when`, `run`, `section`, `requiresUnlocked`, `confirm`, `source`) can be added on top
    without breaking plugins (see decisions.md).
-10. **"Vault" vs "homebase":** the app calls the folder a homebase; the plan's Vault plank would be the
-    Homebase plank (or the plan keeps "Vault" for the lock/encryption plank only — question below).
+10. **"Vault" vs "trove":** the app calls the folder a trove; the plan's Vault plank would be the
+    Trove plank (or the plan keeps "Vault" for the lock/encryption plank only — question below).
 
 ## 8. Open questions for Checkpoint 0
 
@@ -168,11 +168,11 @@ From the plan:
 5. Which planks may plugins add, and may plugins search locked content once unlocked?
 
 Raised by the inventory:
-6. **Locking and encryption**: scope (note, folder, whole homebase), passphrase only or OS keychain, and
+6. **Locking and encryption**: scope (note, folder, whole trove), passphrase only or OS keychain, and
    whether to schedule it as its own phase before the Vault plank.
 7. **Where Authorities and Cite live**: in core (always there) or provided by the AGLC4 plugin through
    `registerJettyPlank` (keeps the core general for the later lawyers' app; Cite already lives in the plugin)?
-8. **Naming**: "Vault" plank, or "Homebase" to match the rest of the app?
+8. **Naming**: "Vault" plank, or "Trove" to match the rest of the app?
 9. **macOS signing**: still pending your Apple Developer account (separate from this plan).
 
 ## 9. Parity status at Checkpoint 4
@@ -192,17 +192,17 @@ Every row of the parity table (§6), and where it is now reachable from the Jett
 | Outgoing links | ✓ | → "Links from this note"; Outline plank "Links" row; unresolved links create the note on Enter |
 | Outline | ✓ | Outline (Mod+2): jump, Alt+↑/↓ move section, Alt+←/→ promote/demote, case-brief fields (add missing) |
 | Page preview | ✓ | Cite plank → "Page preview"; opens as a normal tab (Phase 6), Mod+Alt+Shift+→ puts it beside the note |
-| Version history | ✓ | Homebase plank → "Version history of this note"; → on a note (plugin action) |
+| Version history | ✓ | Trove plank → "Version history of this note"; → on a note (plugin action) |
 | AGLC4 problems list, fixes | ✓ | Cite plank → "List citation problems", "Fix all fixable problems", "Tidy footnotes" |
 | Cite a kind of source, next element | ✓ | Cite plank: builder for cases (reported, MNC), legislation, articles, books, government, Productivity Commission and law reform reports, web pages and treaties; full / Ibid / (n X) chosen automatically. The plugin's as-you-type suggestions stay via "Insert a footnote" |
-| Bibliography, export Word/HTML | ✓ | Cite plank → "Insert a bibliography"; plugin exports via → on a note; Homebase → "Export…" (Markdown/HTML, confirm, redaction) |
+| Bibliography, export Word/HTML | ✓ | Cite plank → "Insert a bibliography"; plugin exports via → on a note; Trove → "Export…" (Markdown/HTML, confirm, redaction) |
 | Command palette | ✓ | `>` prefix, shortcuts shown (Phase 2) |
 | Quick switcher | ✓ | Jetty input, ranked by use (Phase 3) |
 | Settings search | ✓ | "Settings" group in the Jetty (Phase 3) |
 | Ribbon buttons | ✓ | Every ribbon button is a command (`>`), plugins' too; the ribbon is gone (Phase 6) |
 | Toggle sidebars | ✓ | Gone with the sidebars (Phase 6); the status bar button opens the Jetty |
 | Splits, tabs | ✓ | Tiling commands (Mod+\, Mod+Alt+arrows, move, resize, equalise, zoom, reopen closed tab: Phase 5); Layout (Mod+6): presets, saved layouts, open panes |
-| Open another homebase | ✓ | Homebase plank; command |
+| Open another trove | ✓ | Trove plank; command |
 | Status bar | ✓ | Unchanged (not a sidebar) |
 | Authorities (new) | ✓ | Authorities (Mod+1): cases, legislation (with sections), secondary sources; counts; Enter → next place; → every note citing it, cite it, confirm, merge; jurisdiction filter; `@` prefix |
-| Homebase / lock (new) | → Locking phase | Homebase (Mod+5) shows "Not locked"; locking and encryption are their own phase (decision 10) |
+| Trove / lock (new) | → Locking phase | Trove (Mod+5) shows "Not locked"; locking and encryption are their own phase (decision 10) |

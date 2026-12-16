@@ -1,22 +1,22 @@
 import Foundation
 
 /**
- * The homebases this device knows (decisions.md §5): folders picked with the system picker, each kept as a
- * security-scoped bookmark in UserDefaults (on this device only); the example homebase in the app's own Documents
- * folder; and homebases in the app's own iCloud folder ("iCloud Drive › Fen"), found by name there, so every
+ * The troves this device knows (decisions.md §5): folders picked with the system picker, each kept as a
+ * security-scoped bookmark in UserDefaults (on this device only); the example trove in the app's own Documents
+ * folder; and troves in the app's own iCloud folder ("iCloud Drive › Fen"), found by name there, so every
  * device signed in to the same iCloud sees them. One is open at a time; its folder access lasts until another opens.
  *
  * The page knows each one by where it is, in words ("iCloud Drive/Law"): that is `path` in the recent list, and
  * the key for its bookmark. The page never sees a real path.
  */
-final class Homebases {
+final class Troves {
 	struct Entry: Codable, Equatable {
 		var location: String
 		var name: String
 		/** Milliseconds since 1970, when it was last opened. */
 		var time: Double
 		var bookmark: Data?
-		/** The example homebase: found in Documents by `folder`, not by bookmark (the app's folder moves on reinstall). */
+		/** The example trove: found in Documents by `folder`, not by bookmark (the app's folder moves on reinstall). */
 		var example: Bool = false
 		var folder: String?
 		/** In the app's iCloud folder, found there by `folder`. Optional, so lists saved before it decode. */
@@ -27,7 +27,7 @@ final class Homebases {
 	static let cloudContainer = "iCloud.io.github.blursedperf.fen"
 	/** Its folder name in a path, as the system writes it. */
 	static let cloudFolderName = "iCloud~io~github~blursedperf~fen"
-	/** Saved pond places name the app's folders "Fen", as they did before the app became Reedlight: they stay, so saved ponds still match (the page shows them as Reedlight). */
+	/** Saved trove places name the app's folders "Fen", as they did before the app became Reedlight: they stay, so saved troves still match (the page shows them as Reedlight). */
 	static let cloudLocation = "iCloud Drive/Fen"
 
 	static let exampleName = "Reedlight example"
@@ -38,25 +38,25 @@ final class Homebases {
 	private let key: String
 	/** The app's Documents folder (where the example goes; Files shows it under "On My iPad › Fen"). */
 	let documents: URL
-	/** The example homebase in the app bundle. */
+	/** The example trove in the app bundle. */
 	let exampleSource: URL
 	/** "On My iPad" or "On My iPhone", as Files says it. */
 	let deviceStorage: String
 
-	/** Called on the main thread when a homebase opens (with its files), to start watching it. */
-	var onOpen: ((HomebaseFS) -> Void)?
+	/** Called on the main thread when a trove opens (with its files), to start watching it. */
+	var onOpen: ((TroveFS) -> Void)?
 
 	private let lock = NSLock()
 	private var openEntry: Entry?
 	private var openFolder: URL?
-	private var openFS: HomebaseFS?
+	private var openFS: TroveFS?
 	private var scoped = false
 	/** The iCloud folder's Documents once found (nil: not looked for yet, or iCloud is off). */
 	private var cloudDocs: URL?
 	/** For tests: an iCloud folder of their own, instead of the system's. */
 	var cloudOverride: URL?
 
-	init(defaults: UserDefaults, key: String = "homebases", documents: URL, exampleSource: URL, deviceStorage: String) {
+	init(defaults: UserDefaults, key: String = "troves", documents: URL, exampleSource: URL, deviceStorage: String) {
 		self.defaults = defaults
 		self.key = key
 		self.documents = documents
@@ -64,31 +64,31 @@ final class Homebases {
 		self.deviceStorage = deviceStorage
 	}
 
-	// MARK: The open homebase
+	// MARK: The open trove
 
-	/** The open homebase's files, or nil. Safe from any thread. */
-	var fs: HomebaseFS? {
+	/** The open trove's files, or nil. Safe from any thread. */
+	var fs: TroveFS? {
 		lock.lock(); defer { lock.unlock() }
 		return openFS
 	}
 
-	/** The open homebase for host:info: where it is (in words) and its name. */
+	/** The open trove for host:info: where it is (in words) and its name. */
 	var current: (location: String, name: String)? {
 		lock.lock(); defer { lock.unlock() }
 		return openEntry.map { ($0.location, $0.name) }
 	}
 
-	/** At launch: open the homebase that was open last, if it is still there. */
+	/** At launch: open the trove that was open last, if it is still there. */
 	func reopenLast() {
 		if let last = defaults.string(forKey: key + ".current") { _ = open(location: last) }
 	}
 
-	/** Open a known homebase. False if it is not known or its folder cannot be reached. */
+	/** Open a known trove. False if it is not known or its folder cannot be reached. */
 	@discardableResult
 	func open(location: String) -> Bool {
 		guard var entry = entries().first(where: { $0.location == location }),
 			let (url, isScoped, renewed) = reach(entry) else { return false }
-		guard let fs = try? HomebaseFS(root: url) else {
+		guard let fs = try? TroveFS(root: url) else {
 			if isScoped { url.stopAccessingSecurityScopedResource() }
 			return false
 		}
@@ -109,7 +109,7 @@ final class Homebases {
 		let location = Self.location(of: url, documents: documents, deviceStorage: deviceStorage)
 		let entry = Entry(location: location, name: url.lastPathComponent, time: Date().timeIntervalSince1970 * 1000, bookmark: bookmark)
 		save([entry] + entries().filter { $0.location != location })
-		guard open(location: location) else { throw HomebaseError("Reedlight could not open “\(url.lastPathComponent)”.") }
+		guard open(location: location) else { throw TroveError("Reedlight could not open “\(url.lastPathComponent)”.") }
 		return location
 	}
 
@@ -122,14 +122,14 @@ final class Homebases {
 	}
 
 	/**
-	 * Copy the example homebase into Documents the first time, then open it. Returns where it is, in words. A copy is
+	 * Copy the example trove into Documents the first time, then open it. Returns where it is, in words. A copy is
 	 * opened again as it is, unless the app has a newer version of the example: then it is left alone and the new
 	 * one copied beside it, under the next free name (as installExample does on desktop).
 	 */
 	@discardableResult
 	func openExample() throws -> String {
 		let fm = FileManager.default
-		guard fm.fileExists(atPath: exampleSource.appendingPathComponent(Self.exampleMarker).path) else { throw HomebaseError("The example pond is missing from this installation") }
+		guard fm.fileExists(atPath: exampleSource.appendingPathComponent(Self.exampleMarker).path) else { throw TroveError("The example trove is missing from this installation") }
 		var folder: String?
 		let current = Self.exampleVersion(exampleSource)
 		for n in 1...99 {
@@ -144,15 +144,15 @@ final class Homebases {
 			folder = name
 			break
 		}
-		guard let folder else { throw HomebaseError("Too many folders called “\(Self.exampleName)”") }
+		guard let folder else { throw TroveError("Too many folders called “\(Self.exampleName)”") }
 		let location = "\(deviceStorage)/Fen/\(folder)"
 		let entry = Entry(location: location, name: folder, time: Date().timeIntervalSince1970 * 1000, bookmark: nil, example: true, folder: folder)
 		save([entry] + entries().filter { $0.location != location })
-		guard open(location: location) else { throw HomebaseError("Reedlight could not open the example pond") }
+		guard open(location: location) else { throw TroveError("Reedlight could not open the example trove") }
 		return location
 	}
 
-	/** Take a homebase off the list (its folder is not touched). The open one stays open. */
+	/** Take a trove off the list (its folder is not touched). The open one stays open. */
 	func forget(location: String) {
 		save(entries().filter { $0.location != location })
 		if defaults.string(forKey: key + ".current") == location { defaults.removeObject(forKey: key + ".current") }
@@ -160,7 +160,7 @@ final class Homebases {
 
 	/** The recent list for the page, newest first: `missing` when its folder cannot be reached, `current` for the open one. */
 	func recent() -> [[String: Any]] {
-		findCloudHomebases()
+		findCloudTroves()
 		let open = current?.location
 		return entries().map { e in
 			var item: [String: Any] = ["path": e.location, "name": e.name, "time": e.time]
@@ -192,7 +192,7 @@ final class Homebases {
 		return docs
 	}
 
-	/** Whether new homebases can go in the iCloud folder. */
+	/** Whether new troves can go in the iCloud folder. */
 	var canUseCloud: Bool { cloudFolder() != nil }
 
 	/** A name for a new folder: trimmed, no slashes or colons, not hidden, not empty, not too long. */
@@ -203,32 +203,32 @@ final class Homebases {
 		return name
 	}
 
-	/** Make a homebase called `name` in the iCloud folder (a new name if taken: "Law 2"), and open it. */
+	/** Make a trove called `name` in the iCloud folder (a new name if taken: "Law 2"), and open it. */
 	@discardableResult
 	func createInCloud(name raw: String) throws -> String {
-		guard let docs = cloudFolder() else { throw HomebaseError("iCloud Drive is not available. Turn it on in Settings, or choose another folder.") }
-		guard let base = Self.folderName(raw) else { throw HomebaseError("Give the pond a name.") }
+		guard let docs = cloudFolder() else { throw TroveError("iCloud Drive is not available. Turn it on in Settings, or choose another folder.") }
+		guard let base = Self.folderName(raw) else { throw TroveError("Give the trove a name.") }
 		let fm = FileManager.default
 		var folder = base
 		for n in 2...99 where fm.fileExists(atPath: docs.appendingPathComponent(folder).path) { folder = "\(base) \(n)" }
-		guard !fm.fileExists(atPath: docs.appendingPathComponent(folder).path) else { throw HomebaseError("Too many folders called “\(base)”") }
+		guard !fm.fileExists(atPath: docs.appendingPathComponent(folder).path) else { throw TroveError("Too many folders called “\(base)”") }
 		try fm.createDirectory(at: docs.appendingPathComponent(folder, isDirectory: true), withIntermediateDirectories: true)
 		let location = "\(Self.cloudLocation)/\(folder)"
 		let entry = Entry(location: location, name: folder, time: Date().timeIntervalSince1970 * 1000, bookmark: nil, folder: folder, cloud: true)
 		save([entry] + entries().filter { $0.location != location })
-		guard open(location: location) else { throw HomebaseError("Reedlight could not open “\(folder)”.") }
+		guard open(location: location) else { throw TroveError("Reedlight could not open “\(folder)”.") }
 		return location
 	}
 
 	/**
-	 * Homebases in the iCloud folder that this device does not know yet (made on another device): added to the end of
+	 * Troves in the iCloud folder that this device does not know yet (made on another device): added to the end of
 	 * the list, so they can be opened. Folders starting with "." are skipped.
 	 */
-	func findCloudHomebases() {
+	func findCloudTroves() {
 		guard let docs = cloudFolder(),
 			let names = try? FileManager.default.contentsOfDirectory(atPath: docs.path) else { return }
 		let known = Set(entries().map(\.location))
-		let found = names.sorted().filter { !$0.hasPrefix(".") && HomebaseFS.isFolder(docs.appendingPathComponent($0).path) }
+		let found = names.sorted().filter { !$0.hasPrefix(".") && TroveFS.isFolder(docs.appendingPathComponent($0).path) }
 			.map { Entry(location: "\(Self.cloudLocation)/\($0)", name: $0, time: 0, bookmark: nil, folder: $0, cloud: true) }
 			.filter { !known.contains($0.location) }
 		if !found.isEmpty { save(entries() + found) }
@@ -241,18 +241,18 @@ final class Homebases {
 		if e.cloud == true {
 			guard let folder = e.folder, let docs = cloudFolder() else { return nil }
 			let url = docs.appendingPathComponent(folder, isDirectory: true)
-			return HomebaseFS.isFolder(url.path) ? (url, false, nil) : nil
+			return TroveFS.isFolder(url.path) ? (url, false, nil) : nil
 		}
 		if e.example {
 			guard let folder = e.folder else { return nil }
 			let url = documents.appendingPathComponent(folder, isDirectory: true)
-			return HomebaseFS.isFolder(url.path) ? (url, false, nil) : nil
+			return TroveFS.isFolder(url.path) ? (url, false, nil) : nil
 		}
 		guard let bookmark = e.bookmark else { return nil }
 		var stale = false
 		guard let url = try? URL(resolvingBookmarkData: bookmark, options: [], relativeTo: nil, bookmarkDataIsStale: &stale) else { return nil }
 		let isScoped = url.startAccessingSecurityScopedResource()
-		guard HomebaseFS.isFolder(url.path) else {
+		guard TroveFS.isFolder(url.path) else {
 			if isScoped { url.stopAccessingSecurityScopedResource() }
 			return nil
 		}
@@ -260,7 +260,7 @@ final class Homebases {
 		return (url, isScoped, renewed)
 	}
 
-	private func setOpen(_ entry: Entry, _ url: URL, _ fs: HomebaseFS, _ isScoped: Bool) {
+	private func setOpen(_ entry: Entry, _ url: URL, _ fs: TroveFS, _ isScoped: Bool) {
 		lock.lock()
 		let (oldURL, oldScoped) = (openFolder, scoped)
 		openEntry = entry

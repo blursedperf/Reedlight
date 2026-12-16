@@ -35,7 +35,7 @@ const MODIFIERS = new Set(['Mod', 'Ctrl', 'Meta', 'Shift', 'Alt']);
 
 /**
  * Whether `h` is a hotkey the Hotkeys settings could have recorded: a key, with known modifiers, and a plain typing
- * key only with one. A hotkeys file from elsewhere (a pond someone else made) cannot take letters away from typing.
+ * key only with one. A hotkeys file from elsewhere (a trove someone else made) cannot take letters away from typing.
  */
 export function isRecordableHotkey(h: unknown): h is Hotkey {
 	if (!h || typeof h !== 'object') return false;

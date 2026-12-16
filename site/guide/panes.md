@@ -36,5 +36,5 @@ The **Layout** plank (`>layout`) has ready-made layouts and your own:
 - **Revision**: notes side by side, with the Jetty pinned open.
 - **Exam**: a wider main pane on the left, scratch notes on the right.
 
-**Save layout…** keeps the current arrangement under a name. The layout is saved with the pond and comes back
+**Save layout…** keeps the current arrangement under a name. The layout is saved with the trove and comes back
 when you open it.

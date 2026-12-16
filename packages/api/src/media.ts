@@ -1,5 +1,5 @@
 /**
- * Audio and video from the homebase: lecture recordings above all. Players are embedded in notes
+ * Audio and video from the trove: lecture recordings above all. Players are embedded in notes
  * (`![[Week 3.mp4]]`) or open in a tab of their own; timestamps link into them (`[[Week 3.mp4#t=12:34|12:34]]`).
  * Every player registers with `app.media`, which knows the one in use, so commands (play, skip, speed,
  * insert a timestamp) work from the note being written.

@@ -96,7 +96,7 @@ export function refFor(prop: string): string {
 	return prop.startsWith('note.') ? `note[${JSON.stringify(prop.slice(5))}]` : prop;
 }
 
-/** The kind of a file property; note properties' kinds come from the pond (see kindOf in the view). */
+/** The kind of a file property; note properties' kinds come from the trove (see kindOf in the view). */
 export function fileKind(prop: string): FilterKind | null {
 	switch (prop) {
 		case 'file.folder': return 'folder';

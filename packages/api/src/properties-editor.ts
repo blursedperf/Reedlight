@@ -1,7 +1,7 @@
 /**
  * Properties (YAML frontmatter) in live preview, edited in place: each property is a row with its name and a
  * field for its value, chosen by what the value is (a list of chips, a checkbox, a number, a date or text).
- * Names and values are suggested from the ones used in the homebase's other notes (a value's field lists them when
+ * Names and values are suggested from the ones used in the trove's other notes (a value's field lists them when
  * focused, or from its ▾). "+ Add property" adds a row; a new property's field is the kind that name usually has
  * elsewhere. The icon before a name shows its kind and changes it: text, list, number, checkbox or date.
  *
@@ -18,11 +18,11 @@ import { InputSuggest } from './input-suggest';
 import { Menu } from './ui';
 import { type PropertyType, formatPropertyDate, parseFrontMatter, propertyType, splitFrontMatter } from './metadata';
 
-/** Where suggestions come from: the homebase's notes. */
+/** Where suggestions come from: the trove's notes. */
 export interface PropertySource {
 	keys(): { key: string; type: PropertyType }[];
 	values(key: string): string[];
-	/** The kind chosen for a property with the type menu, if one was (saved for the homebase). */
+	/** The kind chosen for a property with the type menu, if one was (saved for the trove). */
 	kind?(key: string): PropertyType | undefined;
 	/** Remember the kind chosen for a property. */
 	setKind?(key: string, kind: PropertyType): void;
@@ -102,7 +102,7 @@ export function guessKind(name: string): PropertyType {
 
 /**
  * Kinds chosen with the type menu, by property name, where the source does not keep them (it saves them for the
- * homebase): an empty value shows the chosen kind (an empty date stays a date field), and so does a value that fits
+ * trove): an empty value shows the chosen kind (an empty date stays a date field), and so does a value that fits
  * it unchanged; any other value shows its own kind.
  */
 const chosenTypes = new Map<string, PropertyType>();

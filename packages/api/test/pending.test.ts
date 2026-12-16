@@ -3,7 +3,7 @@ import type { HostBridge, HostEntry, HostFsEvent } from '../src/host';
 import { Vault } from '../src/vault';
 import type { TAbstractFile } from '../src/files';
 
-/** A homebase on a host that has a note not downloaded yet (iCloud). */
+/** A trove on a host that has a note not downloaded yet (iCloud). */
 function vaultWith(entries: HostEntry[]) {
 	let send: (events: HostFsEvent[]) => void = () => undefined;
 	const host = {

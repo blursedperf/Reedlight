@@ -1685,7 +1685,7 @@ export class Workspace extends Events {
 		let file = this.app.metadataCache.getFirstLinkpathDest(path, sourcePath);
 		if (opensBeside(path)) {
 			if (file) await this.openBeside(file, subpath, newLeaf);
-			else new Notice(`“${path}” is not in this pond.`);
+			else new Notice(`“${path}” is not in this trove.`);
 			return;
 		}
 		if (!file) {

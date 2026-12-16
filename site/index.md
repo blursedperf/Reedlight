@@ -6,7 +6,7 @@ titleTemplate: A quiet, offline place for your notes
 hero:
   name: Reedlight
   text: A quiet place to keep your notes
-  tagline: Plain Markdown in a folder of your own, your pond. Press ⌘J and the Jetty reaches out to everything; press Esc and you are back in the still water of your note. Nothing goes online, nothing gets in the way, and nothing is ever locked in. Free for macOS, Windows and Linux. In beta.
+  tagline: Plain Markdown in a folder of your own, your trove. Press ⌘J and the Jetty reaches out to everything; press Esc and you are back in the still water of your note. Nothing goes online, nothing gets in the way, and nothing is ever locked in. Free for macOS, Windows and Linux. In beta.
   image:
     src: /logo.png
     alt: The Reedlight icon, glowing reeds
@@ -26,8 +26,8 @@ features:
     title: Still water
     details: One accent colour, one way of showing where you are, commands that say what they do in a word or two. The screen is for your writing; everything else comes when called and goes when you are done.
   - icon: 🪷
-    title: Your pond, your files
-    details: A pond is a folder of ordinary Markdown files. Open them in any editor, sync them however you like, and keep them long after any app. Have one pond for everything or one for each subject.
+    title: Your trove, your files
+    details: A trove is a folder of ordinary Markdown files. Open them in any editor, sync them however you like, and keep them long after any app. Have one trove for everything or one for each subject.
   - icon: ⌨️
     title: The Jetty
     details: "⌘J (Super+J on Linux, Ctrl+P on Windows) and the Jetty comes down over your note, as wide as a line of it: find a note, run a command, open a plank. Your hands never leave the keys."
@@ -52,11 +52,11 @@ stays still and out of your way while you write. When you need something, one ke
 
 </div>
 
-::: warning Using iCloud Drive for your pond?
-If you save your pond in **iCloud Drive**, set the pond folder to **Keep Downloaded** on **every device**
+::: warning Using iCloud Drive for your trove?
+If you save your trove in **iCloud Drive**, set the trove folder to **Keep Downloaded** on **every device**
 (Finder on macOS: right-click → **Keep Downloaded**; Files on iPhone/iPad: long-press → **Keep Downloaded**). That
-stops iCloud offloading notes or settings to the cloud, so your whole pond stays fast, searchable and ready
-offline. See [iCloud Drive setup](/guide/ponds#your-notes-on-your-mac-and-iphone-icloud-drive).
+stops iCloud offloading notes or settings to the cloud, so your whole trove stays fast, searchable and ready
+offline. See [iCloud Drive setup](/guide/troves#your-notes-on-your-mac-and-iphone-icloud-drive).
 :::
 
 <div class="showcase-row">
@@ -76,14 +76,14 @@ links to it. Pin it above your note, dock it at either side, or stretch it to th
 <div class="showcase-row">
 <div class="showcase-text">
 
-## Ponds, not databases
+## Troves, not databases
 
-A pond is just a folder. Reedlight reads the Markdown files in it, and that is all it needs: no import, no export, no
-hidden store. The **Pond** plank shows its files and folders, keeps encrypted notes locked until you unlock them,
-and sorts out versions that arrive from your other devices. Switch between ponds with **⇧⌘O**.
+A trove is just a folder. Reedlight reads the Markdown files in it, and that is all it needs: no import, no export, no
+hidden store. The **Trove** plank shows its files and folders, keeps encrypted notes locked until you unlock them,
+and sorts out versions that arrive from your other devices. Switch between troves with **⇧⌘O**.
 
 </div>
-<img :src="shot('32-jetty-homebase')" alt="The Pond plank in the Jetty: the pond's files and folders, and locking">
+<img :src="shot('32-jetty-trove')" alt="The Trove plank in the Jetty: the trove's files and folders, and locking">
 </div>
 
 <div class="showcase-row">

@@ -1,6 +1,6 @@
 /**
  * Boot order on iOS (PLAN §2.3): the renderer calls getHost() the moment it runs, so window.fen must be in place
- * first. Ask native for the host info (which homebase is open, if any), install the bridge, then load the renderer.
+ * first. Ask native for the host info (which trove is open, if any), install the bridge, then load the renderer.
  */
 import { createHost, NativeEvents, type HostInfo, type Native } from './host';
 

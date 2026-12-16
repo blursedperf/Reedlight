@@ -1,7 +1,7 @@
 import Foundation
 
 /**
- * Finds changes to the open homebase made outside Fen (another device through iCloud, the Files app) and
+ * Finds changes to the open trove made outside Fen (another device through iCloud, the Files app) and
  * reports them as fs:events, the shape the desktop watcher sends: `[{ path, stat }]`, `stat` null when it went.
  *
  * Every signal leads to the same rescan, which compares each file's type, size and modification time with the
@@ -11,7 +11,7 @@ import Foundation
  * - returning to the foreground (rescanSoon from the scene);
  * - a slow timer while the app is open, in case a change came without a signal.
  */
-final class HomebaseWatcher: NSObject, NSFilePresenter {
+final class TroveWatcher: NSObject, NSFilePresenter {
 	struct Seen: Equatable {
 		var type: String
 		var size: Int
@@ -20,7 +20,7 @@ final class HomebaseWatcher: NSObject, NSFilePresenter {
 		var pending: Bool
 	}
 
-	let fs: HomebaseFS
+	let fs: TroveFS
 	/** Called with the events of a rescan, on the main thread. */
 	private let emit: ([[String: Any]]) -> Void
 	private let queue = DispatchQueue(label: "fen.watcher")
@@ -39,7 +39,7 @@ final class HomebaseWatcher: NSObject, NSFilePresenter {
 		return q
 	}()
 
-	init(fs: HomebaseFS, emit: @escaping ([[String: Any]]) -> Void) {
+	init(fs: TroveFS, emit: @escaping ([[String: Any]]) -> Void) {
 		self.fs = fs
 		self.emit = emit
 		super.init()

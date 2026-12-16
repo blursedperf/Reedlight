@@ -28,4 +28,4 @@ To try a change, run `npm start` from the repository root: it builds the plugin 
 
 ## The docs
 
-The user guide is the Markdown in `docs/`. GitHub shows it as it is; it can also be opened as a Fen homebase for editing. Keep it up to date in the same change as the feature it describes.
+The user guide is the Markdown in `docs/`. GitHub shows it as it is; it can also be opened as a Fen trove for editing. Keep it up to date in the same change as the feature it describes.

@@ -60,7 +60,7 @@ export function deleteStashTags(tags: StashTagMap, path: string): StashTagMap {
 }
 
 /**
- * What tagging an existing homebase's folders would give, the way Stashes showed them before tags: each top folder a
+ * What tagging an existing trove's folders would give, the way Stashes showed them before tags: each top folder a
  * stash, each folder directly inside one a topic. `folders` are every folder's path; `skip` are folders that are
  * not stashes (attachments, the archive, hidden ones).
  */

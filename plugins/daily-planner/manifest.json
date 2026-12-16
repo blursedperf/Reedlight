@@ -3,7 +3,7 @@
 	"name": "Daily Planner",
 	"version": "0.1.0",
 	"minAppVersion": "0.33.0",
-	"description": "Daily notes and a day/week/month planner with its own Daily plank in the Jetty and a workspace tab: time blocks, tasks from the day's note and the pond, rollover of unfinished tasks, and quick notes.",
+	"description": "Daily notes and a day/week/month planner with its own Daily plank in the Jetty and a workspace tab: time blocks, tasks from the day's note and the trove, rollover of unfinished tasks, and quick notes.",
 	"author": "blursedperf",
 	"authorUrl": "https://github.com/blursedperf",
 	"isDesktopOnly": false

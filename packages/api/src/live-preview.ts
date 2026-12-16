@@ -29,7 +29,7 @@ export interface LivePreviewOptions {
 	 * Without it, pictures and recordings are assumed to show.
 	 */
 	embedShows?(target: string): boolean;
-	/** Property names and values used in the homebase, suggested while editing a note's properties. */
+	/** Property names and values used in the trove, suggested while editing a note's properties. */
 	properties?: PropertySource;
 }
 

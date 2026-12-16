@@ -1,11 +1,11 @@
 /**
- * Soft nudge for cloud-synced homebases (especially iCloud for Windows):
+ * Soft nudge for cloud-synced troves (especially iCloud for Windows):
  *
- * 1. On Windows, writes a timestamp to `.fen/windows-sync-nudge.txt` in the homebase. A real local
+ * 1. On Windows, writes a timestamp to `.fen/windows-sync-nudge.txt` in the trove. A real local
  *    write wakes Windows' Cloud Filter driver (`cldflt.sys`), which often prompts `iCloudDrive.exe` to run
  *    a CloudKit sync round-trip for that folder. Because only Windows writes this file, macOS and iOS never
  *    edit it (no conflict copies), and `.fen/` is hidden from the note tree and search.
- * 2. Walks the homebase and touch-reads the first byte of text/config files (`.md`, `.json`, etc., never
+ * 2. Walks the trove and touch-reads the first byte of text/config files (`.md`, `.json`, etc., never
  *    gigabyte media recordings) so Windows' Cloud Filter driver hydrates any cloud-only placeholders and
  *    populates unexpanded subfolders.
  *
@@ -90,10 +90,10 @@ async function touchRead(abs: string): Promise<boolean> {
 }
 
 /**
- * Nudge Windows cloud sync for the homebase at `root` and hydrate text/config placeholders.
+ * Nudge Windows cloud sync for the trove at `root` and hydrate text/config placeholders.
  * Never throws on missing folders or individual unreadable files; reports counts in the result.
  */
-export async function nudgeHomebase(root: string, options: NudgeOptions = {}): Promise<NudgeResult> {
+export async function nudgeTrove(root: string, options: NudgeOptions = {}): Promise<NudgeResult> {
 	const platform = options.platform ?? process.platform;
 	const now = options.now ?? new Date();
 	try {

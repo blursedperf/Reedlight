@@ -1,7 +1,7 @@
 # Buttons, spacing and settings: review of 0.15.1
 
 Every settings page, the dialogs (new note, rename, delete, export) and the PDF toolbar, captured in the example
-homebase, with the stylesheet and the code behind each finding. Ordered by how often they are met.
+trove, with the stylesheet and the code behind each finding. Ordered by how often they are met.
 
 ## Findings
 
@@ -12,7 +12,7 @@ homebase, with the stylesheet and the code behind each finding. Ordered by how o
 | 3 | **Destructive confirmations look like any other.** Deleting a note asks "Move … to the system trash?" with a blue **Continue**. | The shared confirm uses the accent button and a generic label for everything. | A `danger` option: red (`mod-warning`, already in the CSS) and a label that says what happens: **Move to trash**, **Delete plank**, **Remove lock**. |
 | 4 | **A box drawn by the browser.** Security → *After idle time* is a grey, square, full-height native number box, unlike every other field. ![](img/ui/settings-security.png) | The input styles cover `type="text"`, `search` and untyped inputs, not `number`. | Style `input[type=number]` like the others (and hide the spin buttons); a narrow box with "minutes" after it. |
 | 5 | **The right edge moves between settings pages.** Controls end 10 px further right on short pages (Files, Plugins, About, Security) than on long ones (Editor, Appearance). ![](img/ui/settings-files.png) | The page's scrollbar takes room only when the page scrolls. | `scrollbar-gutter: stable` on the settings page, as the PDF view has. |
-| 6 | **Dropdown text cut off.** *Default location for new notes* reads "Same folder as current fil…". | The control column is a fixed 200 px; the longest option is wider. | Shorter options ("Folder of the open note", "Top of the homebase", "A folder I choose"), and selects may grow to 260 px before clipping. |
+| 6 | **Dropdown text cut off.** *Default location for new notes* reads "Same folder as current fil…". | The control column is a fixed 200 px; the longest option is wider. | Shorter options ("Folder of the open note", "Top of the trove", "A folder I choose"), and selects may grow to 260 px before clipping. |
 | 7 | **The accent colour is used for ordinary buttons.** *Reload themes and snippets* and *Set up…* are blue on settings pages where every other button is plain, so they look like the page's main action. *Show snippets folder* and *Reload* sit left in a row of their own, while *Create theme* / *Show folder* sit right in a named row. ![](img/ui/settings-themes.png) | `setCta()` used for emphasis; button-only rows are left-aligned (`.mod-buttons`). | Accent only for the main action of a dialog. On settings pages, buttons belong to a named row (*CSS snippets: Show folder, Reload*), right-aligned like the other controls. |
 | 8 | **The PDF toolbar wraps** in a narrow pane: "(1 of 3)" breaks onto two lines and pushes the zoom buttons. ![](img/ui/pdf-toolbar-narrow.png) | No `nowrap`, and nothing gives way when narrow. | `white-space: nowrap`; under ~360 px the count and the zoom percentage are hidden (the page box stays). |
 | 9 | **Labels float beside tall text boxes.** *Your dictionary*, AGLC4's *Folders* and *Disabled rules*: the name and description are centred on a 100 px box, so they read as belonging to the space between rows. ![](img/ui/settings-textarea.png) | Rows centre their contents vertically. | Rows holding a text area align to the top. |

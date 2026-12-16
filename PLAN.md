@@ -3,18 +3,18 @@
 Names follow [docs/names.md](docs/names.md): code names in this file (`@fen/api`, `fen://`, `.fen/`) are today's,
 and change as the renames in [REFACTOR_PLAN.md](REFACTOR_PLAN.md) land.
 
-A local-first Markdown notes app in the spirit of Obsidian: a folder of plain `.md` files (a *pond*, to be renamed *trove*),
+A local-first Markdown notes app in the spirit of Obsidian: a folder of plain `.md` files (a *trove*),
 a fast editor, links between notes, and a plugin API. It runs entirely offline, and that is
 enforced, not just intended. The first plugin is a port of `obsidian-aglc4` (AGLC4 Citations).
 
 ## Goals
 
-1. **Plain files.** A pond is an ordinary folder. Notes are Markdown; app state lives in `<pond>/.fen/`.
+1. **Plain files.** A trove is an ordinary folder. Notes are Markdown; app state lives in `<trove>/.fen/`.
    Nothing is locked in a database.
 2. **Offline by construction.** The app cannot reach the network, even if a plugin tries (see *Offline
    guarantees*).
 3. **Extensible.** Plugins add commands, views, editor extensions (CodeMirror 6), settings, status-bar
-   items, ribbon icons and context-menu items, and can read and write the pond.
+   items, ribbon icons and context-menu items, and can read and write the trove.
 4. **Low porting cost.** The plugin API deliberately follows the shape of the API subset that existing
    plugins use (`Plugin`, `Vault`, `Workspace`, `MarkdownView`, `ItemView`, `Modal`, `SuggestModal`,
    `EditorSuggest`, `Setting`, `Notice`, …), so a plugin ports by changing its import to `@fen/api`
@@ -36,20 +36,20 @@ once the API is stable, because the renderer does not depend on Electron.)
 
 | Process | Responsibility |
 |---|---|
-| **main** | windows, pond folder access (scoped to the pond's root), file watching, native dialogs, trash, network block, `fen://` protocol |
-| **preload** | a narrow `contextBridge` API: `fs.*` for pond-relative paths, `dialog.*`, `app.*`. No Node in the renderer. |
+| **main** | windows, trove folder access (scoped to the trove's root), file watching, native dialogs, trash, network block, `fen://` protocol |
+| **preload** | a narrow `contextBridge` API: `fs.*` for trove-relative paths, `dialog.*`, `app.*`. No Node in the renderer. |
 | **renderer** | the app UI and the plugin runtime. Owns the single copy of CodeMirror and `@fen/api`. |
 
 ### Plugin loading
 
 - A plugin is a folder: `manifest.json`, `main.js` (an **ES module** whose default export is a `Plugin`
   subclass) and an optional `styles.css`. Built-in plugins ship in the app; others go in
-  `<pond>/.fen/plugins/<id>/`, and run only once the pond is trusted on the device.
+  `<trove>/.fen/plugins/<id>/`, and run only once the trove is trusted on the device.
 - `main.js` is loaded with `import()` from `fen://app/plugins/<id>/main.js`. Bare imports (`@fen/api`,
   `@codemirror/state`, `@codemirror/view`, …) resolve through an **import map** to small shim modules
   that re-export the renderer's own instances, so plugins and the app share one CodeMirror. This needs
   no `eval`, so the Content-Security-Policy can forbid it.
-- Enabled plugins are listed in `<pond>/.fen/plugins.json`; plugin data in `.fen/plugins/<id>/data.json`.
+- Enabled plugins are listed in `<trove>/.fen/plugins.json`; plugin data in `.fen/plugins/<id>/data.json`.
 - Lifecycle: `onload()` → registrations are tracked by `Component` → `onunload()` and automatic cleanup
   when disabled, so a plugin can be turned on and off without a restart.
 
@@ -77,13 +77,13 @@ once the API is stable, because the renderer does not depend on Electron.)
 5. **Offline audit** (`npm run audit`) scans the app source, the built bundles and every plugin for
    `fetch`, `XMLHttpRequest`, `WebSocket`, `eval`, `new Function`, `openExternal`, remote URLs in CSS and
    so on (the same rules as the AGLC4 plugin's audit). It is part of `npm test`.
-6. **Smoke test with the network off:** `npm run smoke` boots the app offscreen against a test pond, loads
+6. **Smoke test with the network off:** `npm run smoke` boots the app offscreen against a test trove, loads
    the plugins, runs commands and checks that no request was attempted.
 
 ## Phases
 
 ### Phase 1 — Core app (MVP) ✅ done
-- Open a folder as a pond; recent ponds; reopen the last one on start.
+- Open a folder as a trove; recent troves; reopen the last one on start.
 - File explorer: tree, new note/folder, rename, delete (to the system trash), context menu with plugin items.
 - Workspace: tabs, splits (side by side and above/below), right sidebar for plugin views.
 - Editor: CodeMirror 6, Markdown/GFM highlighting, headings sized, footnotes and `[[wikilinks]]` styled,
@@ -91,7 +91,7 @@ once the API is stable, because the renderer does not depend on Electron.)
 - Reading view (Ctrl/Cmd+E): Markdown rendered with footnotes and wikilinks, sanitised.
 - Command palette (Ctrl/Cmd+P), quick switcher (Ctrl/Cmd+O), settings (appearance, editor, plugins, plugin tabs).
 - Metadata cache (frontmatter, headings, links, footnotes) and `processFrontMatter`.
-- Plugin runtime with the v0 API above; built-in plugins enabled per pond.
+- Plugin runtime with the v0 API above; built-in plugins enabled per trove.
 - Light and dark themes: the default look follows DoomEsque (doom-crisp-dark / doom-crisp-light palettes,
   modeline status bar, flat tabs with a top accent bar, Treemacs file tree, rainbow Org-style headings, M-x prompt).
 - Offline enforcement, offline audit and smoke test.
@@ -132,7 +132,7 @@ Known gaps, deliberately left for later phases:
 
 ### Status (later on 2026-11-24)
 
-- Done: naming the folder of notes (now a pond, to be a trove), theming (palettes, accent, fonts, density, icon sets, CSS themes and snippets),
+- Done: naming the folder of notes (now a trove, to be a trove), theming (palettes, accent, fonts, density, icon sets, CSS themes and snippets),
   Phosphor icons. See docs/theming.md and docs/design/.
 - Next: the polish plan in docs/design/polish-plan.md (tokens, header bands, explorer grid, rows,
   settings control column).
@@ -147,7 +147,7 @@ Progress:
       tags (nested, with counts; click to search), outline (follows the cursor).
 - [x] `[[` link autocomplete, with `#` for headings.
 - [x] Rename a note updates links to it (since 0.1); workspace layout saved and restored (since 0.1).
-- [x] Customisable hotkeys (Settings → Hotkeys; per pond in `.fen/hotkeys.json`); vim mode (Editor
+- [x] Customisable hotkeys (Settings → Hotkeys; per trove in `.fen/hotkeys.json`); vim mode (Editor
       settings; `:w`, `:q`, `:wq`; the modeline shows the vim mode).
 - [x] Attachments and embeds: paste or drop files (Files and links → Folder for attachments); pictures shown
       under their embed in the editor; notes, sections and pictures embedded in the reading view (3 levels deep).
@@ -167,7 +167,7 @@ Items:
 - `[[` link autocomplete; rename a note updates links to it.
 - Live preview (render Markdown inline outside the cursor line).
 - Customisable hotkeys; vim mode (the AGLC4 plugin already checks `vault.getConfig('vimMode')`).
-- Workspace layout saved and restored per pond.
+- Workspace layout saved and restored per trove.
 - Attachments: paste/drop images into `attachments/`; embeds `![[...]]`.
 
 ### Phase 4 — Ecosystem
@@ -195,7 +195,7 @@ The iPhone and iPad app has its own plan, [docs/mobile/PLAN.md](docs/mobile/PLAN
 - `packages/api`: unit tests for vault indexing, path normalisation, frontmatter round-trips, events.
 - `plugins/aglc4`: the original suite (citation corpus, footnotes, export golden files, import, history crash
   simulation, prompts, docs coverage).
-- `npm run smoke`: Electron offscreen boot → open fixture pond → enable plugin → run AGLC4 commands
+- `npm run smoke`: Electron offscreen boot → open fixture trove → enable plugin → run AGLC4 commands
   (create example essay, list problems, export to Word) → screenshot → assert no network attempts and no
   console errors.
 - `npm run audit`: offline audit over everything that ships.

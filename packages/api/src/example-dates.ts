@@ -1,10 +1,10 @@
 /**
- * Dates in the example pond. Its notes are written with `{{example-date:+3}}` (3 days on), `{{example-date:-2}}`
- * or `{{example-date:0}}`, and the first time the pond opens each becomes a date (2026-12-12), counted from that
+ * Dates in the example trove. Its notes are written with `{{example-date:+3}}` (3 days on), `{{example-date:-2}}`
+ * or `{{example-date:0}}`, and the first time the trove opens each becomes a date (2026-12-12), counted from that
  * day: so its tasks, deadlines and reviews fall around whenever someone first tries it.
  */
 
-/** The file that marks a folder as Fen's example pond. */
+/** The file that marks a folder as Fen's example trove. */
 export const EXAMPLE_MARKER_FILE = 'example.json';
 
 const TOKEN = /\{\{example-date:([+-]?\d{1,4})\}\}/g;

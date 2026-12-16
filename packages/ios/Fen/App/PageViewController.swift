@@ -16,8 +16,8 @@ final class PageViewController: UIViewController {
 	private var picked: ((URL?) -> Void)?
 	/** Put over the page as the app leaves while locked notes are open (the app switcher's picture). */
 	private var cover: UIView?
-	/** Watches the open homebase for changes made outside Fen. */
-	private var watcher: HomebaseWatcher?
+	/** Watches the open trove for changes made outside Fen. */
+	private var watcher: TroveWatcher?
 
 	static let startURL = URL(string: "fen://app/index.html")!
 
@@ -59,24 +59,24 @@ final class PageViewController: UIViewController {
 		var defaults = UserDefaults.standard
 		var documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 		#if DEBUG
-		// A smoke run keeps to its own settings and folder: never the person's homebases or settings.
+		// A smoke run keeps to its own settings and folder: never the person's troves or settings.
 		if let smoke { defaults = smoke.defaults; documents = smoke.folder }
 		#endif
-		let homebases = Homebases(
+		let troves = Troves(
 			defaults: defaults,
 			documents: documents,
-			exampleSource: root.appendingPathComponent("example-homebase", isDirectory: true),
+			exampleSource: root.appendingPathComponent("example-trove", isDirectory: true),
 			deviceStorage: pad ? "On My iPad" : "On My iPhone"
 		)
-		homebases.onOpen = { [weak self] fs in self?.watch(fs) }
+		troves.onOpen = { [weak self] fs in self?.watch(fs) }
 		#if DEBUG
-		if let smoke { _ = try? homebases.add(folder: smoke.homebase) } else { homebases.reopenLast() }
+		if let smoke { _ = try? troves.add(folder: smoke.trove) } else { troves.reopenLast() }
 		#else
-		homebases.reopenLast()
+		troves.reopenLast()
 		#endif
 		#if DEBUG
-		// Simulator runs: `-openExample` opens the example homebase without tapping (Debug builds only).
-		if smoke == nil, ProcessInfo.processInfo.arguments.contains("-openExample") { _ = try? homebases.openExample() }
+		// Simulator runs: `-openExample` opens the example trove without tapping (Debug builds only).
+		if smoke == nil, ProcessInfo.processInfo.arguments.contains("-openExample") { _ = try? troves.openExample() }
 		#endif
 		var formFactor = pad ? "tablet" : "phone"
 		#if DEBUG
@@ -88,15 +88,15 @@ final class PageViewController: UIViewController {
 			clipboard: Pasteboard(),
 			formFactor: formFactor,
 			appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0.0",
-			homebases: homebases
+			troves: troves
 		)
 		channels.onQuitReady = { [weak self] token in self?.finishSaving(token) }
 		channels.chooseFolder = { [weak self] done in self?.chooseFolder(done) ?? done(nil) }
-		channels.askNewHomebase = { [weak self] done in self?.askNewHomebase(done) ?? done(.cancelled) }
+		channels.askNewTrove = { [weak self] done in self?.askNewTrove(done) ?? done(.cancelled) }
 		channels.reload = { [weak self] in self?.webView?.reload() }
 		// Only the Files app, at a folder on this device: never a web address.
 		channels.showInFiles = { url in if url.scheme == "shareddocuments" { UIApplication.shared.open(url) } }
-		let files = AppFiles(root: root, vault: { homebases.fs })
+		let files = AppFiles(root: root, vault: { troves.fs })
 		// Export to PDF: a page of its own with no scripts, under the same offline rules (Printer.swift).
 		channels.printPDF = { html, size, landscape, done in
 			Printer(rules: rules, scheme: FenSchemeHandler(files: files), pageSize: size, landscape: landscape).print(html, done)
@@ -159,10 +159,10 @@ final class PageViewController: UIViewController {
 		webView.load(URLRequest(url: Self.startURL))
 	}
 
-	/** Watch the homebase that just opened (and stop watching the last one). */
-	private func watch(_ fs: HomebaseFS) {
+	/** Watch the trove that just opened (and stop watching the last one). */
+	private func watch(_ fs: TroveFS) {
 		watcher?.stop()
-		let w = HomebaseWatcher(fs: fs) { [weak self] events in self?.webView?.emitFenEvent("fs:events", events) }
+		let w = TroveWatcher(fs: fs) { [weak self] events in self?.webView?.emitFenEvent("fs:events", events) }
 		w.start()
 		watcher = w
 	}
@@ -205,9 +205,9 @@ final class PageViewController: UIViewController {
 		(presentedViewController ?? self).present(sheet, animated: true)
 	}
 
-	/** A new homebase: its name, for the iCloud folder, or another folder instead. */
-	private func askNewHomebase(_ done: @escaping (Channels.NewHomebase) -> Void) {
-		let alert = UIAlertController(title: "New pond", message: "It goes in the Reedlight folder in iCloud Drive, so it is on your Mac, iPhone and iPad.", preferredStyle: .alert)
+	/** A new trove: its name, for the iCloud folder, or another folder instead. */
+	private func askNewTrove(_ done: @escaping (Channels.NewTrove) -> Void) {
+		let alert = UIAlertController(title: "New trove", message: "It goes in the Reedlight folder in iCloud Drive, so it is on your Mac, iPhone and iPad.", preferredStyle: .alert)
 		alert.addTextField { field in
 			field.placeholder = "Name, e.g. Law"
 			field.autocapitalizationType = .words
@@ -239,7 +239,7 @@ final class PageViewController: UIViewController {
 		askToSave("app:background")
 	}
 
-	/** In the background, where iOS may end the app without warning: lock the homebase if locking is on, and save. */
+	/** In the background, where iOS may end the app without warning: lock the trove if locking is on, and save. */
 	func enteredBackground() {
 		if bridge?.channels.coverInBackground == true { showCover() }
 		webView?.emitFenEvent("app:system-lock")

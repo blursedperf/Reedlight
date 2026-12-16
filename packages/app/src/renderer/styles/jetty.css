@@ -407,7 +407,7 @@ input.jetty-input:focus { box-shadow: none; }
 .jetty-option:has(> .jetty-option-hint) .jetty-option-detail { flex: 0 1 auto; }
 .jetty-outline-item { padding-left: calc(var(--tree-pad-x) + var(--outline-level, 0) * var(--tree-indent)); }
 .jetty-empty { padding: var(--space-2) var(--tree-pad-x); color: var(--text-muted); }
-/* A plank's own heading (Homebase: the homebase's name and what is in it): one line, like a section title but in full colour. */
+/* A plank's own heading (Trove: the trove's name and what is in it): one line, like a section title but in full colour. */
 .jetty-selected { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); padding: var(--space-1) var(--tree-pad-x) var(--space-2); }
 .jetty-selected .jetty-section-title { position: static; height: auto; padding: 0; background: none; }
 .jetty-selected-name { font-family: var(--font-chrome); font-size: var(--text-md); font-weight: var(--font-semibold); color: var(--text-normal); }
@@ -602,7 +602,7 @@ textarea.inline-title:focus { border-bottom-color: var(--fen-blue); box-shadow: 
 .jetty-item.is-drop-target, .jetty-option.is-drop-target, .jetty-tab.is-drop-target { outline: 2px solid var(--interactive-accent); outline-offset: -2px; background: var(--fen-base2); }
 .jetty-option.is-reorderable { cursor: grab; }
 
-/* The welcome screen's choice of planks for a new homebase. */
+/* The welcome screen's choice of planks for a new trove. */
 .welcome-layouts { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-3) 0; text-align: left; }
 .welcome-layouts[hidden] { display: none; }
 .welcome-layouts-title { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }

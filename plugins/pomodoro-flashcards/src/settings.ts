@@ -379,7 +379,7 @@ export class PomodoroFlashcardsSettingTab extends PluginSettingTab {
 
 	private renderStatsRow(setting: Setting): void {
 		setting.setDesc(this.statsSummary()).addButton((btn) =>
-			btn.setButtonText("Rescan the pond now").onClick(async () => {
+			btn.setButtonText("Rescan the trove now").onClick(async () => {
 				await this.plugin.scanVaultCards();
 				this.plugin.refreshStudyViews();
 				setting.setDesc(this.statsSummary());

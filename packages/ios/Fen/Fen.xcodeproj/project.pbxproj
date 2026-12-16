@@ -54,9 +54,9 @@
 			path = Scheme;
 			sourceTree = "<group>";
 		};
-		D0C4E7E30000000000000032 /* Homebase */ = {
+		D0C4E7E30000000000000032 /* Trove */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Homebase;
+			path = Trove;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -103,7 +103,7 @@
 				D0C4E7E3000000000000002E /* App */,
 				D0C4E7E3000000000000002F /* Bridge */,
 				D0C4E7E30000000000000030 /* Lockdown */,
-				D0C4E7E30000000000000032 /* Homebase */,
+				D0C4E7E30000000000000032 /* Trove */,
 				D0C4E7E30000000000000031 /* Scheme */,
 				D0C4E7E3000000000000001B /* app */,
 				D0C4E7E3000000000000001D /* Info.plist */,
@@ -131,7 +131,7 @@
 				D0C4E7E3000000000000002F /* Bridge */,
 				D0C4E7E30000000000000030 /* Lockdown */,
 				D0C4E7E30000000000000031 /* Scheme */,
-				D0C4E7E30000000000000032 /* Homebase */,
+				D0C4E7E30000000000000032 /* Trove */,
 			);
 			name = Fen;
 			productName = Fen;

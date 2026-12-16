@@ -1,5 +1,5 @@
 /**
- * The website's guide (site/), as notes in the example pond, so Fen can be learnt without going online. Built from
+ * The website's guide (site/), as notes in the example trove, so Fen can be learnt without going online. Built from
  * the same pages as the website every time the app is built, in the website's order (its sidebar), so the two never
  * drift apart. VitePress's extras become plain Markdown Fen shows: links between pages become note links (an anchor
  * becomes its heading), screenshots become embedded pictures, and tip, warning and details boxes become quotes.
@@ -167,7 +167,7 @@ export async function guideNotes(site = SITE) {
 		notes.push({ name: pages.get(p.path).note, text: `${body}\n\n---\n\n${nav}\n` });
 	}
 	const contents = [
-		`How to use Reedlight: the guide from Reedlight's website (${WEBSITE}), kept here so it is with you offline. It is the guide for the version of Reedlight that made this pond. These are ordinary notes: search them from the Jetty, link to them, or delete the folder when you no longer need them.`,
+		`How to use Reedlight: the guide from Reedlight's website (${WEBSITE}), kept here so it is with you offline. It is the guide for the version of Reedlight that made this trove. These are ordinary notes: search them from the Jetty, link to them, or delete the folder when you no longer need them.`,
 		'',
 		...groups.flatMap((g) => {
 			const own = g.pages.filter((p) => pages.has(p.path));
@@ -180,7 +180,7 @@ export async function guideNotes(site = SITE) {
 	return { notes, pictures: [...pictures].sort() };
 }
 
-/** Write the guide into `dir` (the pond's guide folder), with its pictures. */
+/** Write the guide into `dir` (the trove's guide folder), with its pictures. */
 export async function writeGuide(dir, site = SITE, screenshots = SCREENSHOTS) {
 	const { notes, pictures } = await guideNotes(site);
 	await mkdir(join(dir, PICTURES), { recursive: true });

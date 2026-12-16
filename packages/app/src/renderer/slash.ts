@@ -39,7 +39,7 @@ export interface SlashItem {
 /** The Database plugin is on: its items are offered. */
 const databases = (app: App) => app.plugins.enabledPlugins.has('database');
 
-/** A database's YAML showing the notes in the folder of the note being written (every note, at the top of the pond). */
+/** A database's YAML showing the notes in the folder of the note being written (every note, at the top of the trove). */
 function databaseYaml(app: App): string {
 	const folder = app.workspace.getActiveFile()?.parent?.path ?? '';
 	const filter = folder && folder !== '/' ? `filters: file.inFolder(${JSON.stringify(folder)})\n` : '';
@@ -52,7 +52,7 @@ function databaseBlock(app: App): string {
 }
 
 /**
- * /database: asks for a name, saves "<name>.base" beside the note (numbered if taken, so it is a file of the pond
+ * /database: asks for a name, saves "<name>.base" beside the note (numbered if taken, so it is a file of the trove
  * like any other) and embeds it on a line of its own, with the keyboard on its Filter button.
  */
 function newDatabase(app: App, editor: Editor): void {
@@ -104,7 +104,7 @@ export function focusFilter(editor: Editor): void {
 	window.setTimeout(look, 50);
 }
 
-/** The pond's databases, to choose one to embed. */
+/** The trove's databases, to choose one to embed. */
 class DatabaseChooser extends FuzzySuggestModal<TFile> {
 	constructor(app: App, private chosen: (f: TFile) => void) {
 		super(app);

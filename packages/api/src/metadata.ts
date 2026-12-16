@@ -319,7 +319,7 @@ export class MetadataCache extends Events {
 			const f = vault.getFileByPath(c);
 			if (f) return f;
 		}
-		// Anywhere in the homebase: the file with that name (and trailing folders, if given) and the shortest path.
+		// Anywhere in the trove: the file with that name (and trailing folders, if given) and the shortest path.
 		const name = target.toLowerCase();
 		const last = name.slice(name.lastIndexOf('/') + 1);
 		let best: TFile | null = null;
@@ -339,7 +339,7 @@ export class MetadataCache extends Events {
 	}
 
 	/**
-	 * The properties used in the homebase's notes: each name with how many notes use it and the kind of value
+	 * The properties used in the trove's notes: each name with how many notes use it and the kind of value
 	 * it usually holds, most used first. For suggesting names and choosing a new property's field.
 	 */
 	getPropertyKeys(): { key: string; count: number; type: PropertyType }[] {
@@ -391,7 +391,7 @@ export class MetadataCache extends Events {
 		await this.app.vault.adapter.write(this.kindsPath, JSON.stringify(data, null, '\t'));
 	}
 
-	/** The values used for the property `key` across the homebase (a list's items one by one), most used first. */
+	/** The values used for the property `key` across the trove (a list's items one by one), most used first. */
 	getPropertyValues(key: string): string[] {
 		const counts = new Map<string, number>();
 		const addValue = (v: unknown) => {

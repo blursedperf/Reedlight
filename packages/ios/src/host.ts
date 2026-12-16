@@ -77,7 +77,7 @@ export function hostError(e: unknown): unknown {
 	return m ? Object.assign(new Error(m[2]), { code: m[1] }) : e;
 }
 
-/** HostFs answered by native (HomebaseFS), which refuses to overwrite a file changed on disk meanwhile. */
+/** HostFs answered by native (TroveFS), which refuses to overwrite a file changed on disk meanwhile. */
 export function nativeFs(native: Native): HostFs {
 	const call = async <T>(channel: string, ...args: unknown[]): Promise<T> => {
 		try { return await native(channel, ...args) as T; } catch (e) { throw hostError(e); }
@@ -106,7 +106,7 @@ export function nativeFs(native: Native): HostFs {
 }
 
 /**
- * window.fen for iOS. The homebase is a folder native opened (from the folder picker, the recent list or the
+ * window.fen for iOS. The trove is a folder native opened (from the folder picker, the recent list or the
  * example), and every fs call goes to native, which checks the path. `vault.path` is where the folder is, in
  * words ("iCloud Drive/Law"): native keeps the folder's bookmark under it.
  */
@@ -148,14 +148,14 @@ export function createHost(native: Native, info: HostInfo, events: NativeEvents)
 			frameless: false,
 			getConfig: () => call('app:getConfig'),
 			setConfig: (patch) => call('app:setConfig', patch),
-			setPondTrusted: (trusted) => call('app:setPondTrusted', trusted),
+			setTroveTrusted: (trusted) => call('app:setTroveTrusted', trusted),
 			recentVaults: () => call('app:recent'),
 			forgetVault: (path) => call('app:forgetVault', path),
 			openExample: () => call('app:openExample'),
-			// Native shows the folder picker; a new Generic homebase (or a brand-new folder opened for the first time) gets
+			// Native shows the folder picker; a new Generic trove (or a brand-new folder opened for the first time) gets
 			// Generic planks, written by native as on desktop. A template sends its planks (read again, so only what Fen
-			// understands) and the folders to make. A new pond also gets the welcome note, written by native when it has no notes,
-			// and opens at it; a new Generic pond starts with Tasks and Daily Planner turned on.
+			// understands) and the folders to make. A new trove also gets the welcome note, written by native when it has no notes,
+			// and opens at it; a new Generic trove starts with Tasks and Daily Planner turned on.
 			chooseVault: (create, layout) => {
 				const welcome = create ? welcomeNote(todayIso()) : null;
 				const opening = create ? welcomeLayoutFile() : null;

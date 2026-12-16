@@ -85,7 +85,7 @@ type Key = keyof Aglc4Settings;
 
 export const EXAMPLE = {
 	name: 'Create AGLC4 example essay',
-	desc: 'Add a short, correctly cited essay to the pond, with a tour of what to try and some citations with mistakes to fix. A new note is created each time; nothing is replaced.',
+	desc: 'Add a short, correctly cited essay to the trove, with a tour of what to try and some citations with mistakes to fix. A new note is created each time; nothing is replaced.',
 };
 
 interface Control {
@@ -161,7 +161,7 @@ export const GROUPS: Group[] = [
 		heading: 'Version history',
 		items: [
 			{ name: 'Keep version history', desc: 'Save versions of your notes as you write (and before the plugin rewrites one, or overwrites an exported Word file), so any earlier version can be restored, as in Word or Google Docs. Kept on this device, in the folder below. Open it with "Show version history" or the clock icon.', control: { type: 'toggle', key: 'historyEnabled' } },
-			{ name: 'History folder', desc: 'Folder in the pond for the history. A folder starting with "." is hidden from the file list. If you back up or sync the pond (iCloud, Dropbox, OneDrive, Time Machine), the history is backed up with it. Changing the folder starts a new history; the old folder is left where it is.', control: { type: 'text', key: 'historyFolder', placeholder: '.aglc-history' } },
+			{ name: 'History folder', desc: 'Folder in the trove for the history. A folder starting with "." is hidden from the file list. If you back up or sync the trove (iCloud, Dropbox, OneDrive, Time Machine), the history is backed up with it. Changing the folder starts a new history; the old folder is left where it is.', control: { type: 'text', key: 'historyFolder', placeholder: '.aglc-history' } },
 			{ name: 'Minutes between versions', desc: 'While you write, save a version at most this often. A version is also saved when you open or leave a note.', control: { type: 'slider', key: 'historyInterval', min: 1, max: 30, step: 1 } },
 			{ name: 'Keep history of', desc: 'All notes, or only the notes the plugin works in (see "Use AGLC4 in").', control: { type: 'dropdown', key: 'historyScope', options: { all: 'All notes', aglc: 'Only notes AGLC4 is used in' } } },
 			{ name: 'Keep every version', desc: 'Keep every version forever. When off, every version from the last day is kept, then one per hour for a month, then one per day, forever. Named versions are always kept.', control: { type: 'toggle', key: 'historyKeepAll' } },
@@ -170,7 +170,7 @@ export const GROUPS: Group[] = [
 	{
 		heading: 'Export and page preview',
 		items: [
-			{ name: 'Export folder', desc: 'Folder in the pond for exported files. Leave empty to save next to the note.', control: { type: 'text', key: 'exportFolder', placeholder: 'Exports' } },
+			{ name: 'Export folder', desc: 'Folder in the trove for exported files. Leave empty to save next to the note.', control: { type: 'text', key: 'exportFolder', placeholder: 'Exports' } },
 			{ name: 'Font', control: { type: 'text', key: 'font' } },
 			{ name: 'Body text size', desc: 'In points.', control: { type: 'slider', key: 'fontSize', min: 9, max: 16, step: 0.5 } },
 			{ name: 'Footnote text size', desc: 'In points.', control: { type: 'slider', key: 'footnoteSize', min: 7, max: 14, step: 0.5 } },

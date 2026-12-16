@@ -1,6 +1,6 @@
 # Databases
 
-The built-in **Database** plugin shows the pond's notes in a table, one row per note and a column per property:
+The built-in **Database** plugin shows the trove's notes in a table, one row per note and a column per property:
 every case with its court and year, every reading with its week, every assignment with its due date. Turn it on in
 **Settings › Plugins**.
 
@@ -143,7 +143,7 @@ A database can sit in a note, between your paragraphs:
   ```
   ````
 
-Type **/database** in a note and give it a name: it makes `<name>.base` beside the note, a file of your pond like
+Type **/database** in a note and give it a name: it makes `<name>.base` beside the note, a file of your trove like
 any other, and embeds it, showing the notes in the note's folder. The keyboard starts on its **Filter** button, as
 you'll usually want fewer notes than that. **/database written in this note** writes the same database as a block in
 the note, with no file of its own. **/embed a database** chooses one of your `.base` files and embeds it.
@@ -169,7 +169,7 @@ which makes a database of the notes that have it, grouped by its values.
 
 ## The file
 
-A database is a small YAML file in your pond, the same format as Obsidian's Bases, so one made in either app opens
+A database is a small YAML file in your trove, the same format as Obsidian's Bases, so one made in either app opens
 in the other:
 
 ```yaml

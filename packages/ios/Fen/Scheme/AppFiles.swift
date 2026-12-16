@@ -13,8 +13,8 @@ struct AppFiles {
 		var headers: [String: String]
 		/** The part of `file` to send (a byte range), or nil for all of it. Empty for a HEAD request. */
 		var bytes: Range<Int>?
-		/** A homebase file: read through NSFileCoordinator, in pieces. */
-		var fromHomebase = false
+		/** A trove file: read through NSFileCoordinator, in pieces. */
+		var fromTrove = false
 
 		static func error(_ status: Int) -> Answer {
 			Answer(status: status, file: nil, headers: ["Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store"])
@@ -53,7 +53,7 @@ struct AppFiles {
 		return .range(start: start, end: b.isEmpty ? size - 1 : min(big(b), size - 1))
 	}
 
-	/** Never a document that can run anything, should a homebase file be opened as a page (as desktop). */
+	/** Never a document that can run anything, should a trove file be opened as a page (as desktop). */
 	static let vaultCSP = "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox"
 
 	/** Content types for the app's own files (the same table as desktop). */
@@ -64,7 +64,7 @@ struct AppFiles {
 		"avif": "image/avif", "woff2": "font/woff2", "woff": "font/woff", "ttf": "font/ttf",
 	]
 
-	/** File types served from the homebase, by extension (VAULT_TYPES in packages/app/src/main/vault-files.ts). */
+	/** File types served from the trove, by extension (VAULT_TYPES in packages/app/src/main/vault-files.ts). */
 	static let vaultTypes: [String: String] = [
 		// Pictures
 		"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "gif": "image/gif", "webp": "image/webp",
@@ -86,10 +86,10 @@ struct AppFiles {
 	let root: URL
 	/** The Content-Security-Policy for index.html; without one, index.html is not served. */
 	let csp: String?
-	/** The open homebase, served under vault/ (nil when none is open). */
-	let vault: () -> HomebaseFS?
+	/** The open trove, served under vault/ (nil when none is open). */
+	let vault: () -> TroveFS?
 
-	init(root: URL, vault: @escaping () -> HomebaseFS? = { nil }) {
+	init(root: URL, vault: @escaping () -> TroveFS? = { nil }) {
 		self.root = root
 		self.vault = vault
 		let text = try? String(contentsOf: root.appendingPathComponent("renderer/csp.txt"), encoding: .utf8)
@@ -97,7 +97,7 @@ struct AppFiles {
 		self.csp = trimmed.isEmpty ? nil : trimmed
 	}
 
-	/** The answer for a request: `range` is its Range header, `method` GET or HEAD (homebase files honour both). */
+	/** The answer for a request: `range` is its Range header, `method` GET or HEAD (trove files honour both). */
 	func answer(for url: URL, method: String = "GET", range: String? = nil) -> Answer {
 		guard url.scheme?.lowercased() == "fen", url.host?.lowercased() == "app" else { return .error(404) }
 		guard let parts = Self.parts(of: url) else { return .error(403) }
@@ -116,7 +116,7 @@ struct AppFiles {
 			let rest = Array(parts.dropFirst())
 			guard let last = rest.last, let type = Self.vaultTypes[(last as NSString).pathExtension.lowercased()] else { return .error(403) }
 			guard let fs = vault() else { return .error(404) }
-			// The homebase's own checks: nothing outside it, by name or through a symlink.
+			// The trove's own checks: nothing outside it, by name or through a symlink.
 			guard let file = try? fs.resolve(rest.joined(separator: "/")) else { return .error(403) }
 			// Not downloaded yet: ask iCloud for it; the page shows it once it arrives.
 			if fs.isPending(file) { fs.startDownload(file); return .error(404) }
@@ -155,7 +155,7 @@ struct AppFiles {
 		return serve(file: file, type: type, extra: extra)
 	}
 
-	/** A homebase file: byte ranges honoured (media seeks with them), read in pieces. */
+	/** A trove file: byte ranges honoured (media seeks with them), read in pieces. */
 	private func serveRanges(file: URL, type: String, method: String, range: String?) -> Answer {
 		guard let a = try? FileManager.default.attributesOfItem(atPath: file.path), (a[.type] as? FileAttributeType) == .typeRegular else { return .error(404) }
 		let size = (a[.size] as? NSNumber)?.intValue ?? 0
@@ -173,7 +173,7 @@ struct AppFiles {
 		headers["Content-Length"] = String(length)
 		if r != .whole { headers["Content-Range"] = "bytes \(start)-\(end)/\(size)" }
 		let bytes = method.uppercased() == "HEAD" ? start..<start : start..<(start + length)
-		return Answer(status: r == .whole ? 200 : 206, file: file, headers: headers, bytes: bytes, fromHomebase: true)
+		return Answer(status: r == .whole ? 200 : 206, file: file, headers: headers, bytes: bytes, fromTrove: true)
 	}
 
 	private func serve(file: URL, type: String? = nil, extra: [String: String] = [:]) -> Answer {

@@ -592,7 +592,7 @@ export default class BluebookPlugin extends Plugin {
 	private async promptImportDocx(): Promise<void> {
 		const docxFiles = this.app.vault.getFiles().filter((f) => f.extension === 'docx');
 		if (docxFiles.length === 0) {
-			new Notice('No .docx files found in this pond. Drop a Word file into the pond first.');
+			new Notice('No .docx files found in this trove. Drop a Word file into the trove first.');
 			return;
 		}
 		class DocxPicker extends SuggestModal<TFile> {

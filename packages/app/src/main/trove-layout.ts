@@ -1,5 +1,5 @@
 /**
- * The layout a homebase starts with. Generic (the default): its planks (see genericPlanks) in `.fen/planks.json`.
+ * The layout a trove starts with. Generic (the default): its planks (see genericPlanks) in `.fen/planks.json`.
  * Legal: nothing to write (all built-in planks shown). A template: its planks there, and the folders its planks show.
  * A folder that already has a planks file keeps it, and then nothing is written or made.
  *
@@ -8,18 +8,18 @@
 import { existsSync } from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as path from 'node:path';
-import { type HomebaseLayout, genericPlanks, genericPluginsFile, parsePlanksConfig, safeFolders } from '../renderer/jetty/planks-model';
+import { type TroveLayout, genericPlanks, genericPluginsFile, parsePlanksConfig, safeFolders } from '../renderer/jetty/planks-model';
 import { WELCOME_NOTE_NAME, todayIso, wantsWelcome, welcomeLayoutFile, welcomeNote } from '../renderer/welcome-note';
 
 /** A saved template, as the page sends it: its planks file's text, and folders to make. */
 export interface TemplateLayout { planks: unknown; folders?: unknown }
 
 /** Whether a folder already has a config directory (`.fen`). */
-export function hasHomebaseConfigDir(dir: string): boolean {
+export function hasTroveConfigDir(dir: string): boolean {
 	return existsSync(path.join(dir, '.fen'));
 }
 
-export async function applyHomebaseLayout(dir: string, layout: HomebaseLayout | TemplateLayout): Promise<boolean> {
+export async function applyTroveLayout(dir: string, layout: TroveLayout | TemplateLayout): Promise<boolean> {
 	if (layout !== 'generic' && (!layout || typeof layout !== 'object')) return false;
 	const file = path.join(dir, '.fen', 'planks.json');
 	if (existsSync(file)) return false;
@@ -35,7 +35,7 @@ export async function applyHomebaseLayout(dir: string, layout: HomebaseLayout | 
 	return true;
 }
 
-/** Write `name` into the pond's `.fen` folder unless it is already there. */
+/** Write `name` into the trove's `.fen` folder unless it is already there. */
 async function writeConfigOnce(dir: string, name: string, text: string): Promise<boolean> {
 	if (existsSync(path.join(dir, '.fen', name))) return false;
 	await fsp.mkdir(path.join(dir, '.fen'), { recursive: true });
@@ -43,17 +43,17 @@ async function writeConfigOnce(dir: string, name: string, text: string): Promise
 	return true;
 }
 
-/** A new Generic pond starts with Tasks and Daily Planner turned on (GENERIC_PLUGINS); never over a plugins file. */
+/** A new Generic trove starts with Tasks and Daily Planner turned on (GENERIC_PLUGINS); never over a plugins file. */
 export function writeGenericPlugins(dir: string): Promise<boolean> {
 	return writeConfigOnce(dir, 'plugins.json', genericPluginsFile());
 }
 
-/** A new pond opens at its welcome note; never over a saved layout. */
+/** A new trove opens at its welcome note; never over a saved layout. */
 export function openWelcomeAtStart(dir: string): Promise<boolean> {
 	return writeConfigOnce(dir, 'workspace.json', welcomeLayoutFile());
 }
 
-/** A new pond's welcome note (welcome-note.ts), when its folder has no notes at the top; never over a file. */
+/** A new trove's welcome note (welcome-note.ts), when its folder has no notes at the top; never over a file. */
 export async function writeWelcomeNote(dir: string, today = todayIso()): Promise<boolean> {
 	const entries = await fsp.readdir(dir, { withFileTypes: true });
 	if (!wantsWelcome(entries.filter((e) => e.isFile()).map((e) => e.name))) return false;

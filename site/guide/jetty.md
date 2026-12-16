@@ -77,17 +77,17 @@ next place, every note citing it, and citing it again; a task offers checking it
 
 ## Planks
 
-The tabs under the search box are planks. New ponds start with **Generic** planks (**Pond**, **Files and Folders**, **Tasks**, **Daily** and **Layout**); **Pond** comes first in every layout. Any other built-in or plugin plank can be shown with **Arrange planks**. **⌘1** to **⌘9** jump to one; with nothing typed, **←** and **→** step
+The tabs under the search box are planks. New troves start with **Generic** planks (**Trove**, **Files and Folders**, **Tasks**, **Daily** and **Layout**); **Trove** comes first in every layout. Any other built-in or plugin plank can be shown with **Arrange planks**. **⌘1** to **⌘9** jump to one; with nothing typed, **←** and **→** step
 through them. Inside a plank, **↑ ↓** move and **Enter** acts, as with results.
 
 | Plank | What it holds |
 |---|---|
-| **Files and Folders** | Default plank in new ponds: a clean tree of your notes and folders. |
-| **Pond** | The whole pond as a tree of files and folders, and what can be done with it. |
+| **Files and Folders** | Default plank in new troves: a clean tree of your notes and folders. |
+| **Trove** | The whole trove as a tree of files and folders, and what can be done with it. |
 | **Layout** | Ready-made and saved pane layouts. See [Panes](./panes). |
 | **Outline** | The note's headings. Enter jumps to one; **⌥↑ ↓** moves a section, **⌥← →** changes its level. (Hidden by default in Generic; show it anytime.) |
-| **Stashes** | Folders you mark as stashes and topics with their notes, plus pinned and recent notes. See [Ponds](./ponds). |
-| **Tasks** | Every checkbox task in the pond, by when it is due (optional Task Docket plugin). See [Tasks](./tasks). |
+| **Stashes** | Folders you mark as stashes and topics with their notes, plus pinned and recent notes. See [Troves](./troves). |
+| **Tasks** | Every checkbox task in the trove, by when it is due (optional Task Docket plugin). See [Tasks](./tasks). |
 | **Study** | The focus timer and your flashcard decks (optional Pomodoro Flashcards plugin). See [Study](./study). |
 | **Properties** | Every property your notes use, by kind; open one for its values, a value for its notes (optional Database plugin). See [Databases](./database#the-properties-plank). |
 | **Authorities** | Optional legal plank: cases, legislation and secondary sources cited in the note. See [AGLC4](./aglc4). |
@@ -96,7 +96,7 @@ through them. Inside a plank, **↑ ↓** move and **Enter** acts, as with resul
 ### Your own planks
 
 Planks can be hidden, put in another order, and made from scratch. Run **Arrange planks** (also in the
-Pond plank) to show or hide each one and move it earlier or later. **New plank…** makes a plank of your
+Trove plank) to show or hide each one and move it earlier or later. **New plank…** makes a plank of your
 own from any mix of:
 
 - **Commands**: the ones you use most, each with its key;

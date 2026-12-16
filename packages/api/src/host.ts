@@ -16,7 +16,7 @@ export interface HostEntry extends HostStat {
 }
 
 export interface HostFs {
-	/** Every file and folder under `path` (the whole homebase for ""), skipping names that start with ".". */
+	/** Every file and folder under `path` (the whole trove for ""), skipping names that start with ".". */
 	tree(path: string): Promise<HostEntry[]>;
 	stat(path: string): Promise<HostStat | null>;
 	exists(path: string): Promise<boolean>;
@@ -101,7 +101,7 @@ export interface PluginManifestData {
 /** What the app runs on: desktop (left out), an iPad, or an iPhone. The layout follows the window's width, not this. */
 export type FormFactor = 'desktop' | 'tablet' | 'phone';
 
-/** Result of nudging cloud sync and hydrating text/config files for a homebase (HostBridge.app.refreshVault). */
+/** Result of nudging cloud sync and hydrating text/config files for a trove (HostBridge.app.refreshVault). */
 export interface HostRefreshResult {
 	ok: boolean;
 	/** True when a Windows sync-nudge marker was written to wake iCloud Drive / Cloud Files. */
@@ -112,8 +112,8 @@ export interface HostRefreshResult {
 	failed: number;
 }
 
-/** How a new homebase's Jetty starts (see HostBridge.app.chooseVault). */
-export type NewHomebaseLayout = 'legal' | 'generic' | { planks: string; folders?: string[] };
+/** How a new trove's Jetty starts (see HostBridge.app.chooseVault). */
+export type NewTroveLayout = 'legal' | 'generic' | { planks: string; folders?: string[] };
 
 export interface HostBridge {
 	platform: string;
@@ -126,30 +126,30 @@ export interface HostBridge {
 	plugins: { list(): Promise<HostPluginInfo[]> };
 	app: {
 		getConfig(): Promise<Record<string, unknown>>;
-		/** Change app-wide settings: only hotkeys, homebaseTemplates and windowFrame; the host refuses other keys. */
+		/** Change app-wide settings: only hotkeys, troveTemplates and windowFrame; the host refuses other keys. */
 		setConfig(patch: Record<string, unknown>): Promise<void>;
-		/** Trust the open pond's own plugins on this device (listed in `trustedPonds`), or stop; never another pond. */
-		setPondTrusted(trusted: boolean): Promise<void>;
-		/** Recent homebases, newest first: `missing` when the folder is gone, `current` for the open one. */
+		/** Trust the open trove's own plugins on this device (listed in `trustedTroves`), or stop; never another trove. */
+		setTroveTrusted(trusted: boolean): Promise<void>;
+		/** Recent troves, newest first: `missing` when the folder is gone, `current` for the open one. */
 		recentVaults(): Promise<{ path: string; name: string; time: number; missing?: boolean; current?: boolean }[]>;
-		/** Take a homebase off the recent list (the folder is not touched). */
+		/** Take a trove off the recent list (the folder is not touched). */
 		forgetVault?(path: string): Promise<void>;
-		/** Copy the example homebase into Documents (once) and open it; resolves to its folder. */
+		/** Copy the example trove into Documents (once) and open it; resolves to its folder. */
 		openExample?(): Promise<string>;
 		/**
-		 * Ask for a folder and open it as a homebase (reloads the window). Creating one, `layout` is how its Jetty
-		 * starts: 'legal' (the planks as they come), 'generic' (Files and Folders, Homebase, Layout), or a saved
-		 * template: `planks`, the text of its `.fen/planks.json`, and `folders` to make (homebase paths).
+		 * Ask for a folder and open it as a trove (reloads the window). Creating one, `layout` is how its Jetty
+		 * starts: 'legal' (the planks as they come), 'generic' (Files and Folders, Trove, Layout), or a saved
+		 * template: `planks`, the text of its `.fen/planks.json`, and `folders` to make (trove paths).
 		 */
-		chooseVault(create?: boolean, layout?: NewHomebaseLayout): Promise<boolean>;
+		chooseVault(create?: boolean, layout?: NewTroveLayout): Promise<boolean>;
 		openVault(path: string): Promise<boolean>;
 		/**
 		 * Nudge cloud sync (on Windows, writes a hidden marker in `.fen/`) and touch-read text/config files
-		 * to hydrate placeholders in the open homebase, or in a known homebase at `path`. Desktop only.
+		 * to hydrate placeholders in the open trove, or in a known trove at `path`. Desktop only.
 		 */
 		refreshVault?(path?: string): Promise<HostRefreshResult>;
 		showItemInFolder(path: string): Promise<void>;
-		/** Offer a homebase file to other apps: the share sheet (iPhone, iPad). Desktop leaves it out. */
+		/** Offer a trove file to other apps: the share sheet (iPhone, iPad). Desktop leaves it out. */
 		shareFile?(path: string): Promise<void>;
 		/** A whole HTML page printed to PDF (pictures and fonts from fen:// only; no scripts run). */
 		printToPdf?(html: string, options?: { landscape?: boolean; pageSize?: string }): Promise<ArrayBuffer>;
@@ -172,7 +172,7 @@ export interface HostBridge {
 		 * `backup` is the copy of the app-wide settings made before anything changed.
 		 */
 		launch?: { kind: 'upgrade' | 'downgrade'; from?: string; backup?: string };
-		/** Benchmark mode (--bench): time the Jetty on the open homebase and report. */
+		/** Benchmark mode (--bench): time the Jetty on the open trove and report. */
 		isBench?: boolean;
 		capture?(name: string): Promise<string | null>;
 		/** Test runs: move the real pointer to (x, y) in the window, so :hover applies as it does for a person. */
@@ -185,7 +185,7 @@ export interface HostBridge {
 		fonts?(): Promise<{ family: string; mono: boolean }[]>;
 		/** Licences of the libraries and dictionaries the app ships. */
 		notices(): Promise<string>;
-		/** The computer is going to sleep or its screen locked (for locking the homebase). */
+		/** The computer is going to sleep or its screen locked (for locking the trove). */
 		onSystemLock?(cb: () => void): void;
 		/**
 		 * Whether to cover the window as the app goes to the background (iPhone, iPad), so the app switcher's picture

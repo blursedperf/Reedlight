@@ -9,7 +9,7 @@ import {
 } from '@fen/api';
 import type { Jetty } from './jetty';
 import { countNotes, revealInStashes } from './planks/stashes';
-import { revealInHomebaseFiles } from './planks/homebase';
+import { revealInTroveFiles } from './planks/trove';
 import { stashesStore } from '../stashes-store';
 import { taggedParent } from '../stashes-model';
 import { createNote, notePlaces, placeName } from '../dialogs';
@@ -231,10 +231,10 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 						const inStashes = !!store.kind(folder.path) || !!taggedParent(store.tags, folder.path);
 						folders.push({
 							id: `folder:${folder.path}`, type: 'Folders', title: folder.name, icon: 'folder',
-							detail: `${folder.parent && !folder.parent.isRoot() ? `in ${placeName(folder.parent)} · ` : ''}${notes} note${notes === 1 ? '' : 's'} · Enter shows it in ${inStashes ? 'Stashes' : 'Pond › Files'}`,
+							detail: `${folder.parent && !folder.parent.isRoot() ? `in ${placeName(folder.parent)} · ` : ''}${notes} note${notes === 1 ? '' : 's'} · Enter shows it in ${inStashes ? 'Stashes' : 'Trove › Files'}`,
 							score: s, open: () => {
 								if (inStashes) { revealInStashes(folder.path); ui.showPlank('core:stashes'); }
-								else { revealInHomebaseFiles(folder.path); ui.showPlank('core:homebase'); }
+								else { revealInTroveFiles(folder.path); ui.showPlank('core:trove'); }
 							},
 						});
 					}
@@ -254,7 +254,7 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 				const parent = app.fileManager.getNewFileParent(activePath());
 				const existing = vault.getMarkdownFiles().find((f) => f.basename.toLowerCase() === name.toLowerCase() && !app.isLocked(f));
 				const results: SearchResult[] = [];
-				if (existing) results.push({ ...noteResult(existing, 1e6), detail: `already exists · ${existing.parent && !existing.parent.isRoot() ? placeName(existing.parent) : 'top of the pond'}` });
+				if (existing) results.push({ ...noteResult(existing, 1e6), detail: `already exists · ${existing.parent && !existing.parent.isRoot() ? placeName(existing.parent) : 'top of the trove'}` });
 				results.push({
 					id: `create:${name}`, type: 'New note', title: `Create note “${name}”`, detail: `in ${placeName(parent)} · → to choose another place`, icon: 'file-plus', score: existing ? 0 : 1e6,
 					open: async (where) => {
@@ -326,7 +326,7 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 						icon: 'folder', score: s,
 						open: () => {
 							if (inStashes) { revealInStashes(folder.path); ui.showPlank('core:stashes'); }
-							else { revealInHomebaseFiles(folder.path); ui.showPlank('core:homebase'); }
+							else { revealInTroveFiles(folder.path); ui.showPlank('core:trove'); }
 						},
 					});
 				}

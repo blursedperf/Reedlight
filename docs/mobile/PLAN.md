@@ -11,7 +11,7 @@ This plan is written for a coding agent such as Claude Code. Work through it in 
 
 Both run the same code. The layout depends on the window's width, not on the device.
 
-**Not in scope:** Android, sync built into Fen, and plugins loaded from the homebase.
+**Not in scope:** Android, sync built into Fen, and plugins loaded from the trove.
 
 ---
 
@@ -51,15 +51,15 @@ Read this section before every phase.
 | `packages/api/src/host.ts` | `HostBridge`, `HostFs`, `getHost()` (reads `globalThis.fen`) | The interface the iOS host implements |
 | `packages/app/src/main/preload.ts` | The desktop bridge: `window.fen` over Electron IPC (~25 calls) | Reference for every method's behaviour |
 | `packages/app/src/main/main.ts` | Main process: IPC handlers, the `fen://app/` protocol, `lockDown()` network block, CSP header | Port its responsibilities to Swift |
-| `packages/app/src/main/homebase-files.ts` | Serves homebase files over `fen://app/vault/` with Range support; `vaultType()` allow-list | Port to Swift |
-| `packages/app/src/main/homebase-layout.ts`, `example.ts`, `fonts.ts` | New-homebase layout, example homebase, system fonts | Port (fonts: bundled only) |
+| `packages/app/src/main/trove-files.ts` | Serves trove files over `fen://app/vault/` with Range support; `vaultType()` allow-list | Port to Swift |
+| `packages/app/src/main/trove-layout.ts`, `example.ts`, `fonts.ts` | New-trove layout, example trove, system fonts | Port (fonts: bundled only) |
 | `packages/app/build.mjs` | Builds `dist/renderer/` (renderer.js, modules/ shims, import map, index.html, csp.txt, pdf/, fonts/), bundles plugins and the example | Reuse; add an iOS target |
 | `packages/app/src/renderer/main.ts` | Renderer entry; calls `getHost()` synchronously at start | Needs `window.fen` installed **before** it loads |
 | `packages/api/src/util.ts` → `Platform` | Hard-coded desktop flags (`isMobile: false`, `isIosApp: false`, …); `isMacOS` from the UA | Must come from the host on iOS (an iPhone's UA also matches `/Mac OS X/`) |
 | `packages/api/src/workspace.ts:1359`, `app.ts:715` | Save and load `.fen/workspace.json` (pane layout) | Needs a separate file per device |
 | `packages/app/src/renderer/tiling.ts`, `jetty/` | Panes and the Jetty | Compact layout on iPhone |
 | `packages/api/src/lock/` | Locked notes (Web Crypto) | Works in WKWebView; locking on background is new |
-| `plugins/aglc4`, `plugins/task-docket` | Built-in plugins | Bundled. AGLC4 exports write into the homebase with `vault.createBinary` |
+| `plugins/aglc4`, `plugins/task-docket` | Built-in plugins | Bundled. AGLC4 exports write into the trove with `vault.createBinary` |
 | `scripts/offline-audit.mjs` | Fails the build on network code | Extend to Swift and Xcode files |
 | `packages/app/src/renderer/smoke.ts` | End-to-end checks | Split into renderer checks and host checks; run on the simulator |
 
@@ -69,7 +69,7 @@ Everything the renderer loads comes from **`fen://app/`**:
 - `renderer.js`
 - `modules/*.js` (import-map shims)
 - `plugins/<id>/{main.js,styles.css,manifest.json}`
-- `vault/<path>` (pictures, PDFs and media from the homebase)
+- `vault/<path>` (pictures, PDFs and media from the trove)
 - `pdf/` (engine, CMaps, standard fonts, wasm)
 - `fonts/`
 
@@ -83,7 +83,7 @@ The iOS shell must serve this same URL space.
 
 The earlier plan proposed Capacitor. The code points to something simpler:
 
-- The renderer needs a **single custom-scheme handler** that serves `fen://app/*`, including the homebase
+- The renderer needs a **single custom-scheme handler** that serves `fen://app/*`, including the trove
   and plugins.
 - The bridge is about 25 calls.
 
@@ -114,7 +114,7 @@ packages/ios/
     App/                  app lifecycle, scene, window, WKWebView setup
     Bridge/               message handler: dispatch by channel name, mirrors preload.ts
     Scheme/               FenSchemeHandler: fen://app/* (bundle, plugins, vault with Range, CSP header)
-    Homebase/             HomebaseFS (all HostFs calls), bookmarks, NSFileCoordinator, change watching, conflicts
+    Trove/             TroveFS (all HostFs calls), bookmarks, NSFileCoordinator, change watching, conflicts
     Lockdown/             WKContentRuleList, navigation and UI delegates
     Resources/app/        build output (git-ignored)
   FenTests/             XCTest: path safety, atomic writes, rename, tree, Range, conflicts
@@ -160,7 +160,7 @@ synchronously (`sendSync('host:info')`). On iOS:
 
 ### 2.6 Sync (iCloud Drive or Syncthing) and conflicts
 
-- The homebase is a folder the user picks with the system folder picker. It can be in iCloud Drive, in a
+- The trove is a folder the user picks with the system folder picker. It can be in iCloud Drive, in a
   folder synced by an iOS Syncthing client, or "On My iPad". Access persists through a security-scoped
   bookmark.
 - Every read and write goes through `NSFileCoordinator`. Writes are atomic: write a temporary file, then
@@ -169,7 +169,7 @@ synchronously (`sendSync('host:info')`). On iOS:
   `pending?: true` on `HostEntry`. Native starts the download. When a file finishes downloading, an
   `fs:events` entry is sent for it. The search index skips pending files until then.
 - **Watching for changes:**
-  - In iCloud Drive: an `NSMetadataQuery` on the homebase.
+  - In iCloud Drive: an `NSMetadataQuery` on the trove.
   - Everywhere: a rescan by mtime when the app returns to the foreground.
   - Both send the existing `fs:events` shape.
 - **Conflicts:** iCloud keeps conflicting versions with `NSFileVersion` (unresolved conflict versions), and
@@ -230,7 +230,7 @@ with a Magic Keyboard?
 - [x] Swift shell: one scene, one `WKWebView`, and `FenSchemeHandler` serving bundled files for
       `fen://app/*` with the CSP header on `index.html`. Start the page at `fen://app/index.html`.
 - [x] `src/boot.ts` and `src/host.ts`, with an **in-memory `HostFs`** seeded from the bundled example
-      homebase. Add enough of `app.*` to open it (`recentVaults`, `getConfig`/`setConfig` in
+      trove. Add enough of `app.*` to open it (`recentVaults`, `getConfig`/`setConfig` in
       `UserDefaults`, `dictionary`, `notices`). The Swift shell answers the channels listed in
       `packages/ios/README.md`.
 - [x] Lockdown basics: the content rule list and the navigation delegate (§2.7).
@@ -240,7 +240,7 @@ with a Magic Keyboard?
       - live preview on the cursor's line;
       - `[[` suggestions;
       - Magic Keyboard shortcuts, including whether ⌘D reaches the page;
-      - performance opening the example homebase.
+      - performance opening the example trove.
       Include screenshots.
 - [x] Record the shell choice (§2.1) in `docs/mobile/decisions.md`.
 
@@ -251,7 +251,7 @@ that editing feels right, or decides what changes. Stop here and report.
 
 ### Phase 1: Host and iCloud (3 to 4 weeks)
 
-- [x] `HomebaseFS` (Swift) implements every `HostFs` method with the same behaviour as desktop (with its
+- [x] `TroveFS` (Swift) implements every `HostFs` method with the same behaviour as desktop (with its
       XCTests; the page uses it once the folder picker below is in):
       - Paths are relative with forward slashes.
       - Resolve against the root, and refuse `..`, NUL and symlinks that point outside the root.
@@ -259,18 +259,18 @@ that editing feels right, or decides what changes. Stop here and report.
       - `list()` includes hidden names.
       - `write()` is atomic and creates missing parent folders.
       - `trash()` uses `FileManager.trashItem`. Where that isn't available, it moves the file to
-        `<homebase>/.trash/` and returns `true`.
+        `<trove>/.trash/` and returns `true`.
 - [x] Coordinated reads and writes, iCloud placeholders, and the `pending` flag (§2.6). Update `host.ts`,
       the Electron host (no-op) and the search index.
 - [x] Folder picker and security-scoped bookmarks, with `chooseVault(create, layout)`, `openVault`,
       `recentVaults` (with `missing` and `current`) and `forgetVault`. `openExample` copies the example into
-      the app's Documents folder. Port the new-homebase layout from `homebase-layout.ts`.
+      the app's Documents folder. Port the new-trove layout from `trove-layout.ts`.
 - [x] Change watching (`NSMetadataQuery`, plus a rescan on returning to the foreground) sends `fs:events`.
       Also a file presenter and a 20-second rescan while open (decisions.md §5); to check on a device with iCloud.
 - [x] Conflicts: `fs.conflicts()`, the `conflict` write error, saving a conflict copy, and the Jetty UI
       (§2.6). iCloud's own conflict versions are to be checked on a device (the simulator has no iCloud).
 - [x] `fen://app/vault/<path>` with the `vaultType()` allow-list and HTTP Range (206) responses, ported from
-      `homebase-files.ts`. Seeking in a real recording is to be tried on a device.
+      `trove-files.ts`. Seeking in a real recording is to be tried on a device.
 - [x] `fen://app/plugins/<id>/<file>`: built-in plugins only. `plugins.list()` returns the built-ins, and
       the loader skips manifests with `isDesktopOnly: true` on iOS.
 - [x] Assets:
@@ -333,7 +333,7 @@ hidden. Items the iPad also needs (export with Share, the PDF viewer, settings) 
       `workspace.ts`, `embeds-editor.ts`, `jetty/jetty.ts`, `jetty/planks/common.ts` and `pdf/view.ts`.
       Done in one place (`long-press.ts`): a still hold sends `contextmenu`; in note text only on a link, an
       embed or a misspelt word, so the system's cursor and selection hold stays.
-- [x] Export: AGLC4 Word, HTML and Markdown exports still write into the homebase. Add an optional
+- [x] Export: AGLC4 Word, HTML and Markdown exports still write into the trove. Add an optional
       `app.shareFile?(path)` to `HostBridge` that opens the share sheet on iOS, and offer "Share…" after an
       export. Desktop leaves it out and keeps its current behaviour. Export to PDF on iOS: `printToPdf` with
       WebKit's own PDF output (`WKWebView.createPDF`), a page that runs no scripts, as desktop.
@@ -342,17 +342,17 @@ hidden. Items the iPad also needs (export with Share, the PDF viewer, settings) 
       scripts off, the offline rules and its own scheme handler, paginated by `UIPrintPageRenderer` (the print
       formatter keeps CSS page breaks, which `createPDF`'s one tall page would not), page numbers at the foot.
 - [x] PDF viewer: pdf.js loads its engine, CMaps, standard fonts and wasm from the bundle, and opens a
-      PDF from the homebase. (The bundle and `pdf:asset` came in Phase 0; the WebKit smoke run opens one.) Added
+      PDF from the trove. (The bundle and `pdf:asset` came in Phase 0; the WebKit smoke run opens one.) Added
       for the phone: two fingers zoom the PDF, since the page itself does not zoom (`maximum-scale=1`).
 - [x] Hide these in compact mode: tiling commands, the hotkey editor, vim mode, custom-plank editing and AGLC4
       page preview.
 - [x] Settings: hide desktop-only items, such as title bar colours and relaunch.
 - [x] Safe areas: `viewport-fit=cover` and `env(safe-area-inset-*)` in the app's stylesheet (`styles/`).
 - [x] On touch, density defaults to "spacious" when no density has been saved. (A touch screen keeps its own,
-      `touchDensity`, since a homebase's settings are shared with the Mac: decisions.md §11.)
+      `touchDensity`, since a trove's settings are shared with the Mac: decisions.md §11.)
 - [x] Locking: lock when the app goes to the background (when locking is enabled). **Face ID / Touch ID
       unlock is design only:**
-      - Write the design in `docs/jetty/locking.md`: wrap the homebase key in the Keychain with
+      - Write the design in `docs/jetty/locking.md`: wrap the trove key in the Keychain with
         `.biometryCurrentSet`, and add a fallback to the passphrase.
       - Stop for the user's sign-off before implementing it.
       Done: background locking came in Phase 0 (enteredBackground sends app:system-lock); added here a cover over
@@ -411,7 +411,7 @@ until the owner asks for it.
       - document each secret in `docs/mobile/release.md`;
       - App Store submission stays manual.
 - [x] Docs (done 2026-12-04): an iOS section in `README.md`
-      (install from TestFlight or the App Store, choosing a homebase in iCloud Drive or Syncthing), a
+      (install from TestFlight or the App Store, choosing a trove in iCloud Drive or Syncthing), a
       `CHANGELOG.md` entry, and an update to `PLAN.md` → *Phases*.
 - [x] Not in the original plan, also done: App Store screenshots and header images (`npm run shots:store -w
       @fen/ios`), export encryption answered in App Store Connect, and a new build number for every version
@@ -441,7 +441,7 @@ are listed below.
 
 - [x] The minimum iOS version is **17** (confirmed 2026-11-27).
 - [ ] Face ID / Touch ID unlock in v1?
-- [ ] Several windows on iPad (one homebase per window), or later?
+- [ ] Several windows on iPad (one trove per window), or later?
 - [x] Sync: the owner uses **iCloud Drive**, not Syncthing (2026-11-27). Phase 1 is tested with iCloud Drive;
       Syncthing's conflict files are still recognised, but no Syncthing client is tested.
 - [x] Bundle id **`io.github.blursedperf.fen`**, the same as the desktop app (2026-11-27; to become

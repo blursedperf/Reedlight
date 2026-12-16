@@ -1,5 +1,5 @@
 /**
- * Plain Markdown parsing and editing for daily notes, time blocks and pond-wide tasks.
+ * Plain Markdown parsing and editing for daily notes, time blocks and trove-wide tasks.
  * Pure functions with no Obsidian/DOM dependencies.
  */
 import { addDays, formatDatePattern, formatLongDate, minutesToTime, timeToMinutes } from './dates';
@@ -345,8 +345,8 @@ export function parseTaskLine(raw: string, path: string, line: number, fromDaily
 	};
 }
 
-/** Parse all checklist tasks in a pond note (outside frontmatter and fenced code blocks). */
-export function parsePondTasks(content: string, path: string): PlannerTask[] {
+/** Parse all checklist tasks in a trove note (outside frontmatter and fenced code blocks). */
+export function parseTroveTasks(content: string, path: string): PlannerTask[] {
 	const tasks: PlannerTask[] = [];
 	eachContentLine(content, (line, idx) => {
 		const task = parseTaskLine(line, path, idx, false);

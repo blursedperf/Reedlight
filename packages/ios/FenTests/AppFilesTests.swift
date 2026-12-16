@@ -17,12 +17,12 @@ final class AppFilesTests: XCTestCase {
 		try write("renderer/fonts/a.woff2", "f")
 		try write("plugins/task-docket/main.js", "p")
 		try write("plugins/task-docket/notes.txt", "n")
-		try write("example-homebase/pics/cat.png", "png")
-		try write("example-homebase/Welcome.md", "# Hi")
+		try write("example-trove/pics/cat.png", "png")
+		try write("example-trove/Welcome.md", "# Hi")
 		try FileManager.default.createDirectory(at: outside, withIntermediateDirectories: true)
 		try "secret".write(to: outside.appendingPathComponent("secret.png"), atomically: true, encoding: .utf8)
 		try FileManager.default.createSymbolicLink(at: root.appendingPathComponent("renderer/escape"), withDestinationURL: outside)
-		try FileManager.default.createSymbolicLink(at: root.appendingPathComponent("example-homebase/escape"), withDestinationURL: outside)
+		try FileManager.default.createSymbolicLink(at: root.appendingPathComponent("example-trove/escape"), withDestinationURL: outside)
 	}
 
 	override func tearDownWithError() throws {
@@ -36,8 +36,8 @@ final class AppFilesTests: XCTestCase {
 	}
 
 	private func answer(_ url: String) -> AppFiles.Answer {
-		let homebase = try? HomebaseFS(root: root.appendingPathComponent("example-homebase"))
-		return AppFiles(root: root, vault: { homebase }).answer(for: URL(string: url)!)
+		let trove = try? TroveFS(root: root.appendingPathComponent("example-trove"))
+		return AppFiles(root: root, vault: { trove }).answer(for: URL(string: url)!)
 	}
 
 	func testIndexCarriesTheCSP() {
@@ -112,8 +112,8 @@ final class AppFilesTests: XCTestCase {
 		XCTAssertEqual(answer("fen://app/vault/Welcome.md").status, 403)
 		XCTAssertEqual(answer("fen://app/vault/").status, 403)
 		XCTAssertEqual(answer("fen://app/vault/pics/dog.png").status, 404)
-		XCTAssertEqual(AppFiles(root: root).answer(for: URL(string: "fen://app/vault/pics/cat.png")!).status, 404, "no homebase open")
-		try? "plist".write(to: root.appendingPathComponent("example-homebase/pics/.lecture.mp4.icloud"), atomically: true, encoding: .utf8)
+		XCTAssertEqual(AppFiles(root: root).answer(for: URL(string: "fen://app/vault/pics/cat.png")!).status, 404, "no trove open")
+		try? "plist".write(to: root.appendingPathComponent("example-trove/pics/.lecture.mp4.icloud"), atomically: true, encoding: .utf8)
 		XCTAssertEqual(answer("fen://app/vault/pics/lecture.mp4").status, 404, "not downloaded yet")
 	}
 
@@ -146,37 +146,37 @@ final class AppFilesTests: XCTestCase {
 	}
 
 	private func media() throws {
-		try Data((0..<256).map { UInt8($0) }).write(to: root.appendingPathComponent("example-homebase/pics/Week 3.mp4"))
+		try Data((0..<256).map { UInt8($0) }).write(to: root.appendingPathComponent("example-trove/pics/Week 3.mp4"))
 	}
 
-	private func homebaseAnswer(_ url: String, method: String = "GET", range: String? = nil) -> AppFiles.Answer {
-		let homebase = try? HomebaseFS(root: root.appendingPathComponent("example-homebase"))
-		return AppFiles(root: root, vault: { homebase }).answer(for: URL(string: url)!, method: method, range: range)
+	private func troveAnswer(_ url: String, method: String = "GET", range: String? = nil) -> AppFiles.Answer {
+		let trove = try? TroveFS(root: root.appendingPathComponent("example-trove"))
+		return AppFiles(root: root, vault: { trove }).answer(for: URL(string: url)!, method: method, range: range)
 	}
 
-	func testHomebaseMediaIsServedWholeOrByRange() throws {
+	func testTroveMediaIsServedWholeOrByRange() throws {
 		try media()
-		let whole = homebaseAnswer("fen://app/vault/pics/Week%203.mp4")
+		let whole = troveAnswer("fen://app/vault/pics/Week%203.mp4")
 		XCTAssertEqual(whole.status, 200)
 		XCTAssertEqual(whole.headers["Content-Type"], "video/mp4")
 		XCTAssertEqual(whole.headers["Accept-Ranges"], "bytes")
 		XCTAssertEqual(whole.headers["Content-Length"], "256")
 		XCTAssertEqual(whole.bytes, 0..<256)
-		XCTAssertTrue(whole.fromHomebase)
+		XCTAssertTrue(whole.fromTrove)
 		XCTAssertTrue(whole.headers["Content-Security-Policy"]?.contains("sandbox") == true, "never a page that can run anything")
 
-		let part = homebaseAnswer("fen://app/vault/pics/Week%203.mp4", range: "bytes=16-31")
+		let part = troveAnswer("fen://app/vault/pics/Week%203.mp4", range: "bytes=16-31")
 		XCTAssertEqual(part.status, 206)
 		XCTAssertEqual(part.headers["Content-Range"], "bytes 16-31/256")
 		XCTAssertEqual(part.headers["Content-Length"], "16")
 		XCTAssertEqual(part.bytes, 16..<32)
 
-		let past = homebaseAnswer("fen://app/vault/pics/Week%203.mp4", range: "bytes=256-")
+		let past = troveAnswer("fen://app/vault/pics/Week%203.mp4", range: "bytes=256-")
 		XCTAssertEqual(past.status, 416)
 		XCTAssertEqual(past.headers["Content-Range"], "bytes */256")
 		XCTAssertNil(past.file)
 
-		let head = homebaseAnswer("fen://app/vault/pics/Week%203.mp4", method: "HEAD")
+		let head = troveAnswer("fen://app/vault/pics/Week%203.mp4", method: "HEAD")
 		XCTAssertEqual(head.status, 200)
 		XCTAssertEqual(head.headers["Content-Length"], "256")
 		XCTAssertEqual(head.bytes?.isEmpty, true, "headers only")
@@ -184,8 +184,8 @@ final class AppFilesTests: XCTestCase {
 
 	func testTheHandlerStreamsTheRangeInPieces() throws {
 		try media()
-		let homebase = try HomebaseFS(root: root.appendingPathComponent("example-homebase"))
-		let handler = FenSchemeHandler(files: AppFiles(root: root, vault: { homebase }))
+		let trove = try TroveFS(root: root.appendingPathComponent("example-trove"))
+		let handler = FenSchemeHandler(files: AppFiles(root: root, vault: { trove }))
 		let saved = FenSchemeHandler.chunk
 		FenSchemeHandler.chunk = 10
 		defer { FenSchemeHandler.chunk = saved }
@@ -229,7 +229,7 @@ final class ChannelsTests: XCTestCase {
 			("dictionaries/en-AU/index.aff", "aff"), ("dictionaries/en-AU/index.dic", "dic"),
 			("plugins/task-docket/manifest.json", #"{"id":"task-docket","name":"Tasks"}"#), ("plugins/task-docket/main.js", ""),
 			("plugins/broken/manifest.json", "{"), ("plugins/broken/main.js", ""),
-			("example-homebase/Welcome.md", "# Hi"), ("example-homebase/.fen/example.json", "{}"),
+			("example-trove/Welcome.md", "# Hi"), ("example-trove/.fen/example.json", "{}"),
 		] {
 			let url = root.appendingPathComponent(rel)
 			try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -244,12 +244,12 @@ final class ChannelsTests: XCTestCase {
 		try? FileManager.default.removeItem(at: root)
 	}
 
-	private func homebases() -> Homebases {
-		Homebases(defaults: defaults, documents: root.appendingPathComponent("Documents"), exampleSource: root.appendingPathComponent("example-homebase"), deviceStorage: "On My iPad")
+	private func troves() -> Troves {
+		Troves(defaults: defaults, documents: root.appendingPathComponent("Documents"), exampleSource: root.appendingPathComponent("example-trove"), deviceStorage: "On My iPad")
 	}
 
-	private func channels(_ homebases: Homebases? = nil) -> Channels {
-		Channels(root: root, defaults: defaults, clipboard: Clip(), formFactor: "tablet", appVersion: "1.2.3", homebases: homebases ?? self.homebases())
+	private func channels(_ troves: Troves? = nil) -> Channels {
+		Channels(root: root, defaults: defaults, clipboard: Clip(), formFactor: "tablet", appVersion: "1.2.3", troves: troves ?? self.troves())
 	}
 
 	func testUnknownChannelsAndWrongArgumentsAreErrors() {
@@ -276,19 +276,19 @@ final class ChannelsTests: XCTestCase {
 	}
 
 	func testSettingsMergeAndPersist() throws {
-		_ = try channels().answer("app:setConfig", [["hotkeys": 1, "homebaseTemplates": ["c": true]]])
+		_ = try channels().answer("app:setConfig", [["hotkeys": 1, "troveTemplates": ["c": true]]])
 		_ = try channels().answer("app:setConfig", [["hotkeys": 2]])
 		let c = try channels().answer("app:getConfig", []) as? [String: Any]
 		XCTAssertEqual(c?["hotkeys"] as? Int, 2)
-		XCTAssertEqual((c?["homebaseTemplates"] as? [String: Bool])?["c"], true)
+		XCTAssertEqual((c?["troveTemplates"] as? [String: Bool])?["c"], true)
 	}
 
-	func testThePageCannotChangeWhichPondsAreTrustedExceptForTheOpenOne() throws {
+	func testThePageCannotChangeWhichTrovesAreTrustedExceptForTheOpenOne() throws {
 		let c = channels()
-		XCTAssertThrowsError(try c.answer("app:setConfig", [["trustedPonds": ["/anywhere"]]]))
+		XCTAssertThrowsError(try c.answer("app:setConfig", [["trustedTroves": ["/anywhere"]]]))
 		XCTAssertThrowsError(try c.answer("app:setConfig", [["hotkeys": 1, "somethingElse": 2]]))
 		XCTAssertNil((try c.answer("app:getConfig", []) as? [String: Any])?["somethingElse"], "a refused patch changes nothing")
-		XCTAssertThrowsError(try c.answer("app:setPondTrusted", [true]), "no pond is open")
+		XCTAssertThrowsError(try c.answer("app:setTroveTrusted", [true]), "no trove is open")
 
 		let folder = root.appendingPathComponent("Picked/Trusted")
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -297,11 +297,11 @@ final class ChannelsTests: XCTestCase {
 		c.answerLater("app:chooseVault", [false, "legal", NSNull()]) { result = $0 }
 		XCTAssertEqual(try result?.get() as? Bool, true)
 		let location = try XCTUnwrap(((try c.answer("host:info", []) as? [String: Any])?["vault"] as? [String: Any])?["path"] as? String)
-		_ = try c.answer("app:setPondTrusted", [true])
-		_ = try c.answer("app:setPondTrusted", [true])
-		XCTAssertEqual((try c.answer("app:getConfig", []) as? [String: Any])?["trustedPonds"] as? [String], [location])
-		_ = try c.answer("app:setPondTrusted", [false])
-		XCTAssertEqual((try c.answer("app:getConfig", []) as? [String: Any])?["trustedPonds"] as? [String], [])
+		_ = try c.answer("app:setTroveTrusted", [true])
+		_ = try c.answer("app:setTroveTrusted", [true])
+		XCTAssertEqual((try c.answer("app:getConfig", []) as? [String: Any])?["trustedTroves"] as? [String], [location])
+		_ = try c.answer("app:setTroveTrusted", [false])
+		XCTAssertEqual((try c.answer("app:getConfig", []) as? [String: Any])?["trustedTroves"] as? [String], [])
 	}
 
 	func testPluginsAndExampleFiles() throws {
@@ -313,7 +313,7 @@ final class ChannelsTests: XCTestCase {
 	}
 
 	func testShowInFolderOpensFilesAtTheFolderOnly() throws {
-		let hb = homebases()
+		let hb = troves()
 		let c = channels(hb)
 		var opened: [URL] = []
 		c.showInFiles = { opened.append($0) }
@@ -334,15 +334,15 @@ final class ChannelsTests: XCTestCase {
 		XCTAssertEqual(info?["platform"] as? String, "ios")
 		XCTAssertEqual(info?["formFactor"] as? String, "tablet")
 		XCTAssertEqual(info?["appVersion"] as? String, "1.2.3")
-		XCTAssertTrue(info?["vault"] is NSNull, "no homebase yet: the page shows its welcome")
+		XCTAssertTrue(info?["vault"] is NSNull, "no trove yet: the page shows its welcome")
 	}
 
 	func testTheExampleOpensFromDocumentsAndTheFsChannelsUseIt() throws {
-		let hb = homebases()
+		let hb = troves()
 		let c = channels(hb)
 		var reloaded = 0
 		c.reload = { reloaded += 1 }
-		XCTAssertThrowsError(try c.answer("fs:read", ["Welcome.md"]), "no homebase open")
+		XCTAssertThrowsError(try c.answer("fs:read", ["Welcome.md"]), "no trove open")
 		XCTAssertEqual(try c.answer("app:openExample", []) as? String, "On My iPad/Fen/Reedlight example")
 		let exp = expectation(description: "reload")
 		DispatchQueue.main.async { exp.fulfill() }
@@ -373,7 +373,7 @@ final class ChannelsTests: XCTestCase {
 		XCTAssertEqual(try c.answer("fs:exists", ["b.bin"]) as? Bool, true)
 	}
 
-	func testANewGenericPondStartsWithItsPluginsAndOpensAtItsWelcomeNote() throws {
+	func testANewGenericTroveStartsWithItsPluginsAndOpensAtItsWelcomeNote() throws {
 		let folder = root.appendingPathComponent("Picked/Fresh")
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 		let c = channels()
@@ -417,7 +417,7 @@ final class ChannelsTests: XCTestCase {
 		XCTAssertEqual(recent?.first?["name"] as? String, "Law")
 		XCTAssertEqual(recent?.first?["current"] as? Bool, true)
 
-		// An existing planks file is left as it is; opening a fresh plain folder gets Generic planks (existing homebases are untouched); a cancelled picker answers false; bad planks are refused.
+		// An existing planks file is left as it is; opening a fresh plain folder gets Generic planks (existing troves are untouched); a cancelled picker answers false; bad planks are refused.
 		c.answerLater("app:chooseVault", [true, "generic", #"[{"id":"other"}]"#]) { result = $0 }
 		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".fen/planks.json"), encoding: .utf8), planks)
 		let plain = root.appendingPathComponent("Picked/Plain")
@@ -433,7 +433,7 @@ final class ChannelsTests: XCTestCase {
 		XCTAssertThrowsError(try result?.get())
 	}
 
-	func testANewHomebaseFromATemplateGetsItsPlanksAndOnlySafeFolders() throws {
+	func testANewTroveFromATemplateGetsItsPlanksAndOnlySafeFolders() throws {
 		let folder = root.appendingPathComponent("Picked/Semester")
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 		let c = channels()
@@ -462,7 +462,7 @@ final class ChannelsTests: XCTestCase {
 		XCTAssertThrowsError(try c.answer("app:coverInBackground", ["yes"]))
 	}
 
-	func testSharingHandsOverACopyOfAHomebaseFileAndRefusesTheRest() throws {
+	func testSharingHandsOverACopyOfATroveFileAndRefusesTheRest() throws {
 		let folder = root.appendingPathComponent("Picked/Share")
 		try FileManager.default.createDirectory(at: folder.appendingPathComponent(".fen"), withIntermediateDirectories: true)
 		try Data("# Essay".utf8).write(to: folder.appendingPathComponent("Essay.md"))
@@ -481,9 +481,9 @@ final class ChannelsTests: XCTestCase {
 		XCTAssertNoThrow(try result?.get())
 		XCTAssertEqual(shared?.url.lastPathComponent, "Essay.md")
 		XCTAssertEqual(shared?.text, "# Essay")
-		XCTAssertFalse(shared!.url.path.hasPrefix(folder.path), "the homebase file itself was handed over")
+		XCTAssertFalse(shared!.url.path.hasPrefix(folder.path), "the trove file itself was handed over")
 		XCTAssertFalse(FileManager.default.fileExists(atPath: shared!.url.path), "the copy stays after the sheet closed")
-		// Not Fen's own files, not a folder, nothing outside the homebase.
+		// Not Fen's own files, not a folder, nothing outside the trove.
 		for path in [".fen/planks.json", "Torts", "../../escape.md", "Missing.md"] {
 			result = nil
 			c.answerLater("app:shareFile", [path]) { result = $0 }
@@ -498,8 +498,8 @@ final class ChannelsTests: XCTestCase {
 	}
 }
 
-/** The homebases this device knows: bookmarks, the recent list, the example, where each is in words. */
-final class HomebasesTests: XCTestCase {
+/** The troves this device knows: bookmarks, the recent list, the example, where each is in words. */
+final class TrovesTests: XCTestCase {
 	private var root: URL!
 	private var defaults: UserDefaults!
 	private var suite: String!
@@ -510,7 +510,7 @@ final class HomebasesTests: XCTestCase {
 			try FileManager.default.createDirectory(at: root.appendingPathComponent(dir), withIntermediateDirectories: true)
 		}
 		try "{}".write(to: root.appendingPathComponent("example/.fen/example.json"), atomically: true, encoding: .utf8)
-		suite = "fen-homebases-\(UUID().uuidString)"
+		suite = "fen-troves-\(UUID().uuidString)"
 		defaults = UserDefaults(suiteName: suite)
 	}
 
@@ -519,8 +519,8 @@ final class HomebasesTests: XCTestCase {
 		try? FileManager.default.removeItem(at: root)
 	}
 
-	private func make() -> Homebases {
-		Homebases(defaults: defaults, documents: root.appendingPathComponent("Documents"), exampleSource: root.appendingPathComponent("example"), deviceStorage: "On My iPhone")
+	private func make() -> Troves {
+		Troves(defaults: defaults, documents: root.appendingPathComponent("Documents"), exampleSource: root.appendingPathComponent("example"), deviceStorage: "On My iPhone")
 	}
 
 	func testABookmarkRoundTrip() throws {
@@ -574,7 +574,7 @@ final class HomebasesTests: XCTestCase {
 		let location = try hb.openExample()
 		XCTAssertEqual(location, "On My iPhone/Fen/Reedlight example 2", "the older copy is not reused")
 		XCTAssertEqual(try String(contentsOf: old.appendingPathComponent("Start here.md"), encoding: .utf8), "old")
-		XCTAssertEqual(Homebases.exampleVersion(root.appendingPathComponent("Documents/Reedlight example 2")), 3)
+		XCTAssertEqual(Troves.exampleVersion(root.appendingPathComponent("Documents/Reedlight example 2")), 3)
 		XCTAssertEqual(try make().openExample(), location, "the new copy is opened again")
 	}
 
@@ -591,7 +591,7 @@ final class HomebasesTests: XCTestCase {
 
 	func testWhereAFolderIsInWords() {
 		let docs = URL(fileURLWithPath: "/var/mobile/Containers/Data/Application/ABC/Documents")
-		let say = { (p: String) in Homebases.location(of: URL(fileURLWithPath: p), documents: docs, deviceStorage: "On My iPad") }
+		let say = { (p: String) in Troves.location(of: URL(fileURLWithPath: p), documents: docs, deviceStorage: "On My iPad") }
 		XCTAssertEqual(say("/private/var/mobile/Library/Mobile Documents/com~apple~CloudDocs/Law/Torts"), "iCloud Drive/Law/Torts")
 		XCTAssertEqual(say("/var/mobile/Containers/Data/Application/ABC/Documents/Fen example"), "On My iPad/Fen/Fen example")
 		XCTAssertEqual(say("/private/var/mobile/Containers/Shared/AppGroup/X/File Provider Storage/Notes"), "On My iPad/Notes")

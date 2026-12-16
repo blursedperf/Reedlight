@@ -3,7 +3,7 @@ import { appendFile, copyFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { parseRange, resolveInside, serveVaultFile, vaultType } from '../src/main/homebase-files';
+import { parseRange, resolveInside, serveVaultFile, vaultType } from '../src/main/trove-files';
 
 describe('vaultType', () => {
 	it('serves pictures, PDFs, audio, video and captions', () => {
@@ -49,7 +49,7 @@ describe('parseRange', () => {
 });
 
 describe('serveVaultFile', () => {
-	const dir = mkdtempSync(join(tmpdir(), 'fen-homebase-files-'));
+	const dir = mkdtempSync(join(tmpdir(), 'fen-trove-files-'));
 	afterAll(() => rmSync(dir, { recursive: true, force: true }));
 	const bytes = Buffer.from(Array.from({ length: 256 }, (_, i) => i));
 	const video = join(dir, 'Week 3.mp4');
@@ -103,36 +103,36 @@ describe('serveVaultFile', () => {
 describe('resolveInside', () => {
 	const tmp = mkdtempSync(join(tmpdir(), 'fen-resolve-'));
 	afterAll(() => rmSync(tmp, { recursive: true, force: true }));
-	const pond = join(tmp, 'pond');
+	const trove = join(tmp, 'trove');
 	const outside = join(tmp, 'outside');
-	mkdirSync(join(pond, 'Notes'), { recursive: true });
+	mkdirSync(join(trove, 'Notes'), { recursive: true });
 	mkdirSync(outside);
-	writeFileSync(join(pond, 'Notes', 'Torts.md'), 'mine');
-	writeFileSync(join(outside, 'secret.txt'), 'not the pond');
+	writeFileSync(join(trove, 'Notes', 'Torts.md'), 'mine');
+	writeFileSync(join(outside, 'secret.txt'), 'not the trove');
 	// As the app finds it (fsp.realpath): on Windows the native lookup also expands short names (RUNNER~1).
-	const real = realpathSync.native(pond);
-	const resolve = (rel: unknown) => resolveInside(pond, real, rel);
+	const real = realpathSync.native(trove);
+	const resolve = (rel: unknown) => resolveInside(trove, real, rel);
 
-	it('gives paths in the pond, existing or new', async () => {
-		expect(await resolve('Notes/Torts.md')).toBe(join(pond, 'Notes', 'Torts.md'));
-		expect(await resolve('/Notes/New folder/New.md')).toBe(join(pond, 'Notes', 'New folder', 'New.md'));
-		symlinkSync(join(pond, 'Notes', 'Torts.md'), join(pond, 'Link to Torts.md'));
-		expect(await resolve('Link to Torts.md')).toBe(join(pond, 'Link to Torts.md'));
+	it('gives paths in the trove, existing or new', async () => {
+		expect(await resolve('Notes/Torts.md')).toBe(join(trove, 'Notes', 'Torts.md'));
+		expect(await resolve('/Notes/New folder/New.md')).toBe(join(trove, 'Notes', 'New folder', 'New.md'));
+		symlinkSync(join(trove, 'Notes', 'Torts.md'), join(trove, 'Link to Torts.md'));
+		expect(await resolve('Link to Torts.md')).toBe(join(trove, 'Link to Torts.md'));
 	});
 
-	it('refuses paths that leave the pond: .., a NUL, or a symlink to a file or folder outside', async () => {
+	it('refuses paths that leave the trove: .., a NUL, or a symlink to a file or folder outside', async () => {
 		await expect(resolve('../outside/secret.txt')).rejects.toThrow(/outside/);
 		await expect(resolve('Notes/\0.md')).rejects.toThrow(/Invalid/);
 		await expect(resolve(42)).rejects.toThrow(/Invalid/);
-		symlinkSync(join(outside, 'secret.txt'), join(pond, 'secret.md'));
+		symlinkSync(join(outside, 'secret.txt'), join(trove, 'secret.md'));
 		await expect(resolve('secret.md')).rejects.toThrow(/outside/);
-		symlinkSync(outside, join(pond, 'Elsewhere'));
+		symlinkSync(outside, join(trove, 'Elsewhere'));
 		await expect(resolve('Elsewhere/new.md')).rejects.toThrow(/outside/);
 	});
 
-	it('refuses a symlink that leads nowhere, so appending or copying through it cannot make a file outside the pond', async () => {
+	it('refuses a symlink that leads nowhere, so appending or copying through it cannot make a file outside the trove', async () => {
 		const target = join(outside, 'LaunchAgent.plist');
-		symlinkSync(target, join(pond, 'Dangling.md'));
+		symlinkSync(target, join(trove, 'Dangling.md'));
 		await expect(resolve('Dangling.md')).rejects.toThrow(/outside/);
 		await expect(resolve('Dangling.md').then((abs) => appendFile(abs, 'x'))).rejects.toThrow();
 		await expect(Promise.all([resolve('Notes/Torts.md'), resolve('Dangling.md')]).then(([a, b]) => copyFile(a, b))).rejects.toThrow();

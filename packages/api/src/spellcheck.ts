@@ -14,7 +14,7 @@ import { LEGAL_WORDS } from './legal-words';
 import { findAuthorities } from './authorities';
 
 /** Fen's own words and the names of keys, which notes about Fen use: never marked as misspelt. */
-export const APP_WORDS = ['Reedlight', 'homebase', 'homebases', 'Ctrl', 'Cmd', 'Esc', 'Alt'];
+export const APP_WORDS = ['Reedlight', 'trove', 'troves', 'Ctrl', 'Cmd', 'Esc', 'Alt'];
 
 export const SPELL_LANGUAGES: Record<string, string> = {
 	'en-AU': 'English (Australia)',
@@ -94,7 +94,7 @@ export class Spellchecker extends Events {
 	private watchingNames = false;
 
 	/**
-	 * Capitalised words in the homebase's note and file names ("Donoghue v Stevenson" → Donoghue, Stevenson):
+	 * Capitalised words in the trove's note and file names ("Donoghue v Stevenson" → Donoghue, Stevenson):
 	 * the parties, places and people the notes are about, so not misspellings.
 	 */
 	nameWords(): Set<string> {
@@ -220,7 +220,7 @@ export interface SpellcheckOptions {
 	skipNames?(): boolean;
 }
 
-/** A name: in the homebase's note names, an authority in this note, or (with skipNames) capitalised mid-sentence. */
+/** A name: in the trove's note names, an authority in this note, or (with skipNames) capitalised mid-sentence. */
 function isName(word: string, names: Set<string>, authorities: Set<string>, skip: boolean, text: string, index: number): boolean {
 	if (!/^\p{Lu}/u.test(word)) return false;
 	const base = word.replace(/['’]s$/u, '');

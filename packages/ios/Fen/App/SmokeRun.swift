@@ -3,13 +3,13 @@ import Foundation
 
 /**
  * A smoke run (Debug builds, started by XCTest): the page's own checks (packages/app/src/renderer/smoke.ts) in
- * WebKit, on a throwaway copy of the desktop smoke test's homebase, with throwaway settings, so the run never
- * touches the person's own homebases, recent list or settings. Native adds what only it can see: the page's
+ * WebKit, on a throwaway copy of the desktop smoke test's trove, with throwaway settings, so the run never
+ * touches the person's own troves, recent list or settings. Native adds what only it can see: the page's
  * console errors and the navigations it refused.
  */
 final class SmokeRun {
-	/** The homebase: "Reedlight demo", as on desktop (main.ts → smokeVault). */
-	let homebase: URL
+	/** The trove: "Reedlight demo", as on desktop (main.ts → smokeVault). */
+	let trove: URL
 	/** Where the run's files live; removed by cleanUp. */
 	let folder: URL
 	/** Settings and the recent list for the run only. */
@@ -35,15 +35,15 @@ final class SmokeRun {
 	init(formFactor: String = "tablet") throws {
 		self.formFactor = formFactor
 		folder = FileManager.default.temporaryDirectory.appendingPathComponent("fen-smoke-\(UUID().uuidString)", isDirectory: true)
-		homebase = folder.appendingPathComponent("Reedlight demo", isDirectory: true)
+		trove = folder.appendingPathComponent("Reedlight demo", isDirectory: true)
 		suite = "fen-smoke-\(UUID().uuidString)"
-		guard let d = UserDefaults(suiteName: suite) else { throw HomebaseError("No settings for the smoke run") }
+		guard let d = UserDefaults(suiteName: suite) else { throw TroveError("No settings for the smoke run") }
 		defaults = d
 		let fm = FileManager.default
-		try fm.createDirectory(at: homebase.appendingPathComponent("Folder"), withIntermediateDirectories: true)
-		try "# Welcome\n\nA note with a [[Second note]] link.[^1]\n\n[^1]: A footnote.\n".write(to: homebase.appendingPathComponent("Welcome.md"), atomically: true, encoding: .utf8)
-		try "---\ntags: [test]\n---\n\n# Second\n\nBack to [[Welcome]].\n".write(to: homebase.appendingPathComponent("Second note.md"), atomically: true, encoding: .utf8)
-		try "Inside a folder. \(Self.privateMarker)\n".write(to: homebase.appendingPathComponent("Folder/Inside.md"), atomically: true, encoding: .utf8)
+		try fm.createDirectory(at: trove.appendingPathComponent("Folder"), withIntermediateDirectories: true)
+		try "# Welcome\n\nA note with a [[Second note]] link.[^1]\n\n[^1]: A footnote.\n".write(to: trove.appendingPathComponent("Welcome.md"), atomically: true, encoding: .utf8)
+		try "---\ntags: [test]\n---\n\n# Second\n\nBack to [[Welcome]].\n".write(to: trove.appendingPathComponent("Second note.md"), atomically: true, encoding: .utf8)
+		try "Inside a folder. \(Self.privateMarker)\n".write(to: trove.appendingPathComponent("Folder/Inside.md"), atomically: true, encoding: .utf8)
 	}
 
 	/** A console message from the page (ConsoleRelay). */

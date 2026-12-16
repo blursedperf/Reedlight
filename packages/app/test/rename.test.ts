@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { USER_DATA_NAME } from '../src/main/user-data';
-import { displayLocation, shortPath } from '../src/renderer/homebases';
+import { displayLocation, shortPath } from '../src/renderer/troves';
 
 describe('the rename from Fen to Reedlight', () => {
 	it('keeps the settings in the folder they were in', () => {

@@ -19,7 +19,7 @@ describe('settings files', () => {
 		expect(readSettings({ fontSize: 18 }).fontSize).toBe(18);
 		expect(readSettings({ settingsFormat: 2, fontSize: 16 }).fontSize).toBe(16);
 	});
-	it('leave out the title bar, a setting of the device (kept in the app, not the pond), so it is not saved back', () => {
+	it('leave out the title bar, a setting of the device (kept in the app, not the trove), so it is not saved back', () => {
 		const c = readSettings({ settingsFormat: 2, windowFrame: 'native', fontSize: 18 } as never);
 		expect(c).not.toHaveProperty('windowFrame');
 		expect(chosenSettings(c)).toEqual({ settingsFormat: 2, fontSize: 18 });

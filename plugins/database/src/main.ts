@@ -1,5 +1,5 @@
 /**
- * Database: the pond's notes in a table, by their properties. A database is a `.base` file (the same YAML as
+ * Database: the trove's notes in a table, by their properties. A database is a `.base` file (the same YAML as
  * Obsidian's Bases) saying which notes to show, the columns, the sort and the grouping; it opens in a pane.
  */
 import { type App, Modal, Notice, type OpenWhere, Plugin, type SearchResult, Setting, TFile, debounce, normalizePath, stringifyYaml } from '@fen/api';

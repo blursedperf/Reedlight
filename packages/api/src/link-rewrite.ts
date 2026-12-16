@@ -3,7 +3,7 @@
  * `FileManager.renameFile` finds the links (from the metadata cache) and calls this for each.
  *
  * A link keeps the form it was written in: a bare name stays a bare name, a path stays a path (from the
- * homebase's top, or relative to the note when it was written that way), ".md" is written only when it
+ * trove's top, or relative to the note when it was written that way), ".md" is written only when it
  * was, and a subpath (#heading, #^block), alias, size and a Markdown link's title are kept.
  */
 import { normalizePath } from './util';

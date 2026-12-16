@@ -13,7 +13,7 @@ export interface DailyPlannerSettings {
 	timelineStartHour: number;
 	timelineEndHour: number;
 	defaultBlockMinutes: number;
-	showPondTasks: boolean;
+	showTroveTasks: boolean;
 	stampDoneDate: boolean;
 	timestampNotes: boolean;
 }
@@ -29,7 +29,7 @@ export const DEFAULT_SETTINGS: DailyPlannerSettings = {
 	timelineStartHour: 6,
 	timelineEndHour: 22,
 	defaultBlockMinutes: 60,
-	showPondTasks: true,
+	showTroveTasks: true,
 	stampDoneDate: false,
 	timestampNotes: true,
 };
@@ -57,7 +57,7 @@ export class DailyPlannerSettingTab extends PluginSettingTab {
 
 		new Setting(containerEl)
 			.setName('Daily notes folder')
-			.setDesc('Folder inside the pond for daily notes. Leave empty to store them at the top level.')
+			.setDesc('Folder inside the trove for daily notes. Leave empty to store them at the top level.')
 			.addText((t) =>
 				t
 					.setPlaceholder('Daily')
@@ -86,7 +86,7 @@ export class DailyPlannerSettingTab extends PluginSettingTab {
 
 		new Setting(containerEl)
 			.setName('Template note')
-			.setDesc('Optional path to a note in this pond (e.g. Templates/Daily.md). Supports {{date}}, {{day}}, {{yesterday}}, {{tomorrow}}, and {{date:FORMAT}}.')
+			.setDesc('Optional path to a note in this trove (e.g. Templates/Daily.md). Supports {{date}}, {{day}}, {{yesterday}}, {{tomorrow}}, and {{date:FORMAT}}.')
 			.addText((t) =>
 				t
 					.setPlaceholder('Templates/Daily.md')
@@ -198,11 +198,11 @@ export class DailyPlannerSettingTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
-			.setName('Show due tasks from across the pond')
+			.setName('Show due tasks from across the trove')
 			.setDesc('Include tasks with 📅 / ⏳ or [due::] / [scheduled::] dates from other notes in the day and week planner.')
 			.addToggle((t) =>
-				t.setValue(s.showPondTasks).onChange(async (value) => {
-					s.showPondTasks = value;
+				t.setValue(s.showTroveTasks).onChange(async (value) => {
+					s.showTroveTasks = value;
 					await this.plugin.saveSettings(false);
 				}),
 			);

@@ -1,34 +1,34 @@
-# Ponds and stashes
+# Troves and stashes
 
-## Ponds
+## Troves
 
-A **pond** is a folder of notes: ordinary `.md` files and their attachments, which any other app can open. Keep
-one for everything, or one per year or subject. Reedlight keeps its own settings for a pond in a hidden `.fen`
-folder inside it, so a pond can be copied, backed up or synced (iCloud, Syncthing, a USB stick) as one folder.
+A **trove** is a folder of notes: ordinary `.md` files and their attachments, which any other app can open. Keep
+one for everything, or one per year or subject. Reedlight keeps its own settings for a trove in a hidden `.fen`
+folder inside it, so a trove can be copied, backed up or synced (iCloud, Syncthing, a USB stick) as one folder.
 
-A folder of Markdown notes you already have opens as a pond as it is.
+A folder of Markdown notes you already have opens as a trove as it is.
 
 | | |
 |---|---|
-| **⇧⌘O**, or the pond's name at the bottom left | Switch pond: your recent ones, *Open a folder*, *Create a new pond*, *Open the example pond* |
-| *Remove a pond from this list* | Takes it off the list; the folder is not touched |
+| **⇧⌘O**, or the trove's name at the bottom left | Switch trove: your recent ones, *Open a folder*, *Create a new trove*, *Open the example trove* |
+| *Remove a trove from this list* | Takes it off the list; the folder is not touched |
 
-### Starting a new pond
+### Starting a new trove
 
-**Create a new pond** asks which planks it should start with:
+**Create a new trove** asks which planks it should start with:
 
-- **Generic** *(default)*: Pond, Files and Folders, Tasks, Daily and Layout (the Task Docket and Daily Planner plugins start turned on). Other built-in planks (such as Outline or Stashes) are hidden, not gone, and can be shown anytime in *Arrange the Jetty's planks*.
-- **Legal**: Pond, Authorities, Outline, Stashes, Cite and Layout — an optional preset for law notes and legal citations.
-- **Your own templates**: set up a pond's planks the way you like them, then run **Save this pond's planks as
-  a template…**. Every new pond can then start the same way, with the folders its planks show already made.
+- **Generic** *(default)*: Trove, Files and Folders, Tasks, Daily and Layout (the Task Docket and Daily Planner plugins start turned on). Other built-in planks (such as Outline or Stashes) are hidden, not gone, and can be shown anytime in *Arrange the Jetty's planks*.
+- **Legal**: Trove, Authorities, Outline, Stashes, Cite and Layout — an optional preset for law notes and legal citations.
+- **Your own templates**: set up a trove's planks the way you like them, then run **Save this trove's planks as
+  a template…**. Every new trove can then start the same way, with the folders its planks show already made.
 
-Every new pond starts with a **Welcome** note: how to use Reedlight, with working examples of headings, text, lists, tasks,
+Every new trove starts with a **Welcome** note: how to use Reedlight, with working examples of headings, text, lists, tasks,
 tables, links, properties and a database to edit and try. It is an ordinary note, so change it or delete it. A
 folder that already has notes in it is left as it is.
 
-### The example pond
+### The example trove
 
-**Open example pond** copies a term of sample study notes into *Reedlight example* in your Documents, with a working
+**Open example trove** copies a term of sample study notes into *Reedlight example* in your Documents, with a working
 example of every part of Reedlight: Biology and History stashes with topic notes, a lecture recording with timestamps, a
 PDF reading with page links and quotes, and a revision outline; a reading list and assignments, each gathered in a
 database; tasks, flashcards and templates. A **Law** section has case briefs, a database of cases and an essay with
@@ -37,34 +37,34 @@ Reedlight, saying what to open and what should happen. Its tasks and deadlines a
 
 Change anything; opening it again opens your copy. When an update brings a new version of the example, your copy is
 left as it is and the new one is copied beside it. To start again from a fresh copy, rename or delete your *Reedlight
-example* folder, then open the example pond again.
+example* folder, then open the example trove again.
 
 ## Your notes on your Mac and iPhone (iCloud Drive)
 
-::: warning Set your pond folder to Keep Downloaded on every device
-When your pond is saved in iCloud Drive, you **should set the pond folder to Keep Downloaded on every Mac,
+::: warning Set your trove folder to Keep Downloaded on every device
+When your trove is saved in iCloud Drive, you **should set the trove folder to Keep Downloaded on every Mac,
 iPhone and iPad** that uses it:
 
-- **macOS (Finder):** right-click your pond folder → **Keep Downloaded**.
-- **iPhone and iPad (Files app):** long-press your pond folder → **Keep Downloaded**.
+- **macOS (Finder):** right-click your trove folder → **Keep Downloaded**.
+- **iPhone and iPad (Files app):** long-press your trove folder → **Keep Downloaded**.
 
 Otherwise, macOS and iOS may offload files to the cloud to save space, which can cause slow opening, incomplete search
 indexing, or unavailable notes when you are offline (such as on a plane or without signal).
 :::
 
-To have the same notes on your Mac, iPhone and iPad, keep the pond in Reedlight's own folder in **iCloud Drive**
+To have the same notes on your Mac, iPhone and iPad, keep the trove in Reedlight's own folder in **iCloud Drive**
 (*iCloud Drive › Reedlight*, with the app's icon in Files and Finder). Apple's iCloud does the syncing, as it does for
 any file there; Reedlight itself never goes online.
 
-1. **On your iPhone or iPad:** *Create a new pond*, give it a name, and choose **Create**. It is made in
+1. **On your iPhone or iPad:** *Create a new trove*, give it a name, and choose **Create**. It is made in
    *iCloud Drive › Reedlight*. (*Choose Another Folder…* puts it anywhere else instead.)
-2. **On your Mac:** it appears in the list on the welcome screen, and in *Switch pond* (⇧⌘O), by itself:
-   open it. A pond made on the Mac goes in the same folder: *Create a new pond* opens it first.
+2. **On your Mac:** it appears in the list on the welcome screen, and in *Switch trove* (⇧⌘O), by itself:
+   open it. A trove made on the Mac goes in the same folder: *Create a new trove* opens it first.
 3. **Another iPhone or iPad** signed in to the same iCloud lists it in the same way.
-4. **On every device:** mark that pond folder as **Keep Downloaded** in Finder (Mac) and Files (iPhone/iPad).
+4. **On every device:** mark that trove folder as **Keep Downloaded** in Finder (Mac) and Files (iPhone/iPad).
 
 iCloud Drive must be on (Settings → your name → iCloud → iCloud Drive; on the Mac, System Settings). Notes you
-already keep elsewhere in iCloud Drive work too: *Open a folder as a pond* and choose them (and set that folder to
+already keep elsewhere in iCloud Drive work too: *Open a folder as a trove* and choose them (and set that folder to
 **Keep Downloaded** on each device as well).
 
 What to expect:
@@ -73,7 +73,7 @@ What to expect:
   across, usually within seconds when both are online. Reedlight notices while it is open, and when you come back
   to it.
 - **Keep files downloaded locally.** iCloud may otherwise keep some files only in the cloud to save space. Setting the
-  pond folder to **Keep Downloaded** on each device ensures every note, attachment and setting stays ready offline;
+  trove folder to **Keep Downloaded** on each device ensures every note, attachment and setting stays ready offline;
   if any file was still offloaded, Reedlight asks iCloud for it when it sees it and indexes it once it arrives.
 - **Nothing is lost when a note changes in two places at once.** On iPhone and iPad, if a note changed on another
   device while you were editing it, Reedlight saves yours beside it as *Note (conflict date)*; when iCloud has kept
@@ -81,7 +81,7 @@ What to expect:
   other version as a separate file beside the note.
 - **Locked notes stay locked.** They are encrypted before they are saved, so iCloud only ever stores the encrypted
   file. File and folder names are not encrypted.
-- **Settings travel with the pond**: its planks, templates and themes live in its hidden `.fen` folder, which
+- **Settings travel with the trove**: its planks, templates and themes live in its hidden `.fen` folder, which
   syncs with the notes. Each kind of device keeps its own arrangement of panes.
 
 Other sync services that keep a folder in step (Syncthing, Dropbox, OneDrive) work the same way on the Mac.
@@ -89,7 +89,7 @@ Other sync services that keep a folder in step (Syncthing, Dropbox, OneDrive) wo
 ## Stashes and topics
 
 The **Stashes** plank lists the folders you mark as **stashes** and **topics**, with their notes, so readings
-folders, attachments and scratch notes stay out of the way. Mark a folder with **→** on it, here or in Pond ›
+folders, attachments and scratch notes stay out of the way. Mark a folder with **→** on it, here or in Trove ›
 Files. Marks follow a folder that is renamed or moved, and the folders themselves are not changed.
 
 ![The Stashes plank: the Torts stash, its Negligence topic and their notes](/screenshots/37-stashes-locked-note.png){.shot}
@@ -106,8 +106,8 @@ In the plank:
 Your pinned and recent notes are at the top. The header of each note shows its stash › topic; clicking it opens
 Stashes there.
 
-## Pond › Files
+## Trove › Files
 
-The **Pond** plank shows every file and folder as a tree, with an icon for each kind (note, PDF, recording,
+The **Trove** plank shows every file and folder as a tree, with an icon for each kind (note, PDF, recording,
 picture). **N** and **F** make a note or folder where you are; drag a file or folder onto another folder to move it,
 and every link to it is updated.

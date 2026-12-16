@@ -31,7 +31,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 			switch result {
 			case .success(let value): reply = (value, nil)
 			case .failure(let e as BridgeError): reply = (nil, e.message)
-			case .failure(let e as HomebaseError): reply = (nil, e.code.map { "\($0): \(e.message)" } ?? e.message)
+			case .failure(let e as TroveError): reply = (nil, e.code.map { "\($0): \(e.message)" } ?? e.message)
 			case .failure(let e): reply = (nil, e.localizedDescription)
 			}
 			DispatchQueue.main.async { replyHandler(reply.0, reply.1) }

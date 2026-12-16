@@ -23,16 +23,16 @@ final class Channels {
 	let clipboard: TextClipboard
 	let formFactor: String
 	let appVersion: String
-	let homebases: Homebases
+	let troves: Troves
 	/** Called with the token of app:quit-ready: the page has saved. */
 	var onQuitReady: ((String) -> Void)?
 	/** Shows the folder picker; answers with the folder, or nil if it was cancelled (main thread). */
 	var chooseFolder: ((@escaping (URL?) -> Void) -> Void)?
-	/** A new homebase: asks its name, to make it in the iCloud folder, or to choose another folder instead. */
-	var askNewHomebase: ((@escaping (NewHomebase) -> Void) -> Void)?
+	/** A new trove: asks its name, to make it in the iCloud folder, or to choose another folder instead. */
+	var askNewTrove: ((@escaping (NewTrove) -> Void) -> Void)?
 
-	enum NewHomebase { case inCloud(String), elsewhere, cancelled }
-	/** Reloads the page, after another homebase opened (main thread). */
+	enum NewTrove { case inCloud(String), elsewhere, cancelled }
+	/** Reloads the page, after another trove opened (main thread). */
 	var reload: (() -> Void)?
 	/** Opens the Files app at a folder (main thread). */
 	var showInFiles: ((URL) -> Void)?
@@ -53,11 +53,11 @@ final class Channels {
 
 	/** Channels answered later, on the main thread (they show something first). */
 	/** The app-wide settings the page may change with app:setConfig. */
-	static let pageSettings: Set<String> = ["hotkeys", "homebaseTemplates", "windowFrame"]
+	static let pageSettings: Set<String> = ["hotkeys", "troveTemplates", "windowFrame"]
 		static let later: Set<String> = ["app:chooseVault", "app:printToPdf", "app:shareFile", "smoke:capture"]
-	/** Channels that change which homebase is open, or touch UIKit: answered on the main thread. */
+	/** Channels that change which trove is open, or touch UIKit: answered on the main thread. */
 	static let mainThread: Set<String> = ["clipboard:readText", "clipboard:writeText", "app:quit-ready", "app:recent", "app:openVault", "app:forgetVault", "app:openExample", "app:showItemInFolder", "app:coverInBackground"]
-	/** The most a new homebase's planks file may hold. */
+	/** The most a new trove's planks file may hold. */
 	static let maxPlanksJSON = 1_000_000
 	/** The most a page printed to PDF may hold, as desktop. */
 	static let maxPrintHTML = 50_000_000
@@ -66,9 +66,9 @@ final class Channels {
 	static let dictionaryLanguages: Set<String> = ["en-AU", "en-GB", "en-US"]
 	static let pdfKinds: Set<String> = ["standard_fonts", "cmaps"]
 
-	init(root: URL, defaults: UserDefaults, clipboard: TextClipboard, formFactor: String, appVersion: String, homebases: Homebases) {
+	init(root: URL, defaults: UserDefaults, clipboard: TextClipboard, formFactor: String, appVersion: String, troves: Troves) {
 		self.root = root
-		self.homebases = homebases
+		self.troves = troves
 		self.defaults = defaults
 		self.clipboard = clipboard
 		self.formFactor = formFactor
@@ -78,12 +78,12 @@ final class Channels {
 	func answer(_ channel: String, _ args: [Any]) throws -> Any {
 		switch channel {
 		case "host:info":
-			let vault: Any = homebases.current.map { ["path": $0.location, "name": $0.name] } ?? NSNull()
+			let vault: Any = troves.current.map { ["path": $0.location, "name": $0.name] } ?? NSNull()
 			var info: [String: Any] = ["platform": "ios", "appVersion": appVersion, "formFactor": formFactor, "vault": vault]
 			#if DEBUG
 			if smoke != nil { info["isSmoke"] = true }
 			if smoke?.shotsFolder != nil { info["isShots"] = true }
-			// The App Store's screenshots (npm run shots:store): a tour of its own, with a small law homebase.
+			// The App Store's screenshots (npm run shots:store): a tour of its own, with a small law trove.
 			if smoke?.shotsFolder != nil, ProcessInfo.processInfo.environment["FEN_STORE_SHOTS"] == "1" { info["isStoreShots"] = true }
 			#endif
 			return info
@@ -97,27 +97,27 @@ final class Channels {
 			return NSNull()
 		#endif
 		case "app:recent":
-			return homebases.recent()
+			return troves.recent()
 		case "app:openVault":
 			let location = try arg(args, 0, String.self)
-			guard homebases.open(location: location) else { return false }
+			guard troves.open(location: location) else { return false }
 			afterOpening()
 			return true
 		case "app:forgetVault":
-			homebases.forget(location: try arg(args, 0, String.self))
+			troves.forget(location: try arg(args, 0, String.self))
 			return NSNull()
 		case "app:showItemInFolder":
 			// The Files app, at the folder (a note's own folder for a note). Nothing happens where Files cannot go.
-			guard let fs = homebases.fs else { return NSNull() }
+			guard let fs = troves.fs else { return NSNull() }
 			let url = try fs.resolve(args.first)
-			let folder = HomebaseFS.isFolder(url.path) ? url : url.deletingLastPathComponent()
+			let folder = TroveFS.isFolder(url.path) ? url : url.deletingLastPathComponent()
 			if let files = Self.filesURL(for: folder) { showInFiles?(files) }
 			return NSNull()
 		case "app:coverInBackground":
 			coverInBackground = try arg(args, 0, Bool.self)
 			return NSNull()
 		case "app:openExample":
-			let location = try homebases.openExample()
+			let location = try troves.openExample()
 			afterOpening()
 			return location
 		case let c where c.hasPrefix("fs:"):
@@ -126,7 +126,7 @@ final class Channels {
 			return config()
 		case "app:setConfig":
 			let patch = try arg(args, 0, [String: Any].self)
-			// Only the app-wide settings the page keeps here: which ponds are trusted changes through app:setPondTrusted.
+			// Only the app-wide settings the page keeps here: which troves are trusted changes through app:setTroveTrusted.
 			let refused = patch.keys.filter { !Self.pageSettings.contains($0) }.sorted()
 			guard refused.isEmpty else { throw BridgeError("Not a setting the page can change: \(refused.joined(separator: ", "))") }
 			var c = config()
@@ -134,13 +134,13 @@ final class Channels {
 			guard JSONSerialization.isValidJSONObject(c) else { throw BridgeError("Settings must be JSON") }
 			defaults.set(try JSONSerialization.data(withJSONObject: c), forKey: Self.configKey)
 			return NSNull()
-		case "app:setPondTrusted":
-			// Trust the open pond's own plugins on this device, or stop: only the pond that is open, never another.
+		case "app:setTroveTrusted":
+			// Trust the open trove's own plugins on this device, or stop: only the trove that is open, never another.
 			let trusted = try arg(args, 0, Bool.self)
-			guard let location = homebases.current?.location else { throw BridgeError("No pond is open") }
+			guard let location = troves.current?.location else { throw BridgeError("No trove is open") }
 			var c = config()
-			let list = (c["trustedPonds"] as? [Any] ?? []).compactMap { $0 as? String }.filter { $0 != location }
-			c["trustedPonds"] = trusted ? list + [location] : list
+			let list = (c["trustedTroves"] as? [Any] ?? []).compactMap { $0 as? String }.filter { $0 != location }
+			c["trustedTroves"] = trusted ? list + [location] : list
 			defaults.set(try JSONSerialization.data(withJSONObject: c), forKey: Self.configKey)
 			return NSNull()
 		case "spell:dictionary":
@@ -174,7 +174,7 @@ final class Channels {
 
 	/**
 	 * Answer a channel that shows something first (Channels.later), on the main thread. app:chooseVault: the folder
-	 * picker; the folder becomes the open homebase, a new Generic one or one from a template gets the planks the page
+	 * picker; the folder becomes the open trove, a new Generic one or one from a template gets the planks the page
 	 * sent (written only if it has none) and a template's folders, and the page reloads. Answers false if the picker was cancelled.
 	 */
 	func answerLater(_ channel: String, _ args: [Any], _ reply: @escaping (Result<Any, Error>) -> Void) {
@@ -201,16 +201,16 @@ final class Channels {
 	}
 
 	/**
-	 * app:shareFile(path): the share sheet, with a copy of the homebase file (read under coordination), so the app
-	 * it goes to needs no access to the homebase. The copy is removed when the sheet closes.
+	 * app:shareFile(path): the share sheet, with a copy of the trove file (read under coordination), so the app
+	 * it goes to needs no access to the trove. The copy is removed when the sheet closes.
 	 */
 	private func shareLater(_ args: [Any], _ reply: @escaping (Result<Any, Error>) -> Void) {
-		guard let fs = homebases.fs else { reply(.failure(BridgeError("No pond is open"))); return }
+		guard let fs = troves.fs else { reply(.failure(BridgeError("No trove is open"))); return }
 		guard let shareFile else { reply(.failure(BridgeError("Sharing is not available"))); return }
 		do {
 			let url = try fs.resolve(args.first)
 			guard let path = args.first as? String, !path.split(separator: "/").contains(where: { $0.hasPrefix(".") }) else { throw BridgeError("That file cannot be shared") }
-			guard !HomebaseFS.isFolder(url.path) else { throw BridgeError("A folder cannot be shared") }
+			guard !TroveFS.isFolder(url.path) else { throw BridgeError("A folder cannot be shared") }
 			let data = try fs.readBinary(path)
 			let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Share-\(UUID().uuidString)", isDirectory: true)
 			try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -245,31 +245,31 @@ final class Channels {
 		let welcome = args.count > 4 ? args[4] as? String : nil
 		let start = StartFiles(plugins: args.count > 5 ? args[5] as? String : nil, workspace: args.count > 6 ? args[6] as? String : nil)
 		if let welcome, welcome.utf8.count > Self.maxPlanksJSON {
-			reply(.failure(BridgeError("The welcome note for the new pond is too long")))
+			reply(.failure(BridgeError("The welcome note for the new trove is too long")))
 			return
 		}
 		for file in [start.plugins, start.workspace] {
 			if let file, file.utf8.count > Self.maxPlanksJSON || (try? JSONSerialization.jsonObject(with: Data(file.utf8))) == nil {
-				reply(.failure(BridgeError("The settings for the new pond are not valid")))
+				reply(.failure(BridgeError("The settings for the new trove are not valid")))
 				return
 			}
 		}
 		if let planks, planks.utf8.count > Self.maxPlanksJSON || (try? JSONSerialization.jsonObject(with: Data(planks.utf8))) == nil {
-			reply(.failure(BridgeError("The planks for the new pond are not valid")))
+			reply(.failure(BridgeError("The planks for the new trove are not valid")))
 			return
 		}
-		// A new homebase goes in the app's iCloud folder ("iCloud Drive › Fen"), on every device signed in to the
+		// A new trove goes in the app's iCloud folder ("iCloud Drive › Fen"), on every device signed in to the
 		// same iCloud, unless the person chooses another folder; without iCloud, the picker as before.
-		if create, let askNewHomebase, homebases.canUseCloud {
-			askNewHomebase { [weak self] choice in
+		if create, let askNewTrove, troves.canUseCloud {
+			askNewTrove { [weak self] choice in
 				guard let self else { return }
 				switch choice {
 				case .cancelled: reply(.success(false))
 				case .elsewhere: self.pickFolder(create: create, planks: planks, folders: folders, welcome: welcome, start: start, reply)
 				case .inCloud(let name):
 					do {
-						try self.homebases.createInCloud(name: name)
-						try self.startNewHomebase(planks: planks, folders: folders)
+						try self.troves.createInCloud(name: name)
+						try self.startNewTrove(planks: planks, folders: folders)
 						try self.writeStart(start, welcomed: self.writeWelcome(welcome))
 						reply(.success(true))
 						self.afterOpening()
@@ -283,15 +283,15 @@ final class Channels {
 		pickFolder(create: create, planks: planks, folders: folders, welcome: welcome, start: start, reply)
 	}
 
-	/** The folder picker: the folder becomes the open homebase (a new one gets its planks and folders; a fresh plain folder gets Generic planks). */
+	/** The folder picker: the folder becomes the open trove (a new one gets its planks and folders; a fresh plain folder gets Generic planks). */
 	private func pickFolder(create: Bool, planks: String?, folders: [String], welcome: String?, start: StartFiles, _ reply: @escaping (Result<Any, Error>) -> Void) {
 		guard let chooseFolder else { reply(.failure(BridgeError("The folder picker is not available"))); return }
 		chooseFolder { [weak self] url in
 			guard let self, let url else { reply(.success(false)); return }
 			do {
-				try self.homebases.add(folder: url)
-				if create { try self.startNewHomebase(planks: planks, folders: folders); try self.writeStart(start, welcomed: self.writeWelcome(welcome)) }
-				else { try self.startFreshHomebase(planks: planks) }
+				try self.troves.add(folder: url)
+				if create { try self.startNewTrove(planks: planks, folders: folders); try self.writeStart(start, welcomed: self.writeWelcome(welcome)) }
+				else { try self.startFreshTrove(planks: planks) }
 				reply(.success(true))
 				self.afterOpening()
 			} catch {
@@ -300,37 +300,37 @@ final class Channels {
 		}
 	}
 
-	/** A new homebase's planks (only if it has none) and a template's folders, made inside it only (fs refuses others). */
-	private func startNewHomebase(planks: String?, folders: [String]) throws {
-		guard let planks, let fs = homebases.fs, !(try fs.exists(".fen/planks.json")) else { return }
+	/** A new trove's planks (only if it has none) and a template's folders, made inside it only (fs refuses others). */
+	private func startNewTrove(planks: String?, folders: [String]) throws {
+		guard let planks, let fs = troves.fs, !(try fs.exists(".fen/planks.json")) else { return }
 		try fs.write(".fen/planks.json", Data(planks.utf8))
 		for folder in folders where !(try fs.exists(folder)) { try fs.mkdir(folder) }
 	}
 
-	/** A new pond's welcome note (welcome-note.ts on the page), when it has no notes at the top; never over a file. Whether it was written. */
+	/** A new trove's welcome note (welcome-note.ts on the page), when it has no notes at the top; never over a file. Whether it was written. */
 	@discardableResult
 	private func writeWelcome(_ welcome: String?) throws -> Bool {
-		guard let welcome, let fs = homebases.fs else { return false }
+		guard let welcome, let fs = troves.fs else { return false }
 		if try fs.list("").files.contains(where: { $0.lowercased().hasSuffix(".md") }) { return false }
 		if try fs.exists("Welcome.md") { return false }
 		_ = try fs.write("Welcome.md", Data(welcome.utf8))
 		return true
 	}
 
-	/** Files a new pond starts with, from the page: the plugins turned on (Generic), and the layout that opens the welcome note. */
+	/** Files a new trove starts with, from the page: the plugins turned on (Generic), and the layout that opens the welcome note. */
 	struct StartFiles { let plugins: String?; let workspace: String? }
 
-	/** A new pond's starting plugins, and its layout when its welcome note was written; never over files already there. */
+	/** A new trove's starting plugins, and its layout when its welcome note was written; never over files already there. */
 	private func writeStart(_ start: StartFiles, welcomed: Bool) throws {
-		guard let fs = homebases.fs else { return }
+		guard let fs = troves.fs else { return }
 		let none = { (name: String) throws -> Bool in try !fs.exists(".fen/\(name)") }
 		if let plugins = start.plugins, try none("plugins.json") { _ = try fs.write(".fen/plugins.json", Data(plugins.utf8)) }
 		if welcomed, let workspace = start.workspace, try none("workspace.json") { _ = try fs.write(".fen/workspace.json", Data(workspace.utf8)) }
 	}
 
 	/** Opening an existing plain folder for the first time (no .fen yet): start it with Generic planks. */
-	private func startFreshHomebase(planks: String?) throws {
-		guard let planks, let fs = homebases.fs, !(try fs.exists(".fen")) else { return }
+	private func startFreshTrove(planks: String?) throws {
+		guard let planks, let fs = troves.fs, !(try fs.exists(".fen")) else { return }
 		try fs.write(".fen/planks.json", Data(planks.utf8))
 	}
 
@@ -356,15 +356,15 @@ final class Channels {
 		return c.url
 	}
 
-	/** Another homebase is open: reload the page so it starts again with it (as desktop reloads the window). */
+	/** Another trove is open: reload the page so it starts again with it (as desktop reloads the window). */
 	private func afterOpening() {
 		guard let reload else { return }
 		DispatchQueue.main.async(execute: reload)
 	}
 
-	/** The fs:* channels, on the open homebase (the desktop's IPC; bytes as base64). */
+	/** The fs:* channels, on the open trove (the desktop's IPC; bytes as base64). */
 	private func fsAnswer(_ channel: String, _ args: [Any]) throws -> Any {
-		guard let fs = homebases.fs else { throw BridgeError("No pond is open") }
+		guard let fs = troves.fs else { throw BridgeError("No trove is open") }
 		let path: Any? = args.first
 		let second: Any? = args.count > 1 ? args[1] : nil
 		func text(_ v: Any?) throws -> Data {

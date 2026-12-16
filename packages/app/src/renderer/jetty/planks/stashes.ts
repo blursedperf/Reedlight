@@ -1,7 +1,7 @@
 /**
  * Stashes (Mod+4 in the Legal layout): pinned and recent notes, then the folders tagged as stashes and topics, each with
  * its notes, A–Z (numbers in order). Tags are kept in .fen/stashes.json (stashes-store.ts); other folders are
- * not shown here (Homebase › Files lists everything). Enter opens a note, or opens and closes a folder (the arrow shows
+ * not shown here (Trove › Files lists everything). Enter opens a note, or opens and closes a folder (the arrow shows
  * which). On a row, N makes a new note there and T a new topic, both asking for the name first; each
  * opened folder ends with "+ New note" (and a stash with "+ New topic"); → offers renaming, moving, pinning, archiving and deleting. The
  * archive folder is listed last.
@@ -207,7 +207,7 @@ export function stashesPlank(app: App, jetty: Jetty): JettyPlank {
 	};
 }
 
-/** The folders Stashes would mark for a homebase with no tags: see suggestedStashTags. */
+/** The folders Stashes would mark for a trove with no tags: see suggestedStashTags. */
 export function suggestedTags(app: App): Record<string, StashKind> {
 	const attachments = String(app.config.attachmentFolder ?? '').replace(/^\/+|\/+$/g, '');
 	const archive = archiveRoot(app);

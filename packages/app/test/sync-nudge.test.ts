@@ -2,9 +2,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { WINDOWS_NUDGE_FILE, nudgeHomebase } from '../src/main/sync-nudge';
+import { WINDOWS_NUDGE_FILE, nudgeTrove } from '../src/main/sync-nudge';
 
-describe('soft nudge for a homebase', () => {
+describe('soft nudge for a trove', () => {
 	const dirs: string[] = [];
 	afterEach(() => { for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true }); });
 	const makeVault = () => {
@@ -25,7 +25,7 @@ describe('soft nudge for a homebase', () => {
 	it('writes the Windows sync-nudge marker only on win32 and touch-reads notes and config', async () => {
 		const dir = makeVault();
 		const stamp = new Date('2026-12-06T09:00:00.000Z');
-		const win = await nudgeHomebase(dir, { platform: 'win32', now: stamp });
+		const win = await nudgeTrove(dir, { platform: 'win32', now: stamp });
 		expect(win.ok).toBe(true);
 		expect(win.nudged).toBe(true);
 		// Welcome.md, Torts/Duty.md, Empty.md, .fen/stashes.json (not Lecture.mp4, .hidden/ignored.md, or the marker itself)
@@ -38,13 +38,13 @@ describe('soft nudge for a homebase', () => {
 
 	it('does not write the Windows marker on macOS or Linux, while still checking text and config files', async () => {
 		const dir = makeVault();
-		const res = await nudgeHomebase(dir, { platform: 'darwin' });
+		const res = await nudgeTrove(dir, { platform: 'darwin' });
 		expect(res).toEqual({ ok: true, nudged: false, filesChecked: 4, failed: 0 });
 		expect(existsSync(path.join(dir, WINDOWS_NUDGE_FILE))).toBe(false);
 	});
 
 	it('returns ok: false when the folder does not exist', async () => {
 		const missing = path.join(os.tmpdir(), `fen-missing-${Date.now()}`);
-		expect(await nudgeHomebase(missing, { platform: 'win32' })).toEqual({ ok: false, nudged: false, filesChecked: 0, failed: 0 });
+		expect(await nudgeTrove(missing, { platform: 'win32' })).toEqual({ ok: false, nudged: false, filesChecked: 0, failed: 0 });
 	});
 });

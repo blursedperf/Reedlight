@@ -140,7 +140,7 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 			unlocked = await app.lock.unlock(PASS);
 			back = await until(has, 4000);
 		} finally {
-			// Whatever happened, leave the homebase unlocked and the note gone, or every later check waits on a lock.
+			// Whatever happened, leave the trove unlocked and the note gone, or every later check waits on a lock.
 			if (!app.lock.isUnlocked) await app.lock.unlock(PASS);
 			if (app.lock.isUnlocked) await app.lock.removeNoteLock(note).catch(() => undefined);
 			await vault.trash(note, true).catch(() => undefined);

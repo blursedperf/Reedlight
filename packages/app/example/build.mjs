@@ -1,7 +1,7 @@
 /**
- * The example pond: the notes in ./homebase, plus a sample recording, a sample reading and a sample picture made
+ * The example trove: the notes in ./trove, plus a sample recording, a sample reading and a sample picture made
  * here, so no audio, PDF or image is kept in the repository, and the website's guide as notes (guide.mjs), so Fen
- * can be learnt offline. build.mjs writes it to dist/example-homebase; Fen copies it
+ * can be learnt offline. build.mjs writes it to dist/example-trove; Fen copies it
  * into the user's Documents when they ask for it (src/main/example.ts).
  */
 import { cp, mkdir, writeFile } from 'node:fs/promises';
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { GUIDE_FOLDER, writeGuide } from './guide.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-export const EXAMPLE_SOURCE = join(here, 'homebase');
+export const EXAMPLE_SOURCE = join(here, 'trove');
 
 /** The sample lecture: quiet, with a soft chime at each timestamp the notes link to. 8 kHz, 8-bit mono WAV. */
 export function lectureWav(seconds = 80, chimes = [20, 45, 65]) {
@@ -37,7 +37,7 @@ export function lectureWav(seconds = 80, chimes = [20, 45, 65]) {
 /** Text for the sample reading, page by page: an explanation written for the example, not a published work. */
 export const READING = [
 	[
-		'Sample reading for the Reedlight example pond',
+		'Sample reading for the Reedlight example trove',
 		'Steam and the factory',
 		'',
 		'[1] Steam power did not sweep the country at once. For decades after Watt',
@@ -126,7 +126,7 @@ export function samplePng(width = 480, height = 200) {
 	return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
 
-/** Write the whole example pond to `out` (which must not exist yet, or be empty). */
+/** Write the whole example trove to `out` (which must not exist yet, or be empty). */
 export async function buildExample(out) {
 	await mkdir(out, { recursive: true });
 	await cp(EXAMPLE_SOURCE, out, { recursive: true });

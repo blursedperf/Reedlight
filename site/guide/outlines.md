@@ -27,4 +27,4 @@ Settings → Whole-Tree Search sets how many matches are listed, how many parent
 whether case matters, folders to leave out (such as templates), and whether a blank line ends an outline (turn that
 off for lists with blank lines between their points).
 
-It stays quick in a large pond (only notes containing every word are read), and locked notes are never searched.
+It stays quick in a large trove (only notes containing every word are read), and locked notes are never searched.

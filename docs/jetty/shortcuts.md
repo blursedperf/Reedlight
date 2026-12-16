@@ -7,7 +7,7 @@ Mod is Ctrl on Linux and Windows, ⌘ on macOS. All can be changed in Settings �
 
 | Keys | Action |
 |---|---|
-| Super+D (⌘D on macOS, Ctrl+P on Windows) | Open or close the Jetty (change it under Settings → Hotkeys → Jetty key; it applies to every homebase) |
+| Super+D (⌘D on macOS, Ctrl+P on Windows) | Open or close the Jetty (change it under Settings → Hotkeys → Jetty key; it applies to every trove) |
 | Super+Shift+D (⇧⌘D, Ctrl+Shift+P on Windows) | Switch between peek and pinned |
 | Mod+1 … Mod+9 | Show a plank (while the Jetty has the keyboard) |
 | Mod+Alt+↓ / ↑ | Taller / shorter |
@@ -82,13 +82,13 @@ work while you type. On macOS, Alt is ⌥ (Option).
 Right-click a PDF page for *Quote in note*, *Copy* and *Copy link to this page*. The toolbar has the page (type a printed
 page label such as `iv` or `112`, or a page number), zoom and *Fit the width*.
 
-## Homebases
+## Troves
 
 | Keys | Action |
 |---|---|
-| Mod+Shift+O | Switch homebase: recent homebases, open a folder, create one, or the example homebase |
+| Mod+Shift+O | Switch trove: recent troves, open a folder, create one, or the example trove |
 
-The homebase's name at the left of the status bar opens the same list.
+The trove's name at the left of the status bar opens the same list.
 
 ## Locking
 
@@ -101,10 +101,10 @@ opening a locked note, from the status bar lock, or with "Unlock".
 
 ## In Stashes
 
-In **Homebase › Files**, N and F on a row make a new note or folder there, and opened folders end with *+ New note* and *+ New folder*.
+In **Trove › Files**, N and F on a row make a new note or folder there, and opened folders end with *+ New note* and *+ New folder*.
 
 Stashes lists the folders marked as stashes and topics, with their notes; an opened stash ends with "+ New note" and "+ New topic". Mark a folder with → on it, here
-or in **Homebase › Files**, which lists every file and folder in the homebase. Marks are kept in
+or in **Trove › Files**, which lists every file and folder in the trove. Marks are kept in
 `.fen/stashes.json`; the folders themselves are not changed.
 
 | Keys | Action |

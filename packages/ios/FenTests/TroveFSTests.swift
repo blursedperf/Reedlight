@@ -1,16 +1,16 @@
 import XCTest
 @testable import Fen
 
-/** The homebase on disk: path checks, hidden files, atomic writes, rename, copy, trash (decisions.md §5). */
-final class HomebaseFSTests: XCTestCase {
+/** The trove on disk: path checks, hidden files, atomic writes, rename, copy, trash (decisions.md §5). */
+final class TroveFSTests: XCTestCase {
 	private var base: URL!
 	private var root: URL!
 	private var outside: URL!
-	private var fs: HomebaseFS!
+	private var fs: TroveFS!
 
 	override func setUpWithError() throws {
 		base = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-		root = base.appendingPathComponent("Homebase")
+		root = base.appendingPathComponent("Trove")
 		outside = base.appendingPathComponent("Outside")
 		for dir in [root!, outside!, root.appendingPathComponent("Torts/Negligence"), root.appendingPathComponent(".fen")] {
 			try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -21,7 +21,7 @@ final class HomebaseFSTests: XCTestCase {
 		try "secret".write(to: outside.appendingPathComponent("secret.md"), atomically: true, encoding: .utf8)
 		try FileManager.default.createSymbolicLink(at: root.appendingPathComponent("Escape"), withDestinationURL: outside)
 		try FileManager.default.createSymbolicLink(at: root.appendingPathComponent("Dangling.md"), withDestinationURL: outside.appendingPathComponent("not-yet.md"))
-		fs = try HomebaseFS(root: root)
+		fs = try TroveFS(root: root)
 	}
 
 	override func tearDownWithError() throws {
@@ -155,7 +155,7 @@ final class HomebaseFSTests: XCTestCase {
 		XCTAssertEqual(try fs.read("Welcome.md"), "# Welcome")
 		try changeOnDisk("Welcome.md", "# Changed on the laptop")
 		XCTAssertThrowsError(try fs.write("Welcome.md", Data("# Mine".utf8))) { e in
-			XCTAssertEqual((e as? HomebaseError)?.code, "conflict")
+			XCTAssertEqual((e as? TroveError)?.code, "conflict")
 		}
 		XCTAssertEqual(try text("Welcome.md"), "# Changed on the laptop", "the other device's version is kept")
 		XCTAssertThrowsError(try fs.write("Welcome.md", Data("# Mine".utf8)), "still refused until it is read again")
@@ -207,9 +207,9 @@ final class HomebaseFSTests: XCTestCase {
 		XCTAssertNil(try fs.tree("").first { $0.path == "Welcome.md" }?.stat.json["pending"], "files that are here have no pending")
 		XCTAssertTrue(try fs.exists("Torts/Brief.md"))
 		XCTAssertEqual(try fs.stat("Torts/Brief.md")?.pending, true)
-		XCTAssertEqual(HomebaseFS.standInTarget(".Brief.md.icloud"), "Brief.md")
-		XCTAssertNil(HomebaseFS.standInTarget(".icloud"))
-		XCTAssertNil(HomebaseFS.standInTarget("Brief.md"))
+		XCTAssertEqual(TroveFS.standInTarget(".Brief.md.icloud"), "Brief.md")
+		XCTAssertNil(TroveFS.standInTarget(".icloud"))
+		XCTAssertNil(TroveFS.standInTarget("Brief.md"))
 	}
 
 	func testReadingWaitsForTheDownloadThenSaysItIsStillComing() throws {
@@ -217,7 +217,7 @@ final class HomebaseFSTests: XCTestCase {
 		try "plist".write(to: standIn, atomically: true, encoding: .utf8)
 		fs.downloadWait = 0.3
 		XCTAssertThrowsError(try fs.read("Torts/Brief.md")) { e in
-			XCTAssertTrue((e as? HomebaseError)?.message.contains("still downloading from iCloud") == true)
+			XCTAssertTrue((e as? TroveError)?.message.contains("still downloading from iCloud") == true)
 		}
 		// iCloud brings it while Fen waits.
 		fs.downloadWait = 5
@@ -234,11 +234,11 @@ final class HomebaseFSTests: XCTestCase {
 	private let syncthing = "Torts/Negligence/Duty of care.sync-conflict-20261127-090500-ABCDEFG.md"
 
 	func testSyncthingNamesAreRecognised() {
-		XCTAssertEqual(HomebaseFS.syncthingOriginal(syncthing)?.path, "Torts/Negligence/Duty of care.md")
-		XCTAssertEqual(HomebaseFS.syncthingOriginal(syncthing)?.device, "ABCDEFG")
-		XCTAssertEqual(HomebaseFS.syncthingOriginal("Notes.sync-conflict-20261127-090500-ABCDEFG")?.path, "Notes")
-		XCTAssertNil(HomebaseFS.syncthingOriginal("Torts/Duty of care.md"))
-		XCTAssertNil(HomebaseFS.syncthingOriginal("x.sync-conflict-2026-090500-ABCDEFG.md"))
+		XCTAssertEqual(TroveFS.syncthingOriginal(syncthing)?.path, "Torts/Negligence/Duty of care.md")
+		XCTAssertEqual(TroveFS.syncthingOriginal(syncthing)?.device, "ABCDEFG")
+		XCTAssertEqual(TroveFS.syncthingOriginal("Notes.sync-conflict-20261127-090500-ABCDEFG")?.path, "Notes")
+		XCTAssertNil(TroveFS.syncthingOriginal("Torts/Duty of care.md"))
+		XCTAssertNil(TroveFS.syncthingOriginal("x.sync-conflict-2026-090500-ABCDEFG.md"))
 	}
 
 	func testASyncthingVersionIsListedAndReadAndOnlyWhenItsNoteIsThere() throws {
@@ -291,7 +291,7 @@ final class HomebaseFSTests: XCTestCase {
 		XCTAssertEqual(try text("Welcome.md"), "# Welcome")
 	}
 
-	func testTrashMovesItOutOfTheHomebaseTree() throws {
+	func testTrashMovesItOutOfTheTroveTree() throws {
 		XCTAssertTrue(try fs.trash("Welcome.md"))
 		XCTAssertFalse(try fs.exists("Welcome.md"))
 		XCTAssertFalse(try fs.tree("").map(\.path).contains("Welcome.md"))
@@ -300,16 +300,16 @@ final class HomebaseFSTests: XCTestCase {
 }
 
 /** Changes made outside Fen, found by rescanning (decisions.md §5). */
-final class HomebaseWatcherTests: XCTestCase {
+final class TroveWatcherTests: XCTestCase {
 	private var root: URL!
-	private var fs: HomebaseFS!
+	private var fs: TroveFS!
 
 	override func setUpWithError() throws {
 		root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
 		try FileManager.default.createDirectory(at: root.appendingPathComponent("Torts"), withIntermediateDirectories: true)
 		try "a".write(to: root.appendingPathComponent("Torts/Duty.md"), atomically: true, encoding: .utf8)
 		try "b".write(to: root.appendingPathComponent("Gone.md"), atomically: true, encoding: .utf8)
-		fs = try HomebaseFS(root: root)
+		fs = try TroveFS(root: root)
 	}
 
 	override func tearDownWithError() throws {
@@ -318,7 +318,7 @@ final class HomebaseWatcherTests: XCTestCase {
 
 	func testARescanReportsWhatChangedOutsideFen() throws {
 		let got = Got()
-		let w = HomebaseWatcher(fs: fs) { got.events.append(contentsOf: $0) }
+		let w = TroveWatcher(fs: fs) { got.events.append(contentsOf: $0) }
 		w.start()
 		defer { w.stop() }
 		w.rescan()

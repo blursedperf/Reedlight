@@ -1,4 +1,0 @@
-{
-	"about": "Reedlight's example pond. Opening the example again from Reedlight opens this folder rather than replacing it, unless the app has a newer version of the example. Its notes are written with {{example-date:+N}} dates, filled in from the day it is first opened.",
-	"version": 10
-}

@@ -13,4 +13,4 @@ Week 3: inside the cell. Notes taken against the recording: each timestamp jumps
 
 Try it: play the recording, then press **⌥T** (Alt+T) on a new line to add a timestamp where you are. **⌥K** pauses, **⌥J** and **⌥L** skip back and forward, and **⌥,** and **⌥.** slow it down and speed it up.
 
-The recording is a sample made for this pond: quiet, with a chime at each timestamp.
+The recording is a sample made for this trove: quiet, with a chime at each timestamp.

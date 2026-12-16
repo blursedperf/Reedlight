@@ -8,7 +8,7 @@ import { type App, type JettyPlank, Notice, commandLabel, type SearchResult, TFi
 import type { Jetty } from './jetty';
 import { noteActions } from './actions';
 import { openFileIn } from './providers';
-import { filesTree } from './planks/homebase';
+import { filesTree } from './planks/trove';
 import { empty, row, section } from './planks/common';
 import { byName } from './planks/stashes';
 import { ConfirmModal, NameModal, placeName } from '../dialogs';
@@ -16,7 +16,7 @@ import {
 	type CustomPlank, type NoteRule, type PlankElement, type PlanksConfig, describeElement, elementHeading, moveItem, newPlankId, plankId, parsePlanksConfig,
 } from './planks-model';
 import { draggablePath } from './drag';
-import { promptSaveTemplate } from '../homebases';
+import { promptSaveTemplate } from '../troves';
 
 const ELEMENT_ICONS: Record<PlankElement['type'], string> = { commands: 'terminal', files: 'folder-tree', notes: 'list', section: 'panel-top' };
 
@@ -107,7 +107,7 @@ export function registerCustomPlanks(app: App, jetty: Jetty): () => void {
 			}
 			case 'files': {
 				const folder = e.folder ? app.vault.getFolderByPath(e.folder) : app.vault.getRoot();
-				if (!folder) { empty(sec, `${e.folder} is not in this pond.`); return; }
+				if (!folder) { empty(sec, `${e.folder} is not in this trove.`); return; }
 				const key = `${p.id}:${i}`;
 				if (!treeOpen.has(key)) treeOpen.set(key, new Set());
 				filesTree(app, jetty, sec, treeOpen.get(key)!, folder, false);
@@ -172,7 +172,7 @@ export function registerCustomPlanks(app: App, jetty: Jetty): () => void {
 			return it;
 		});
 		items.push(item('arrange:new', 'Change', 'New plank…', 'plus', 'Build one from commands, file trees, note lists and sections', newPlank));
-		items.push(item('arrange:template', 'Change', "Save these planks as a template…", 'layout-list', 'Offered when you create a new pond', () => promptSaveTemplate(app)));
+		items.push(item('arrange:template', 'Change', "Save these planks as a template…", 'layout-list', 'Offered when you create a new trove', () => promptSaveTemplate(app)));
 		if (config.order.length || config.hidden.length) items.push(item('arrange:reset', 'Change', 'Show every plank in its usual order', 'rotate-ccw', 'Your own planks stay', () => save({ ...config, order: [], hidden: [] }).then(arrange)));
 		jetty.showList("Arrange the Jetty's planks", items, { stay: true });
 	};
@@ -224,7 +224,7 @@ export function registerCustomPlanks(app: App, jetty: Jetty): () => void {
 		});
 		const add = (e: PlankElement) => update(pid, (x) => ({ ...x, elements: [...x.elements, e] }));
 		items.push(item('add:commands', 'Add', 'Add commands…', 'terminal', 'Buttons for any command, a plugin\'s too', () => add({ type: 'commands', commands: [] }).then(() => pickCommands(pid, find(pid)!.elements.length - 1))));
-		items.push(item('add:files', 'Add', 'Add a file tree…', 'folder-tree', 'A folder and everything in it, or the whole pond', () => pickFolder('File tree of…', (folder) => add({ type: 'files', folder }).then(() => editContents(pid)), () => editContents(pid))));
+		items.push(item('add:files', 'Add', 'Add a file tree…', 'folder-tree', 'A folder and everything in it, or the whole trove', () => pickFolder('File tree of…', (folder) => add({ type: 'files', folder }).then(() => editContents(pid)), () => editContents(pid))));
 		items.push(item('add:notes', 'Add', 'Add a note list…', 'list', 'Notes in a folder, with a tag, recent, pinned, or matching words', () => pickRule((rule) => add({ type: 'notes', rule }).then(() => editContents(pid)), () => editContents(pid))));
 		items.push(item('add:section', 'Add', 'Add a built-in section…', 'panel-top', 'Stashes, Outline, Authorities, Layout …', () => pickSection((plank) => add({ type: 'section', plank }).then(() => editContents(pid)), () => editContents(pid))));
 		items.push(item('done', 'Add', `Show “${p.title}”`, 'arrow-right', undefined, () => jetty.showPlank(plankId(p))));
@@ -273,7 +273,7 @@ export function registerCustomPlanks(app: App, jetty: Jetty): () => void {
 	const pickFolder = (heading: string, then: (folder: string) => unknown, onBack?: () => void) => {
 		const folders = app.vault.getAllFolders().filter((f) => !f.isRoot() && !f.path.split('/').some((x) => x.startsWith('.'))).sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true, sensitivity: 'base' }));
 		jetty.showList(heading, [
-			item('folder:', 'Folders', 'The whole pond', 'house', undefined, () => then('')),
+			item('folder:', 'Folders', 'The whole trove', 'house', undefined, () => then('')),
 			...folders.map((f) => item(`folder:${f.path}`, 'Folders', f.path.replace(/\//g, ' › '), 'folder', undefined, () => then(f.path))),
 		], { onBack, stay: true });
 	};

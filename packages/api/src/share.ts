@@ -6,7 +6,7 @@ export function canShare(app: App): boolean {
 	return !!app.host.app.shareFile;
 }
 
-/** Open the share sheet for a homebase file. A notice says why if it cannot. */
+/** Open the share sheet for a trove file. A notice says why if it cannot. */
 export async function shareFile(app: App, path: string): Promise<void> {
 	const share = app.host.app.shareFile;
 	if (!share) return;

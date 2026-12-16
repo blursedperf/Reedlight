@@ -1,6 +1,6 @@
 /**
- * Pond (Mod+1, the first plank in every layout): the homebase itself: what is in it, its lock status (locking comes in its own phase),
- * exporting a note with a confirmation step and redaction, and the homebase-wide tools.
+ * Trove (Mod+1, the first plank in every layout): the trove itself: what is in it, its lock status (locking comes in its own phase),
+ * exporting a note with a confirmation step and redaction, and the trove-wide tools.
  */
 import { type App, type JettyPlank, MarkdownRenderer, Component, Modal, Notice, Setting, TFile, TFolder, formatHotkey, isMedia, exportedNotice } from '@fen/api';
 import type { ActionItem, Jetty } from '../jetty';
@@ -42,7 +42,7 @@ class ExportModal extends Modal {
 	override onOpen(): void {
 		const { contentEl } = this;
 		const where = contentEl.createEl('p', { cls: 'setting-item-description' });
-		const say = () => where.setText(`Writes ${this.target} in this pond${this.app.vault.getFileByPath(this.target) ? ', replacing the earlier export' : ''}. Nothing leaves this computer.`);
+		const say = () => where.setText(`Writes ${this.target} in this trove${this.app.vault.getFileByPath(this.target) ? ', replacing the earlier export' : ''}. Nothing leaves this computer.`);
 		say();
 		if (this.app.isEncrypted(this.file)) contentEl.createEl('p', { cls: 'lock-error', text: 'This note is locked. The export will not be encrypted: anyone who can open it can read it.' });
 		new Setting(contentEl).setName('Format').addDropdown((d) => d.addOption('md', 'Markdown').addOption('html', 'HTML').setValue(this.format).onChange((v) => { this.format = v as 'md' | 'html'; say(); }));
@@ -94,11 +94,11 @@ function countFiles(folder: TFolder): number {
 }
 
 let pendingFilesReveal: string | null = null;
-/** Reveal `path` in Homebase › Files the next time it renders. */
-export function revealInHomebaseFiles(path: string): void { pendingFilesReveal = path; }
+/** Reveal `path` in Trove › Files the next time it renders. */
+export function revealInTroveFiles(path: string): void { pendingFilesReveal = path; }
 
 /**
- * The homebase's files and folders as they are on disk (the Files section of Homebase): everything, not only
+ * The trove's files and folders as they are on disk (the Files section of Trove): everything, not only
  * the stashes. Folders first, A–Z; Enter opens a file or opens and closes a folder; → for actions, including
  * marking a folder as a stash or topic. N and F on a row make a new note or folder there (in a folder
  * row's folder, beside a file); hints beside the section's heading show those keys and, clicked, make one where the
@@ -220,14 +220,14 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 	draw(root, 0);
 }
 
-export function homebasePlank(app: App, jetty: Jetty): JettyPlank {
+export function trovePlank(app: App, jetty: Jetty): JettyPlank {
 	const filesOpen = new Set<string>();
 	let followed: string | null = null;
 	const keyFor = (id: string) => { const c = app.commands.findCommand(id); const k = c ? app.commands.hotkeysFor(c)[0] : undefined; return k ? formatHotkey(k) : undefined; };
 	const conflicts = conflictsStore(app);
 	conflicts.on('change', () => { if (jetty.isOpen) void jetty.refreshPlank(); });
 	return {
-		id: 'core:homebase', title: 'Pond', icon: 'house', order: 0, source: 'core',
+		id: 'core:trove', title: 'Trove', icon: 'house', order: 0, source: 'core',
 		render: (el) => {
 			const notes = app.vault.getMarkdownFiles().length;
 			const folders = app.vault.getAllFolders().length;
@@ -254,7 +254,7 @@ export function homebasePlank(app: App, jetty: Jetty): JettyPlank {
 				}
 			}
 
-			// Files: everything in the homebase, opened the way to the open note (once per note).
+			// Files: everything in the trove, opened the way to the open note (once per note).
 			const current = app.workspace.getActiveFile();
 			if (current && current.path !== followed) {
 				followed = current.path;
@@ -286,7 +286,7 @@ export function homebasePlank(app: App, jetty: Jetty): JettyPlank {
 			}
 
 			const file = app.workspace.getActiveFile();
-			const tools = section(el, 'This pond');
+			const tools = section(el, 'This trove');
 			if (file && file.extension === 'md' && !app.isLocked(file)) {
 				row(tools, jetty, `Export “${file.basename}”…`, () => { jetty.close(); new ExportModal(app, file).open(); }, { icon: 'file-output', tip: 'Markdown or HTML, with redaction; asks first' });
 			}
@@ -297,9 +297,9 @@ export function homebasePlank(app: App, jetty: Jetty): JettyPlank {
 			cmd('aglc-citations:show-version-history', 'Version history of this note');
 			cmd('aglc-citations:restore-deleted-note', 'Restore a deleted note');
 			cmd('app:show-in-folder', 'Show this note in the file manager');
-			row(tools, jetty, 'Open the pond folder', () => { void app.host.app.showItemInFolder(''); }, { icon: 'folder-open' });
-			cmd('app:switch-homebase', 'Switch pond…', 'Recent ponds, another folder, or the example');
-			if (app.host.platform === 'win32') cmd('app:refresh-homebase', 'Refresh and nudge sync', 'Wake iCloud Drive and rescan files on disk');
+			row(tools, jetty, 'Open the trove folder', () => { void app.host.app.showItemInFolder(''); }, { icon: 'folder-open' });
+			cmd('app:switch-trove', 'Switch trove…', 'Recent troves, another folder, or the example');
+			if (app.host.platform === 'win32') cmd('app:refresh-trove', 'Refresh and nudge sync', 'Wake iCloud Drive and rescan files on disk');
 			cmd('app:arrange-planks', 'Arrange and customise the Jetty\'s planks…', 'Hide, reorder, or build your own from commands, file trees and note lists');
 			cmd('app:open-settings', 'Settings');
 		},

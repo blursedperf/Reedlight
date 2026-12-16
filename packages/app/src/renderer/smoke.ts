@@ -10,7 +10,7 @@ import { type App, type TFile } from '@fen/api';
 import { type Check, type CheckResult, sleep, startupTimes, WIDE_ONLY } from './smoke/harness';
 import { noteChecks } from './smoke/notes';
 import { mediaChecks } from './smoke/media';
-import { homebaseChecks } from './smoke/homebases';
+import { troveChecks } from './smoke/troves';
 import { editorChecks } from './smoke/editor';
 import { spellingChecks } from './smoke/spelling';
 import { previewChecks } from './smoke/preview';
@@ -48,7 +48,7 @@ export async function runSmoke(app: App): Promise<void> {
 	const { vault } = app;
 	await noteChecks(app, check);
 	await mediaChecks(app, check);
-	await homebaseChecks(app, check);
+	await troveChecks(app, check);
 	await editorChecks(app, check);
 	await spellingChecks(app, check);
 	await previewChecks(app, check);

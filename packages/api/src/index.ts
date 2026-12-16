@@ -55,7 +55,7 @@ export { JettyRegistry, arrangePlanks, type PlankArrangement, type JettyPlank, t
 export { canShare, shareFile, exportedNotice } from './share';
 export { App, Commands, PluginManager, DEFAULT_CONFIG, formatHotkey, type AppConfig } from './app';
 export { SettingsModal } from './settings-modal';
-export { getHost, isConflict, type FormFactor, type HostBridge, type HostFs, type HostStat, type HostEntry, type HostFsEvent, type HostConflict, type HostRefreshResult, type NewHomebaseLayout, type HostPluginInfo, type PluginManifestData } from './host';
+export { getHost, isConflict, type FormFactor, type HostBridge, type HostFs, type HostStat, type HostEntry, type HostFsEvent, type HostConflict, type HostRefreshResult, type NewTroveLayout, type HostPluginInfo, type PluginManifestData } from './host';
 export { baseExtensions, fenHighlight, linkAt } from './cm-setup';
 export { addProperty, editFrontmatter, PROPERTY_TYPES } from './properties-editor';
 export { InputSuggest } from './input-suggest';

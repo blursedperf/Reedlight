@@ -1,6 +1,6 @@
 # Appearance
 
-Open Settings with the **gear** at the bottom left, beside the pond's name. Everything about how Reedlight looks
+Open Settings with the **gear** at the bottom left, beside the trove's name. Everything about how Reedlight looks
 is under **Appearance**.
 
 ![Settings, Appearance](/screenshots/10-settings-appearance.png){.shot}
@@ -54,11 +54,11 @@ A touch screen has a density of its own (Spacious unless you choose).
 
 ## Your own themes and snippets
 
-Themes and CSS snippets are files in your pond:
+Themes and CSS snippets are files in your trove:
 
 ```
-<pond>/.fen/themes/<name>/theme.css
-<pond>/.fen/snippets/<name>.css
+<trove>/.fen/themes/<name>/theme.css
+<trove>/.fen/snippets/<name>.css
 ```
 
 **Create theme** writes a starter `theme.css` with every colour explained, and selects it; after editing, press

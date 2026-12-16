@@ -21,7 +21,7 @@ export function draggablePath(el: HTMLElement, path: string): void {
 	el.addEventListener('dragend', () => el.removeClass('is-dragging'));
 }
 
-/** Let `el` take drops of files and folders, moving them into `folder` ('' for the top of the homebase). */
+/** Let `el` take drops of files and folders, moving them into `folder` ('' for the top of the trove). */
 export function dropIntoFolder(el: HTMLElement, app: App, folder: string): void {
 	el.addEventListener('dragover', (e) => {
 		if (!e.dataTransfer?.types.includes(PATH_TYPE)) return;

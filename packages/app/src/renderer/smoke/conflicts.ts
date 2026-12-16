@@ -6,7 +6,7 @@ import { conflictsStore } from '../conflicts';
 /** The note's name as an editable title above its text. */
 /**
  * A host that guards conflicts (iOS): a save over a change from another device keeps both versions. The desktop
- * host does not guard, so for these checks the app gets a copy of it that does, as HomebaseFS does on iOS:
+ * host does not guard, so for these checks the app gets a copy of it that does, as TroveFS does on iOS:
  * it remembers each file's time when read or written, and refuses a write when the file changed since.
  */
 export async function conflictChecks(app: App, check: CheckFn): Promise<void> {
@@ -80,7 +80,7 @@ export async function conflictChecks(app: App, check: CheckFn): Promise<void> {
 	} finally {
 		setHost(original);
 	}
-	await check('conflicts: a version from another device is announced, shown in Homebase, compared, and both kept', async () => {
+	await check('conflicts: a version from another device is announced, shown in Trove, compared, and both kept', async () => {
 		const file = vault.getFileByPath('Conflict smoke.md') ?? await vault.create('Conflict smoke.md', 'Mine.\n');
 		const version: HostConflict = { id: 'icloud:1:Conflict smoke.md', path: file.path, from: 'Smoke MacBook', mtime: new Date(2026, 10, 27, 9, 5).getTime() };
 		let versions = [version];
@@ -98,7 +98,7 @@ export async function conflictChecks(app: App, check: CheckFn): Promise<void> {
 			await store.refresh();
 			const announced = [...document.querySelectorAll('.notice')].some((n) => /“Conflict smoke” has another version, from Smoke MacBook/.test(n.textContent ?? ''));
 			ui?.open();
-			ui?.showPlank('core:homebase');
+			ui?.showPlank('core:trove');
 			await sleep(200);
 			const sectionShown = [...document.querySelectorAll('.jetty-section-title')].some((t) => /Versions from other devices/.test(t.textContent ?? ''));
 			const rowEl = [...document.querySelectorAll<HTMLElement>('.jetty-item')].find((r) => /Conflict smoke/.test(r.textContent ?? '') && /From Smoke MacBook · 27 Nov/.test(r.textContent ?? ''));

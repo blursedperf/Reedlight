@@ -1,7 +1,7 @@
 /**
- * Serving homebase files over fen://app/vault/: pictures, PDFs, audio, video and captions. Files are
+ * Serving trove files over fen://app/vault/: pictures, PDFs, audio, video and captions. Files are
  * streamed from disk (lecture recordings run to gigabytes) and byte ranges are honoured, which media
- * elements need in order to seek. Everything else in the homebase (notes, scripts, HTML) is refused: the
+ * elements need in order to seek. Everything else in the trove (notes, scripts, HTML) is refused: the
  * page reads notes through the fs bridge, never as URLs.
  *
  * Kept free of Electron so it can be tested with plain Node.
@@ -22,24 +22,24 @@ function existsNoFollow(p: string): boolean {
 }
 
 /**
- * The absolute path of `rel` in the pond at `root` (`real`: the same folder with its links followed), refused if it
- * leaves the pond, also through symlinks. The nearest thing on the path that exists, a symlink included (not
- * followed), must be inside the pond once its links are followed. A symlink that leads nowhere is refused: writing
+ * The absolute path of `rel` in the trove at `root` (`real`: the same folder with its links followed), refused if it
+ * leaves the trove, also through symlinks. The nearest thing on the path that exists, a symlink included (not
+ * followed), must be inside the trove once its links are followed. A symlink that leads nowhere is refused: writing
  * through it (appending, copying) would make its target, wherever that is. The iPhone app checks the same way
- * (HomebaseFS.resolve).
+ * (TroveFS.resolve).
  */
 export async function resolveInside(root: string, real: string, rel: unknown): Promise<string> {
 	if (typeof rel !== 'string' || rel.includes('\0')) throw new Error('Invalid path');
 	const abs = path.resolve(root, rel.replace(/^[/\\]+/, ''));
-	if (!inside(root, abs)) throw new Error(`Path outside the homebase: ${rel}`);
+	if (!inside(root, abs)) throw new Error(`Path outside the trove: ${rel}`);
 	let probe = abs;
 	while (!existsNoFollow(probe) && probe !== root) probe = path.dirname(probe);
 	const found = await fsp.realpath(probe).catch(() => null);
-	if (found === null || !inside(real, found)) throw new Error(`Path outside the homebase: ${rel}`);
+	if (found === null || !inside(real, found)) throw new Error(`Path outside the trove: ${rel}`);
 	return abs;
 }
 
-/** File types served from the homebase, by extension. */
+/** File types served from the trove, by extension. */
 export const VAULT_TYPES: Readonly<Record<string, string>> = {
 	// Pictures
 	'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp',
@@ -55,7 +55,7 @@ export const VAULT_TYPES: Readonly<Record<string, string>> = {
 	'.vtt': 'text/vtt; charset=utf-8',
 };
 
-/** The content type for a homebase path, or null if it is not served. */
+/** The content type for a trove path, or null if it is not served. */
 export function vaultType(rel: string): string | null {
 	return VAULT_TYPES[path.extname(rel).toLowerCase()] ?? null;
 }
@@ -87,7 +87,7 @@ export function parseRange(header: string | null | undefined, size: number): Byt
 	return { start, end };
 }
 
-/** Stream a homebase file of a served type, honouring Range. `abs` must already be checked to lie in the homebase. */
+/** Stream a trove file of a served type, honouring Range. `abs` must already be checked to lie in the trove. */
 export async function serveVaultFile(abs: string, req: { method?: string; headers: { get(name: string): string | null } }): Promise<Response> {
 	const type = vaultType(abs);
 	if (!type) return new Response('Forbidden', { status: 403 });

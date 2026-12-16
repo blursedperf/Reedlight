@@ -1,5 +1,5 @@
 /**
- * The homebase's stash/topic tags (see stashes-model.ts), loaded once from `.fen/stashes.json`
+ * The trove's stash/topic tags (see stashes-model.ts), loaded once from `.fen/stashes.json`
  * saved on every change, and kept right when folders are renamed,
  * moved or deleted. Changes fire `stashes-changed` on the workspace.
  */
@@ -58,7 +58,7 @@ export class StashesStore {
 
 const stores = new WeakMap<App, StashesStore>();
 
-/** The homebase's stash/topic tags (made, and loading, on first use). */
+/** The trove's stash/topic tags (made, and loading, on first use). */
 export function stashesStore(app: App): StashesStore {
 	let s = stores.get(app);
 	if (!s) {

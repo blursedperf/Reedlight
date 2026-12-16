@@ -12,7 +12,7 @@ export function isImage(name: string): boolean {
 
 /**
  * The folder for attachments of the note at `sourcePath`, from the setting "Folder for attachments":
- * a path from the homebase root ("attachments"), "./" for the note's own folder, or "./name" for a
+ * a path from the trove root ("attachments"), "./" for the note's own folder, or "./name" for a
  * folder beside the note.
  */
 export function attachmentFolder(app: App, sourcePath: string): string {

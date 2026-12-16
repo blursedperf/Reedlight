@@ -1,5 +1,5 @@
 /**
- * Fen main process: windows, homebase file access (refused outside the homebase), file watching, and the
+ * Fen main process: windows, trove file access (refused outside the trove), file watching, and the
  * offline guarantees — every network request is cancelled, navigation and new windows are refused, and
  * no permission is ever granted.
  */
@@ -8,13 +8,13 @@ import { existsSync, watch, type FSWatcher } from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { resolveInside, serveVaultFile, vaultType } from './homebase-files';
+import { resolveInside, serveVaultFile, vaultType } from './trove-files';
 import { installExample } from './example';
-import { cloudHomebases, cloudHomebasesFolder } from './icloud';
-import { nudgeHomebase } from './sync-nudge';
+import { cloudTroves, cloudTrovesFolder } from './icloud';
+import { nudgeTrove } from './sync-nudge';
 import { CONFIG_NAME, USER_DATA_NAME } from './user-data';
 import { checkLaunch, type LaunchCheck } from './upgrade';
-import { applyHomebaseLayout, hasHomebaseConfigDir, openWelcomeAtStart, writeGenericPlugins, writeWelcomeNote } from './homebase-layout';
+import { applyTroveLayout, hasTroveConfigDir, openWelcomeAtStart, writeGenericPlugins, writeWelcomeNote } from './trove-layout';
 import { fontsOnce } from './fonts';
 import { acceptsTestRequest, fromMainWindow } from './senders';
 import { withRetry } from './retry';
@@ -28,7 +28,7 @@ const SMOKE = process.argv.includes('--smoke') || SHOTS || BENCH;
 /**
  * Installed copies keep their settings in the folder named before the app became Reedlight ("Fen"), so nothing moves.
  * Run from source (npm start, the smoke runs), the app keeps them in a folder of its own ("Fen Dev"), so trying a
- * change never touches the installed app's: its recent homebases, hotkeys, and the version What's new counts from.
+ * change never touches the installed app's: its recent troves, hotkeys, and the version What's new counts from.
  */
 const FROM_SOURCE = !app.isPackaged;
 app.setPath('userData', path.join(app.getPath('appData'), FROM_SOURCE ? `${USER_DATA_NAME} Dev` : USER_DATA_NAME));
@@ -55,7 +55,7 @@ protocol.registerSchemesAsPrivileged([
 // App settings (outside any vault): recent vaults.
 
 /** The app-wide settings the page may change with app:setConfig. Anything else is the main process's own. */
-const PAGE_SETTINGS = new Set(['hotkeys', 'homebaseTemplates', 'windowFrame']);
+const PAGE_SETTINGS = new Set(['hotkeys', 'troveTemplates', 'windowFrame']);
 
 interface Recent { path: string; name: string; time: number; }
 interface MainConfig { recent: Recent[]; last: string | null; [key: string]: unknown; }
@@ -105,18 +105,18 @@ async function resolvePath(rel: unknown): Promise<string> {
 	return resolveInside(vaultRoot, vaultReal, rel);
 }
 
-/** Whether `p` is a pond the person chose before: the open one, a recent one, or one in Fen's iCloud folder. */
-function knownHomebase(p: unknown): boolean {
+/** Whether `p` is a trove the person chose before: the open one, a recent one, or one in Fen's iCloud folder. */
+function knownTrove(p: unknown): boolean {
 	if (typeof p !== 'string' || !p || p.includes('\0')) return false;
 	const resolved = path.resolve(p);
 	return (!!vaultRoot && resolved === path.resolve(vaultRoot))
 		|| config.recent.some((r) => path.resolve(r.path) === resolved)
-		|| cloudHomebases(cloudHomebasesFolder()).some((h) => path.resolve(h.path) === resolved);
+		|| cloudTroves(cloudTrovesFolder()).some((h) => path.resolve(h.path) === resolved);
 }
 
-/** Whether the person trusted this pond's own plugins on this device (only app:setPondTrusted changes the list). */
-function pondTrusted(root: string): boolean {
-	return Array.isArray(config.trustedPonds) && config.trustedPonds.includes(root);
+/** Whether the person trusted this trove's own plugins on this device (only app:setTroveTrusted changes the list). */
+function troveTrusted(root: string): boolean {
+	return Array.isArray(config.trustedTroves) && config.trustedTroves.includes(root);
 }
 
 function toRel(abs: string): string {
@@ -196,7 +196,7 @@ function startWatching() {
 		});
 		watcher.on('error', (e) => console.error('Watcher error', e));
 	} catch (e) {
-		console.error('Could not watch the pond', e);
+		console.error('Could not watch the trove', e);
 	}
 }
 
@@ -264,7 +264,7 @@ function registerIpc() {
 	handle('fs:remove', async (rel: string) => { const abs = await resolvePath(rel); await withRetry(() => fsp.unlink(abs)); });
 	handle('fs:rmdir', async (rel: string, recursive: boolean) => {
 		const abs = await resolvePath(rel);
-		if (abs === vaultRoot) throw new Error('Cannot remove the pond');
+		if (abs === vaultRoot) throw new Error('Cannot remove the trove');
 		await withRetry(() => fsp.rm(abs, { recursive: !!recursive }));
 	});
 	handle('fs:rename', async (from: string, to: string) => {
@@ -280,7 +280,7 @@ function registerIpc() {
 	});
 	handle('fs:trash', async (rel: string) => {
 		const abs = await resolvePath(rel);
-		if (abs === vaultRoot) throw new Error('Cannot remove the pond');
+		if (abs === vaultRoot) throw new Error('Cannot remove the trove');
 		try { await shell.trashItem(abs); return true; } catch { return false; }
 	});
 
@@ -309,27 +309,27 @@ function registerIpc() {
 	handle('app:getConfig', () => config);
 	// Test runs (smoke, screenshots, benchmark) change settings in memory only: never the user's own file.
 	handle('app:setConfig', async (patch: Record<string, unknown>) => {
-		// Only the app-wide settings the page keeps here. Recent ponds, their access and which ponds are trusted are the
-		// main process's own (app:setPondTrusted), so no script in the page can rewrite them.
+		// Only the app-wide settings the page keeps here. Recent troves, their access and which troves are trusted are the
+		// main process's own (app:setTroveTrusted), so no script in the page can rewrite them.
 		const keys = patch && typeof patch === 'object' ? Object.keys(patch) : [];
 		const refused = keys.filter((k) => !PAGE_SETTINGS.has(k));
 		if (refused.length) throw new Error(`Not a setting the page can change: ${refused.join(', ')}`);
 		for (const k of keys) config[k] = patch[k];
 		if (!SMOKE) await saveConfig();
 	});
-	// Trust the open pond's own plugins on this device, or stop: only the pond that is open, never another.
-	handle('app:setPondTrusted', async (trusted: unknown) => {
-		if (!vaultRoot) throw new Error('No pond is open');
-		const list = Array.isArray(config.trustedPonds) ? config.trustedPonds.filter((p): p is string => typeof p === 'string' && p !== vaultRoot) : [];
-		config.trustedPonds = trusted === true ? [...list, vaultRoot] : list;
+	// Trust the open trove's own plugins on this device, or stop: only the trove that is open, never another.
+	handle('app:setTroveTrusted', async (trusted: unknown) => {
+		if (!vaultRoot) throw new Error('No trove is open');
+		const list = Array.isArray(config.trustedTroves) ? config.trustedTroves.filter((p): p is string => typeof p === 'string' && p !== vaultRoot) : [];
+		config.trustedTroves = trusted === true ? [...list, vaultRoot] : list;
 		if (!SMOKE) await saveConfig();
 	});
-	// Recent homebases, newest first; a folder that has gone is listed as missing so it can be removed.
-	// Recent homebases, then any in the iPhone app's iCloud folder that are not among them yet (made on the iPhone).
+	// Recent troves, newest first; a folder that has gone is listed as missing so it can be removed.
+	// Recent troves, then any in the iPhone app's iCloud folder that are not among them yet (made on the iPhone).
 	handle('app:recent', () => {
 		const recent = config.recent.map((r) => ({ ...r, missing: !existsSync(r.path), current: r.path === vaultRoot }));
 		const known = new Set(config.recent.map((r) => path.resolve(r.path)));
-		const fromCloud = cloudHomebases(cloudHomebasesFolder())
+		const fromCloud = cloudTroves(cloudTrovesFolder())
 			.filter((h) => !known.has(path.resolve(h.path)))
 			.map((h) => ({ path: h.path, name: h.name, time: 0, missing: false, current: h.path === vaultRoot, cloud: true }));
 		return [...recent, ...fromCloud];
@@ -339,53 +339,53 @@ function registerIpc() {
 		if (config.last === p) config.last = vaultRoot;
 		if (!SMOKE) await saveConfig();
 	});
-	// The example homebase: copied into Documents the first time, opened as it is after that.
+	// The example trove: copied into Documents the first time, opened as it is after that.
 	handle('app:openExample', async () => {
-		const dest = await installExample(path.join(APP_DIR, 'example-homebase'), app.getPath('documents'));
+		const dest = await installExample(path.join(APP_DIR, 'example-trove'), app.getPath('documents'));
 		await openVaultAndReload(dest);
 		return dest;
 	});
 	handle('app:chooseVault', async (create: boolean, layout?: unknown) => {
-		// A new homebase: in the iPhone app's iCloud folder first, when there is one, so it is on the iPhone and iPad too.
-		const cloud = create ? cloudHomebasesFolder() : null;
-		const r = await dialog.showOpenDialog(win!, { title: create ? 'Create a pond in a folder' : 'Open a folder as a pond', properties: ['openDirectory', 'createDirectory'], ...(cloud ? { defaultPath: cloud } : {}) });
+		// A new trove: in the iPhone app's iCloud folder first, when there is one, so it is on the iPhone and iPad too.
+		const cloud = create ? cloudTrovesFolder() : null;
+		const r = await dialog.showOpenDialog(win!, { title: create ? 'Create a trove in a folder' : 'Open a folder as a trove', properties: ['openDirectory', 'createDirectory'], ...(cloud ? { defaultPath: cloud } : {}) });
 		const p = r.filePaths[0];
 		if (r.canceled || !p) return false;
-		// A new homebase starts with the layout chosen (Generic by default, or a template; Legal leaves all built-in planks shown).
-		// Opening a plain folder that has never been a Fen homebase before also starts with Generic planks.
+		// A new trove starts with the layout chosen (Generic by default, or a template; Legal leaves all built-in planks shown).
+		// Opening a plain folder that has never been a Fen trove before also starts with Generic planks.
 		if (create) {
 			const chosen = layout === undefined ? 'generic' : layout;
-			if (chosen === 'generic' || (!!chosen && typeof chosen === 'object')) await applyHomebaseLayout(p, chosen as Parameters<typeof applyHomebaseLayout>[1]);
+			if (chosen === 'generic' || (!!chosen && typeof chosen === 'object')) await applyTroveLayout(p, chosen as Parameters<typeof applyTroveLayout>[1]);
 			// Generic starts with the Tasks and Daily planks' plugins on.
 			if (chosen === 'generic') await writeGenericPlugins(p).catch((e: unknown) => console.error('Could not turn on the starting plugins', e));
-			// Every new pond starts with a note on how to use Fen, open, unless its folder has notes already.
+			// Every new trove starts with a note on how to use Fen, open, unless its folder has notes already.
 			if (await writeWelcomeNote(p).catch((e: unknown) => { console.error('Could not write the welcome note', e); return false; })) {
 				await openWelcomeAtStart(p).catch((e: unknown) => console.error('Could not open the welcome note', e));
 			}
-		} else if (!hasHomebaseConfigDir(p)) {
-			await applyHomebaseLayout(p, 'generic');
+		} else if (!hasTroveConfigDir(p)) {
+			await applyTroveLayout(p, 'generic');
 		}
 		await openVaultAndReload(p);
 		return true;
 	});
 	handle('app:openVault', async (p: string) => {
-		// Only a pond the person chose before: one in the recent list or Fen's iCloud folder (the picker adds new ones).
-		if (!knownHomebase(p)) return false;
+		// Only a trove the person chose before: one in the recent list or Fen's iCloud folder (the picker adds new ones).
+		if (!knownTrove(p)) return false;
 		if (!(await statOf(p))) return false;
 		await openVaultAndReload(p);
 		return true;
 	});
-	// Nudge cloud sync and hydrate text/config files in the open homebase or a known recent/cloud homebase.
+	// Nudge cloud sync and hydrate text/config files in the open trove or a known recent/cloud trove.
 	handle('app:refreshVault', async (target?: unknown) => {
 		let dir: string | null = null;
 		if (target === undefined || target === null || target === '') {
 			dir = vaultRoot;
 		} else if (typeof target === 'string' && !target.includes('\0')) {
 			const resolved = path.resolve(target);
-			if (knownHomebase(resolved)) dir = resolved;
+			if (knownTrove(resolved)) dir = resolved;
 		}
 		if (!dir) return { ok: false, nudged: false, filesChecked: 0, failed: 0 };
-		return nudgeHomebase(dir);
+		return nudgeTrove(dir);
 	});
 	handle('app:showItemInFolder', async (rel: string) => { shell.showItemInFolder(await resolvePath(rel)); });
 	handle('clipboard:writeText', (text: string) => { clipboard.writeText(String(text)); });
@@ -465,7 +465,7 @@ async function openVaultAndReload(p: string) {
 }
 
 // -------------------------------------------------------------------------------------------------
-// Serving the app, plugins and homebase files (pictures, PDFs, media: see homebase-files.ts) over fen://app/
+// Serving the app, plugins and trove files (pictures, PDFs, media: see trove-files.ts) over fen://app/
 
 const MIME: Record<string, string> = {
 	'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -477,7 +477,7 @@ const MIME: Record<string, string> = {
 let csp = '';
 /** Pages being printed to PDF, by id (app:printToPdf). */
 const printPages = new Map<string, string>();
-/** Byte-range answers from the homebase: the smoke test needs at least one (media seeking depends on them). */
+/** Byte-range answers from the trove: the smoke test needs at least one (media seeking depends on them). */
 let partialResponses = 0;
 
 async function serve(abs: string, extraHeaders: Record<string, string> = {}): Promise<Response> {
@@ -517,9 +517,9 @@ function registerProtocol() {
 			if (!['main.js', 'styles.css', 'manifest.json'].includes(file) || !/^[a-z0-9][a-z0-9_.-]*$/i.test(id)) return new Response('Forbidden', { status: 403 });
 			const builtin = path.join(BUILTIN_PLUGINS, id, file);
 			if (existsSync(builtin)) return serve(builtin);
-			// A pond's own plugins only once the pond is trusted on this device (app:setPondTrusted): the page checks too,
-			// but this way nothing in it can load an untrusted pond's code by URL.
-			if (vaultRoot && pondTrusted(vaultRoot)) {
+			// A trove's own plugins only once the trove is trusted on this device (app:setTroveTrusted): the page checks too,
+			// but this way nothing in it can load an untrusted trove's code by URL.
+			if (vaultRoot && troveTrusted(vaultRoot)) {
 				const abs = await resolvePath(`.fen/plugins/${id}/${file}`).catch(() => null);
 				if (abs && existsSync(abs)) return serve(abs);
 			}
@@ -624,7 +624,7 @@ function createWindow() {
 	win.setMenuBarVisibility(false);
 	win.once('ready-to-show', () => { startupStep('window shown'); if (!SMOKE) win?.show(); });
 	win.webContents.once('did-finish-load', () => startupStep('page loaded'));
-	// Sleep and screen lock: the renderer locks the homebase (if that setting is on).
+	// Sleep and screen lock: the renderer locks the trove (if that setting is on).
 	const systemLock = () => win?.webContents.send('app:system-lock');
 	powerMonitor.on('suspend', systemLock);
 	powerMonitor.on('lock-screen', systemLock);
@@ -688,10 +688,10 @@ async function finishSmoke(report: Record<string, unknown>) {
 		const leaks = smokeConsole.filter((m) => [PRIVATE_MARKER, 'Folder/Inside', PRIVATE_QUERY].some((s) => m.message.includes(s)));
 		const logsClean = SHOTS || BENCH ? null : leaks.length === 0;
 		if (logsClean === false) exitCode = 1;
-		// The smoke test plays a recording from the homebase; Chromium asks for it in byte ranges.
+		// The smoke test plays a recording from the trove; Chromium asks for it in byte ranges.
 		const mediaRanges = SHOTS || BENCH ? null : partialResponses > 0;
 		if (mediaRanges === false) exitCode = 1;
-		// A test run must not change the user's own settings (recent homebases, hotkeys).
+		// A test run must not change the user's own settings (recent troves, hotkeys).
 		const settingsUntouched = (await fsp.readFile(configFile(), 'utf8').catch(() => null)) === configAtStart;
 		if (!settingsUntouched) exitCode = 1;
 		const out = { ...report, startupMain, mainFetchBlocked, mediaRanges, settingsUntouched, logsClean, logLeaks: leaks.length, blockedRequests: blocked, consoleErrors: errors.map((m) => m.message), screenshot: shot, screenshotError };
@@ -729,7 +729,7 @@ async function captureFrame(): Promise<Electron.NativeImage> {
 }
 
 async function smokeVault(): Promise<string> {
-	// A fixed homebase name, so screenshots are the same from run to run.
+	// A fixed trove name, so screenshots are the same from run to run.
 	const dir = path.join(await fsp.mkdtemp(path.join(os.tmpdir(), 'fen-smoke-')), 'Reedlight demo');
 	await fsp.mkdir(dir);
 	await fsp.writeFile(path.join(dir, 'Welcome.md'), '# Welcome\n\nA note with a [[Second note]] link.[^1]\n\n[^1]: A footnote.\n');
@@ -757,11 +757,11 @@ app.whenReady().then(async () => {
 			.catch((e) => { console.error('The version check at launch failed', e); return null; });
 		if (launch?.save) await saveConfig().catch((e) => console.error('Settings not saved', e));
 	}
-	// --pond=<folder> opens a folder directly (--homebase= and --vault= are accepted too).
-	const arg = process.argv.find((a) => /^--(?:pond|homebase|vault)=/.test(a))?.replace(/^--(?:pond|homebase|vault)=/, '');
+	// --trove=<folder> opens a folder directly.
+	const arg = process.argv.find((a) => /^--trove=/.test(a))?.replace(/^--trove=/, '');
 	if (SMOKE) await setVault(arg ?? (await smokeVault()));
 	else await setVault(arg ?? config.last);
-	startupStep('homebase opened');
+	startupStep('trove opened');
 	createWindow();
 	startupStep('window made');
 	// The run stops itself if it hangs: after 180 s (240 s benchmarking), or `--smoke-limit=<seconds>` (at most 30

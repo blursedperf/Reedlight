@@ -1,0 +1,5 @@
+{
+	"planks": [],
+	"order": ["core:trove", "daily-planner:daily", "task-docket:tasks"],
+	"hidden": []
+}

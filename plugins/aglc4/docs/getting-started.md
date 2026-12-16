@@ -2,11 +2,11 @@
 
 ## Install
 
-AGLC4 Citations comes with Fen and is on in every new homebase. It can be turned off and on under **Settings → Plugins**.
+AGLC4 Citations comes with Fen and is on in every new trove. It can be turned off and on under **Settings → Plugins**.
 
 ## Create the example essay
 
-Open the Jetty (⌘J on a Mac, Super+J on Linux), type `>example essay` and press Enter to run **Create AGLC4 example essay**, or use the button under **Getting started** at the top of the plugin's settings. The plugin adds an essay of about five pages, *Native Title after Mabo: Recognition, Extinguishment and the Limits of the Common Law*, to your pond and opens it. It is a critical analysis essay, correctly cited to AGLC4, with all four heading levels, and many kinds of source: cases, legislation and the *Constitution*, a parliamentary debate, a treaty, books, a chapter in an edited book, a journal article and law reform reports. It also uses signals, short titles, Ibid and `(n X)`, a long quotation and paragraph guides. Nothing is replaced: each run makes a new note, and you can delete it whenever you like.
+Open the Jetty (⌘J on a Mac, Super+J on Linux), type `>example essay` and press Enter to run **Create AGLC4 example essay**, or use the button under **Getting started** at the top of the plugin's settings. The plugin adds an essay of about five pages, *Native Title after Mabo: Recognition, Extinguishment and the Limits of the Common Law*, to your trove and opens it. It is a critical analysis essay, correctly cited to AGLC4, with all four heading levels, and many kinds of source: cases, legislation and the *Constitution*, a parliamentary debate, a treaty, books, a chapter in an edited book, a journal article and law reform reports. It also uses signals, short titles, Ibid and `(n X)`, a long quotation and paragraph guides. Nothing is replaced: each run makes a new note, and you can delete it whenever you like.
 
 The essay is correctly cited, except for its last part, which has citations with mistakes for you to fix. A comment at the top lists what to try; you see it while editing, but it is hidden in Reading view and never exported.
 
@@ -25,5 +25,5 @@ Try these in the example essay:
 ## Next steps
 
 - [Workflows](workflows.md) walks through writing an assignment from start to submission.
-- If you keep other notes in the same homebase, see [Choosing which notes it works in](notes.md) to keep the plugin to your assignments.
+- If you keep other notes in the same trove, see [Choosing which notes it works in](notes.md) to keep the plugin to your assignments.
 - [Settings](settings.md) lists everything you can change, such as the font, line spacing and heading style.

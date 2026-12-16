@@ -27,7 +27,7 @@ function files(dir: string, root = dir, out: string[] = []): string[] {
 	return out;
 }
 
-describe('the example pond', async () => {
+describe('the example trove', async () => {
 	const out = join(tmp, 'built');
 	await buildExample(out);
 	const all = files(out);
@@ -144,8 +144,8 @@ describe('the example pond', async () => {
 		expect(broken).toEqual([]);
 	});
 
-	it('puts the Daily plank after Pond, then Tasks', () => {
-		expect(JSON.parse(readFileSync(join(out, '.fen/planks.json'), 'utf8')).order.slice(0, 3)).toEqual(['core:homebase', 'daily-planner:daily', 'task-docket:tasks']);
+	it('puts the Daily plank after Trove, then Tasks', () => {
+		expect(JSON.parse(readFileSync(join(out, '.fen/planks.json'), 'utf8')).order.slice(0, 3)).toEqual(['core:trove', 'daily-planner:daily', 'task-docket:tasks']);
 	});
 
 	it('opens on notes that exist', () => {
@@ -219,7 +219,7 @@ describe('the guide, from the website', () => {
 		]);
 		expect(slugify('Your notes on your Mac and iPhone (iCloud Drive)')).toBe('your-notes-on-your-mac-and-iphone-icloud-drive');
 		expect(slugify('The / menu')).toBe('the-menu');
-		expect(sitePath('./ponds#a', '/guide/jetty')).toEqual({ path: '/guide/ponds', hash: 'a' });
+		expect(sitePath('./troves#a', '/guide/jetty')).toEqual({ path: '/guide/troves', hash: 'a' });
 		expect(sitePath('/why', '/guide/jetty')).toEqual({ path: '/why', hash: '' });
 		expect(sitePath('../download#checking', '/guide/jetty')).toEqual({ path: '/download', hash: 'checking' });
 		expect(sitePath('#here', '/guide/jetty')).toEqual({ path: '/guide/jetty', hash: 'here' });
@@ -232,15 +232,15 @@ describe('the guide, from the website', () => {
 
 	it('makes links note links, pictures embeds and boxes quotes, and keeps code and pages it does not have as they are', () => {
 		const pages = new Map([
-			['/guide/ponds', { note: '06 Ponds and stashes', headings: new Map([['the-pond-plank', 'The **Pond** plank']]) }],
+			['/guide/troves', { note: '06 Troves and stashes', headings: new Map([['the-trove-plank', 'The **Trove** plank']]) }],
 		]);
 		const pictures = new Set<string>();
 		const page = [
-			'See [ponds](./ponds), [the plank](./ponds#the-pond-plank) and [downloads](/download#checking).',
+			'See [troves](./troves), [the plank](./troves#the-trove-plank) and [downloads](/download#checking).',
 			'',
-			'Type `[x](./ponds)` to link.',
+			'Type `[x](./troves)` to link.',
 			'',
-			'![The plank](/screenshots/32-jetty-homebase.png){.shot}',
+			'![The plank](/screenshots/32-jetty-trove.png){.shot}',
 			'',
 			'::: tip Try it',
 			'Press **⌘J**.',
@@ -253,15 +253,15 @@ describe('the guide, from the website', () => {
 			'<div class="shots">',
 			'',
 			'```markdown',
-			'[x](./ponds)',
+			'[x](./troves)',
 			'```',
 		].join('\n');
 		expect(convertPage(page, '/guide/jetty', pages, pictures)).toBe([
-			`See [[06 Ponds and stashes|ponds]], [[06 Ponds and stashes#The **Pond** plank|the plank]] and [downloads](${WEBSITE}/download#checking).`,
+			`See [[06 Troves and stashes|troves]], [[06 Troves and stashes#The **Trove** plank|the plank]] and [downloads](${WEBSITE}/download#checking).`,
 			'',
-			'Type `[x](./ponds)` to link.',
+			'Type `[x](./troves)` to link.',
 			'',
-			'![[32-jetty-homebase.png]]',
+			'![[32-jetty-trove.png]]',
 			'',
 			'> **Try it**',
 			'>',
@@ -270,10 +270,10 @@ describe('the guide, from the website', () => {
 			'`{{date}}` is filled in.',
 			'',
 			'```markdown',
-			'[x](./ponds)',
+			'[x](./troves)',
 			'```',
 		].join('\n'));
-		expect([...pictures]).toEqual(['32-jetty-homebase.png']);
-		expect(() => convertPage('[x](./ponds#no-such-heading)', '/guide/jetty', pages, new Set())).toThrow(/no heading/);
+		expect([...pictures]).toEqual(['32-jetty-trove.png']);
+		expect(() => convertPage('[x](./troves#no-such-heading)', '/guide/jetty', pages, new Set())).toThrow(/no heading/);
 	});
 });

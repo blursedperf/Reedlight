@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cloudHomebases, cloudHomebasesFolder } from '../src/main/icloud';
+import { cloudTroves, cloudTrovesFolder } from '../src/main/icloud';
 
 describe('the iPhone app\'s iCloud folder on a Mac', () => {
 	const homes: string[] = [];
@@ -12,19 +12,19 @@ describe('the iPhone app\'s iCloud folder on a Mac', () => {
 
 	it('is found on macOS only, and only when iCloud has made it', () => {
 		const h = home();
-		expect(cloudHomebasesFolder('darwin', h)).toBeNull();
+		expect(cloudTrovesFolder('darwin', h)).toBeNull();
 		mkdirSync(folderIn(h), { recursive: true });
-		expect(cloudHomebasesFolder('darwin', h)).toBe(folderIn(h));
-		expect(cloudHomebasesFolder('linux', h)).toBeNull();
+		expect(cloudTrovesFolder('darwin', h)).toBe(folderIn(h));
+		expect(cloudTrovesFolder('linux', h)).toBeNull();
 	});
 
-	it('lists its folders as homebases, not files or hidden folders', () => {
+	it('lists its folders as troves, not files or hidden folders', () => {
 		const f = folderIn(home());
 		mkdirSync(path.join(f, 'Torts'), { recursive: true });
 		mkdirSync(path.join(f, 'Contracts'));
 		mkdirSync(path.join(f, '.Trash'));
 		writeFileSync(path.join(f, 'loose.md'), '');
-		expect(cloudHomebases(f).map((h) => h.name)).toEqual(['Contracts', 'Torts']);
-		expect(cloudHomebases(null)).toEqual([]);
+		expect(cloudTroves(f).map((h) => h.name)).toEqual(['Contracts', 'Torts']);
+		expect(cloudTroves(null)).toEqual([]);
 	});
 });

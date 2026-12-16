@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Performance budgets with 10,000 notes: writes the generated homebase to a temporary folder, runs Fen
+ * Performance budgets with 10,000 notes: writes the generated trove to a temporary folder, runs Fen
  * on it offscreen (--bench) and prints the timings. Run after a build: npm run bench
  * (FEN_APP=<packaged app> times a packaged build instead of the source.)
  */
@@ -22,7 +22,7 @@ const appDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages', '
 // FEN_APP=<path to a packaged Fen> times that instead, as installed (its app.asar), not the source.
 const packaged = process.env.FEN_APP;
 const electron = packaged ?? createRequire(join(appDir, 'package.json'))('electron');
-const args = [...(packaged ? [] : ['.']), '--bench', `--homebase=${dir}`];
+const args = [...(packaged ? [] : ['.']), '--bench', `--trove=${dir}`];
 const xvfb = process.platform === 'linux' && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY;
 const r = spawnSync(xvfb ? 'xvfb-run' : electron, xvfb ? ['-a', electron, ...args] : args, { cwd: appDir, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 rmSync(root, { recursive: true, force: true });

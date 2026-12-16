@@ -19,24 +19,24 @@ struct HostStat: Equatable {
 }
 
 /** An error the page sees; `code` is set for the ones it acts on (`conflict`, from the conflict guard). */
-struct HomebaseError: Error, Equatable {
+struct TroveError: Error, Equatable {
 	let message: String
 	var code: String?
 	init(_ message: String, code: String? = nil) { self.message = message; self.code = code }
 }
 
 /**
- * The homebase on disk: every HostFs call, with the desktop host's behaviour (the fs:* handlers in
+ * The trove on disk: every HostFs call, with the desktop host's behaviour (the fs:* handlers in
  * packages/app/src/main/main.ts) and the checks in docs/mobile/decisions.md §5. Paths are relative to the root,
  * with forward slashes; a path that leaves the root, by name or through a symlink, is refused. Reads and writes go
  * through NSFileCoordinator, and writes are atomic.
  */
-final class HomebaseFS {
+final class TroveFS {
 	let root: URL
 	/** The root with symlinks resolved, for the containment check. */
 	let realRoot: String
 	private let fm = FileManager.default
-	/** For the conflict guard: the modification time Fen last read or wrote, by homebase path. */
+	/** For the conflict guard: the modification time Fen last read or wrote, by trove path. */
 	private var known: [String: Int] = [:]
 	private let knownLock = NSLock()
 	/** How long reading a file waits for iCloud to download it. */
@@ -51,21 +51,21 @@ final class HomebaseFS {
 
 	init(root: URL) throws {
 		let root = root.standardizedFileURL
-		guard let real = Self.realpath(root.path), Self.isFolder(real) else { throw HomebaseError("The pond folder is missing") }
+		guard let real = Self.realpath(root.path), Self.isFolder(real) else { throw TroveError("The trove folder is missing") }
 		self.root = root
 		self.realRoot = real
 	}
 
 	// MARK: Paths
 
-	/** The file URL for a homebase path, or an error if it is not a string, holds NUL, or leaves the root. */
+	/** The file URL for a trove path, or an error if it is not a string, holds NUL, or leaves the root. */
 	func resolve(_ rel: Any?) throws -> URL {
-		guard let rel = rel as? String, !rel.contains("\0") else { throw HomebaseError("Invalid path") }
+		guard let rel = rel as? String, !rel.contains("\0") else { throw TroveError("Invalid path") }
 		var parts: [String] = []
 		for part in rel.drop(while: { $0 == "/" || $0 == "\\" }).split(separator: "/", omittingEmptySubsequences: true) {
 			if part == "." { continue }
 			if part == ".." {
-				guard !parts.isEmpty else { throw HomebaseError("Path outside the homebase: \(rel)") }
+				guard !parts.isEmpty else { throw TroveError("Path outside the trove: \(rel)") }
 				parts.removeLast()
 				continue
 			}
@@ -76,11 +76,11 @@ final class HomebaseFS {
 		// nowhere cannot be resolved, so it is refused too.
 		var probe = url
 		while !Self.exists(probe.path) && probe.path != root.path { probe.deleteLastPathComponent() }
-		guard let real = Self.realpath(probe.path), Self.inside(realRoot, real) else { throw HomebaseError("Path outside the homebase: \(rel)") }
+		guard let real = Self.realpath(probe.path), Self.inside(realRoot, real) else { throw TroveError("Path outside the trove: \(rel)") }
 		return url
 	}
 
-	/** The homebase path of a URL under the root. */
+	/** The trove path of a URL under the root. */
 	func relative(_ url: URL) -> String {
 		String(url.standardizedFileURL.path.dropFirst(root.path.count)).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
 	}
@@ -112,7 +112,7 @@ final class HomebaseFS {
 	}
 
 	private func refuseRoot(_ url: URL) throws {
-		if url.path == root.path { throw HomebaseError("Cannot remove the pond") }
+		if url.path == root.path { throw TroveError("Cannot remove the trove") }
 	}
 
 	// MARK: iCloud downloads
@@ -147,7 +147,7 @@ final class HomebaseFS {
 		startDownload(url)
 		let until = Date().addingTimeInterval(downloadWait)
 		while isPending(url) {
-			if Date() > until { throw HomebaseError("“\(url.lastPathComponent)” is still downloading from iCloud. Try again in a moment.") }
+			if Date() > until { throw TroveError("“\(url.lastPathComponent)” is still downloading from iCloud. Try again in a moment.") }
 			Thread.sleep(forTimeInterval: 0.25)
 		}
 	}
@@ -183,14 +183,14 @@ final class HomebaseFS {
 		let last = known[rel]
 		knownLock.unlock()
 		guard let last, let now = statOf(url), now.mtime != last else { return }
-		throw HomebaseError("“\(rel)” changed on disk since Reedlight read it", code: "conflict")
+		throw TroveError("“\(rel)” changed on disk since Reedlight read it", code: "conflict")
 	}
 
 	// MARK: Coordination
 
 	private func reading<T>(_ url: URL, _ body: (URL) throws -> T) throws -> T {
 		var coordError: NSError?
-		var result: Result<T, Error> = .failure(HomebaseError("Could not read \(relative(url))"))
+		var result: Result<T, Error> = .failure(TroveError("Could not read \(relative(url))"))
 		NSFileCoordinator(filePresenter: nil).coordinate(readingItemAt: url, options: [], error: &coordError) { u in
 			result = Result { try body(u) }
 		}
@@ -200,7 +200,7 @@ final class HomebaseFS {
 
 	private func writing<T>(_ url: URL, _ options: NSFileCoordinator.WritingOptions = .forReplacing, _ body: (URL) throws -> T) throws -> T {
 		var coordError: NSError?
-		var result: Result<T, Error> = .failure(HomebaseError("Could not write \(relative(url))"))
+		var result: Result<T, Error> = .failure(TroveError("Could not write \(relative(url))"))
 		NSFileCoordinator(filePresenter: nil).coordinate(writingItemAt: url, options: options, error: &coordError) { u in
 			result = Result { try body(u) }
 		}
@@ -232,7 +232,7 @@ final class HomebaseFS {
 	}
 
 	/**
-	 * Every file and folder under `rel` (the whole homebase for ""), skipping names that start with "." and symlinks.
+	 * Every file and folder under `rel` (the whole trove for ""), skipping names that start with "." and symlinks.
 	 * Files iCloud has not downloaded are listed `pending`; notes among them start downloading (other files, such as
 	 * recordings, only when opened).
 	 */
@@ -260,7 +260,7 @@ final class HomebaseFS {
 
 	func read(_ rel: Any?) throws -> String {
 		let data = try readBinary(rel)
-		guard let text = String(data: data, encoding: .utf8) else { throw HomebaseError("Not UTF-8 text: \(rel as? String ?? "")") }
+		guard let text = String(data: data, encoding: .utf8) else { throw TroveError("Not UTF-8 text: \(rel as? String ?? "")") }
 		return text
 	}
 
@@ -280,7 +280,7 @@ final class HomebaseFS {
 	@discardableResult
 	func write(_ rel: Any?, _ data: Data) throws -> HostStat {
 		let url = try resolve(rel)
-		if Self.isFolder(url.path) { throw HomebaseError("A folder is there: \(relative(url))") }
+		if Self.isFolder(url.path) { throw TroveError("A folder is there: \(relative(url))") }
 		let path = relative(url)
 		return try writing(url) { u in
 			try check(path, u)
@@ -288,12 +288,12 @@ final class HomebaseFS {
 			let tmp = u.deletingLastPathComponent().appendingPathComponent(".\(u.lastPathComponent).\(UUID().uuidString).fen-tmp")
 			do {
 				try data.write(to: tmp)
-				guard Darwin.rename(tmp.path, u.path) == 0 else { throw HomebaseError("Could not save \(relative(u)): \(String(cString: strerror(errno)))") }
+				guard Darwin.rename(tmp.path, u.path) == 0 else { throw TroveError("Could not save \(relative(u)): \(String(cString: strerror(errno)))") }
 			} catch {
 				try? fm.removeItem(at: tmp)
 				throw error
 			}
-			guard let st = statOf(u) else { throw HomebaseError("Could not save \(relative(u))") }
+			guard let st = statOf(u) else { throw TroveError("Could not save \(relative(u))") }
 			remember(path, st.mtime)
 			return st
 		}
@@ -309,7 +309,7 @@ final class HomebaseFS {
 			defer { try? handle.close() }
 			try handle.seekToEnd()
 			try handle.write(contentsOf: data)
-			guard let st = statOf(u) else { throw HomebaseError("Could not save \(relative(u))") }
+			guard let st = statOf(u) else { throw TroveError("Could not save \(relative(u))") }
 			remember(relative(u), st.mtime)
 			return st
 		}
@@ -334,7 +334,7 @@ final class HomebaseFS {
 	/** Remove a file (not a folder: that is rmdir). */
 	func remove(_ rel: Any?) throws {
 		let url = try resolve(rel)
-		if !Self.isSymlink(url.path) && Self.isFolder(url.path) { throw HomebaseError("A folder, not a file: \(relative(url))") }
+		if !Self.isSymlink(url.path) && Self.isFolder(url.path) { throw TroveError("A folder, not a file: \(relative(url))") }
 		try writing(url, .forDeleting) { try fm.removeItem(at: $0) }
 		forget(relative(url))
 	}
@@ -343,8 +343,8 @@ final class HomebaseFS {
 	func rmdir(_ rel: Any?, recursive: Bool) throws {
 		let url = try resolve(rel)
 		try refuseRoot(url)
-		guard Self.isFolder(url.path) else { throw HomebaseError("Not a folder: \(relative(url))") }
-		if !recursive, !(try fm.contentsOfDirectory(atPath: url.path)).isEmpty { throw HomebaseError("The folder is not empty: \(relative(url))") }
+		guard Self.isFolder(url.path) else { throw TroveError("Not a folder: \(relative(url))") }
+		if !recursive, !(try fm.contentsOfDirectory(atPath: url.path)).isEmpty { throw TroveError("The folder is not empty: \(relative(url))") }
 		try writing(url, .forDeleting) { try fm.removeItem(at: $0) }
 		forget(relative(url))
 	}
@@ -353,14 +353,14 @@ final class HomebaseFS {
 	func rename(_ from: Any?, _ to: Any?) throws {
 		let a = try resolve(from), b = try resolve(to)
 		try refuseRoot(a)
-		guard Self.exists(a.path) else { throw HomebaseError("Not found: \(relative(a))") }
+		guard Self.exists(a.path) else { throw TroveError("Not found: \(relative(a))") }
 		var coordError: NSError?
 		var result: Result<Void, Error> = .success(())
 		let coordinator = NSFileCoordinator(filePresenter: nil)
 		coordinator.coordinate(writingItemAt: a, options: .forMoving, writingItemAt: b, options: .forReplacing, error: &coordError) { ua, ub in
 			result = Result {
 				try fm.createDirectory(at: ub.deletingLastPathComponent(), withIntermediateDirectories: true)
-				guard Darwin.rename(ua.path, ub.path) == 0 else { throw HomebaseError("Could not move \(relative(ua)): \(String(cString: strerror(errno)))") }
+				guard Darwin.rename(ua.path, ub.path) == 0 else { throw TroveError("Could not move \(relative(ua)): \(String(cString: strerror(errno)))") }
 				coordinator.item(at: ua, didMoveTo: ub)
 			}
 		}
@@ -375,7 +375,7 @@ final class HomebaseFS {
 		try write(to, data)
 	}
 
-	/** Move to the trash; where the folder has none, to <homebase>/.trash/. False if neither worked. */
+	/** Move to the trash; where the folder has none, to <trove>/.trash/. False if neither worked. */
 	func trash(_ rel: Any?) throws -> Bool {
 		let url = try resolve(rel)
 		try refuseRoot(url)
@@ -465,27 +465,27 @@ final class HomebaseFS {
 	}
 
 	private func other(_ id: Any?) throws -> Other {
-		guard let id = id as? String else { throw HomebaseError("Not a version") }
+		guard let id = id as? String else { throw TroveError("Not a version") }
 		if id.hasPrefix("syncthing:") {
 			let rel = String(id.dropFirst("syncthing:".count))
-			guard let (original, _) = Self.syncthingOriginal(rel) else { throw HomebaseError("Not a version") }
+			guard let (original, _) = Self.syncthingOriginal(rel) else { throw TroveError("Not a version") }
 			return .syncthing(file: try resolve(rel), original: try resolve(original))
 		}
 		if id.hasPrefix("icloud:") {
 			let rest = id.dropFirst("icloud:".count)
-			guard let colon = rest.firstIndex(of: ":") else { throw HomebaseError("Not a version") }
+			guard let colon = rest.firstIndex(of: ":") else { throw TroveError("Not a version") }
 			let token = String(rest[..<colon]), path = String(rest[rest.index(after: colon)...])
 			let url = try resolve(path)
 			versionLock.lock()
 			let known = versionTokens[token]
 			versionLock.unlock()
-			guard let known, known.path == path else { throw HomebaseError("Not a version") }
+			guard let known, known.path == path else { throw TroveError("Not a version") }
 			// Still one of the note's unresolved versions (settled elsewhere, it is gone).
 			let match = (NSFileVersion.unresolvedConflictVersionsOfItem(at: url) ?? []).first { ($0.persistentIdentifier as! NSObject).isEqual(known.identifier) }
-			guard let match else { throw HomebaseError("That version is not there any more (another device may have settled it)") }
+			guard let match else { throw TroveError("That version is not there any more (another device may have settled it)") }
 			return .icloud(version: match, original: url)
 		}
-		throw HomebaseError("Not a version")
+		throw TroveError("Not a version")
 	}
 
 	/** The other version's text, to compare. */
@@ -495,7 +495,7 @@ final class HomebaseFS {
 		case .syncthing(let file, _): data = try reading(file) { try Data(contentsOf: $0) }
 		case .icloud(let version, _): data = try Self.contents(of: version)
 		}
-		guard let text = String(data: data, encoding: .utf8) else { throw HomebaseError("That version is not text") }
+		guard let text = String(data: data, encoding: .utf8) else { throw TroveError("That version is not text") }
 		return text
 	}
 
@@ -504,7 +504,7 @@ final class HomebaseFS {
 	 * `copyPath`, through the usual path checks). The version not kept is removed; nothing else is touched.
 	 */
 	func resolveConflict(_ id: Any?, keep: String, copyPath: Any?) throws {
-		guard ["mine", "theirs", "both"].contains(keep) else { throw HomebaseError("Keep which?") }
+		guard ["mine", "theirs", "both"].contains(keep) else { throw TroveError("Keep which?") }
 		switch try other(id) {
 		case .syncthing(let file, let original):
 			switch keep {
@@ -514,14 +514,14 @@ final class HomebaseFS {
 				try write(relative(original), data)
 				_ = try trash(relative(file))
 			case "both":
-				guard copyPath is String else { throw HomebaseError("Where should the other version go?") }
+				guard copyPath is String else { throw TroveError("Where should the other version go?") }
 				try rename(relative(file), copyPath)
 			default:
 				_ = try trash(relative(file))
 			}
 		case .icloud(let version, let original):
 			if keep == "both" {
-				guard copyPath is String else { throw HomebaseError("Where should the other version go?") }
+				guard copyPath is String else { throw TroveError("Where should the other version go?") }
 				try write(copyPath, try Self.contents(of: version))
 			}
 			if keep == "theirs" {
@@ -537,7 +537,7 @@ final class HomebaseFS {
 	/** An iCloud version's bytes; a clear error when iCloud has not brought them to this device. */
 	private static func contents(of version: NSFileVersion) throws -> Data {
 		do { return try Data(contentsOf: version.url) } catch {
-			if !version.hasLocalContents { throw HomebaseError("That version has not downloaded to this device yet. Keep Reedlight open on Wi-Fi for a minute and try again") }
+			if !version.hasLocalContents { throw TroveError("That version has not downloaded to this device yet. Keep Reedlight open on Wi-Fi for a minute and try again") }
 			throw error
 		}
 	}

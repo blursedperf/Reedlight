@@ -1,7 +1,7 @@
 /**
  * The search index: in memory only (never written to disk, so it needs no encryption), rebuilt from the
  * notes at start and kept up to date as they change. Locked notes are never added. Pure: no DOM or files,
- * so it is unit-tested and benchmarked with a generated 10,000-note homebase.
+ * so it is unit-tested and benchmarked with a generated 10,000-note trove.
  *
  * Full text: an inverted index from words to the notes containing them; a query's words are matched as
  * prefixes (the last one is usually half typed), and every word must appear. Names and headings: fuzzy

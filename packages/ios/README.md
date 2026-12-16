@@ -7,16 +7,16 @@ plan and its progress are in [docs/mobile/PLAN.md](../../docs/mobile/PLAN.md); d
 | Path | What it is |
 |---|---|
 | `src/boot.ts` | The page's first script: installs `window.fen`, then loads `/renderer.js` |
-| `src/start.ts` | The boot order (host info, the homebase, the bridge, then the renderer) |
+| `src/start.ts` | The boot order (host info, the trove, the bridge, then the renderer) |
 | `src/host.ts` | `window.fen` over `webkit.messageHandlers.fen`, native events, base64 for bytes |
 | `build.mjs` | Builds the page into `Fen/Resources/app/` (git-ignored) for Safari 17 |
 | `Fen/Fen.xcodeproj` | The Xcode project (universal iPhone and iPad, iOS 17 and later; no Swift packages) |
 | `Fen/App/` | App and scene, `PageViewController` (the one `WKWebView`), the Debug-only console relay |
 | `Fen/Scheme/` | `AppFiles` (what each `fen://app/` URL answers) and `FenSchemeHandler` |
 | `Fen/Bridge/` | `Channels` (the answer for each channel) and `Bridge` (the message handler, events to the page) |
-| `Fen/Homebase/` | `HomebaseFS` (the homebase on disk, every `fs:*` call) and `Homebases` (folder bookmarks, the recent list, the example) |
+| `Fen/Trove/` | `TroveFS` (the trove on disk, every `fs:*` call) and `Troves` (folder bookmarks, the recent list, the example) |
 | `Fen/Lockdown/` | The offline content rule list, and the navigation and UI delegate |
-| `FenTests/` | XCTests: paths, routes and headers; channels; the homebase on disk; bookmarks and the recent list |
+| `FenTests/` | XCTests: paths, routes and headers; channels; the trove on disk; bookmarks and the recent list |
 
 ```bash
 npm run build                 # from the repository root: the plugins and the desktop app
@@ -54,7 +54,7 @@ run. For a device, pick a signing team first. In Debug builds the page's console
 
 **`fen://app/`**, from `Resources/app/`: `index.html` (with `renderer/csp.txt` as its
 `Content-Security-Policy` header) and everything else under `renderer/`; `plugins/<id>/<file>` from `plugins/`;
-`vault/<path>` from the open homebase (pictures, PDFs, media and captions only), with byte ranges (206, 416) and
+`vault/<path>` from the open trove (pictures, PDFs, media and captions only), with byte ranges (206, 416) and
 HEAD, sent in pieces so a recording is never held in memory whole.
 
 **Messages** arrive as `{ channel, args }`; the reply is the answer, or an error for a channel it does not know.
@@ -79,4 +79,4 @@ Bytes are base64 strings.
 **Events**: native calls `window.__fenNative.emit(name, payload)` for `fs:events` (`[{ path, stat }]`),
 `app:system-lock`, and `app:before-quit` (payload: a token the page sends back with `app:quit-ready`).
 
-In Debug builds, the launch argument `-openExample` opens the example homebase at start, for simulator runs.
+In Debug builds, the launch argument `-openExample` opens the example trove at start, for simulator runs.

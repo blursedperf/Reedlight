@@ -92,7 +92,7 @@ function block(selector: string, vars: Record<string, string>): string {
 
 /**
  * The app's appearance: light or dark, the palette for each, accent colour, fonts, icon set, an
- * installed CSS theme and CSS snippets. Settings are kept in the homebase's app.json; themes and
+ * installed CSS theme and CSS snippets. Settings are kept in the trove's app.json; themes and
  * snippets are files in `.fen/themes/<name>/theme.css` and `.fen/snippets/<name>.css`.
  */
 /** CSS generic families, used as they are ("system-ui" is the system's font, not a font named so). */
@@ -202,7 +202,7 @@ export class CustomCss extends Events {
 	}
 
 	// ---------------------------------------------------------------------------------------------
-	// CSS themes and snippets (files in the homebase)
+	// CSS themes and snippets (files in the trove)
 
 	/** Find installed themes and snippets, and load the chosen ones. */
 	async load(): Promise<void> {
@@ -225,11 +225,11 @@ export class CustomCss extends Events {
 	}
 
 	/**
-	 * Take the pond's theme and snippets off the page, or put them back. While something must be read exactly as Fen
-	 * draws it (the question whether to trust a pond's own plugins), a pond's CSS must not be able to hide, cover or
+	 * Take the trove's theme and snippets off the page, or put them back. While something must be read exactly as Fen
+	 * draws it (the question whether to trust a trove's own plugins), a trove's CSS must not be able to hide, cover or
 	 * relabel it.
 	 */
-	setPondCssSuspended(suspended: boolean): void {
+	setTroveCssSuspended(suspended: boolean): void {
 		for (const el of [this.themeEl, ...this.snippetEls.values()]) {
 			if (!el) continue;
 			if (suspended) el.detach();

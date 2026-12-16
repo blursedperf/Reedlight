@@ -1,7 +1,7 @@
 /**
  * The cryptography for locked notes, on the platform's Web Crypto (no dependency, works offline):
  * PBKDF2-SHA-256 turns a passphrase (or the recovery key) into a key that wraps a random AES-256-GCM
- * homebase key; notes are sealed with that key in an envelope that other apps show as a short message.
+ * trove key; notes are sealed with that key in an envelope that other apps show as a short message.
  * Pure (no files), so it is unit-tested. See docs/jetty/locking.md.
  */
 
@@ -51,7 +51,7 @@ async function wrap(raw: Bytes, secret: string, iterations: number): Promise<Wra
 	return { salt: toBase64(salt), iv: toBase64(iv), data: toBase64(data) };
 }
 
-/** The raw homebase key, or null if `secret` is wrong (the authentication check fails). */
+/** The raw trove key, or null if `secret` is wrong (the authentication check fails). */
 async function unwrap(w: Wrapped, secret: string, iterations: number): Promise<Bytes | null> {
 	try {
 		const kek = await deriveKey(secret, fromBase64(w.salt), iterations);
@@ -98,7 +98,7 @@ async function importKey(raw: Bytes): Promise<CryptoKey> {
 /** A lock file that asks for a weaker key than Fen makes: changed by something other than Fen, so it is not used. */
 export class WeakLockError extends Error {
 	constructor(iterations: unknown) {
-		super(`This pond's lock file asks for a weaker key than Reedlight ever makes (${String(iterations)} rounds instead of at least ${PBKDF2_ITERATIONS.toLocaleString('en-AU')}), so it may have been changed by someone else. Reedlight will not use it.`);
+		super(`This trove's lock file asks for a weaker key than Reedlight ever makes (${String(iterations)} rounds instead of at least ${PBKDF2_ITERATIONS.toLocaleString('en-AU')}), so it may have been changed by someone else. Reedlight will not use it.`);
 		this.name = 'WeakLockError';
 	}
 }
@@ -109,7 +109,7 @@ function checkStrength(lock: LockFile, min: number): void {
 	if (typeof n !== 'number' || !Number.isSafeInteger(n) || n < min) throw new WeakLockError(n);
 }
 
-/** The homebase key from the passphrase, or null when it is wrong. Throws WeakLockError for a weakened lock file. */
+/** The trove key from the passphrase, or null when it is wrong. Throws WeakLockError for a weakened lock file. */
 export async function unlockWithPassphrase(lock: LockFile, passphrase: string, minIterations = PBKDF2_ITERATIONS): Promise<CryptoKey | null> {
 	checkStrength(lock, minIterations);
 	const raw = await unwrap(lock.passphrase, passphrase, lock.kdf.iterations);
@@ -177,6 +177,6 @@ export async function open(key: CryptoKey, sealed: string): Promise<string> {
 		const plain = await subtle().decrypt({ name: 'AES-GCM', iv: both.slice(0, 12), additionalData: AAD }, key, both.slice(12));
 		return dec.decode(plain);
 	} catch {
-		throw new SealError('This locked note cannot be opened with this pond\'s key, or it was changed outside Reedlight.');
+		throw new SealError('This locked note cannot be opened with this trove\'s key, or it was changed outside Reedlight.');
 	}
 }

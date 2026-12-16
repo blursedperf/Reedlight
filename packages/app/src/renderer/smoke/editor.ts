@@ -129,7 +129,7 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		// An empty value shown as a date once chosen, its YAML unchanged.
 		await kind('status', 'Date');
 		if (!row('status')?.querySelector('input[type="date"]')) problems.push('status not shown as a date');
-		// Kinds are kept for the homebase, as Obsidian keeps them.
+		// Kinds are kept for the trove, as Obsidian keeps them.
 		await sleep(100);
 		const types = (await vault.adapter.exists('.fen/types.json')) ? JSON.parse(await vault.adapter.read('.fen/types.json')) as { types?: Record<string, string> } : {};
 		if (types.types?.status !== 'date' || types.types?.topics !== 'multitext') problems.push(`types.json: ${JSON.stringify(types)}`);
@@ -292,7 +292,7 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length ? problems.join('; ') : true;
 	});
 
-	await check("a pond's own plugin waits until the pond is trusted, then loads", async () => {
+	await check("a trove's own plugin waits until the trove is trusted, then loads", async () => {
 		const problems: string[] = [];
 		const dir = `${app.vault.configDir}/plugins/trust-check`;
 		await app.vault.adapter.mkdir(dir);
@@ -300,34 +300,34 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		await app.vault.adapter.write(`${dir}/main.js`, "import { Plugin } from '@fen/api';\nexport default class extends Plugin { onload() { globalThis.__fenTrustCheck = true; } }\n");
 		const pm = app.plugins;
 		await pm.loadManifests();
-		// iPhone and iPad load only Fen's own plugins, never one kept in a pond: it must not even be listed there.
+		// iPhone and iPad load only Fen's own plugins, never one kept in a trove: it must not even be listed there.
 		if (Platform.isMobileApp) {
 			const listed = pm.source('trust-check');
 			await app.vault.adapter.rmdir(dir, true);
 			await pm.loadManifests();
-			return listed === null || `a pond's own plugin is listed on a phone or tablet (${listed})`;
+			return listed === null || `a trove's own plugin is listed on a phone or tablet (${listed})`;
 		}
 		if (pm.source('trust-check') !== 'vault') problems.push(`the plugin is listed as ${pm.source('trust-check')}`);
-		if (await pm.isPondTrusted()) problems.push('the smoke pond was already trusted');
-		// The main process serves an untrusted pond's plugin files to no one, whatever the page asks for.
+		if (await pm.isTroveTrusted()) problems.push('the smoke trove was already trusted');
+		// The main process serves an untrusted trove's plugin files to no one, whatever the page asks for.
 		await app.vault.adapter.write(`${dir}/styles.css`, '.trust-check { color: red; }');
 		const served = (): Promise<boolean> => new Promise((resolve) => {
 			const link = document.head.createEl('link', { attr: { rel: 'stylesheet', href: `fen://app/plugins/trust-check/styles.css?${Date.now()}` } });
 			link.onload = () => { link.remove(); resolve(true); };
 			link.onerror = () => { link.remove(); resolve(false); };
 		});
-		if (await served()) problems.push("an untrusted pond's plugin file was served");
+		if (await served()) problems.push("an untrusted trove's plugin file was served");
 		pm.waitingForTrust = ['trust-check'];
-		if ((globalThis as { __fenTrustCheck?: boolean }).__fenTrustCheck) problems.push('the plugin ran before the pond was trusted');
+		if ((globalThis as { __fenTrustCheck?: boolean }).__fenTrustCheck) problems.push('the plugin ran before the trove was trusted');
 		await pm.trustAndEnableWaiting();
 		if (!(globalThis as { __fenTrustCheck?: boolean }).__fenTrustCheck) problems.push(`the plugin did not run once trusted (${pm.loadError('trust-check')})`);
-		if (!(await pm.isPondTrusted())) problems.push('the pond is not trusted after saying yes');
-		if (!(await served())) problems.push("a trusted pond's plugin file was not served");
+		if (!(await pm.isTroveTrusted())) problems.push('the trove is not trusted after saying yes');
+		if (!(await served())) problems.push("a trusted trove's plugin file was not served");
 		let refused = false;
-		try { await app.host.app.setConfig({ trustedPonds: ['/anywhere'] }); } catch { refused = true; }
+		try { await app.host.app.setConfig({ trustedTroves: ['/anywhere'] }); } catch { refused = true; }
 		if (!refused) problems.push('the page could write the trusted list');
-		await pm.distrustPond();
-		if (await pm.isPondTrusted()) problems.push('the pond is still trusted after stopping');
+		await pm.distrustTrove();
+		if (await pm.isTroveTrusted()) problems.push('the trove is still trusted after stopping');
 		if ((globalThis as { __fenTrustCheck?: boolean }).__fenTrustCheck && pm.enabledPlugins.has('trust-check')) problems.push('the plugin stayed on after trust was taken back');
 		pm.waitingForTrust = [];
 		await pm.disablePluginAndSave('trust-check');

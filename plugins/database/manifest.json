@@ -3,7 +3,7 @@
 	"name": "Database",
 	"version": "0.1.0",
 	"minAppVersion": "0.33.0",
-	"description": "The pond's notes in a table, by their properties: filter by folder or a property's value, group by a value or folder, sort by any column. Each database is a .base file, the same as Obsidian's Bases.",
+	"description": "The trove's notes in a table, by their properties: filter by folder or a property's value, group by a value or folder, sort by any column. Each database is a .base file, the same as Obsidian's Bases.",
 	"author": "blursedperf",
 	"authorUrl": "https://github.com/blursedperf",
 	"isDesktopOnly": false

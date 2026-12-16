@@ -55,7 +55,7 @@ export async function mediaChecks(app: App, check: CheckFn): Promise<void> {
 		await vault.delete(part);
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('homebase media load and seek; notes are never served', async () => {
+	await check('trove media load and seek; notes are never served', async () => {
 		// 30 s of silence: big enough (480 kB) that seeking needs ranges.
 		const seconds = 30;
 		const file = await vault.createBinary('attachments/Lecture smoke.wav', silentWav(seconds));

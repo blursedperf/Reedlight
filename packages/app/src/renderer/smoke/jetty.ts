@@ -297,8 +297,8 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		optRow('court')?.click();
 		await until(() => !!optRow('PC') || !!optRow('HL'), 2000);
 		const hl = optRow('HL');
-		const pondHL = app.vault.getMarkdownFiles().filter((f) => app.metadataCache.getFileCache(f)?.frontmatter?.court === 'HL').length;
-		if (hl?.querySelector('.jetty-badge')?.textContent !== String(pondHL)) problems.push(`HL badge: ${hl?.querySelector('.jetty-badge')?.textContent} (pond ${pondHL})`);
+		const troveHL = app.vault.getMarkdownFiles().filter((f) => app.metadataCache.getFileCache(f)?.frontmatter?.court === 'HL').length;
+		if (hl?.querySelector('.jetty-badge')?.textContent !== String(troveHL)) problems.push(`HL badge: ${hl?.querySelector('.jetty-badge')?.textContent} (trove ${troveHL})`);
 		hl?.click();
 		await until(() => !!optRow('Donoghue'), 2000);
 		if (!optRow('Donoghue') || !(optRow('Donoghue')?.textContent ?? '').includes('DB smoke')) problems.push(`HL notes: ${optRow('Donoghue')?.textContent}`);
@@ -1158,7 +1158,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		if (!el.querySelector('.markdown-reading-view .block-language-base .database-table')) problems.push('no block in the reading view');
 		if (!el.querySelector('.markdown-reading-view .database-embed .database-table')) problems.push('no embed in the reading view');
 		await view.setMode('source');
-		// The slash menu inserts a block for the note's folder, and embeds a database chosen from the pond.
+		// The slash menu inserts a block for the note's folder, and embeds a database chosen from the trove.
 		const cm = view.editor.cm;
 		const slash = async (query: string) => {
 			view.editor.setValue('Start\n');
@@ -2200,7 +2200,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
-	await check('stashes: only marked folders; existing ones marked in one go; Homebase › Files lists everything and marks', async () => {
+	await check('stashes: only marked folders; existing ones marked in one go; Trove › Files lists everything and marks', async () => {
 		const problems: string[] = [];
 		const store = stashesStore(app);
 		await until(() => store.loaded, 3000);
@@ -2216,7 +2216,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		if (!rowsText().includes('Folder')) problems.push('Folder not in Stashes after marking');
 		const saved = await vault.adapter.read('.fen/stashes.json').catch(() => '');
 		if (!saved.includes('"Folder": "stash"')) problems.push(`stashes.json: ${saved}`);
-		// Homebase › Files: everything, attachments and other files too; a folder marked there joins Stashes.
+		// Trove › Files: everything, attachments and other files too; a folder marked there joins Stashes.
 		press('1', { mod: true });
 		await sleep(120);
 		const files = rowsText();
@@ -2243,7 +2243,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		press('Escape'); press('Escape');
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('homebase files: N and F make a note or folder where you are; hints beside the heading make them where the highlight is', async () => {
+	await check('trove files: N and F make a note or folder where you are; hints beside the heading make them where the highlight is', async () => {
 		const problems: string[] = [];
 		pressJettyKey();
 		press('1', { mod: true });
@@ -2280,7 +2280,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await typeName('A/B');
 		if (vault.getFolderByPath('Folder/A')) problems.push('a name with / was accepted');
 		// N on a folder: the new-note dialog, in that folder.
-		(app as unknown as { jettyUI?: { showPlank(id: string): void } }).jettyUI?.showPlank('core:homebase');
+		(app as unknown as { jettyUI?: { showPlank(id: string): void } }).jettyUI?.showPlank('core:trove');
 		await sleep(150);
 		if (!focusRow('Sub')) problems.push(`no Sub row: ${rowsText().slice(0, 14).join(' | ')}`);
 		press('n');
@@ -2396,11 +2396,11 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const tabEl = (id: string) => document.querySelector<HTMLElement>(`.jetty-tab[data-plank="${id}"]`);
 		// Files: a note onto a folder, then back to the top; a folder onto itself is refused.
 		await vault.create('Drag me.md', 'x');
-		ui.showPlank('core:homebase');
+		ui.showPlank('core:trove');
 		await sleep(150);
 		await drag(rowEl('Drag me'), rowEl('Folder'));
 		if (!vault.getFileByPath('Folder/Drag me.md')) problems.push('the note did not move into Folder');
-		ui.showPlank('core:homebase');
+		ui.showPlank('core:trove');
 		await sleep(150);
 		await drag(rowEl('Folder'), rowEl('Folder'));
 		if (!vault.getFolderByPath('Folder')) problems.push('Folder moved into itself');
@@ -2418,7 +2418,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		// A file dragged from the Jetty into a note: a link.
 		const essay = workspace.getLeavesOfType('markdown').find((l) => (l.view as MarkdownView).file?.basename === 'AGLC4 example essay');
 		if (essay) {
-			ui.showPlank('core:homebase');
+			ui.showPlank('core:trove');
 			await sleep(150);
 			const view = essay.view as MarkdownView;
 			const before = view.editor.getValue();
@@ -2430,17 +2430,17 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		}
 		await vault.delete(vault.getFileByPath('Drag me.md')!);
 		// Tabs: Layout dragged onto the first tab takes its place.
-		ui.showPlank('core:homebase');
+		ui.showPlank('core:trove');
 		await sleep(150);
 		const first = app.jetty.orderedPlanks()[0]!.id;
 		await drag(tabEl('core:layout'), tabEl(first));
 		if (app.jetty.orderedPlanks()[0]?.id !== 'core:layout') problems.push(`tab order: ${app.jetty.orderedPlanks().map((p) => p.id).join(',')}`);
-		// The Arrange list: Homebase dragged onto Stashes.
+		// The Arrange list: Trove dragged onto Stashes.
 		commands.executeCommandById('app:arrange-planks');
 		await sleep(150);
 		const stashesAt = app.jetty.allPlanks().findIndex((p) => p.id === 'core:stashes');
-		await drag(optEl('Pond'), optEl('Stashes'));
-		if (app.jetty.allPlanks().findIndex((p) => p.id === 'core:homebase') !== stashesAt) problems.push(`arranged: ${app.jetty.allPlanks().map((p) => p.id).join(',')}`);
+		await drag(optEl('Trove'), optEl('Stashes'));
+		if (app.jetty.allPlanks().findIndex((p) => p.id === 'core:trove') !== stashesAt) problems.push(`arranged: ${app.jetty.allPlanks().map((p) => p.id).join(',')}`);
 		// A plank's elements: the second dragged onto the first.
 		await vault.adapter.write('.fen/planks.json', JSON.stringify({ planks: [{ id: 'drag-test', title: 'Drag test', elements: [{ type: 'commands', commands: [] }, { type: 'files', folder: '' }] }] }));
 		await app.setConfig('jetty', false);
@@ -2450,10 +2450,10 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(150);
 		rowEl('Customise this plank…')?.click();
 		await sleep(250);
-		await drag(optEl('File tree: the whole pond'), optEl('Commands: 0 commands'));
+		await drag(optEl('File tree: the whole trove'), optEl('Commands: 0 commands'));
 		const saved = await vault.adapter.read('.fen/planks.json');
 		if (!(saved.indexOf('"files"') >= 0 && saved.indexOf('"files"') < saved.indexOf('"commands"'))) problems.push(`elements: ${saved.slice(0, 160)}`);
-		// The Generic layout: Pond, Files and Folders, Layout.
+		// The Generic layout: Trove, Files and Folders, Layout.
 		await vault.adapter.write('.fen/planks.json', JSON.stringify(genericPlanks()));
 		await app.setConfig('jetty', false);
 		await app.setConfig('jetty', true);
@@ -2461,7 +2461,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		// Built-in plugins' planks (Tasks) come after the layout's own.
 		const own = () => app.jetty.orderedPlanks().filter((p) => !p.source?.startsWith('plugin:'));
 		const tabs = own().map((p) => p.id).join(',');
-		if (tabs !== 'core:homebase,custom:files-and-folders,core:layout') problems.push(`generic tabs: ${tabs}`);
+		if (tabs !== 'core:trove,custom:files-and-folders,core:layout') problems.push(`generic tabs: ${tabs}`);
 		ui.showPlank('custom:files-and-folders');
 		await sleep(150);
 		if (!rowEl('Folder')) problems.push('Files and Folders shows no tree');
@@ -2896,7 +2896,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		return (sections.includes('Pinned') && !!folder && expanded && archived && pinFollowed) || `sections=${sections.join('|')} folder=${!!folder} expanded=${expanded} archived=${archived} pin=${pinFollowed}`;
 	});
 
-	await check('homebase: export asks first and redacts', async () => {
+	await check('trove: export asks first and redacts', async () => {
 		await openEssay();
 		pressJettyKey();
 		press('1', { mod: true });
@@ -3079,7 +3079,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const citing = titles().sort().join('|');
 		if (!citing.includes('Journey brief') || !citing.includes('Journey essay')) steps.push(`citing (${citing})`);
 		press('Escape'); press('Escape'); press('Escape');
-		// 5. Locking the homebase comes with the locking phase: the Homebase plank says so.
+		// 5. Locking the trove comes with the locking phase: the Trove plank says so.
 		for (const t of [...workspace.rootTabs()].slice(1)) for (const l of [...t.children]) l.detach();
 		for (const n of ['Journey brief', 'Journey essay']) { const f = vault.getMarkdownFiles().find((x) => x.basename === n); if (f) await vault.trash(f, true); }
 		await sleep(100);

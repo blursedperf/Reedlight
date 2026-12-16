@@ -8,7 +8,7 @@ import { registerMentionAction } from './actions';
 import { authoritiesPlank } from './planks/authorities';
 import { citePlank } from './planks/cite';
 import { currentNote, jumpTo } from './planks/common';
-import { homebasePlank } from './planks/homebase';
+import { trovePlank } from './planks/trove';
 import { layoutPlank } from './planks/layout';
 import { outlinePlank } from './planks/outline';
 import { stashesPlank } from './planks/stashes';
@@ -22,7 +22,7 @@ export function registerCorePlanks(app: App, jetty: Jetty): () => void {
 		app.jetty.addPlank(outlinePlank(app, jetty)),
 		app.jetty.addPlank(stashesPlank(app, jetty)),
 		app.jetty.addPlank(cite),
-		app.jetty.addPlank(homebasePlank(app, jetty)),
+		app.jetty.addPlank(trovePlank(app, jetty)),
 		app.jetty.addPlank(layoutPlank(app, jetty)),
 		app.jetty.addSearchProvider({
 			id: 'core:authorities', title: 'Authorities in this note', prefixes: ['@', ''], source: 'core',

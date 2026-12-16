@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { applyHomebaseLayout, hasHomebaseConfigDir, openWelcomeAtStart, writeGenericPlugins, writeWelcomeNote } from '../src/main/homebase-layout';
+import { applyTroveLayout, hasTroveConfigDir, openWelcomeAtStart, writeGenericPlugins, writeWelcomeNote } from '../src/main/trove-layout';
 import { welcomeLayoutFile, welcomeNote } from '../src/renderer/welcome-note';
 import { type PlanksConfig, describeTemplate, genericPlanks, parsePlanksConfig, parseTemplates, safeFolders, templateFolders, withTemplate } from '../src/renderer/jetty/planks-model';
 import { moveTarget } from '../src/renderer/jetty/drag-paths';
@@ -10,35 +10,35 @@ import { moveTarget } from '../src/renderer/jetty/drag-paths';
 const tmp = mkdtempSync(join(tmpdir(), 'fen-layout-'));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
-describe('homebase layouts', () => {
-	it('Generic: Pond first, then Files and Folders and Layout, the rest hidden; it reads back as written', () => {
+describe('trove layouts', () => {
+	it('Generic: Trove first, then Files and Folders and Layout, the rest hidden; it reads back as written', () => {
 		const g = genericPlanks();
-		expect(g.order).toEqual(['core:homebase', 'custom:files-and-folders', 'core:layout']);
+		expect(g.order).toEqual(['core:trove', 'custom:files-and-folders', 'core:layout']);
 		expect(g.hidden.sort()).toEqual(['core:authorities', 'core:cite', 'core:outline', 'core:stashes']);
 		expect(parsePlanksConfig(JSON.stringify(g))).toEqual(g);
 	});
-	it('a pond still in the old Generic order gets Pond first; an order chosen by hand is kept', () => {
-		const old = { ...genericPlanks(), order: ['custom:files-and-folders', 'core:homebase', 'core:layout'] };
-		expect(parsePlanksConfig(JSON.stringify(old)).order).toEqual(['core:homebase', 'custom:files-and-folders', 'core:layout']);
-		const mine = { ...genericPlanks(), order: ['core:layout', 'custom:files-and-folders', 'core:homebase'] };
-		expect(parsePlanksConfig(JSON.stringify(mine)).order).toEqual(['core:layout', 'custom:files-and-folders', 'core:homebase']);
+	it('a trove still in the old Generic order gets Trove first; an order chosen by hand is kept', () => {
+		const old = { ...genericPlanks(), order: ['custom:files-and-folders', 'core:trove', 'core:layout'] };
+		expect(parsePlanksConfig(JSON.stringify(old)).order).toEqual(['core:trove', 'custom:files-and-folders', 'core:layout']);
+		const mine = { ...genericPlanks(), order: ['core:layout', 'custom:files-and-folders', 'core:trove'] };
+		expect(parsePlanksConfig(JSON.stringify(mine)).order).toEqual(['core:layout', 'custom:files-and-folders', 'core:trove']);
 	});
-	it('writes the Generic planks into a new homebase, never over planks already there; Legal writes nothing', async () => {
+	it('writes the Generic planks into a new trove, never over planks already there; Legal writes nothing', async () => {
 		const generic = join(tmp, 'generic');
 		mkdirSync(generic);
-		expect(await applyHomebaseLayout(generic, 'generic')).toBe(true);
+		expect(await applyTroveLayout(generic, 'generic')).toBe(true);
 		expect(parsePlanksConfig(readFileSync(join(generic, '.fen', 'planks.json'), 'utf8'))).toEqual(genericPlanks());
 		const own = join(tmp, 'own');
 		mkdirSync(join(own, '.fen'), { recursive: true });
 		writeFileSync(join(own, '.fen', 'planks.json'), '{"hidden":["core:cite"]}');
-		expect(await applyHomebaseLayout(own, 'generic')).toBe(false);
+		expect(await applyTroveLayout(own, 'generic')).toBe(false);
 		expect(readFileSync(join(own, '.fen', 'planks.json'), 'utf8')).toBe('{"hidden":["core:cite"]}');
 		const legal = join(tmp, 'legal');
 		mkdirSync(legal);
-		expect(await applyHomebaseLayout(legal, 'legal')).toBe(false);
+		expect(await applyTroveLayout(legal, 'legal')).toBe(false);
 		expect(existsSync(join(legal, '.fen'))).toBe(false);
-		expect(hasHomebaseConfigDir(legal)).toBe(false);
-		expect(hasHomebaseConfigDir(generic)).toBe(true);
+		expect(hasTroveConfigDir(legal)).toBe(false);
+		expect(hasTroveConfigDir(generic)).toBe(true);
 	});
 });
 
@@ -52,13 +52,13 @@ const week: PlanksConfig = {
 };
 
 describe('the welcome note', () => {
-	it('is written into a new pond with no notes, with its date, and never over a note or into a folder of notes', async () => {
+	it('is written into a new trove with no notes, with its date, and never over a note or into a folder of notes', async () => {
 		const fresh = join(tmp, 'fresh');
 		mkdirSync(join(fresh, '.fen'), { recursive: true });
 		expect(await writeWelcomeNote(fresh, '2026-12-09')).toBe(true);
 		const text = readFileSync(join(fresh, 'Welcome.md'), 'utf8');
 		expect(text).toBe(welcomeNote('2026-12-09'));
-		expect(text).toMatch(/^---\ntags:\n {2}- getting-started\n[\s\S]*started: 2026-12-09\n---\n\nThis pond is a folder of plain Markdown notes/);
+		expect(text).toMatch(/^---\ntags:\n {2}- getting-started\n[\s\S]*started: 2026-12-09\n---\n\nThis trove is a folder of plain Markdown notes/);
 		expect(text).toContain('```base\nviews:');
 		expect(await writeWelcomeNote(fresh)).toBe(false);
 		const used = join(tmp, 'used');
@@ -68,7 +68,7 @@ describe('the welcome note', () => {
 		expect(existsSync(join(used, 'Welcome.md'))).toBe(false);
 	});
 
-	it('is what a new pond opens at, never over a saved layout', async () => {
+	it('is what a new trove opens at, never over a saved layout', async () => {
 		const fresh = join(tmp, 'opens');
 		mkdirSync(fresh);
 		expect(await openWelcomeAtStart(fresh)).toBe(true);
@@ -81,7 +81,7 @@ describe('the welcome note', () => {
 	});
 });
 
-describe('a new Generic pond', () => {
+describe('a new Generic trove', () => {
 	it('starts with Tasks and Daily Planner turned on, never over a plugins file', async () => {
 		const fresh = join(tmp, 'generic-plugins');
 		mkdirSync(fresh);
@@ -95,7 +95,7 @@ describe('a new Generic pond', () => {
 	});
 });
 
-describe('homebase templates', () => {
+describe('trove templates', () => {
 	it('reads the setting, leaving out what it does not understand and later names that repeat', () => {
 		const list = parseTemplates([{ name: ' Semester ', planks: week }, { name: 'semester', planks: {} }, { name: '' }, null, 'x', { name: 'Bare' }]);
 		expect(list.map((t) => t.name)).toEqual(['Semester', 'Bare']);
@@ -118,19 +118,19 @@ describe('homebase templates', () => {
 		expect(describeTemplate({ name: 'S', planks: week })).toBe('Your planks: My week, Everything · 2 hidden · makes 2 folders');
 		expect(describeTemplate({ name: 'L', planks: { planks: [], order: [], hidden: [] } })).toBe('The built-in planks');
 	});
-	it("writes a template's planks and folders into a new homebase, never over planks already there", async () => {
+	it("writes a template's planks and folders into a new trove, never over planks already there", async () => {
 		const dir = join(tmp, 'template');
 		mkdirSync(dir);
-		expect(await applyHomebaseLayout(dir, { planks: JSON.stringify({ ...week, extra: 1 }), folders: ['Torts/Cases', 'Contracts', '../outside', '.fen/x'] })).toBe(true);
+		expect(await applyTroveLayout(dir, { planks: JSON.stringify({ ...week, extra: 1 }), folders: ['Torts/Cases', 'Contracts', '../outside', '.fen/x'] })).toBe(true);
 		expect(parsePlanksConfig(readFileSync(join(dir, '.fen', 'planks.json'), 'utf8'))).toEqual(week);
 		expect(existsSync(join(dir, 'Torts', 'Cases')) && existsSync(join(dir, 'Contracts'))).toBe(true);
 		expect(existsSync(join(tmp, 'outside')) || existsSync(join(dir, '.fen', 'x'))).toBe(false);
 		const own = join(tmp, 'own-template');
 		mkdirSync(join(own, '.fen'), { recursive: true });
 		writeFileSync(join(own, '.fen', 'planks.json'), '{}');
-		expect(await applyHomebaseLayout(own, { planks: JSON.stringify(week), folders: ['Torts'] })).toBe(false);
+		expect(await applyTroveLayout(own, { planks: JSON.stringify(week), folders: ['Torts'] })).toBe(false);
 		expect(existsSync(join(own, 'Torts'))).toBe(false);
-		expect(await applyHomebaseLayout(join(tmp, 'none'), null as never)).toBe(false);
+		expect(await applyTroveLayout(join(tmp, 'none'), null as never)).toBe(false);
 	});
 });
 

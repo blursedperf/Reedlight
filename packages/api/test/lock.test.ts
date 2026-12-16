@@ -59,7 +59,7 @@ describe('locking: sealed notes', () => {
 		expect(a).not.toBe(b);
 		expect(isSealed('# Plain note')).toBe(false);
 	});
-	it('refuses another homebase\'s key and altered files', async () => {
+	it('refuses another trove\'s key and altered files', async () => {
 		const one = await createLock('p', IT);
 		const two = await createLock('p', IT);
 		const sealed = await seal(one.key, 'text');

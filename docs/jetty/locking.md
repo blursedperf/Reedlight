@@ -18,10 +18,10 @@ Decided with the user on 2026-11-25. Notes and folders can be locked; locked not
 
 ## How it works
 
-- **Key**: a random 256-bit homebase key encrypts notes (AES-GCM, a fresh 96-bit IV per write).
+- **Key**: a random 256-bit trove key encrypts notes (AES-GCM, a fresh 96-bit IV per write).
 - **Passphrase**: PBKDF2-SHA-256, 600,000 iterations, a random 16-byte salt, gives a key that wraps the
-  homebase key (AES-GCM). A wrong passphrase fails the authentication check; nothing is compared directly.
-- **Recovery key**: 200 random bits shown as 8 groups of 5 letters and digits (no 0, O, 1 or I); it wraps the homebase key
+  trove key (AES-GCM). A wrong passphrase fails the authentication check; nothing is compared directly.
+- **Recovery key**: 200 random bits shown as 8 groups of 5 letters and digits (no 0, O, 1 or I); it wraps the trove key
   the same way (its own salt). Using it lets you set a new passphrase.
 - **`.fen/lock.json`**: format version, KDF parameters, the two wrapped keys, and the lists of locked
   folders. No note names beyond the locked folders' paths; no key or passphrase.
@@ -66,14 +66,14 @@ off.** The passphrase stays the way in that always works; Face ID is a quicker w
   on this device**.
 - Locked, the unlock prompt shows Face ID first; **Use passphrase** is always beside it. Cancelling Face ID
   leaves the passphrase field.
-- It is per device and per homebase: the Mac, another iPhone and other homebases are untouched. Nothing about it
-  goes into the homebase or syncs.
+- It is per device and per trove: the Mac, another iPhone and other troves are untouched. Nothing about it
+  goes into the trove or syncs.
 - Fen still locks on leaving (when that is on), after the idle time and on closing; Face ID only makes
   unlocking again quicker.
 
 ### How it works
 
-- **Keychain item**, one per homebase on this device: the 256-bit homebase key itself, stored by the Swift
+- **Keychain item**, one per trove on this device: the 256-bit trove key itself, stored by the Swift
   shell with an access control of **`.biometryCurrentSet`** and accessibility
   **`kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly`**. So:
   - only a face or finger enrolled *when the item was made* can read it (a new face or finger enrolled later
@@ -82,29 +82,29 @@ off.** The passphrase stays the way in that always works; Face ID is a quicker w
     passcode deletes it;
   - **the device passcode does not open it** (no `.devicePasscode` / `.userPresence`): someone who knows the
     phone's passcode cannot reach locked notes. The fallback button is Fen's own passphrase.
-  The item's account is the homebase's place (its bookmark id), and its label says what it is, not which notes.
+  The item's account is the trove's place (its bookmark id), and its label says what it is, not which notes.
 - **Enrolling** happens straight after a passphrase unlock, the one moment the page holds the raw key (in
   `unlockWithPassphrase`, before it is imported as a non-extractable `CryptoKey` and wiped). The page passes the
   raw key over the bridge once; native stores it; the page wipes its copy. The `CryptoKey` stays
   non-extractable, as now.
 - **Unlocking**: native reads the item (iOS shows Face ID), hands the raw key to the page, which imports it and
   wipes the bytes. The page then **checks it is the right key** by decrypting one sealed note; if that fails (the
-  homebase's locking was removed and set up again, so its key changed), the item is deleted and the passphrase is
-  asked for. A passphrase change or recovery keeps the same homebase key, so the item stays good.
-- **Forgetting**: "Forget Face ID on this device", removing locking from the homebase, and forgetting the
-  homebase on this device all delete the item.
+  trove's locking was removed and set up again, so its key changed), the item is deleted and the passphrase is
+  asked for. A passphrase change or recovery keeps the same trove key, so the item stays good.
+- **Forgetting**: "Forget Face ID on this device", removing locking from the trove, and forgetting the
+  trove on this device all delete the item.
 - **Bridge channels** (page ↔ Swift; only the main frame at fen://app/, as every channel):
   `lock:biometry` (what the device has: none, Face ID, Touch ID), `lock:biometryEnrol(raw)`,
   `lock:biometryUnlock()` → the raw key, or null when cancelled or gone, and `lock:biometryForget()`. Each acts
-  on the open homebase only; the page never names another.
+  on the open trove only; the page never names another.
 - `NSFaceIDUsageDescription`: "Fen uses Face ID to unlock your locked notes."
 - Desktop is unchanged. (Touch ID on a Mac could use the same design later.)
 
 ### What it does not change, and what it adds
 
-- The lock file, the note format and the passphrase and recovery key are untouched: a homebase opened on a
+- The lock file, the note format and the passphrase and recovery key are untouched: a trove opened on a
   device without Face ID, or on the Mac, works exactly as now.
-- **Added exposure**: the homebase key is in the device's Keychain, behind the Secure Enclave's biometric check,
+- **Added exposure**: the trove key is in the device's Keychain, behind the Secure Enclave's biometric check,
   instead of only in memory while unlocked. Someone who can get past Face ID on this device (or run code as
   Fen on a compromised device) can unlock. This is the same trade that banking and password apps make, and
   it is opt-in.

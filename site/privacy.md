@@ -23,11 +23,11 @@ offline, or sitting in an offline exam. So it does not just avoid going online: 
 Nothing in Reedlight can reach the internet, but your notes can still travel the ways you set up yourself, and so can
 anything written into them:
 
-- **Sync.** If a pond is in iCloud Drive, Dropbox, OneDrive or a Syncthing folder, whatever is saved in it goes
+- **Sync.** If a trove is in iCloud Drive, Dropbox, OneDrive or a Syncthing folder, whatever is saved in it goes
   wherever that service sends it, including to anyone the folder is shared with.
-- **Plugins you trust.** A plugin kept in a pond runs only once you trust that pond on your device. Once it runs, it
-  can read every note in the pond and what you copy to the clipboard, and it can write into the pond; with syncing,
-  what it writes leaves with the pond. So trust a pond's plugins only if you made the pond or trust whoever did.
+- **Plugins you trust.** A plugin kept in a trove runs only once you trust that trove on your device. Once it runs, it
+  can read every note in the trove and what you copy to the clipboard, and it can write into the trove; with syncing,
+  what it writes leaves with the trove. So trust a trove's plugins only if you made the trove or trust whoever did.
   Reedlight's built-in plugins are part of Reedlight and checked like the rest of it.
 
 ## How it is checked

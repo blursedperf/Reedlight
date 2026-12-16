@@ -16,7 +16,7 @@ import {
 	formatTimeBlockLine,
 	insertUnderHeading,
 	parseDailyNote,
-	parsePondTasks,
+	parseTroveTasks,
 	renderTemplate,
 	toggleLineCheck,
 } from './parser';
@@ -28,7 +28,7 @@ export interface DaySummary {
 	locked: boolean;
 	blocks: TimeBlock[];
 	dailyTasks: PlannerTask[];
-	pondTasks: PlannerTask[];
+	troveTasks: PlannerTask[];
 	overdueTasks: PlannerTask[];
 	notesMarkdown: string;
 	totalItems: number;
@@ -44,7 +44,7 @@ export class DailyPlannerStore {
 	/** Parsed daily note data by ISO date (only unlocked notes). */
 	private dailyData = new Map<string, DailyNoteData>();
 	/** Dated tasks from non-daily notes, keyed by vault path. */
-	private pondTasksByPath = new Map<string, PlannerTask[]>();
+	private troveTasksByPath = new Map<string, PlannerTask[]>();
 	/** Ready flag after initial vault scan completes. */
 	public ready = false;
 
@@ -58,11 +58,11 @@ export class DailyPlannerStore {
 		return { schedule: s.scheduleHeading, tasks: s.tasksHeading, notes: s.notesHeading };
 	}
 
-	/** Full rescan of the pond (on load, settings change, or lock change). */
+	/** Full rescan of the trove (on load, settings change, or lock change). */
 	async rebuild(): Promise<void> {
 		const nextFiles = new Map<string, TFile>();
 		const nextData = new Map<string, DailyNoteData>();
-		const nextPond = new Map<string, PlannerTask[]>();
+		const nextTrove = new Map<string, PlannerTask[]>();
 		const s = this.getSettings();
 		const headings = this.headings();
 
@@ -79,14 +79,14 @@ export class DailyPlannerStore {
 			if (dailyIso) {
 				nextData.set(dailyIso, parseDailyNote(content, file.path, s.defaultBlockMinutes, headings));
 			} else {
-				const tasks = parsePondTasks(content, file.path);
-				if (tasks.length) nextPond.set(file.path, tasks);
+				const tasks = parseTroveTasks(content, file.path);
+				if (tasks.length) nextTrove.set(file.path, tasks);
 			}
 		}
 
 		this.dailyFiles = nextFiles;
 		this.dailyData = nextData;
-		this.pondTasksByPath = nextPond;
+		this.troveTasksByPath = nextTrove;
 		this.ready = true;
 	}
 
@@ -108,16 +108,16 @@ export class DailyPlannerStore {
 			}
 		} else {
 			if (this.app.isLocked(file)) {
-				this.pondTasksByPath.delete(file.path);
+				this.troveTasksByPath.delete(file.path);
 				return;
 			}
 			try {
 				const content = await this.app.vault.cachedRead(file);
-				const tasks = parsePondTasks(content, file.path);
-				if (tasks.length) this.pondTasksByPath.set(file.path, tasks);
-				else this.pondTasksByPath.delete(file.path);
+				const tasks = parseTroveTasks(content, file.path);
+				if (tasks.length) this.troveTasksByPath.set(file.path, tasks);
+				else this.troveTasksByPath.delete(file.path);
 			} catch {
-				this.pondTasksByPath.delete(file.path);
+				this.troveTasksByPath.delete(file.path);
 			}
 		}
 	}
@@ -132,7 +132,7 @@ export class DailyPlannerStore {
 				this.dailyData.delete(dailyIso);
 			}
 		}
-		this.pondTasksByPath.delete(path);
+		this.troveTasksByPath.delete(path);
 	}
 
 	getDailyFile(iso: string): TFile | null {
@@ -204,8 +204,8 @@ export class DailyPlannerStore {
 			const openTasks = data.tasks.some((t) => t.status !== 'done' && t.status !== 'cancelled');
 			if (openBlocks || openTasks) out.add(iso);
 		}
-		if (this.getSettings().showPondTasks) {
-			for (const tasks of this.pondTasksByPath.values()) {
+		if (this.getSettings().showTroveTasks) {
+			for (const tasks of this.troveTasksByPath.values()) {
 				for (const t of tasks) {
 					if (t.status === 'done' || t.status === 'cancelled') continue;
 					if (t.due) out.add(t.due);
@@ -216,32 +216,32 @@ export class DailyPlannerStore {
 		return out;
 	}
 
-	/** Combined summary of schedule blocks, daily tasks, pond due tasks, overdue tasks, and notes for `iso`. */
+	/** Combined summary of schedule blocks, daily tasks, trove due tasks, overdue tasks, and notes for `iso`. */
 	getDaySummary(iso: string, today: string = isoDate()): DaySummary {
 		const file = this.getDailyFile(iso);
 		const locked = Boolean(file && this.app.isLocked(file));
 		const data = locked ? undefined : this.dailyData.get(iso);
 
-		const pondTasks: PlannerTask[] = [];
+		const troveTasks: PlannerTask[] = [];
 		const overdueTasks: PlannerTask[] = [];
 
-		if (this.getSettings().showPondTasks) {
-			for (const list of this.pondTasksByPath.values()) {
+		if (this.getSettings().showTroveTasks) {
+			for (const list of this.troveTasksByPath.values()) {
 				for (const t of list) {
 					if (t.due === iso || t.scheduled === iso) {
-						pondTasks.push(t);
+						troveTasks.push(t);
 					} else if (iso === today && t.due && t.due < today && t.status !== 'done' && t.status !== 'cancelled') {
 						overdueTasks.push(t);
 					}
 				}
 			}
-			pondTasks.sort((a, b) => Number(a.status === 'done') - Number(b.status === 'done') || b.priority - a.priority || a.path.localeCompare(b.path));
+			troveTasks.sort((a, b) => Number(a.status === 'done') - Number(b.status === 'done') || b.priority - a.priority || a.path.localeCompare(b.path));
 			overdueTasks.sort((a, b) => (a.due ?? '').localeCompare(b.due ?? '') || b.priority - a.priority);
 		}
 
 		const blocks = data?.blocks ?? [];
 		const dailyTasks = data?.tasks ?? [];
-		const pondDone = pondTasks.filter((t) => t.status === 'done').length;
+		const troveDone = troveTasks.filter((t) => t.status === 'done').length;
 
 		return {
 			iso,
@@ -249,11 +249,11 @@ export class DailyPlannerStore {
 			locked,
 			blocks,
 			dailyTasks,
-			pondTasks,
+			troveTasks,
 			overdueTasks,
 			notesMarkdown: data?.notesMarkdown ?? '',
-			totalItems: (data?.totalItems ?? 0) + pondTasks.length,
-			doneItems: (data?.doneItems ?? 0) + pondDone,
+			totalItems: (data?.totalItems ?? 0) + troveTasks.length,
+			doneItems: (data?.doneItems ?? 0) + troveDone,
 		};
 	}
 

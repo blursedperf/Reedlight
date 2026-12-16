@@ -19,7 +19,7 @@ import { watchLayout } from './layout-mode';
 import { registerCore } from './core';
 import { showLaunchNotes } from './whats-new';
 import { registerBundledIconPacks } from './icon-packs';
-import { LAYOUTS, createFromTemplate, displayLocation, loadTemplates } from './homebases';
+import { LAYOUTS, createFromTemplate, displayLocation, loadTemplates } from './troves';
 import { describeTemplate } from './jetty/planks-model';
 
 const sharedModules = {
@@ -52,18 +52,18 @@ async function welcome() {
 	box.createEl('h1', { text: 'Reedlight' });
 	box.createEl('p', { cls: 'welcome-tagline', text: 'Notes in plain Markdown files, kept on your device. Nothing goes online.' });
 	const actions = box.createDiv({ cls: 'welcome-actions' });
-	const b1 = actions.createEl('button', { cls: 'mod-cta', text: 'Open a folder as a pond' });
+	const b1 = actions.createEl('button', { cls: 'mod-cta', text: 'Open a folder as a trove' });
 	b1.addEventListener('click', () => { void host.app.chooseVault(false); });
-	const b2 = actions.createEl('button', { text: 'Create a new pond' });
+	const b2 = actions.createEl('button', { text: 'Create a new trove' });
 	// Where to keep notes to have them on both the Mac and the iPhone: iCloud Drive, synced by the system.
 	const sync = host.platform === 'ios'
-		? 'A new pond goes in iCloud Drive › Reedlight, so it is on your Mac, iPhone and iPad too. iOS keeps it in sync; Reedlight itself never goes online.'
+		? 'A new trove goes in iCloud Drive › Reedlight, so it is on your Mac, iPhone and iPad too. iOS keeps it in sync; Reedlight itself never goes online.'
 		: host.platform === 'darwin'
-			? 'Ponds made on your iPhone or iPad appear here by themselves, from iCloud Drive › Reedlight; make one there to have it on them too. macOS keeps it in sync; Reedlight itself never goes online.'
+			? 'Troves made on your iPhone or iPad appear here by themselves, from iCloud Drive › Reedlight; make one there to have it on them too. macOS keeps it in sync; Reedlight itself never goes online.'
 			: null;
 	if (sync) box.createEl('p', { cls: 'welcome-note', text: sync });
 	// Creating: first which planks it starts with, Generic (the default) or Legal.
-	const layouts = box.createDiv({ cls: 'welcome-layouts', attr: { hidden: '', role: 'group', 'aria-label': 'Planks for the new pond' } });
+	const layouts = box.createDiv({ cls: 'welcome-layouts', attr: { hidden: '', role: 'group', 'aria-label': 'Planks for the new trove' } });
 	layouts.createEl('p', { cls: 'welcome-layouts-title', text: 'Which planks should it start with?' });
 	const layoutCard = (attr: Record<string, string>, icon: string, name: string, detail: string, run: () => unknown) => {
 		const card = layouts.createEl('button', { cls: 'welcome-layout', attr: { type: 'button', ...attr } });
@@ -74,18 +74,18 @@ async function welcome() {
 		card.addEventListener('click', () => { void run(); });
 	};
 	for (const l of LAYOUTS) layoutCard({ 'data-layout': l.id }, l.icon, l.title, l.detail, () => host.app.chooseVault(true, l.id));
-	// Templates saved from a homebase ("Save planks as pond template…").
+	// Templates saved from a trove ("Save planks as trove template…").
 	void loadTemplates(host).then((templates) => {
 		for (const t of templates) layoutCard({ 'data-template': t.name }, 'layout-list', t.name, describeTemplate(t), () => createFromTemplate(host, t));
-	}).catch((e: unknown) => console.error('Could not read the pond templates', e));
+	}).catch((e: unknown) => console.error('Could not read the trove templates', e));
 	b2.addEventListener('click', () => {
 		layouts.toggleAttribute('hidden');
 		if (!layouts.hasAttribute('hidden')) layouts.querySelector<HTMLElement>('.welcome-layout')?.focus();
 	});
 	if (host.app.openExample) {
-		const b3 = actions.createEl('button', { text: 'Try the example pond' });
+		const b3 = actions.createEl('button', { text: 'Try the example trove' });
 		b3.setAttr('title', 'Sample notes, copied into “Reedlight example” in your Documents');
-		b3.addEventListener('click', () => { void host.app.openExample!().catch((e: unknown) => { status.setText(`Could not open the example homebase: ${e instanceof Error ? e.message : String(e)}`); }); });
+		b3.addEventListener('click', () => { void host.app.openExample!().catch((e: unknown) => { status.setText(`Could not open the example trove: ${e instanceof Error ? e.message : String(e)}`); }); });
 	}
 	const status = box.createEl('p', { cls: 'welcome-status', attr: { role: 'status' } });
 	const recentBox = box.createDiv();
@@ -93,7 +93,7 @@ async function welcome() {
 		recentBox.empty();
 		const recent = await host.app.recentVaults();
 		if (!recent.length) return;
-		recentBox.createEl('h2', { text: 'Recent ponds' });
+		recentBox.createEl('h2', { text: 'Recent troves' });
 		const list = recentBox.createDiv({ cls: 'welcome-recent' });
 		for (const r of recent) {
 			const item = list.createDiv({ cls: `welcome-recent-item${r.missing ? ' is-missing' : ''}` });

@@ -1,5 +1,5 @@
 /**
- * Checking the example pond (npm run check:example): the shots run, opened on a fresh copy of the example, goes
+ * Checking the example trove (npm run check:example): the shots run, opened on a fresh copy of the example, goes
  * through its tour notes and planks, checks each draws what it should, and captures a screenshot of each to
  * FEN_SMOKE_OUT. Its report lists the checks, as the smoke run's does.
  */
@@ -17,8 +17,8 @@ async function until(test: () => boolean, ms: number): Promise<boolean> {
 
 type Jetty = { open(o?: { plank?: string; query?: string }): void; close(hide?: boolean): void; dismissHint(): void };
 
-/** Whether the open pond is Fen's example pond. */
-export async function isExamplePond(app: App): Promise<boolean> {
+/** Whether the open trove is Fen's example trove. */
+export async function isExampleTrove(app: App): Promise<boolean> {
 	return app.vault.adapter.exists(`${app.vault.configDir}/example.json`);
 }
 
@@ -238,9 +238,9 @@ export async function runExampleCheck(app: App): Promise<void> {
 		jetty.close(true);
 		return ok ? true : 'Biology outline not found';
 	});
-	await check("Daily planner: the Daily plank comes after Pond, has today's note, and the planner opens", async () => {
+	await check("Daily planner: the Daily plank comes after Trove, has today's note, and the planner opens", async () => {
 		const first = app.jetty.orderedPlanks().slice(0, 3).map((p) => p.id).join(', ');
-		if (first !== 'core:homebase, daily-planner:daily, task-docket:tasks') return `the first planks are ${first}`;
+		if (first !== 'core:trove, daily-planner:daily, task-docket:tasks') return `the first planks are ${first}`;
 		jetty.open({ plank: 'daily-planner:daily' });
 		const ok = await until(() => (document.querySelector('.jetty-plank')?.textContent ?? '').includes('Torts tutorial'), 4000);
 		await shot('daily-plank');
@@ -291,7 +291,7 @@ export async function runExampleCheck(app: App): Promise<void> {
 		if (!ok) return 'no Bluebook error counted in the status bar';
 		return left ? true : 'Bluebook checks the AGLC4 essay';
 	});
-	await check("A new pond's welcome note: properties of each kind and a database", async () => {
+	await check("A new trove's welcome note: properties of each kind and a database", async () => {
 		const welcome = await vault.create('Welcome (check).md', welcomeNote(todayIso()));
 		const r = await note(welcome.path, 'welcome', { databases: 1, reading: true });
 		const view = await open(welcome.path);

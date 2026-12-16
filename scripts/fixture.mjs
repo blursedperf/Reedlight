@@ -1,5 +1,5 @@
 /**
- * A generated homebase for performance checks: law-school notes in subject and topic folders, with
+ * A generated trove for performance checks: law-school notes in subject and topic folders, with
  * headings, tags, links and footnotes. Deterministic (seeded), so timings compare from run to run. The
  * text is made up from a word list; it is not legal content.
  *

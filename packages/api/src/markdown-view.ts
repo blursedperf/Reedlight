@@ -341,7 +341,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 				kind: (key) => this.app.metadataCache.getPropertyKind(key),
 				setKind: (key, kind) => { void this.app.metadataCache.setPropertyKind(key, kind); },
 			},
-			// The same test the editor's embeds use: a picture, recording, note or plugin's file that is in the homebase.
+			// The same test the editor's embeds use: a picture, recording, note or plugin's file that is in the trove.
 			embedShows: (target) => {
 				const bare = target.replace(/[#^].*$/, '');
 				const dest = this.app.metadataCache.getFirstLinkpathDest(bare, this.file?.path ?? '');
@@ -586,7 +586,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 	};
 
 	/**
-	 * The header band says where the note is ("Torts › Negligence"; the homebase for a note at the top), since
+	 * The header band says where the note is ("Torts › Negligence"; the trove for a note at the top), since
 	 * its name is the title above the text. Each part shows that stash or topic in Stashes. With the title
 	 * turned off, the band shows the note's name as before.
 	 */
@@ -602,7 +602,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 		const folder = file.parent && !file.parent.isRoot() ? file.parent.path : '';
 		const parts = folder ? folder.split('/') : [];
 		const crumb = (text: string, path: string) => {
-			const el = this._titleEl.createSpan({ cls: 'view-header-crumb', text, attr: { role: 'button', tabindex: '0', title: path ? `Show ${path.replace(/\//g, ' › ')} in Stashes` : 'Show the pond in Stashes' } });
+			const el = this._titleEl.createSpan({ cls: 'view-header-crumb', text, attr: { role: 'button', tabindex: '0', title: path ? `Show ${path.replace(/\//g, ' › ')} in Stashes` : 'Show the trove in Stashes' } });
 			const go = (e: Event) => { e.preventDefault(); e.stopPropagation(); this.app.workspace.trigger('reveal-folder', path); };
 			el.addEventListener('click', go);
 			el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') go(e); });
@@ -736,7 +736,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 	}
 }
 
-/** A path relative to the note at `source` ("img/a.png", "../a.png"), as a homebase path. */
+/** A path relative to the note at `source` ("img/a.png", "../a.png"), as a trove path. */
 function resolveRelative(source: string, target: string): string {
 	if (target.startsWith('/')) return target.slice(1);
 	const parts = source.includes('/') ? source.slice(0, source.lastIndexOf('/')).split('/') : [];

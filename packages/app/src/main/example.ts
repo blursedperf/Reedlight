@@ -1,5 +1,5 @@
 /**
- * Installing the example pond (built into dist/example-homebase) where the user can find it: a folder
+ * Installing the example trove (built into dist/example-trove) where the user can find it: a folder
  * "Reedlight example" in their Documents. A copy made earlier is opened again as it is, with the user's changes, unless the
  * app has a newer version of the example (`version` in its marker): then the old copy is left alone and the new one
  * copied beside it, under the next free name. A folder of that name that is not the example is left alone too.
@@ -11,7 +11,7 @@ import * as fsp from 'node:fs/promises';
 import * as path from 'node:path';
 
 export const EXAMPLE_NAME = 'Reedlight example';
-/** The file that marks a folder as Fen's example homebase. */
+/** The file that marks a folder as Fen's example trove. */
 export const EXAMPLE_MARKER = path.join('.fen', 'example.json');
 
 const hasMarker = (dir: string) => existsSync(path.join(dir, EXAMPLE_MARKER));
@@ -30,7 +30,7 @@ export async function exampleVersion(dir: string): Promise<number> {
 
 /** Copy the example from `source` into `parent` (unless a copy is there already); returns its folder. */
 export async function installExample(source: string, parent: string): Promise<string> {
-	if (!hasMarker(source)) throw new Error('The example pond is missing from this installation');
+	if (!hasMarker(source)) throw new Error('The example trove is missing from this installation');
 	const current = await exampleVersion(source);
 	/** A copy to open again: one of this version or newer. */
 	const reusable = async (dir: string) => hasMarker(dir) && (await exampleVersion(dir)) >= current;

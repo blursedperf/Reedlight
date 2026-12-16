@@ -1,6 +1,6 @@
 /**
  * Daily Planner workspace tab (ItemView): Day timeline + tasks + notes preview, Week planner grid,
- * and Month calendar overview. Every edit writes directly to plain Markdown daily notes (or source pond notes).
+ * and Month calendar overview. Every edit writes directly to plain Markdown daily notes (or source trove notes).
  */
 import { ItemView, MarkdownRenderer, Notice, Platform, type ViewStateResult, WorkspaceLeaf, setIcon } from '@fen/api';
 import {
@@ -653,25 +653,25 @@ export class DailyPlannerView extends ItemView {
 			for (const task of summary.dailyTasks) {
 				this.renderTaskRow(list, task, today, false);
 			}
-		} else if (!summary.pondTasks.length && !summary.overdueTasks.length) {
+		} else if (!summary.troveTasks.length && !summary.overdueTasks.length) {
 			card.createDiv({
 				cls: 'dp-empty',
 				text: summary.locked ? 'This daily note is locked.' : 'No tasks yet for this day.',
 			});
 		}
 
-		// Pond tasks due/scheduled on this day.
-		if (summary.pondTasks.length > 0) {
-			const sub = card.createDiv({ cls: 'dp-subhead', text: `From pond (${summary.pondTasks.length})` });
+		// Trove tasks due/scheduled on this day.
+		if (summary.troveTasks.length > 0) {
+			const sub = card.createDiv({ cls: 'dp-subhead', text: `From trove (${summary.troveTasks.length})` });
 			sub.setAttribute('role', 'heading');
 			sub.setAttribute('aria-level', '3');
 			const list = card.createDiv({ cls: 'dp-task-list' });
-			for (const task of summary.pondTasks) {
+			for (const task of summary.troveTasks) {
 				this.renderTaskRow(list, task, today, false);
 			}
 		}
 
-		// Overdue tasks from pond (shown on today).
+		// Overdue tasks from trove (shown on today).
 		if (summary.overdueTasks.length > 0) {
 			const sub = card.createDiv({ cls: 'dp-subhead is-overdue', text: `Overdue (${summary.overdueTasks.length})` });
 			sub.setAttribute('role', 'heading');
@@ -899,7 +899,7 @@ export class DailyPlannerView extends ItemView {
 				btn.addEventListener('click', () => { void this.plugin.openFileAtLine(b.path, b.line, 'right'); });
 			}
 
-			for (const t of [...summary.dailyTasks, ...summary.pondTasks]) {
+			for (const t of [...summary.dailyTasks, ...summary.troveTasks]) {
 				const closed = t.status === 'done' || t.status === 'cancelled';
 				const item = list.createDiv({ cls: `dp-week-task${closed ? ' is-done' : ''}` });
 				const cb = item.createEl('input', { cls: 'dp-checkbox', attr: { type: 'checkbox' } });
@@ -981,7 +981,7 @@ export class DailyPlannerView extends ItemView {
 			const previews: { label: string; done: boolean; time?: string; isBlock: boolean }[] = [
 				...summary.blocks.map((b) => ({ label: plainTaskText(b.text), done: b.status === 'done', time: b.start, isBlock: true })),
 				...summary.dailyTasks.map((t) => ({ label: plainTaskText(t.text), done: t.status === 'done', isBlock: false })),
-				...summary.pondTasks.map((t) => ({ label: plainTaskText(t.text), done: t.status === 'done', isBlock: false })),
+				...summary.troveTasks.map((t) => ({ label: plainTaskText(t.text), done: t.status === 'done', isBlock: false })),
 			];
 
 			// Compact dots shown on narrow panes (< 560px) where text previews cannot fit.

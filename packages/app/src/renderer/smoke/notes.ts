@@ -6,7 +6,7 @@ import { type CheckFn, enableSuitePlugins, sleep, SUITE_PLUGINS } from './harnes
 export async function noteChecks(app: App, check: CheckFn): Promise<void> {
 	const { vault, workspace, metadataCache, commands } = app;
 	await check('vault indexed', () => vault.getMarkdownFiles().length === 3 || `found ${vault.getMarkdownFiles().map((f) => f.path).join(', ')}`);
-	await check('plugins: built-in plugins are opt-in by default in a new homebase', async () => {
+	await check('plugins: built-in plugins are opt-in by default in a new trove', async () => {
 		const initial = [...app.plugins.enabledPlugins];
 		if (initial.length !== 0) return `expected no plugins enabled at start, got: ${initial.join(', ')}`;
 		await enableSuitePlugins(app);

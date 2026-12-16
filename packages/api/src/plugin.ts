@@ -50,7 +50,7 @@ export interface Command {
 	/** Other names and words to match when searching for the command. */
 	aliases?: string[];
 	keywords?: string[];
-	/** Group in the Jetty: Notes, Files, Layout, Edit, View, Search, Cite, Pond, App … */
+	/** Group in the Jetty: Notes, Files, Layout, Edit, View, Search, Cite, Trove, App … */
 	section?: string;
 	/** Where its shortcuts work. Global (default), only in the editor, or only with the Jetty open. */
 	context?: KeyContext;
@@ -58,7 +58,7 @@ export interface Command {
 	when?: (ctx: CommandContext) => boolean;
 	/** The action. Without it, the callbacks run. */
 	run?: (ctx: CommandContext, args: Record<string, unknown>) => unknown;
-	/** Blocked while the homebase or the note is locked (from the locking phase). */
+	/** Blocked while the trove or the note is locked (from the locking phase). */
 	requiresUnlocked?: boolean;
 	/** Ask first: true, a question, or a question made from the context (deletes, exports). */
 	confirm?: boolean | string | ((ctx: CommandContext) => string);

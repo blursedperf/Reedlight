@@ -1,15 +1,15 @@
 /**
- * Switching homebases: one list in the Jetty (Mod+Shift+O, or the homebase's name in the status bar) of the
- * recent homebases, then opening a folder, creating one, and the example homebase. A homebase whose folder
- * has gone is marked as missing; "Remove a homebase from this list" takes entries off without touching folders.
+ * Switching troves: one list in the Jetty (Mod+Shift+O, or the trove's name in the status bar) of the
+ * recent troves, then opening a folder, creating one, and the example trove. A trove whose folder
+ * has gone is marked as missing; "Remove a trove from this list" takes entries off without touching folders.
  *
- * Templates: "Save this homebase's planks as a template…" keeps its Jetty planks (`.fen/planks.json`) by name in the
- * app's settings; creating a homebase then offers them after Legal and Generic.
+ * Templates: "Save this trove's planks as a template…" keeps its Jetty planks (`.fen/planks.json`) by name in the
+ * app's settings; creating a trove then offers them after Legal and Generic.
  */
 import { type App, type HostBridge, Notice, type SearchResult, formatHotkey, setIcon } from '@fen/api';
 import type { Jetty } from './jetty/jetty';
 import { ConfirmModal, NameModal } from './dialogs';
-import { type HomebaseTemplate, MAX_TEMPLATES, describeTemplate, parsePlanksConfig, parseTemplates, templateFolders, withTemplate } from './jetty/planks-model';
+import { type TroveTemplate, MAX_TEMPLATES, describeTemplate, parsePlanksConfig, parseTemplates, templateFolders, withTemplate } from './jetty/planks-model';
 
 type Recent = Awaited<ReturnType<App['host']['app']['recentVaults']>>[number];
 
@@ -21,7 +21,7 @@ export function shortPath(p: string, home: string | null): string {
 }
 
 /**
- * A pond's place as shown. On iPhone and iPad a pond is known by where Files shows it ("iCloud Drive/Fen/Torts"),
+ * A trove's place as shown. On iPhone and iPad a trove is known by where Files shows it ("iCloud Drive/Fen/Torts"),
  * written down before the app became Reedlight; the app's folder is shown by its name now, and the saved place kept.
  */
 export function displayLocation(p: string): string {
@@ -33,8 +33,8 @@ function homeOf(recents: Recent[], current: string | null): string | null {
 	return m ? m[1]! : null;
 }
 
-/** Open the homebase at `path`, saying so if its folder has gone (and taking it off the list). */
-export async function openHomebase(app: App, r: Pick<Recent, 'path' | 'name'>): Promise<void> {
+/** Open the trove at `path`, saying so if its folder has gone (and taking it off the list). */
+export async function openTrove(app: App, r: Pick<Recent, 'path' | 'name'>): Promise<void> {
 	if (await app.host.app.openVault(r.path)) return;
 	new Notice(`The folder for “${r.name}” is not there any more (${r.path}). It has been taken off the list.`);
 	await app.host.app.forgetVault?.(r.path);
@@ -52,13 +52,13 @@ function formatRescanChanges(diff: { added: number; modified: number; removed: n
 
 /**
  * Soft-nudge cloud sync (writing a Windows-only hidden marker on win32) and hydrate text/config files for the
- * current homebase or a chosen one. For the current homebase, also rescans disk for changes the watcher missed.
+ * current trove or a chosen one. For the current trove, also rescans disk for changes the watcher missed.
  */
-export async function refreshHomebase(app: App, target?: Pick<Recent, 'path' | 'name'>): Promise<void> {
+export async function refreshTrove(app: App, target?: Pick<Recent, 'path' | 'name'>): Promise<void> {
 	if (!app.host.app.refreshVault) return;
 	const current = app.host.vault;
 	const isCurrent = !target || (!!current && target.path === current.path);
-	const name = isCurrent ? (current?.name ?? 'this pond') : target.name;
+	const name = isCurrent ? (current?.name ?? 'this trove') : target.name;
 	const res = await app.host.app.refreshVault(isCurrent ? undefined : target.path);
 	if (!res.ok) {
 		new Notice(`Could not refresh “${name}”: its folder could not be reached.`);
@@ -90,35 +90,35 @@ export async function refreshHomebase(app: App, target?: Pick<Recent, 'path' | '
 	}
 }
 
-/** Pick any homebase (current or recent/cloud) to nudge and refresh without switching to it. */
+/** Pick any trove (current or recent/cloud) to nudge and refresh without switching to it. */
 export async function showRefreshPicker(app: App): Promise<void> {
 	if (!app.host.app.refreshVault) return;
 	const jetty = jettyOf(app);
-	if (!jetty) { void refreshHomebase(app); return; }
+	if (!jetty) { void refreshTrove(app); return; }
 	const recents = await app.host.app.recentVaults();
 	const current = app.host.vault;
 	const home = homeOf(recents, current?.path ?? null);
 	const items: SearchResult[] = [];
 	if (current) {
 		items.push({
-			id: 'refresh:current', type: 'Ponds', icon: 'refresh-cw', title: current.name,
-			detail: `This pond · ${shortPath(current.path, home)}`,
-			open: () => { void refreshHomebase(app); },
+			id: 'refresh:current', type: 'Troves', icon: 'refresh-cw', title: current.name,
+			detail: `This trove · ${shortPath(current.path, home)}`,
+			open: () => { void refreshTrove(app); },
 		});
 	}
 	for (const r of recents) {
 		if (r.missing || r.path === current?.path) continue;
 		items.push({
-			id: `refresh:${r.path}`, type: 'Ponds', icon: 'refresh-cw', title: r.name,
+			id: `refresh:${r.path}`, type: 'Troves', icon: 'refresh-cw', title: r.name,
 			detail: shortPath(r.path, home),
-			open: () => { void refreshHomebase(app, r); },
+			open: () => { void refreshTrove(app, r); },
 		});
 	}
-	if (!items.length) { new Notice('There are no ponds to refresh.'); return; }
-	jetty.showList('Refresh a pond', items);
+	if (!items.length) { new Notice('There are no troves to refresh.'); return; }
+	jetty.showList('Refresh a trove', items);
 }
 
-/** The items of the switcher: recent homebases (this one first), then the other ways to open one. */
+/** The items of the switcher: recent troves (this one first), then the other ways to open one. */
 export async function switcherItems(app: App): Promise<SearchResult[]> {
 	const recents = await app.host.app.recentVaults();
 	const current = app.host.vault?.path ?? null;
@@ -127,88 +127,88 @@ export async function switcherItems(app: App): Promise<SearchResult[]> {
 	const others = recents.filter((r) => r.path !== current);
 	for (const r of others) {
 		items.push({
-			id: `homebase:${r.path}`, type: 'Recent ponds', icon: r.missing ? 'folder-x' : 'house',
+			id: `trove:${r.path}`, type: 'Recent troves', icon: r.missing ? 'folder-x' : 'house',
 			title: r.name, detail: r.missing ? `Not found · ${shortPath(r.path, home)}` : shortPath(r.path, home),
-			open: () => { void openHomebase(app, r); },
+			open: () => { void openTrove(app, r); },
 		});
 	}
 	if (current) {
 		items.push({
-			id: 'homebase:current', type: 'Recent ponds', icon: 'check', title: app.host.vault!.name,
-			detail: `This pond · ${shortPath(current, home)}`, open: () => new Notice('This pond is open already.'),
+			id: 'trove:current', type: 'Recent troves', icon: 'check', title: app.host.vault!.name,
+			detail: `This trove · ${shortPath(current, home)}`, open: () => new Notice('This trove is open already.'),
 		});
 	}
 	const action = (id: string, title: string, icon: string, tip: string, run: () => unknown): SearchResult => ({ id, type: 'Open', icon, title, tip, open: () => { void run(); } });
-	items.push(action('homebase:open-folder', 'Open folder as pond…', 'folder-open', 'Any folder; its Markdown files become notes', () => app.host.app.chooseVault(false)));
-	items.push(action('homebase:create', 'New pond…', 'folder-plus', 'Generic or legal planks, then a folder', () => createHomebase(app)));
-	if (app.host.app.openExample) items.push(action('homebase:example', 'Open example pond', 'graduation-cap', 'Sample notes in “Reedlight example” in your Documents', () => openExample(app)));
+	items.push(action('trove:open-folder', 'Open folder as trove…', 'folder-open', 'Any folder; its Markdown files become notes', () => app.host.app.chooseVault(false)));
+	items.push(action('trove:create', 'New trove…', 'folder-plus', 'Generic or legal planks, then a folder', () => createTrove(app)));
+	if (app.host.app.openExample) items.push(action('trove:example', 'Open example trove', 'graduation-cap', 'Sample notes in “Reedlight example” in your Documents', () => openExample(app)));
 	if (app.host.app.refreshVault && current) {
 		items.push(action(
-			'homebase:refresh', 'Refresh pond', 'refresh-cw',
-			app.host.platform === 'win32' ? 'Nudge iCloud Drive sync and rescan files on disk' : 'Check cloud files and rescan this pond from disk',
-			() => refreshHomebase(app),
+			'trove:refresh', 'Refresh trove', 'refresh-cw',
+			app.host.platform === 'win32' ? 'Nudge iCloud Drive sync and rescan files on disk' : 'Check cloud files and rescan this trove from disk',
+			() => refreshTrove(app),
 		));
 	}
 	if (app.host.app.refreshVault && others.some((r) => !r.missing)) {
 		items.push(action(
-			'homebase:refresh-other', 'Refresh another pond…', 'refresh-cw',
-			app.host.platform === 'win32' ? 'Nudge iCloud Drive sync for a chosen pond without switching to it' : 'Check a chosen pond without switching to it',
+			'trove:refresh-other', 'Refresh another trove…', 'refresh-cw',
+			app.host.platform === 'win32' ? 'Nudge iCloud Drive sync for a chosen trove without switching to it' : 'Check a chosen trove without switching to it',
 			() => showRefreshPicker(app),
 		));
 	}
-	if (others.length) items.push(action('homebase:forget', 'Remove a pond from this list…', 'list-x', 'The folder and its notes stay where they are', () => showForget(app)));
+	if (others.length) items.push(action('trove:forget', 'Remove a trove from this list…', 'list-x', 'The folder and its notes stay where they are', () => showForget(app)));
 	return items;
 }
 
-/** The two layouts a new homebase can start with, in words. */
+/** The two layouts a new trove can start with, in words. */
 export const LAYOUTS = [
-	{ id: 'generic' as const, title: 'Generic', icon: 'folder-tree', detail: 'Pond, Files and Folders, Tasks, Daily and Layout (default); other planks can be shown later' },
-	{ id: 'legal' as const, title: 'Legal', icon: 'scale', detail: 'Stashes, Authorities, Outline, Cite, Pond and Layout: for law notes and legal citations' },
+	{ id: 'generic' as const, title: 'Generic', icon: 'folder-tree', detail: 'Trove, Files and Folders, Tasks, Daily and Layout (default); other planks can be shown later' },
+	{ id: 'legal' as const, title: 'Legal', icon: 'scale', detail: 'Stashes, Authorities, Outline, Cite, Trove and Layout: for law notes and legal citations' },
 ];
 
 // -------------------------------------------------------------------------------------------------
 // Templates
 
-/** The saved templates (the app's `homebaseTemplates` setting). */
-export async function loadTemplates(host: Pick<HostBridge, 'app'>): Promise<HomebaseTemplate[]> {
-	return parseTemplates((await host.app.getConfig()).homebaseTemplates);
+/** The saved templates (the app's `troveTemplates` setting). */
+export async function loadTemplates(host: Pick<HostBridge, 'app'>): Promise<TroveTemplate[]> {
+	return parseTemplates((await host.app.getConfig()).troveTemplates);
 }
 
-/** Create a homebase from a template: the folder, then its planks and the folders they show. */
-export function createFromTemplate(host: Pick<HostBridge, 'app'>, t: HomebaseTemplate): Promise<boolean> {
+/** Create a trove from a template: the folder, then its planks and the folders they show. */
+export function createFromTemplate(host: Pick<HostBridge, 'app'>, t: TroveTemplate): Promise<boolean> {
 	return host.app.chooseVault(true, { planks: JSON.stringify(t.planks), folders: templateFolders(t.planks) });
 }
 
-/** This homebase's planks, as its planks file has them (the built-in planks when it has none). */
+/** This trove's planks, as its planks file has them (the built-in planks when it has none). */
 async function currentPlanks(app: App) {
 	const path = `${app.vault.configDir}/planks.json`;
 	return parsePlanksConfig((await app.vault.adapter.exists(path)) ? await app.vault.adapter.read(path) : '{}');
 }
 
-/** Keep this homebase's planks as the template `name`, replacing one of that name. */
-export async function saveTemplate(app: App, name: string): Promise<HomebaseTemplate> {
-	const t: HomebaseTemplate = { name: name.trim(), planks: await currentPlanks(app) };
-	await app.host.app.setConfig({ homebaseTemplates: withTemplate(await loadTemplates(app.host), t) });
+/** Keep this trove's planks as the template `name`, replacing one of that name. */
+export async function saveTemplate(app: App, name: string): Promise<TroveTemplate> {
+	const t: TroveTemplate = { name: name.trim(), planks: await currentPlanks(app) };
+	await app.host.app.setConfig({ troveTemplates: withTemplate(await loadTemplates(app.host), t) });
 	return t;
 }
 
 export async function removeTemplate(app: App, name: string): Promise<void> {
 	const left = (await loadTemplates(app.host)).filter((t) => t.name.toLowerCase() !== name.toLowerCase());
-	await app.host.app.setConfig({ homebaseTemplates: left });
+	await app.host.app.setConfig({ troveTemplates: left });
 }
 
 /** Ask for a name, then save (asking first before replacing a template of that name). */
 export function promptSaveTemplate(app: App): void {
-	new NameModal(app, "Save this pond's planks as a template", app.host.vault?.name ?? 'My template', 'Save', (name) => {
+	new NameModal(app, "Save this trove's planks as a template", app.host.vault?.name ?? 'My template', 'Save', (name) => {
 		if (!name) return;
 		void (async () => {
 			const list = await loadTemplates(app.host);
 			const same = list.find((t) => t.name.toLowerCase() === name.toLowerCase());
 			const save = async () => {
 				const t = await saveTemplate(app, name);
-				new Notice(`Saved the template “${t.name}”. Choose it when you create a new pond.`);
+				new Notice(`Saved the template “${t.name}”. Choose it when you create a new trove.`);
 			};
-			if (same) new ConfirmModal(app, 'Replace the template?', `There is a template called “${same.name}” already. Replace it with this pond's planks?`, 'Replace', () => { void save(); }).open();
+			if (same) new ConfirmModal(app, 'Replace the template?', `There is a template called “${same.name}” already. Replace it with this trove's planks?`, 'Replace', () => { void save(); }).open();
 			else if (list.length >= MAX_TEMPLATES) new Notice(`There are ${MAX_TEMPLATES} templates already: remove one first.`);
 			else await save();
 		})();
@@ -218,16 +218,16 @@ export function promptSaveTemplate(app: App): void {
 async function showRemoveTemplate(app: App): Promise<void> {
 	const jetty = jettyOf(app);
 	const list = await loadTemplates(app.host);
-	if (!list.length) { new Notice("There are no templates yet. Save one with “Save this pond's planks as a template…”."); return; }
+	if (!list.length) { new Notice("There are no templates yet. Save one with “Save this trove's planks as a template…”."); return; }
 	if (!jetty) return;
-	jetty.showList('Remove a pond template', list.map((t) => ({
-		id: `template-remove:${t.name}`, type: 'Your templates', icon: 'trash-2', title: t.name, tip: `${describeTemplate(t)} · ponds made from it keep their planks`,
+	jetty.showList('Remove a trove template', list.map((t) => ({
+		id: `template-remove:${t.name}`, type: 'Your templates', icon: 'trash-2', title: t.name, tip: `${describeTemplate(t)} · troves made from it keep their planks`,
 		open: () => { void removeTemplate(app, t.name).then(() => { new Notice(`Removed the template “${t.name}”.`); void showRemoveTemplate(app); }); },
 	})));
 }
 
-/** Create a homebase: first which layout (a list in the Jetty: Generic, Legal, then templates), then the folder. */
-export function createHomebase(app: App): void {
+/** Create a trove: first which layout (a list in the Jetty: Generic, Legal, then templates), then the folder. */
+export function createTrove(app: App): void {
 	const jetty = jettyOf(app);
 	if (!jetty) { void app.host.app.chooseVault(true, 'generic'); return; }
 	void loadTemplates(app.host).then((templates) => {
@@ -238,9 +238,9 @@ export function createHomebase(app: App): void {
 		for (const t of templates) {
 			items.push({ id: `template:${t.name}`, type: 'Your templates', icon: 'layout-list', title: t.name, tip: describeTemplate(t), open: () => { void createFromTemplate(app.host, t); } });
 		}
-		if (templates.length) items.push({ id: 'template:remove', type: 'Change', icon: 'trash-2', title: 'Remove a template…', tip: 'Ponds made from it keep their planks', open: () => { void showRemoveTemplate(app); } });
-		else items.push({ id: 'template:save', type: 'Change', icon: 'layout-list', title: "Save planks as pond template…", tip: 'Then it is offered here', open: () => promptSaveTemplate(app) });
-		jetty.showList('New pond: which planks should it start with?', items);
+		if (templates.length) items.push({ id: 'template:remove', type: 'Change', icon: 'trash-2', title: 'Remove a template…', tip: 'Troves made from it keep their planks', open: () => { void showRemoveTemplate(app); } });
+		else items.push({ id: 'template:save', type: 'Change', icon: 'layout-list', title: "Save planks as trove template…", tip: 'Then it is offered here', open: () => promptSaveTemplate(app) });
+		jetty.showList('New trove: which planks should it start with?', items);
 	});
 }
 
@@ -248,7 +248,7 @@ export async function openExample(app: App): Promise<void> {
 	try {
 		await app.host.app.openExample?.();
 	} catch (e) {
-		new Notice(`Could not open the example homebase: ${e instanceof Error ? e.message : String(e)}`);
+		new Notice(`Could not open the example trove: ${e instanceof Error ? e.message : String(e)}`);
 	}
 }
 
@@ -258,8 +258,8 @@ async function showForget(app: App): Promise<void> {
 	const current = app.host.vault?.path ?? null;
 	const recents = (await app.host.app.recentVaults()).filter((r) => r.path !== current);
 	const home = homeOf(recents, current);
-	jetty.showList('Remove a pond from the list', recents.map((r) => ({
-		id: `forget:${r.path}`, type: 'Recent ponds', icon: 'list-x', title: r.name,
+	jetty.showList('Remove a trove from the list', recents.map((r) => ({
+		id: `forget:${r.path}`, type: 'Recent troves', icon: 'list-x', title: r.name,
 		detail: `${r.missing ? 'Not found · ' : ''}${shortPath(r.path, home)}`,
 		open: () => {
 			void app.host.app.forgetVault?.(r.path).then(() => {
@@ -273,35 +273,35 @@ async function showForget(app: App): Promise<void> {
 export async function showSwitcher(app: App): Promise<void> {
 	const jetty = jettyOf(app);
 	if (!jetty) { void app.host.app.chooseVault(false); return; }
-	jetty.showList('Switch pond', await switcherItems(app));
+	jetty.showList('Switch trove', await switcherItems(app));
 }
 
-export function registerHomebases(app: App): void {
-	const add = (c: Parameters<App['commands']['addCommand']>[0]) => app.commands.addCommand({ section: 'Pond', ...c });
+export function registerTroves(app: App): void {
+	const add = (c: Parameters<App['commands']['addCommand']>[0]) => app.commands.addCommand({ section: 'Trove', ...c });
 	add({
-		id: 'app:switch-homebase', name: 'Switch pond…', icon: 'house', hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'o' }],
-		aliases: ['Recent ponds', 'Open vault', 'Change pond'], run: () => { void showSwitcher(app); },
+		id: 'app:switch-trove', name: 'Switch trove…', icon: 'house', hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'o' }],
+		aliases: ['Recent troves', 'Open vault', 'Change trove'], run: () => { void showSwitcher(app); },
 	});
 	add({
-		id: 'app:refresh-homebase', name: 'Refresh pond', icon: 'refresh-cw',
-		aliases: ['Sync pond', 'Nudge sync', 'Nudge iCloud', 'Rescan pond', 'Update pond'],
+		id: 'app:refresh-trove', name: 'Refresh trove', icon: 'refresh-cw',
+		aliases: ['Sync trove', 'Nudge sync', 'Nudge iCloud', 'Rescan trove', 'Update trove'],
 		when: () => !!app.host.app.refreshVault && !!app.host.vault,
-		run: () => { void refreshHomebase(app); },
+		run: () => { void refreshTrove(app); },
 	});
 	add({
-		id: 'app:refresh-other-homebase', name: 'Refresh a pond…', icon: 'refresh-cw',
-		aliases: ['Sync another pond', 'Nudge sync for pond', 'Nudge iCloud for pond', 'Update selected pond'],
+		id: 'app:refresh-other-trove', name: 'Refresh a trove…', icon: 'refresh-cw',
+		aliases: ['Sync another trove', 'Nudge sync for trove', 'Nudge iCloud for trove', 'Update selected trove'],
 		when: () => !!app.host.app.refreshVault,
 		run: () => { void showRefreshPicker(app); },
 	});
-	add({ id: 'app:create-homebase', name: 'New pond…', icon: 'folder-plus', aliases: ['New pond', 'New vault', 'Generic pond', 'Legal pond'], run: () => createHomebase(app) });
-	add({ id: 'app:open-example-homebase', name: 'Open example pond', icon: 'graduation-cap', aliases: ['Sample notes', 'Demo', 'Tutorial'], when: () => !!app.host.app.openExample, run: () => { void openExample(app); } });
-	add({ id: 'app:forget-homebase', name: 'Forget a recent pond…', icon: 'list-x', run: () => { void showForget(app); } });
-	add({ id: 'app:save-homebase-template', name: "Save planks as pond template…", icon: 'layout-list', aliases: ['Pond template', 'Save layout as template'], run: () => promptSaveTemplate(app) });
-	add({ id: 'app:remove-homebase-template', name: 'Remove pond template…', icon: 'trash-2', aliases: ['Delete template'], run: () => { void showRemoveTemplate(app); } });
+	add({ id: 'app:create-trove', name: 'New trove…', icon: 'folder-plus', aliases: ['New trove', 'New vault', 'Generic trove', 'Legal trove'], run: () => createTrove(app) });
+	add({ id: 'app:open-example-trove', name: 'Open example trove', icon: 'graduation-cap', aliases: ['Sample notes', 'Demo', 'Tutorial'], when: () => !!app.host.app.openExample, run: () => { void openExample(app); } });
+	add({ id: 'app:forget-trove', name: 'Forget a recent trove…', icon: 'list-x', run: () => { void showForget(app); } });
+	add({ id: 'app:save-trove-template', name: "Save planks as trove template…", icon: 'layout-list', aliases: ['Trove template', 'Save layout as template'], run: () => promptSaveTemplate(app) });
+	add({ id: 'app:remove-trove-template', name: 'Remove trove template…', icon: 'trash-2', aliases: ['Delete template'], run: () => { void showRemoveTemplate(app); } });
 
-	// The homebase's name at the left of the status bar, after the mode badge: click to switch.
-	const el = createDiv({ cls: 'status-bar-item mod-clickable mod-homebase', attr: { 'aria-label': 'Switch pond', role: 'button', tabindex: '0' } });
+	// The trove's name at the left of the status bar, after the mode badge: click to switch.
+	const el = createDiv({ cls: 'status-bar-item mod-clickable mod-trove', attr: { 'aria-label': 'Switch trove', role: 'button', tabindex: '0' } });
 	const badge = app.statusBarEl.querySelector('.status-bar-badge');
 	if (badge) badge.after(el);
 	else app.statusBarEl.prepend(el);
@@ -310,7 +310,7 @@ export function registerHomebases(app: App): void {
 	el.addEventListener('click', () => { void showSwitcher(app); });
 	el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void showSwitcher(app); } });
 
-	// Settings, beside the homebase's name: a gear that opens them (as Mod+, does).
+	// Settings, beside the trove's name: a gear that opens them (as Mod+, does).
 	const cmd = app.commands.findCommand('app:open-settings');
 	const key = cmd ? app.commands.hotkeysFor(cmd)[0] : undefined;
 	const label = key ? `Settings (${formatHotkey(key)})` : 'Settings';

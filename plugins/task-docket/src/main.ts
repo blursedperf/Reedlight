@@ -22,7 +22,7 @@ export default class TaskDocketPlugin extends Plugin {
 		this.index = this.addChild(new TaskIndex(this.app, () => this.excludedFolders()));
 		this.plankState = { status: "open", sort: this.settings.defaultSort, group: this.settings.defaultGroup, expanded: new Set() };
 		this.registerJettyPlank(tasksPlank(this, this.plankState));
-		// The plank follows the homebase's tasks while it is shown.
+		// The plank follows the trove's tasks while it is shown.
 		this.register(this.index.onChange(() => this.app.jetty.refreshPlank(`${this.manifest.id}:tasks`)));
 
 		this.addRibbonIcon("list-checks", "Show tasks", (evt) => this.openRibbonMenu(evt));

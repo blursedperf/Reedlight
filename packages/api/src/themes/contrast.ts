@@ -17,7 +17,7 @@ export const CONTRAST_PAIRS: [string, string, number, string][] = [
 	['fen-blue-text', 'fen-bg', 4.5, 'active tab, links'],
 	['fen-blue-text', 'fen-bg-alt', 4.5, 'folders, selected rows'],
 	['fen-blue-text', 'fen-base0', 4.5, 'prompt label, key hints'],
-	['fen-magenta-text', 'fen-bg-alt', 4.5, 'homebase title'],
+	['fen-magenta-text', 'fen-bg-alt', 4.5, 'trove title'],
 	['fen-magenta-text', 'fen-base0', 4.5, 'settings group titles'],
 	['fen-magenta-text', 'fen-base1', 4.5, 'property keys'],
 	['fen-comment', 'fen-bg', 4.5, '%% comments'],

@@ -1,9 +1,9 @@
-/** Performance budgets on a large pond (npm run bench). */
+/** Performance budgets on a large trove (npm run bench). */
 import { type App } from '@fen/api';
 import { type Check, sleep, startupTimes } from './harness';
 
 /**
- * Performance budgets on a large homebase (npm run bench: 10,000 generated notes): the Jetty opens in
+ * Performance budgets on a large trove (npm run bench: 10,000 generated notes): the Jetty opens in
  * under 50 ms, each keystroke filters in under 16 ms, a pane split opens in under 100 ms.
  */
 export async function runBench(app: App): Promise<void> {

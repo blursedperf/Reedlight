@@ -22,8 +22,8 @@ export const DATABASE_VIEW = 'database';
 /** Notes drawn at most in one table; more say how many are left out. */
 const MAX_ROWS = 2000;
 
-/** Every note in the pond as a row (locked notes are left out: their properties are not to be read). */
-export function pondRows(app: App): Row[] {
+/** Every note in the trove as a row (locked notes are left out: their properties are not to be read). */
+export function troveRows(app: App): Row[] {
 	const rows: Row[] = [];
 	for (const f of app.vault.getMarkdownFiles()) {
 		if (app.isLocked(f)) continue;
@@ -44,7 +44,7 @@ export function pondRows(app: App): Row[] {
 	return rows;
 }
 
-/** The values `key` has across the pond, each with how many notes have it (a list's items each counted), most used first. */
+/** The values `key` has across the trove, each with how many notes have it (a list's items each counted), most used first. */
 export function propertyValues(rows: Row[], key: string): { value: unknown; label: string; count: number; paths: string[] }[] {
 	const counts = new Map<string, { value: unknown; label: string; count: number; paths: string[] }>();
 	for (const r of rows) {
@@ -251,7 +251,7 @@ export class DatabaseBody extends Component {
 			if (this.readError) box.createDiv({ cls: 'database-problem-detail', text: this.readError });
 			return;
 		}
-		const result = run(this.base, this.view, pondRows(this.app));
+		const result = run(this.base, this.view, troveRows(this.app));
 		this.shownColumns = result.columns;
 		// More than one line in a cell: values wrap, cut short with … after that many lines (0: never).
 		const lines = linesOf(this.view);
@@ -543,7 +543,7 @@ export class DatabaseBody extends Component {
 	// ---------------------------------------------------------------------------------------------
 	// Filters: a row for each, "Where [property] [test] [value]", all or any of them
 
-	/** What a property holds, for its tests: a file property's own kind, else the kind chosen or seen in the pond. */
+	/** What a property holds, for its tests: a file property's own kind, else the kind chosen or seen in the trove. */
 	private filterKind(prop: string): FilterKind {
 		const own = fileKind(prop);
 		if (own) return own;
@@ -689,7 +689,7 @@ export class DatabaseBody extends Component {
 	/** The Filter button: a new row, its property chosen first. */
 	private addFilterRow(): void {
 		const rows = this.rowsOfFilters();
-		// The first of this view's own columns that is a note's property, else the pond's most used one.
+		// The first of this view's own columns that is a note's property, else the trove's most used one.
 		const shown = (this.view.order ?? []).map((c) => propertyId(String(c))).find((c) => c.startsWith('note.') && !rows.some((r) => r.c.prop === c));
 		const first = this.properties()[0]?.key;
 		const prop = shown ?? (first ? `note.${first}` : 'file.folder');
@@ -754,7 +754,7 @@ export class DatabaseBody extends Component {
 		}
 	}
 
-	/** The property a row tests: the pond's properties by kind, then the file's own, then a written expression. */
+	/** The property a row tests: the trove's properties by kind, then the file's own, then a written expression. */
 	private filterProp(line: HTMLElement, r: FilterRow, i: number): void {
 		const sel = line.createEl('select', { cls: 'database-filter-prop', attr: { 'aria-label': 'Property', 'data-focus-key': `filter-${i}-prop` } });
 		const props = this.properties();
@@ -782,7 +782,7 @@ export class DatabaseBody extends Component {
 		});
 	}
 
-	/** The value a row tests against, as its test wants it: text (with the pond's values offered), a number, a date. */
+	/** The value a row tests against, as its test wants it: text (with the trove's values offered), a number, a date. */
 	private filterValue(line: HTMLElement, r: FilterRow, i: number, kind: FilterKind): void {
 		const want = opFor(kind, r.c.op)?.value ?? 'none';
 		if (want === 'none') return;
@@ -804,13 +804,13 @@ export class DatabaseBody extends Component {
 		if (want === 'days') line.createSpan({ cls: 'database-filter-unit', text: 'days' });
 	}
 
-	/** Values to offer for a text test: the property's values in the pond, the folders, the tags or the notes. */
+	/** Values to offer for a text test: the property's values in the trove, the folders, the tags or the notes. */
 	private filterSuggestions(prop: string, kind: FilterKind): string[] {
 		if (kind === 'folder') return this.app.vault.getAllFolders(false).map((f) => f.path).sort((a, b) => a.localeCompare(b));
-		if (kind === 'tag') return [...new Set(pondRows(this.app).flatMap((r) => r.tags))].sort();
+		if (kind === 'tag') return [...new Set(troveRows(this.app).flatMap((r) => r.tags))].sort();
 		if (kind === 'link') return this.app.vault.getMarkdownFiles().map((f) => f.basename).sort();
 		if (!prop.startsWith('note.')) return [];
-		return propertyValues(pondRows(this.app), prop.slice(5)).map((v) => text(v.value)).filter(Boolean);
+		return propertyValues(troveRows(this.app), prop.slice(5)).map((v) => text(v.value)).filter(Boolean);
 	}
 
 	private table(parent: HTMLElement, result: Result): void {
@@ -1032,7 +1032,7 @@ export class DatabaseBody extends Component {
 		return f ? this.app.metadataCache.getFileCache(f)?.frontmatter?.[key] ?? null : null;
 	}
 
-	/** The kind a property is edited as: as chosen for it, else as its value (or the pond's use of it) looks. */
+	/** The kind a property is edited as: as chosen for it, else as its value (or the trove's use of it) looks. */
 	private editKind(path: string, key: string, v: unknown = this.current(path, key)): PropertyType {
 		const chosen = this.app.metadataCache.getPropertyKind(key);
 		if (chosen) return chosen;
@@ -1113,7 +1113,7 @@ export class DatabaseBody extends Component {
 
 	/**
 	 * Edit a list as chips, as in a note's properties: type an item and press Enter (or a comma) to add it, choose
-	 * one the pond already uses from the suggestions, Backspace in the empty field removes the last chip, × removes
+	 * one the trove already uses from the suggestions, Backspace in the empty field removes the last chip, × removes
 	 * any. Enter in the empty field (or Tab, or leaving it) keeps the list; Esc puts it back as it was.
 	 */
 	private editList(td: HTMLElement, path: string, key: string, value: unknown, typed?: string): void {
@@ -1150,7 +1150,7 @@ export class DatabaseBody extends Component {
 		};
 		const suggestions = () => {
 			const have = new Set(items.map((i) => i.toLowerCase()));
-			return propertyValues(pondRows(this.app), key).map((v) => v.label).filter((l) => !have.has(l.toLowerCase()));
+			return propertyValues(troveRows(this.app), key).map((v) => v.label).filter((l) => !have.has(l.toLowerCase()));
 		};
 		const suggest = new InputSuggest(input, { source: suggestions, onChoose: () => { add(); suggest.refresh(); }, cls: 'mod-property-suggest', anchor: td });
 		let closed = false;
@@ -1242,7 +1242,7 @@ export class DatabaseBody extends Component {
 	// ---------------------------------------------------------------------------------------------
 	// Menus
 
-	/** The pond's properties, most used first, each with its kind. */
+	/** The trove's properties, most used first, each with its kind. */
 	private properties(): { key: string; type: PropertyType; count: number }[] {
 		return this.app.metadataCache.getPropertyKeys();
 	}
@@ -1265,9 +1265,9 @@ export class DatabaseBody extends Component {
 		if (at instanceof HTMLElement) { const r = at.getBoundingClientRect(); menu.showAtPosition({ x: r.left, y: r.bottom + 2 }); } else menu.showAtPosition(at);
 	}
 
-	/** The values `key` has across the pond, most used first, and "is empty". */
+	/** The values `key` has across the trove, most used first, and "is empty". */
 	private chooseValue(key: string, type: PropertyType): void {
-		const values = propertyValues(pondRows(this.app), key);
+		const values = propertyValues(troveRows(this.app), key);
 		const choices: ({ value: unknown; count: number } | null)[] = [...values, null];
 		const label = (c: { value: unknown; count: number } | null) => (c === null ? `${key} is empty` : `${this.groupLabel(c.value)} (${c.count})`);
 		new ChoiceModal(this.app, `${key} is…`, choices, label, (c) => void this.addFilter(valueFilter(key, c?.value ?? null, type === 'list'))).open();
@@ -1470,7 +1470,7 @@ export class DatabaseBody extends Component {
 		const pid = propertyId(by);
 		const key = pid.startsWith('note.') ? pid.slice(5) : null;
 		// Values this database's notes have (those this view's own filters hide too), so a card can go to any of them.
-		const own = key ? run(base, { type: 'table', name: '' }, pondRows(this.app)).groups[0]?.rows ?? [] : [];
+		const own = key ? run(base, { type: 'table', name: '' }, troveRows(this.app)).groups[0]?.rows ?? [] : [];
 		const known = key ? propertyValues(own, key).map((v) => v.value) : [];
 		const columns = boardColumns(this.view, result.groups, known);
 		const fields = result.columns.filter((c) => propertyId(c) !== 'file.name' && propertyId(c) !== pid);

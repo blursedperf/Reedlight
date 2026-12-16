@@ -227,7 +227,7 @@ export class MarkdownRenderer {
 			if (!dest) a.addClass('is-unresolved');
 			if (a.hasClass('is-embed') && dest instanceof TFile) await renderEmbed(app, a, dest, target, sourcePath, component, depth);
 		}
-		// ![alt](relative/path.png): pictures from the homebase, by the app's own route; nothing else.
+		// ![alt](relative/path.png): pictures from the trove, by the app's own route; nothing else.
 		for (const img of Array.from(wrap.querySelectorAll<HTMLImageElement>('img'))) {
 			const src = img.getAttribute('src') ?? '';
 			if (src.startsWith('fen:')) continue;
@@ -271,7 +271,7 @@ export class MarkdownRenderer {
 	}
 }
 
-/** A path relative to the note at `source`, as a homebase path. */
+/** A path relative to the note at `source`, as a trove path. */
 function resolveFrom(source: string, target: string): string {
 	if (target.startsWith('/')) return target.slice(1);
 	const parts = source.includes('/') ? source.slice(0, source.lastIndexOf('/')).split('/') : [];

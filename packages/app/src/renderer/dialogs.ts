@@ -52,7 +52,7 @@ export function freePath(app: { vault: { getAbstractFileByPath(p: string): TAbst
 	}
 }
 
-/** The homebase's files and folders, in the left sidebar. */
+/** The trove's files and folders, in the left sidebar. */
 /** Ask for a new name and rename (keeping a note's .md, and updating links). */
 export function promptRename(app: App, file: TAbstractFile): void {
 	const isNote = file instanceof TFile && file.extension === 'md';
@@ -66,7 +66,7 @@ export function promptRename(app: App, file: TAbstractFile): void {
 	}).open();
 }
 
-/** "Torts / Duty" for a folder; "Top level" for the homebase itself. */
+/** "Torts / Duty" for a folder; "Top level" for the trove itself. */
 export function placeName(folder: TFolder): string {
 	return folder.isRoot() ? 'Top level' : folder.path.split('/').join(' / ');
 }
@@ -195,7 +195,7 @@ export class NewNoteModal extends Modal {
 			t.inputEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); void submit(); } });
 			window.setTimeout(() => t.inputEl.focus(), 0);
 		});
-		new Setting(this.contentEl).setName('In').setDesc('Stash or topic (a folder in this pond).').addDropdown((d) => {
+		new Setting(this.contentEl).setName('In').setDesc('Stash or topic (a folder in this trove).').addDropdown((d) => {
 			for (const f of this.places) d.addOption(f.path, placeName(f));
 			d.setValue(this.folder.path).onChange((v) => { this.folder = this.places.find((f) => f.path === v) ?? this.folder; });
 			d.selectEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); void submit(); } });

@@ -8,7 +8,7 @@ What each thing is called, in the app and in the code, is in [docs/names.md](../
 is one name per thing and no compatibility code for earlier names: the owner is the only user and starts fresh.
 
 One lesson from the earlier renames still applies: **on iOS a new bundle id makes a new app**, with its own iCloud
-container. Ponds in the old app's iCloud folder are not seen by the new one until they are moved across, and
+container. Troves in the old app's iCloud folder are not seen by the new one until they are moved across, and
 deleting the old app can remove its iCloud folder's local copy, so move them first.
 
 ## 2. The web side of the shell (Phase 0)
@@ -18,14 +18,14 @@ deleting the old app can remove its iCloud folder's local copy, so move them fir
   the Electron licence, and with `boot.js` in `index.html` in place of `renderer.js`. The CSP is the same.
 - **The boot order is in `start.ts`, apart from `boot.ts`**, so it can be tested without a WebView. `boot.ts`
   shows an error on the page if starting fails, as the renderer does.
-- **The example homebase is sent to the page once** (`example:files`, about 0.9 MB as base64) and held in memory.
-  *(Phase 0 only: from Phase 1 the homebase is a folder on disk, and the example is copied into the app's
-  Documents folder; `example:files` and the in-memory homebase are gone.)*
+- **The example trove is sent to the page once** (`example:files`, about 0.9 MB as base64) and held in memory.
+  *(Phase 0 only: from Phase 1 the trove is a folder on disk, and the example is copied into the app's
+  Documents folder; `example:files` and the in-memory trove are gone.)*
   The CSP's `connect-src 'none'` rules out fetching it from `fen://app/`. Media still loads from
   `fen://app/vault/`, which the shell serves from the bundled example in Phase 0, so files added in memory
   (an AGLC4 Word export, say) cannot be opened as media until Phase 1.
 - **Not in the host yet:** `formFactor` and the `Platform` flags (Phase 1 task), `openExample`, picking
-  and opening homebases, and `printToPdf`. Settings → Fonts lists only the shipped fonts.
+  and opening troves, and `printToPdf`. Settings → Fonts lists only the shipped fonts.
 - **Checked off Linux:** the iOS build boots the real renderer in a throwaway Electron harness with a fake native
   side, at tablet and phone sizes, with no console errors. That is Chromium, not WebKit: the simulators in
   Phase 0 are the real test.
@@ -45,8 +45,8 @@ signed it off on 2026-11-26. It mirrors
   - `/` and `/index.html`: `renderer/index.html`, with `renderer/csp.txt` as its `Content-Security-Policy`
     header. The CSP is read once at start; if it is missing or empty, `index.html` is not served (fails closed).
   - `/plugins/<id>/<file>`: `plugins/<id>/<file>`, with `id` matching `^[a-z0-9][a-z0-9_.-]*$` (any case) and
-    `file` one of `main.js`, `styles.css`, `manifest.json`. Built-in plugins only: nothing from the homebase.
-  - `/vault/<path>`: in Phase 0, `example-homebase/<path>`, only for the types in `vaultType()`
+    `file` one of `main.js`, `styles.css`, `manifest.json`. Built-in plugins only: nothing from the trove.
+  - `/vault/<path>`: in Phase 0, `example-trove/<path>`, only for the types in `vaultType()`
     (`vault-files.ts`), otherwise 403. Whole files only (200); Range (206) comes with Phase 1.
   - Anything else: `renderer/<path>`.
   - No `/print/` route yet (`printToPdf` is not in the iOS host).
@@ -87,7 +87,7 @@ and there is no third-party code for the offline audit to check.
 
 What else Phase 0 settled:
 
-- **The Xcode project uses synchronised folders** (Xcode 16 and later): `App/`, `Bridge/`, `Homebase/`,
+- **The Xcode project uses synchronised folders** (Xcode 16 and later): `App/`, `Bridge/`, `Trove/`,
   `Lockdown/`, `Scheme/` and `FenTests/` are included whole, so a new Swift file needs no change to
   `project.pbxproj`. No project generator is needed.
 - **Bundle id `io.github.blursedperf.fen`**, the same as the desktop app id, until the owner chooses the
@@ -97,12 +97,12 @@ What else Phase 0 settled:
 - **Console errors in Debug builds** go to the system log (`ConsoleRelay`), so simulator runs can be checked
   from the command line. Release builds leave it out.
 - **First runs, on the iOS 27.2 simulators (iPhone 17, iPad Pro 11-inch):** the app boots into the example
-  homebase on both, with no console errors and no refused navigations. WebKit logs that it could not read
+  trove on both, with no console errors and no refused navigations. WebKit logs that it could not read
   WebPrivacy's fingerprinting list; that is a list the system keeps, not a request from Fen.
 - **Phone layout:** the iPhone shows the desktop layout squeezed (two panes, the first-run hint running off the
   side). That is expected until the compact layout in Phase 3 (now Phase 2, §8).
 
-## 5. Phase 1: homebases on disk
+## 5. Phase 1: troves on disk
 
 PLAN §0 rule 8: path checks, folder access and the scheme handler's `vault/` route are security-sensitive, so this
 was written before the code, and the owner signed it off on 2026-11-27. It ports `resolvePath()`, `atomicWrite()`, `tree()`, the `fs:*` handlers and
@@ -111,17 +111,17 @@ Drive (PLAN §6).
 
 ### Reaching the folder
 
-- The homebase is a folder picked with the system picker (`UIDocumentPickerViewController` for folders). The app
+- The trove is a folder picked with the system picker (`UIDocumentPickerViewController` for folders). The app
   keeps a **security-scoped bookmark** to it in `UserDefaults` (on this device only; it does not sync). Nothing
   else on the device is reachable: the app does not ask for other access.
-- Access is started (`startAccessingSecurityScopedResource`) when the homebase opens and stopped when another
-  opens. A stale bookmark is renewed from the URL it resolves to; one that no longer resolves makes the homebase
+- Access is started (`startAccessingSecurityScopedResource`) when the trove opens and stopped when another
+  opens. A stale bookmark is renewed from the URL it resolves to; one that no longer resolves makes the trove
   `missing` in the recent list (the desktop's behaviour for a deleted folder).
-- **Recent homebases:** up to 12, each with its bookmark and name. `forgetVault` deletes the bookmark.
+- **Recent troves:** up to 12, each with its bookmark and name. `forgetVault` deletes the bookmark.
   `openExample` copies the bundled example into the app's own Documents folder once and opens it from there.
-  `chooseVault(create, layout)` writes the new-homebase layout ported from `homebase-layout.ts`.
+  `chooseVault(create, layout)` writes the new-trove layout ported from `trove-layout.ts`.
 - The page never sees a real path: `vault.path` is an id for the recent list (the bookmark's key), and every
-  `fs:*` path is relative to the homebase.
+  `fs:*` path is relative to the trove.
 
 ### Path checks (every `fs:*` call and `vault/`)
 
@@ -129,7 +129,7 @@ Drive (PLAN §6).
 - The path is joined to the root and normalised (`.` and `..` resolved by name). If the result is not the root or
   inside it, the call is refused.
 - Then, as on desktop, the nearest part of the path that exists is resolved with symlinks followed, and it must
-  lie inside the root (resolved the same way). This stops a symlink inside the homebase from leading out of it.
+  lie inside the root (resolved the same way). This stops a symlink inside the trove from leading out of it.
 - The root itself cannot be removed, trashed or renamed.
 - `tree()` skips names starting with `.` and symlinks; `list()` includes hidden names (as desktop).
 
@@ -141,7 +141,7 @@ Drive (PLAN §6).
   (`.<name>.<uuid>.fen-tmp`, hidden, so `tree()` and watching skip it), which then replaces the old file.
   Missing parent folders are created. If anything fails, the temporary file is removed.
 - **`trash()`** uses `FileManager.trashItem`. Where the folder has no trash (some iCloud Drive and "On My iPad"
-  folders), it moves the item to `<homebase>/.trash/` with a unique name and returns `true`.
+  folders), it moves the item to `<trove>/.trash/` with a unique name and returns `true`.
 - **Nothing is overwritten silently.** Native remembers the modification time it last served or wrote for each
   file. A `write` to a file that changed on disk since then is refused with the error code `conflict`. The
   renderer then saves the editor's text as `<name> (conflict <date>).md` and shows a notice, so neither version
@@ -154,13 +154,13 @@ Drive (PLAN §6).
   status), and their download is started. The search index skips them until an `fs:events` entry says they
   arrived. Whether iOS 17 and later show them as `.<name>.icloud` stand-ins or as files without their data is
   checked on the device; both are handled.
-- **Changes from other devices** are found by an `NSMetadataQuery` on the homebase while the app is open, and by
+- **Changes from other devices** are found by an `NSMetadataQuery` on the trove while the app is open, and by
   a rescan by modification time when it returns to the foreground. Both send the existing `fs:events`.
 - **Conflicts iCloud keeps** (`NSFileVersion` unresolved versions) and Syncthing's `*.sync-conflict-*` files are
   listed by a new optional `fs.conflicts()`. The Jetty shows a notice and lets you keep one version or the other;
   the other version is removed only when you choose.
 
-### Serving homebase files (`fen://app/vault/`)
+### Serving trove files (`fen://app/vault/`)
 
 - The same allow-list of types as desktop (`vaultType()`); everything else answers 403. Path checks as above.
 - **Byte ranges** (206, and 416 when unsatisfiable) ported from `parseRange()` with the same tests, so lecture
@@ -183,11 +183,11 @@ root, Range answers, conflict detection, a bookmark round trip.
 - **`vault.path` is where the folder is, in words** ("iCloud Drive/Law/Torts", "On My iPad/Fen/Fen
   example"), because the start screen and the switcher show it. It is also the key of the folder's bookmark, so
   the page still never sees a real path.
-- **A new Generic homebase's planks come from the page.** `genericPlanks()` lives in the renderer, so the iOS
+- **A new Generic trove's planks come from the page.** `genericPlanks()` lives in the renderer, so the iOS
   bridge sends it as JSON with `app:chooseVault`; native checks it is JSON, under 1 MB, and writes
-  `.fen/planks.json` only if the folder has none (as `applyHomebaseLayout()` on desktop).
+  `.fen/planks.json` only if the folder has none (as `applyTroveLayout()` on desktop).
 - **The app's Documents folder shows in Files** (`UIFileSharingEnabled`, `LSSupportsOpeningDocumentsInPlace`),
-  so the example homebase can be seen and backed up there. This was a Phase 4 item, brought forward.
+  so the example trove can be seen and backed up there. This was a Phase 4 item, brought forward.
 
 **What change watching and the conflict guard settled (Phase 1):**
 
@@ -210,7 +210,7 @@ root, Range answers, conflict detection, a bookmark round trip.
 - **Both kinds of placeholder are handled.** A hidden stand-in (`.Name.md.icloud`) is listed as the file it is
   for; a file that is there without its contents is found by its iCloud download status. Both are `pending`.
 - **Only notes download by themselves.** The design said every pending file starts downloading. Notes do, as soon
-  as the homebase is listed; pictures, PDFs and recordings download when they are opened (or shown), so a homebase
+  as the trove is listed; pictures, PDFs and recordings download when they are opened (or shown), so a trove
   with gigabytes of lecture recordings does not fill the device. Until it arrives, such a file answers 404 from
   `fen://app/vault/`.
 - **Reading waits.** Opening a note that is still downloading waits up to a minute, then says it is still on its
@@ -222,7 +222,7 @@ root, Range answers, conflict detection, a bookmark round trip.
 - **Three choices, not two.** The design offered keeping one version or the other. *Keep both* is added: the other
   version is saved beside the note as a conflict copy (the same name as the guard's copies), so choosing never
   has to lose anything. The version not kept is removed only when you choose.
-- **Where they show:** a notice when one appears, and *Versions from other devices* at the top of the Homebase
+- **Where they show:** a notice when one appears, and *Versions from other devices* at the top of the Trove
   plank while any are there. A row opens Compare (both texts side by side); its actions settle it directly.
 - **How they are found:** iCloud's unresolved `NSFileVersion`s, asked only for files whose "has unresolved
   conflicts" flag is set, and Syncthing's `.sync-conflict-` files beside their note. An id names the note and the
@@ -239,7 +239,7 @@ root, Range answers, conflict detection, a bookmark round trip.
 - **`vault/` answers as desktop's `serveVaultFile()`**: 200 with `Accept-Ranges`, 206 with `Content-Range` for a
   byte range, 416 for one wholly outside the file, and headers only for HEAD. `parseRange()` is ported with the
   same cases as `vault-files.test.ts`.
-- **The sandboxing `Content-Security-Policy` desktop sends with homebase files is sent on iOS too.** Phase 0 left it
+- **The sandboxing `Content-Security-Policy` desktop sends with trove files is sent on iOS too.** Phase 0 left it
   out; a picture or PDF can never run as a page.
 - **Files are sent in pieces of 512 KB** from a `FileHandle`, inside one coordinated read, and sending stops as
   soon as WebKit cancels the request (it cancels often while seeking).
@@ -286,8 +286,8 @@ would then run without AGLC4 or Tasks until it was restarted.
 ## 7. The smoke checks run in the simulator (Phase 1)
 
 - **The same checks, on the iOS host.** `SmokeTests` (XCTest) opens a `PageViewController` in smoke mode in an
-  iPad-sized window (1194 × 834, told it is a tablet) on a throwaway copy of the desktop smoke test's homebase
-  ("Fen demo") with throwaway settings (`SmokeRun`), so a run never touches the person's homebases, recent
+  iPad-sized window (1194 × 834, told it is a tablet) on a throwaway copy of the desktop smoke test's trove
+  ("Fen demo") with throwaway settings (`SmokeRun`), so a run never touches the person's troves, recent
   list or settings. It requires every check to pass, no console errors, no refused navigations, and no note text
   in any log.
 - **The split is by what a check needs.** A check that tests a host feature returns `{ skip: reason }` when the host
@@ -352,8 +352,8 @@ The plan had the Jetty pull down from the top. On the iPhone its handle sat just
 ## 11. A touch screen's density is its own (Phase 2)
 
 The plan said a touch screen defaults to "spacious" when no density has been saved. But app settings live in the
-homebase (`.fen/app.json`), shared with the Mac through iCloud, and every change writes the whole file, so a
-homebase used on a Mac always has a density saved, and the phone would never get its default. A touch screen
+trove (`.fen/app.json`), shared with the Mac through iCloud, and every change writes the whole file, so a
+trove used on a Mac always has a density saved, and the phone would never get its default. A touch screen
 (`pointer: coarse`) therefore reads and writes `touchDensity` instead, spacious until chosen; a computer keeps
 `density`. The Density setting edits whichever this screen uses (`app.densityKey()`).
 
@@ -377,7 +377,7 @@ build and the owner answers it there (as for build 1). If a code is issued, add 
 
 ## The build number changes with every version, 2026-12-01
 
-The iCloud folder (*iCloud Drive › Fen*) stayed hidden: in Files and Finder the homebases were only reachable
+The iCloud folder (*iCloud Drive › Fen*) stayed hidden: in Files and Finder the troves were only reachable
 under `~/Library/Mobile Documents/iCloud~io~github~blursedperf~fen`. iCloud reads an app's
 `NSUbiquitousContainers` settings (the folder is public, named Fen, shown with the app's icon) only when its
 build number (`CFBundleVersion`) changes, and the project's had been 1 since Phase 0, before those settings were added.

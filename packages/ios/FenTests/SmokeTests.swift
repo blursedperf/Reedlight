@@ -3,7 +3,7 @@ import XCTest
 @testable import Fen
 
 /**
- * The page's smoke checks (packages/app/src/renderer/smoke.ts) in WebKit, on the iOS host: a throwaway homebase
+ * The page's smoke checks (packages/app/src/renderer/smoke.ts) in WebKit, on the iOS host: a throwaway trove
  * and settings (SmokeRun), in an iPad-sized window and in an iPhone-sized one (the compact layout, which leaves
  * out what needs a wide window: those checks say they are skipped). Every check must pass, the page must log no errors and no note
  * text, and the lockdown must refuse no navigation. Needs the built page (npm run build -w @fen/ios).

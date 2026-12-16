@@ -294,7 +294,7 @@ describe('consolidating note hits', () => {
 });
 
 describe('app-wide hotkeys (the Jetty key)', () => {
-	it('sit between the default and a homebase\'s own, and are saved in the app\'s settings', async () => {
+	it('sit between the default and a trove\'s own, and are saved in the app\'s settings', async () => {
 		const { app, cmds } = fakeApp();
 		const config: Record<string, unknown> = { hotkeys: { 'a:x': [{ modifiers: ['Mod'], key: 'k' }], 'a:bad': 'nonsense' } };
 		app.host = { app: { getConfig: async () => config, setConfig: async (p: Record<string, unknown>) => { Object.assign(config, p); } } };

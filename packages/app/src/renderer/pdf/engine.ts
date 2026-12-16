@@ -3,7 +3,7 @@
  * a PDF is opened, so it costs nothing at start-up.
  *
  * Offline and locked down:
- * - The document is handed over as bytes (read through the homebase bridge); pdf.js is never given a URL.
+ * - The document is handed over as bytes (read through the trove bridge); pdf.js is never given a URL.
  * - It parses on this thread ("fake worker"), so the page's CSP keeps `worker-src 'none'`.
  * - Fonts and character maps come from the app through `readAsset` (an IPC call that only reads files
  *   shipped with the app), never fetched.

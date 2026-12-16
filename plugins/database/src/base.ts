@@ -323,7 +323,7 @@ export function viewFilterList(view: ViewSpec): Filter[] {
 export function describeFilter(base: Base, f: Filter): string {
 	if (typeof f !== 'string') return 'and' in f ? 'all of several' : 'or' in f ? 'any of several' : 'none of several';
 	let m = /^file\.inFolder\((["'])(.*)\1\)$/.exec(f.trim());
-	if (m) return `in ${m[2] || 'the pond'}`;
+	if (m) return `in ${m[2] || 'the trove'}`;
 	m = /^(?:note\[(["'])(.+?)\1\]|(note|file|formula)\.([\w$]+))\s*(==|!=)\s*(?:(["'])(.*)\6|(\S+))$/.exec(f.trim());
 	if (m) return `${propertyName(base, m[2] ?? `${m[3]}.${m[4]}`)} ${m[5] === '==' ? 'is' : 'is not'} ${m[7] ?? m[8]}`;
 	m = /^(?:note\[(["'])(.+?)\1\]|(note|file|formula)\.([\w$]+))\.contains\((?:(["'])(.*)\5|(\S+))\)$/.exec(f.trim());

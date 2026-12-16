@@ -90,7 +90,7 @@ export class UnlockModal extends Modal {
 	}
 	override onOpen(): void {
 		const { contentEl } = this;
-		contentEl.createEl('p', { cls: 'lock-lead', text: 'One passphrase opens every locked note in this pond, until it locks again.' });
+		contentEl.createEl('p', { cls: 'lock-lead', text: 'One passphrase opens every locked note in this trove, until it locks again.' });
 		const say = error(contentEl);
 		const submit = async () => {
 			if (!this.pass) return;
@@ -229,7 +229,7 @@ export function registerLocking(app: App): void {
 	lock.prompt = () => promptUnlock(app);
 	app.setting.addCoreTab(new SecurityTab(app));
 
-	const add = (c: Parameters<typeof commands.addCommand>[0]) => commands.addCommand({ section: 'Pond', ...c });
+	const add = (c: Parameters<typeof commands.addCommand>[0]) => commands.addCommand({ section: 'Trove', ...c });
 	const fileArg = (args: Record<string, unknown>) => (args.file instanceof TFile ? args.file : app.workspace.getActiveFile());
 	const folderArg = (args: Record<string, unknown>) => (args.folder instanceof TFolder ? args.folder : null);
 	const report = (e: unknown) => new Notice(e instanceof Error ? e.message : String(e));

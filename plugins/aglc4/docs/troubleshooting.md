@@ -44,7 +44,7 @@ With **Keep footnotes at the bottom** on, footnotes are moved to the bottom of a
 
 ## Does it work with iCloud or Dropbox?
 
-Yes. The version history is kept in a hidden folder of the homebase, and iCloud, Dropbox, OneDrive and Syncthing sync it with the rest of the homebase ([version history](version-history.md)).
+Yes. The version history is kept in a hidden folder of the trove, and iCloud, Dropbox, OneDrive and Syncthing sync it with the rest of the trove ([version history](version-history.md)).
 
 ## Reporting a problem
 
