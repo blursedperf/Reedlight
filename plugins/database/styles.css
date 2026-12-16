@@ -158,7 +158,14 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 .database-table td[data-col="file.name"] .database-note { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .database-table tbody tr:hover > td[data-col="file.name"] { background: linear-gradient(var(--table-hover), var(--table-hover)), var(--background-primary); }
 .database-table tbody tr > td[data-col="file.name"]:focus { background: linear-gradient(var(--rl-selected), var(--rl-selected)), var(--background-primary); }
-.database-group .database-group-toggle { position: sticky; left: var(--border-width); width: auto; }
+.database-group .database-group-toggle { position: sticky; left: var(--border-width); z-index: 1; width: auto; }
+/* A group's row stops at the table's edge as the names do: its label carries the same block of background over the
+   strip to its left, so the group's band scrolling past does not show there, and draws the table's edge again. */
+.database-group .database-group-toggle::before {
+	content: ''; position: absolute; top: 0; bottom: calc(-1 * var(--border-width)); right: 100%;
+	width: calc(var(--space-4) + var(--border-width)); background: var(--background-primary);
+	box-sizing: border-box; border-right: var(--border-width) solid var(--rl-border-subtle);
+}
 
 /* More than one line in a cell (Layout › Lines in a cell): values wrap, and stop with … after that many lines, or
    never with All lines. The table still fits the pane, so wrapping columns share its width. */
@@ -193,6 +200,7 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 .database-view.is-embedded .database-table :is(td, th)[data-col="file.name"] { left: 0; --names-cover: calc(var(--space-2) + var(--border-width)); }
 .database-view.is-embedded .database-table :is(td, th)[data-col="file.name"]::before { border-right: 0; }
 .database-view.is-embedded .database-group .database-group-toggle { left: 0; }
+.database-view.is-embedded .database-group .database-group-toggle::before { width: calc(var(--space-2) + var(--border-width)); border-right: 0; }
 /* The editor's "show the text" button sits clear of the toolbar's buttons. */
 .cm-code-block-widget.block-language-base .cm-embed-edit, .cm-media-embed:has(> .database-embed) .cm-embed-edit { top: auto; bottom: var(--space-3); }
 

@@ -63,6 +63,31 @@ export async function databaseChecks(app: App, check: CheckFn): Promise<void> {
 		await until(() => !!el.querySelector('.database-group'), 2000);
 		const groups = [...el.querySelectorAll('.database-group-toggle')].map((g) => g.textContent).join('|');
 		if (groups !== 'duty2|neighbour1|remoteness1') problems.push(`groups: ${groups}`);
+		// Scrolled sideways, a group's row stops at the table's edge as the others do: its label stays put, and nothing of
+		// its band shows in the strip to the left of the names.
+		{
+			const scroller = el.querySelector<HTMLElement>('.database-scroll')!;
+			const width = scroller.style.width;
+			scroller.style.width = '260px';
+			scroller.scrollLeft = 0;
+			await sleep(30);
+			const toggle = el.querySelector<HTMLElement>('.database-group-toggle')!;
+			const start = toggle.getBoundingClientRect().left;
+			scroller.scrollLeft = 40;
+			await sleep(30);
+			const r = toggle.getBoundingClientRect();
+			const box = scroller.getBoundingClientRect();
+			if (scroller.scrollLeft === 0) problems.push('the grouped table did not scroll sideways');
+			else if (Math.round(r.left - start) !== 0) problems.push(`a group's label moved ${Math.round(r.left - start)}px as the table scrolled`);
+			const shows: number[] = [];
+			for (let x = Math.ceil(box.left); x < r.left; x++) {
+				const hit = document.elementFromPoint(x, r.top + r.height / 2);
+				if (hit && !hit.closest('.database-group-toggle') && hit.closest('.database-group')) shows.push(Math.round(x - box.left));
+			}
+			if (shows.length) problems.push(`scrolled sideways, a group's row shows left of the table's edge (at ${shows.slice(0, 4).join(', ')}px)`);
+			scroller.scrollLeft = 0;
+			scroller.style.width = width;
+		}
 		// Collapsing a group from the keyboard keeps focus on it.
 		const duty = el.querySelector<HTMLElement>('.database-group-toggle');
 		duty?.focus();
