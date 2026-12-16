@@ -7,7 +7,7 @@ import { EditorState, type Extension, Prec, RangeSetBuilder } from '@codemirror/
 import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate, drawSelection, dropCursor, keymap, rectangularSelection } from '@codemirror/view';
 import { tags as t } from '@lezer/highlight';
 import type { MarkdownConfig } from '@lezer/markdown';
-import { tableKeymap } from './tables-editor';
+import { tableKeymap } from './tables-ops';
 import { setextMin } from './setext';
 
 /** YAML frontmatter at the very top of a note, parsed as one block (not as a setext heading). */

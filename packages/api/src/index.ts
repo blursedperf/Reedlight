@@ -68,4 +68,5 @@ export { IMAGE_EXTENSIONS, isImage, attachmentFolder, availablePath, saveAttachm
 /** This API's version. */
 export const apiVersion = '1.16.1';
 export { type Table, type Align, parseTable, formatTable, addRow, addColumn, deleteRow, deleteColumn, moveRow, moveColumn, duplicateRow, sortByColumn, tableAt, allTables } from './tables';
-export { type TableCells, type TableOp, tableCellsAt, tableOp, tableHere, wrapActiveTableCell } from './tables-editor';
+export { type TableCells, tableCellsAt, wrapActiveTableCell } from './tables-editor';
+export { type TableOp, tableOp, tableHere } from './tables-ops';
