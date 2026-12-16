@@ -4,6 +4,8 @@
 
 - **A new palette, Reedlight.** The app's own story: very light, crisp blue notes, deeper blue bars and accents, and a
   Jetty, sidebars and dialogs of brown timber. Choose it in Settings → Appearance → Light palette.
+- **Crisp's bars are teal.** The tab strips, the top bar and the bottom bar of Crisp Light and Crisp Dark take a quiet
+  teal in place of grey, as far from the page as before, so text on them reads as well.
 - **For themes:** a light palette can bring its own dark Jetty and dialogs (`chrome` beside `vars`) and its own
   `rl-chrome`; lines are still worked out for it.
 - **A new task's text is typed after its box.** **Make or tick task** (⌘Enter, or the keyboard bar on iPhone) leaves

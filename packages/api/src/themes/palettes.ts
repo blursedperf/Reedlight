@@ -38,6 +38,8 @@ export const BUILTIN_PALETTES: Palette[] = [
 			"rl-base8": "#ffffff",
 			"rl-fg": "#f1f6f9",
 			"rl-fg-alt": "#b6c5d1",
+			// Chrome with a quiet teal cast, the same step from the page as the worked-out grey.
+			"rl-chrome": "#142628",
 			"rl-red": "#f87171",
 			"rl-orange": "#fb923c",
 			"rl-green": "#4ade80",
@@ -926,6 +928,8 @@ export const BUILTIN_PALETTES: Palette[] = [
 			"rl-base8": "#060c10",
 			"rl-fg": "#0b1319",
 			"rl-fg-alt": "#394a55",
+			// Chrome with a quiet teal cast, the same step from the page as the worked-out grey.
+			"rl-chrome": "#e1f0f0",
 			"rl-red": "#c81e1e",
 			"rl-orange": "#b24308",
 			"rl-green": "#11743a",
