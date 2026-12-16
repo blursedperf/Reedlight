@@ -8,7 +8,8 @@ Run commands from the Jetty (Super+J: ⌘J on a Mac, Ctrl+P on Windows; type "AG
 | --- | --- |
 | **Insert footnote** (Super+Alt+F, ⌥⌘F) | Adds a footnote at the cursor (after any punctuation) and takes you to it ([writing footnotes](writing-footnotes.md)) |
 | **Return to footnote reference** | Goes back from the footnote at the cursor to its number in the text |
-| **Jump between footnote and reference** | Moves between a footnote and its number within one editor |
+| **Jump between footnote and reference** | Moves between a footnote and its number: with the footnote pane in use, to the footnote in the pane and back to the number in the note |
+| **Close footnote pane** | Closes the pane below the note where footnotes are written, and puts the cursor back in the note |
 | **Cite a kind of source** | Choose a kind of source (a case, an Act, a government or inquiry report, a journal article …) and insert its AGLC4 form, with Tab between its placeholders. Outside a footnote, adds a footnote first ([citing a kind of source](next-element.md#citing-a-kind-of-source)) |
 | **Suggest next citation element** | Lists what can come next in the citation at the cursor ([next element](next-element.md)) |
 | **Tidy and renumber footnotes** | Puts every footnote at the bottom in reading order and relabels them 1, 2, 3 … |
@@ -24,7 +25,7 @@ Run commands from the Jetty (Super+J: ⌘J on a Mac, Ctrl+P on Windows; type "AG
 
 | Command | What it does |
 | --- | --- |
-| **Open AGLC4 page preview** | Shows the pages as Word will print them (also: the book icon) ([page preview](page-preview.md)) |
+| **Show or hide AGLC4 page preview** | Shows the pages as Word will print them beside the note, or hides them (**Super+Alt+P**, ⌥⌘P on a Mac; also the book icon) ([page preview](page-preview.md)) |
 | **Export to Word with AGLC4 footnotes** | Writes a `.docx` with real footnotes (also: right-click a note) ([export](export.md)) |
 | **Export to HTML with AGLC4 footnotes** | Writes a standalone web page with the footnotes at the end |
 | **Export to PDF with AGLC4 footnotes** | Prints that web page to a PDF (in Fen): `Note name.pdf`, beside the Word and HTML files |

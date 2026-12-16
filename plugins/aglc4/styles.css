@@ -297,6 +297,13 @@
 	left: 0;
 	right: 0;
 	overflow: hidden;
+	/* A click goes to this paragraph or footnote in the note. */
+	cursor: pointer;
+}
+
+/* The paragraph or footnote the cursor is in: a bar in the margin beside it (a shadow, which its clipping leaves alone). */
+.aglc-pv-current {
+	box-shadow: calc(-1 * var(--size-2-3)) 0 0 0 var(--interactive-accent);
 }
 
 /* Off-screen measuring area at the real text width. */
@@ -551,4 +558,9 @@ body.is-touch .aglc-hist-row { min-height: 40px; }
 	color: var(--text-faint);
 	background: none;
 	padding: 0;
+}
+
+.aglc-tooltip-note-text {
+	max-width: 36em;
+	white-space: pre-wrap;
 }

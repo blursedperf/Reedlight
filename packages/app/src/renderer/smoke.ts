@@ -38,6 +38,8 @@ const WIDE_ONLY: [string, string][] = [
 	['hotkeys:', 'the hotkey editor is not on a phone'],
 	['AGLC4: insert footnote opens the footnote pane', 'a phone writes footnotes in the note itself'],
 	['AGLC4: page preview', 'the page preview needs a page\'s width beside the note'],
+	['AGLC4: the footnote pane is a strip', 'a phone writes footnotes in the note itself'],
+	['AGLC4: the page preview follows', 'the page preview needs a page\'s width beside the note'],
 	['header bands line up across columns', 'one column at a time'],
 	['custom panels:', 'panels are arranged and made on a wider window'],
 	['drag and drop:', 'panels are arranged on a wider window'],
@@ -2518,7 +2520,11 @@ export async function runSmoke(app: App): Promise<void> {
 		const leavesBefore = workspace.getLeavesOfType('markdown').length;
 		commands.executeCommandById(`${id}:insert-footnote`);
 		const ok = await until(() => workspace.getLeavesOfType('markdown').length === leavesBefore + 1, 5000);
-		return ok || `markdown leaves: ${workspace.getLeavesOfType('markdown').length}`;
+		// The list of kinds of source opens for the new footnote (Choose a kind of source, on by default); Escape leaves it empty.
+		const kinds = await until(() => document.querySelectorAll('.modal-container .suggestion-item').length > 10, 3000);
+		document.querySelector<HTMLElement>('.modal-container .modal')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		await until(() => !document.querySelector('.modal-container'), 2000);
+		return (ok && kinds) || `markdown leaves: ${workspace.getLeavesOfType('markdown').length}; kinds listed: ${kinds}`;
 	});
 	await check('AGLC4: cite a kind of source', async () => {
 		commands.executeCommandById(`${id}:cite-kind-of-source`);
@@ -2531,6 +2537,23 @@ export async function runSmoke(app: App): Promise<void> {
 		const text = workspace.getActiveViewOfType(MarkdownView)?.editor.getValue() ?? '';
 		return ok && /\[\^\d+\]: .*\(/.test(text) ? true : `palette: ${ok}; footnote text: ${text.split('\n').filter((l) => l.startsWith('[^')).slice(-1)[0]}`;
 	});
+	await check('AGLC4: the footnote pane is a strip under the note, and closes when another note opens in its place', async () => {
+		const essay = (l: WorkspaceLeaf) => (l.view as MarkdownView).file?.basename === 'AGLC4 example essay';
+		const leaves = workspace.getLeavesOfType('markdown').filter(essay);
+		if (leaves.length !== 2) return `essay panes: ${leaves.length}`;
+		const weight = (l: WorkspaceLeaf) => (l.parent as unknown as { weight: number }).weight;
+		const [main, pane] = weight(leaves[0]!) >= weight(leaves[1]!) ? [leaves[0]!, leaves[1]!] : [leaves[1]!, leaves[0]!];
+		const share = weight(pane) / (weight(main) + weight(pane));
+		const file = (main.view as MarkdownView).file!;
+		const other = vault.getMarkdownFiles().find((f) => f !== file);
+		if (!other) return 'no other note';
+		await main.openFile(other);
+		const closed = await until(() => !workspace.getLeavesOfType('markdown').includes(pane), 3000);
+		await main.openFile(file);
+		workspace.setActiveLeaf(main, { focus: true });
+		await sleep(100);
+		return (share < 0.4 && closed) || `pane share ${share.toFixed(2)}; closed with its note: ${closed}`;
+	});
 	await check('AGLC4: page preview lays out pages', async () => {
 		// Back to the essay's main pane, close the footnote pane, and open the preview.
 		const panes = workspace.getLeavesOfType('markdown');
@@ -2541,6 +2564,32 @@ export async function runSmoke(app: App): Promise<void> {
 		commands.executeCommandById(`${id}:page-preview`);
 		const ok = await until(() => document.querySelectorAll('.aglc-pv-page').length > 1, 15000);
 		return ok || document.querySelector('.aglc-pv-info')?.textContent || 'no preview';
+	});
+	await check('AGLC4: the page preview follows the cursor, a click goes to the note, and the command hides it', async () => {
+		const main = workspace.getLeavesOfType('markdown').find((l) => (l.view as MarkdownView).file?.basename === 'AGLC4 example essay');
+		if (!main) return 'no essay open';
+		workspace.setActiveLeaf(main, { focus: true });
+		const ed = (main.view as MarkdownView).editor;
+		const text = ed.getValue();
+		// The cursor in the last footnote: the preview marks that footnote.
+		const lastDef = text.lastIndexOf('\n[^');
+		ed.focus();
+		ed.setCursor(ed.offsetToPos(text.indexOf(': ', lastDef) + 2));
+		const marked = await until(() => !!document.querySelector('.aglc-pv-current[data-note]'), 3000);
+		// A click on the first paragraph of page 2 puts the cursor in it, in the body.
+		const clip = document.querySelectorAll('.aglc-pv-page')[1]?.querySelector<HTMLElement>('.aglc-pv-clip[data-block]');
+		clip?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+		const firstDef = text.indexOf('\n[^');
+		const went = await until(() => {
+			const at = ed.posToOffset(ed.getCursor());
+			return at > 0 && at < firstDef;
+		}, 2000);
+		commands.executeCommandById(`${id}:page-preview`);
+		const hidden = await until(() => workspace.getLeavesOfType('aglc4-page-preview').length === 0, 2000);
+		commands.executeCommandById(`${id}:page-preview`);
+		const shown = await until(() => document.querySelectorAll('.aglc-pv-page').length > 1, 15000);
+		workspace.setActiveLeaf(main, { focus: true });
+		return (marked && !!clip && went && hidden && shown) || `marked=${marked} clip=${!!clip} went=${went} hidden=${hidden} shown=${shown}`;
 	});
 	await check('AGLC4: page preview and version history open beside the note, as PDFs do', async () => {
 		const preview = workspace.getLeavesOfType('aglc4-page-preview')[0];

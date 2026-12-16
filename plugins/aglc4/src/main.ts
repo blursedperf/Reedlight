@@ -38,6 +38,21 @@ function replaceText(editor: Editor, next: string): void {
 	editor.replaceRange(change.insert, editor.offsetToPos(change.from), editor.offsetToPos(change.to));
 }
 
+/** The footnote pane's share of the height it splits with its note: a strip, as in Word. */
+const FOOTNOTE_PANE_SHARE = 0.28;
+
+/** Give `below` (a pane just split off under `above`) `share` of their height. */
+function shrinkBelow(above: WorkspaceLeaf, below: WorkspaceLeaf, share: number): void {
+	type Weighted = { weight: number; parent?: { render?: () => void } | null };
+	const a = above.parent as unknown as Weighted | null;
+	const b = below.parent as unknown as Weighted | null;
+	if (!a || !b || a === b) return;
+	const total = a.weight + b.weight;
+	a.weight = total * (1 - share);
+	b.weight = total * share;
+	b.parent?.render?.();
+}
+
 /** Offers a choice of actions. */
 class ChoiceModal extends Modal {
 	constructor(app: App, title: string, private message: string, private choices: { label: string; cta?: boolean; action: () => void }[]) {
@@ -172,6 +187,8 @@ export default class Aglc4Plugin extends Plugin {
 			returnFromFootnote: (view, finished) => this.returnFromFootnote(view, finished),
 			vimMode: () => this.vimMode(),
 			promptSet: (path) => this.promptSetFor(path),
+			cursorMoved: (view) => this.cursorMoved(view),
+			editFootnote: (view, offset) => this.editFootnote(view, offset),
 		};
 		this.registerEditorExtension([buildExtension(host), guideExtension(host), placeholderExtension]);
 		this.registerEditorSuggest(new NextElementSuggest(this.app, () => this.settings, (file) => this.enabledFor(file)));
@@ -199,12 +216,19 @@ export default class Aglc4Plugin extends Plugin {
 		});
 		this.updateStatusVisibility();
 
-		this.registerView(PAGE_PREVIEW_VIEW, (leaf) => new PagePreviewView(leaf, { exportOptions: (file) => this.exportOptions(file) }));
-		this.addRibbonIcon('book-open', 'Open AGLC4 page preview', () => { void this.openPreview(); });
+		this.registerView(PAGE_PREVIEW_VIEW, (leaf) => new PagePreviewView(leaf, {
+			exportOptions: (file) => this.exportOptions(file),
+			enabled: (file) => this.enabledFor(file),
+			open: (file, offset, inNote) => { void this.openAt(file, offset, inNote); },
+		}));
+		this.addRibbonIcon('book-open', 'Show or hide AGLC4 page preview', () => { void this.togglePreview(); });
 
 		this.addCommands();
 
 		this.registerEvent(this.app.workspace.on('active-leaf-change', () => { void this.onLeafChange(); }));
+		// The footnote pane serves one note: it closes when that note is closed or another opens in its place.
+		this.registerEvent(this.app.workspace.on('layout-change', () => this.checkFootnotePane()));
+		this.registerEvent(this.app.workspace.on('file-open', () => this.checkFootnotePane()));
 		this.registerEvent(this.app.workspace.on('file-menu', (menu: Menu, file: TAbstractFile) => {
 			if (file instanceof TFile && file.extension === 'docx') {
 				menu.addItem((item) => item.setTitle('Import as note with AGLC4 footnotes').setIcon('file-input').onClick(() => {
@@ -446,7 +470,7 @@ export default class Aglc4Plugin extends Plugin {
 		this.addCommand({
 			id: 'jump-footnote',
 			name: 'Jump between footnote and reference',
-			editorCallback: (editor) => this.jumpFootnote(editor),
+			editorCallback: (editor) => { void this.jumpFootnote(editor); },
 		});
 		this.addCommand({
 			id: 'import-docx',
@@ -455,8 +479,20 @@ export default class Aglc4Plugin extends Plugin {
 		});
 		this.addCommand({
 			id: 'page-preview',
-			name: 'Open AGLC4 page preview',
-			callback: () => { void this.openPreview(); },
+			name: 'Show or hide AGLC4 page preview',
+			aliases: ['Open AGLC4 page preview', 'Close AGLC4 page preview'],
+			// Super+Alt+P (⌥⌘P on macOS), beside Insert footnote's Super+Alt+F.
+			hotkeys: [{ modifiers: ['Meta', 'Alt'], key: 'p' }],
+			callback: () => { void this.togglePreview(); },
+		});
+		this.addCommand({
+			id: 'close-footnote-pane',
+			name: 'Close footnote pane',
+			checkCallback: (checking) => {
+				if (!this.isOpen(this.footnotePane)) return false;
+				if (!checking) this.closeFootnotePane(true);
+				return true;
+			},
 		});
 		this.addCommand({
 			id: 'export-docx',
@@ -628,15 +664,21 @@ export default class Aglc4Plugin extends Plugin {
 		if (!file) return null;
 		// The pane loads the note from disk: save the reference just inserted first.
 		await main.save();
+		this.openingPane = true;
 		let pane = this.footnotePane;
-		if (!this.isOpen(pane) || pane === main.leaf) {
-			pane = this.app.workspace.createLeafBySplit(main.leaf, 'horizontal');
-			this.footnotePane = pane;
+		try {
+			if (!this.isOpen(pane) || pane === main.leaf) {
+				pane = this.app.workspace.createLeafBySplit(main.leaf, 'horizontal');
+				this.footnotePane = pane;
+				shrinkBelow(main.leaf, pane, FOOTNOTE_PANE_SHARE);
+			}
+			if (!(pane.view instanceof MarkdownView) || pane.view.file !== file) {
+				await pane.openFile(file, { active: false });
+			}
+			this.footnoteMain = main.leaf;
+		} finally {
+			this.openingPane = false;
 		}
-		if (!(pane.view instanceof MarkdownView) || pane.view.file !== file) {
-			await pane.openFile(file, { active: false });
-		}
-		this.footnoteMain = main.leaf;
 		const view = pane.view;
 		if (!(view instanceof MarkdownView)) return null;
 		this.app.workspace.setActiveLeaf(pane, { focus: true });
@@ -653,11 +695,7 @@ export default class Aglc4Plugin extends Plugin {
 	 * in the footnote pane, the pane closes if the setting says so.
 	 */
 	private returnFromFootnote(cm: EditorView, finished: boolean): boolean {
-		let source: MarkdownView | null = null;
-		this.app.workspace.iterateAllLeaves((leaf) => {
-			if (!source && leaf.view instanceof MarkdownView && cmOf(leaf.view.editor) === cm) source = leaf.view;
-		});
-		const view = source as MarkdownView | null;
+		const view = this.viewOf(cm);
 		if (!view) return false;
 		const text = view.editor.getValue();
 		const ref = referenceFor(text, view.editor.posToOffset(view.editor.getCursor()));
@@ -675,13 +713,115 @@ export default class Aglc4Plugin extends Plugin {
 		target.editor.setCursor(pos);
 		target.editor.scrollIntoView({ from: pos, to: pos }, true);
 		target.editor.focus();
-		if (fromPane && finished && this.settings.closeFootnotePane) {
-			const pane = this.footnotePane;
-			this.footnotePane = null;
-			// Close after Enter's key handling has finished, so the keystroke does not reach the closed pane.
-			window.setTimeout(() => pane?.detach(), 0);
-		}
+		if (fromPane && finished && this.settings.closeFootnotePane) this.closeFootnotePane(false);
 		return true;
+	}
+
+	/** True while the footnote pane is being opened, when its note is not in it yet. */
+	private openingPane = false;
+
+	/**
+	 * Close the footnote pane. Closing waits until the key that asked for it has been handled, so the keystroke
+	 * does not reach the closed pane; `focusMain` puts the keyboard back in the note's main pane.
+	 */
+	private closeFootnotePane(focusMain: boolean) {
+		const pane = this.footnotePane;
+		const main = this.footnoteMain;
+		this.footnotePane = null;
+		this.footnoteMain = null;
+		if (focusMain && this.isOpen(main)) this.app.workspace.setActiveLeaf(main, { focus: true });
+		window.setTimeout(() => pane?.detach(), 0);
+	}
+
+	/** Close the footnote pane once the note it serves has closed, or another note has opened in its place. */
+	private checkFootnotePane() {
+		const pane = this.footnotePane;
+		if (this.openingPane || !pane) return;
+		if (!this.isOpen(pane)) {
+			this.footnotePane = null;
+			this.footnoteMain = null;
+			return;
+		}
+		const main = this.footnoteMain;
+		const paneFile = pane.view instanceof MarkdownView ? pane.view.file : null;
+		const mainFile = this.isOpen(main) && main.view instanceof MarkdownView ? main.view.file : null;
+		if (!mainFile || mainFile !== paneFile) this.closeFootnotePane(false);
+	}
+
+	/** The markdown view whose editor is `cm`. */
+	private viewOf(cm: EditorView): MarkdownView | null {
+		let found: MarkdownView | null = null;
+		this.app.workspace.iterateAllLeaves((leaf) => {
+			if (!found && leaf.view instanceof MarkdownView && cmOf(leaf.view.editor) === cm) found = leaf.view;
+		});
+		return found;
+	}
+
+	private cursorTimer: number | null = null;
+
+	/**
+	 * The cursor moved in an editor the user is working in: show the place in the page preview, and when it is
+	 * on a footnote number in the note's main pane, show that footnote in the footnote pane.
+	 */
+	private cursorMoved(cm: EditorView) {
+		if (this.cursorTimer !== null) window.clearTimeout(this.cursorTimer);
+		this.cursorTimer = window.setTimeout(() => {
+			this.cursorTimer = null;
+			const view = this.viewOf(cm);
+			const file = view?.file;
+			if (!view || !file || !this.enabledFor(file)) return;
+			const text = view.editor.getValue();
+			const offset = view.editor.posToOffset(view.editor.getCursor());
+			for (const leaf of this.app.workspace.getLeavesOfType(PAGE_PREVIEW_VIEW)) {
+				if (leaf.view instanceof PagePreviewView) leaf.view.follow(file, text, offset);
+			}
+			const pane = this.footnotePane;
+			if (view.leaf !== this.footnoteMain || !this.isOpen(pane) || !(pane.view instanceof MarkdownView) || pane.view.file !== file) return;
+			const scan = scanFootnotes(text);
+			const ref = scan.refs.find((r) => offset >= r.from && offset <= r.to);
+			const def = ref ? scan.notes.find((n) => n.label === ref.label)?.def : null;
+			if (!def) return;
+			// Scroll the pane to the footnote without taking the keyboard from the text.
+			const ed = pane.view.editor;
+			ed.scrollIntoView({ from: ed.offsetToPos(def.from), to: ed.offsetToPos(def.to) }, true);
+		}, 120);
+	}
+
+	/** Edit the footnote whose text starts at `offset`, from a footnote number's hover box in `cm`. */
+	private editFootnote(cm: EditorView, offset: number) {
+		const view = this.viewOf(cm);
+		if (!view?.file) return;
+		void this.openAt(view.file, offset, true, view);
+	}
+
+	/**
+	 * Go to `offset` in `file`: in the footnote pane when it is a footnote's text and footnotes are written
+	 * there, otherwise in the note's main pane (opening the note if it is not open).
+	 */
+	private async openAt(file: TFile, offset: number, inNote: boolean, from?: MarkdownView) {
+		let main: MarkdownView | null = from && from.leaf !== this.footnotePane ? from : null;
+		if (!main && this.isOpen(this.footnoteMain) && this.footnoteMain.view instanceof MarkdownView && this.footnoteMain.view.file === file) main = this.footnoteMain.view;
+		if (!main) {
+			this.app.workspace.iterateAllLeaves((leaf) => {
+				if (!main && leaf !== this.footnotePane && leaf.view instanceof MarkdownView && leaf.view.file === file) main = leaf.view;
+			});
+		}
+		if (!main) {
+			const leaf = this.app.workspace.getLeaf(false);
+			await leaf.openFile(file);
+			main = leaf.view instanceof MarkdownView ? leaf.view : null;
+		}
+		const view: MarkdownView | null = main;
+		if (!view) return;
+		if (inNote && this.settings.footnoteEditing === 'pane' && !Platform.isPhone) {
+			await this.showInFootnotePane(view, offset);
+			return;
+		}
+		const pos = view.editor.offsetToPos(offset);
+		this.app.workspace.setActiveLeaf(view.leaf, { focus: true });
+		view.editor.setCursor(pos);
+		view.editor.scrollIntoView({ from: pos, to: pos }, true);
+		view.editor.focus();
 	}
 
 	private vimMode(): boolean {
@@ -689,13 +829,20 @@ export default class Aglc4Plugin extends Plugin {
 		return vault.getConfig?.('vimMode') === true;
 	}
 
-	private jumpFootnote(editor: Editor) {
+	/**
+	 * From a footnote to its reference, or from the text to the footnote of the reference at or before the
+	 * cursor. With the footnote pane in use, the footnote is shown there and the reference in the main pane.
+	 */
+	private async jumpFootnote(editor: Editor) {
 		const text = editor.getValue();
 		const offset = editor.posToOffset(editor.getCursor());
 		const scan = scanFootnotes(text);
 		const ctx = footnoteAt(text, offset, scan);
+		const cm = cmOf(editor);
+		const view = cm ? this.viewOf(cm) : null;
 		let target: number | null = null;
 		if (ctx && !ctx.inline) {
+			if (cm && view?.leaf === this.footnotePane && this.returnFromFootnote(cm, false)) return;
 			const note = scan.notes.find((n) => n.def && n.def.contentFrom === ctx.contentFrom);
 			if (note?.refs[0]) target = note.refs[0].to;
 		} else {
@@ -703,6 +850,10 @@ export default class Aglc4Plugin extends Plugin {
 				?? [...scan.refs].reverse().find((r) => r.to <= offset);
 			const note = ref ? scan.notes.find((n) => n.label === ref.label) : null;
 			if (note?.def) target = note.def.to;
+			if (note?.def && view?.file && view.leaf !== this.footnotePane && this.settings.footnoteEditing === 'pane' && !Platform.isPhone && this.enabledFor(view.file)) {
+				await this.showInFootnotePane(view, note.def.to);
+				return;
+			}
 		}
 		if (target === null) {
 			new Notice('No footnote here.');
@@ -802,15 +953,31 @@ export default class Aglc4Plugin extends Plugin {
 	// -----------------------------------------------------------------------------------------------------
 	// Page preview
 
-	private async openPreview() {
-		const existing = this.app.workspace.getLeavesOfType(PAGE_PREVIEW_VIEW)[0];
-		if (existing) {
-			await this.app.workspace.revealLeaf(existing);
+	/** Close the page preview if it is open; otherwise open it beside the note. */
+	private async togglePreview() {
+		const existing = this.app.workspace.getLeavesOfType(PAGE_PREVIEW_VIEW);
+		if (existing.length > 0) {
+			for (const leaf of existing) leaf.detach();
 			return;
 		}
-		const leaf = this.app.workspace.getRightLeaf(false) ?? this.app.workspace.getLeaf('split');
+		await this.openPreview();
+	}
+
+	/**
+	 * Open the page preview in a pane of its own to the right of the note, never as a tab over another note.
+	 * From the footnote pane it goes beside the note's main pane, not beside the footnote strip.
+	 */
+	private async openPreview() {
+		const active = this.app.workspace.getActiveViewOfType(MarkdownView)?.leaf ?? null;
+		const note = active === this.footnotePane && this.isOpen(this.footnoteMain) ? this.footnoteMain : active;
+		const leaf = note ? this.app.workspace.createLeafBySplit(note, 'vertical') : this.app.workspace.getRightLeaf(false);
 		await leaf.setViewState({ type: PAGE_PREVIEW_VIEW, active: false });
 		await this.app.workspace.revealLeaf(leaf);
+		// Show the cursor's place in the pages as soon as they are drawn.
+		if (note) {
+			const cm = note.view instanceof MarkdownView ? cmOf(note.view.editor) : null;
+			if (cm) this.cursorMoved(cm);
+		}
 	}
 
 	// -----------------------------------------------------------------------------------------------------

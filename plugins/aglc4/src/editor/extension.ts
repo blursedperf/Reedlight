@@ -9,7 +9,7 @@ import { editorInfoField } from '@fen/api';
 import { nextRequired } from '../aglc/citation';
 import { type DocumentAnalysis, analyseDocument } from '../aglc/document';
 import type { Issue } from '../aglc/types';
-import { excludedRanges, footnoteKeys, relabelKeys, remapCrossReferences, renumberInPlace, scanFootnotes, type FootnoteScan } from '../footnotes';
+import { excludedRanges, footnoteKeys, relabelKeys, remapCrossReferences, renumberInPlace, scanFootnotes, type FootnoteScan, type Note } from '../footnotes';
 import { type TopLevel, backMatterIndex, hasTypedNumber, numberHeadings } from '../layout/headings';
 import type { PromptSet } from '../prompts/sets';
 import type { Aglc4Settings } from '../settings';
@@ -31,6 +31,10 @@ export interface AglcHost {
 	vimMode(): boolean;
 	/** The paragraph prompts chosen for the note at `path`, or null for none. */
 	promptSet(path: string | null): PromptSet | null;
+	/** The cursor moved, or the text changed, in an editor that has the keyboard (for the page preview and footnote pane). */
+	cursorMoved(view: EditorView): void;
+	/** Edit the footnote whose text starts at `offset` in the note shown in `view`. */
+	editFootnote(view: EditorView, offset: number): void;
 }
 
 /** Dispatch to make every editor re-run the analysis (eg after settings change). */
@@ -104,6 +108,8 @@ export function buildExtension(host: AglcHost): Extension {
 		update(u: ViewUpdate) {
 			const refresh = u.transactions.some((t) => t.effects.some((e) => e.is(refreshEffect)));
 			if (u.docChanged || u.selectionSet || u.focusChanged || refresh) this.compute();
+			// Only the editor being worked in: another pane on the same note mirrors its changes.
+			if ((u.selectionSet || u.docChanged) && u.view.contentDOM.contains(u.view.root.activeElement)) host.cursorMoved(u.view);
 			const path = this.currentPath();
 			if (path !== this.path) this.syncSnapshot(true);
 			else if (u.docChanged && this.syncing()) {
@@ -231,15 +237,24 @@ export function buildExtension(host: AglcHost): Extension {
 
 	const tooltip = hoverTooltip((view, pos) => {
 		const note = host.forPath(pathOf(view));
-		if (!note.enabled || !note.settings.underline) return null;
-		const inst = view.plugin(plugin);
-		const issues = inst?.analysis?.issues.filter((i) => pos >= i.from && pos <= i.to) ?? [];
-		if (issues.length === 0) return null;
+		if (!note.enabled) return null;
+		const analysis = view.plugin(plugin)?.analysis ?? null;
+		// A footnote number: the footnote's text, and its problems.
+		const footnote = analysis ? footnoteForRef(analysis, pos) : null;
+		const issues = note.settings.underline ? analysis?.issues.filter((i) => pos >= i.from && pos <= i.to) ?? [] : [];
+		if (!footnote && issues.length === 0) return null;
+		const from = Math.min(...issues.map((i) => i.from), footnote?.ref.from ?? Infinity);
+		const to = Math.max(...issues.map((i) => i.to), footnote?.ref.to ?? -Infinity);
 		return {
-			pos: Math.min(...issues.map((i) => i.from)),
-			end: Math.max(...issues.map((i) => i.to)),
+			pos: from,
+			end: to,
 			above: true,
-			create: () => ({ dom: renderTooltip(view, issues, host) }),
+			create: () => {
+				const dom = createDiv({ cls: 'aglc-tooltip' });
+				if (footnote) dom.appendChild(renderFootnote(view, footnote, analysis!, note.settings.underline, host));
+				if (issues.length > 0) dom.appendChild(renderTooltip(view, issues, host));
+				return { dom };
+			},
 		};
 	}, { hoverTime: 350 });
 
@@ -262,8 +277,13 @@ export function buildExtension(host: AglcHost): Extension {
 				const note = host.forPath(pathOf(view));
 				if (!note.enabled || !note.settings.returnOnFinish || host.vimMode()) return false;
 				if (view.dom.ownerDocument.querySelector('.suggestion-container')) return false;
-				if (referenceFor(view.state.doc.toString(), view.state.selection.main.head) === null) return false;
-				return host.returnFromFootnote(view, false);
+				const text = view.state.doc.toString();
+				const head = view.state.selection.main.head;
+				if (referenceFor(text, head) === null) return false;
+				// Leaving a footnote with nothing written in it is done with it: the footnote pane may close.
+				const ctx = footnoteAt(text, head);
+				const empty = !!ctx && text.slice(ctx.contentFrom, ctx.contentTo).trim() === '';
+				return host.returnFromFootnote(view, empty);
 			},
 		},
 	]));
@@ -294,8 +314,49 @@ export function fixLabel(doc: Text, fix: NonNullable<Issue['fix']>): string {
 	return `Fix: ${quote(fix.insert)}`;
 }
 
+/** The footnote a footnote number at `pos` refers to, with that number's place. */
+function footnoteForRef(a: DocumentAnalysis, pos: number): { ref: { from: number; to: number }; note: Note } | null {
+	const ref = a.scan.refs.find((r) => pos >= r.from && pos <= r.to);
+	const note = ref ? a.scan.notes.find((n) => n.label === ref.label && n.def) : null;
+	return ref && note ? { ref, note } : null;
+}
+
+/** A footnote's text with its italics, for the footnote number's hover box. */
+function footnoteText(parent: HTMLElement, text: string): void {
+	for (const part of text.split(/(\*[^*\n]+\*|_[^_\n]+_)/)) {
+		if (!part) continue;
+		if (/^([*_]).+\1$/.test(part)) parent.createEl('em', { text: part.slice(1, -1) });
+		else parent.appendText(part);
+	}
+}
+
+/** The box for a footnote number: the footnote's text, how many problems it has, and a button to edit it. */
+function renderFootnote(view: EditorView, f: { note: Note }, a: DocumentAnalysis, underline: boolean, host: AglcHost): HTMLElement {
+	const item = createDiv({ cls: 'aglc-tooltip-item aglc-tooltip-footnote' });
+	const head = item.createDiv({ cls: 'aglc-tooltip-head' });
+	head.createSpan({ cls: 'aglc-tooltip-severity', text: `Footnote ${f.note.number}` });
+	const def = f.note.def!;
+	const problems = underline ? a.issues.filter((i) => i.from >= def.contentFrom && i.to <= def.to) : [];
+	if (problems.length > 0) {
+		const errors = problems.filter((i) => i.severity === 'error').length;
+		head.createSpan({ cls: 'aglc-tooltip-ref', text: `${problems.length} ${problems.length === 1 ? 'problem' : 'problems'}${errors > 0 ? `, ${errors} ${errors === 1 ? 'error' : 'errors'}` : ''}` });
+	}
+	const body = item.createDiv({ cls: 'aglc-tooltip-message aglc-tooltip-note-text' });
+	const content = f.note.content.trim();
+	if (content) footnoteText(body, content.length > 400 ? `${content.slice(0, 400)}…` : content);
+	else body.createSpan({ cls: 'aglc-tooltip-ref', text: 'Empty: nothing written yet.' });
+	const actions = item.createDiv({ cls: 'aglc-tooltip-actions' });
+	const edit = actions.createEl('button', { cls: 'mod-cta', text: 'Edit footnote' });
+	edit.addEventListener('click', (e) => {
+		e.preventDefault();
+		view.dispatch({ effects: closeHoverTooltips });
+		host.editFootnote(view, def.to);
+	});
+	return item;
+}
+
 function renderTooltip(view: EditorView, issues: Issue[], host: AglcHost): HTMLElement {
-	const dom = createDiv({ cls: 'aglc-tooltip' });
+	const dom = createDiv();
 	// The note as it was when the box opened: a fix only applies to that text.
 	const shownWith = view.state.doc;
 	const fixButtons: HTMLButtonElement[] = [];

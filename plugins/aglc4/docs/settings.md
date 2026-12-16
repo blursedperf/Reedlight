@@ -31,9 +31,9 @@ Open **Settings → AGLC4 Citations**. Many style settings can also be set for o
 ## Footnotes
 
 - **Write new footnotes in**: a pane below the note (default on desktop), or the note itself ([writing footnotes](writing-footnotes.md)).
-- **Choose a kind of source for new footnotes**: when **Insert footnote** adds a footnote, open the list of kinds of source and insert the form of the one you choose ([citing a kind of source](next-element.md#citing-a-kind-of-source)). Off by default; Escape leaves the footnote empty.
+- **Choose a kind of source for new footnotes**: when **Insert footnote** adds a footnote, open the list of kinds of source and insert the form of the one you choose ([citing a kind of source](next-element.md#citing-a-kind-of-source)). On by default; Escape leaves the footnote empty.
 - **Return after a footnote**: Enter after the closing full stop, or Escape, returns to the reference.
-- **Close the footnote pane when done**: finishing with Enter in the pane also closes it.
+- **Close the footnote pane when done**: finishing with Enter in the pane also closes it, as does Escape in a footnote with nothing written in it.
 - **Keep footnotes at the bottom**: when you leave a note, move its footnotes to the bottom in reading order.
 - **Renumber footnotes**: relabel footnotes 1, 2, 3 … when tidying or inserting, and as soon as a footnote number is moved (cut and pasted, dragged, or moved with its line), so each footnote moves with its number.
 - **Convert inline footnotes**: turn `^[inline]` footnotes into numbered ones when tidying.

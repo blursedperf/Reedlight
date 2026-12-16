@@ -1,12 +1,17 @@
 import { ItemView, MarkdownView, type TFile, type WorkspaceLeaf, debounce, setIcon } from '@fen/api';
 import type { ExportOptions } from '../export/docx';
 import { PAGE } from './metrics';
-import { NotLaidOutError, layoutNote, renderPages } from './preview';
+import { NotLaidOutError, type PreviewLayout, blockWords, layoutNote, renderPages } from './preview';
+import { type PreviewTarget, noteSource, paragraphSource, plainWords, previewTarget } from './sync';
 
 export const PAGE_PREVIEW_VIEW = 'aglc4-page-preview';
 
 export interface PreviewHost {
 	exportOptions(file: TFile): ExportOptions;
+	/** Whether the plugin works in the note. */
+	enabled(file: TFile): boolean;
+	/** Go to `offset` in the note: in its footnote's text (in the footnote pane, if footnotes are written there) or in the body. */
+	open(file: TFile, offset: number, inNote: boolean): void;
 }
 
 type Zoom = 'fit' | number;
@@ -25,6 +30,11 @@ export class PagePreviewView extends ItemView {
 	private readonly refresh = debounce(() => { void this.render(); }, 500, true);
 	/** Watches for the pane to be laid out, when a render had to wait for it. */
 	private waiting: ResizeObserver | null = null;
+	/** The pages drawn last, and each paragraph's words (to match the cursor's paragraph). */
+	private layout: PreviewLayout | null = null;
+	private words: string[] = [];
+	/** The place in the note the cursor was last at, shown once the pages are drawn. */
+	private target: PreviewTarget | null = null;
 
 	constructor(leaf: WorkspaceLeaf, private host: PreviewHost) {
 		super(leaf);
@@ -55,6 +65,8 @@ export class PagePreviewView extends ItemView {
 
 		const scroller = root.createDiv({ cls: 'aglc-pv-scroller' });
 		this.pagesEl = scroller.createDiv({ cls: 'aglc-pv-pages' });
+		this.pagesEl.setAttribute('aria-label', 'Pages. Click a paragraph or footnote to go to it in the note.');
+		this.registerDomEvent(this.pagesEl, 'click', (e) => this.goTo(e));
 		// Paragraphs are measured off screen at the real page width.
 		this.measureEl = root.createDiv();
 
@@ -63,6 +75,12 @@ export class PagePreviewView extends ItemView {
 			if (info.file && info.file === this.file) this.refresh();
 		}));
 		this.registerEvent(this.app.vault.on('modify', (f) => { if (f === this.file) this.refresh(); }));
+		this.registerEvent(this.app.vault.on('delete', (f) => { if (f === this.file) this.clear(); }));
+		this.registerEvent(this.app.vault.on('rename', (f) => { if (f === this.file) (this.leaf as unknown as { updateHeader?: () => void }).updateHeader?.(); }));
+		// The note closed everywhere: its pages are no longer shown.
+		this.registerEvent(this.app.workspace.on('layout-change', () => {
+			if (this.file && !this.isOpen(this.file)) this.clear();
+		}));
 		this.registerEvent(this.app.workspace.on('resize', () => this.applyZoom()));
 		this.followActive();
 	}
@@ -79,10 +97,82 @@ export class PagePreviewView extends ItemView {
 		const file = view?.file ?? null;
 		if (file && file !== this.file) {
 			this.file = file;
+			this.target = null;
 			void this.render();
 		} else if (!this.file) {
-			this.pagesEl.empty();
-			this.infoEl.setText('Open a note to preview its pages.');
+			this.clear();
+		}
+	}
+
+	private isOpen(file: TFile): boolean {
+		return this.app.workspace.getLeavesOfType('markdown').some((l) => l.view instanceof MarkdownView && l.view.file === file);
+	}
+
+	/** Show no pages, with a word on why. */
+	private clear(message = 'Open a note to preview its pages.') {
+		this.file = null;
+		this.layout = null;
+		this.target = null;
+		this.pagesEl.empty();
+		this.infoEl.setText(message);
+		(this.leaf as unknown as { updateHeader?: () => void }).updateHeader?.();
+	}
+
+	/**
+	 * The cursor moved to `offset` in `file` (with text `text`): show that place in the pages, scrolling only
+	 * if it is out of sight.
+	 */
+	follow(file: TFile, text: string, offset: number) {
+		if (file !== this.file) return;
+		this.target = previewTarget(text, offset);
+		this.reveal();
+	}
+
+	/** The window (paragraph or footnote) for the cursor's place, scrolled into view and marked. */
+	private reveal() {
+		const t = this.target;
+		if (!t || !this.layout) return;
+		let el: HTMLElement | null = null;
+		if (t.inNote && t.note !== null) {
+			el = this.pagesEl.querySelector<HTMLElement>(`.aglc-pv-clip[data-note="${t.note}"]`);
+		} else {
+			const want = t.words?.slice(0, 40);
+			const block = want ? this.words.findIndex((w) => w.length > 0 && (w.startsWith(want) || want.startsWith(w.slice(0, 40)))) : -1;
+			if (block >= 0) el = this.pagesEl.querySelector<HTMLElement>(`.aglc-pv-clip[data-block="${block}"]`);
+			// A paragraph not found by its words: its last footnote reference.
+			if (!el && t.note !== null) el = this.pagesEl.querySelector<HTMLElement>(`.aglc-pv-ref[data-note="${t.note}"]`)?.closest<HTMLElement>('.aglc-pv-clip') ?? null;
+		}
+		this.pagesEl.querySelectorAll('.aglc-pv-current').forEach((x) => x.removeClass('aglc-pv-current'));
+		if (!el) return;
+		el.addClass('aglc-pv-current');
+		const box = el.getBoundingClientRect();
+		const view = this.pagesEl.parentElement!.getBoundingClientRect();
+		if (box.top < view.top || box.bottom > view.bottom) el.scrollIntoView({ block: box.height > view.height ? 'start' : 'center' });
+	}
+
+	/** A click on the pages: go to that paragraph or footnote in the note. */
+	private goTo(e: MouseEvent) {
+		const file = this.file;
+		const target = e.target instanceof HTMLElement ? e.target : null;
+		if (!file || !target) return;
+		let text: string | null = null;
+		this.app.workspace.iterateAllLeaves((leaf) => {
+			if (text === null && leaf.view instanceof MarkdownView && leaf.view.file === file) text = leaf.view.editor.getValue();
+		});
+		if (text === null) return;
+		const md: string = text;
+		const ref = target.closest<HTMLElement>('.aglc-pv-ref');
+		const clip = target.closest<HTMLElement>('.aglc-pv-clip');
+		if (ref?.dataset.note !== undefined) {
+			const at = noteSource(md, Number(ref.dataset.note));
+			if (at) this.host.open(file, at.ref, false);
+		} else if (clip?.dataset.note !== undefined) {
+			const at = noteSource(md, Number(clip.dataset.note));
+			if (at) this.host.open(file, at.content, true);
+		} else if (clip?.dataset.block !== undefined) {
+			const words = this.words[Number(clip.dataset.block)];
+			const at = words ? paragraphSource(md, words) : null;
+			if (at !== null) this.host.open(file, at, false);
 		}
 	}
 
@@ -94,6 +184,12 @@ export class PagePreviewView extends ItemView {
 	private async render() {
 		const file = this.file;
 		if (!file) return;
+		if (!this.host.enabled(file)) {
+			this.clear('AGLC4 is off for this note. Run "Turn AGLC4 on for this note" to preview its pages.');
+			// Still the note in view: turning AGLC4 on shows its pages.
+			this.file = file;
+			return;
+		}
 		const gen = ++this.generation;
 		// Prefer the editor's text, which may not be saved yet.
 		let text: string | null = null;
@@ -116,11 +212,14 @@ export class PagePreviewView extends ItemView {
 		const scroller = this.pagesEl.parentElement!;
 		const ratio = scroller.scrollHeight > 0 ? scroller.scrollTop / scroller.scrollHeight : 0;
 		renderPages(layout, this.pagesEl);
+		this.layout = layout;
+		this.words = layout.blocks.map((b) => plainWords(blockWords(b)));
 		const footnotes = layout.notes.length;
 		this.infoEl.setText(`${layout.pages.length} ${layout.pages.length === 1 ? 'page' : 'pages'} · ${footnotes} ${footnotes === 1 ? 'footnote' : 'footnotes'}`);
 		this.applyZoom();
 		scroller.scrollTop = ratio * scroller.scrollHeight;
 		(this.leaf as unknown as { updateHeader?: () => void }).updateHeader?.();
+		this.reveal();
 	}
 
 	/** Retries left for a pane that has a size but could not be measured yet. */
