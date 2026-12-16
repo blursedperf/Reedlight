@@ -19,7 +19,7 @@ import { watchLayout } from './layout-mode';
 import { registerCore } from './core';
 import { showLaunchNotes } from './whats-new';
 import { registerBundledIconPacks } from './icon-packs';
-import { LAYOUTS, createFromTemplate, displayLocation, loadTemplates } from './troves';
+import { LAYOUTS, createFromTemplate, loadTemplates } from './troves';
 import { describeTemplate } from './jetty/planks-model';
 
 const sharedModules = {
@@ -99,7 +99,7 @@ async function welcome() {
 			const item = list.createDiv({ cls: `welcome-recent-item${r.missing ? ' is-missing' : ''}` });
 			const text = item.createDiv({ cls: 'welcome-recent-text', attr: { role: 'button', tabindex: '0' } });
 			text.createDiv({ cls: 'welcome-recent-name', text: r.name });
-			text.createDiv({ cls: 'welcome-recent-path', text: r.missing ? `Not found · ${displayLocation(r.path)}` : displayLocation(r.path) });
+			text.createDiv({ cls: 'welcome-recent-path', text: r.missing ? `Not found · ${r.path}` : r.path });
 			const open = async () => {
 				if (await host.app.openVault(r.path)) return;
 				status.setText(`The folder for “${r.name}” is not there any more. Remove it from the list with ×.`);

@@ -24,11 +24,11 @@ final class TrovesCloudTests: XCTestCase {
 
 	func testANewTroveGoesInTheICloudFolderAndOpens() throws {
 		let location = try troves.createInCloud(name: "  Law  ")
-		XCTAssertEqual(location, "iCloud Drive/Fen/Law")
+		XCTAssertEqual(location, "iCloud Drive/Reedlight/Law")
 		XCTAssertTrue(TroveFS.isFolder(troves.cloudFolder()!.appendingPathComponent("Law").path))
 		XCTAssertEqual(troves.current?.location, location)
 		// The same name again: a new folder, not the old one.
-		XCTAssertEqual(try troves.createInCloud(name: "Law"), "iCloud Drive/Fen/Law 2")
+		XCTAssertEqual(try troves.createInCloud(name: "Law"), "iCloud Drive/Reedlight/Law 2")
 	}
 
 	func testANameMustBeUsable() {
@@ -43,8 +43,8 @@ final class TrovesCloudTests: XCTestCase {
 		try FileManager.default.createDirectory(at: cloud.appendingPathComponent("From the iPad"), withIntermediateDirectories: true)
 		try FileManager.default.createDirectory(at: cloud.appendingPathComponent(".hidden"), withIntermediateDirectories: true)
 		let listed = troves.recent().compactMap { $0["path"] as? String }
-		XCTAssertEqual(listed, ["iCloud Drive/Fen/From the iPad"])
-		XCTAssertTrue(troves.open(location: "iCloud Drive/Fen/From the iPad"))
+		XCTAssertEqual(listed, ["iCloud Drive/Reedlight/From the iPad"])
+		XCTAssertTrue(troves.open(location: "iCloud Drive/Reedlight/From the iPad"))
 		// Listed once, however often the list is asked for.
 		XCTAssertEqual(troves.recent().count, 1)
 	}
@@ -58,6 +58,6 @@ final class TrovesCloudTests: XCTestCase {
 
 	func testWhereTheICloudFolderIsInWords() {
 		let url = URL(fileURLWithPath: "/private/var/mobile/Library/Mobile Documents/\(Troves.cloudFolderName)/Documents/Law/Torts")
-		XCTAssertEqual(Troves.location(of: url, documents: URL(fileURLWithPath: "/nowhere"), deviceStorage: "On My iPhone"), "iCloud Drive/Fen/Law/Torts")
+		XCTAssertEqual(Troves.location(of: url, documents: URL(fileURLWithPath: "/nowhere"), deviceStorage: "On My iPhone"), "iCloud Drive/Reedlight/Law/Torts")
 	}
 }

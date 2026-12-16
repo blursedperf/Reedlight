@@ -444,5 +444,5 @@ are listed below.
 - [ ] Several windows on iPad (one trove per window), or later?
 - [x] Sync: the owner uses **iCloud Drive**, not Syncthing (2026-11-27). Phase 1 is tested with iCloud Drive;
       Syncthing's conflict files are still recognised, but no Syncthing client is tested.
-- [x] Bundle id **`io.github.blursedperf.fen`**, the same as the desktop app (2026-11-27; to become
-      `…reedlight`, step 5.4 of `REFACTOR_PLAN.md`). The App Store name is still to settle in Phase 4.
+- [x] Bundle id **`io.github.blursedperf.reedlight`**, the same as the desktop app (2026-11-27, renamed
+      2026-12-16). The App Store name is still to settle in Phase 4.

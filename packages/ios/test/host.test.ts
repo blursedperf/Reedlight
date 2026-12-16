@@ -117,13 +117,13 @@ describe('createHost', () => {
 	it('asks native for recent troves, and to open, forget and choose them', async () => {
 		const recent = [{ path: 'iCloud Drive/Law', name: 'Law', time: 1, current: true }];
 		const { native, calls } = fakeNative({
-			'app:recent': recent, 'app:openVault': true, 'app:forgetVault': undefined, 'app:openExample': 'On My iPad/Fen/Reedlight example', 'app:chooseVault': true,
+			'app:recent': recent, 'app:openVault': true, 'app:forgetVault': undefined, 'app:openExample': 'On My iPad/Reedlight/Reedlight example', 'app:chooseVault': true,
 		});
 		const host = createHost(native, info, new NativeEvents());
 		expect(await host.app.recentVaults()).toEqual(recent);
 		expect(await host.app.openVault('iCloud Drive/Law')).toBe(true);
 		await host.app.forgetVault!('iCloud Drive/Old');
-		expect(await host.app.openExample!()).toBe('On My iPad/Fen/Reedlight example');
+		expect(await host.app.openExample!()).toBe('On My iPad/Reedlight/Reedlight example');
 		// A new trove also sends the welcome note, for native to write when the folder has no notes.
 		const welcome = welcomeNote(todayIso());
 		await host.app.chooseVault(false);

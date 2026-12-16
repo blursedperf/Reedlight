@@ -1,5 +1,5 @@
 /**
- * The iPhone and iPad app's own iCloud folder ("iCloud Drive › Fen"), as it syncs to a Mac: troves made on
+ * The iPhone and iPad app's own iCloud folder ("iCloud Drive › Reedlight"), as it syncs to a Mac: troves made on
  * the iPhone or iPad are found there and listed with the recent ones, and a new trove is offered there first.
  * macOS keeps the folder in sync; Reedlight only reads and writes files in it. Not on other systems.
  */
@@ -10,7 +10,7 @@ import * as path from 'node:path';
 /** The folder the iOS app's container syncs to on a Mac (its Documents), or null when there is none. */
 export function cloudTrovesFolder(platform = process.platform, home = os.homedir()): string | null {
 	if (platform !== 'darwin') return null;
-	const folder = path.join(home, 'Library', 'Mobile Documents', 'iCloud~io~github~blursedperf~fen', 'Documents');
+	const folder = path.join(home, 'Library', 'Mobile Documents', 'iCloud~io~github~blursedperf~reedlight', 'Documents');
 	return existsSync(folder) ? folder : null;
 }
 

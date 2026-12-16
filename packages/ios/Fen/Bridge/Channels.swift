@@ -258,7 +258,7 @@ final class Channels {
 			reply(.failure(BridgeError("The planks for the new trove are not valid")))
 			return
 		}
-		// A new trove goes in the app's iCloud folder ("iCloud Drive › Fen"), on every device signed in to the
+		// A new trove goes in the app's iCloud folder ("iCloud Drive › Reedlight"), on every device signed in to the
 		// same iCloud, unless the person chooses another folder; without iCloud, the picker as before.
 		if create, let askNewTrove, troves.canUseCloud {
 			askNewTrove { [weak self] choice in

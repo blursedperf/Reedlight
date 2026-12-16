@@ -3,8 +3,8 @@
 **Names: read [`docs/names.md`](docs/names.md) first.** One name per thing, the same in the UI and the code, and no
 aliases or migrations for old names (decided 2026-12-16; the owner is the only user and starts fresh). The renames
 inside the repo are done: Reedlight (`reedlight`, `--rl-*` tokens), the Jetty, planks, stashes, troves. Only the
-platform identities still say *Fen* until Phase 5 of [`REFACTOR_PLAN.md`](REFACTOR_PLAN.md): the app and bundle ids,
-the iCloud container and its folder, and the Xcode project (`packages/ios/Fen/`). Don't add compatibility code for old names.
+platform identities still say *Fen* until Phase 5 of [`REFACTOR_PLAN.md`](REFACTOR_PLAN.md): the Xcode project
+(`packages/ios/Fen/`) and its Swift module. Don't add compatibility code for old names.
 
 A local-first, offline Markdown notes app for law students: a folder of plain `.md` files (a *trove*), a CodeMirror 6 editor with live preview, the **Jetty** (a keyboard-first tray of search and planks), tiling
 panes, and a plugin API shaped like Obsidian's. GitHub: **blursedperf/Reedlight**; the website is
@@ -150,4 +150,4 @@ Security), pick a signing team in the Xcode project, then build to the device.
 
 Open questions for the owner are listed in `docs/mobile/PLAN.md` §6. Still open: Face ID unlock, several
 windows on the iPad, and the App Store name. Settled: iOS 17 minimum, iCloud Drive (not Syncthing), bundle id
-`io.github.blursedperf.fen`.
+`io.github.blursedperf.reedlight` (iCloud container `iCloud.io.github.blursedperf.reedlight`).

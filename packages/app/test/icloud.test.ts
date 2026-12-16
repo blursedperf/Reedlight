@@ -8,7 +8,7 @@ describe('the iPhone app\'s iCloud folder on a Mac', () => {
 	const homes: string[] = [];
 	afterEach(() => { for (const h of homes.splice(0)) rmSync(h, { recursive: true, force: true }); });
 	const home = () => { const h = mkdtempSync(path.join(os.tmpdir(), 'home-')); homes.push(h); return h; };
-	const folderIn = (h: string) => path.join(h, 'Library', 'Mobile Documents', 'iCloud~io~github~blursedperf~fen', 'Documents');
+	const folderIn = (h: string) => path.join(h, 'Library', 'Mobile Documents', 'iCloud~io~github~blursedperf~reedlight', 'Documents');
 
 	it('is found on macOS only, and only when iCloud has made it', () => {
 		const h = home();

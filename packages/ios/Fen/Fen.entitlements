@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  The app's own iCloud folder ("iCloud Drive › Fen"), which new troves go in so they are on every device
+  The app's own iCloud folder ("iCloud Drive › Reedlight"), which new troves go in so they are on every device
   signed in to the same iCloud. iOS syncs it; the app itself makes no network connections.
 -->
 <plist version="1.0">
 <dict>
 	<key>com.apple.developer.icloud-container-identifiers</key>
 	<array>
-		<string>iCloud.io.github.blursedperf.fen</string>
+		<string>iCloud.io.github.blursedperf.reedlight</string>
 	</array>
 	<key>com.apple.developer.icloud-services</key>
 	<array>
@@ -16,7 +16,7 @@
 	</array>
 	<key>com.apple.developer.ubiquity-container-identifiers</key>
 	<array>
-		<string>iCloud.io.github.blursedperf.fen</string>
+		<string>iCloud.io.github.blursedperf.reedlight</string>
 	</array>
 </dict>
 </plist>

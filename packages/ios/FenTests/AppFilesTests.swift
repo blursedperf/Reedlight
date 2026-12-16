@@ -343,7 +343,7 @@ final class ChannelsTests: XCTestCase {
 		var reloaded = 0
 		c.reload = { reloaded += 1 }
 		XCTAssertThrowsError(try c.answer("fs:read", ["Welcome.md"]), "no trove open")
-		XCTAssertEqual(try c.answer("app:openExample", []) as? String, "On My iPad/Fen/Reedlight example")
+		XCTAssertEqual(try c.answer("app:openExample", []) as? String, "On My iPad/Reedlight/Reedlight example")
 		let exp = expectation(description: "reload")
 		DispatchQueue.main.async { exp.fulfill() }
 		wait(for: [exp], timeout: 1)
@@ -558,7 +558,7 @@ final class TrovesTests: XCTestCase {
 		let hb = make()
 		try FileManager.default.createDirectory(at: root.appendingPathComponent("Documents/Reedlight example"), withIntermediateDirectories: true)
 		let location = try hb.openExample()
-		XCTAssertEqual(location, "On My iPhone/Fen/Reedlight example 2", "a folder of that name that is not the example is not used")
+		XCTAssertEqual(location, "On My iPhone/Reedlight/Reedlight example 2", "a folder of that name that is not the example is not used")
 		try hb.fs?.write("Mine.md", Data("mine".utf8))
 		XCTAssertEqual(try make().openExample(), location)
 		XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("Documents/Reedlight example 2/Mine.md").path))
@@ -572,7 +572,7 @@ final class TrovesTests: XCTestCase {
 		try "old".write(to: old.appendingPathComponent("Start here.md"), atomically: true, encoding: .utf8)
 		let hb = make()
 		let location = try hb.openExample()
-		XCTAssertEqual(location, "On My iPhone/Fen/Reedlight example 2", "the older copy is not reused")
+		XCTAssertEqual(location, "On My iPhone/Reedlight/Reedlight example 2", "the older copy is not reused")
 		XCTAssertEqual(try String(contentsOf: old.appendingPathComponent("Start here.md"), encoding: .utf8), "old")
 		XCTAssertEqual(Troves.exampleVersion(root.appendingPathComponent("Documents/Reedlight example 2")), 3)
 		XCTAssertEqual(try make().openExample(), location, "the new copy is opened again")
@@ -593,7 +593,7 @@ final class TrovesTests: XCTestCase {
 		let docs = URL(fileURLWithPath: "/var/mobile/Containers/Data/Application/ABC/Documents")
 		let say = { (p: String) in Troves.location(of: URL(fileURLWithPath: p), documents: docs, deviceStorage: "On My iPad") }
 		XCTAssertEqual(say("/private/var/mobile/Library/Mobile Documents/com~apple~CloudDocs/Law/Torts"), "iCloud Drive/Law/Torts")
-		XCTAssertEqual(say("/var/mobile/Containers/Data/Application/ABC/Documents/Reedlight example"), "On My iPad/Fen/Reedlight example")
+		XCTAssertEqual(say("/var/mobile/Containers/Data/Application/ABC/Documents/Reedlight example"), "On My iPad/Reedlight/Reedlight example")
 		XCTAssertEqual(say("/private/var/mobile/Containers/Shared/AppGroup/X/File Provider Storage/Notes"), "On My iPad/Notes")
 		XCTAssertEqual(say("/Volumes/USB/Uni/Law/Notes"), "Uni/Law/Notes")
 	}

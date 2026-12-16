@@ -90,8 +90,8 @@ What else Phase 0 settled:
 - **The Xcode project uses synchronised folders** (Xcode 16 and later): `App/`, `Bridge/`, `Trove/`,
   `Lockdown/`, `Scheme/` and `FenTests/` are included whole, so a new Swift file needs no change to
   `project.pbxproj`. No project generator is needed.
-- **Bundle id `io.github.blursedperf.fen`**, the same as the desktop app id, until the owner chooses the
-  App Store one (PLAN §6). **iOS 17** is the minimum, as assumed in PLAN §6.
+- **Bundle id `io.github.blursedperf.reedlight`**, the same as the desktop app id (renamed 2026-12-16; the
+  App Store name is still open, PLAN §6). **iOS 17** is the minimum, as assumed in PLAN §6.
 - **The offline audit covers Swift** now: network APIs, web addresses, opening URLs, ATS exceptions, Swift
   packages and dependency managers. Its fixtures come with the rest of the Phase 1 audit task.
 - **Console errors in Debug builds** go to the system log (`ConsoleRelay`), so simulator runs can be checked
@@ -377,8 +377,8 @@ build and the owner answers it there (as for build 1). If a code is issued, add 
 
 ## The build number changes with every version, 2026-12-01
 
-The iCloud folder (*iCloud Drive › Fen*) stayed hidden: in Files and Finder the troves were only reachable
-under `~/Library/Mobile Documents/iCloud~io~github~blursedperf~fen`. iCloud reads an app's
+The app's iCloud folder stayed hidden: in Files and Finder the troves were only reachable under
+`~/Library/Mobile Documents/` and the container's id. iCloud reads an app's
 `NSUbiquitousContainers` settings (the folder is public, named Reedlight, shown with the app's icon) only when its
 build number (`CFBundleVersion`) changes, and the project's had been 1 since Phase 0, before those settings were added.
 `scripts/set-version.mjs` now sets `CURRENT_PROJECT_VERSION` for every version, always higher: major × 1,000,000 +

@@ -17,15 +17,7 @@ const jettyOf = (app: App) => (app as unknown as { jettyUI?: Jetty }).jettyUI ??
 
 /** "~/Documents/Torts" for a path in the home folder, as written otherwise. */
 export function shortPath(p: string, home: string | null): string {
-	return home && (p === home || p.startsWith(`${home}/`) || p.startsWith(`${home}\\`)) ? `~${p.slice(home.length)}` : displayLocation(p);
-}
-
-/**
- * A trove's place as shown. On iPhone and iPad a trove is known by where Files shows it ("iCloud Drive/Fen/Torts"),
- * written down before the app became Reedlight; the app's folder is shown by its name now, and the saved place kept.
- */
-export function displayLocation(p: string): string {
-	return p.replace(/^(iCloud Drive|On My iPhone|On My iPad)\/Fen(?=\/|$)/, '$1/Reedlight');
+	return home && (p === home || p.startsWith(`${home}/`) || p.startsWith(`${home}\\`)) ? `~${p.slice(home.length)}` : p;
 }
 
 function homeOf(recents: Recent[], current: string | null): string | null {

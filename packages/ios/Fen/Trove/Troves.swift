@@ -3,7 +3,7 @@ import Foundation
 /**
  * The troves this device knows (decisions.md §5): folders picked with the system picker, each kept as a
  * security-scoped bookmark in UserDefaults (on this device only); the example trove in the app's own Documents
- * folder; and troves in the app's own iCloud folder ("iCloud Drive › Fen"), found by name there, so every
+ * folder; and troves in the app's own iCloud folder ("iCloud Drive › Reedlight"), found by name there, so every
  * device signed in to the same iCloud sees them. One is open at a time; its folder access lasts until another opens.
  *
  * The page knows each one by where it is, in words ("iCloud Drive/Law"): that is `path` in the recent list, and
@@ -23,11 +23,11 @@ final class Troves {
 		var cloud: Bool?
 	}
 
-	/** The app's iCloud container (Files shows its Documents as "iCloud Drive › Fen"). */
-	static let cloudContainer = "iCloud.io.github.blursedperf.fen"
+	/** The app's iCloud container (Files shows its Documents as "iCloud Drive › Reedlight"). */
+	static let cloudContainer = "iCloud.io.github.blursedperf.reedlight"
 	/** Its folder name in a path, as the system writes it. */
-	static let cloudFolderName = "iCloud~io~github~blursedperf~fen"
-	/** Saved trove places name the app's folders "Fen", as they did before the app became Reedlight: they stay, so saved troves still match (the page shows them as Reedlight). */
+	static let cloudFolderName = "iCloud~io~github~blursedperf~reedlight"
+	/** The app's iCloud folder, as Files names it. */
 	static let cloudLocation = "iCloud Drive/Reedlight"
 
 	static let exampleName = "Reedlight example"
@@ -145,7 +145,7 @@ final class Troves {
 			break
 		}
 		guard let folder else { throw TroveError("Too many folders called “\(Self.exampleName)”") }
-		let location = "\(deviceStorage)/Fen/\(folder)"
+		let location = "\(deviceStorage)/Reedlight/\(folder)"
 		let entry = Entry(location: location, name: folder, time: Date().timeIntervalSince1970 * 1000, bookmark: nil, example: true, folder: folder)
 		save([entry] + entries().filter { $0.location != location })
 		guard open(location: location) else { throw TroveError("Reedlight could not open the example trove") }
@@ -283,21 +283,21 @@ final class Troves {
 	}
 
 	/**
-	 * Where a folder is, in the words Files uses: "iCloud Drive/Law/Torts", "On My iPad/Fen/…", or, for
+	 * Where a folder is, in the words Files uses: "iCloud Drive/Law/Torts", "On My iPad/Reedlight/…", or, for
 	 * another provider, its last three folders.
 	 */
 	static func location(of url: URL, documents: URL, deviceStorage: String) -> String {
 		let parts = url.standardizedFileURL.pathComponents
-		// The app's own iCloud folder: "iCloud Drive/Fen/…" (what is inside its Documents).
+		// The app's own iCloud folder: "iCloud Drive/Reedlight/…" (what is inside its Documents).
 		if let i = parts.firstIndex(of: cloudFolderName), parts.count > i + 1, parts[i + 1] == "Documents" {
-			return (["iCloud Drive", "Fen"] + parts[(i + 2)...]).joined(separator: "/")
+			return (["iCloud Drive", "Reedlight"] + parts[(i + 2)...]).joined(separator: "/")
 		}
 		if let i = parts.firstIndex(of: "com~apple~CloudDocs") {
 			return (["iCloud Drive"] + parts[(i + 1)...]).joined(separator: "/")
 		}
 		let docs = documents.standardizedFileURL.pathComponents
 		if parts.count > docs.count, Array(parts.prefix(docs.count)) == docs {
-			return ([deviceStorage, "Fen"] + parts[docs.count...]).joined(separator: "/")
+			return ([deviceStorage, "Reedlight"] + parts[docs.count...]).joined(separator: "/")
 		}
 		if let i = parts.firstIndex(of: "File Provider Storage") {
 			return ([deviceStorage] + parts[(i + 1)...]).joined(separator: "/")

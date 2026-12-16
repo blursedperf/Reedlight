@@ -316,7 +316,7 @@ final class TroveWatcherTests: XCTestCase {
 		try? FileManager.default.removeItem(at: root)
 	}
 
-	func testARescanReportsWhatChangedOutsideFen() throws {
+	func testARescanReportsWhatChangedOutsideReedlight() throws {
 		let got = Got()
 		let w = TroveWatcher(fs: fs) { got.events.append(contentsOf: $0) }
 		w.start()
