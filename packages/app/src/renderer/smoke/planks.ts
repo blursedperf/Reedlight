@@ -805,10 +805,15 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 			const r = last.containerEl.getBoundingClientRect();
 			if (r.left < box.left - 1 || r.right > box.right + 1) problems.push(`the picked looseleaf tab is not fully shown (${Math.round(r.left - box.left)}..${Math.round(r.right - box.left)} of ${Math.round(box.width)})`);
 		}
-		// The tab strip stays, a tab for each sheet: picking one there brings its sheet forward and into full view.
+		// The spines are the tabs: the tab strip is hidden while looseleaf, unless Settings keeps it.
+		if (tabs.tabsEl.getClientRects().length) problems.push('the tab strip shows while looseleaf with Tab strip in looseleaf tabs off');
+		// Kept (Settings → Tab strip in looseleaf tabs), it has a tab for each sheet: picking one there brings its sheet
+		// forward and into full view.
+		await app.setConfig('looseleafTabStrip', true);
+		await sleep(50);
 		{
 			const strip = tabs.tabsEl;
-			if (!strip.getClientRects().length) problems.push('the tab strip is hidden while looseleaf');
+			if (!strip.getClientRects().length) problems.push('the tab strip is hidden while looseleaf with Tab strip in looseleaf tabs on');
 			const titles = tabs.children.filter((l) => l.tabHeaderEl.getClientRects().length > 0).length;
 			if (titles !== tabs.children.length) problems.push(`the looseleaf tab strip shows ${titles} of ${tabs.children.length} tabs`);
 			const last = tabs.children[tabs.children.length - 1]!;
@@ -831,6 +836,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 			if (inner.left < clear - 1) problems.push(`the looseleaf strip starts over the spines (${Math.round(inner.left - box.left)}px, spines end at ${Math.round(clear - box.left)}px)`);
 			if (inner.right > box.right + 1) problems.push('the looseleaf strip runs past the pane');
 		}
+		await app.setConfig('looseleafTabStrip', false);
 		if (!JSON.stringify(workspace.getLayout()).includes('"stacked":true')) problems.push('stacking is not saved');
 		// Spines drag as tabs do. Pressing one does not bring its tab forward (that would slide it from under the pointer).
 		{

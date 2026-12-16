@@ -185,6 +185,7 @@ export class CustomCss extends Events {
 		// Off only when switched off: settings saved before there was a choice keep coloured headings.
 		body.toggleClass('plain-headings', c.colouredHeadings === false);
 		body.toggleClass('heading-rules', c.headingRules === true);
+		body.toggleClass('looseleaf-tab-strip', c.looseleafTabStrip === true);
 		body.toggleClass('light-chrome', c.chromeColours === 'theme');
 		const density = this.app.density();
 		for (const d of ['compact', 'comfortable', 'spacious']) body.toggleClass(`density-${d}`, density === d);

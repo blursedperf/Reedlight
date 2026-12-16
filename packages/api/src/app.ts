@@ -538,6 +538,8 @@ export interface AppConfig {
 	alwaysUpdateLinks: boolean;
 	/** Notes opened from the Jetty go in a new tab (or the tab already showing them), not over the note in use. */
 	jettyNewTab: boolean;
+	/** Looseleaf tabs keep the tab strip above the pages, a tab for each; off, the spines are the only tabs. */
+	looseleafTabStrip: boolean;
 	vimMode: boolean;
 	/** Show Markdown formatted while writing (as written only where the cursor is). */
 	livePreview: boolean;
@@ -663,6 +665,7 @@ export const DEFAULT_CONFIG: AppConfig = {
 	attachmentFolder: 'attachments',
 	alwaysUpdateLinks: true,
 	jettyNewTab: true,
+	looseleafTabStrip: false,
 	vimMode: false,
 	livePreview: true,
 	inlineTitle: true,

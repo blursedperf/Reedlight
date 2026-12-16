@@ -102,9 +102,10 @@
 .workspace-tab-header-inner-icon, .workspace-tab-header-inner-close-button { flex-shrink: 0; }
 .workspace-tab-header-inner-icon { display: flex; }
 .workspace-tab-header-inner-icon .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
-/* Looseleaf: the strip spans only what lies over the pages' bodies, clear of the spines folded at either side
-   (WorkspaceTabs.updateStackInsets). */
-.workspace-tabs.mod-stacked > .workspace-tab-header-container { padding-left: var(--stack-inset-start, 0px); padding-right: var(--stack-inset-end, 0px); }
+/* Looseleaf: the spines are the tabs, unless Settings keeps the tab strip (Tab strip in looseleaf tabs). Kept, the strip
+   spans only what lies over the pages' bodies, clear of the spines folded at either side (updateStackInsets). */
+body:not(.looseleaf-tab-strip) .workspace-tabs.mod-stacked .workspace-tab-header-container-inner { display: none; }
+body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-container { padding-left: var(--stack-inset-start, 0px); padding-right: var(--stack-inset-end, 0px); }
 .workspace-tab-header-inner-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .workspace-tab-header-inner-close-button { width: 20px; height: 20px; border-radius: var(--radius-s); }
 .is-touch .workspace-tab-header-inner-close-button { width: 32px; height: 32px; }
