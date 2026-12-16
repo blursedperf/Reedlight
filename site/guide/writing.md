@@ -82,6 +82,7 @@ link in it opens its note. Hover the embed and click **</>** to edit the line it
 Every note in your **Templates** folder (Settings → Editor) is a template, offered in the / menu and by **Insert
 template…**. **New note from template…** starts a note from one, and **Save as template…** turns a note or a selection
 into one. `{{title}}`, `{{date}}` (or `{{date:D MMMM YYYY}}`), `{{time}}` and `{{cursor}}` are filled in.
+Plugins add their own templates to the same lists: AGLC4 Citations adds **AGLC4 assignment**.
 :::
 
 ## Spelling

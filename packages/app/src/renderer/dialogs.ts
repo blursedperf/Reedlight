@@ -1,6 +1,6 @@
 /** Small dialogs and helpers for naming, renaming and confirming (once part of the file explorer). */
 import { type App, type OpenWhere, Modal, Notice, Setting, TFile, type TAbstractFile, type TFolder, splitFrontMatter, updateFrontMatter } from '@fen/api';
-import { fillTemplate, listTemplates } from './templates';
+import { allTemplates, fillTemplate } from './templates';
 
 /** Ask for a name. */
 export class NameModal extends Modal {
@@ -160,19 +160,20 @@ export class NewNoteModal extends Modal {
 	private name = '';
 	/** The template file chosen, a built-in scaffold id, or empty for a blank note. */
 	private templateChoice: string;
-	constructor(app: App, private folder: TFolder, private places: TFolder[], private from?: { title?: string; content?: (title: string) => string | Promise<string>; template?: TFile } & NewNoteOptions) {
+	/** `template`: a template note, or the key of a template (a note's path, or a plugin template's id). */
+	constructor(app: App, private folder: TFolder, private places: TFolder[], private from?: { title?: string; content?: (title: string) => string | Promise<string>; template?: TFile | string } & NewNoteOptions) {
 		super(app);
 		this.setTitle(from?.title ?? 'New note');
-		this.templateChoice = from?.template?.path ?? '';
+		this.templateChoice = typeof from?.template === 'string' ? from.template : from?.template?.path ?? '';
 	}
 	override onOpen(): void {
-		const templates = listTemplates(this.app);
+		const templates = allTemplates(this.app);
 		const content = (): ((title: string) => string | Promise<string>) | undefined => {
 			if (this.templateChoice) {
 				const builtin = BUILTIN_SCAFFOLDS.find((s) => s.id === this.templateChoice);
 				if (builtin) return builtin.content;
-				const t = templates.find((f) => f.path === this.templateChoice);
-				if (t) return async (title) => fillTemplate(await this.app.vault.cachedRead(t), { title, now: new Date() });
+				const t = templates.find((x) => x.key === this.templateChoice);
+				if (t) return async (title) => fillTemplate(await t.read(), { title, now: new Date() });
 			}
 			return this.from?.content;
 		};
@@ -202,7 +203,8 @@ export class NewNoteModal extends Modal {
 		if (!this.from?.content) {
 			new Setting(this.contentEl).setName('Template').setDesc('Start from a template, a built-in scaffold, or an empty note.').addDropdown((d) => {
 				d.addOption('', 'None');
-				for (const t of templates) d.addOption(t.path, t.basename);
+				for (const t of templates) if (!t.builtin) d.addOption(t.key, t.name);
+				for (const t of templates) if (t.builtin) d.addOption(t.key, `${t.name} (built-in)`);
 				for (const s of BUILTIN_SCAFFOLDS) d.addOption(s.id, `${s.label} (built-in)`);
 				d.setValue(this.templateChoice).onChange((v) => { this.templateChoice = v; });
 				d.selectEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); void submit(); } });

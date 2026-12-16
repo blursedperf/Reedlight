@@ -54,3 +54,7 @@ aglc-line-spacing: 2
 ```
 
 A value the plugin does not understand (such as `aglc-line-spacing: 3`) is ignored, and the setting is used instead.
+
+## The AGLC4 assignment template
+
+**AGLC4 assignment** is a built-in template with every one of these properties, set to the plugin's defaults with AGLC4 headings, and a comment beside each listing the values it takes. Choose it in **New note from template…**, **Insert template…**, the **Template** list of the New note dialog, or the **/** menu. Change the values you want for that assignment, and delete the lines you would rather leave to the settings. The note starts with its title as a heading and an Introduction and Conclusion.

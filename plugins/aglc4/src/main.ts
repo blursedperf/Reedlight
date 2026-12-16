@@ -14,6 +14,7 @@ import { type ExportOptions, exportDocx } from './export/docx';
 import { exportHtml } from './export/html';
 import { PAGE_PREVIEW_VIEW, PagePreviewView } from './layout/view';
 import { importDocx } from './import/docx';
+import { assignmentTemplate } from './template';
 import { HistoryManager } from './history/manager';
 import { ON_PROPERTY, noteEnabled, noteSettings } from './scope';
 import { EXAMPLE_ESSAY, EXAMPLE_NAME } from './example';
@@ -238,6 +239,8 @@ export default class Aglc4Plugin extends Plugin {
 		this.addRibbonIcon('files', 'Show or hide AGLC4 page preview', () => { void this.togglePreview(); });
 
 		this.addCommands();
+		// A template with every property the plugin reads (New note from template…, Insert template…, the / menu).
+		this.registerTemplate?.({ id: 'assignment', name: 'AGLC4 assignment', description: 'every AGLC4 property, AGLC4 headings', content: assignmentTemplate() });
 
 		this.registerEvent(this.app.workspace.on('active-leaf-change', () => { void this.onLeafChange(); this.updatePreviewButton(); }));
 		// Turning AGLC4 on or off for a note (its "aglc" property) shows or hides the Preview button.

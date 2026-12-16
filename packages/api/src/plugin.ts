@@ -8,6 +8,7 @@ import type { PluginManifestData } from './host';
 import { registerPostProcessor, type MarkdownPostProcessor } from './markdown-render';
 import { type CodeBlockProcessor, type EmbedCreator, addCodeBlockProcessor, addEmbedCreator, codeBlockWidgets } from './code-blocks';
 import { type WordCountFilter, addWordCountFilter } from './word-count';
+import { type BuiltinTemplate, addBuiltinTemplate } from './builtin-templates';
 import type { MarkdownView } from './markdown-view';
 import type { PluginSettingTab } from './ui';
 import type { ViewCreator } from './workspace';
@@ -221,6 +222,15 @@ export abstract class Plugin extends Component {
 		const remove = addWordCountFilter(filter);
 		this.register(() => { remove(); this.app.workspace.trigger('word-count-change'); });
 		this.app.workspace.trigger('word-count-change');
+	}
+
+	/**
+	 * Provide a template, offered beside the notes in the templates folder (New note from template…, Insert
+	 * template…, the New note dialog and the "/" menu). Its text uses {{title}}, {{date}}, {{time}} and {{cursor}}
+	 * as a template note does; its properties go into the note.
+	 */
+	registerTemplate(template: BuiltinTemplate): void {
+		this.register(addBuiltinTemplate({ ...template, id: `${this.manifest.id}:${template.id}` }));
 	}
 
 	private _dataPath(): string {

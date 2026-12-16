@@ -7,6 +7,7 @@ import { EditorView, runScopeHandlers } from '@codemirror/view';
 import { Vim, getCM } from '@replit/codemirror-vim';
 import { type App, type HostBridge, type HostConflict, type HostFs, MarkdownView, Menu, Platform, canShare, defaultDocketKey, formatHotkey, paneRects, type TFile, type WorkspaceLeaf, WorkspaceTabs, saveAttachment, topModal } from '@fen/api';
 import { isExamplePond, runExampleCheck } from './example-check';
+import { allTemplates, fillTemplate, templateSlashItems } from './templates';
 import { docketKeyProblem, setDocketKey } from './core';
 import { subjectsStore } from './subjects-store';
 import { conflictsStore } from './conflicts';
@@ -2527,6 +2528,14 @@ export async function runSmoke(app: App): Promise<void> {
 		document.querySelector<HTMLElement>('.modal-container .modal')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 		await until(() => !document.querySelector('.modal-container'), 2000);
 		return (ok && kinds) || `markdown leaves: ${workspace.getLeavesOfType('markdown').length}; kinds listed: ${kinds}`;
+	});
+	await check('AGLC4: the AGLC4 assignment template is offered with every property', async () => {
+		const t = allTemplates(app).find((x) => x.name === 'AGLC4 assignment');
+		if (!t?.builtin) return 'not listed among the templates';
+		const inSlash = templateSlashItems(app).some((i) => i.name === 'AGLC4 assignment');
+		const text = fillTemplate(await t.read(), { title: 'Native title essay', now: new Date() });
+		const ok = inSlash && /^aglc: true/m.test(text) && /^aglc-headings: aglc /m.test(text) && /^aglc-prompts: /m.test(text) && text.includes('# Native title essay');
+		return ok || `slash=${inSlash} text=${text.slice(0, 200)}`;
 	});
 	await check('AGLC4: cite a kind of source', async () => {
 		commands.executeCommandById(`${id}:cite-kind-of-source`);

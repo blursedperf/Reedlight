@@ -86,7 +86,9 @@ Australian law schools' writing guides.
 ## Only for assignments
 
 The plugin can be kept to the notes you mark as assignments, leaving lecture notes alone, with each assignment's own
-style (headings, bibliography, prompts) in its properties.
+style (headings, bibliography, prompts) in its properties. Headings follow the AGLC4 hierarchy (I, A, 1, (a), (i)) by
+default. The **AGLC4 assignment** template (**New note from template…**, or `/` in a note) starts an assignment with
+every one of these properties, each with the values it takes beside it.
 
 ## The full guide
 

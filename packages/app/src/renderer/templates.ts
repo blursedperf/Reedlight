@@ -7,7 +7,7 @@
  * format given: {{date:D MMMM YYYY}}, {{time:HH:mm}}), and {{cursor}} marks where the cursor goes. A template's
  * properties go into the note's own properties (those it lacks) when it is inserted into a note.
  */
-import { type App, type Command, type Editor, FuzzySuggestModal, type FuzzyMatch, Notice, TFile, TFolder, editFrontmatter, parseYaml, splitFrontMatter } from '@fen/api';
+import { type App, type Command, type Editor, FuzzySuggestModal, type FuzzyMatch, Notice, TFile, TFolder, builtinTemplates, editFrontmatter, parseYaml, splitFrontMatter } from '@fen/api';
 import { NameModal, NewNoteModal, notePlaces } from './dialogs';
 import { CURSOR, type SlashItem, insertTemplate } from './slash';
 
@@ -54,9 +54,28 @@ export function listTemplates(app: App): TFile[] {
 	return out.sort((a, b) => a.basename.localeCompare(b.basename));
 }
 
+/** A template to offer: a note in the templates folder, or one a plugin provides. */
+export interface TemplateItem {
+	/** The note's path, or the plugin template's id (plugin:id). */
+	key: string;
+	name: string;
+	/** Provided by a plugin, not a note of yours. */
+	builtin: boolean;
+	description?: string;
+	read: () => Promise<string>;
+}
+
+/** Every template: the notes in the templates folder, then those plugins provide. */
+export function allTemplates(app: App): TemplateItem[] {
+	const notes = listTemplates(app).map((f): TemplateItem => ({ key: f.path, name: f.basename, builtin: false, read: () => app.vault.cachedRead(f) }));
+	const provided = builtinTemplates().map((t): TemplateItem => ({ key: t.id, name: t.name, builtin: true, description: t.description, read: () => Promise.resolve(t.content) }));
+	return [...notes, ...provided];
+}
+
 /** Insert `template` at the cursor in `editor` (the note `title`): its properties merged into the note's own. */
-export async function insertTemplateFile(app: App, editor: Editor, template: TFile, title: string): Promise<void> {
-	const filled = fillTemplate(await app.vault.cachedRead(template), { title, now: new Date() });
+export async function insertTemplateFile(app: App, editor: Editor, template: TFile | TemplateItem, title: string): Promise<void> {
+	const raw = template instanceof TFile ? await app.vault.cachedRead(template) : await template.read();
+	const filled = fillTemplate(raw, { title, now: new Date() });
 	const { yaml, body } = splitFrontMatter(filled);
 	let text = yaml === null ? filled : body.replace(/^\n+/, '');
 	const cursor = editor.getCursor();
@@ -89,23 +108,26 @@ function mergeProperties(editor: Editor, yaml: string) {
 	editor.setCursor(editor.offsetToPos(cursor + block.length - own.end));
 }
 
-class TemplatePicker extends FuzzySuggestModal<TFile> {
-	constructor(app: App, private onChoose: (f: TFile) => void) {
+class TemplatePicker extends FuzzySuggestModal<TemplateItem> {
+	constructor(app: App, private onChoose: (t: TemplateItem) => void) {
 		super(app);
 		this.setPlaceholder('Choose a template…');
 		this.emptyStateText = `No templates yet: notes in "${templatesFolder(app)}" are templates. "Save as template…" makes one.`;
 	}
-	getItems(): TFile[] { return listTemplates(this.app); }
-	getItemText(f: TFile): string { return f.basename; }
-	onChooseItem(f: TFile): void { this.onChoose(f); }
-	override renderSuggestion(m: FuzzyMatch<TFile>, el: HTMLElement): void { el.setText(m.item.basename); }
+	getItems(): TemplateItem[] { return allTemplates(this.app); }
+	getItemText(t: TemplateItem): string { return t.name; }
+	onChooseItem(t: TemplateItem): void { this.onChoose(t); }
+	override renderSuggestion(m: FuzzyMatch<TemplateItem>, el: HTMLElement): void {
+		el.setText(m.item.name);
+		if (m.item.builtin) el.createSpan({ cls: 'suggestion-note', text: m.item.description ?? 'built-in' });
+	}
 }
 
 /** The "/" menu's template items: one per template. */
 export function templateSlashItems(app: App): SlashItem[] {
-	return listTemplates(app).map((f) => ({
-		id: `template:${f.path}`, name: f.basename, icon: 'file-text', aliases: ['template'], hint: 'template', kind: 'block',
-		run: (a, editor) => { void insertTemplateFile(a, editor, f, a.workspace.getActiveFile()?.basename ?? ''); },
+	return allTemplates(app).map((t) => ({
+		id: `template:${t.key}`, name: t.name, icon: 'file-text', aliases: ['template'], hint: t.builtin ? 'built-in template' : 'template', kind: 'block',
+		run: (a, editor) => { void insertTemplateFile(a, editor, t, a.workspace.getActiveFile()?.basename ?? ''); },
 	}));
 }
 
@@ -120,7 +142,7 @@ export function registerTemplates(app: App, add: (c: Command) => unknown): void 
 		run: () => new TemplatePicker(app, (template) => {
 			const folder = app.fileManager.getNewFileParent(app.workspace.getActiveFile()?.path ?? '');
 			// The New note dialog with this template chosen (it can still be changed there).
-			new NewNoteModal(app, folder, notePlaces(app, String(app.config.archiveFolder || 'Archive')), { title: `New note from ${template.basename}`, template }).open();
+			new NewNoteModal(app, folder, notePlaces(app, String(app.config.archiveFolder || 'Archive')), { title: `New note from ${template.name}`, template: template.key }).open();
 		}).open(),
 	});
 	add({
