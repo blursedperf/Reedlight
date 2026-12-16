@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The Jetty button closes the Jetty when it is open.** Clicking it closed the Jetty and opened it again at once.
 - **Pointing at a tab is steady.** A tab under the pointer no longer covers the tab strip's line (it looked for a moment
   like the shown tab) and lightens like everything else on the chrome; the dividers beside it give way.
 - **Looseleaf tabs: the tab strip is a choice, off unless you turn it on.** The pages' spines are their tabs again;

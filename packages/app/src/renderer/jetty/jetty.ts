@@ -348,6 +348,9 @@ export class Jetty {
 	private onFocusOut(): void {
 		const active = document.activeElement;
 		const inside = this.el.contains(active);
+		// Pressing the Jetty button moves the keyboard to it: the button's click opens or closes the Jetty, so leave it
+		// to that (dismissing here first made the click open it again).
+		if (active && this.handleEl.contains(active)) return;
 		// Focus can drop to the page when the Jetty redraws the row that had it (clicking a plank tab or a
 		// plank row redraws them). That is not leaving: keep the keyboard in the Jetty.
 		if (!inside && this.opened && (!active || active === document.body) && !topModal() && !document.querySelector('.menu')) {

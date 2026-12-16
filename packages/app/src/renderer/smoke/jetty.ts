@@ -93,6 +93,32 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		return (opened && worst < 50 && aria) || `opened=${opened} worst=${worst.toFixed(1)}ms aria=${aria}`;
 	});
 
+	await check('jetty: the Jetty button closes it when open, and opens it again', async () => {
+		ui()?.close(true);
+		cm.focus();
+		pressJettyKey();
+		await sleep(30);
+		const handle = document.querySelector<HTMLElement>('.jetty-handle-button')!;
+		// As a click does: the press moves the keyboard to the button (the Jetty's focusout runs), then the click.
+		const click = async () => {
+			handle.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
+			handle.focus();
+			// The offscreen smoke window sends no focus events: send the Jetty's focusout as a real window would.
+			ui()!.el.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: handle }));
+			await sleep(40);
+			handle.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, button: 0 }));
+			handle.click();
+			await sleep(40);
+		};
+		const was = !!ui()?.isOpen;
+		await click();
+		const closed = !ui()?.isOpen;
+		await click();
+		const reopened = !!ui()?.isOpen;
+		ui()?.close(true);
+		cm.focus();
+		return (was && closed && reopened) || `open at first=${was} closed by the button=${closed} opened again=${reopened}`;
+	});
 	await check('jetty: Esc returns to the same cursor and selection', async () => {
 		cm.dispatch({ selection: { anchor: 20, head: 25 } });
 		cm.focus();
