@@ -144,6 +144,10 @@ export class Jetty {
 		this.closeBtn.addEventListener('click', () => this.close(true));
 
 		this.tabsEl = this.el.createDiv({ cls: 'jetty-tabs', attr: { role: 'tablist', 'aria-label': 'Planks' } });
+		this.tabsEl.addEventListener('scroll', () => this.updateTabsOverflow(), { passive: true });
+		const onResize = () => this.updateTabsOverflow();
+		window.addEventListener('resize', onResize);
+		this.detach.push(() => window.removeEventListener('resize', onResize));
 		const body = this.el.createDiv({ cls: 'jetty-body' });
 		this.resultsEl = body.createDiv({ cls: 'jetty-results', attr: { id: 'jetty-results', role: 'listbox', 'aria-label': 'Results', tabindex: '-1', hidden: '' } });
 		this.plankEl = body.createDiv({ cls: 'jetty-plank', attr: { role: 'tabpanel', tabindex: '-1' } });
@@ -813,7 +817,18 @@ export class Jetty {
 			});
 			if (active) this.plankEl.setAttribute('aria-labelledby', tab.id);
 		});
-		if (this.isSidebar) this.tabsEl.querySelector<HTMLElement>('.jetty-tab.is-active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+		// Docked at a side or on a phone the row scrolls: keep the chosen plank in view.
+		if (this.isSidebar || document.body.hasClass('is-compact')) this.tabsEl.querySelector<HTMLElement>('.jetty-tab.is-active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+		this.updateTabsOverflow();
+	}
+
+	/** Mark which ends of the plank row hide tabs, so only those ends fade (compact.css). */
+	private updateTabsOverflow(): void {
+		const s = this.tabsEl;
+		const over = s.scrollWidth - s.clientWidth > 1;
+		s.toggleClass('mod-overflowing', over);
+		s.toggleClass('mod-hidden-start', over && s.scrollLeft > 1);
+		s.toggleClass('mod-hidden-end', over && s.scrollLeft < s.scrollWidth - s.clientWidth - 1);
 	}
 
 	private renderPlank(): Promise<void> {

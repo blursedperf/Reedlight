@@ -47,7 +47,19 @@
 .is-compact .jetty-foot, .is-compact .jetty-resize, .is-compact .jetty-mode, .is-compact .jetty-dock,
 .is-compact .jetty-sidebar-rail, .is-compact .jetty-pinned-sidebar, .is-compact .jetty-sidebar-dropzone { display: none; }
 .is-compact .jetty-head .clickable-icon { min-width: 44px; min-height: 44px; }
-.is-compact .jetty-tabs { flex-shrink: 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); }
+/* The plank row scrolls. Only an end that hides tabs fades (jetty.ts marks them): a band of the row's own colour held
+   at each end (sticky), stopping above the row's line so the line runs the full width. (A mask would fade the row's
+   background too, and show the Jetty's darker colour behind it.) */
+.is-compact .jetty-tabs { flex-shrink: 0; scrollbar-width: none; }
+.is-compact .jetty-tabs::before, .is-compact .jetty-tabs::after {
+	content: ''; position: sticky; z-index: 2; flex: 0 0 var(--space-6); align-self: stretch; margin-bottom: var(--border-width);
+	pointer-events: none; opacity: 0; transition: opacity 160ms ease-out;
+}
+.is-compact .jetty-tabs::before { left: calc(-1 * var(--space-2)); margin-right: calc(-1 * var(--space-6)); background: linear-gradient(to right, var(--rl-chrome), transparent); }
+.is-compact .jetty-tabs::after { right: calc(-1 * var(--space-2)); margin-left: calc(-1 * var(--space-6)); background: linear-gradient(to left, var(--rl-chrome), transparent); }
+.is-compact .jetty-tabs.mod-hidden-start::before, .is-compact .jetty-tabs.mod-hidden-end::after { opacity: 1; }
+/* Big enough for a finger. */
+.is-touch.is-compact .jetty-tab { height: 40px; padding: 0 var(--space-3); }
 .is-compact .jetty-tabs::-webkit-scrollbar { display: none; }
 .is-touch.is-compact .jetty-tab-key { display: none; }
 .is-compact .notice-container { bottom: calc(max(var(--keyboard-inset, 0px), 48px + var(--status-bar-effective) + env(safe-area-inset-bottom, 0px)) + var(--space-3)); }
