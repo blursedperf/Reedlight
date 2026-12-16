@@ -71,15 +71,17 @@ export class PagePreviewView extends ItemView {
 		this.measureEl = root.createDiv();
 
 		this.registerEvent(this.app.workspace.on('active-leaf-change', () => this.followActive()));
+		// Another note opened in the same tab (a link followed, say) changes no tab, but is the note to show.
+		this.registerEvent(this.app.workspace.on('file-open', () => this.followActive()));
 		this.registerEvent(this.app.workspace.on('editor-change', (_e, info) => {
 			if (info.file && info.file === this.file) this.refresh();
 		}));
 		this.registerEvent(this.app.vault.on('modify', (f) => { if (f === this.file) this.refresh(); }));
-		this.registerEvent(this.app.vault.on('delete', (f) => { if (f === this.file) this.clear(); }));
+		this.registerEvent(this.app.vault.on('delete', (f) => { if (this.file && f === this.file) this.moveOn(this.file); }));
 		this.registerEvent(this.app.vault.on('rename', (f) => { if (f === this.file) (this.leaf as unknown as { updateHeader?: () => void }).updateHeader?.(); }));
-		// The note closed everywhere: its pages are no longer shown.
+		// The note closed everywhere: its pages are no longer shown, and another open note's are.
 		this.registerEvent(this.app.workspace.on('layout-change', () => {
-			if (this.file && !this.isOpen(this.file)) this.clear();
+			if (this.file && !this.isOpen(this.file)) this.moveOn(this.file);
 		}));
 		this.registerEvent(this.app.workspace.on('resize', () => this.applyZoom()));
 		this.followActive();
@@ -101,6 +103,24 @@ export class PagePreviewView extends ItemView {
 			void this.render();
 		} else if (!this.file) {
 			this.clear();
+		}
+	}
+
+	/**
+	 * The note shown has closed or been deleted: show the open note used most recently instead, or no pages if
+	 * there is none.
+	 */
+	private moveOn(gone: TFile) {
+		let next: MarkdownView | null = null;
+		let time = -1;
+		for (const leaf of this.app.workspace.getLeavesOfType('markdown')) {
+			const at = (leaf as unknown as { activeTime?: number }).activeTime ?? 0;
+			if (leaf.view instanceof MarkdownView && leaf.view.file && leaf.view.file !== gone && at > time) { next = leaf.view; time = at; }
+		}
+		this.clear();
+		if (next?.file) {
+			this.file = next.file;
+			void this.render();
 		}
 	}
 

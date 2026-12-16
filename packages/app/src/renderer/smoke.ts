@@ -42,6 +42,7 @@ const WIDE_ONLY: [string, string][] = [
 	['AGLC4: the footnote pane is a strip', 'a phone writes footnotes in the note itself'],
 	['AGLC4: the footnote pane lets go', 'a phone writes footnotes in the note itself'],
 	['AGLC4: the page preview follows', 'the page preview needs a page\'s width beside the note'],
+	['AGLC4: the page preview follows a note', 'the page preview needs a page\'s width beside the note'],
 	['AGLC4: the bottom bar', 'the page preview needs a page\'s width beside the note'],
 	['header bands line up across columns', 'one column at a time'],
 	['custom panels:', 'panels are arranged and made on a wider window'],
@@ -2622,6 +2623,21 @@ export async function runSmoke(app: App): Promise<void> {
 		const shown = await until(() => document.querySelectorAll('.aglc-pv-page').length > 1, 15000);
 		workspace.setActiveLeaf(main, { focus: true });
 		return (marked && !!clip && went && hidden && shown) || `marked=${marked} clip=${!!clip} went=${went} hidden=${hidden} shown=${shown}`;
+	});
+	await check('AGLC4: the page preview follows a note opened in the same tab, and moves on when its note closes', async () => {
+		const main = workspace.getLeavesOfType('markdown').find((l) => (l.view as MarkdownView).file?.basename === 'AGLC4 example essay');
+		const preview = workspace.getLeavesOfType('aglc4-page-preview')[0];
+		const essay = (main?.view as MarkdownView | undefined)?.file;
+		const welcome = vault.getMarkdownFiles().find((f) => f.basename === 'Welcome');
+		if (!main || !preview || !essay || !welcome) return 'no essay, preview or Welcome note';
+		const shows = () => preview.view.getDisplayText();
+		workspace.setActiveLeaf(main, { focus: true });
+		await main.openFile(welcome);
+		const followed = await until(() => shows().includes('Welcome'), 3000);
+		await main.openFile(essay);
+		const back = await until(() => shows().includes('AGLC4 example essay') && document.querySelectorAll('.aglc-pv-page').length > 1, 15000);
+		workspace.setActiveLeaf(main, { focus: true });
+		return (followed && back) || `followed=${followed} back=${back} shows=${shows()}`;
 	});
 	await check('AGLC4: the bottom bar\'s Preview button shows for an AGLC4 note and hides and shows the preview', async () => {
 		const main = workspace.getLeavesOfType('markdown').find((l) => (l.view as MarkdownView).file?.basename === 'AGLC4 example essay');

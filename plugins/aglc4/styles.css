@@ -303,9 +303,10 @@
 	cursor: pointer;
 }
 
-/* The paragraph or footnote the cursor is in: a bar in the margin beside it (a shadow, which its clipping leaves alone). */
+/* The paragraph or footnote the cursor is in: a bar in the margin beside it, clear of the text (shadows, which its
+   clipping leaves alone: the first, in the page's white, is the gap; the second the bar). */
 .aglc-pv-current {
-	box-shadow: calc(-1 * var(--size-2-3)) 0 0 0 var(--interactive-accent);
+	box-shadow: calc(-1 * var(--size-2-3)) 0 0 0 #fff, calc(-2 * var(--size-2-3)) 0 0 0 var(--interactive-accent);
 }
 
 /* Off-screen measuring area at the real text width. */
