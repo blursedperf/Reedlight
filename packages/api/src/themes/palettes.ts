@@ -929,7 +929,7 @@ export const BUILTIN_PALETTES: Palette[] = [
 			"rl-fg": "#0b1319",
 			"rl-fg-alt": "#394a55",
 			// Chrome with a quiet teal cast, the same step from the page as the worked-out grey.
-			"rl-chrome": "#e1f0f0",
+			"rl-chrome": "#e7eeee",
 			"rl-red": "#c81e1e",
 			"rl-orange": "#b24308",
 			"rl-green": "#11743a",
