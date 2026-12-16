@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Word import keeps more, and fails less.** Text moved with tracked changes is kept where it was moved to (it was lost), and right-to-left text is kept. Documents that keep their text somewhere other than Word's usual place now import. Symbols inserted from the Symbol or Wingdings fonts come in as the characters themselves; lists in footnotes stay lists. A password-protected or old `.doc` file gets an explanation of what to do instead of "damaged", and the notice now mentions comments and footnote tables it left out.
+- **Word export always opens in Word.** Characters a Word document cannot hold, which can come in with pasted text, are left out instead of making Word refuse the file, and the notice says when embedded notes and pictures were left out.
 - **A Preview button in the bottom bar.** While an AGLC4 note has the focus, **Preview** in the bottom bar shows the note's pages beside it, and hides them again; it stays highlighted while the preview is open.
 - **The Charter of the United Nations in the bibliography.** The Charter and the Statute of the International Court of Justice, cited by their names alone, are now listed under Treaties; before, they were left out.
 - **Better first suggestion.** After an author and a title, the next-element list now leads with what that kind of source needs next (a journal article's year, a book's publication details) rather than a cross-reference to an earlier footnote.

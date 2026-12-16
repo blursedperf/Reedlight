@@ -153,3 +153,20 @@ describe('tasks in lists', () => {
 		expect(html).toContain('\u2612 ');
 	});
 });
+
+describe('Word export: files Word opens', () => {
+	it('leaves out characters XML cannot hold', async () => {
+		const r = await exportDocx('Pasted\u000Btext￾ here\uD800.[^1]\n\n[^1]: Note\u0007 😀.\n', { ...DEFAULT_EXPORT, title: 'T￿' });
+		const zip = await JSZip.loadAsync(r.data);
+		const xml = (await zip.file('word/document.xml')!.async('string')) + (await zip.file('word/footnotes.xml')!.async('string'));
+		expect(xml).not.toMatch(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/);
+		expect(xml).toContain('Pastedtext here.');
+		expect(xml).toContain('😀');
+	});
+
+	it('says when embedded notes and pictures are left out', async () => {
+		expect((await exportDocx('See ![[diagram.png]].\n', DEFAULT_EXPORT)).warnings.join(' ')).toMatch(/Embedded notes and pictures/);
+		expect((await exportDocx('A ![chart](chart.png).\n', DEFAULT_EXPORT)).warnings.join(' ')).toMatch(/Embedded/);
+		expect((await exportDocx('Code: `![[x]]` and [[a link]].\n', DEFAULT_EXPORT)).warnings).toEqual([]);
+	});
+});

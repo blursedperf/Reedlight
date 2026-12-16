@@ -408,11 +408,26 @@ export interface DocxResult {
 	warnings: string[];
 }
 
+/**
+ * Text without the characters XML cannot hold (control characters, U+FFFE and U+FFFF, unpaired surrogates). Word
+ * refuses a document with one of them, and they come in with pasted text.
+ */
+export function xmlSafe(s: string): string {
+	return s.replace(/[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, '');
+}
+
+/** Embedded notes and pictures (`![[…]]`, `![…](…)`), outside code, which Word export leaves out. */
+const EMBED = /!\[\[[^\]\n]+\]\]|!\[[^\]\n]*\]\([^)\n]*\)/;
+
 export async function exportDocx(markdown: string, opts: ExportOptions): Promise<DocxResult> {
+	markdown = xmlSafe(markdown);
+	opts = opts.title ? { ...opts, title: xmlSafe(opts.title) } : opts;
 	const doc = prepare(parseMarkdown(markdown), opts, markdown);
 	const builder = new DocxBuilder(doc, opts);
 	// Footnotes are collected while the body is built, so build the body first.
 	const document = builder.build();
 	const data = await Packer.toArrayBuffer(document);
-	return { data, footnotes: builder.footnoteCount, warnings: builder.warnings };
+	const warnings = [...builder.warnings];
+	if (EMBED.test(markdown.replace(/```[\s\S]*?```|`[^`\n]*`/g, ''))) warnings.push('Embedded notes and pictures were left out of the Word document.');
+	return { data, footnotes: builder.footnoteCount, warnings };
 }
