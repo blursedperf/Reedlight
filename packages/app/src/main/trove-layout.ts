@@ -1,5 +1,5 @@
 /**
- * The layout a trove starts with. Generic (the default): its planks (see genericPlanks) in `.fen/planks.json`.
+ * The layout a trove starts with. Generic (the default): its planks (see genericPlanks) in `.reedlight/planks.json`.
  * Legal: nothing to write (all built-in planks shown). A template: its planks there, and the folders its planks show.
  * A folder that already has a planks file keeps it, and then nothing is written or made.
  *
@@ -14,17 +14,17 @@ import { WELCOME_NOTE_NAME, todayIso, wantsWelcome, welcomeLayoutFile, welcomeNo
 /** A saved template, as the page sends it: its planks file's text, and folders to make. */
 export interface TemplateLayout { planks: unknown; folders?: unknown }
 
-/** Whether a folder already has a config directory (`.fen`). */
+/** Whether a folder already has a config directory (`.reedlight`). */
 export function hasTroveConfigDir(dir: string): boolean {
-	return existsSync(path.join(dir, '.fen'));
+	return existsSync(path.join(dir, '.reedlight'));
 }
 
 export async function applyTroveLayout(dir: string, layout: TroveLayout | TemplateLayout): Promise<boolean> {
 	if (layout !== 'generic' && (!layout || typeof layout !== 'object')) return false;
-	const file = path.join(dir, '.fen', 'planks.json');
+	const file = path.join(dir, '.reedlight', 'planks.json');
 	if (existsSync(file)) return false;
 	const template = typeof layout === 'object' ? layout : null;
-	// The page's planks are read again here, so only what Fen understands is written.
+	// The page's planks are read again here, so only what Reedlight understands is written.
 	const planks = template ? parsePlanksConfig(typeof template.planks === 'string' ? template.planks : '') : genericPlanks();
 	await fsp.mkdir(path.dirname(file), { recursive: true });
 	await fsp.writeFile(file, JSON.stringify(planks, null, '\t'));
@@ -35,11 +35,11 @@ export async function applyTroveLayout(dir: string, layout: TroveLayout | Templa
 	return true;
 }
 
-/** Write `name` into the trove's `.fen` folder unless it is already there. */
+/** Write `name` into the trove's `.reedlight` folder unless it is already there. */
 async function writeConfigOnce(dir: string, name: string, text: string): Promise<boolean> {
-	if (existsSync(path.join(dir, '.fen', name))) return false;
-	await fsp.mkdir(path.join(dir, '.fen'), { recursive: true });
-	await fsp.writeFile(path.join(dir, '.fen', name), text);
+	if (existsSync(path.join(dir, '.reedlight', name))) return false;
+	await fsp.mkdir(path.join(dir, '.reedlight'), { recursive: true });
+	await fsp.writeFile(path.join(dir, '.reedlight', name), text);
 	return true;
 }
 

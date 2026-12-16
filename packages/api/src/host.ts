@@ -1,5 +1,5 @@
 /**
- * The bridge the desktop shell gives the renderer (window.fen). Every path is relative to the vault
+ * The bridge the desktop shell gives the renderer (window.reedlight). Every path is relative to the vault
  * root, with forward slashes; the shell refuses any path outside the vault.
  */
 export interface HostStat {
@@ -36,7 +36,7 @@ export interface HostFs {
 	/** Move to the system trash. */
 	trash(path: string): Promise<boolean>;
 	/**
-	 * The host refuses to overwrite a file that changed on disk since Fen last read or wrote it (iOS, where
+	 * The host refuses to overwrite a file that changed on disk since Reedlight last read or wrote it (iOS, where
 	 * iCloud brings changes from other devices): `write` and `writeBinary` then reject with an error whose `code`
 	 * is 'conflict' (see isConflict). Desktop leaves it out.
 	 */
@@ -139,19 +139,19 @@ export interface HostBridge {
 		/**
 		 * Ask for a folder and open it as a trove (reloads the window). Creating one, `layout` is how its Jetty
 		 * starts: 'legal' (the planks as they come), 'generic' (Files and Folders, Trove, Layout), or a saved
-		 * template: `planks`, the text of its `.fen/planks.json`, and `folders` to make (trove paths).
+		 * template: `planks`, the text of its `.reedlight/planks.json`, and `folders` to make (trove paths).
 		 */
 		chooseVault(create?: boolean, layout?: NewTroveLayout): Promise<boolean>;
 		openVault(path: string): Promise<boolean>;
 		/**
-		 * Nudge cloud sync (on Windows, writes a hidden marker in `.fen/`) and touch-read text/config files
+		 * Nudge cloud sync (on Windows, writes a hidden marker in `.reedlight/`) and touch-read text/config files
 		 * to hydrate placeholders in the open trove, or in a known trove at `path`. Desktop only.
 		 */
 		refreshVault?(path?: string): Promise<HostRefreshResult>;
 		showItemInFolder(path: string): Promise<void>;
 		/** Offer a trove file to other apps: the share sheet (iPhone, iPad). Desktop leaves it out. */
 		shareFile?(path: string): Promise<void>;
-		/** A whole HTML page printed to PDF (pictures and fonts from fen:// only; no scripts run). */
+		/** A whole HTML page printed to PDF (pictures and fonts from reedlight:// only; no scripts run). */
 		printToPdf?(html: string, options?: { landscape?: boolean; pageSize?: string }): Promise<ArrayBuffer>;
 		/** Smoke-test mode: report results and exit. */
 		smokeReport?(report: unknown): void;
@@ -164,7 +164,7 @@ export interface HostBridge {
 		frameless?: boolean;
 		/** Colour the window buttons drawn over the top bar (Windows and Linux). */
 		setTitleBarColors?(color: string, symbol: string): Promise<void>;
-		/** Restart Fen. */
+		/** Restart Reedlight. */
 		relaunch?(): Promise<void>;
 		/**
 		 * Set on the first launch of a version that replaced another by hand: `upgrade` (newer than the last one
@@ -211,7 +211,7 @@ export interface HostBridge {
 }
 
 export function getHost(): HostBridge {
-	const h = (globalThis as { fen?: HostBridge }).fen;
+	const h = (globalThis as { reedlight?: HostBridge }).reedlight;
 	if (!h) throw new Error('Reedlight host bridge is not available');
 	return h;
 }

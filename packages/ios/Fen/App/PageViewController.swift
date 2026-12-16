@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 import WebKit
 
 /**
- * The one WKWebView, showing fen://app/index.html: the scheme handler serves the page, the bridge answers it, and
+ * The one WKWebView, showing reedlight://app/index.html: the scheme handler serves the page, the bridge answers it, and
  * the lockdown keeps it offline. The page is not loaded until the offline rules are in place.
  */
 final class PageViewController: UIViewController {
@@ -16,10 +16,10 @@ final class PageViewController: UIViewController {
 	private var picked: ((URL?) -> Void)?
 	/** Put over the page as the app leaves while locked notes are open (the app switcher's picture). */
 	private var cover: UIView?
-	/** Watches the open trove for changes made outside Fen. */
+	/** Watches the open trove for changes made outside Reedlight. */
 	private var watcher: TroveWatcher?
 
-	static let startURL = URL(string: "fen://app/index.html")!
+	static let startURL = URL(string: "reedlight://app/index.html")!
 
 	#if DEBUG
 	/** A smoke run (XCTest), or nil for the app itself. */
@@ -41,7 +41,7 @@ final class PageViewController: UIViewController {
 		super.viewDidLoad()
 		view.backgroundColor = .systemBackground
 		guard let root = Bundle.main.url(forResource: "app", withExtension: nil) else {
-			showFailure("The app's files are missing from the bundle (run npm run build -w @fen/ios).")
+			showFailure("The app's files are missing from the bundle (run npm run build -w @reedlight/ios).")
 			return
 		}
 		Lockdown.ruleList { [weak self] result in
@@ -99,7 +99,7 @@ final class PageViewController: UIViewController {
 		let files = AppFiles(root: root, vault: { troves.fs })
 		// Export to PDF: a page of its own with no scripts, under the same offline rules (Printer.swift).
 		channels.printPDF = { html, size, landscape, done in
-			Printer(rules: rules, scheme: FenSchemeHandler(files: files), pageSize: size, landscape: landscape).print(html, done)
+			Printer(rules: rules, scheme: ReedlightSchemeHandler(files: files), pageSize: size, landscape: landscape).print(html, done)
 		}
 		channels.shareFile = { [weak self] url, closed in self?.share(url, closed) ?? closed() }
 		let bridge = Bridge(channels: channels)
@@ -108,7 +108,7 @@ final class PageViewController: UIViewController {
 		let config = WKWebViewConfiguration()
 		Lockdown.apply(to: config)
 		config.allowsInlineMediaPlayback = true
-		config.setURLSchemeHandler(FenSchemeHandler(files: files), forURLScheme: "fen")
+		config.setURLSchemeHandler(ReedlightSchemeHandler(files: files), forURLScheme: "reedlight")
 		config.userContentController.add(rules)
 		config.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: Bridge.name)
 		#if DEBUG
@@ -116,7 +116,7 @@ final class PageViewController: UIViewController {
 			channels.smoke = smoke
 			channels.systemLock = { [weak self] in self?.webView?.emitFenEvent("app:system-lock") }
 			// The page's own pixels at twice its size in points, for comparing (the screen's scale may differ); three times
-			// for the App Store's screenshots (FEN_SHOT_SCALE=3, npm run shots:store).
+			// for the App Store's screenshots (REEDLIGHT_SHOT_SCALE=3, npm run shots:store).
 			channels.capture = { [weak self] done in
 				guard let webView = self?.webView else { done(nil); return }
 				let config = WKSnapshotConfiguration()
@@ -124,7 +124,7 @@ final class PageViewController: UIViewController {
 				webView.takeSnapshot(with: config) { image, _ in
 					guard let image else { done(nil); return }
 					let format = UIGraphicsImageRendererFormat()
-					format.scale = Double(ProcessInfo.processInfo.environment["FEN_SHOT_SCALE"] ?? "") ?? 2
+					format.scale = Double(ProcessInfo.processInfo.environment["REEDLIGHT_SHOT_SCALE"] ?? "") ?? 2
 					let png = UIGraphicsImageRenderer(size: image.size, format: format).pngData { _ in image.draw(in: CGRect(origin: .zero, size: image.size)) }
 					done(png)
 				}

@@ -1,5 +1,5 @@
 /**
- * Boot order on iOS (PLAN §2.3): the renderer calls getHost() the moment it runs, so window.fen must be in place
+ * Boot order on iOS (PLAN §2.3): the renderer calls getHost() the moment it runs, so window.reedlight must be in place
  * first. Ask native for the host info (which trove is open, if any), install the bridge, then load the renderer.
  */
 import { createHost, NativeEvents, type HostInfo, type Native } from './host';
@@ -11,9 +11,9 @@ export async function start(native: Native, load: (url: string) => Promise<unkno
 	const events = new NativeEvents();
 	// Native calls this for fs:events, app:system-lock and app:before-quit.
 	const nativeBridge = Object.freeze({ emit: (name: string, payload?: unknown) => events.emit(name, payload) });
-	scope.__fenNative = nativeBridge;
+	scope.__reedlightNative = nativeBridge;
 	const info = await native('host:info') as HostInfo;
 	const host = createHost(native, info, events);
-	scope.fen = host;
+	scope.reedlight = host;
 	await load(RENDERER);
 }

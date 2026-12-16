@@ -91,7 +91,7 @@ export function titleElement(name: string, h: TitleHandlers): HTMLElement {
 			h.toText();
 		} else if (e.key === 'ArrowUp' && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && el.selectionStart === el.selectionEnd && !el.value.slice(0, el.selectionStart ?? 0).includes('\n') && atFirstLine(el)) {
 			// ↑ on the title's first line: up to the note's header (its Back button), then the tab.
-			const up = new CustomEvent('fen-header-up', { bubbles: true, cancelable: true });
+			const up = new CustomEvent('reedlight-header-up', { bubbles: true, cancelable: true });
 			wrap.dispatchEvent(up);
 			if (up.defaultPrevented) { e.preventDefault(); void commit(); }
 		}

@@ -1,9 +1,9 @@
 {
-  "name": "@fen/ios",
+  "name": "@reedlight/ios",
   "version": "1.16.1",
   "private": true,
   "type": "module",
-  "description": "Fen for iPhone and iPad: the web side of the native shell (docs/mobile/PLAN.md).",
+  "description": "Reedlight for iPhone and iPad: the web side of the native shell (docs/mobile/PLAN.md).",
   "scripts": {
     "build": "node build.mjs",
     "test": "vitest run && node build.mjs",

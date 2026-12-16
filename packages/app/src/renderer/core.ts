@@ -9,7 +9,7 @@ import {
 	type App, type AppConfig, type Command, type CommandContext, fontStack, TAbstractFile, WorkspaceLeaf, FuzzySuggestModal, type FuzzyMatch, MarkdownView, Notice, type Palette, Setting, SettingTab,
 	TFile, TFolder, canShare, shareFile, formatHotkey, getIconPacks, defaultJettyKey, physicalKey, setIcon, type Hotkey, type Modifier, Platform, Modal, SPELL_LANGUAGES, type Menu, type TableOp, tableHere, tableOp, wrapActiveTableCell, addProperty, HoverPreview, HOVER_DELAY, HOVER_DELAY_RANGE,
 	commandLabel, isRecordableHotkey, countWords, countableText,
-} from '@fen/api';
+} from '@reedlight/api';
 import { registerJetty } from './jetty';
 import { WhatsNewModal } from './whats-new';
 import { isCompact, registerCompact } from './compact';
@@ -88,7 +88,7 @@ class EditorTab extends SettingTab {
 		new Setting(el).setName('Check footnotes').setDesc('Also check footnotes. Off by default: citations (case names, report series, abbreviations) would be marked throughout.')
 			.addToggle((t) => t.setValue(c.spellcheckFootnotes).onChange((v) => { void this.app.setConfig('spellcheckFootnotes', v); }));
 		const words = this.app.spellchecker.personalWords();
-		new Setting(el).setName('Your dictionary').setDesc(`Words you added, one per line (${words.length}). Saved in this trove (.fen/dictionary.txt).`)
+		new Setting(el).setName('Your dictionary').setDesc(`Words you added, one per line (${words.length}). Saved in this trove (.reedlight/dictionary.txt).`)
 			.addTextArea((t) => {
 				t.setValue(words.join('\n'));
 				t.inputEl.rows = 5;
@@ -124,7 +124,7 @@ class FilesTab extends SettingTab {
 
 function paletteColor(palette: Palette | null, token: string): string | undefined {
 	if (!palette) return undefined;
-	return palette.vars[`fen-${token}`] ?? palette.vars[`ob-${token}`] ?? palette.vars[`doom-${token}`];
+	return palette.vars[`rl-${token}`];
 }
 
 /** A row of colour chips showing a palette. */
@@ -132,7 +132,7 @@ function swatch(parent: HTMLElement, palette: Palette | null) {
 	const row = parent.createDiv({ cls: 'palette-swatch' });
 	if (!palette) return;
 	for (const k of ['bg', 'base2', 'fg', 'blue', 'magenta', 'violet', 'orange', 'green', 'teal', 'red', 'yellow']) {
-		const chip = row.createSpan({ cls: 'palette-chip', attr: { title: `--fen-${k}` } });
+		const chip = row.createSpan({ cls: 'palette-chip', attr: { title: `--rl-${k}` } });
 		chip.setCssStyles({ background: paletteColor(palette, k) ?? 'transparent' });
 	}
 }
@@ -192,7 +192,7 @@ class AppearanceTab extends SettingTab {
 
 		new Setting(el).setName('Type and spacing').setHeading();
 		/**
-		 * A font: one that ships with Fen (Inter, JetBrains Mono, Source Serif 4: the same on every computer), the
+		 * A font: one that ships with Reedlight (Inter, JetBrains Mono, Source Serif 4: the same on every computer), the
 		 * system's, one installed on this computer (monospaced ones first for the monospace font), or typed (Other…).
 		 * A line of sample text shows it.
 		 */
@@ -424,7 +424,7 @@ class HotkeysTab extends SettingTab {
 		el.empty();
 		new Setting(el).setName('Hotkeys').setHeading();
 		this.renderJettyKey(el.createDiv());
-		new Setting(el).setName('Find a command').setDesc('Click + and press the keys to add a hotkey; × removes one; the arrow goes back to the default. Saved in this trove (.fen/hotkeys.json).')
+		new Setting(el).setName('Find a command').setDesc('Click + and press the keys to add a hotkey; × removes one; the arrow goes back to the default. Saved in this trove (.reedlight/hotkeys.json).')
 			.addSearch((s) => {
 				s.setPlaceholder('Filter commands…').setValue(this.filter).onChange((v) => { this.filter = v; this.renderList(list); });
 				window.setTimeout(() => s.inputEl.focus(), 0);
@@ -584,9 +584,9 @@ function modeBadge(app: App) {
 	app.statusBarEl.prepend(el);
 	const update = () => {
 		const view = app.workspace.activeLeaf?.view;
-		let mode = 'fen';
+		let mode = 'reedlight';
 		if (view instanceof MarkdownView) mode = view.getMode() === 'preview' ? 'read' : view.vimMode ?? 'edit';
-		else if (view && view.getViewType() !== 'empty') mode = view.getViewType().replace(/-view$/, '').split('-').pop() ?? 'fen';
+		else if (view && view.getViewType() !== 'empty') mode = view.getViewType().replace(/-view$/, '').split('-').pop() ?? 'reedlight';
 		el.setText(mode);
 		el.setAttribute('aria-label', `Mode: ${mode}`);
 	};
@@ -684,10 +684,10 @@ export function registerCore(app: App): { reveal(): void } {
 			const folder = ctx.args.folder instanceof TFolder ? ctx.args.folder : app.fileManager.getNewFileParent(workspace.getActiveFile()?.path ?? '');
 			if (typeof ctx.args.name === 'string') return createNote(app, folder, ctx.args.name);
 			// Plain ⌘N: what has the keyboard may make the note its own way (a database adds one to itself), by
-			// cancelling a "fen-new-note" event sent from it.
+			// cancelling a "reedlight-new-note" event sent from it.
 			const at = document.activeElement;
 			if (!(ctx.args.folder instanceof TFolder) && !ctx.args.note && at && at !== document.body
-				&& !at.dispatchEvent(new CustomEvent('fen-new-note', { bubbles: true, cancelable: true }))) return undefined;
+				&& !at.dispatchEvent(new CustomEvent('reedlight-new-note', { bubbles: true, cancelable: true }))) return undefined;
 			// For a plugin's "new note" (a database's New): properties to start with, a title, and whether to open it.
 			const opts = (ctx.args.note && typeof ctx.args.note === 'object' ? ctx.args.note : undefined) as NewNoteOptions | undefined;
 			new NewNoteModal(app, folder, notePlaces(app, String(app.config.archiveFolder || 'Archive')), opts).open();

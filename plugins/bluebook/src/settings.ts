@@ -1,5 +1,5 @@
 /** Bluebook Citations plugin settings and Settings tab. */
-import { type App, PluginSettingTab, Setting, type SettingDefinitionItem } from '@fen/api';
+import { type App, PluginSettingTab, Setting, type SettingDefinitionItem } from '@reedlight/api';
 import type { BluebookMode, EmphasisStyle } from './bluebook/types';
 
 export type PaperSize = 'letter' | 'a4';

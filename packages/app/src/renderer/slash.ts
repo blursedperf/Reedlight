@@ -6,7 +6,7 @@
  */
 import { syntaxTree } from '@codemirror/language';
 import { evaluate, formatNumber, looksLikeMath, prettyExpression } from './calc';
-import { type App, type Editor, type EditorPosition, EditorSuggest, type EditorSuggestContext, type EditorSuggestTriggerInfo, FuzzySuggestModal, Notice, type TFile, fuzzyScore, normalizePath, setIcon } from '@fen/api';
+import { type App, type Editor, type EditorPosition, EditorSuggest, type EditorSuggestContext, type EditorSuggestTriggerInfo, FuzzySuggestModal, Notice, type TFile, fuzzyScore, normalizePath, setIcon } from '@reedlight/api';
 import { NameModal } from './dialogs';
 
 /** Where the cursor goes in a template, and (optionally) where a selection from there ends. */

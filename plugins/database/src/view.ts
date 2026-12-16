@@ -6,7 +6,7 @@
 import {
 	type App, Component, FileView, type TFolder, FuzzySuggestModal, InputSuggest, Menu, Notice, PROPERTY_TYPES, Platform, type PropertyType, type TAbstractFile, type TFile,
 	debounce, formatPropertyDate, getAllTags, parseYaml, propertyType, setIcon, stringifyYaml,
-} from '@fen/api';
+} from '@reedlight/api';
 import {
 	type Base, type Filter, type Result, type Sort, type ViewSpec, FILE_PROPERTIES, type Group, type Layout, MIN_COLUMN_WIDTH, addSort, linesOf, withLimit, withLines, boardColumns, columnSizes, layoutOf, movedValue, withLayout, describeFilter, moveColumn, nextSort, propertyId, setColumnSize,
 	propertyName, readBase, run, valueFilter, valueOf, withSorts,
@@ -137,7 +137,7 @@ export class DatabaseBody extends Component {
 	override onload(): void {
 		const cache = this.app.metadataCache;
 		// In a note: ↑ or ↓ from the text comes in at the toolbar from above, at the last row from below.
-		if (this.opts.embedded) this.registerDomEvent(this.contentEl, 'fen-enter' as keyof HTMLElementEventMap, (e) => {
+		if (this.opts.embedded) this.registerDomEvent(this.contentEl, 'reedlight-enter' as keyof HTMLElementEventMap, (e) => {
 			const above = (e as CustomEvent<{ from?: string }>).detail?.from !== 'below';
 			if (above ? this.focusToolbar() : this.focusLast()) e.preventDefault();
 		});
@@ -167,7 +167,7 @@ export class DatabaseBody extends Component {
 		this.registerEvent(cache.on('deleted', () => this.redraw()));
 		this.registerEvent(this.app.vault.on('rename', () => this.redraw()));
 		// ⌘N (New note) with the focus in the database: a note for it, as New in the toolbar.
-		this.registerDomEvent(this.contentEl, 'fen-new-note' as keyof HTMLElementEventMap, (e) => {
+		this.registerDomEvent(this.contentEl, 'reedlight-new-note' as keyof HTMLElementEventMap, (e) => {
 			if (!this.base) return;
 			e.preventDefault();
 			this.newNote(this.shownColumns);
@@ -638,10 +638,10 @@ export class DatabaseBody extends Component {
 		return !!b;
 	}
 
-	/** Out of a database in a note, into its text above or below (`fen-leave`); false where there is none (a pane). */
+	/** Out of a database in a note, into its text above or below (`reedlight-leave`); false where there is none (a pane). */
 	private leave(down: boolean): boolean {
 		if (!this.opts.embedded) return false;
-		return !this.contentEl.dispatchEvent(new CustomEvent('fen-leave', { bubbles: true, cancelable: true, detail: { down } }));
+		return !this.contentEl.dispatchEvent(new CustomEvent('reedlight-leave', { bubbles: true, cancelable: true, detail: { down } }));
 	}
 
 	/**
@@ -1373,7 +1373,7 @@ export class DatabaseBody extends Component {
 
 	/** A heading dragged onto another moves its column there (before or after it, by which half it is over). */
 	private columnDrag(table: HTMLElement, th: HTMLElement, b: HTMLElement, col: string, columns: string[]): void {
-		const TYPE = 'application/x-fen-database-column';
+		const TYPE = 'application/x-reedlight-database-column';
 		const names = propertyId(col) === 'file.name';
 		if (!names) {
 			b.draggable = true;
@@ -1475,7 +1475,7 @@ export class DatabaseBody extends Component {
 		const columns = boardColumns(this.view, result.groups, known);
 		const fields = result.columns.filter((c) => propertyId(c) !== 'file.name' && propertyId(c) !== pid);
 		const board = parent.createDiv({ cls: 'database-board', attr: { 'aria-label': `${this.source.name}, by ${propertyName(base, by)}` } });
-		const TYPE = 'application/x-fen-database-card';
+		const TYPE = 'application/x-reedlight-database-card';
 		let drawn = 0;
 		for (const col of columns) {
 			const column = board.createDiv({ cls: 'database-board-column', attr: { role: 'group', 'data-column': col.label } });

@@ -1,7 +1,7 @@
 import Foundation
 
 /**
- * Finds changes to the open trove made outside Fen (another device through iCloud, the Files app) and
+ * Finds changes to the open trove made outside Reedlight (another device through iCloud, the Files app) and
  * reports them as fs:events, the shape the desktop watcher sends: `[{ path, stat }]`, `stat` null when it went.
  *
  * Every signal leads to the same rescan, which compares each file's type, size and modification time with the
@@ -23,7 +23,7 @@ final class TroveWatcher: NSObject, NSFilePresenter {
 	let fs: TroveFS
 	/** Called with the events of a rescan, on the main thread. */
 	private let emit: ([[String: Any]]) -> Void
-	private let queue = DispatchQueue(label: "fen.watcher")
+	private let queue = DispatchQueue(label: "reedlight.watcher")
 	private var seen: [String: Seen] = [:]
 	private var pending: DispatchWorkItem?
 	private var query: NSMetadataQuery?

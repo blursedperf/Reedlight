@@ -1,4 +1,4 @@
-import { type App, PluginSettingTab, Setting } from "@fen/api";
+import { type App, PluginSettingTab, Setting } from "@reedlight/api";
 import type TasksPlugin from "./main";
 import type { GroupMode, SortMode } from "./arrange";
 import type { MetadataFormat } from "./task";

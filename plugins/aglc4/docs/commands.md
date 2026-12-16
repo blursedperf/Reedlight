@@ -28,7 +28,7 @@ Run commands from the Jetty (Super+J: ⌘J on a Mac, Ctrl+P on Windows; type "AG
 | **Show or hide AGLC4 page preview** | Shows the pages as Word will print them beside the note, or hides them (**Super+Alt+P**, ⌥⌘P on a Mac; also **Preview** in the bottom bar) ([page preview](page-preview.md)) |
 | **Export to Word with AGLC4 footnotes** | Writes a `.docx` with real footnotes (also: right-click a note) ([export](export.md)) |
 | **Export to HTML with AGLC4 footnotes** | Writes a standalone web page with the footnotes at the end |
-| **Export to PDF with AGLC4 footnotes** | Prints that web page to a PDF (in Fen): `Note name.pdf`, beside the Word and HTML files |
+| **Export to PDF with AGLC4 footnotes** | Prints that web page to a PDF (in Reedlight): `Note name.pdf`, beside the Word and HTML files |
 | **Insert bibliography** | Adds the bibliography at the end of the note, where you can edit it ([bibliography](bibliography.md)) |
 | **Import Word document** | Turns a `.docx` into a note with its footnotes (also: right-click a `.docx`) ([import](import.md)) |
 

@@ -11,8 +11,8 @@ import * as fsp from 'node:fs/promises';
 import * as path from 'node:path';
 
 export const EXAMPLE_NAME = 'Reedlight example';
-/** The file that marks a folder as Fen's example trove. */
-export const EXAMPLE_MARKER = path.join('.fen', 'example.json');
+/** The file that marks a folder as Reedlight's example trove. */
+export const EXAMPLE_MARKER = path.join('.reedlight', 'example.json');
 
 const hasMarker = (dir: string) => existsSync(path.join(dir, EXAMPLE_MARKER));
 

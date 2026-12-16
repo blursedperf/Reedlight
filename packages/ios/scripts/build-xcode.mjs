@@ -1,6 +1,6 @@
 /**
  * Builds the iOS app for the simulator (macOS with Xcode only): the page first (build.mjs), then the Xcode project.
- * `--test` also runs the XCTests on a simulator (FEN_SIMULATOR names it; default "iPhone 17"). `--shots`
+ * `--test` also runs the XCTests on a simulator (REEDLIGHT_SIMULATOR names it; default "iPhone 17"). `--shots`
  * runs only the iPhone screenshots, into Fen/build/shots/ (compare them: npm run shots:ios).
  */
 import { spawnSync } from 'node:child_process';
@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 if (process.platform !== 'darwin') {
-	console.error('build:xcode needs macOS with Xcode. On this computer, `npm run build -w @fen/ios` builds the web part only.');
+	console.error('build:xcode needs macOS with Xcode. On this computer, `npm run build -w @reedlight/ios` builds the web part only.');
 	process.exit(1);
 }
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -39,20 +39,20 @@ const xcode = (simulator, only, env) => run('xcodebuild', [
 	'-derivedDataPath', join(here, 'Fen', 'build'), 'CODE_SIGNING_ALLOWED=NO', '-quiet',
 	...(only ? [`-only-testing:FenTests/SmokeTests/${only}`] : []),
 ], env);
-const sim = process.env.FEN_SIMULATOR;
+const sim = process.env.REEDLIGHT_SIMULATOR;
 if (store) {
 	for (const s of STORE) {
 		console.log(`Store screenshots: ${s.device} on ${s.simulator}`);
 		xcode(sim ?? s.simulator, 'testStoreScreenshots', {
 			...process.env,
-			TEST_RUNNER_FEN_SHOTS: join(here, 'Fen', 'build', 'store-shots', s.device),
-			TEST_RUNNER_FEN_STORE_SHOTS: '1',
-			TEST_RUNNER_FEN_STORE_DEVICE: s.device,
-			TEST_RUNNER_FEN_SHOT_SCALE: String(s.scale),
+			TEST_RUNNER_REEDLIGHT_SHOTS: join(here, 'Fen', 'build', 'store-shots', s.device),
+			TEST_RUNNER_REEDLIGHT_STORE_SHOTS: '1',
+			TEST_RUNNER_REEDLIGHT_STORE_DEVICE: s.device,
+			TEST_RUNNER_REEDLIGHT_SHOT_SCALE: String(s.scale),
 		});
 	}
 } else {
 	xcode(sim ?? 'iPhone 17', shots ? 'testPhoneScreenshots' : null,
-		shots ? { ...process.env, TEST_RUNNER_FEN_SHOTS: join(here, 'Fen', 'build', 'shots') } : process.env);
+		shots ? { ...process.env, TEST_RUNNER_REEDLIGHT_SHOTS: join(here, 'Fen', 'build', 'shots') } : process.env);
 }
 console.log(test ? 'The XCTests passed.' : `Built ${join(here, 'Fen', 'build', 'Build', 'Products', 'Debug-iphonesimulator', 'Fen.app')}`);

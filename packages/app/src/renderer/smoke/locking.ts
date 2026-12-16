@@ -1,5 +1,5 @@
 /** Smoke checks: locking with real encryption, end to end (docs/jetty/locking.md). */
-import { type App, MarkdownView, topModal } from '@fen/api';
+import { type App, MarkdownView, topModal } from '@reedlight/api';
 import { type CheckFn, modKeys, sleep, until } from './harness';
 
 /** Locking with real encryption, end to end (docs/jetty/locking.md). */
@@ -38,7 +38,7 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(30);
 		done?.click();
 		await sleep(60);
-		const lockJson = await raw('.fen/lock.json');
+		const lockJson = await raw('.reedlight/lock.json');
 		return (/^([A-Z2-9]{5}-){7}[A-Z2-9]{5}$/.test(recoveryKey) && disabledFirst && !topModal() && app.lock.isSetUp && app.lock.isUnlocked && !lockJson.includes(PASS) && !lockJson.includes(recoveryKey))
 			|| `key=${recoveryKey} disabledFirst=${disabledFirst} modal=${!!topModal()} setUp=${app.lock.isSetUp}`;
 	});
@@ -48,7 +48,7 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 		await workspace.getLeaf(false).openFile(note);
 		await sleep(100);
 		commands.executeCommandById('app:lock-note', { file: note });
-		await until(async () => (await raw(note.path)).includes('fen-encrypted'), 8000);
+		await until(async () => (await raw(note.path)).includes('reedlight-encrypted'), 8000);
 		const disk = await raw(note.path);
 		const readable = (await vault.read(note)).includes(SECRET);
 		const view = workspace.getActiveViewOfType(MarkdownView)!;
@@ -60,8 +60,8 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(300);
 		const plugin = app.plugins.getPlugin('aglc-citations') as unknown as { history?: { versions(p: string): Promise<unknown[]> } } | null;
 		const versions = plugin?.history ? (await plugin.history.versions(note.path)).length : -1;
-		return (disk.includes('This note is encrypted by Reedlight') && !disk.includes(SECRET) && readable && after.includes('fen-encrypted') && !after.includes('Added while unlocked') && versions === 0)
-			|| `sealed=${disk.includes('fen-encrypted')} plainOnDisk=${disk.includes(SECRET)} readable=${readable} afterSealed=${after.includes('fen-encrypted')} historyVersions=${versions}`;
+		return (disk.includes('This note is encrypted by Reedlight') && !disk.includes(SECRET) && readable && after.includes('reedlight-encrypted') && !after.includes('Added while unlocked') && versions === 0)
+			|| `sealed=${disk.includes('reedlight-encrypted')} plainOnDisk=${disk.includes(SECRET)} readable=${readable} afterSealed=${after.includes('reedlight-encrypted')} historyVersions=${versions}`;
 	});
 
 	await check('locking: Lock now closes it and hides it everywhere; opening asks for the passphrase; a wrong one is refused', async () => {

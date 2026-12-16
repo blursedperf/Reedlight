@@ -3,7 +3,7 @@
  * file commands, pin and archive, links to and from the note, and every action plugins add to the file
  * menu (export to Word, version history …), so nothing that was a right-click away is out of reach.
  */
-import { type App, Menu, Notice, type SearchResult, TFile, TFolder, escapeRegExp } from '@fen/api';
+import { type App, Menu, Notice, type SearchResult, TFile, TFolder, escapeRegExp } from '@reedlight/api';
 import type { ActionItem, Jetty } from './jetty';
 import { openFileIn } from './providers';
 

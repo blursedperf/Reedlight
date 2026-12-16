@@ -1,5 +1,5 @@
 /** Smoke checks: live preview, the right-click menu in the text, hover preview and templates. */
-import { type App, MarkdownView } from '@fen/api';
+import { type App, MarkdownView } from '@reedlight/api';
 import { type CheckFn, silentWav, sleep, until } from './harness';
 
 /** Live preview, the right-click menu in the text, hover preview and templates. */

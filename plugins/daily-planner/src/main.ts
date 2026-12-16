@@ -6,7 +6,7 @@ import {
 	TFile,
 	type WorkspaceLeaf,
 	debounce,
-} from '@fen/api';
+} from '@reedlight/api';
 import { addDays, dateFromDailyNotePath, isoDate } from './dates';
 import { QuickAddModal, type QuickAddOptions } from './modals';
 import { DAILY_PLANK, createDailyPlankState, dailyPlank } from './plank';

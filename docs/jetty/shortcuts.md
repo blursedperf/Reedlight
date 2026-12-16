@@ -105,7 +105,7 @@ In **Trove › Files**, N and F on a row make a new note or folder there, and op
 
 Stashes lists the folders marked as stashes and topics, with their notes; an opened stash ends with "+ New note" and "+ New topic". Mark a folder with → on it, here
 or in **Trove › Files**, which lists every file and folder in the trove. Marks are kept in
-`.fen/stashes.json`; the folders themselves are not changed.
+`.reedlight/stashes.json`; the folders themselves are not changed.
 
 | Keys | Action |
 |---|---|

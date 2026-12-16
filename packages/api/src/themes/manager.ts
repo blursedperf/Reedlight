@@ -56,10 +56,10 @@ export function accentVars(hex: string): Record<string, string> | null {
 	const onAccent = luminance(rgb) > 0.45 ? '#0b1018' : '#ffffff';
 	const c = `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 	return {
-		'fen-blue': c, 'fen-blue-rgb': rgb.join(', '), 'fen-blue-text': c, 'fen-blue-fill': c,
-		'fen-accent-h': h.toFixed(1), 'fen-accent-s': `${s.toFixed(1)}%`, 'fen-accent-l': `${l.toFixed(1)}%`,
-		'fen-on-accent': onAccent, 'fen-modeline-bar': c, 'fen-modeline-badge-bg': c, 'fen-modeline-badge-fg': onAccent,
-		'fen-table-header-text': c,
+		'rl-blue': c, 'rl-blue-rgb': rgb.join(', '), 'rl-blue-text': c, 'rl-blue-fill': c,
+		'reedlight-accent-h': h.toFixed(1), 'reedlight-accent-s': `${s.toFixed(1)}%`, 'reedlight-accent-l': `${l.toFixed(1)}%`,
+		'rl-on-accent': onAccent, 'rl-modeline-bar': c, 'rl-modeline-badge-bg': c, 'rl-modeline-badge-fg': onAccent,
+		'reedlight-table-header-text': c,
 	};
 }
 
@@ -78,8 +78,8 @@ export function darkChromeAccentVars(hex: string): Record<string, string> | null
 	const on = luminance(fill) > 0.45 ? '#061b1e' : '#ffffff';
 	const [f, t, h] = [toHex(fill), toHex(text), toHex(hover)];
 	return {
-		'fen-blue': f, 'fen-blue-rgb': fill.map(Math.round).join(', '), 'fen-blue-fill': f, 'fen-blue-text': t,
-		'fen-on-accent': on, 'text-on-accent': on, 'text-accent': t, 'text-accent-hover': h,
+		'rl-blue': f, 'rl-blue-rgb': fill.map(Math.round).join(', '), 'rl-blue-fill': f, 'rl-blue-text': t,
+		'rl-on-accent': on, 'text-on-accent': on, 'text-accent': t, 'text-accent-hover': h,
 		'interactive-accent': f, 'interactive-accent-hover': h,
 	};
 }
@@ -93,7 +93,7 @@ function block(selector: string, vars: Record<string, string>): string {
 /**
  * The app's appearance: light or dark, the palette for each, accent colour, fonts, icon set, an
  * installed CSS theme and CSS snippets. Settings are kept in the trove's app.json; themes and
- * snippets are files in `.fen/themes/<name>/theme.css` and `.fen/snippets/<name>.css`.
+ * snippets are files in `.reedlight/themes/<name>/theme.css` and `.reedlight/snippets/<name>.css`.
  */
 /** CSS generic families, used as they are ("system-ui" is the system's font, not a font named so). */
 const GENERIC_FONTS = new Set(['system-ui', 'ui-sans-serif', 'ui-serif', 'ui-monospace', 'sans-serif', 'serif', 'monospace']);
@@ -165,9 +165,9 @@ export class CustomCss extends Events {
 		const finish = (vars: Record<string, string>) => { const v = { ...vars, ...(accent ?? {}) }; return { ...v, ...contrastFixes(v) }; };
 		const light = finish(lightP.vars);
 		// The dark chrome in light mode takes the light mode's accent too (yours, or the palette's).
-		const chrome = darkChromeAccentVars(String(c.accentColor || resolveToken(light, 'fen-blue') || ''));
+		const chrome = darkChromeAccentVars(String(c.accentColor || resolveToken(light, 'rl-blue') || ''));
 		const css = block('body.theme-dark', finish(darkP.vars)) + block('body.theme-light', light) + (chrome ? block(DARK_CHROME, chrome) : '');
-		if (!this.paletteEl) this.paletteEl = document.head.createEl('style', { attr: { id: 'fen-palette' } });
+		if (!this.paletteEl) this.paletteEl = document.head.createEl('style', { attr: { id: 'reedlight-palette' } });
 		this.paletteEl.textContent = css;
 		body.dataset.paletteDark = darkP.id;
 		body.dataset.paletteLight = lightP.id;
@@ -225,7 +225,7 @@ export class CustomCss extends Events {
 	}
 
 	/**
-	 * Take the trove's theme and snippets off the page, or put them back. While something must be read exactly as Fen
+	 * Take the trove's theme and snippets off the page, or put them back. While something must be read exactly as Reedlight
 	 * draws it (the question whether to trust a trove's own plugins), a trove's CSS must not be able to hide, cover or
 	 * relabel it.
 	 */
@@ -325,25 +325,25 @@ export class CustomCss extends Events {
 }
 
 const THEME_TEMPLATE = `/*
- * A Fen theme. It is loaded after the app's stylesheet, so anything here wins.
+ * A Reedlight theme. It is loaded after the app's stylesheet, so anything here wins.
  *
  * Quickest change: override the palette tokens for dark and/or light mode. Every colour in the app
  * comes from these (see packages/api/src/themes/palettes.ts for the full list):
- *   --fen-bg, --fen-bg-alt, --fen-base0 … --fen-base8        surfaces, darkest to lightest (dark mode)
- *   --fen-fg, --fen-text-muted, --fen-text-faint             text
- *   --fen-blue (accent), --fen-red, --fen-orange, --fen-yellow, --fen-green,
- *   --fen-teal, --fen-cyan, --fen-violet, --fen-magenta      and their *-rgb and *-text forms
- *   --fen-hairline, --fen-border-subtle, --fen-border-strong
+ *   --rl-bg, --rl-bg-alt, --rl-base0 … --rl-base8        surfaces, darkest to lightest (dark mode)
+ *   --rl-fg, --rl-text-muted, --rl-text-faint             text
+ *   --rl-blue (accent), --rl-red, --rl-orange, --rl-yellow, --rl-green,
+ *   --rl-teal, --rl-cyan, --rl-violet, --rl-magenta      and their *-rgb and *-text forms
+ *   --rl-hairline, --rl-border-subtle, --rl-border-strong
  *   --h1-color … --h6-color                                  heading colours
  *
  * Themes cannot load anything from outside the app: @import and url() other than data: are refused.
  */
 
 body.theme-dark {
-	/* --fen-bg: #101010; */
+	/* --rl-bg: #101010; */
 }
 
 body.theme-light {
-	/* --fen-bg: #fffdf7; */
+	/* --rl-bg: #fffdf7; */
 }
 `;

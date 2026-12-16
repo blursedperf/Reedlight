@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, Setting } from '@fen/api';
+import { App, PluginSettingTab, Setting } from '@reedlight/api';
 import { dailyNotePath, isoDate, type WeekStart } from './dates';
 import type DailyPlannerPlugin from './main';
 

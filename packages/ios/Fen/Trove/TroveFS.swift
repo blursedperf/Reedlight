@@ -36,7 +36,7 @@ final class TroveFS {
 	/** The root with symlinks resolved, for the containment check. */
 	let realRoot: String
 	private let fm = FileManager.default
-	/** For the conflict guard: the modification time Fen last read or wrote, by trove path. */
+	/** For the conflict guard: the modification time Reedlight last read or wrote, by trove path. */
 	private var known: [String: Int] = [:]
 	private let knownLock = NSLock()
 	/** How long reading a file waits for iCloud to download it. */
@@ -155,11 +155,11 @@ final class TroveFS {
 	// MARK: The conflict guard
 
 	/**
-	 * Files the guard covers: everything but the settings in .fen/, which stay last-write-wins as on desktop
+	 * Files the guard covers: everything but the settings in .reedlight/, which stay last-write-wins as on desktop
 	 * (decisions.md §5).
 	 */
 	static func guarded(_ rel: String) -> Bool {
-		!(rel == ".fen" || rel.hasPrefix(".fen/"))
+		!(rel == ".reedlight" || rel.hasPrefix(".reedlight/"))
 	}
 
 	private func remember(_ rel: String, _ mtime: Int?) {
@@ -176,7 +176,7 @@ final class TroveFS {
 		}
 	}
 
-	/** Refuse to replace a file that changed on disk since Fen last read or wrote it. */
+	/** Refuse to replace a file that changed on disk since Reedlight last read or wrote it. */
 	private func check(_ rel: String, _ url: URL) throws {
 		guard Self.guarded(rel) else { return }
 		knownLock.lock()
@@ -285,7 +285,7 @@ final class TroveFS {
 		return try writing(url) { u in
 			try check(path, u)
 			try fm.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true)
-			let tmp = u.deletingLastPathComponent().appendingPathComponent(".\(u.lastPathComponent).\(UUID().uuidString).fen-tmp")
+			let tmp = u.deletingLastPathComponent().appendingPathComponent(".\(u.lastPathComponent).\(UUID().uuidString).reedlight-tmp")
 			do {
 				try data.write(to: tmp)
 				guard Darwin.rename(tmp.path, u.path) == 0 else { throw TroveError("Could not save \(relative(u)): \(String(cString: strerror(errno)))") }

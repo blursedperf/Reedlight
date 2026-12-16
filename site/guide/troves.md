@@ -3,7 +3,7 @@
 ## Troves
 
 A **trove** is a folder of notes: ordinary `.md` files and their attachments, which any other app can open. Keep
-one for everything, or one per year or subject. Reedlight keeps its own settings for a trove in a hidden `.fen`
+one for everything, or one per year or subject. Reedlight keeps its own settings for a trove in a hidden `.reedlight`
 folder inside it, so a trove can be copied, backed up or synced (iCloud, Syncthing, a USB stick) as one folder.
 
 A folder of Markdown notes you already have opens as a trove as it is.
@@ -81,7 +81,7 @@ What to expect:
   other version as a separate file beside the note.
 - **Locked notes stay locked.** They are encrypted before they are saved, so iCloud only ever stores the encrypted
   file. File and folder names are not encrypted.
-- **Settings travel with the trove**: its planks, templates and themes live in its hidden `.fen` folder, which
+- **Settings travel with the trove**: its planks, templates and themes live in its hidden `.reedlight` folder, which
   syncs with the notes. Each kind of device keeps its own arrangement of panes.
 
 Other sync services that keep a folder in step (Syncthing, Dropbox, OneDrive) work the same way on the Mac.

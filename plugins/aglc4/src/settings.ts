@@ -1,4 +1,4 @@
-import { type App, PluginSettingTab, Setting, type SettingDefinitionItem } from '@fen/api';
+import { type App, PluginSettingTab, Setting, type SettingDefinitionItem } from '@reedlight/api';
 import type { HeadingScheme, TopLevel } from './layout/headings';
 import type { Scope } from './scope';
 import type Aglc4Plugin from './main';

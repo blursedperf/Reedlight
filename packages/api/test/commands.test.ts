@@ -14,7 +14,7 @@ function fakeApp() {
 	const files = new Map<string, string>();
 	const app: Record<string, unknown> = {
 		vault: {
-			configDir: '.fen',
+			configDir: '.reedlight',
 			adapter: {
 				exists: async (p: string) => files.has(p),
 				read: async (p: string) => files.get(p)!,
@@ -109,9 +109,9 @@ describe('conflicts and remapping', () => {
 		cmds.addCommand({ id: 'a:new', name: 'N', hotkeys: [def], callback: () => 0 });
 		await cmds.setHotkeys('a:new', [{ modifiers: ['Mod', 'Alt'], key: 'n' }]);
 		expect(cmds.hotkeysFor(cmds.findCommand('a:new')!)).toEqual([{ modifiers: ['Mod', 'Alt'], key: 'n' }]);
-		expect(JSON.parse(files.get('.fen/hotkeys.json')!)).toHaveProperty('a:new');
+		expect(JSON.parse(files.get('.reedlight/hotkeys.json')!)).toHaveProperty('a:new');
 		const fresh = fakeApp();
-		fresh.files.set('.fen/hotkeys.json', files.get('.fen/hotkeys.json')!);
+		fresh.files.set('.reedlight/hotkeys.json', files.get('.reedlight/hotkeys.json')!);
 		await fresh.cmds.loadHotkeys();
 		expect(fresh.cmds.isCustomised('a:new')).toBe(true);
 		await cmds.setHotkeys('a:new', null);
@@ -124,7 +124,7 @@ describe('conflicts and remapping', () => {
 		cmds.addCommand({ id: 'a:mixed', name: 'M', callback: () => 0 });
 		cmds.addCommand({ id: 'a:none', name: 'N', hotkeys: [def], callback: () => 0 });
 		cmds.addCommand({ id: 'a:f', name: 'F', callback: () => 0 });
-		files.set('.fen/hotkeys.json', JSON.stringify({
+		files.set('.reedlight/hotkeys.json', JSON.stringify({
 			'a:jetty': [{ modifiers: [], key: 'a' }, { modifiers: ['Hyper'], key: 'b' }, { key: 'c' }, 'd'],
 			'a:mixed': [{ modifiers: [], key: 'e' }, { modifiers: ['Alt'], key: 'e' }],
 			'a:none': [],

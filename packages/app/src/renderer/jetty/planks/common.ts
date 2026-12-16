@@ -1,5 +1,5 @@
 /** Pieces the Jetty planks share: keyboard-reachable rows, section titles, and the note being worked on. */
-import { type App, MarkdownView, type OpenWhere, Platform, type TFile, setIcon } from '@fen/api';
+import { type App, MarkdownView, type OpenWhere, Platform, type TFile, setIcon } from '@reedlight/api';
 import { EditorView } from '@codemirror/view';
 import type { ActionItem, Jetty } from '../jetty';
 

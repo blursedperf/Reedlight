@@ -30,13 +30,13 @@ final class SmokeRun {
 	var refusedNavigations: () -> Int = { 0 }
 
 	/** A private phrase in a test note: the run fails if it ever reaches a log (as on desktop). */
-	static let privateMarker = "FEN-PRIVATE-7731"
+	static let privateMarker = "REEDLIGHT-PRIVATE-7731"
 
 	init(formFactor: String = "tablet") throws {
 		self.formFactor = formFactor
-		folder = FileManager.default.temporaryDirectory.appendingPathComponent("fen-smoke-\(UUID().uuidString)", isDirectory: true)
+		folder = FileManager.default.temporaryDirectory.appendingPathComponent("reedlight-smoke-\(UUID().uuidString)", isDirectory: true)
 		trove = folder.appendingPathComponent("Reedlight demo", isDirectory: true)
-		suite = "fen-smoke-\(UUID().uuidString)"
+		suite = "reedlight-smoke-\(UUID().uuidString)"
 		guard let d = UserDefaults(suiteName: suite) else { throw TroveError("No settings for the smoke run") }
 		defaults = d
 		let fm = FileManager.default

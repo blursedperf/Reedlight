@@ -45,7 +45,7 @@ describe('opt-in built-in plugins', () => {
 	const makeManager = async (initialPluginsJson?: string) => {
 		const { PluginManager } = await import('../src/app');
 		const files = new Map<string, string>();
-		if (initialPluginsJson !== undefined) files.set('.fen/plugins.json', initialPluginsJson);
+		if (initialPluginsJson !== undefined) files.set('.reedlight/plugins.json', initialPluginsJson);
 		const app = {
 			host: {
 				plugins: {
@@ -57,7 +57,7 @@ describe('opt-in built-in plugins', () => {
 				},
 			},
 			vault: {
-				configDir: '.fen',
+				configDir: '.reedlight',
 				adapter: {
 					exists: async (p: string) => files.has(p),
 					read: async (p: string) => files.get(p) ?? '',
@@ -75,7 +75,7 @@ describe('opt-in built-in plugins', () => {
 		const { pm, enabled, files } = await makeManager();
 		await pm.initialize();
 		expect(enabled).toEqual(['always-on']);
-		expect(JSON.parse(files.get('.fen/plugins.json')!)).toEqual(['always-on']);
+		expect(JSON.parse(files.get('.reedlight/plugins.json')!)).toEqual(['always-on']);
 	});
 
 	it('keeps an existing trove\'s chosen plugins without auto-enabling other built-ins', async () => {
@@ -88,7 +88,7 @@ describe('opt-in built-in plugins', () => {
 describe("a trove's own plugins", () => {
 	const makeManager = async (pluginsJson: string, trustedTroves?: unknown) => {
 		const { PluginManager } = await import('../src/app');
-		const files = new Map<string, string>([['.fen/plugins.json', pluginsJson]]);
+		const files = new Map<string, string>([['.reedlight/plugins.json', pluginsJson]]);
 		const config: Record<string, unknown> = trustedTroves === undefined ? {} : { trustedTroves };
 		const app = {
 			host: {
@@ -109,7 +109,7 @@ describe("a trove's own plugins", () => {
 				},
 			},
 			vault: {
-				configDir: '.fen',
+				configDir: '.reedlight',
 				adapter: {
 					exists: async (p: string) => files.has(p),
 					read: async (p: string) => files.get(p) ?? '',
@@ -130,7 +130,7 @@ describe("a trove's own plugins", () => {
 		expect(enabled).toEqual(['tasks']);
 		expect(pm.waitingForTrust).toEqual(['theirs']);
 		await pm.disablePluginAndSave('tasks');
-		expect(JSON.parse(files.get('.fen/plugins.json')!)).toEqual(['theirs']);
+		expect(JSON.parse(files.get('.reedlight/plugins.json')!)).toEqual(['theirs']);
 		expect(config.trustedTroves).toBeUndefined();
 	});
 
@@ -157,7 +157,7 @@ describe("a trove's own plugins", () => {
 		expect([...pm.enabledPlugins]).toEqual(['tasks']);
 		expect(pm.waitingForTrust).toEqual(['theirs']);
 		expect(config.trustedTroves).toEqual([]);
-		expect(JSON.parse(files.get('.fen/plugins.json')!)).toEqual(['tasks', 'theirs']);
+		expect(JSON.parse(files.get('.reedlight/plugins.json')!)).toEqual(['tasks', 'theirs']);
 	});
 
 	it('turning one on in Settings trusts the trove', async () => {

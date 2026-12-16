@@ -3,7 +3,7 @@
  * that inspects what is open plus where the mouse pointer or editor caret sits, and shows a
  * compact floating tooltip of the shortcuts available right there.
  */
-import { type App, MarkdownView, Platform, contextPlank, formatHotkey, setIcon } from '@fen/api';
+import { type App, MarkdownView, Platform, contextPlank, formatHotkey, setIcon } from '@reedlight/api';
 import type { Jetty } from './jetty/jetty';
 import { type ShortcutContextSnapshot, type ShortcutRegion, buildContextShortcuts } from './shortcuts-context';
 

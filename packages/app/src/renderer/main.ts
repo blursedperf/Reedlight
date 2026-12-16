@@ -1,9 +1,9 @@
 /**
  * Renderer entry. Publishes the app's single copy of the API and CodeMirror for plugins (their bare
- * imports resolve through the page's import map to shims that read `__fenModules`), then starts the app
+ * imports resolve through the page's import map to shims that read `__reedlightModules`), then starts the app
  * or, with no vault open, the welcome screen.
  */
-import * as api from '@fen/api';
+import * as api from '@reedlight/api';
 import * as cmState from '@codemirror/state';
 import * as cmView from '@codemirror/view';
 import * as cmLanguage from '@codemirror/language';
@@ -14,7 +14,7 @@ import * as cmMarkdown from '@codemirror/lang-markdown';
 import * as lezerCommon from '@lezer/common';
 import * as lezerHighlight from '@lezer/highlight';
 import * as lezerMarkdown from '@lezer/markdown';
-import { App, applyHostPlatform, getHost, setIcon, setIconPack } from '@fen/api';
+import { App, applyHostPlatform, getHost, setIcon, setIconPack } from '@reedlight/api';
 import { watchLayout } from './layout-mode';
 import { registerCore } from './core';
 import { showLaunchNotes } from './whats-new';
@@ -23,7 +23,7 @@ import { LAYOUTS, createFromTemplate, displayLocation, loadTemplates } from './t
 import { describeTemplate } from './jetty/planks-model';
 
 const sharedModules = {
-	'@fen/api': api,
+	'@reedlight/api': api,
 	'@codemirror/state': cmState,
 	'@codemirror/view': cmView,
 	'@codemirror/language': cmLanguage,
@@ -35,7 +35,7 @@ const sharedModules = {
 	'@lezer/highlight': lezerHighlight,
 	'@lezer/markdown': lezerMarkdown,
 };
-(globalThis as Record<string, unknown>).__fenModules = sharedModules;
+(globalThis as Record<string, unknown>).__reedlightModules = sharedModules;
 
 registerBundledIconPacks();
 setIconPack('phosphor');
@@ -125,8 +125,8 @@ function frameless(host: ReturnType<typeof getHost>, app?: App): void {
 	document.body.addClass('is-frameless');
 	const color = () => {
 		const s = getComputedStyle(document.body);
-		const bg = s.getPropertyValue('--fen-base0').trim() || '#0e1116';
-		const fg = s.getPropertyValue('--fen-text-muted').trim() || '#d4dce7';
+		const bg = s.getPropertyValue('--rl-base0').trim() || '#0e1116';
+		const fg = s.getPropertyValue('--rl-text-muted').trim() || '#d4dce7';
 		void host.app.setTitleBarColors?.(bg, fg);
 	};
 	color();

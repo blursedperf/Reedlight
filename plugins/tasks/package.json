@@ -1,5 +1,5 @@
 {
-  "name": "@fen/plugin-tasks",
+  "name": "@reedlight/plugin-tasks",
   "version": "1.1.0",
   "private": true,
   "type": "module",

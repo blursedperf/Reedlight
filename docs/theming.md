@@ -1,7 +1,7 @@
-# Theming Fen
+# Theming Reedlight
 
-Everything about how Fen looks is under **Settings → Appearance**, and all of it can be extended with
-files in your trove. Like the rest of Fen, themes work offline: a theme or snippet that tries to
+Everything about how Reedlight looks is under **Settings → Appearance**, and all of it can be extended with
+files in your trove. Like the rest of Reedlight, themes work offline: a theme or snippet that tries to
 load anything from outside the app (a web font, `@import`, a remote image) is refused.
 
 ## In the app
@@ -20,7 +20,7 @@ load anything from outside the app (a web font, `@import`, a remote image) is re
 ## Files
 
 ```
-<trove>/.fen/
+<trove>/.reedlight/
   themes/<name>/theme.css        a theme (manifest.json beside it is optional: name, version, author)
   snippets/<name>.css            a snippet
 ```
@@ -30,27 +30,27 @@ After editing a file, press **Reload themes and snippets**.
 
 ## Tokens
 
-Every colour in the app comes from the `--fen-*` tokens, set per mode on `body.theme-dark` and
+Every colour in the app comes from the `--rl-*` tokens, set per mode on `body.theme-dark` and
 `body.theme-light`. A theme can change a few of them and leave the rest to the palette:
 
 ```css
 body.theme-dark {
-	--fen-bg: #0f1115;          /* editor background */
-	--fen-bg-alt: #0a0c0f;      /* the Jetty, dialogs and menus */
-	--fen-blue: #7aa2f7;        /* accent */
-	--fen-blue-rgb: 122, 162, 247;
-	--fen-blue-text: #7aa2f7;   /* accent as text: keep 4.5:1 against --fen-bg */
+	--rl-bg: #0f1115;          /* editor background */
+	--rl-bg-alt: #0a0c0f;      /* the Jetty, dialogs and menus */
+	--rl-blue: #7aa2f7;        /* accent */
+	--rl-blue-rgb: 122, 162, 247;
+	--rl-blue-text: #7aa2f7;   /* accent as text: keep 4.5:1 against --rl-bg */
 }
 ```
 
 | Group | Tokens |
 |---|---|
-| Surfaces | `--fen-bg`, `--fen-bg-alt`, `--fen-base0` … `--fen-base8`, `--fen-modeline-bg` |
-| Text | `--fen-fg`, `--fen-fg-alt`, `--fen-text-muted`, `--fen-text-faint`, `--fen-comment` |
-| Accents | `--fen-red`, `-orange`, `-yellow`, `-green`, `-teal`, `-blue`, `-cyan`, `-violet`, `-magenta`, each with `-rgb` and `-text` (contrast-checked text colour) and some with `-fill` |
-| Lines | `--fen-hairline`, `--fen-border-subtle`, `--fen-border-strong` |
+| Surfaces | `--rl-bg`, `--rl-bg-alt`, `--rl-base0` … `--rl-base8`, `--rl-modeline-bg` |
+| Text | `--rl-fg`, `--rl-fg-alt`, `--rl-text-muted`, `--rl-text-faint`, `--rl-comment` |
+| Accents | `--rl-red`, `-orange`, `-yellow`, `-green`, `-teal`, `-blue`, `-cyan`, `-violet`, `-magenta`, each with `-rgb` and `-text` (contrast-checked text colour) and some with `-fill` |
+| Lines | `--rl-hairline`, `--rl-border-subtle`, `--rl-border-strong` |
 | Headings | `--h1-color` … `--h6-color` |
-| Modeline | `--fen-modeline-bar`, `--fen-modeline-badge-bg`, `--fen-modeline-badge-fg` |
+| Modeline | `--rl-modeline-bar`, `--rl-modeline-badge-bg`, `--rl-modeline-badge-fg` |
 | Spacing and sizes | `--space-1` … `--space-8`, `--text-xs` … `--text-lg`, `--header-band`, `--subheader-band`, `--row-h`, `--control-h`, `--status-h`, `--icon-sm` … `--icon-lg`, `--control-width` (see `packages/app/src/renderer/styles/tokens.css`) |
 
 The full list for each built-in palette is in `packages/api/src/themes/palettes.ts`. The standard
@@ -63,14 +63,14 @@ Body classes a theme can target: `theme-dark` / `theme-light`, `density-compact`
 
 ## Contrast
 
-Whatever the palette or accent, Fen checks every pairing of text colour and surface the interface uses
+Whatever the palette or accent, Reedlight checks every pairing of text colour and surface the interface uses
 (listed in `packages/api/src/themes/contrast.ts`) against WCAG AA: 7:1 for note text, 4.5:1 for other
 text. A colour that falls short is moved toward black or white until it passes; palettes that already
 pass are used exactly as designed. CSS themes and snippets are loaded after this and are not adjusted.
 
 ## What a theme cannot do
 
-Fen refuses a theme or snippet that contains `@import`, a `url()` that is not a `data:` URI, a web
+Reedlight refuses a theme or snippet that contains `@import`, a `url()` that is not a `data:` URI, a web
 address, or script in CSS. The app's Content-Security-Policy would block such loads anyway; refusing the
 file says why in Settings instead of failing silently. Fonts must be installed on the computer.
 

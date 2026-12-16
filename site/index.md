@@ -43,7 +43,7 @@ const shot = (name) => withBase(`/screenshots/${name}.png`);
 
 <div class="showcase">
 
-<div class="fen-intro">
+<div class="reedlight-intro">
 
 People once hid what they valued among the reeds of marshes and bogs: still, quiet water where things were kept safe
 for a very long time. Reedlight is built on the same idea. Your notes stay in your own folder, in plain text that will outlast the app. The app

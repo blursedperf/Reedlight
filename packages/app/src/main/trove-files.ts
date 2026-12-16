@@ -1,5 +1,5 @@
 /**
- * Serving trove files over fen://app/vault/: pictures, PDFs, audio, video and captions. Files are
+ * Serving trove files over reedlight://app/vault/: pictures, PDFs, audio, video and captions. Files are
  * streamed from disk (lecture recordings run to gigabytes) and byte ranges are honoured, which media
  * elements need in order to seek. Everything else in the trove (notes, scripts, HTML) is refused: the
  * page reads notes through the fs bridge, never as URLs.

@@ -1,5 +1,5 @@
 /** Performance budgets on a large trove (npm run bench). */
-import { type App } from '@fen/api';
+import { type App } from '@reedlight/api';
 import { type Check, sleep, startupTimes } from './harness';
 
 /**

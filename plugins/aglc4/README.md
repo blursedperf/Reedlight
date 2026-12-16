@@ -48,8 +48,8 @@ AGLC4 Citations (1.16.0) ships built in to Reedlight and is on in new troves (tu
 ## Development
 
 ```bash
-npm run build -w @fen/plugin-aglc4   # main.js (an ES module)
-npm test -w @fen/plugin-aglc4        # unit tests and the offline audit
+npm run build -w @reedlight/plugin-aglc4   # main.js (an ES module)
+npm test -w @reedlight/plugin-aglc4        # unit tests and the offline audit
 ```
 
 See [Development](docs/development.md) for the tests and the Word fidelity check.

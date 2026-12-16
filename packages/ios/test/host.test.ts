@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { isConflict } from '@fen/api';
+import { isConflict } from '@reedlight/api';
 import { createHost, fromBase64, hostError, NativeEvents, nativeFs, toBase64, type HostInfo } from '../src/host';
 import { genericPlanks, genericPluginsFile, parsePlanksConfig } from '../../app/src/renderer/jetty/planks-model';
 import { todayIso, welcomeLayoutFile, welcomeNote } from '../../app/src/renderer/welcome-note';
@@ -130,12 +130,12 @@ describe('createHost', () => {
 		await host.app.chooseVault(true, 'legal');
 		await host.app.chooseVault(true, 'generic');
 		const planks = { planks: [{ id: 'week', title: 'My week', elements: [{ type: 'files', folder: 'Torts' }] }], order: [], hidden: ['core:cite'], junk: 1 };
-		await host.app.chooseVault(true, { planks: JSON.stringify(planks), folders: ['Torts', '../up', '.fen'] });
+		await host.app.chooseVault(true, { planks: JSON.stringify(planks), folders: ['Torts', '../up', '.reedlight'] });
 		expect(calls.slice(1)).toEqual([
 			['app:openVault', ['iCloud Drive/Law']], ['app:forgetVault', ['iCloud Drive/Old']], ['app:openExample', []],
 			['app:chooseVault', [false, 'generic', JSON.stringify(genericPlanks(), null, '\t'), [], null, null, null]], ['app:chooseVault', [true, 'legal', null, [], welcome, null, welcomeLayoutFile()]],
 			['app:chooseVault', [true, 'generic', JSON.stringify(genericPlanks(), null, '\t'), [], welcome, genericPluginsFile(), welcomeLayoutFile()]],
-			// A template: its planks read again (only what Fen understands), and only safe folders.
+			// A template: its planks read again (only what Reedlight understands), and only safe folders.
 			['app:chooseVault', [true, 'template', JSON.stringify(parsePlanksConfig(JSON.stringify(planks)), null, '\t'), ['Torts'], welcome, null, welcomeLayoutFile()]],
 		]);
 		expect(await host.app.fonts!()).toEqual([]);

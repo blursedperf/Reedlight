@@ -2,16 +2,16 @@ import Foundation
 import WebKit
 
 /**
- * Serves fen://app/ (see AppFiles for what is answered). Files are read off the main thread. Trove files are
+ * Serves reedlight://app/ (see AppFiles for what is answered). Files are read off the main thread. Trove files are
  * sent in pieces, inside a coordinated read, so a lecture recording is never held in memory whole; byte ranges
  * let media seek.
  */
-final class FenSchemeHandler: NSObject, WKURLSchemeHandler {
+final class ReedlightSchemeHandler: NSObject, WKURLSchemeHandler {
 	/** How much of a trove file is read at a time. */
 	static var chunk = 512 * 1024
 
 	private let files: AppFiles
-	private let queue = DispatchQueue(label: "fen.scheme", qos: .userInitiated, attributes: .concurrent)
+	private let queue = DispatchQueue(label: "reedlight.scheme", qos: .userInitiated, attributes: .concurrent)
 	/** Tasks WebKit has not stopped yet. Answering a stopped task crashes. */
 	private var live = Set<ObjectIdentifier>()
 	private let lock = NSLock()

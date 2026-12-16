@@ -68,7 +68,7 @@ export abstract class ItemView extends View {
 		this._backEl = nav('arrow-left', 'Back', () => this.leaf.goBack());
 		this._forwardEl = nav('arrow-right', 'Forward', () => this.leaf.goForward());
 		// ↑ from the top of the view (a note's title): its Back button, or the tab when it has none.
-		this.containerEl.addEventListener('fen-header-up', (e) => { if (this.focusHeader()) e.preventDefault(); });
+		this.containerEl.addEventListener('reedlight-header-up', (e) => { if (this.focusHeader()) e.preventDefault(); });
 		this._titleEl = this._headerEl.createDiv({ cls: 'view-header-title' });
 		this._actionsEl = this._headerEl.createDiv({ cls: 'view-actions' });
 		this.contentEl = this.containerEl.createDiv({ cls: 'view-content' });

@@ -1,5 +1,5 @@
 /**
- * @fen/api — the plugin API of Fen.
+ * @reedlight/api — the plugin API of Reedlight.
  *
  * Plugins import from here; at run time the import resolves to the app's own instance, so classes,
  * `instanceof` checks and CodeMirror state fields are shared with the app.
@@ -56,7 +56,7 @@ export { canShare, shareFile, exportedNotice } from './share';
 export { App, Commands, PluginManager, DEFAULT_CONFIG, formatHotkey, type AppConfig } from './app';
 export { SettingsModal } from './settings-modal';
 export { getHost, isConflict, type FormFactor, type HostBridge, type HostFs, type HostStat, type HostEntry, type HostFsEvent, type HostConflict, type HostRefreshResult, type NewTroveLayout, type HostPluginInfo, type PluginManifestData } from './host';
-export { baseExtensions, fenHighlight, linkAt } from './cm-setup';
+export { baseExtensions, reedlightHighlight, linkAt } from './cm-setup';
 export { addProperty, editFrontmatter, PROPERTY_TYPES } from './properties-editor';
 export { InputSuggest } from './input-suggest';
 export { HOVER_DELAY, HOVER_DELAY_RANGE, HoverPreview, type HoverMode } from './hover-preview';

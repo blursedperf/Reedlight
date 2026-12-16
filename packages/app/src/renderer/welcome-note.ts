@@ -1,7 +1,7 @@
 /**
- * The note every new trove starts with: how to use Fen, with working examples of headings, text, lists, tasks,
+ * The note every new trove starts with: how to use Reedlight, with working examples of headings, text, lists, tasks,
  * tables, links, templates, properties and a database. Written as `Welcome.md` when a trove is created in a folder with no notes
- * (by the main process on desktop, by native on iOS; Fen never overwrites a note).
+ * (by the main process on desktop, by native on iOS; Reedlight never overwrites a note).
  */
 
 /** The name of the note in a new trove. */
@@ -146,7 +146,7 @@ export function todayIso(d = new Date()): string {
 	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-/** A new trove's pane layout (`.fen/workspace.json`): the welcome note open, so it is the first thing shown. */
+/** A new trove's pane layout (`.reedlight/workspace.json`): the welcome note open, so it is the first thing shown. */
 export function welcomeLayoutFile(): string {
 	const tab = { type: 'markdown', state: { file: WELCOME_NOTE_NAME }, active: true };
 	return JSON.stringify({ main: { type: 'split', direction: 'vertical', children: [{ type: 'tabs', current: 0, children: [tab] }] } }, null, '\t');

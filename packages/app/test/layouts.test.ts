@@ -7,7 +7,7 @@ import { welcomeLayoutFile, welcomeNote } from '../src/renderer/welcome-note';
 import { type PlanksConfig, describeTemplate, genericPlanks, parsePlanksConfig, parseTemplates, safeFolders, templateFolders, withTemplate } from '../src/renderer/jetty/planks-model';
 import { moveTarget } from '../src/renderer/jetty/drag-paths';
 
-const tmp = mkdtempSync(join(tmpdir(), 'fen-layout-'));
+const tmp = mkdtempSync(join(tmpdir(), 'reedlight-layout-'));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
 describe('trove layouts', () => {
@@ -27,16 +27,16 @@ describe('trove layouts', () => {
 		const generic = join(tmp, 'generic');
 		mkdirSync(generic);
 		expect(await applyTroveLayout(generic, 'generic')).toBe(true);
-		expect(parsePlanksConfig(readFileSync(join(generic, '.fen', 'planks.json'), 'utf8'))).toEqual(genericPlanks());
+		expect(parsePlanksConfig(readFileSync(join(generic, '.reedlight', 'planks.json'), 'utf8'))).toEqual(genericPlanks());
 		const own = join(tmp, 'own');
-		mkdirSync(join(own, '.fen'), { recursive: true });
-		writeFileSync(join(own, '.fen', 'planks.json'), '{"hidden":["core:cite"]}');
+		mkdirSync(join(own, '.reedlight'), { recursive: true });
+		writeFileSync(join(own, '.reedlight', 'planks.json'), '{"hidden":["core:cite"]}');
 		expect(await applyTroveLayout(own, 'generic')).toBe(false);
-		expect(readFileSync(join(own, '.fen', 'planks.json'), 'utf8')).toBe('{"hidden":["core:cite"]}');
+		expect(readFileSync(join(own, '.reedlight', 'planks.json'), 'utf8')).toBe('{"hidden":["core:cite"]}');
 		const legal = join(tmp, 'legal');
 		mkdirSync(legal);
 		expect(await applyTroveLayout(legal, 'legal')).toBe(false);
-		expect(existsSync(join(legal, '.fen'))).toBe(false);
+		expect(existsSync(join(legal, '.reedlight'))).toBe(false);
 		expect(hasTroveConfigDir(legal)).toBe(false);
 		expect(hasTroveConfigDir(generic)).toBe(true);
 	});
@@ -54,7 +54,7 @@ const week: PlanksConfig = {
 describe('the welcome note', () => {
 	it('is written into a new trove with no notes, with its date, and never over a note or into a folder of notes', async () => {
 		const fresh = join(tmp, 'fresh');
-		mkdirSync(join(fresh, '.fen'), { recursive: true });
+		mkdirSync(join(fresh, '.reedlight'), { recursive: true });
 		expect(await writeWelcomeNote(fresh, '2026-12-09')).toBe(true);
 		const text = readFileSync(join(fresh, 'Welcome.md'), 'utf8');
 		expect(text).toBe(welcomeNote('2026-12-09'));
@@ -72,11 +72,11 @@ describe('the welcome note', () => {
 		const fresh = join(tmp, 'opens');
 		mkdirSync(fresh);
 		expect(await openWelcomeAtStart(fresh)).toBe(true);
-		const layout = JSON.parse(readFileSync(join(fresh, '.fen', 'workspace.json'), 'utf8'));
+		const layout = JSON.parse(readFileSync(join(fresh, '.reedlight', 'workspace.json'), 'utf8'));
 		expect(layout.main.children[0].children[0]).toEqual({ type: 'markdown', state: { file: 'Welcome.md' }, active: true });
-		writeFileSync(join(fresh, '.fen', 'workspace.json'), '{}');
+		writeFileSync(join(fresh, '.reedlight', 'workspace.json'), '{}');
 		expect(await openWelcomeAtStart(fresh)).toBe(false);
-		expect(readFileSync(join(fresh, '.fen', 'workspace.json'), 'utf8')).toBe('{}');
+		expect(readFileSync(join(fresh, '.reedlight', 'workspace.json'), 'utf8')).toBe('{}');
 		expect(JSON.parse(welcomeLayoutFile()).main.type).toBe('split');
 	});
 });
@@ -86,12 +86,12 @@ describe('a new Generic trove', () => {
 		const fresh = join(tmp, 'generic-plugins');
 		mkdirSync(fresh);
 		expect(await writeGenericPlugins(fresh)).toBe(true);
-		expect(JSON.parse(readFileSync(join(fresh, '.fen', 'plugins.json'), 'utf8'))).toEqual(['tasks', 'daily-planner']);
+		expect(JSON.parse(readFileSync(join(fresh, '.reedlight', 'plugins.json'), 'utf8'))).toEqual(['tasks', 'daily-planner']);
 		const old = join(tmp, 'old-plugins');
-		mkdirSync(join(old, '.fen'), { recursive: true });
-		writeFileSync(join(old, '.fen', 'plugins.json'), '[]');
+		mkdirSync(join(old, '.reedlight'), { recursive: true });
+		writeFileSync(join(old, '.reedlight', 'plugins.json'), '[]');
 		expect(await writeGenericPlugins(old)).toBe(false);
-		expect(readFileSync(join(old, '.fen', 'plugins.json'), 'utf8')).toBe('[]');
+		expect(readFileSync(join(old, '.reedlight', 'plugins.json'), 'utf8')).toBe('[]');
 	});
 });
 
@@ -112,7 +112,7 @@ describe('trove templates', () => {
 	it("makes the folders its planks show, once each, and only safe ones", () => {
 		expect(templateFolders(week)).toEqual(['Torts/Cases', 'Contracts']);
 		expect(templateFolders(genericPlanks())).toEqual([]);
-		expect(safeFolders(['Torts', '/abs', '../up', 'a/../b', '.fen', 'a/.hidden', 'C:\\x', 'a\\b', ' ', 'Torts', 'Week/', 3])).toEqual(['Torts', 'Week']);
+		expect(safeFolders(['Torts', '/abs', '../up', 'a/../b', '.reedlight', 'a/.hidden', 'C:\\x', 'a\\b', ' ', 'Torts', 'Week/', 3])).toEqual(['Torts', 'Week']);
 	});
 	it('says what a template holds', () => {
 		expect(describeTemplate({ name: 'S', planks: week })).toBe('Your planks: My week, Everything · 2 hidden · makes 2 folders');
@@ -121,13 +121,13 @@ describe('trove templates', () => {
 	it("writes a template's planks and folders into a new trove, never over planks already there", async () => {
 		const dir = join(tmp, 'template');
 		mkdirSync(dir);
-		expect(await applyTroveLayout(dir, { planks: JSON.stringify({ ...week, extra: 1 }), folders: ['Torts/Cases', 'Contracts', '../outside', '.fen/x'] })).toBe(true);
-		expect(parsePlanksConfig(readFileSync(join(dir, '.fen', 'planks.json'), 'utf8'))).toEqual(week);
+		expect(await applyTroveLayout(dir, { planks: JSON.stringify({ ...week, extra: 1 }), folders: ['Torts/Cases', 'Contracts', '../outside', '.reedlight/x'] })).toBe(true);
+		expect(parsePlanksConfig(readFileSync(join(dir, '.reedlight', 'planks.json'), 'utf8'))).toEqual(week);
 		expect(existsSync(join(dir, 'Torts', 'Cases')) && existsSync(join(dir, 'Contracts'))).toBe(true);
-		expect(existsSync(join(tmp, 'outside')) || existsSync(join(dir, '.fen', 'x'))).toBe(false);
+		expect(existsSync(join(tmp, 'outside')) || existsSync(join(dir, '.reedlight', 'x'))).toBe(false);
 		const own = join(tmp, 'own-template');
-		mkdirSync(join(own, '.fen'), { recursive: true });
-		writeFileSync(join(own, '.fen', 'planks.json'), '{}');
+		mkdirSync(join(own, '.reedlight'), { recursive: true });
+		writeFileSync(join(own, '.reedlight', 'planks.json'), '{}');
 		expect(await applyTroveLayout(own, { planks: JSON.stringify(week), folders: ['Torts'] })).toBe(false);
 		expect(existsSync(join(own, 'Torts'))).toBe(false);
 		expect(await applyTroveLayout(join(tmp, 'none'), null as never)).toBe(false);

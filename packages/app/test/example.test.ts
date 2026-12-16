@@ -15,7 +15,7 @@ import { readBase, run } from '../../../plugins/database/src/base';
 import type { Row } from '../../../plugins/database/src/expr';
 import { EXAMPLE_MARKER, EXAMPLE_NAME, exampleVersion, installExample } from '../src/main/example';
 
-const tmp = mkdtempSync(join(tmpdir(), 'fen-example-'));
+const tmp = mkdtempSync(join(tmpdir(), 'reedlight-example-'));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
 function files(dir: string, root = dir, out: string[] = []): string[] {
@@ -37,7 +37,7 @@ describe('the example trove', async () => {
 		for (const f of ['Start here.md', 'Biology/Cells/Photosynthesis.md', 'Biology/Cells/Week 3 lecture.wav',
 			'History/Industrial Revolution/Steam and the factory (sample reading).pdf', 'attachments/Sample picture.png', 'Tasks.md',
 			'Reading list/Books.base', 'Assignments/Assignments.base', 'Law/Cases.base', 'Law/Torts/Donoghue v Stevenson.md',
-			'.fen/example.json', '.fen/workspace.json', '.fen/plugins.json', '.fen/types.json']) {
+			'.reedlight/example.json', '.reedlight/workspace.json', '.reedlight/plugins.json', '.reedlight/types.json']) {
 			expect(all, f).toContain(f);
 		}
 	});
@@ -115,17 +115,17 @@ describe('the example trove', async () => {
 		expect(frontmatter(memo).aglc).toBe(false);
 		const issues = analyseDocument(memo, { mode: 'bluepages', emphasis: 'italic', checkInline: true }).issues;
 		expect(issues.map((i) => [i.severity, memo.slice(i.from, i.to)])).toEqual([['error', 'v']]);
-		const settings = { ...BLUEBOOK_DEFAULTS, ...JSON.parse(readFileSync(join(out, '.fen/plugins/bluebook-citations/data.json'), 'utf8')) };
+		const settings = { ...BLUEBOOK_DEFAULTS, ...JSON.parse(readFileSync(join(out, '.reedlight/plugins/bluebook-citations/data.json'), 'utf8')) };
 		expect(bluebookIn(path, memo, settings)).toBe(true);
 		expect(bluebookIn('Law/Negligence essay.md', filled('Law/Negligence essay.md'), settings)).toBe(false);
-		const on = JSON.parse(readFileSync(join(out, '.fen/plugins.json'), 'utf8'));
+		const on = JSON.parse(readFileSync(join(out, '.reedlight/plugins.json'), 'utf8'));
 		expect(on).toEqual(expect.arrayContaining(['aglc-citations', 'bluebook-citations', 'tasks', 'daily-planner', 'pomodoro-flashcards', 'whole-tree-search', 'database']));
 	});
 
 	it("has the website's guide, every page in the website's order, its section links pointing at headings that exist", async () => {
 		const { notes: guide, pictures } = await guideNotes();
 		expect(guide[0].name).toBe('Reedlight guide');
-		// Fen shows a note's name as its title: no page repeats it as a heading.
+		// Reedlight shows a note's name as its title: no page repeats it as a heading.
 		for (const g of guide) expect(g.text.startsWith('# '), g.name).toBe(false);
 		for (const g of guide) expect(all, g.name).toContain(`Reedlight guide/${g.name}.md`);
 		for (const p of pictures) expect(all, p).toContain(`Reedlight guide/pictures/${p}`);
@@ -145,11 +145,11 @@ describe('the example trove', async () => {
 	});
 
 	it('puts the Daily plank after Trove, then Tasks', () => {
-		expect(JSON.parse(readFileSync(join(out, '.fen/planks.json'), 'utf8')).order.slice(0, 3)).toEqual(['core:trove', 'daily-planner:daily', 'tasks:tasks']);
+		expect(JSON.parse(readFileSync(join(out, '.reedlight/planks.json'), 'utf8')).order.slice(0, 3)).toEqual(['core:trove', 'daily-planner:daily', 'tasks:tasks']);
 	});
 
 	it('opens on notes that exist', () => {
-		const layout = readFileSync(join(out, '.fen/workspace.json'), 'utf8');
+		const layout = readFileSync(join(out, '.reedlight/workspace.json'), 'utf8');
 		for (const m of layout.matchAll(/"file": "([^"]+)"/g)) expect(all, m[1]).toContain(m[1]);
 	});
 
@@ -168,7 +168,7 @@ describe('the example trove', async () => {
 
 describe('installExample', () => {
 	const source = join(tmp, 'source');
-	mkdirSync(join(source, '.fen'), { recursive: true });
+	mkdirSync(join(source, '.reedlight'), { recursive: true });
 	writeFileSync(join(source, EXAMPLE_MARKER), JSON.stringify({ version: 3 }));
 	writeFileSync(join(source, 'Start here.md'), 'Hello');
 
@@ -195,7 +195,7 @@ describe('installExample', () => {
 	it('leaves an older example alone and copies the new one beside it', async () => {
 		expect(await exampleVersion(source)).toBeGreaterThan(1);
 		const docs = join(tmp, 'docs5');
-		mkdirSync(join(docs, EXAMPLE_NAME, '.fen'), { recursive: true });
+		mkdirSync(join(docs, EXAMPLE_NAME, '.reedlight'), { recursive: true });
 		writeFileSync(join(docs, EXAMPLE_NAME, EXAMPLE_MARKER), '{}');
 		writeFileSync(join(docs, EXAMPLE_NAME, 'Start here.md'), 'The old example');
 		const dest = await installExample(source, docs);
@@ -212,9 +212,9 @@ describe('installExample', () => {
 
 describe('the guide, from the website', () => {
 	it('reads the sidebar in order, and its anchors as VitePress makes them', () => {
-		const config = `sidebar: [ { text: 'Start', items: [ { text: 'Why Fen', link: '/why' }, ] }, { text: 'Using', items: [ { text: 'The Jetty', link: '/guide/jetty' } ] } ]`;
+		const config = `sidebar: [ { text: 'Start', items: [ { text: 'Why Reedlight', link: '/why' }, ] }, { text: 'Using', items: [ { text: 'The Jetty', link: '/guide/jetty' } ] } ]`;
 		expect(readSidebar(config)).toEqual([
-			{ title: 'Start', pages: [{ title: 'Why Fen', path: '/why' }] },
+			{ title: 'Start', pages: [{ title: 'Why Reedlight', path: '/why' }] },
 			{ title: 'Using', pages: [{ title: 'The Jetty', path: '/guide/jetty' }] },
 		]);
 		expect(slugify('Your notes on your Mac and iPhone (iCloud Drive)')).toBe('your-notes-on-your-mac-and-iphone-icloud-drive');

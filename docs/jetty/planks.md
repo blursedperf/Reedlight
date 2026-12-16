@@ -5,7 +5,7 @@ put in another order, and you can add planks of your own, built from **elements*
 
 | Element | Shows |
 |---|---|
-| Commands | A row for each command you choose (Fen's or a plugin's), with its key; Enter runs it |
+| Commands | A row for each command you choose (Reedlight's or a plugin's), with its key; Enter runs it |
 | File tree | A folder and everything in it (or the whole trove), as in Trove › Files: N and F make a note or folder |
 | Note list | Notes in a folder, with a tag, recent, pinned, or matching words (as the Jetty's search finds them) |
 | Built-in section | What another plank shows: Stashes, the open note's Outline, Authorities, Layout … |
@@ -30,12 +30,12 @@ another in a plank's list of what it shows, and it takes that place.
 
 Creating a trove (on the welcome screen, or *Create a new trove…*) asks which planks it starts with:
 
-- **Legal**: the planks as Fen comes (Authorities, Outline, Stashes, Cite, Trove, Layout).
+- **Legal**: the planks as Reedlight comes (Authorities, Outline, Stashes, Cite, Trove, Layout).
 - **Generic**: three planks, *Files and Folders* (the whole trove as a tree), Trove and Layout. The others are
-  hidden, not gone: *Arrange the Jetty's planks* shows them again. This is written to `.fen/planks.json` in the
+  hidden, not gone: *Arrange the Jetty's planks* shows them again. This is written to `.reedlight/planks.json` in the
   new trove (a folder that already has one keeps it).
 - **Your templates**: *Save this trove's planks as a template…* (a command, and a row near the end of *Arrange
-  the Jetty's planks*) keeps this trove's `.fen/planks.json` under a name, in the app's settings
+  the Jetty's planks*) keeps this trove's `.reedlight/planks.json` under a name, in the app's settings
   (`troveTemplates`), so every trove can use it. Creating a trove offers each template after Legal and
   Generic; choosing one writes its planks into the new folder (again, not over a planks file already there) and makes
   the folders its file trees and folder note lists show, so they are not empty. Only folders inside the trove are
@@ -46,7 +46,7 @@ Stashes is hidden).
 
 ## The file
 
-Planks are kept in `.fen/planks.json` in the trove, which can also be edited by hand (Fen reads it when the
+Planks are kept in `.reedlight/planks.json` in the trove, which can also be edited by hand (Reedlight reads it when the
 trove opens; anything it does not understand is left out):
 
 ```json

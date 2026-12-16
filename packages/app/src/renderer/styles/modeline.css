@@ -10,9 +10,9 @@ body.is-touch { --status-bar-effective: max(var(--status-h), 36px); }
 	gap: var(--space-1);
 	font-family: var(--font-chrome);
 	font-size: var(--text-xs);
-	color: var(--fen-modeline-fg, var(--fen-fg));
-	background: var(--fen-modeline-bg);
-	border-top: var(--border-width) solid var(--fen-hairline);
+	color: var(--rl-modeline-fg, var(--rl-fg));
+	background: var(--rl-modeline-bg);
+	border-top: var(--border-width) solid var(--rl-hairline);
 }
 /* A narrow window: the status bar scrolls within itself rather than making the page wider. */
 .is-compact .status-bar { overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); }
@@ -26,8 +26,8 @@ body.is-touch { --status-bar-effective: max(var(--status-h), 36px); }
 	padding: 0 var(--space-2);
 	line-height: calc(var(--status-h) - 6px);
 	border-radius: var(--radius-s);
-	background: var(--fen-modeline-badge-bg);
-	color: var(--fen-modeline-badge-fg);
+	background: var(--rl-modeline-badge-bg);
+	color: var(--rl-modeline-badge-fg);
 	font-family: var(--font-monospace);
 	font-weight: var(--font-semibold);
 	letter-spacing: 0.05em;
@@ -41,12 +41,12 @@ body.is-touch { --status-bar-effective: max(var(--status-h), 36px); }
 /* The settings gear sits just after the trove's name, and takes over pushing the other items to the right. */
 .status-bar-item.mod-trove:has(+ .mod-settings) { margin-right: 0; }
 .status-bar-item.mod-settings { margin-right: auto; padding: 0 var(--space-1); color: var(--text-muted); }
-.status-bar-item.mod-settings:hover { color: var(--text-normal); background: var(--fen-base1); }
+.status-bar-item.mod-settings:hover { color: var(--text-normal); background: var(--rl-base1); }
 .status-bar-item.mod-clickable { cursor: var(--cursor); }
-.status-bar-item.mod-clickable:hover { background: var(--fen-base1); color: var(--fen-blue-text); }
+.status-bar-item.mod-clickable:hover { background: var(--rl-base1); color: var(--rl-blue-text); }
 .status-bar-item .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
-.status-bar-item.mod-word-count.is-warn { color: var(--fen-orange-text, var(--fen-orange)); }
-.status-bar-item.mod-word-count.is-over { color: var(--fen-red-text, var(--fen-red)); font-weight: var(--font-semibold); }
+.status-bar-item.mod-word-count.is-warn { color: var(--rl-orange-text, var(--rl-orange)); }
+.status-bar-item.mod-word-count.is-over { color: var(--rl-red-text, var(--rl-red)); font-weight: var(--font-semibold); }
 /* An item with several readings (a timer and a count): each is an icon and its figure, set apart by space, not dots. */
 .status-bar-item:has(> .status-bar-part) { gap: var(--space-3); }
 .status-bar-part { display: inline-flex; align-items: center; gap: var(--space-1); font-variant-numeric: tabular-nums; }
@@ -57,7 +57,7 @@ body.is-touch { --status-bar-effective: max(var(--status-h), 36px); }
 .empty-state-title { font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--text-muted); margin-bottom: var(--space-2); }
 .empty-state-action-list { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
 .empty-state-action { padding: var(--space-1) var(--space-3); border-radius: var(--radius-m); color: var(--text-accent); cursor: var(--cursor); font-size: var(--text-md); }
-.empty-state-action:hover { background: var(--fen-hover); }
+.empty-state-action:hover { background: var(--rl-hover); }
 .file-info-view { display: flex; align-items: center; justify-content: center; }
 .file-info-image { max-width: 100%; max-height: 100%; object-fit: contain; padding: var(--space-4); }
 

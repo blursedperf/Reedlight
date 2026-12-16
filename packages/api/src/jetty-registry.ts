@@ -136,7 +136,7 @@ export interface JettyPlank {
 	source?: string;
 }
 
-/** How the user arranged the Jetty's tabs (saved by the app in .fen/planks.json). */
+/** How the user arranged the Jetty's tabs (saved by the app in .reedlight/planks.json). */
 export interface PlankArrangement { order: string[]; hidden: string[] }
 
 /** `planks` (in their default order) with those named in `order` first, in that order; the rest keep theirs. */

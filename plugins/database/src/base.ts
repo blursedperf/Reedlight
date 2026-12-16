@@ -1,6 +1,6 @@
 /**
  * A database: a `.base` file saying which notes to show and how. The same YAML as Obsidian's Bases (filters,
- * formulas, properties, views), so a file reads the same in either app; Fen adds nothing it would not keep.
+ * formulas, properties, views), so a file reads the same in either app; Reedlight adds nothing it would not keep.
  *
  *   filters:
  *     and:

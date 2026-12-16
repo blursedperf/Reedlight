@@ -45,7 +45,7 @@ run as code.
 Properties (subject, due date, tags, a flashcard deck …) sit at the top of a note. In live preview each is a row with
 a field to suit its value: chips for a list, a checkbox, a date picker, a number or text. The icon before a name shows
 its kind; click it to choose another (text, list, number, checkbox or date). The choice holds for that name in every
-note and is kept in `.fen/types.json`, the way Obsidian keeps it. Names you have used in other notes are suggested as you
+note and is kept in `.reedlight/types.json`, the way Obsidian keeps it. Names you have used in other notes are suggested as you
 type, and a value's field lists the values that property has elsewhere (or open the list with its ▾). **⌘;** adds one,
 a name no note uses yet then asks its kind (**← →** and **Enter**, with a guess from the name chosen first);
 so does **+ Add property**, under the title of a note that has none yet and under the table of one that has some. From

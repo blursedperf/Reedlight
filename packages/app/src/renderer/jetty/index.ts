@@ -3,7 +3,7 @@
  * went (Phase 6): its key (Super+J, ⌘J on macOS, Ctrl+P on Windows) opens it; the old palette, switcher and sidebar commands open it where their
  * feature now lives. The `jetty` setting exists only so tests can take it down and build it again.
  */
-import { type App, Platform, defaultJettyKey, defaultJettyModeKey } from '@fen/api';
+import { type App, Platform, defaultJettyKey, defaultJettyModeKey } from '@reedlight/api';
 import { Jetty } from './jetty';
 import { registerCorePlanks } from './planks';
 import { registerCoreProviders } from './providers';

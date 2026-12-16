@@ -1,4 +1,4 @@
-import { type Editor, Menu, Notice, Plugin, TFile, debounce, normalizePath, setIcon } from "@fen/api";
+import { type Editor, Menu, Notice, Plugin, TFile, debounce, normalizePath, setIcon } from "@reedlight/api";
 import { TaskIndex } from "./index";
 import { type PlankState, tasksPlank } from "./plank";
 import { DEFAULT_SETTINGS, TasksSettingTab, TasksSettings } from "./settings";
@@ -11,7 +11,7 @@ export default class TasksPlugin extends Plugin {
 	settings: TasksSettings = { ...DEFAULT_SETTINGS };
 	index!: TaskIndex;
 	private statusEl: HTMLElement | null = null;
-	/** What the Tasks plank shows (kept while Fen runs; it starts from the settings' defaults). */
+	/** What the Tasks plank shows (kept while Reedlight runs; it starts from the settings' defaults). */
 	plankState!: PlankState;
 
 	requestRebuild = debounce(() => void this.index.rebuild(), 600, true);

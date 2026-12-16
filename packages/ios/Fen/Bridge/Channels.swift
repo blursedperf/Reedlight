@@ -84,7 +84,7 @@ final class Channels {
 			if smoke != nil { info["isSmoke"] = true }
 			if smoke?.shotsFolder != nil { info["isShots"] = true }
 			// The App Store's screenshots (npm run shots:store): a tour of its own, with a small law trove.
-			if smoke?.shotsFolder != nil, ProcessInfo.processInfo.environment["FEN_STORE_SHOTS"] == "1" { info["isStoreShots"] = true }
+			if smoke?.shotsFolder != nil, ProcessInfo.processInfo.environment["REEDLIGHT_STORE_SHOTS"] == "1" { info["isStoreShots"] = true }
 			#endif
 			return info
 		#if DEBUG
@@ -302,8 +302,8 @@ final class Channels {
 
 	/** A new trove's planks (only if it has none) and a template's folders, made inside it only (fs refuses others). */
 	private func startNewTrove(planks: String?, folders: [String]) throws {
-		guard let planks, let fs = troves.fs, !(try fs.exists(".fen/planks.json")) else { return }
-		try fs.write(".fen/planks.json", Data(planks.utf8))
+		guard let planks, let fs = troves.fs, !(try fs.exists(".reedlight/planks.json")) else { return }
+		try fs.write(".reedlight/planks.json", Data(planks.utf8))
 		for folder in folders where !(try fs.exists(folder)) { try fs.mkdir(folder) }
 	}
 
@@ -323,15 +323,15 @@ final class Channels {
 	/** A new trove's starting plugins, and its layout when its welcome note was written; never over files already there. */
 	private func writeStart(_ start: StartFiles, welcomed: Bool) throws {
 		guard let fs = troves.fs else { return }
-		let none = { (name: String) throws -> Bool in try !fs.exists(".fen/\(name)") }
-		if let plugins = start.plugins, try none("plugins.json") { _ = try fs.write(".fen/plugins.json", Data(plugins.utf8)) }
-		if welcomed, let workspace = start.workspace, try none("workspace.json") { _ = try fs.write(".fen/workspace.json", Data(workspace.utf8)) }
+		let none = { (name: String) throws -> Bool in try !fs.exists(".reedlight/\(name)") }
+		if let plugins = start.plugins, try none("plugins.json") { _ = try fs.write(".reedlight/plugins.json", Data(plugins.utf8)) }
+		if welcomed, let workspace = start.workspace, try none("workspace.json") { _ = try fs.write(".reedlight/workspace.json", Data(workspace.utf8)) }
 	}
 
-	/** Opening an existing plain folder for the first time (no .fen yet): start it with Generic planks. */
+	/** Opening an existing plain folder for the first time (no .reedlight yet): start it with Generic planks. */
 	private func startFreshTrove(planks: String?) throws {
-		guard let planks, let fs = troves.fs, !(try fs.exists(".fen")) else { return }
-		try fs.write(".fen/planks.json", Data(planks.utf8))
+		guard let planks, let fs = troves.fs, !(try fs.exists(".reedlight")) else { return }
+		try fs.write(".reedlight/planks.json", Data(planks.utf8))
 	}
 
 	/** A template's folders that are safe to make: relative, no hidden, "." or ".." parts (as safeFolders on the page). */

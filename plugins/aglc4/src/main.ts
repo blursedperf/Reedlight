@@ -1,4 +1,4 @@
-import { type App, type Editor, MarkdownView, exportedNotice, formatHotkey, type Menu, Modal, Notice, Platform, Plugin, Setting, SuggestModal, type TAbstractFile, TFile, type WorkspaceLeaf, normalizePath, setIcon } from '@fen/api';
+import { type App, type Editor, MarkdownView, exportedNotice, formatHotkey, type Menu, Modal, Notice, Platform, Plugin, Setting, SuggestModal, type TAbstractFile, TFile, type WorkspaceLeaf, normalizePath, setIcon } from '@reedlight/api';
 import type { EditorView } from '@codemirror/view';
 import { type DocumentAnalysis, analyseDocument, applyFixes } from './aglc/document';
 import { suggestNext } from './aglc/citation';
@@ -1287,7 +1287,7 @@ export default class Aglc4Plugin extends Plugin {
 				const r = exportHtml(markdown, { ...opts, title: opts.title ?? file.basename });
 				footnotes = r.footnotes;
 				data = r.html;
-				// A PDF: the same page, printed by Fen (on white A4 pages; nothing is fetched).
+				// A PDF: the same page, printed by Reedlight (on white A4 pages; nothing is fetched).
 				if (format === 'pdf') {
 					const print = (this.app as unknown as { host?: { app?: { printToPdf?: (html: string) => Promise<ArrayBuffer> } } }).host?.app?.printToPdf;
 					if (!print) throw new Error('this version of Reedlight cannot print to PDF');

@@ -1,6 +1,6 @@
 /**
  * Stashes (Mod+4 in the Legal layout): pinned and recent notes, then the folders tagged as stashes and topics, each with
- * its notes, A–Z (numbers in order). Tags are kept in .fen/stashes.json (stashes-store.ts); other folders are
+ * its notes, A–Z (numbers in order). Tags are kept in .reedlight/stashes.json (stashes-store.ts); other folders are
  * not shown here (Trove › Files lists everything). Enter opens a note, or opens and closes a folder (the arrow shows
  * which). On a row, N makes a new note there and T a new topic, both asking for the name first; each
  * opened folder ends with "+ New note" (and a stash with "+ New topic"); → offers renaming, moving, pinning, archiving and deleting. The
@@ -8,7 +8,7 @@
  *
  * Words for the levels live in STASH_LABELS so stashes and topics can become clients and matters.
  */
-import { type App, type JettyPlank, Notice, TFile, TFolder } from '@fen/api';
+import { type App, type JettyPlank, Notice, TFile, TFolder } from '@reedlight/api';
 import type { ActionItem, Jetty } from '../jetty';
 import { archiveRoot, isArchived, noteActions, pluginFileActions } from '../actions';
 import { NameModal, NewNoteModal, notePlaces, placeName } from '../../dialogs';

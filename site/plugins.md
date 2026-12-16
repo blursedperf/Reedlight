@@ -5,14 +5,14 @@ same API as any other, so they are complete examples of what a plugin can do.
 
 ## A plugin
 
-A plugin is a folder in `<trove>/.fen/plugins/<id>/` with:
+A plugin is a folder in `<trove>/.reedlight/plugins/<id>/` with:
 
 - `manifest.json`: its id, name, version and the oldest Reedlight it needs (`minAppVersion`);
 - `main.js`: an **ES module** whose default export extends `Plugin`;
 - `styles.css` (optional).
 
 ```ts
-import { Notice, Plugin } from '@fen/api';
+import { Notice, Plugin } from '@reedlight/api';
 
 export default class Hello extends Plugin {
 	async onload() {
@@ -21,7 +21,7 @@ export default class Hello extends Plugin {
 }
 ```
 
-Bundle it with esbuild (`format: 'esm'`), marking `@fen/api`, `@codemirror/*` and `@lezer/*` as external: Reedlight
+Bundle it with esbuild (`format: 'esm'`), marking `@reedlight/api`, `@codemirror/*` and `@lezer/*` as external: Reedlight
 supplies its own copies when the plugin runs. Turn it on under **Settings → Plugins**.
 
 A plugin kept in a trove runs only once that trove is trusted on the device. Turning one on in Settings trusts the

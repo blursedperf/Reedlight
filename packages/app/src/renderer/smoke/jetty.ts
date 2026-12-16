@@ -1,5 +1,5 @@
 /** Smoke checks: the Jetty, used only from the keyboard (docs/jetty/PLAN.md, Phase 2). */
-import { type App, defaultJettyKey, formatHotkey, MarkdownView, Platform, type TFile, topModal, type WorkspaceLeaf } from '@fen/api';
+import { type App, defaultJettyKey, formatHotkey, MarkdownView, Platform, type TFile, topModal, type WorkspaceLeaf } from '@reedlight/api';
 import { type CheckFn, namesCovered, press, pressJettyKey, sleep, splitCells, until } from './harness';
 import { stashesStore } from '../stashes-store';
 import { genericPlanks } from '../jetty/planks-model';
@@ -2214,7 +2214,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		if (store.kind('Folder') !== 'stash') problems.push(`Folder is ${store.kind('Folder')}`);
 		if (store.kind('attachments')) problems.push('the attachments folder was marked');
 		if (!rowsText().includes('Folder')) problems.push('Folder not in Stashes after marking');
-		const saved = await vault.adapter.read('.fen/stashes.json').catch(() => '');
+		const saved = await vault.adapter.read('.reedlight/stashes.json').catch(() => '');
 		if (!saved.includes('"Folder": "stash"')) problems.push(`stashes.json: ${saved}`);
 		// Trove › Files: everything, attachments and other files too; a folder marked there joins Stashes.
 		press('1', { mod: true });
@@ -2343,7 +2343,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		for (const h of ['Commands', 'Folder', 'Recent notes', 'Outline']) if (!headings.includes(h)) problems.push(`no "${h}" heading: ${headings.join(' | ')}`);
 		if (!rowsText().includes('Inside')) problems.push('the file tree does not show Folder\'s note');
 		if (!rowsText().includes('Customise this plank…')) problems.push('no way to customise it');
-		const saved = await vault.adapter.read('.fen/planks.json').catch(() => '');
+		const saved = await vault.adapter.read('.reedlight/planks.json').catch(() => '');
 		if (!saved.includes('"id": "my-week"') || !saved.includes('"type": "files"') || !saved.includes('"kind": "recent"')) problems.push(`planks.json: ${saved.slice(0, 200)}`);
 		// Hide Cite: it leaves the tabs (and Mod+number), but can still be opened.
 		commands.executeCommandById('app:arrange-planks');
@@ -2409,7 +2409,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			const top = document.querySelector<HTMLElement>('.jetty-plank .jetty-tree-hints')!.parentElement!;
 			const src = createDiv();
 			src.draggable = true;
-			src.addEventListener('dragstart', (e) => e.dataTransfer?.setData('text/x-fen-path', 'Folder/Drag me.md'));
+			src.addEventListener('dragstart', (e) => e.dataTransfer?.setData('text/x-reedlight-path', 'Folder/Drag me.md'));
 			document.body.appendChild(src);
 			await drag(src, top);
 			src.remove();
@@ -2442,7 +2442,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await drag(optEl('Trove'), optEl('Stashes'));
 		if (app.jetty.allPlanks().findIndex((p) => p.id === 'core:trove') !== stashesAt) problems.push(`arranged: ${app.jetty.allPlanks().map((p) => p.id).join(',')}`);
 		// A plank's elements: the second dragged onto the first.
-		await vault.adapter.write('.fen/planks.json', JSON.stringify({ planks: [{ id: 'drag-test', title: 'Drag test', elements: [{ type: 'commands', commands: [] }, { type: 'files', folder: '' }] }] }));
+		await vault.adapter.write('.reedlight/planks.json', JSON.stringify({ planks: [{ id: 'drag-test', title: 'Drag test', elements: [{ type: 'commands', commands: [] }, { type: 'files', folder: '' }] }] }));
 		await app.setConfig('jetty', false);
 		await app.setConfig('jetty', true);
 		await until(() => app.jetty.planks.has('custom:drag-test'), 2000);
@@ -2451,10 +2451,10 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		rowEl('Customise this plank…')?.click();
 		await sleep(250);
 		await drag(optEl('File tree: the whole trove'), optEl('Commands: 0 commands'));
-		const saved = await vault.adapter.read('.fen/planks.json');
+		const saved = await vault.adapter.read('.reedlight/planks.json');
 		if (!(saved.indexOf('"files"') >= 0 && saved.indexOf('"files"') < saved.indexOf('"commands"'))) problems.push(`elements: ${saved.slice(0, 160)}`);
 		// The Generic layout: Trove, Files and Folders, Layout.
-		await vault.adapter.write('.fen/planks.json', JSON.stringify(genericPlanks()));
+		await vault.adapter.write('.reedlight/planks.json', JSON.stringify(genericPlanks()));
 		await app.setConfig('jetty', false);
 		await app.setConfig('jetty', true);
 		await until(() => app.jetty.planks.has('custom:files-and-folders'), 2000);
@@ -2466,7 +2466,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(150);
 		if (!rowEl('Folder')) problems.push('Files and Folders shows no tree');
 		// Back as it was.
-		await vault.adapter.remove('.fen/planks.json');
+		await vault.adapter.remove('.reedlight/planks.json');
 		await app.setConfig('jetty', false);
 		await app.setConfig('jetty', true);
 		await sleep(150);
@@ -3434,8 +3434,8 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 
 	await check('security: a search that is typed is never logged', async () => {
 		pressJettyKey();
-		await type('FEN-QUERY-5521');
-		await type('>FEN-QUERY-5521');
+		await type('REEDLIGHT-QUERY-5521');
+		await type('>REEDLIGHT-QUERY-5521');
 		press('Escape'); press('Escape');
 		return true; // the main process checks every console message at the end (logsClean)
 	});

@@ -1,5 +1,5 @@
 /** Smoke checks: troves: the Jetty key, switching, refreshing, and trove templates. */
-import { type App, defaultJettyKey, formatHotkey, type HostBridge, Platform } from '@fen/api';
+import { type App, defaultJettyKey, formatHotkey, type HostBridge, Platform } from '@reedlight/api';
 import { type CheckFn, pressJettyKey, sameJSON, sleep, until } from './harness';
 import { jettyKeyProblem, setJettyKey } from '../core';
 import { createFromTemplate, createTrove, loadTemplates, removeTemplate, saveTemplate } from '../troves';
@@ -65,7 +65,7 @@ export async function troveChecks(app: App, check: CheckFn): Promise<void> {
 	await check('refresh trove: soft nudge and rescan check files and refuse unknown paths', async () => {
 		const res = await app.host.app.refreshVault?.();
 		if (!res || !res.ok || res.filesChecked < 3 || res.failed !== 0) return `unexpected refreshVault result: ${JSON.stringify(res)}`;
-		const bad = await app.host.app.refreshVault?.('/nonexistent-fen-path-check');
+		const bad = await app.host.app.refreshVault?.('/nonexistent-trove-path-check');
 		if (!bad || bad.ok) return `unknown path was not refused: ${JSON.stringify(bad)}`;
 		const diff = await vault.rescan();
 		if (diff.added !== 0 || diff.modified !== 0 || diff.removed !== 0) return `rescan saw unexpected diff: ${JSON.stringify(diff)}`;
@@ -73,7 +73,7 @@ export async function troveChecks(app: App, check: CheckFn): Promise<void> {
 	});
 	await check("trove templates: this trove's planks saved by name, offered when creating one, with the folders they show", async () => {
 		const problems: string[] = [];
-		const file = '.fen/planks.json';
+		const file = '.reedlight/planks.json';
 		const before = (await vault.adapter.exists(file)) ? await vault.adapter.read(file) : null;
 		const settingBefore = (await app.host.app.getConfig()).troveTemplates;
 		try {

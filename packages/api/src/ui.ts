@@ -26,7 +26,7 @@ export class Notice {
 		this.setMessage(message);
 		this.noticeEl.addEventListener('click', () => this.hide());
 		if (duration > 0) this._timer = window.setTimeout(() => this.hide(), duration);
-		(globalThis as { __fenNotices?: string[] }).__fenNotices?.push(typeof message === 'string' ? message : message.textContent ?? '');
+		(globalThis as { __reedlightNotices?: string[] }).__reedlightNotices?.push(typeof message === 'string' ? message : message.textContent ?? '');
 	}
 
 	setMessage(message: string | DocumentFragment): this {
@@ -68,7 +68,7 @@ export class Modal {
 
 	constructor(app: App) {
 		this.app = app;
-		const titleId = `fen-modal-title-${++uiId}`;
+		const titleId = `reedlight-modal-title-${++uiId}`;
 		this.containerEl = createDiv({ cls: 'modal-container' });
 		this._bgEl = this.containerEl.createDiv({ cls: 'modal-bg' });
 		this.modalEl = this.containerEl.createDiv({ cls: 'modal', attr: { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': titleId, tabindex: '-1' } });
@@ -173,7 +173,7 @@ export abstract class SuggestModal<T> extends Modal {
 
 	constructor(app: App) {
 		super(app);
-		this._listId = `fen-suggest-list-${++uiId}`;
+		this._listId = `reedlight-suggest-list-${++uiId}`;
 		this.modalEl.addClass('prompt');
 		this.modalEl.removeAttribute('aria-labelledby');
 		this.modalEl.setAttr('aria-label', 'Search');
@@ -731,7 +731,7 @@ export abstract class PluginSettingTab extends SettingTab {
 
 /**
  * A settings page described as data (the declarative form, as Obsidian 1.13 has it): groups of settings, each with
- * a control bound to a settings key. Fen does not draw these itself: plugins also define `display()`, which is
+ * a control bound to a settings key. Reedlight does not draw these itself: plugins also define `display()`, which is
  * used, and the settings search finds what `display()` draws.
  */
 /** A setting's control, bound to the settings key it reads and writes; `validate` answers a problem, or nothing. */

@@ -219,7 +219,7 @@ export class MetadataCache extends Events {
 
 	/** Files by lowercased name ("note.md" and, for notes, "note"), for resolving links without a scan. */
 	private byName: Map<string, TFile[]> | null = null;
-	/** Kinds chosen for properties (the type menu), by name: kept in .fen/types.json. */
+	/** Kinds chosen for properties (the type menu), by name: kept in .reedlight/types.json. */
 	private kinds = new Map<string, PropertyType>();
 
 	constructor(private app: App) {
@@ -360,7 +360,7 @@ export class MetadataCache extends Events {
 	private get kindsPath(): string { return `${this.app.vault.configDir}/types.json`; }
 
 	/**
-	 * Read the kinds chosen for properties from .fen/types.json, which is written the way Obsidian writes its own
+	 * Read the kinds chosen for properties from .reedlight/types.json, which is written the way Obsidian writes its own
 	 * (`{"types": {"topics": "multitext"}}`), so the same names mean the same there.
 	 */
 	async loadPropertyKinds(): Promise<void> {
@@ -380,7 +380,7 @@ export class MetadataCache extends Events {
 	/** The kind chosen for property `key`, if one was. */
 	getPropertyKind(key: string): PropertyType | undefined { return this.kinds.get(key); }
 
-	/** Choose the kind for property `key`, in every note: saved to .fen/types.json (other names written there kept). */
+	/** Choose the kind for property `key`, in every note: saved to .reedlight/types.json (other names written there kept). */
 	async setPropertyKind(key: string, kind: PropertyType): Promise<void> {
 		this.kinds.set(key, kind);
 		let data: { types?: Record<string, unknown> } & Record<string, unknown> = {};

@@ -5,7 +5,7 @@
  *
  * Plugins print their own page with `exportHtmlToPdf` (AGLC4 Citations does, for its footnotes).
  */
-import { type App, Component, MarkdownRenderer, type Menu, Modal, Notice, Setting, TAbstractFile, TFile, exportedNotice } from '@fen/api';
+import { type App, Component, MarkdownRenderer, type Menu, Modal, Notice, Setting, TAbstractFile, TFile, exportedNotice } from '@reedlight/api';
 
 /** The page's look: A4 by default, black on white, the text font chosen in Settings if it is on this computer. */
 function printCss(app: App): string {

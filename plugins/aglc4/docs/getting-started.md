@@ -2,7 +2,7 @@
 
 ## Install
 
-AGLC4 Citations comes with Fen and is on in every new trove. It can be turned off and on under **Settings → Plugins**.
+AGLC4 Citations comes with Reedlight and is on in every new trove. It can be turned off and on under **Settings → Plugins**.
 
 ## Create the example essay
 

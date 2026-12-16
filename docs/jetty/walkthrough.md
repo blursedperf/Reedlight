@@ -45,5 +45,5 @@ results announced; planks are tabs. With "reduce motion" on, it appears without 
 
 - **`?`** in the Jetty is the cheat sheet: the Jetty's own keys, the prefixes, then every shortcut by section,
   generated from the keymap (so it shows your remapped keys). Typing narrows it; Enter runs the command.
-- The first time Fen opens, a hint under the Jetty handle says where everything is. It goes for good when
+- The first time Reedlight opens, a hint under the Jetty handle says where everything is. It goes for good when
   dismissed or when the Jetty is first opened.

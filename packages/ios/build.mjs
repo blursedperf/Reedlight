@@ -1,5 +1,5 @@
 /**
- * Builds the page the iOS shell serves at fen://app/ into Fen/Resources/app/ (git-ignored): the desktop
+ * Builds the page the iOS shell serves at reedlight://app/ into Fen/Resources/app/ (git-ignored): the desktop
  * renderer built for Safari, the iOS boot script (src/boot.ts) loaded ahead of it, and the same plugins, fonts,
  * dictionaries, PDF assets and example trove. Build the plugins first (the root `npm run build` does).
  */
@@ -14,4 +14,4 @@ const dist = await buildApp({
 	electron: false,
 	boot: join(here, 'src', 'boot.ts'),
 });
-console.log(`Built Fen for iOS into ${dist}`);
+console.log(`Built Reedlight for iOS into ${dist}`);

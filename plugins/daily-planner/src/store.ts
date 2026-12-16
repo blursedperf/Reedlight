@@ -2,7 +2,7 @@
  * Reactive vault index and plain-Markdown mutations for Daily Planner.
  * Strictly respects locked notes: never reads or displays content from locked files.
  */
-import { type App, TFile, normalizePath } from '@fen/api';
+import { type App, TFile, normalizePath } from '@reedlight/api';
 import { dailyNotePath, dateFromDailyNotePath, isoDate, nowTime } from './dates';
 import {
 	type DailyHeadings,

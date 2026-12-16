@@ -1,4 +1,4 @@
-/* Tasks in Fen: the Tasks plank's rows (drawn by the Jetty; these only add the tasks' own marks). */
+/* Tasks in Reedlight: the Tasks plank's rows (drawn by the Jetty; these only add the tasks' own marks). */
 .tasks-plank .tasks-row.is-done .jetty-option-title { color: var(--text-muted); text-decoration: line-through; }
 .tasks-plank .tasks-row.is-overdue .jetty-badge { color: var(--text-error); border-color: currentColor; }
 .tasks-plank .tasks-row.is-overdue .jetty-option-icon { color: var(--text-error); }

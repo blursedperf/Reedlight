@@ -44,12 +44,12 @@ body.is-touch {
 }
 
 .pomo-fc-view-root[data-phase="short-break"] {
-	--pomo-phase-accent: var(--fen-green-text, var(--color-green));
+	--pomo-phase-accent: var(--rl-green-text, var(--color-green));
 	--pomo-phase-text: var(--text-success);
 }
 
 .pomo-fc-view-root[data-phase="long-break"] {
-	--pomo-phase-accent: var(--fen-blue-fill, var(--interactive-accent));
+	--pomo-phase-accent: var(--rl-blue-fill, var(--interactive-accent));
 	--pomo-phase-text: var(--text-accent);
 }
 
@@ -66,7 +66,7 @@ body.is-touch {
 	border: var(--border-width) solid var(--background-modifier-border);
 	border-left: 4px solid var(--pomo-phase-accent);
 	border-radius: var(--radius-l);
-	box-shadow: var(--fen-shadow-sm);
+	box-shadow: var(--rl-shadow-sm);
 }
 
 .pomo-fc-banner-main-row {
@@ -339,7 +339,7 @@ button.pomo-fc-btn.pomo-fc-btn-primary {
 	background-color: var(--background-secondary);
 	border: var(--border-width) solid var(--background-modifier-border);
 	border-radius: var(--radius-xl);
-	box-shadow: var(--fen-shadow-sm);
+	box-shadow: var(--rl-shadow-sm);
 	padding: var(--pomo-pad) var(--pomo-pad-x);
 	gap: var(--pomo-pad);
 	touch-action: pan-y;
@@ -530,7 +530,7 @@ button.pomo-fc-btn.pomo-fc-btn-primary {
 }
 .pomo-fc-rate-btn:hover {
 	background: var(--background-modifier-hover);
-	border-color: var(--fen-border-strong);
+	border-color: var(--rl-border-strong);
 }
 @media (prefers-reduced-motion: no-preference) {
 	.pomo-fc-rate-btn { transition: transform 0.08s ease, border-color 0.15s ease, background-color 0.15s ease; }

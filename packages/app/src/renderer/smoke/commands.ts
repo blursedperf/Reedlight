@@ -1,5 +1,5 @@
 /** Smoke checks: vim mode, hotkeys, menu actions, completion, slash commands and Export to PDF. */
-import { type App, canShare, defaultJettyKey, MarkdownView, Menu, Platform, topModal } from '@fen/api';
+import { type App, canShare, defaultJettyKey, MarkdownView, Menu, Platform, topModal } from '@reedlight/api';
 import { getCM, Vim } from '@replit/codemirror-vim';
 import { type CheckFn, modKeys, silentWav, sleep, until } from './harness';
 
@@ -58,7 +58,7 @@ export async function commandChecks(app: App, check: CheckFn): Promise<void> {
 		const toggled = app.config.livePreview !== before;
 		if (toggled) await app.setConfig('livePreview', before);
 		const clash = cmds.conflicts(defaultJettyKey(Platform)).map((c) => c.id).includes('app:jetty');
-		const saved = (await vault.adapter.read('.fen/hotkeys.json')).includes('app:toggle-live-preview');
+		const saved = (await vault.adapter.read('.reedlight/hotkeys.json')).includes('app:toggle-live-preview');
 		await cmds.setHotkeys('app:toggle-live-preview', null);
 		const reset = !cmds.isCustomised('app:toggle-live-preview');
 		app.setting.openTabById('hotkeys');

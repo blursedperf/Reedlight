@@ -3,10 +3,10 @@
  * recent troves, then opening a folder, creating one, and the example trove. A trove whose folder
  * has gone is marked as missing; "Remove a trove from this list" takes entries off without touching folders.
  *
- * Templates: "Save this trove's planks as a template…" keeps its Jetty planks (`.fen/planks.json`) by name in the
+ * Templates: "Save this trove's planks as a template…" keeps its Jetty planks (`.reedlight/planks.json`) by name in the
  * app's settings; creating a trove then offers them after Legal and Generic.
  */
-import { type App, type HostBridge, Notice, type SearchResult, formatHotkey, setIcon } from '@fen/api';
+import { type App, type HostBridge, Notice, type SearchResult, formatHotkey, setIcon } from '@reedlight/api';
 import type { Jetty } from './jetty/jetty';
 import { ConfirmModal, NameModal } from './dialogs';
 import { type TroveTemplate, MAX_TEMPLATES, describeTemplate, parsePlanksConfig, parseTemplates, templateFolders, withTemplate } from './jetty/planks-model';

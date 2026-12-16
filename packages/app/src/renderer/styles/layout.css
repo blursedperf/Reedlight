@@ -7,15 +7,15 @@
 .workspace-split { display: flex; min-width: 0; min-height: 0; }
 .workspace-split.mod-vertical { flex-direction: row; }
 .workspace-split.mod-horizontal { flex-direction: column; }
-.workspace-split.mod-root { flex: 1; background: var(--fen-bg); }
+.workspace-split.mod-root { flex: 1; background: var(--rl-bg); }
 /* Panes keep a usable minimum; the 1px dividers between them must not (they would widen into a band). */
 .workspace-split.mod-root > :not(.workspace-leaf-resize-handle), .workspace-split > .workspace-split, .workspace-split > .workspace-tabs { min-width: 120px; min-height: 80px; }
-.workspace-tabs .workspace-leaf-content { background: var(--fen-bg); }
-.workspace-leaf-resize-handle { flex: 0 0 1px; background: var(--fen-border-subtle); position: relative; z-index: 4; touch-action: none; }
+.workspace-tabs .workspace-leaf-content { background: var(--rl-bg); }
+.workspace-leaf-resize-handle { flex: 0 0 1px; background: var(--rl-border-subtle); position: relative; z-index: 4; touch-action: none; }
 .mod-vertical > .workspace-leaf-resize-handle { cursor: col-resize; }
 .mod-horizontal > .workspace-leaf-resize-handle { cursor: row-resize; }
 .workspace-leaf-resize-handle::after { content: ""; position: absolute; inset: -3px; }
-.workspace-leaf-resize-handle:hover, .workspace-leaf-resize-handle.is-dragging { background: var(--fen-blue); }
+.workspace-leaf-resize-handle:hover, .workspace-leaf-resize-handle.is-dragging { background: var(--rl-blue); }
 /* The divider lights up only when the pointer rests on it, not as it passes over on the way somewhere else. */
 @media (prefers-reduced-motion: no-preference) {
 	.workspace-leaf-resize-handle { transition: background-color 120ms ease-out; }
@@ -31,8 +31,8 @@
 	height: var(--header-band);
 	flex-shrink: 0;
 	padding: 0 var(--space-1);
-	background: var(--fen-base0);
-	box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--fen-hairline);
+	background: var(--rl-base0);
+	box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--rl-hairline);
 	overflow: hidden;
 }
 /* Tabs narrow to their minimum before the strip scrolls; past that, the wheel scrolls it (workspace.ts),
@@ -70,20 +70,20 @@
 	box-shadow: none;
 	cursor: var(--cursor);
 }
-.workspace-tab-header:hover { background: color-mix(in srgb, var(--fen-bg) 55%, var(--fen-base1)); color: var(--text-normal); }
+.workspace-tab-header:hover { background: color-mix(in srgb, var(--rl-bg) 55%, var(--rl-base1)); color: var(--text-normal); }
 /* The shown tab: a lifted crisp card matching the editor surface, with the accent on its icon in the focused pane. */
 .workspace-tab-header.is-active {
-	background: color-mix(in srgb, var(--fen-bg) 72%, var(--fen-base0));
+	background: color-mix(in srgb, var(--rl-bg) 72%, var(--rl-base0));
 	color: var(--text-normal);
-	box-shadow: inset 0 0 0 var(--border-width) var(--fen-hairline);
+	box-shadow: inset 0 0 0 var(--border-width) var(--rl-hairline);
 }
 .workspace-tabs.mod-active .workspace-tab-header.is-active {
-	background: var(--fen-bg);
+	background: var(--rl-bg);
 	color: var(--text-normal);
 	font-weight: var(--font-medium);
-	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), inset 0 2px 0 var(--fen-blue), inset 0 0 0 var(--border-width) var(--fen-border-subtle);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), inset 0 2px 0 var(--rl-blue), inset 0 0 0 var(--border-width) var(--rl-border-subtle);
 }
-.workspace-tabs.mod-active .workspace-tab-header.is-active .workspace-tab-header-inner-icon { color: var(--fen-blue-text); }
+.workspace-tabs.mod-active .workspace-tab-header.is-active .workspace-tab-header-inner-icon { color: var(--rl-blue-text); }
 .workspace-tab-header-inner-icon, .workspace-tab-header-inner-close-button { flex-shrink: 0; }
 .workspace-tab-header-inner-icon { display: flex; }
 .workspace-tab-header-inner-icon .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
@@ -104,7 +104,7 @@
 @keyframes tab-out { from { opacity: 1; } to { opacity: 0; min-width: 0; max-width: 0; padding-left: 0; padding-right: 0; } }
 .workspace-tab-header-inner-close-button .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .workspace-tab-header:hover .workspace-tab-header-inner-close-button, .workspace-tab-header.is-active .workspace-tab-header-inner-close-button, .workspace-tab-header.is-pinned .workspace-tab-header-inner-close-button, .workspace-tab-header-inner-close-button:focus-visible { opacity: 1; }
-.workspace-tab-header.is-pinned .workspace-tab-header-inner-close-button { color: var(--fen-blue-text); }
+.workspace-tab-header.is-pinned .workspace-tab-header-inner-close-button { color: var(--rl-blue-text); }
 .workspace-tab-header-new-tab { align-self: center; margin: 0 var(--space-1); }
 .workspace-tab-header-spacer { flex: 1; }
 
@@ -120,8 +120,8 @@
 	height: var(--subheader-band);
 	flex-shrink: 0;
 	padding: 0 var(--space-1) 0 var(--space-3);
-	background: var(--fen-bg-alt);
-	border-bottom: var(--border-width) solid var(--fen-hairline);
+	background: var(--rl-bg-alt);
+	border-bottom: var(--border-width) solid var(--rl-hairline);
 }
 .view-header-title { flex: 1; min-width: 0; font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mod-root .view-header { display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; padding: 0 var(--space-1); }
@@ -129,13 +129,13 @@
 .mod-root .view-header-title { grid-column: 2; text-align: center; }
 .mod-root .view-actions { grid-column: 3; justify-self: end; }
 .workspace-leaf.mod-active .view-header,
-.workspace-tabs.mod-active:not(.mod-stacked) .view-header { background: var(--fen-bg); border-bottom-color: var(--fen-hairline); }
+.workspace-tabs.mod-active:not(.mod-stacked) .view-header { background: var(--rl-bg); border-bottom-color: var(--rl-hairline); }
 .workspace-leaf.mod-active .view-header-title,
 .workspace-tabs.mod-active:not(.mod-stacked) .view-header-title { color: var(--text-muted); font-weight: var(--font-medium); }
 /* A note's header band: where it is (stash › topic), each part a way into Stashes. */
 .view-header-title.mod-trail { font-weight: var(--font-normal); }
 .view-header-crumb { cursor: var(--cursor); border-radius: var(--radius-s); padding: 0 var(--space-1); }
-.view-header-crumb:hover { color: var(--fen-blue-text); background: var(--fen-base2); }
+.view-header-crumb:hover { color: var(--rl-blue-text); background: var(--rl-base2); }
 .view-header-crumb-sep { color: var(--text-faint); }
 .workspace-tabs:not(.mod-active) .view-header-title.mod-trail,
 .workspace-tabs.mod-stacked .workspace-leaf:not(.mod-active) .view-header-title.mod-trail { color: var(--text-faint); }

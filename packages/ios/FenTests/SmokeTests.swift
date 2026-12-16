@@ -6,7 +6,7 @@ import XCTest
  * The page's smoke checks (packages/app/src/renderer/smoke.ts) in WebKit, on the iOS host: a throwaway trove
  * and settings (SmokeRun), in an iPad-sized window and in an iPhone-sized one (the compact layout, which leaves
  * out what needs a wide window: those checks say they are skipped). Every check must pass, the page must log no errors and no note
- * text, and the lockdown must refuse no navigation. Needs the built page (npm run build -w @fen/ios).
+ * text, and the lockdown must refuse no navigation. Needs the built page (npm run build -w @reedlight/ios).
  */
 final class SmokeTests: XCTestCase {
 	func testTheSmokeChecksPassInWebKit() throws {
@@ -19,11 +19,11 @@ final class SmokeTests: XCTestCase {
 	}
 
 	/**
-	 * The iPhone's screenshots (runShots in smoke/shots.ts), written to the folder FEN_SHOTS names; skipped without
-	 * it. `npm run shots:ios -w @fen/ios` runs this alone and compares them with test/visual/ios/.
+	 * The iPhone's screenshots (runShots in smoke/shots.ts), written to the folder REEDLIGHT_SHOTS names; skipped without
+	 * it. `npm run shots:ios -w @reedlight/ios` runs this alone and compares them with test/visual/ios/.
 	 */
 	func testPhoneScreenshots() throws {
-		guard let out = ProcessInfo.processInfo.environment["FEN_SHOTS"], !out.isEmpty else { throw XCTSkip("Screenshots run only with FEN_SHOTS (npm run shots:ios)") }
+		guard let out = ProcessInfo.processInfo.environment["REEDLIGHT_SHOTS"], !out.isEmpty else { throw XCTSkip("Screenshots run only with REEDLIGHT_SHOTS (npm run shots:ios)") }
 		let folder = URL(fileURLWithPath: out, isDirectory: true)
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 		for old in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [] where old.pathExtension == "png" { try? FileManager.default.removeItem(at: old) }
@@ -34,18 +34,18 @@ final class SmokeTests: XCTestCase {
 	}
 
 	/**
-	 * The App Store's screenshots (npm run shots:store): the page's store tour at a store size, FEN_STORE_DEVICE
+	 * The App Store's screenshots (npm run shots:store): the page's store tour at a store size, REEDLIGHT_STORE_DEVICE
 	 * phone-large (440 × 956 points), phone-medium (402 × 874) or tablet (1032 × 1376, the 13-inch iPad).
 	 */
 	func testStoreScreenshots() throws {
 		let env = ProcessInfo.processInfo.environment
-		guard env["FEN_STORE_SHOTS"] == "1", let out = env["FEN_SHOTS"], !out.isEmpty else { throw XCTSkip("Store screenshots run only with npm run shots:store") }
+		guard env["REEDLIGHT_STORE_SHOTS"] == "1", let out = env["REEDLIGHT_SHOTS"], !out.isEmpty else { throw XCTSkip("Store screenshots run only with npm run shots:store") }
 		let sizes: [String: (String, CGSize)] = [
 			"phone-large": ("phone", CGSize(width: 440, height: 956)),
 			"phone-medium": ("phone", CGSize(width: 402, height: 874)),
 			"tablet": ("tablet", CGSize(width: 1032, height: 1376)),
 		]
-		guard let (formFactor, size) = sizes[env["FEN_STORE_DEVICE"] ?? ""] else { throw XCTSkip("FEN_STORE_DEVICE is one of \(sizes.keys.sorted())") }
+		guard let (formFactor, size) = sizes[env["REEDLIGHT_STORE_DEVICE"] ?? ""] else { throw XCTSkip("REEDLIGHT_STORE_DEVICE is one of \(sizes.keys.sorted())") }
 		let folder = URL(fileURLWithPath: out, isDirectory: true)
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 		for old in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [] where old.pathExtension == "png" { try? FileManager.default.removeItem(at: old) }

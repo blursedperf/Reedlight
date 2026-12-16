@@ -1,5 +1,5 @@
 /**
- * Your own Jetty planks, and how all the planks are arranged: kept in `.fen/planks.json`.
+ * Your own Jetty planks, and how all the planks are arranged: kept in `.reedlight/planks.json`.
  *
  *   {
  *     "planks": [
@@ -155,7 +155,7 @@ export type TroveLayout = 'generic' | 'legal';
 /** The plugins a new Generic trove starts with turned on: Tasks (the Tasks plank) and Daily Planner (the Daily plank). */
 export const GENERIC_PLUGINS = ['tasks', 'daily-planner'];
 
-/** A new Generic trove's plugins file (`.fen/plugins.json`): the plugins it starts with turned on. */
+/** A new Generic trove's plugins file (`.reedlight/plugins.json`): the plugins it starts with turned on. */
 export function genericPluginsFile(): string {
 	return JSON.stringify(GENERIC_PLUGINS, null, '\t');
 }
@@ -209,7 +209,7 @@ export function withTemplate(list: TroveTemplate[], t: TroveTemplate): TroveTemp
 
 /**
  * Folders, as trove paths, that are safe to make in a new trove: relative, no "." or ".." parts, nothing hidden
- * (".fen"), no backslashes or drive letters. Others are left out.
+ * (".reedlight"), no backslashes or drive letters. Others are left out.
  */
 export function safeFolders(v: unknown): string[] {
 	const out: string[] = [];

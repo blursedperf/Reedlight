@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  Fen on macOS outside the App Store (signed with Developer ID, notarised): the hardened runtime, with the one
+  Reedlight on macOS outside the App Store (signed with Developer ID, notarised): the hardened runtime, with the one
   exception Electron's JavaScript engine needs (JIT; current Electron no longer needs unsigned executable memory). No network, camera, microphone or other entitlements: the app asks
   for nothing it does not use.
 -->

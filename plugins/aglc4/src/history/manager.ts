@@ -2,7 +2,7 @@
  * Keeps the version history of the vault's notes: snapshots while you write (at most one per interval,
  * with the latest text), when a note is opened or left, and before anything the plugin rewrites.
  */
-import { type App, Notice, type Plugin, TFile, type TAbstractFile, normalizePath } from '@fen/api';
+import { type App, Notice, type Plugin, TFile, type TAbstractFile, normalizePath } from '@reedlight/api';
 import { type Entry, HistoryStore, type SnapshotOptions, type Version } from './store';
 
 export interface HistorySettings {
@@ -60,7 +60,7 @@ export class HistoryManager {
 	register(plugin: Plugin) {
 		const { vault, workspace } = this.app;
 		// A note that is locked loses its history: the versions are readable copies.
-		// (Fen's app has events; Obsidian's and the tests' stand-ins may not.)
+		// (Reedlight's app has events; Obsidian's and the tests' stand-ins may not.)
 		const events = this.app as unknown as { on?: (name: string, cb: (f: TFile) => void) => ReturnType<typeof vault.on> };
 		if (typeof events.on === 'function') plugin.registerEvent(events.on('note-locked', (f: TFile) => { void this.purge(f.path).catch((e) => this.fail(e)); }));
 		plugin.registerEvent(vault.on('modify', (f) => { if (this.enabled && this.tracks(f)) this.schedule(f); }));

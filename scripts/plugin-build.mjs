@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 /** Shared with the app, resolved at run time to the app's own instances. */
 const EXTERNAL = [
-	'@fen/api',
+	'@reedlight/api',
 	'@codemirror/autocomplete',
 	'@codemirror/commands',
 	'@codemirror/language',

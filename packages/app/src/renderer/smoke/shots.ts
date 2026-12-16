@@ -1,5 +1,5 @@
 /** Screenshot runs: desktop (npm run shots), iPhone (npm run shots:ios) and App Store screens. */
-import { type App, MarkdownView, Platform, saveAttachment, type TFile, topModal, WorkspaceTabs } from '@fen/api';
+import { type App, MarkdownView, Platform, saveAttachment, type TFile, topModal, WorkspaceTabs } from '@reedlight/api';
 import { isExampleTrove, runExampleCheck } from '../example-check';
 import { enableSuitePlugins, sleep, until } from './harness';
 import { stashesStore } from '../stashes-store';
@@ -9,7 +9,7 @@ import { LongPress } from '../long-press';
 
 /**
  * Screenshot tour (npm run shots): the main surfaces in several palettes, densities and icon sets,
- * for design review. Files go to FEN_SMOKE_OUT.
+ * for design review. Files go to REEDLIGHT_SMOKE_OUT.
  */
 export async function runShots(app: App): Promise<void> {
 	if (app.host.app.isStoreShots) { await runStoreShots(app); return; }
@@ -319,7 +319,7 @@ export async function runShots(app: App): Promise<void> {
 		await sleep(300);
 		await shot('44-jetty-tasks');
 		jetty.close(true);
-		// The note exported to PDF, opened in Fen's PDF viewer.
+		// The note exported to PDF, opened in Reedlight's PDF viewer.
 		app.commands.executeCommandById('app:export-pdf', { file: note });
 		if (await until(() => !!app.vault.getFileByPath('Properties and links.pdf'), 15000)) {
 			const pdfLeaf = workspace.getLeaf('tab');
@@ -480,7 +480,7 @@ export async function runShots(app: App): Promise<void> {
 /**
  * The iPhone's screens (docs/mobile/PLAN.md, Phase 2), in an iPhone-sized window: portrait, the Jetty's sheet,
  * writing with the keyboard up (its room left empty: a snapshot of the page does not show the system keyboard),
- * Open tabs, a long-press menu and settings. References in test/visual/ios/ (npm run shots:ios -w @fen/ios).
+ * Open tabs, a long-press menu and settings. References in test/visual/ios/ (npm run shots:ios -w @reedlight/ios).
  */
 async function runPhoneShots(app: App): Promise<void> {
 	const shot = async (name: string) => { await sleep(400); await app.host.app.capture?.(name); };
@@ -540,7 +540,7 @@ async function runPhoneShots(app: App): Promise<void> {
 }
 
 /**
- * The App Store's screenshots (iPhone and iPad, npm run shots:store -w @fen/ios): a small law trove (Torts as a
+ * The App Store's screenshots (iPhone and iPad, npm run shots:store -w @reedlight/ios): a small law trove (Torts as a
  * stash, a case brief, an outline with flashcards, the AGLC4 example essay) shown at its best, in light mode. Each
  * screen is taken at the store's sizes by the native test; nothing here is compared with references.
  */

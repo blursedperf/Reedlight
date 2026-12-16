@@ -159,9 +159,9 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 			this.app.workspace.trigger('vim-mode-change', mode, this);
 		};
 		if (!cm) { report(null); return; }
-		const tagged = cm as unknown as { __fenWatched?: boolean };
-		if (!tagged.__fenWatched) {
-			tagged.__fenWatched = true;
+		const tagged = cm as unknown as { __reedlightWatched?: boolean };
+		if (!tagged.__reedlightWatched) {
+			tagged.__reedlightWatched = true;
 			cm.on('vim-mode-change', (e: { mode: string; subMode?: string }) => report(e.subMode ? `${e.mode} ${e.subMode}` : e.mode));
 		}
 		report(this.vimMode ?? 'normal');
@@ -354,7 +354,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 		};
 	}
 
-	/** Open a link from the editor: notes in Fen; web links are copied, as Fen stays offline. */
+	/** Open a link from the editor: notes in Reedlight; web links are copied, as Reedlight stays offline. */
 	private followLink(link: { type: 'wiki' | 'url'; target: string }, newLeaf: boolean): void {
 		if (link.type === 'url') {
 			this.app.host.clipboard.writeText(link.target);

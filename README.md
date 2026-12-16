@@ -95,7 +95,7 @@ each.
   later.
 
 The app is a Swift shell around the same page as the desktop app, in [packages/ios](packages/ios). Building it needs
-macOS with Xcode; `npm run test:xcode -w @fen/ios` runs its checks in the simulator. The plan and its state are
+macOS with Xcode; `npm run test:xcode -w @reedlight/ios` runs its checks in the simulator. The plan and its state are
 in [docs/mobile/PLAN.md](docs/mobile/PLAN.md).
 
 ## No warranty
@@ -135,14 +135,14 @@ build attestations.
 
 `npm run smoke` prints a JSON report of its end-to-end checks (editing, links, the Jetty and its planks, tiling,
 locking, every built-in plugin, export, settings, and that requests from both the page and the main process are
-refused) and saves a screenshot. Set `FEN_SMOKE_OUT` to choose where.
+refused) and saves a screenshot. Set `REEDLIGHT_SMOKE_OUT` to choose where.
 
 The website is in `site/` (VitePress, with its own `package.json`): `cd site && npm install && npm run dev`. The Site
 workflow publishes it to GitHub Pages on every release tag, so its download links and screenshots match the release.
 
 | Path | What |
 |---|---|
-| `packages/api` | `@fen/api`: the plugin API (vault, metadata, workspace, editor, UI) — the app's renderer runtime |
+| `packages/api` | `@reedlight/api`: the plugin API (vault, metadata, workspace, editor, UI) — the app's renderer runtime |
 | `packages/app` | Electron shell: `src/main` (main process, preload), `src/renderer` (core UI, theme, smoke test) |
 | `plugins/aglc4` | AGLC4 Citations |
 | `plugins/bluebook` | Bluebook Citations |
@@ -158,17 +158,17 @@ workflow publishes it to GitHub Pages on every release tag, so its download link
 ## Themes
 
 Settings → Appearance has 16 palettes (from DoomEsque), an accent colour, fonts, density and the icon
-set (Phosphor by default). Themes and CSS snippets are files in `<trove>/.fen/`; see
+set (Phosphor by default). Themes and CSS snippets are files in `<trove>/.reedlight/`; see
 [docs/theming.md](docs/theming.md) and the [Appearance guide](https://blursedperf.github.io/Reedlight/guide/appearance). Design notes: [icon sets](docs/design/icons.md),
 [polish plan](docs/design/polish-plan.md).
 
 ## Writing a plugin
 
-A plugin is a folder in `<trove>/.fen/plugins/<id>/` with `manifest.json`, `main.js` and optionally
+A plugin is a folder in `<trove>/.reedlight/plugins/<id>/` with `manifest.json`, `main.js` and optionally
 `styles.css`. `main.js` is an **ES module** whose default export extends `Plugin`:
 
 ```ts
-import { Notice, Plugin } from '@fen/api';
+import { Notice, Plugin } from '@reedlight/api';
 
 export default class Hello extends Plugin {
 	async onload() {
@@ -177,7 +177,7 @@ export default class Hello extends Plugin {
 }
 ```
 
-Bundle with esbuild (`format: 'esm'`), marking `@fen/api`, `@codemirror/*` and `@lezer/*` external:
+Bundle with esbuild (`format: 'esm'`), marking `@reedlight/api`, `@codemirror/*` and `@lezer/*` external:
 the app supplies its own instances at run time through an import map. `plugins/aglc4/esbuild.config.mjs`
 is a working example. Reedlight calls the folder of notes a *trove*; in the API it is `app.vault`, with
 `app.trove` as an alias. More on the

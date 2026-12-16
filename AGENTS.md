@@ -1,7 +1,7 @@
 # AGENTS.md — Reedlight
 
 ## 1. Project Overview
-Reedlight is a local-first, strictly offline Markdown notes app for law students built around plain `.md` folders (*troves*), a CodeMirror 6 live-preview editor, the keyboard-first **Jetty** tray with its **planks** and **stashes**, tiling panes, and an Obsidian-shaped plugin API. It runs as a desktop Electron app for macOS, Windows and Linux (`packages/app`) alongside an in-progress native Swift `WKWebView` iOS shell (`packages/ios`) and seven bundled plugins. The code still uses older names for several of these (`fen`) while a rename is under way: see [`docs/names.md`](docs/names.md).
+Reedlight is a local-first, strictly offline Markdown notes app for law students built around plain `.md` folders (*troves*), a CodeMirror 6 live-preview editor, the keyboard-first **Jetty** tray with its **planks** and **stashes**, tiling panes, and an Obsidian-shaped plugin API. It runs as a desktop Electron app for macOS, Windows and Linux (`packages/app`) alongside an in-progress native Swift `WKWebView` iOS shell (`packages/ios`) and seven bundled plugins. Only the platform identities (app ids, iCloud container, Xcode project, settings folder) still say *Fen*, until Phase 5: see [`docs/names.md`](docs/names.md).
 
 ## 2. Tech Stack & Key Commands
 - **Monorepo & Language**: npm workspaces (`type: "module"`), TypeScript `^7.0.2` (`ESNext`/`ES2022`, `moduleResolution: "bundler"`, `strict`, `noUncheckedIndexedAccess`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `isolatedModules`).
@@ -11,7 +11,7 @@ Reedlight is a local-first, strictly offline Markdown notes app for law students
 - **Testing & QA**: Vitest `^5.1.1`, `pixelmatch`, `pngjs`, custom Node scripts (`offline-audit.mjs`, `css-lint.mjs`, `shots-diff.mjs`).
 
 ```bash
-npm run build       # Build all 7 built-in plugins and @fen/app
+npm run build       # Build all 7 built-in plugins and @reedlight/app
 npm start           # Build and launch Electron from source (uses Fen Dev settings)
 npm run typecheck   # tsc --noEmit across all 10 workspaces
 npm run lint:css    # Validate --space-* / --text-* CSS tokens (scripts/css-lint.mjs)
@@ -24,8 +24,8 @@ npm run bench       # Build and run scripts/bench.mjs
 ```
 
 ## 3. Architecture & Directory Map
-- `packages/api/src/` — `@fen/api`: plugin API and renderer runtime (`app.ts`, `vault.ts`, `workspace.ts`, `editor.ts`, `live-preview.ts`, `jetty-registry.ts`, `host.ts` contract for `window.fen`, `cite/`, `lock/`, `themes/`).
-- `packages/app/src/main/` — Electron main process (`main.ts`, `preload.ts`, `trove-files.ts`, `icloud.ts`, `user-data.ts`, `fen://app/` protocol, network lockdown).
+- `packages/api/src/` — `@reedlight/api`: plugin API and renderer runtime (`app.ts`, `vault.ts`, `workspace.ts`, `editor.ts`, `live-preview.ts`, `jetty-registry.ts`, `host.ts` contract for `window.reedlight`, `cite/`, `lock/`, `themes/`).
+- `packages/app/src/main/` — Electron main process (`main.ts`, `preload.ts`, `trove-files.ts`, `icloud.ts`, `user-data.ts`, `reedlight://app/` protocol, network lockdown).
 - `packages/app/src/renderer/` — Core UI (`main.ts`, `core.ts`, `styles/` (the stylesheet, joined into `app.css` by `build.mjs`), `tiling.ts`, `locking.ts`, `smoke.ts` (end-to-end checks, by area in `smoke/`), `stashes-{model,store}.ts`, `jetty/` + `jetty/planks/`, `pdf/`).
 - `packages/ios/` — Native Swift `WKWebView` shell (`Fen/{App,Bridge,Trove,Lockdown,Scheme}`, `FenTests/`) and web host bridge (`src/{boot,host,start}.ts`).
 - `plugins/aglc4/src/` — Built-in AGLC4 citations plugin (`aglc/`, `editor/`, `export/`, `history/`, `import/`, `layout/`, `prompts/`).
@@ -53,6 +53,6 @@ npm run bench       # Build and run scripts/bench.mjs
 ## 6. Verification Before Finishing
 1. Run `npm test` and confirm typecheck, CSS lint, all workspace unit tests, build, and `offline-audit` pass.
 2. Run `npm run smoke` for any desktop, renderer, API, or plugin change and ensure all E2E checks pass with `settingsUntouched`.
-3. For iOS native changes (macOS + Xcode), run `npm run test:xcode -w @fen/ios`.
+3. For iOS native changes (macOS + Xcode), run `npm run test:xcode -w @reedlight/ios`.
 4. If UI layout or styling changed, verify screenshots with `npm run shots` and `npm run shots:diff`.
 5. Run `git status` and `git diff` to verify changes are minimal, in scope, and leave no stray files.

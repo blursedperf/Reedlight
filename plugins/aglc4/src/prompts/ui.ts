@@ -1,4 +1,4 @@
-import { type App, SuggestModal } from '@fen/api';
+import { type App, SuggestModal } from '@reedlight/api';
 import type { PromptSet } from './sets';
 
 /** A choice of prompt set; `null` is "no prompts" when `allowNone`. */

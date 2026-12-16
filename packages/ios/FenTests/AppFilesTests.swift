@@ -2,7 +2,7 @@ import WebKit
 import XCTest
 @testable import Fen
 
-/** fen://app/: routes, path checks and headers (docs/mobile/decisions.md §3). */
+/** reedlight://app/: routes, path checks and headers (docs/mobile/decisions.md §3). */
 final class AppFilesTests: XCTestCase {
 	private var root: URL!
 	private var outside: URL!
@@ -41,7 +41,7 @@ final class AppFilesTests: XCTestCase {
 	}
 
 	func testIndexCarriesTheCSP() {
-		for url in ["fen://app/", "fen://app/index.html", "fen://app"] {
+		for url in ["reedlight://app/", "reedlight://app/index.html", "reedlight://app"] {
 			let a = answer(url)
 			XCTAssertEqual(a.status, 200, url)
 			XCTAssertEqual(a.headers["Content-Security-Policy"], "default-src 'none'", url)
@@ -51,7 +51,7 @@ final class AppFilesTests: XCTestCase {
 	}
 
 	func testTheBuiltPageDoesNotZoomInOnFields() throws {
-		// The page in the app bundle (npm run build -w @fen/ios): iOS zooms in on a tapped field with text under
+		// The page in the app bundle (npm run build -w @reedlight/ios): iOS zooms in on a tapped field with text under
 		// 16px unless the page says not to, and a zoomed page pans sideways.
 		let page = try XCTUnwrap(Bundle.main.url(forResource: "app", withExtension: nil)?.appendingPathComponent("renderer/index.html"))
 		let html = try String(contentsOf: page, encoding: .utf8)
@@ -60,31 +60,31 @@ final class AppFilesTests: XCTestCase {
 
 	func testIndexIsNotServedWithoutACSP() throws {
 		try "  \n".write(to: root.appendingPathComponent("renderer/csp.txt"), atomically: true, encoding: .utf8)
-		XCTAssertNil(answer("fen://app/index.html").file)
-		XCTAssertNotEqual(answer("fen://app/index.html").status, 200)
+		XCTAssertNil(answer("reedlight://app/index.html").file)
+		XCTAssertNotEqual(answer("reedlight://app/index.html").status, 200)
 	}
 
 	func testRendererFilesHaveTypesAndNoSniff() {
-		let a = answer("fen://app/renderer.js")
+		let a = answer("reedlight://app/renderer.js")
 		XCTAssertEqual(a.status, 200)
 		XCTAssertEqual(a.headers["Content-Type"], "text/javascript; charset=utf-8")
 		XCTAssertEqual(a.headers["X-Content-Type-Options"], "nosniff")
 		XCTAssertEqual(a.headers["Cache-Control"], "no-store")
-		XCTAssertEqual(answer("fen://app/fonts/a.woff2").headers["Content-Type"], "font/woff2")
-		XCTAssertEqual(answer("fen://app/missing.js").status, 404)
-		XCTAssertEqual(answer("fen://app/fonts").status, 404, "a folder is not a file")
+		XCTAssertEqual(answer("reedlight://app/fonts/a.woff2").headers["Content-Type"], "font/woff2")
+		XCTAssertEqual(answer("reedlight://app/missing.js").status, 404)
+		XCTAssertEqual(answer("reedlight://app/fonts").status, 404, "a folder is not a file")
 	}
 
 	func testOnlyTheAppHost() {
-		XCTAssertEqual(answer("fen://other/index.html").status, 404)
+		XCTAssertEqual(answer("reedlight://other/index.html").status, 404)
 		XCTAssertEqual(answer("https://app/index.html").status, 404)
 	}
 
 	func testUnsafePathsAreRefused() {
 		for url in [
-			"fen://app/../outside/secret.png", "fen://app/%2e%2e/outside/secret.png", "fen://app/fonts/%2E%2E/%2E%2E/x",
-			"fen://app/a%00.js", "fen://app/a%5Cb.js", "fen://app/a%2Fb.js", "fen://app//renderer.js",
-			"fen://app/./renderer.js", "fen://app/vault/../csp.txt", "fen://app/vault/pics/%2e%2e/%2e%2e/renderer/renderer.js",
+			"reedlight://app/../outside/secret.png", "reedlight://app/%2e%2e/outside/secret.png", "reedlight://app/fonts/%2E%2E/%2E%2E/x",
+			"reedlight://app/a%00.js", "reedlight://app/a%5Cb.js", "reedlight://app/a%2Fb.js", "reedlight://app//renderer.js",
+			"reedlight://app/./renderer.js", "reedlight://app/vault/../csp.txt", "reedlight://app/vault/pics/%2e%2e/%2e%2e/renderer/renderer.js",
 		] {
 			XCTAssertEqual(answer(url).status, 403, url)
 			XCTAssertNil(answer(url).file, url)
@@ -92,29 +92,29 @@ final class AppFilesTests: XCTestCase {
 	}
 
 	func testSymlinksOutOfTheRootAreRefused() {
-		XCTAssertEqual(answer("fen://app/escape/secret.png").status, 403)
-		XCTAssertEqual(answer("fen://app/vault/escape/secret.png").status, 403)
+		XCTAssertEqual(answer("reedlight://app/escape/secret.png").status, 403)
+		XCTAssertEqual(answer("reedlight://app/vault/escape/secret.png").status, 403)
 	}
 
 	func testPluginsOnlyServeTheirThreeFiles() {
-		XCTAssertEqual(answer("fen://app/plugins/tasks/main.js").status, 200)
-		XCTAssertEqual(answer("fen://app/plugins/tasks/styles.css").status, 404)
-		XCTAssertEqual(answer("fen://app/plugins/tasks/notes.txt").status, 403)
-		XCTAssertEqual(answer("fen://app/plugins/-bad/main.js").status, 403)
-		XCTAssertEqual(answer("fen://app/plugins/tasks").status, 404)
+		XCTAssertEqual(answer("reedlight://app/plugins/tasks/main.js").status, 200)
+		XCTAssertEqual(answer("reedlight://app/plugins/tasks/styles.css").status, 404)
+		XCTAssertEqual(answer("reedlight://app/plugins/tasks/notes.txt").status, 403)
+		XCTAssertEqual(answer("reedlight://app/plugins/-bad/main.js").status, 403)
+		XCTAssertEqual(answer("reedlight://app/plugins/tasks").status, 404)
 	}
 
 	func testVaultServesOnlyMediaTypes() {
-		let a = answer("fen://app/vault/pics/cat.png")
+		let a = answer("reedlight://app/vault/pics/cat.png")
 		XCTAssertEqual(a.status, 200)
 		XCTAssertEqual(a.headers["Content-Type"], "image/png")
 		XCTAssertEqual(a.file?.lastPathComponent, "cat.png")
-		XCTAssertEqual(answer("fen://app/vault/Welcome.md").status, 403)
-		XCTAssertEqual(answer("fen://app/vault/").status, 403)
-		XCTAssertEqual(answer("fen://app/vault/pics/dog.png").status, 404)
-		XCTAssertEqual(AppFiles(root: root).answer(for: URL(string: "fen://app/vault/pics/cat.png")!).status, 404, "no trove open")
+		XCTAssertEqual(answer("reedlight://app/vault/Welcome.md").status, 403)
+		XCTAssertEqual(answer("reedlight://app/vault/").status, 403)
+		XCTAssertEqual(answer("reedlight://app/vault/pics/dog.png").status, 404)
+		XCTAssertEqual(AppFiles(root: root).answer(for: URL(string: "reedlight://app/vault/pics/cat.png")!).status, 404, "no trove open")
 		try? "plist".write(to: root.appendingPathComponent("example-trove/pics/.lecture.mp4.icloud"), atomically: true, encoding: .utf8)
-		XCTAssertEqual(answer("fen://app/vault/pics/lecture.mp4").status, 404, "not downloaded yet")
+		XCTAssertEqual(answer("reedlight://app/vault/pics/lecture.mp4").status, 404, "not downloaded yet")
 	}
 
 	// MARK: Byte ranges (the cases of packages/app/test/vault-files.test.ts)
@@ -156,7 +156,7 @@ final class AppFilesTests: XCTestCase {
 
 	func testTroveMediaIsServedWholeOrByRange() throws {
 		try media()
-		let whole = troveAnswer("fen://app/vault/pics/Week%203.mp4")
+		let whole = troveAnswer("reedlight://app/vault/pics/Week%203.mp4")
 		XCTAssertEqual(whole.status, 200)
 		XCTAssertEqual(whole.headers["Content-Type"], "video/mp4")
 		XCTAssertEqual(whole.headers["Accept-Ranges"], "bytes")
@@ -165,18 +165,18 @@ final class AppFilesTests: XCTestCase {
 		XCTAssertTrue(whole.fromTrove)
 		XCTAssertTrue(whole.headers["Content-Security-Policy"]?.contains("sandbox") == true, "never a page that can run anything")
 
-		let part = troveAnswer("fen://app/vault/pics/Week%203.mp4", range: "bytes=16-31")
+		let part = troveAnswer("reedlight://app/vault/pics/Week%203.mp4", range: "bytes=16-31")
 		XCTAssertEqual(part.status, 206)
 		XCTAssertEqual(part.headers["Content-Range"], "bytes 16-31/256")
 		XCTAssertEqual(part.headers["Content-Length"], "16")
 		XCTAssertEqual(part.bytes, 16..<32)
 
-		let past = troveAnswer("fen://app/vault/pics/Week%203.mp4", range: "bytes=256-")
+		let past = troveAnswer("reedlight://app/vault/pics/Week%203.mp4", range: "bytes=256-")
 		XCTAssertEqual(past.status, 416)
 		XCTAssertEqual(past.headers["Content-Range"], "bytes */256")
 		XCTAssertNil(past.file)
 
-		let head = troveAnswer("fen://app/vault/pics/Week%203.mp4", method: "HEAD")
+		let head = troveAnswer("reedlight://app/vault/pics/Week%203.mp4", method: "HEAD")
 		XCTAssertEqual(head.status, 200)
 		XCTAssertEqual(head.headers["Content-Length"], "256")
 		XCTAssertEqual(head.bytes?.isEmpty, true, "headers only")
@@ -185,12 +185,12 @@ final class AppFilesTests: XCTestCase {
 	func testTheHandlerStreamsTheRangeInPieces() throws {
 		try media()
 		let trove = try TroveFS(root: root.appendingPathComponent("example-trove"))
-		let handler = FenSchemeHandler(files: AppFiles(root: root, vault: { trove }))
-		let saved = FenSchemeHandler.chunk
-		FenSchemeHandler.chunk = 10
-		defer { FenSchemeHandler.chunk = saved }
+		let handler = ReedlightSchemeHandler(files: AppFiles(root: root, vault: { trove }))
+		let saved = ReedlightSchemeHandler.chunk
+		ReedlightSchemeHandler.chunk = 10
+		defer { ReedlightSchemeHandler.chunk = saved }
 
-		var request = URLRequest(url: URL(string: "fen://app/vault/pics/Week%203.mp4")!)
+		var request = URLRequest(url: URL(string: "reedlight://app/vault/pics/Week%203.mp4")!)
 		request.setValue("bytes=16-79", forHTTPHeaderField: "Range")
 		let task = FakeTask(request)
 		handler.webView(WKWebView(), start: task)
@@ -201,7 +201,7 @@ final class AppFilesTests: XCTestCase {
 		XCTAssertTrue(task.finished)
 
 		// A stopped task is not answered any more.
-		let stopped = FakeTask(URLRequest(url: URL(string: "fen://app/vault/pics/Week%203.mp4")!))
+		let stopped = FakeTask(URLRequest(url: URL(string: "reedlight://app/vault/pics/Week%203.mp4")!))
 		let view = WKWebView()
 		handler.webView(view, start: stopped)
 		handler.webView(view, stop: stopped)
@@ -210,8 +210,8 @@ final class AppFilesTests: XCTestCase {
 	}
 
 	func testPartsAreDecodedOnce() {
-		XCTAssertEqual(AppFiles.parts(of: URL(string: "fen://app/vault/My%20Notes/a%2520b.png")!), ["vault", "My Notes", "a%20b.png"])
-		XCTAssertEqual(AppFiles.parts(of: URL(string: "fen://app/")!), [])
+		XCTAssertEqual(AppFiles.parts(of: URL(string: "reedlight://app/vault/My%20Notes/a%2520b.png")!), ["vault", "My Notes", "a%20b.png"])
+		XCTAssertEqual(AppFiles.parts(of: URL(string: "reedlight://app/")!), [])
 	}
 }
 
@@ -229,13 +229,13 @@ final class ChannelsTests: XCTestCase {
 			("dictionaries/en-AU/index.aff", "aff"), ("dictionaries/en-AU/index.dic", "dic"),
 			("plugins/tasks/manifest.json", #"{"id":"tasks","name":"Tasks"}"#), ("plugins/tasks/main.js", ""),
 			("plugins/broken/manifest.json", "{"), ("plugins/broken/main.js", ""),
-			("example-trove/Welcome.md", "# Hi"), ("example-trove/.fen/example.json", "{}"),
+			("example-trove/Welcome.md", "# Hi"), ("example-trove/.reedlight/example.json", "{}"),
 		] {
 			let url = root.appendingPathComponent(rel)
 			try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
 			try text.write(to: url, atomically: true, encoding: .utf8)
 		}
-		suite = "fen-tests-\(UUID().uuidString)"
+		suite = "reedlight-tests-\(UUID().uuidString)"
 		defaults = UserDefaults(suiteName: suite)
 	}
 
@@ -357,7 +357,7 @@ final class ChannelsTests: XCTestCase {
 		XCTAssertEqual((try c.answer("fs:writeBinary", ["b.bin", "AQID"]) as? [String: Any])?["size"] as? Int, 3)
 		XCTAssertEqual(try c.answer("fs:readBinary", ["b.bin"]) as? String, "AQID")
 		XCTAssertEqual((try c.answer("fs:tree", [""]) as? [[String: Any]])?.compactMap { $0["path"] as? String }, ["Notes", "Notes/New.md", "Welcome.md", "b.bin"])
-		XCTAssertEqual((try c.answer("fs:list", [""]) as? [String: [String]])?["folders"], [".fen", "Notes"])
+		XCTAssertEqual((try c.answer("fs:list", [""]) as? [String: [String]])?["folders"], [".reedlight", "Notes"])
 		XCTAssertTrue(try c.answer("fs:stat", ["Missing.md"]) is NSNull)
 		XCTAssertEqual(try c.answer("fs:exists", ["Notes/New.md"]) as? Bool, true)
 		_ = try c.answer("fs:rename", ["Notes/New.md", "Notes/Renamed.md"])
@@ -383,19 +383,19 @@ final class ChannelsTests: XCTestCase {
 		var result: Result<Any, Error>?
 		c.answerLater("app:chooseVault", [true, "generic", #"{}"#, [String](), "# Welcome\n", plugins, workspace]) { result = $0 }
 		XCTAssertEqual(try result?.get() as? Bool, true)
-		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".fen/plugins.json"), encoding: .utf8), plugins)
-		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".fen/workspace.json"), encoding: .utf8), workspace)
+		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".reedlight/plugins.json"), encoding: .utf8), plugins)
+		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".reedlight/workspace.json"), encoding: .utf8), workspace)
 
 		// A folder with notes gets no welcome note, so it keeps opening as it did; its plugins file is never replaced.
 		let used = root.appendingPathComponent("Picked/Used")
-		try FileManager.default.createDirectory(at: used.appendingPathComponent(".fen"), withIntermediateDirectories: true)
+		try FileManager.default.createDirectory(at: used.appendingPathComponent(".reedlight"), withIntermediateDirectories: true)
 		try "mine".write(to: used.appendingPathComponent("Lecture.md"), atomically: true, encoding: .utf8)
-		try "[]".write(to: used.appendingPathComponent(".fen/plugins.json"), atomically: true, encoding: .utf8)
+		try "[]".write(to: used.appendingPathComponent(".reedlight/plugins.json"), atomically: true, encoding: .utf8)
 		c.chooseFolder = { done in done(used) }
 		c.answerLater("app:chooseVault", [true, "generic", #"{}"#, [String](), "# Welcome\n", plugins, workspace]) { result = $0 }
 		XCTAssertEqual(try result?.get() as? Bool, true)
-		XCTAssertEqual(try String(contentsOf: used.appendingPathComponent(".fen/plugins.json"), encoding: .utf8), "[]")
-		XCTAssertFalse(FileManager.default.fileExists(atPath: used.appendingPathComponent(".fen/workspace.json").path))
+		XCTAssertEqual(try String(contentsOf: used.appendingPathComponent(".reedlight/plugins.json"), encoding: .utf8), "[]")
+		XCTAssertFalse(FileManager.default.fileExists(atPath: used.appendingPathComponent(".reedlight/workspace.json").path))
 
 		// Settings that are not JSON are refused.
 		c.answerLater("app:chooseVault", [true, "generic", #"{}"#, [String](), NSNull(), "{not json", NSNull()]) { result = $0 }
@@ -411,21 +411,21 @@ final class ChannelsTests: XCTestCase {
 		var result: Result<Any, Error>?
 		c.answerLater("app:chooseVault", [true, "generic", planks]) { result = $0 }
 		XCTAssertEqual(try result?.get() as? Bool, true)
-		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".fen/planks.json"), encoding: .utf8), planks)
-		XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appendingPathComponent(".fen/plugins.json").path))
+		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".reedlight/planks.json"), encoding: .utf8), planks)
+		XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appendingPathComponent(".reedlight/plugins.json").path))
 		let recent = try c.answer("app:recent", []) as? [[String: Any]]
 		XCTAssertEqual(recent?.first?["name"] as? String, "Law")
 		XCTAssertEqual(recent?.first?["current"] as? Bool, true)
 
 		// An existing planks file is left as it is; opening a fresh plain folder gets Generic planks (existing troves are untouched); a cancelled picker answers false; bad planks are refused.
 		c.answerLater("app:chooseVault", [true, "generic", #"[{"id":"other"}]"#]) { result = $0 }
-		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".fen/planks.json"), encoding: .utf8), planks)
+		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".reedlight/planks.json"), encoding: .utf8), planks)
 		let plain = root.appendingPathComponent("Picked/Plain")
 		try FileManager.default.createDirectory(at: plain, withIntermediateDirectories: true)
 		c.chooseFolder = { done in done(plain) }
 		c.answerLater("app:chooseVault", [false, "generic", planks]) { result = $0 }
 		XCTAssertEqual(try result?.get() as? Bool, true)
-		XCTAssertEqual(try String(contentsOf: plain.appendingPathComponent(".fen/planks.json"), encoding: .utf8), planks)
+		XCTAssertEqual(try String(contentsOf: plain.appendingPathComponent(".reedlight/planks.json"), encoding: .utf8), planks)
 		c.chooseFolder = { done in done(nil) }
 		c.answerLater("app:chooseVault", [false, "generic", planks]) { result = $0 }
 		XCTAssertEqual(try result?.get() as? Bool, false)
@@ -440,14 +440,14 @@ final class ChannelsTests: XCTestCase {
 		c.chooseFolder = { done in done(folder) }
 		let planks = #"{"planks":[],"order":[],"hidden":["core:cite"]}"#
 		var result: Result<Any, Error>?
-		c.answerLater("app:chooseVault", [true, "template", planks, ["Torts/Cases", "Contracts", "../Outside", "/abs", ".fen/x", "a/./b"]]) { result = $0 }
+		c.answerLater("app:chooseVault", [true, "template", planks, ["Torts/Cases", "Contracts", "../Outside", "/abs", ".reedlight/x", "a/./b"]]) { result = $0 }
 		XCTAssertEqual(try result?.get() as? Bool, true)
-		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".fen/planks.json"), encoding: .utf8), planks)
+		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".reedlight/planks.json"), encoding: .utf8), planks)
 		var isDir: ObjCBool = false
 		XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appendingPathComponent("Torts/Cases").path, isDirectory: &isDir) && isDir.boolValue)
 		XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appendingPathComponent("Contracts").path))
 		XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("Picked/Outside").path))
-		XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appendingPathComponent(".fen/x").path))
+		XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appendingPathComponent(".reedlight/x").path))
 		XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appendingPathComponent("a").path))
 		XCTAssertEqual(Channels.safeFolders(["Torts", "Torts/", "a\\b", "C:x", " "]), ["Torts"])
 	}
@@ -464,9 +464,9 @@ final class ChannelsTests: XCTestCase {
 
 	func testSharingHandsOverACopyOfATroveFileAndRefusesTheRest() throws {
 		let folder = root.appendingPathComponent("Picked/Share")
-		try FileManager.default.createDirectory(at: folder.appendingPathComponent(".fen"), withIntermediateDirectories: true)
+		try FileManager.default.createDirectory(at: folder.appendingPathComponent(".reedlight"), withIntermediateDirectories: true)
 		try Data("# Essay".utf8).write(to: folder.appendingPathComponent("Essay.md"))
-		try Data("{}".utf8).write(to: folder.appendingPathComponent(".fen/planks.json"))
+		try Data("{}".utf8).write(to: folder.appendingPathComponent(".reedlight/planks.json"))
 		try FileManager.default.createDirectory(at: folder.appendingPathComponent("Torts"), withIntermediateDirectories: true)
 		let c = channels()
 		c.chooseFolder = { done in done(folder) }
@@ -483,8 +483,8 @@ final class ChannelsTests: XCTestCase {
 		XCTAssertEqual(shared?.text, "# Essay")
 		XCTAssertFalse(shared!.url.path.hasPrefix(folder.path), "the trove file itself was handed over")
 		XCTAssertFalse(FileManager.default.fileExists(atPath: shared!.url.path), "the copy stays after the sheet closed")
-		// Not Fen's own files, not a folder, nothing outside the trove.
-		for path in [".fen/planks.json", "Torts", "../../escape.md", "Missing.md"] {
+		// Not Reedlight's own files, not a folder, nothing outside the trove.
+		for path in [".reedlight/planks.json", "Torts", "../../escape.md", "Missing.md"] {
 			result = nil
 			c.answerLater("app:shareFile", [path]) { result = $0 }
 			XCTAssertThrowsError(try result?.get(), path)
@@ -506,11 +506,11 @@ final class TrovesTests: XCTestCase {
 
 	override func setUpWithError() throws {
 		root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-		for dir in ["example/.fen", "Law", "Medicine", "Documents"] {
+		for dir in ["example/.reedlight", "Law", "Medicine", "Documents"] {
 			try FileManager.default.createDirectory(at: root.appendingPathComponent(dir), withIntermediateDirectories: true)
 		}
-		try "{}".write(to: root.appendingPathComponent("example/.fen/example.json"), atomically: true, encoding: .utf8)
-		suite = "fen-troves-\(UUID().uuidString)"
+		try "{}".write(to: root.appendingPathComponent("example/.reedlight/example.json"), atomically: true, encoding: .utf8)
+		suite = "reedlight-troves-\(UUID().uuidString)"
 		defaults = UserDefaults(suiteName: suite)
 	}
 
@@ -565,10 +565,10 @@ final class TrovesTests: XCTestCase {
 	}
 
 	func testAnOlderExampleIsLeftAloneAndTheNewOneCopiedBesideIt() throws {
-		try #"{"version": 3}"#.write(to: root.appendingPathComponent("example/.fen/example.json"), atomically: true, encoding: .utf8)
+		try #"{"version": 3}"#.write(to: root.appendingPathComponent("example/.reedlight/example.json"), atomically: true, encoding: .utf8)
 		let old = root.appendingPathComponent("Documents/Reedlight example")
-		try FileManager.default.createDirectory(at: old.appendingPathComponent(".fen"), withIntermediateDirectories: true)
-		try "{}".write(to: old.appendingPathComponent(".fen/example.json"), atomically: true, encoding: .utf8)
+		try FileManager.default.createDirectory(at: old.appendingPathComponent(".reedlight"), withIntermediateDirectories: true)
+		try "{}".write(to: old.appendingPathComponent(".reedlight/example.json"), atomically: true, encoding: .utf8)
 		try "old".write(to: old.appendingPathComponent("Start here.md"), atomically: true, encoding: .utf8)
 		let hb = make()
 		let location = try hb.openExample()
@@ -593,7 +593,7 @@ final class TrovesTests: XCTestCase {
 		let docs = URL(fileURLWithPath: "/var/mobile/Containers/Data/Application/ABC/Documents")
 		let say = { (p: String) in Troves.location(of: URL(fileURLWithPath: p), documents: docs, deviceStorage: "On My iPad") }
 		XCTAssertEqual(say("/private/var/mobile/Library/Mobile Documents/com~apple~CloudDocs/Law/Torts"), "iCloud Drive/Law/Torts")
-		XCTAssertEqual(say("/var/mobile/Containers/Data/Application/ABC/Documents/Fen example"), "On My iPad/Fen/Fen example")
+		XCTAssertEqual(say("/var/mobile/Containers/Data/Application/ABC/Documents/Reedlight example"), "On My iPad/Fen/Reedlight example")
 		XCTAssertEqual(say("/private/var/mobile/Containers/Shared/AppGroup/X/File Provider Storage/Notes"), "On My iPad/Notes")
 		XCTAssertEqual(say("/Volumes/USB/Uni/Law/Notes"), "Uni/Law/Notes")
 	}

@@ -1,9 +1,9 @@
 /**
- * The trove's stash/topic tags (see stashes-model.ts), loaded once from `.fen/stashes.json`
+ * The trove's stash/topic tags (see stashes-model.ts), loaded once from `.reedlight/stashes.json`
  * saved on every change, and kept right when folders are renamed,
  * moved or deleted. Changes fire `stashes-changed` on the workspace.
  */
-import { type App, TFolder } from '@fen/api';
+import { type App, TFolder } from '@reedlight/api';
 import { type StashKind, type StashTagMap, deleteStashTags, parseStashTags, renameStashTags } from './stashes-model';
 
 export class StashesStore {

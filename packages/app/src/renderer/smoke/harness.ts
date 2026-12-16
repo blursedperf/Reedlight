@@ -1,5 +1,5 @@
 /** What every smoke check set shares: the check type, the checks a narrow window skips, waiting, key presses and test files. */
-import { type App, defaultJettyKey, Platform } from '@fen/api';
+import { type App, defaultJettyKey, Platform } from '@reedlight/api';
 
 export const splitCells = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|');
 
@@ -164,8 +164,8 @@ export async function enableSuitePlugins(app: App): Promise<void> {
 
 /** When each start-up step ended, in ms after the page began to load (the marks App.start makes). */
 export function startupTimes(): Record<string, number> {
-	const marks = performance.getEntriesByType('mark').filter((m) => m.name.startsWith('fen:'));
-	return Object.fromEntries(marks.map((m) => [m.name.slice('fen:'.length), Math.round(m.startTime)]));
+	const marks = performance.getEntriesByType('mark').filter((m) => m.name.startsWith('reedlight:'));
+	return Object.fromEntries(marks.map((m) => [m.name.slice('reedlight:'.length), Math.round(m.startTime)]));
 }
 
 export type CheckFn = (name: string, fn: () => Promise<CheckResult> | CheckResult) => Promise<void>;

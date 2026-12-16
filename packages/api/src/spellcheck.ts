@@ -13,7 +13,7 @@ import { Events } from './events';
 import { LEGAL_WORDS } from './legal-words';
 import { findAuthorities } from './authorities';
 
-/** Fen's own words and the names of keys, which notes about Fen use: never marked as misspelt. */
+/** Reedlight's own words and the names of keys, which notes about Reedlight use: never marked as misspelt. */
 export const APP_WORDS = ['Reedlight', 'trove', 'troves', 'Ctrl', 'Cmd', 'Esc', 'Alt'];
 
 export const SPELL_LANGUAGES: Record<string, string> = {
@@ -138,7 +138,7 @@ export class Spellchecker extends Events {
 		this.refreshEditors();
 	}
 
-	/** Leave a word alone until Fen restarts. */
+	/** Leave a word alone until Reedlight restarts. */
 	ignore(word: string): void {
 		this.ignored.add(word);
 		this.refreshEditors();

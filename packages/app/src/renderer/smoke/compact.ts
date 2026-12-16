@@ -1,5 +1,5 @@
 /** Smoke checks: the compact (phone) layout, the keyboard toolbar and long-press. */
-import { type App, MarkdownView, Platform } from '@fen/api';
+import { type App, MarkdownView, Platform } from '@reedlight/api';
 import { type CheckFn, keyboardAway, sleep, until } from './harness';
 import { TabsModal } from '../compact';
 import { applyKeyboard } from '../layout-mode';

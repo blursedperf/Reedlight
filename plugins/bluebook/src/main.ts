@@ -1,5 +1,5 @@
 /**
- * Bluebook Citations (21st ed.) built-in plugin for Fen.
+ * Bluebook Citations (21st ed.) built-in plugin for Reedlight.
  * Supports both Whitepages (law review / academic) and Bluepages (practitioner briefs & memos),
  * live citation checking & auto-fixing, next-element suggestions, Table of Authorities,
  * US Letter / A4 paginated preview, Word (.docx) / HTML / PDF export, and Word (.docx) import.
@@ -8,7 +8,7 @@ import type { EditorView } from '@codemirror/view';
 import {
 	type App, type Editor, MarkdownView, Modal, Notice, Plugin, SuggestModal, TFile,
 	type WorkspaceLeaf, exportedNotice, normalizePath,
-} from '@fen/api';
+} from '@reedlight/api';
 import { withTableOfAuthorities } from './bluebook/authorities';
 import { suggestNext } from './bluebook/citation';
 import { analyseDocument, fixAll } from './bluebook/document';

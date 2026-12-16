@@ -7,7 +7,7 @@
  * Esc goes back to the list of kinds. The AGLC4 plugin's tools (problems, bibliography, page preview)
  * are listed too.
  */
-import { AUTHORITIES_FILE, type App, CITATION_STYLES, type CitationStyle, type JettyPlank, Notice, type Source, type SourceKind, type TFile, addToAuthorities, citationHtml, citationText, footnoteChanges, planCitation } from '@fen/api';
+import { AUTHORITIES_FILE, type App, CITATION_STYLES, type CitationStyle, type JettyPlank, Notice, type Source, type SourceKind, type TFile, addToAuthorities, citationHtml, citationText, footnoteChanges, planCitation } from '@reedlight/api';
 import type { Jetty } from '../jetty';
 import { currentNote, empty, row, section } from './common';
 

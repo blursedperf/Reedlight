@@ -1,5 +1,5 @@
 /** Next-element EditorSuggest popup and source-template / suggestion modals for Bluebook citations. */
-import { type App, type Editor, type EditorPosition, EditorSuggest, type EditorSuggestContext, type EditorSuggestTriggerInfo, SuggestModal, type TFile } from '@fen/api';
+import { type App, type Editor, type EditorPosition, EditorSuggest, type EditorSuggestContext, type EditorSuggestTriggerInfo, SuggestModal, type TFile } from '@reedlight/api';
 import type { EditorView } from '@codemirror/view';
 import { type Suggestion, suggestNext } from '../bluebook/citation';
 import { MATERIALS, type Material } from '../bluebook/materials';

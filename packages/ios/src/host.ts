@@ -1,12 +1,12 @@
 /**
- * The iOS host bridge: window.fen over the native shell's message handler. Channel names are the desktop's IPC
+ * The iOS host bridge: window.reedlight over the native shell's message handler. Channel names are the desktop's IPC
  * channels (packages/app/src/main/preload.ts is the reference for each call). JavaScript asks native with
- * `webkit.messageHandlers.fen.postMessage({ channel, args })`, which answers with a promise; native tells
- * JavaScript of events by calling `window.__fenNative.emit(name, payload)`.
+ * `webkit.messageHandlers.reedlight.postMessage({ channel, args })`, which answers with a promise; native tells
+ * JavaScript of events by calling `window.__reedlightNative.emit(name, payload)`.
  *
- * Bytes cross the bridge as base64. Large media never does: the page loads it from fen://app/vault/.
+ * Bytes cross the bridge as base64. Large media never does: the page loads it from reedlight://app/vault/.
  */
-import type { HostBridge, HostConflict, HostFs, HostFsEvent, HostPluginInfo, HostStat } from '@fen/api';
+import type { HostBridge, HostConflict, HostFs, HostFsEvent, HostPluginInfo, HostStat } from '@reedlight/api';
 import { genericPlanks, genericPluginsFile, parsePlanksConfig, safeFolders } from '../../app/src/renderer/jetty/planks-model';
 import { todayIso, welcomeLayoutFile, welcomeNote } from '../../app/src/renderer/welcome-note';
 
@@ -29,7 +29,7 @@ interface WebkitHandler { postMessage(message: unknown): Promise<unknown> }
 
 /** The native side, through WKScriptMessageHandlerWithReply. */
 export function webkitNative(): Native {
-	const handler = (globalThis as { webkit?: { messageHandlers?: { fen?: WebkitHandler } } }).webkit?.messageHandlers?.fen;
+	const handler = (globalThis as { webkit?: { messageHandlers?: { reedlight?: WebkitHandler } } }).webkit?.messageHandlers?.reedlight;
 	if (!handler) throw new Error('The native bridge is not available');
 	return (channel, ...args) => handler.postMessage({ channel, args });
 }
@@ -68,8 +68,8 @@ export function fromBase64(b64: string): Uint8Array {
 const toBuffer = (u8: Uint8Array): ArrayBuffer => u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength) as ArrayBuffer;
 
 /**
- * Native's errors arrive as text. One it codes (`conflict: …`, a file that changed on disk since Fen read it)
- * becomes an Error with that `code`, as the renderer expects (isConflict in @fen/api).
+ * Native's errors arrive as text. One it codes (`conflict: …`, a file that changed on disk since Reedlight read it)
+ * becomes an Error with that `code`, as the renderer expects (isConflict in @reedlight/api).
  */
 export function hostError(e: unknown): unknown {
 	const message = e instanceof Error ? e.message : typeof e === 'string' ? e : null;
@@ -106,7 +106,7 @@ export function nativeFs(native: Native): HostFs {
 }
 
 /**
- * window.fen for iOS. The trove is a folder native opened (from the folder picker, the recent list or the
+ * window.reedlight for iOS. The trove is a folder native opened (from the folder picker, the recent list or the
  * example), and every fs call goes to native, which checks the path. `vault.path` is where the folder is, in
  * words ("iCloud Drive/Law"): native keeps the folder's bookmark under it.
  */
@@ -153,7 +153,7 @@ export function createHost(native: Native, info: HostInfo, events: NativeEvents)
 			forgetVault: (path) => call('app:forgetVault', path),
 			openExample: () => call('app:openExample'),
 			// Native shows the folder picker; a new Generic trove (or a brand-new folder opened for the first time) gets
-			// Generic planks, written by native as on desktop. A template sends its planks (read again, so only what Fen
+			// Generic planks, written by native as on desktop. A template sends its planks (read again, so only what Reedlight
 			// understands) and the folders to make. A new trove also gets the welcome note, written by native when it has no notes,
 			// and opens at it; a new Generic trove starts with Tasks and Daily Planner turned on.
 			chooseVault: (create, layout) => {

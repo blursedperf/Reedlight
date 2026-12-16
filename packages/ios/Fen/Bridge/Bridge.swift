@@ -2,14 +2,14 @@ import Foundation
 import WebKit
 
 /**
- * window.fen's native side: `webkit.messageHandlers.fen.postMessage({ channel, args })` from the page, answered
- * by Channels. Only the main frame of fen://app is answered. Work runs off the main thread, except the clipboard,
+ * window.reedlight's native side: `webkit.messageHandlers.reedlight.postMessage({ channel, args })` from the page, answered
+ * by Channels. Only the main frame of reedlight://app is answered. Work runs off the main thread, except the clipboard,
  * which UIKit wants on it.
  */
 final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
-	static let name = "fen"
+	static let name = "reedlight"
 	let channels: Channels
-	private let queue = DispatchQueue(label: "fen.bridge", qos: .userInitiated, attributes: .concurrent)
+	private let queue = DispatchQueue(label: "reedlight.bridge", qos: .userInitiated, attributes: .concurrent)
 
 	init(channels: Channels) {
 		self.channels = channels
@@ -17,7 +17,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 
 	func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
 		let origin = message.frameInfo.securityOrigin
-		guard message.frameInfo.isMainFrame, origin.protocol == "fen", origin.host == "app" else {
+		guard message.frameInfo.isMainFrame, origin.protocol == "reedlight", origin.host == "app" else {
 			replyHandler(nil, "Refused")
 			return
 		}
@@ -46,11 +46,11 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 }
 
 extension WKWebView {
-	/** Tell the page of an event: window.__fenNative.emit(name, payload), which only calls registered handlers. */
+	/** Tell the page of an event: window.__reedlightNative.emit(name, payload), which only calls registered handlers. */
 	func emitFenEvent(_ name: String, _ payload: Any = NSNull()) {
 		guard let n = try? JSONSerialization.data(withJSONObject: name, options: .fragmentsAllowed),
 			let p = try? JSONSerialization.data(withJSONObject: payload, options: .fragmentsAllowed) else { return }
-		let js = "window.__fenNative && window.__fenNative.emit(\(String(decoding: n, as: UTF8.self)), \(String(decoding: p, as: UTF8.self)))"
+		let js = "window.__reedlightNative && window.__reedlightNative.emit(\(String(decoding: n, as: UTF8.self)), \(String(decoding: p, as: UTF8.self)))"
 		evaluateJavaScript(js, completionHandler: nil)
 	}
 }

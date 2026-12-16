@@ -1,7 +1,7 @@
 /**
  * The core Jetty planks, Mod+1 to Mod+6, and the "@" search over the open note's authorities.
  */
-import { type App, findAuthorities, nextOccurrence } from '@fen/api';
+import { type App, findAuthorities, nextOccurrence } from '@reedlight/api';
 import type { Jetty } from './jetty';
 import { AuthorityStore } from './authority-store';
 import { registerMentionAction } from './actions';

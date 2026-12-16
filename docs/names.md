@@ -21,16 +21,16 @@ has landed (its *Status* says *done*):
 
 | Thing | Visible name now | Code name now | New name (visible / code) | Earlier names, all to go | Step | Status |
 |---|---|---|---|---|---|---|
-| The app | Reedlight | `fen` (`@fen/*`, `window.fen`, `fen://app/`, `FEN_*`) | Reedlight / `reedlight` (`@reedlight/*`, `window.reedlight`, `reedlight://app/`, `REEDLIGHT_*`) | Quire, Docketeer, Caselore, Obiterism, Fen | 2.1, 4.6 | 2.1 done (no aliases for the old names) |
-| CSS tokens | | `--fen-*` | `--rl-*` | `--ob-*`, `--doom-*` | 2.4, 4.6 | 2.4 done (no fallbacks) |
-| Settings folder and file | | `…/Fen/fen.json`, `Fen Dev` | `…/Reedlight/settings.json`, `Reedlight Dev` | `Obiterism`, `Caselore`, `Docketeer`, `Quire`; `obiterism.json`, `quire.json` | 2.2, 4.6, 5.1 | 2.2 done (nothing copied from old folders) |
+| The app | Reedlight | `reedlight` (`@reedlight/*`, `window.reedlight`, `reedlight://app/`, `REEDLIGHT_*`) | | Quire, Docketeer, Caselore, Obiterism, Fen | 2.1, 4.6 | done in the repo; the platform ids below are Phase 5 |
+| CSS tokens | | `--rl-*` | | `--fen-*`, `--ob-*`, `--doom-*` | 2.4, 4.6 | done |
+| Settings folder and file | | `…/Fen/settings.json`, `Fen Dev` | `…/Reedlight/settings.json`, `Reedlight Dev` | `Obiterism`, `Caselore`, `Docketeer`, `Quire`; `fen.json`, `obiterism.json`, `quire.json` | 2.2, 4.6, 5.1 | the file is done (4.6); the folder is 5.1 |
 | A folder of notes | trove | `trove` (`app.trove`, `troves.ts`, `TroveFS`, `--trove=`) | | homebase, pond | 4.4 | done (the website's *Why* page still tells its story with ponds) |
-| Its config folder | | `.fen/` | `.reedlight/` | `.obiterism/`, `.quire/` | 2.2, 4.6 | 2.2 done (old folders ignored) |
+| Its config folder | | `.reedlight/` | | `.fen/`, `.obiterism/`, `.quire/` | 2.2, 4.6 | done |
 | The tray | Jetty | `jetty` (`Jetty`, `jetty/`, `jetty-*` CSS, `app:jetty*`) | | Docket | 4.1 | done |
 | Its sections | plank | `plank` (`JettyPlank`, `registerJettyPlank`, `planks.json`) | | panel | 4.2 | done |
 | Top folders you mark | stash | `stash` (`stashes.json`, `core:stashes`, `STASH_LABELS`) | | subject, unit | 2.2, 4.3 | done |
 | The tasks plugin | Tasks | `tasks` (`plugins/tasks`, plank `tasks:tasks`) | | Task Docket | 4.5 | done |
-| Locked notes | | `fen-locked`, AAD `fen-note-v3` | `reedlight-locked`, AAD `reedlight-note-v1` (one format) | the v1 and v2 formats | 2.3, 4.6 | 2.3 done (only the current format is read) |
+| Locked notes | | `reedlight-locked`, `reedlight-encrypted v1`, AAD `reedlight-note-v1` | | `fen-locked` and the earlier formats | 2.3, 4.6 | done |
 | Linux package and command | | `fen` | `reedlight` | `quire`, `docketeer`, `caselore`, `obiterism` | 2.6, 5.2 | 2.6 done (no replaces list) |
 | Desktop app id | | `io.github.blursedperf.fen` | `io.github.blursedperf.reedlight` | | 5.3 | to do |
 | iOS bundle id and iCloud container | | `io.github.blursedperf.fen`, `iCloud.io.github.blursedperf.fen` | `io.github.blursedperf.reedlight`, `iCloud.io.github.blursedperf.reedlight` | `…obiterism` container | 2.2, 5.4 | 2.2 done (the Mac no longer looks there) |

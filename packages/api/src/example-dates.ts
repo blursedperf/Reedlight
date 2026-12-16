@@ -4,7 +4,7 @@
  * day: so its tasks, deadlines and reviews fall around whenever someone first tries it.
  */
 
-/** The file that marks a folder as Fen's example trove. */
+/** The file that marks a folder as Reedlight's example trove. */
 export const EXAMPLE_MARKER_FILE = 'example.json';
 
 const TOKEN = /\{\{example-date:([+-]?\d{1,4})\}\}/g;

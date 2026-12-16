@@ -3,9 +3,9 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
 	resolve: {
-		// Tests run outside the app: they use a stand-in for the parts of @fen/api they touch.
+		// Tests run outside the app: they use a stand-in for the parts of @reedlight/api they touch.
 		alias: {
-			"@fen/api": fileURLToPath(new URL("../../test/api-stub.ts", import.meta.url)),
+			"@reedlight/api": fileURLToPath(new URL("../../test/api-stub.ts", import.meta.url)),
 		},
 	},
 	test: {

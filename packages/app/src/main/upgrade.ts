@@ -1,5 +1,5 @@
 /**
- * Fen is upgraded by hand: people download the new version and replace the old app. So the first launch of
+ * Reedlight is upgraded by hand: people download the new version and replace the old app. So the first launch of
  * a new version does the upgrade's work itself: it keeps a copy of the app-wide settings from before, records the
  * version, and tells the page so it can say what changed. Opening an older copy after a newer one is noticed too,
  * and the newer version's record is kept. Notes are never touched here: they live in the user's own troves.
@@ -48,14 +48,14 @@ export async function checkLaunch(dir: string, config: Record<string, unknown>, 
 	return { kind: 'upgrade', from: last, backup, save: true };
 }
 
-/** Copy the settings file into Backups/ as "fen-<version>.json", then keep only the newest copies. */
+/** Copy the settings file into Backups/ as "settings-<version>.json", then keep only the newest copies. */
 async function backUpSettings(dir: string, version: string, note?: string): Promise<string | undefined> {
 	const from = path.join(dir, CONFIG_NAME);
 	if (!existsSync(from)) return undefined;
 	const backups = path.join(dir, BACKUPS_DIR);
 	await fsp.mkdir(backups, { recursive: true });
 	const safe = (s: string) => s.replace(/[^\w.-]+/g, '_');
-	let to = path.join(backups, `fen-${safe(version)}${note ? `-${safe(note)}` : ''}.json`);
+	let to = path.join(backups, `settings-${safe(version)}${note ? `-${safe(note)}` : ''}.json`);
 	for (let n = 2; existsSync(to); n++) to = to.replace(/(?: \(\d+\))?\.json$/, ` (${n}).json`);
 	await fsp.copyFile(from, to, fsp.constants.COPYFILE_EXCL);
 	// The copy's time is when it was made (macOS keeps the original's when it clones a file).
@@ -63,7 +63,7 @@ async function backUpSettings(dir: string, version: string, note?: string): Prom
 	await fsp.utimes(to, now, now);
 	const files = [];
 	for (const name of await fsp.readdir(backups)) {
-		const m = /^fen-(.*)\.json$/.exec(name);
+		const m = /^settings-(.*)\.json$/.exec(name);
 		if (!m) continue;
 		const p = path.join(backups, name);
 		files.push({ p, version: m[1]!, time: (await fsp.stat(p)).mtimeMs });

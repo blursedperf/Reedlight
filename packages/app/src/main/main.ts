@@ -1,5 +1,5 @@
 /**
- * Fen main process: windows, trove file access (refused outside the trove), file watching, and the
+ * Reedlight main process: windows, trove file access (refused outside the trove), file watching, and the
  * offline guarantees — every network request is cancelled, navigation and new windows are refused, and
  * no permission is ever granted.
  */
@@ -32,7 +32,7 @@ const SMOKE = process.argv.includes('--smoke') || SHOTS || BENCH;
  */
 const FROM_SOURCE = !app.isPackaged;
 app.setPath('userData', path.join(app.getPath('appData'), FROM_SOURCE ? `${USER_DATA_NAME} Dev` : USER_DATA_NAME));
-const ALLOWED_SCHEMES = ['fen:', 'devtools:', 'data:', 'blob:', 'chrome-extension:'];
+const ALLOWED_SCHEMES = ['reedlight:', 'devtools:', 'data:', 'blob:', 'chrome-extension:'];
 
 // -------------------------------------------------------------------------------------------------
 // Offline: switch off Chromium's background traffic before anything starts.
@@ -48,7 +48,7 @@ app.commandLine.appendSwitch('no-proxy-server');
 if (SMOKE) app.commandLine.appendSwitch('ozone-platform', 'headless');
 
 protocol.registerSchemesAsPrivileged([
-	{ scheme: 'fen', privileges: { standard: true, secure: true, supportFetchAPI: false, corsEnabled: false, stream: true, codeCache: true } },
+	{ scheme: 'reedlight', privileges: { standard: true, secure: true, supportFetchAPI: false, corsEnabled: false, stream: true, codeCache: true } },
 ]);
 
 // -------------------------------------------------------------------------------------------------
@@ -105,7 +105,7 @@ async function resolvePath(rel: unknown): Promise<string> {
 	return resolveInside(vaultRoot, vaultReal, rel);
 }
 
-/** Whether `p` is a trove the person chose before: the open one, a recent one, or one in Fen's iCloud folder. */
+/** Whether `p` is a trove the person chose before: the open one, a recent one, or one in Reedlight's iCloud folder. */
 function knownTrove(p: unknown): boolean {
 	if (typeof p !== 'string' || !p || p.includes('\0')) return false;
 	const resolved = path.resolve(p);
@@ -157,7 +157,7 @@ async function atomicWrite(abs: string, data: string | Buffer, append = false) {
 	} else {
 		// A temporary name of its own per write: two saves of the same file at once (two settings changed
 		// together) must not share one, or the second rename finds it gone. The last write wins, whole.
-		const tmp = path.join(path.dirname(abs), `.${path.basename(abs)}.${process.pid}.${++writeCount}.fen-tmp`);
+		const tmp = path.join(path.dirname(abs), `.${path.basename(abs)}.${process.pid}.${++writeCount}.reedlight-tmp`);
 		try {
 			await fsp.writeFile(tmp, data);
 			await withRetry(() => fsp.rename(tmp, abs));
@@ -240,7 +240,7 @@ function registerIpc() {
 		if (!win || process.platform === 'darwin' || config.windowFrame === 'native' || SMOKE) return;
 		try { win.setTitleBarOverlay({ color: c.color, symbolColor: c.symbol, height: TITLE_BAR_HEIGHT - 1 }); } catch { /* no overlay */ }
 	});
-	// Restart Fen (for settings read when the window is made).
+	// Restart Reedlight (for settings read when the window is made).
 	handle('app:relaunch', () => { if (SMOKE) return; app.relaunch(); app.exit(0); });
 	handle('fs:tree', async (rel: string) => tree(await resolvePath(rel)));
 	handle('fs:stat', async (rel: string) => statOf(await resolvePath(rel)));
@@ -301,7 +301,7 @@ function registerIpc() {
 		};
 		await scan(BUILTIN_PLUGINS, 'builtin');
 		if (vaultRoot) {
-			await scan(path.join(vaultRoot, '.fen', 'plugins'), 'vault');
+			await scan(path.join(vaultRoot, '.reedlight', 'plugins'), 'vault');
 		}
 		return out;
 	});
@@ -352,13 +352,13 @@ function registerIpc() {
 		const p = r.filePaths[0];
 		if (r.canceled || !p) return false;
 		// A new trove starts with the layout chosen (Generic by default, or a template; Legal leaves all built-in planks shown).
-		// Opening a plain folder that has never been a Fen trove before also starts with Generic planks.
+		// Opening a plain folder that has never been a Reedlight trove before also starts with Generic planks.
 		if (create) {
 			const chosen = layout === undefined ? 'generic' : layout;
 			if (chosen === 'generic' || (!!chosen && typeof chosen === 'object')) await applyTroveLayout(p, chosen as Parameters<typeof applyTroveLayout>[1]);
 			// Generic starts with the Tasks and Daily planks' plugins on.
 			if (chosen === 'generic') await writeGenericPlugins(p).catch((e: unknown) => console.error('Could not turn on the starting plugins', e));
-			// Every new trove starts with a note on how to use Fen, open, unless its folder has notes already.
+			// Every new trove starts with a note on how to use Reedlight, open, unless its folder has notes already.
 			if (await writeWelcomeNote(p).catch((e: unknown) => { console.error('Could not write the welcome note', e); return false; })) {
 				await openWelcomeAtStart(p).catch((e: unknown) => console.error('Could not open the welcome note', e));
 			}
@@ -369,7 +369,7 @@ function registerIpc() {
 		return true;
 	});
 	handle('app:openVault', async (p: string) => {
-		// Only a trove the person chose before: one in the recent list or Fen's iCloud folder (the picker adds new ones).
+		// Only a trove the person chose before: one in the recent list or Reedlight's iCloud folder (the picker adds new ones).
 		if (!knownTrove(p)) return false;
 		if (!(await statOf(p))) return false;
 		await openVaultAndReload(p);
@@ -410,7 +410,7 @@ function registerIpc() {
 	// The fonts installed on this computer (read from the font folders once), for the font settings.
 	handle('app:fonts', () => fontsOnce());
 	// Export to PDF: the renderer gives a whole HTML page (the note drawn for print); a hidden window that runs no
-	// scripts lays it out and prints it. Its pictures and fonts come from fen:// like the app's; nothing else loads.
+	// scripts lays it out and prints it. Its pictures and fonts come from reedlight:// like the app's; nothing else loads.
 	handle('app:printToPdf', async (html: string, options?: { landscape?: boolean; pageSize?: string }) => {
 		if (typeof html !== 'string' || html.length > 50_000_000) throw new Error('Nothing to print');
 		const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
@@ -422,7 +422,7 @@ function registerIpc() {
 		try {
 			page.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 			page.webContents.on('will-navigate', (e) => e.preventDefault());
-			await page.loadURL(`fen://app/print/${id}.html`);
+			await page.loadURL(`reedlight://app/print/${id}.html`);
 			const size = ['A4', 'Letter', 'Legal', 'A3', 'A5'].includes(String(options?.pageSize)) ? String(options!.pageSize) : 'A4';
 			const pdf = await page.webContents.printToPDF({
 				pageSize: size as 'A4', landscape: !!options?.landscape, printBackground: true, preferCSSPageSize: true,
@@ -450,7 +450,7 @@ function registerIpc() {
 	// Screenshot mode: the renderer asks for a capture of the window as it is now.
 	ipcMain.handle('smoke:capture', async (_e, name: string) => {
 		if (!SMOKE || !win || !/^[a-z0-9-]+$/.test(name)) return null;
-		const dir = process.env.FEN_SMOKE_OUT ?? os.tmpdir();
+		const dir = process.env.REEDLIGHT_SMOKE_OUT ?? os.tmpdir();
 		await fsp.mkdir(dir, { recursive: true });
 		const file = path.join(dir, `${name}.png`);
 		await fsp.writeFile(file, (await captureFrame()).toPNG());
@@ -465,7 +465,7 @@ async function openVaultAndReload(p: string) {
 }
 
 // -------------------------------------------------------------------------------------------------
-// Serving the app, plugins and trove files (pictures, PDFs, media: see trove-files.ts) over fen://app/
+// Serving the app, plugins and trove files (pictures, PDFs, media: see trove-files.ts) over reedlight://app/
 
 const MIME: Record<string, string> = {
 	'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -491,7 +491,7 @@ async function serve(abs: string, extraHeaders: Record<string, string> = {}): Pr
 }
 
 function registerProtocol() {
-	protocol.handle('fen', async (req) => {
+	protocol.handle('reedlight', async (req) => {
 		const url = new URL(req.url);
 		if (url.host !== 'app') return new Response('Not found', { status: 404 });
 		let parts: string[];
@@ -509,7 +509,7 @@ function registerProtocol() {
 			if (html === undefined) return new Response('Not found', { status: 404 });
 			return new Response(html, { headers: {
 				'content-type': 'text/html; charset=utf-8',
-				'content-security-policy': "default-src 'none'; img-src fen: data: blob:; style-src 'unsafe-inline' fen:; font-src fen: data:; script-src 'none'; form-action 'none'; base-uri 'none'",
+				'content-security-policy': "default-src 'none'; img-src reedlight: data: blob:; style-src 'unsafe-inline' reedlight:; font-src reedlight: data:; script-src 'none'; form-action 'none'; base-uri 'none'",
 			} });
 		}
 		if (parts[0] === 'plugins' && parts.length === 3) {
@@ -520,7 +520,7 @@ function registerProtocol() {
 			// A trove's own plugins only once the trove is trusted on this device (app:setTroveTrusted): the page checks too,
 			// but this way nothing in it can load an untrusted trove's code by URL.
 			if (vaultRoot && troveTrusted(vaultRoot)) {
-				const abs = await resolvePath(`.fen/plugins/${id}/${file}`).catch(() => null);
+				const abs = await resolvePath(`.reedlight/plugins/${id}/${file}`).catch(() => null);
 				if (abs && existsSync(abs)) return serve(abs);
 			}
 			return new Response('Not found', { status: 404 });
@@ -559,13 +559,13 @@ function lockDown() {
 	ses.setPermissionCheckHandler(() => false);
 	// Electron downloads spelling dictionaries from the web; turn spellcheck off rather than go online.
 	ses.setSpellCheckerEnabled(false);
-	ses.setSpellCheckerDictionaryDownloadURL('fen://app/no-dictionaries/');
+	ses.setSpellCheckerDictionaryDownloadURL('reedlight://app/no-dictionaries/');
 	ses.on('will-download', (e) => e.preventDefault());
 
 	app.on('web-contents-created', (_e, contents) => {
 		contents.setWindowOpenHandler(() => ({ action: 'deny' }));
-		contents.on('will-navigate', (e, url) => { if (!url.startsWith('fen://app/')) e.preventDefault(); });
-		contents.on('will-redirect', (e, url) => { if (!url.startsWith('fen://app/')) e.preventDefault(); });
+		contents.on('will-navigate', (e, url) => { if (!url.startsWith('reedlight://app/')) e.preventDefault(); });
+		contents.on('will-redirect', (e, url) => { if (!url.startsWith('reedlight://app/')) e.preventDefault(); });
 		contents.on('will-attach-webview', (e) => e.preventDefault());
 	});
 }
@@ -591,7 +591,7 @@ function beforeQuit(contents: WebContents): Promise<void> {
 }
 
 function createWindow() {
-	// The title bar: hidden by default, the window buttons drawn over Fen's top bar (the Jetty bar), as Obsidian
+	// The title bar: hidden by default, the window buttons drawn over Reedlight's top bar (the Jetty bar), as Obsidian
 	// does. "native" keeps the system's. Read when the window is made, so a change applies on restart.
 	const frameless = config.windowFrame !== 'native' && !SMOKE;
 	win = new BrowserWindow({
@@ -657,7 +657,7 @@ function createWindow() {
 			smokeConsole.push({ level, message });
 		});
 	}
-	void win.loadURL('fen://app/index.html');
+	void win.loadURL('reedlight://app/index.html');
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -665,8 +665,8 @@ function createWindow() {
 
 const smokeConsole: { level: string; message: string }[] = [];
 /** Text that must never be logged: in a test note, and typed as a search by the smoke test. */
-const PRIVATE_MARKER = 'FEN-PRIVATE-7731';
-const PRIVATE_QUERY = 'FEN-QUERY-5521';
+const PRIVATE_MARKER = 'REEDLIGHT-PRIVATE-7731';
+const PRIVATE_QUERY = 'REEDLIGHT-QUERY-5521';
 
 async function finishSmoke(report: Record<string, unknown>) {
 	let exitCode = report.ok ? 0 : 1;
@@ -675,7 +675,7 @@ async function finishSmoke(report: Record<string, unknown>) {
 		let mainFetchBlocked = false;
 		try { await session.defaultSession.fetch('https://example.com/'); } catch { mainFetchBlocked = true; }
 		// The screenshot is for review, not a check: a capture that fails (some CI GPUs) is reported only.
-		let shot: string | null = path.join(process.env.FEN_SMOKE_OUT ?? os.tmpdir(), 'fen-smoke.png');
+		let shot: string | null = path.join(process.env.REEDLIGHT_SMOKE_OUT ?? os.tmpdir(), 'reedlight-smoke.png');
 		let screenshotError: string | null = null;
 		try {
 			if (win) await fsp.writeFile(shot, (await captureFrame()).toPNG());
@@ -696,7 +696,7 @@ async function finishSmoke(report: Record<string, unknown>) {
 		if (!settingsUntouched) exitCode = 1;
 		const out = { ...report, startupMain, mainFetchBlocked, mediaRanges, settingsUntouched, logsClean, logLeaks: leaks.length, blockedRequests: blocked, consoleErrors: errors.map((m) => m.message), screenshot: shot, screenshotError };
 		if (!mainFetchBlocked) exitCode = 1;
-		console.log(`FEN_SMOKE ${JSON.stringify(out, null, 2)}`);
+		console.log(`REEDLIGHT_SMOKE ${JSON.stringify(out, null, 2)}`);
 	} catch (e) {
 		console.error(e);
 		exitCode = 1;
@@ -730,7 +730,7 @@ async function captureFrame(): Promise<Electron.NativeImage> {
 
 async function smokeVault(): Promise<string> {
 	// A fixed trove name, so screenshots are the same from run to run.
-	const dir = path.join(await fsp.mkdtemp(path.join(os.tmpdir(), 'fen-smoke-')), 'Reedlight demo');
+	const dir = path.join(await fsp.mkdtemp(path.join(os.tmpdir(), 'reedlight-smoke-')), 'Reedlight demo');
 	await fsp.mkdir(dir);
 	await fsp.writeFile(path.join(dir, 'Welcome.md'), '# Welcome\n\nA note with a [[Second note]] link.[^1]\n\n[^1]: A footnote.\n');
 	await fsp.writeFile(path.join(dir, 'Second note.md'), '---\ntags: [test]\n---\n\n# Second\n\nBack to [[Welcome]].\n');

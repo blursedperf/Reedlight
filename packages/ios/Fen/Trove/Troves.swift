@@ -28,15 +28,15 @@ final class Troves {
 	/** Its folder name in a path, as the system writes it. */
 	static let cloudFolderName = "iCloud~io~github~blursedperf~fen"
 	/** Saved trove places name the app's folders "Fen", as they did before the app became Reedlight: they stay, so saved troves still match (the page shows them as Reedlight). */
-	static let cloudLocation = "iCloud Drive/Fen"
+	static let cloudLocation = "iCloud Drive/Reedlight"
 
 	static let exampleName = "Reedlight example"
-	static let exampleMarker = ".fen/example.json"
+	static let exampleMarker = ".reedlight/example.json"
 	static let maxRecent = 12
 
 	private let defaults: UserDefaults
 	private let key: String
-	/** The app's Documents folder (where the example goes; Files shows it under "On My iPad › Fen"). */
+	/** The app's Documents folder (where the example goes; Files shows it under "On My iPad › Reedlight"). */
 	let documents: URL
 	/** The example trove in the app bundle. */
 	let exampleSource: URL

@@ -6,7 +6,7 @@ import {
 	SettingDefinition,
 	SettingDefinitionGroup,
 	SettingDefinitionItem,
-} from "@fen/api";
+} from "@reedlight/api";
 import PomodoroFlashcardsPlugin from "./main";
 import { PluginSettings } from "./types";
 

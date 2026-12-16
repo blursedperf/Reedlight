@@ -8,7 +8,7 @@ import type { EditorView } from '@codemirror/view';
 import {
 	type App, type JettyPlank, type JettyPlankUI, type OpenWhere, type SearchResult,
 	DEFAULT_CONFIG, MarkdownView, Menu, Notice, Platform, TFile, clampHeight, contextPlank, formatHotkey, groupResults, isPluginPrefix, mergeResults, parsePrefix, pointerMoved, setIcon, topModal,
-} from '@fen/api';
+} from '@reedlight/api';
 
 import { noteActions } from './actions';
 import { empty, row, section } from './planks/common';
@@ -102,7 +102,7 @@ export class Jetty {
 		};
 		syncHandleTitle();
 		handleBtn.addEventListener('click', () => { if (this.opened) this.close(true); else this.open(); });
-		// ↓ from the handle to the tabs below it; ↑ from a tab (the workspace's fen-tabs-up) to the Jetty: its search
+		// ↓ from the handle to the tabs below it; ↑ from a tab (the workspace's reedlight-tabs-up) to the Jetty: its search
 		// field when it is open along the top, else this handle.
 		handleBtn.addEventListener('keydown', (e) => {
 			if (e.key !== 'ArrowDown' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -110,7 +110,7 @@ export class Jetty {
 			const tab = (leaf as { tabHeaderEl?: HTMLElement } | null)?.tabHeaderEl;
 			if (tab && tab.getClientRects().length) { e.preventDefault(); tab.focus(); }
 		});
-		document.addEventListener('fen-tabs-up', (e) => {
+		document.addEventListener('reedlight-tabs-up', (e) => {
 			if (this.isSidebar) return;
 			if (this.opened) { e.preventDefault(); this.focusZone('input'); return; }
 			if (handleBtn.getClientRects().length) { e.preventDefault(); handleBtn.focus(); }
@@ -735,7 +735,7 @@ export class Jetty {
 		el.addClass('is-reorderable');
 		el.addEventListener('dragstart', (e) => {
 			this.dragged = r;
-			e.dataTransfer?.setData('text/x-fen-reorder', `${ro.group}:${ro.index}`);
+			e.dataTransfer?.setData('text/x-reedlight-reorder', `${ro.group}:${ro.index}`);
 			if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
 			el.addClass('is-dragging');
 		});
@@ -773,7 +773,7 @@ export class Jetty {
 			tab.draggable = true;
 			tab.addEventListener('dragstart', (e) => {
 				this.draggingPlankId = p.id;
-				e.dataTransfer?.setData('text/x-fen-plank', p.id);
+				e.dataTransfer?.setData('text/x-reedlight-plank', p.id);
 				if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
 				tab.addClass('is-dragging');
 				if (!this.isSidebar) this.onPlankDragStart?.(p.id);
@@ -784,7 +784,7 @@ export class Jetty {
 				this.onPlankDragEnd?.();
 			});
 			tab.addEventListener('contextmenu', (e) => { if (!this.isSidebar) this.onTabContextMenu?.(e, p.id); });
-			const isPlankDrag = (e: DragEvent) => !!this.draggingPlankId || !!e.dataTransfer?.types.includes('text/x-fen-plank');
+			const isPlankDrag = (e: DragEvent) => !!this.draggingPlankId || !!e.dataTransfer?.types.includes('text/x-reedlight-plank');
 			tab.addEventListener('dragenter', (e) => {
 				if (!isPlankDrag(e)) return;
 				e.preventDefault();
@@ -799,7 +799,7 @@ export class Jetty {
 			tab.addEventListener('dragleave', (e) => { if (!tab.contains(e.relatedTarget as Node | null)) tab.removeClass('is-drop-target'); });
 			tab.addEventListener('drop', (e) => {
 				tab.removeClass('is-drop-target');
-				const id = e.dataTransfer?.getData('text/x-fen-plank') || this.draggingPlankId;
+				const id = e.dataTransfer?.getData('text/x-reedlight-plank') || this.draggingPlankId;
 				this.draggingPlankId = null;
 				if (!id || id === p.id) return;
 				e.preventDefault();

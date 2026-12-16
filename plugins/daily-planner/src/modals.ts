@@ -1,4 +1,4 @@
-import { type App, Modal, Notice, Setting, type TextComponent } from '@fen/api';
+import { type App, Modal, Notice, Setting, type TextComponent } from '@reedlight/api';
 import { formatLongDate, isoDate, minutesToTime, timeToMinutes } from './dates';
 import type DailyPlannerPlugin from './main';
 

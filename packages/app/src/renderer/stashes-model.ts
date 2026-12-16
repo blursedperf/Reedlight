@@ -1,5 +1,5 @@
 /**
- * Which folders the Stashes plank lists: stashes and the topics inside them. Kept by path in `.fen/stashes.json`
+ * Which folders the Stashes plank lists: stashes and the topics inside them. Kept by path in `.reedlight/stashes.json`
  * ({ "Torts": "stash", "Torts/Negligence": "topic" }); the folders themselves are untouched. Pure functions
  * here (paths only), tested on their own; the store that loads and saves them is stashes-store.ts.
  */

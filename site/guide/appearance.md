@@ -57,8 +57,8 @@ A touch screen has a density of its own (Spacious unless you choose).
 Themes and CSS snippets are files in your trove:
 
 ```
-<trove>/.fen/themes/<name>/theme.css
-<trove>/.fen/snippets/<name>.css
+<trove>/.reedlight/themes/<name>/theme.css
+<trove>/.reedlight/snippets/<name>.css
 ```
 
 **Create theme** writes a starter `theme.css` with every colour explained, and selects it; after editing, press

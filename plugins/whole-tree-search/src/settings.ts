@@ -1,4 +1,4 @@
-import { type App, PluginSettingTab, Setting } from "@fen/api";
+import { type App, PluginSettingTab, Setting } from "@reedlight/api";
 import type WholeTreeSearchPlugin from "./main";
 
 export interface WholeTreeSearchSettings {

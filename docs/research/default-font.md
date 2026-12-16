@@ -1,10 +1,10 @@
-# A default font for Fen
+# A default font for Reedlight
 
 *Done in 0.16.0: recommendations 1–4 below.*
 
 ## Now
 
-Fen ships no fonts. Each setting falls back to what the computer has:
+Reedlight ships no fonts. Each setting falls back to what the computer has:
 
 | Setting | Default stack | What students actually get |
 |---|---|---|
@@ -12,9 +12,9 @@ Fen ships no fonts. Each setting falls back to what the computer has:
 | Text (notes) | the interface font | the same |
 | Monospace (tabs, file tree, status bar, Jetty, code) | `"JetBrains Mono", "Iosevka", "Fira Code", "Source Code Pro", "Cascadia Code", ui-monospace` | JetBrains Mono only if installed (rare): Cascadia Mono/Consolas on Windows, SF Mono/Menlo on macOS |
 
-The monospace font matters more than usual: Fen's chrome (tabs, the file tree, the status bar, the Jetty bar and
+The monospace font matters more than usual: Reedlight's chrome (tabs, the file tree, the status bar, the Jetty bar and
 headings in dialogs) is set in it. The screenshots and the design assume JetBrains Mono, so on a typical Windows
-laptop Fen looks noticeably different from how it was designed, and the three systems all differ.
+laptop Reedlight looks noticeably different from how it was designed, and the three systems all differ.
 
 ## Options
 
@@ -30,7 +30,7 @@ macrons in Māori and Pacific names, European parties):
 | **Source Serif 4** | note text (optional) | 96 KB | a reading serif with optical sizes; suits essays and the Chambers palettes |
 
 Italics roughly double each figure. Even all four with italics come to well under 1 MB, against an app of 32 MB.
-They load from `fen://app` (the CSP already allows `font-src 'self' fen://app`), so they stay offline.
+They load from `reedlight://app` (the CSP already allows `font-src 'self' reedlight://app`), so they stay offline.
 
 ## Recommendation
 
@@ -41,7 +41,7 @@ They load from `fen://app` (the CSP already allows `font-src 'self' fen://app`),
 3. **Bundle Source Serif 4 as an option, not the default**, for note text: *Text font → Source Serif 4* gives a formal,
    printed-page look for writing essays, and pairs with the Chambers palettes. Sans stays the default because
    students skim notes more than they read them.
-4. In the font dropdowns, a **Bundled with Fen** group comes first, so these work on every computer even when the
+4. In the font dropdowns, a **Bundled with Reedlight** group comes first, so these work on every computer even when the
    installed list is short.
 
 Exports (Word) are not affected. They keep naming the font the student or their faculty template sets, usually

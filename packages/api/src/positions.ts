@@ -1,6 +1,6 @@
 /**
  * Where you were in each recording and PDF, so it opens there again: a recording's time and speed, a PDF's page
- * and zoom. Kept for the trove in `.fen/positions.json`, newest first, at most MAX_KEPT files; it follows a file
+ * and zoom. Kept for the trove in `.reedlight/positions.json`, newest first, at most MAX_KEPT files; it follows a file
  * renamed or moved, and forgets one deleted. Opening a link to a time or page still goes there.
  */
 import type { App } from './app';

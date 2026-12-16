@@ -1,5 +1,5 @@
 {
-  "name": "@fen/api",
+  "name": "@reedlight/api",
   "version": "1.16.1",
   "type": "module",
   "main": "src/index.ts",

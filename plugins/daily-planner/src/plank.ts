@@ -4,7 +4,7 @@
  * day's note, schedule blocks, tasks (from the daily note and due across the trove), and recent notes.
  * Rows use JettyPlankUI so ↑↓, Enter, Mod+Enter, Space (check off) and → (actions) work natively.
  */
-import { type JettyAction, type JettyPlank, type JettyPlankUI, Notice, type OpenWhere, setIcon } from '@fen/api';
+import { type JettyAction, type JettyPlank, type JettyPlankUI, Notice, type OpenWhere, setIcon } from '@reedlight/api';
 import {
 	addDays,
 	addMonths,

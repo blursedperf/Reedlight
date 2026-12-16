@@ -1,5 +1,5 @@
 /** Smoke checks: the AGLC4 plugin. */
-import { type App, MarkdownView, type TFile, topModal, type WorkspaceLeaf } from '@fen/api';
+import { type App, MarkdownView, type TFile, topModal, type WorkspaceLeaf } from '@reedlight/api';
 import { EditorView } from '@codemirror/view';
 import { type CheckFn, sleep, until } from './harness';
 import { allTemplates, fillTemplate, templateSlashItems } from '../templates';

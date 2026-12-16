@@ -1,7 +1,7 @@
 /**
  * The iPhone and iPad app's own iCloud folder ("iCloud Drive › Fen"), as it syncs to a Mac: troves made on
  * the iPhone or iPad are found there and listed with the recent ones, and a new trove is offered there first.
- * macOS keeps the folder in sync; Fen only reads and writes files in it. Not on other systems.
+ * macOS keeps the folder in sync; Reedlight only reads and writes files in it. Not on other systems.
  */
 import { readdirSync, statSync, existsSync } from 'node:fs';
 import * as os from 'node:os';

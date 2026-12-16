@@ -1,5 +1,5 @@
 /** Small dialogs and helpers for naming, renaming and confirming (once part of the file explorer). */
-import { type App, type OpenWhere, Modal, Notice, Setting, TFile, type TAbstractFile, type TFolder, splitFrontMatter, updateFrontMatter } from '@fen/api';
+import { type App, type OpenWhere, Modal, Notice, Setting, TFile, type TAbstractFile, type TFolder, splitFrontMatter, updateFrontMatter } from '@reedlight/api';
 import { allTemplates, fillTemplate } from './templates';
 
 /** Ask for a name. */

@@ -1,4 +1,4 @@
-import { App, CachedMetadata, Component, TAbstractFile, TFile, debounce } from "@fen/api";
+import { App, CachedMetadata, Component, TAbstractFile, TFile, debounce } from "@reedlight/api";
 import { parseTasks, Task } from "./task";
 
 /** True when a path is inside one of the excluded folders (or their subfolders). */

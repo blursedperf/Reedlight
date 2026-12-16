@@ -210,7 +210,7 @@ const T = (raw: string, line = 0) => {
 
 console.log("All Tasks tests passed!");
 
-// Fen's Tasks plank: a task's title without its Markdown or tags.
+// Reedlight's Tasks plank: a task's title without its Markdown or tags.
 {
 	const { plainText } = require("../src/plank") as typeof import("../src/plank");
 	assert.strictEqual(plainText("Read *Donoghue v Stevenson* and [[Duty|the duty]] #torts"), "Read Donoghue v Stevenson and the duty");

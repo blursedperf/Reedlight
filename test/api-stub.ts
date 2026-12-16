@@ -1,6 +1,6 @@
 /**
- * A stand-in for the parts of @fen/api that plugin code under test touches (the package needs the app to run).
- * The AGLC4 and Bluebook plugins' Vitest configs point @fen/api here.
+ * A stand-in for the parts of @reedlight/api that plugin code under test touches (the package needs the app to run).
+ * The AGLC4 and Bluebook plugins' Vitest configs point @reedlight/api here.
  */
 import { StateField } from '@codemirror/state';
 

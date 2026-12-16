@@ -1,4 +1,4 @@
-/** The iOS page's first script (index.html loads it instead of renderer.js): installs window.fen, then the renderer. */
+/** The iOS page's first script (index.html loads it instead of renderer.js): installs window.reedlight, then the renderer. */
 import { webkitNative } from './host';
 import { start } from './start';
 

@@ -95,7 +95,7 @@ async function importKey(raw: Bytes): Promise<CryptoKey> {
 	return subtle().importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
 }
 
-/** A lock file that asks for a weaker key than Fen makes: changed by something other than Fen, so it is not used. */
+/** A lock file that asks for a weaker key than Reedlight makes: changed by something other than Reedlight, so it is not used. */
 export class WeakLockError extends Error {
 	constructor(iterations: unknown) {
 		super(`This trove's lock file asks for a weaker key than Reedlight ever makes (${String(iterations)} rounds instead of at least ${PBKDF2_ITERATIONS.toLocaleString('en-AU')}), so it may have been changed by someone else. Reedlight will not use it.`);
@@ -143,11 +143,11 @@ export async function changePassphrase(lock: LockFile, oldPassphrase: string, ne
 // -------------------------------------------------------------------------------------------------
 // Sealed notes
 
-const ENVELOPE_START = '<!-- fen-encrypted v3\n';
+const ENVELOPE_START = '<!-- reedlight-encrypted v1\n';
 const ENVELOPE_END = '\n-->';
-const HEADER_PREFIX = '---\nfen-locked: 1\n---\n';
+const HEADER_PREFIX = '---\nreedlight-locked: 1\n---\n';
 const HEADER = `${HEADER_PREFIX}This note is encrypted by Reedlight. Open it in Reedlight to read it.\n\n`;
-const AAD = enc.encode('fen-note-v3');
+const AAD = enc.encode('reedlight-note-v1');
 
 /** Whether a note's text on disk is sealed. */
 export function isSealed(text: string): boolean {

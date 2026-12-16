@@ -1,5 +1,5 @@
 /** Smoke checks: theming: icons, palettes, snippets, themes and density. */
-import { type App, MarkdownView } from '@fen/api';
+import { type App, MarkdownView } from '@reedlight/api';
 import { type CheckFn, sleep } from './harness';
 
 /** Theming: icons, palettes, snippets, themes and density. */
@@ -25,7 +25,7 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		if (app.customCss.getPalettes().length !== 18) return `${app.customCss.getPalettes().length} palettes`;
 		await app.setConfig('theme', 'dark');
 		await app.setConfig('darkPalette', 'dracula');
-		const bg = cssVar('--fen-bg');
+		const bg = cssVar('--rl-bg');
 		const primary = cssVar('--background-primary');
 		await app.setConfig('darkPalette', 'crisp-dark');
 		return (bg === '#282a36' && primary === '#282a36') || `${bg} ${primary}`;
@@ -33,16 +33,16 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 	await check('light mode uses the light palette', async () => {
 		await app.setConfig('theme', 'light');
 		await app.setConfig('lightPalette', 'solarized-light');
-		const ok = document.body.hasClass('theme-light') && cssVar('--fen-bg') === '#fdf6e3';
+		const ok = document.body.hasClass('theme-light') && cssVar('--rl-bg') === '#fdf6e3';
 		await app.setConfig('lightPalette', 'crisp-light');
 		await app.setConfig('theme', 'dark');
-		return ok || cssVar('--fen-bg');
+		return ok || cssVar('--rl-bg');
 	});
 	await check('accent colour override', async () => {
 		await app.setConfig('accentColor', '#ff8800');
-		const ok = cssVar('--fen-blue') === '#ff8800' && cssVar('--interactive-accent') === '#ff8800';
+		const ok = cssVar('--rl-blue') === '#ff8800' && cssVar('--interactive-accent') === '#ff8800';
 		await app.setConfig('accentColor', '');
-		return ok || `${cssVar('--fen-blue')} ${cssVar('--interactive-accent')}`;
+		return ok || `${cssVar('--rl-blue')} ${cssVar('--interactive-accent')}`;
 	});
 	await check('CSS snippet applies; one that loads from the web is refused', async () => {
 		const css = app.customCss;
@@ -84,17 +84,17 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 	await check('CSS theme from a starter template', async () => {
 		const css = app.customCss;
 		const name = await css.createThemeTemplate();
-		await vault.adapter.write(`${css.themesFolder}/${name}/theme.css`, 'body.theme-dark { --fen-bg: #010203; }');
+		await vault.adapter.write(`${css.themesFolder}/${name}/theme.css`, 'body.theme-dark { --rl-bg: #010203; }');
 		await css.load();
 		await css.setTheme(name);
-		const ok = cssVar('--fen-bg') === '#010203';
+		const ok = cssVar('--rl-bg') === '#010203';
 		await css.setTheme('');
-		return ok || cssVar('--fen-bg');
+		return ok || cssVar('--rl-bg');
 	});
 	await check('headings: the default palettes colour each level; Coloured headings off puts them in the text colour', async () => {
 		const was = app.config.colouredHeadings;
 		const h = (n: number) => cssVar(`--h${n}-color`);
-		const fg = cssVar('--fen-fg');
+		const fg = cssVar('--rl-fg');
 		const problems: string[] = [];
 		await app.setConfig('colouredHeadings', true);
 		const on = [1, 2, 3, 4, 5, 6].map(h);

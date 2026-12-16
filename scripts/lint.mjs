@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Static code-hygiene lint for Fen sources and scripts (zero external dependencies):
+ * Static code-hygiene lint for Reedlight sources and scripts (zero external dependencies):
  *   - Node built-in imports must use the explicit `node:` prefix
  *   - No `debugger;` statements in committed code
  *   - No unsafe DOM HTML writes (`innerHTML =`, `outerHTML =`, `insertAdjacentHTML`, `document.write`)
@@ -82,7 +82,7 @@ for (const file of files) {
 			problems.push(`${at} dynamic code evaluation is disallowed`);
 		}
 		// Allow only the structured smoke-harness output line in Electron main.ts.
-		if (!isTestOrTool && /\bconsole\.log\s*\(/.test(line) && !line.includes('FEN_SMOKE')) {
+		if (!isTestOrTool && /\bconsole\.log\s*\(/.test(line) && !line.includes('REEDLIGHT_SMOKE')) {
 			problems.push(`${at} stray console.log() in runtime source`);
 		}
 	}

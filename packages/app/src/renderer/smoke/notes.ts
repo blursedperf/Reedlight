@@ -1,5 +1,5 @@
 /** Smoke checks: notes, links and the chrome around them. */
-import { type App, MarkdownView } from '@fen/api';
+import { type App, MarkdownView } from '@reedlight/api';
 import { type CheckFn, enableSuitePlugins, sleep, SUITE_PLUGINS } from './harness';
 
 /** Notes, links and the chrome around them. */

@@ -3,7 +3,7 @@
  * often each appears. Enter goes to the next place it appears; → offers every note citing it, citing it
  * again, and confirming or merging unsure finds. A jurisdiction filter narrows the list.
  */
-import { type App, type Authority, type JettyPlank, JURISDICTIONS, MarkdownView, type SearchResult, type Source, findAuthorities, nextOccurrence } from '@fen/api';
+import { type App, type Authority, type JettyPlank, JURISDICTIONS, MarkdownView, type SearchResult, type Source, findAuthorities, nextOccurrence } from '@reedlight/api';
 import type { ActionItem, Jetty } from '../jetty';
 import type { AuthorityStore } from '../authority-store';
 import { openFileIn } from '../providers';

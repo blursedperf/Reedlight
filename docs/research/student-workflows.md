@@ -1,7 +1,7 @@
-# Student note-taking workflows: what Fen should support next
+# Student note-taking workflows: what Reedlight should support next
 
 Research notes, 2026-11-25. Scope: law scaffolds, essay-question research, PDF and lecture-video embeds.
-Each section says what students do, what Fen (0.7.1) already covers, where the gaps are, and what to build.
+Each section says what students do, what Reedlight (0.7.1) already covers, where the gaps are, and what to build.
 
 ## 1. The weekly cycle of an Australian law student
 
@@ -28,7 +28,7 @@ tutorial prep (problem question)            ─┘                              
 ## 2. Law scaffolds
 
 ### What exists
-| Fen today | Where |
+| Reedlight today | Where |
 |---|---|
 | Case-brief detection (`type: case-brief`, tag, or 3 of Facts/Issues/Held/Ratio/Obiter) and "add a missing field" | `packages/api/src/outline-edit.ts:93` |
 | Outline plank: move sections (Alt+↑/↓), change levels | Jetty → Outline |
@@ -52,7 +52,7 @@ ratio/held), **Legal Core** (shared authorities store across notes).
    still retypes the rule and authority they already have in their notes.
 
 ### Recommendations
-- **Scaffold types** (built-in, editable files in `.fen/scaffolds/`): Case brief (citation, court,
+- **Scaffold types** (built-in, editable files in `.reedlight/scaffolds/`): Case brief (citation, court,
   judges, procedural history, facts, issues, held, ratio, obiter, dissent, *significance / use for*),
   Statute section (text, elements, defined terms, interpreting cases), Principle (elements, each with
   authorities), Lecture note (date, recording link, slide link), **Exam issue** (trigger facts, rule,
@@ -81,7 +81,7 @@ ratio/held), **Legal Core** (shared authorities store across notes).
    sources × sub-questions).
 5. Draft, keep the thesis in view, manage the word budget, cite (AGLC4), check, export.
 
-### Fen coverage
+### Reedlight coverage
 Step 5 is strong (AGLC4 underlining, Cite plank, prompts, page preview, Word export, history). Steps 1–4
 are unsupported.
 
@@ -102,8 +102,8 @@ are unsupported.
 
 ### Current state (verified in code)
 - Dropping a PDF stores it in `attachments/` and inserts `[[x.pdf]]` (smoke test covers this), but it
-  **cannot be opened in Fen**.
-- `fen://app/vault/…` serves **images only** (`packages/app/src/main/main.ts`, the `parts[0] === 'vault'`
+  **cannot be opened in Reedlight**.
+- `reedlight://app/vault/…` serves **images only** (`packages/app/src/main/main.ts`, the `parts[0] === 'vault'`
   branch) and `serve()` reads the whole file into memory.
 - CSP: `object-src 'none'`, `frame-src 'none'`, `worker-src 'none'`. Chromium's built-in PDF viewer is
   therefore unavailable (and should stay so: it is an extension surface outside the offline audit).
@@ -112,13 +112,13 @@ are unsupported.
 Read a judgment beside its brief ("Brief + Source" preset), highlight, and pull a quote with an **AGLC4
 pinpoint**: for judgments that is the **paragraph number** `[78]`, for books/articles the **printed page**
 (not the PDF page index). Obsidian users do this with PDF++ (links to a selection become highlights; notes
-stay plain Markdown, which matches Fen's plain-files rule).
+stay plain Markdown, which matches Reedlight's plain-files rule).
 
 ### Design
 - **Bundle pdf.js** (Apache-2.0, add to `THIRD_PARTY_NOTICES`) and add a `PdfView` tab: canvas + text
   layer, thumbnails, find, zoom.
-- **Security / offline**: serve `pdf.worker.mjs` from `fen://app` and relax CSP to
-  `worker-src 'self' fen://app` (or run without a worker for small files). Set `isEvalSupported: false`
+- **Security / offline**: serve `pdf.worker.mjs` from `reedlight://app` and relax CSP to
+  `worker-src 'self' reedlight://app` (or run without a worker for small files). Set `isEvalSupported: false`
   (CVE-2024-4367 path; recent pdf.js removed the eval) and `enableScripting: false`; no XFA; links inside
   the PDF go nowhere external. Extend `offline-audit.mjs` to scan the pdf.js bundle with an allow-list.
 - **Protocol**: allow `application/pdf` (and the media types below) on the vault route, streamed with Range
@@ -136,7 +136,7 @@ stay plain Markdown, which matches Fen's plain-files rule).
 ## 5. Lecture video (and audio) embeds
 
 ### Current state
-`media-src 'self' fen://app blob:` is already in the CSP, but the vault route refuses non-images and has
+`media-src 'self' reedlight://app blob:` is already in the CSP, but the vault route refuses non-images and has
 no Range support, so a 1–2 GB lecture recording would be read whole into memory and could not seek.
 Remote players (YouTube, Echo360 streams) are impossible by design and should stay so: **download first**.
 
@@ -144,7 +144,7 @@ Remote players (YouTube, Echo360 streams) are impossible by design and should st
 Watch at 1.5–2×, pause while typing, drop a timestamp into the note, jump back from the note, read and
 search the transcript, and link the slide that was on screen. Obsidian plugins in this space (Media
 Extended, Video Notes, Media Marker, Timestamp Notes) converge on the same features; "Video Notes" is an
-offline-only fork of the idea, which confirms demand for exactly Fen's constraints.
+offline-only fork of the idea, which confirms demand for exactly Reedlight's constraints.
 
 ### Design
 - **Protocol**: add `video/mp4`, `video/webm`, `audio/mp4` (m4a), `audio/mpeg`, `audio/ogg`, `text/vtt`;

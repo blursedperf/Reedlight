@@ -24,12 +24,12 @@ export interface VaultCrypt {
 export class LockService extends Events implements VaultCrypt {
 	private lockFile: LockFile | null = null;
 	private key: CryptoKey | null = null;
-	/** Notes found sealed on disk (or sealed by Fen). */
+	/** Notes found sealed on disk (or sealed by Reedlight). */
 	private sealed = new Set<string>();
 	/** Asks the user to unlock (set by the app's interface); resolves true when unlocked. */
 	prompt: (() => Promise<boolean>) | null = null;
 	private iterations: number | undefined;
-	/** The weakest lock file used: the count Fen makes (tests make weaker ones, faster). */
+	/** The weakest lock file used: the count Reedlight makes (tests make weaker ones, faster). */
 	private get minIterations(): number { return Math.min(this.iterations ?? PBKDF2_ITERATIONS, PBKDF2_ITERATIONS); }
 
 	constructor(private app: App, opts: { iterations?: number } = {}) {
@@ -57,7 +57,7 @@ export class LockService extends Events implements VaultCrypt {
 	get isSetUp(): boolean { return this.lockFile !== null; }
 	get isUnlocked(): boolean { return this.key !== null; }
 	get lockedFolders(): string[] { return [...(this.lockFile?.folders ?? [])]; }
-	/** Notes sealed on disk that Fen knows of. */
+	/** Notes sealed on disk that Reedlight knows of. */
 	get sealedNotes(): string[] { return [...this.sealed]; }
 
 	private inLockedFolder(path: string): boolean {

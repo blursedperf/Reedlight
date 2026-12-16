@@ -1,12 +1,12 @@
 /**
- * Whole-Tree Search for Fen: type ~ in the Jetty to search outlines. Each match is shown with the heading
+ * Whole-Tree Search for Reedlight: type ~ in the Jetty to search outlines. Each match is shown with the heading
  * above it, its parent items and what is nested under it (tree.ts). Ported from the Obsidian plugin of the same
  * name: parser.ts is its outline logic as it was; the Jetty replaces its search window.
  *
  * Only notes the app's search index says contain every word are read, so a search touches a handful of notes
  * rather than the whole trove. Locked notes are never read (and the Jetty drops any result in one).
  */
-import { type OpenWhere, Plugin, type SearchResult, type TFile } from "@fen/api";
+import { type OpenWhere, Plugin, type SearchResult, type TFile } from "@reedlight/api";
 import { DEFAULT_SETTINGS, type WholeTreeSearchSettings, WholeTreeSearchSettingTab, excludedFolders, isPathExcluded, readSettings } from "./settings";
 import { queryWords, searchTree } from "./tree";
 

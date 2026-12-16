@@ -75,7 +75,7 @@ export function captionsFor(app: App, file: TFile): TFile | null {
 }
 
 /**
- * Make the player for `file`: <video> or <audio> with Fen's controls (play, skip, a time bar, speed, captions from a
+ * Make the player for `file`: <video> or <audio> with Reedlight's controls (play, skip, a time bar, speed, captions from a
  * sidecar .vtt, and a button that puts a timestamp link in your note), starting at `start` seconds, or where it was
  * left. `el` is the whole player, to put in the page; `media` the element playing. It is registered with
  * `app.media`; call `dispose` when it goes away.
@@ -88,7 +88,7 @@ export function createPlayer(app: App, file: TFile, opts: { start?: number | nul
 	el.preload = 'metadata';
 	el.dataset.path = file.path;
 	const root = document.createElement('div');
-	root.className = `fen-player fen-player-${kind}`;
+	root.className = `reedlight-player reedlight-player-${kind}`;
 	root.dataset.path = file.path;
 	if (opts.width) root.style.width = `${opts.width}px`;
 	root.appendChild(el);
@@ -139,25 +139,25 @@ export function createPlayer(app: App, file: TFile, opts: { start?: number | nul
 }
 
 /**
- * Fen's controls under a player: one row of plain buttons, the time bar between the times. A click on a video plays
+ * Reedlight's controls under a player: one row of plain buttons, the time bar between the times. A click on a video plays
  * or pauses it; Space does too while the player has the keyboard.
  */
 function playerControls(app: App, root: HTMLElement, el: HTMLMediaElement, file: TFile, on: (type: string, fn: () => void) => void): void {
 	const alt = (key: string) => formatHotkey({ modifiers: ['Alt'], key }, Platform);
-	const bar = root.createDiv({ cls: 'fen-player-bar' });
+	const bar = root.createDiv({ cls: 'reedlight-player-bar' });
 	const button = (icon: string, label: string, cls: string, run: (e: MouseEvent) => void) => {
-		const b = bar.createEl('button', { cls: `clickable-icon fen-player-button ${cls}`, attr: { type: 'button', 'aria-label': label, title: label } });
+		const b = bar.createEl('button', { cls: `clickable-icon reedlight-player-button ${cls}`, attr: { type: 'button', 'aria-label': label, title: label } });
 		setIcon(b, icon);
 		b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); app.media.use(el); run(e); });
 		return b;
 	};
-	const play = button('play', `Play (${alt('k')})`, 'fen-player-play', () => { if (el.paused) void el.play().catch(() => {}); else el.pause(); });
-	button('rewind', `Back 5 seconds (${alt('j')})`, 'fen-player-back', () => { el.currentTime = Math.max(0, el.currentTime - 5); });
-	button('fast-forward', `Forward 5 seconds (${alt('l')})`, 'fen-player-forward', () => { el.currentTime = Math.min(el.duration || Infinity, el.currentTime + 5); });
-	const now = bar.createSpan({ cls: 'fen-player-time', text: '0:00' });
-	const track = bar.createEl('input', { cls: 'fen-player-track', attr: { type: 'range', min: '0', max: '0', step: '0.1', value: '0', 'aria-label': 'Position' } });
-	const total = bar.createSpan({ cls: 'fen-player-time fen-player-total', text: '–:––' });
-	const speed = bar.createEl('button', { cls: 'fen-player-speed', text: '1×', attr: { type: 'button', 'aria-label': 'Speed', title: `Speed (${alt(',')} slower, ${alt('.')} faster)` } });
+	const play = button('play', `Play (${alt('k')})`, 'reedlight-player-play', () => { if (el.paused) void el.play().catch(() => {}); else el.pause(); });
+	button('rewind', `Back 5 seconds (${alt('j')})`, 'reedlight-player-back', () => { el.currentTime = Math.max(0, el.currentTime - 5); });
+	button('fast-forward', `Forward 5 seconds (${alt('l')})`, 'reedlight-player-forward', () => { el.currentTime = Math.min(el.duration || Infinity, el.currentTime + 5); });
+	const now = bar.createSpan({ cls: 'reedlight-player-time', text: '0:00' });
+	const track = bar.createEl('input', { cls: 'reedlight-player-track', attr: { type: 'range', min: '0', max: '0', step: '0.1', value: '0', 'aria-label': 'Position' } });
+	const total = bar.createSpan({ cls: 'reedlight-player-time reedlight-player-total', text: '–:––' });
+	const speed = bar.createEl('button', { cls: 'reedlight-player-speed', text: '1×', attr: { type: 'button', 'aria-label': 'Speed', title: `Speed (${alt(',')} slower, ${alt('.')} faster)` } });
 	speed.addEventListener('click', (e) => {
 		e.preventDefault();
 		e.stopPropagation();
@@ -167,7 +167,7 @@ function playerControls(app: App, root: HTMLElement, el: HTMLMediaElement, file:
 		menu.showAtPosition({ x: r.left, y: r.bottom + 4 });
 	});
 	if (el.querySelector('track')) {
-		const cc = button('captions', 'Captions', 'fen-player-captions', () => {
+		const cc = button('captions', 'Captions', 'reedlight-player-captions', () => {
 			const t = el.textTracks[0];
 			if (!t) return;
 			t.mode = t.mode === 'showing' ? 'hidden' : 'showing';
@@ -175,9 +175,9 @@ function playerControls(app: App, root: HTMLElement, el: HTMLMediaElement, file:
 		});
 		cc.addClass('is-active');
 	}
-	button('clock', `Timestamp in your note (${alt('t')})`, 'fen-player-stamp', () => { app.commands.executeCommandById('media:insert-timestamp'); });
+	button('clock', `Timestamp in your note (${alt('t')})`, 'reedlight-player-stamp', () => { app.commands.executeCommandById('media:insert-timestamp'); });
 	if (el instanceof HTMLVideoElement) {
-		button('maximize', 'Full screen', 'fen-player-full', () => { void (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()).catch(() => {}); });
+		button('maximize', 'Full screen', 'reedlight-player-full', () => { void (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()).catch(() => {}); });
 		el.addEventListener('click', () => { app.media.use(el); if (el.paused) void el.play().catch(() => {}); else el.pause(); });
 	}
 	let dragging = false;
@@ -185,7 +185,7 @@ function playerControls(app: App, root: HTMLElement, el: HTMLMediaElement, file:
 		now.setText(formatTimestamp(el.currentTime));
 		if (!dragging) track.value = String(el.currentTime);
 		const pct = el.duration ? (el.currentTime / el.duration) * 100 : 0;
-		track.style.setProperty('--fen-player-done', `${pct}%`);
+		track.style.setProperty('--rl-player-done', `${pct}%`);
 	};
 	const showState = () => {
 		play.empty();

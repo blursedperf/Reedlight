@@ -1,5 +1,5 @@
 {
-  "name": "@fen/plugin-daily-planner",
+  "name": "@reedlight/plugin-daily-planner",
   "version": "0.1.0",
   "private": true,
   "type": "module",

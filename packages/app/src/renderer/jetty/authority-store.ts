@@ -1,5 +1,5 @@
-/** What the user decided about unsure authorities (confirmed, merged), kept in .fen/authorities.json. */
-import type { App, AuthorityDecisions } from '@fen/api';
+/** What the user decided about unsure authorities (confirmed, merged), kept in .reedlight/authorities.json. */
+import type { App, AuthorityDecisions } from '@reedlight/api';
 
 export class AuthorityStore {
 	data: Required<AuthorityDecisions> = { confirmed: [], merges: {} };

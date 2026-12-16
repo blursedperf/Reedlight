@@ -1,18 +1,18 @@
 # Jetty: Phase 0 inventory
 
-What Fen has today (0.4.0, commit `47e36a5`/`479e2cc`), and where each piece goes once the Jetty and
+What Reedlight has today (0.4.0, commit `47e36a5`/`479e2cc`), and where each piece goes once the Jetty and
 tiled tabs replace the sidebars. Written for Checkpoint 0 of `docs/jetty/PLAN.md`.
 
 ## 1. Stack
 
 | Area | What it is | Where |
 |---|---|---|
-| Shell | Electron 45 (main + sandboxed preload + renderer), `fen://` protocol, network blocked in the main process | `packages/app/src/main/` |
+| Shell | Electron 45 (main + sandboxed preload + renderer), `reedlight://` protocol, network blocked in the main process | `packages/app/src/main/` |
 | UI framework | None: plain DOM through an Obsidian-shaped API (`createEl`, `Component`, `Modal`, `Setting`…) | `packages/api/src/` |
-| State | Classes with event emitters (`Vault`, `MetadataCache`, `Workspace`, `CustomCss`, `Spellchecker`); config in `.fen/app.json` | `packages/api/src/app.ts` |
+| State | Classes with event emitters (`Vault`, `MetadataCache`, `Workspace`, `CustomCss`, `Spellchecker`); config in `.reedlight/app.json` | `packages/api/src/app.ts` |
 | Editor | CodeMirror 6 (lang-markdown + GFM, live preview, vim via `@replit/codemirror-vim`) | `markdown-view.ts`, `cm-setup.ts`, `live-preview.ts` |
-| Layout | Tree of `WorkspaceSplit` → `WorkspaceTabs` → `WorkspaceLeaf`, with left/right sidedocks; saved to `.fen/workspace.json` | `packages/api/src/workspace.ts` |
-| Plugins | ES modules loaded from `fen://app/plugins/<id>/main.js`; import map shares the app's API and CodeMirror | `app.ts` (`PluginManager`), `plugin.ts` |
+| Layout | Tree of `WorkspaceSplit` → `WorkspaceTabs` → `WorkspaceLeaf`, with left/right sidedocks; saved to `.reedlight/workspace.json` | `packages/api/src/workspace.ts` |
+| Plugins | ES modules loaded from `reedlight://app/plugins/<id>/main.js`; import map shares the app's API and CodeMirror | `app.ts` (`PluginManager`), `plugin.ts` |
 | Tests | Vitest (API 19, AGLC4 565); Electron offscreen smoke test (55 checks); screenshot comparison (32 screens) in CI; offline audit; design-token CSS lint | `packages/api/test`, `plugins/aglc4/test`, `packages/app/src/renderer/smoke.ts`, `scripts/` |
 | Build | esbuild; electron-builder (AppImage, deb, pacman, dmg, zip); GitHub Actions CI and release | `packages/app/build.mjs`, `.github/workflows/` |
 | Platforms | Linux x64/arm64, macOS arm64/x64 (ad-hoc signed, not notarised) | |
@@ -25,7 +25,7 @@ tiled tabs replace the sidebars. Written for Checkpoint 0 of `docs/jetty/PLAN.md
 - **Tags**: `#tag` and `#nested/tag` in text, and `tags:` in frontmatter.
 - **Links**: `[[wikilinks]]`, `![[embeds]]`, Markdown links; resolved by name or path.
 - **Attachments**: `attachments/` by default (setting).
-- **App state**: `.fen/` (app.json, workspace.json, hotkeys.json, dictionary.txt, plugins.json, plugin data,
+- **App state**: `.reedlight/` (app.json, workspace.json, hotkeys.json, dictionary.txt, plugins.json, plugin data,
   themes, snippets); AGLC4 history in `.aglc-history/`.
 - **No concept of stashes or topics yet**, and **no locking or encryption** of any kind.
 
@@ -92,7 +92,7 @@ suggestions; Enter/Escape footnote return (AGLC4).
 - **Search**: quick switcher (fuzzy file names), command palette (fuzzy command names), search pane
   (full-text, scans every note's cached text per query; **no index**), settings search, `[[` completion.
 - **Metadata cache** (in memory only): frontmatter, headings, links, embeds, tags, footnotes; resolved links.
-- **Plugin API** (`@fen/api`, Obsidian-shaped): `addCommand` (callback / checkCallback / editorCallback,
+- **Plugin API** (`@reedlight/api`, Obsidian-shaped): `addCommand` (callback / checkCallback / editorCallback,
   hotkeys), `registerView`, `addRibbonIcon`, `addStatusBarItem`, `addSettingTab`, `registerEditorExtension`,
   `registerEditorSuggest`, `registerMarkdownPostProcessor`, `registerPalette`, events (`file-menu`,
   `editor-menu`, `active-leaf-change`, `file-open`, `editor-change`, `editor-cursor`…). Everything registered is
@@ -164,7 +164,7 @@ From the plan:
 3. Stashes and topics: **folders**, **frontmatter** (`stash:`, `topic:`), or **tags**? (Recommendation:
    folders for stashes/topics, since notes already live in folders and it maps cleanly to clients/matters
    later, with a frontmatter override.)
-4. Is the **"Classic sidebars"** fallback needed? (Only you use Fen so far.)
+4. Is the **"Classic sidebars"** fallback needed? (Only you use Reedlight so far.)
 5. Which planks may plugins add, and may plugins search locked content once unlocked?
 
 Raised by the inventory:

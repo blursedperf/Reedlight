@@ -15,7 +15,7 @@ describe('vaultType', () => {
 		expect(vaultType('Lectures/Week 3.vtt')).toBe('text/vtt; charset=utf-8');
 	});
 	it('refuses notes, pages, scripts and unknown files', () => {
-		for (const p of ['Note.md', 'page.html', 'x.htm', 'evil.js', 'data.json', 'keys', 'Week 3.srt', '.fen/lock.json']) {
+		for (const p of ['Note.md', 'page.html', 'x.htm', 'evil.js', 'data.json', 'keys', 'Week 3.srt', '.reedlight/lock.json']) {
 			expect(vaultType(p), p).toBeNull();
 		}
 	});
@@ -49,7 +49,7 @@ describe('parseRange', () => {
 });
 
 describe('serveVaultFile', () => {
-	const dir = mkdtempSync(join(tmpdir(), 'fen-trove-files-'));
+	const dir = mkdtempSync(join(tmpdir(), 'reedlight-trove-files-'));
 	afterAll(() => rmSync(dir, { recursive: true, force: true }));
 	const bytes = Buffer.from(Array.from({ length: 256 }, (_, i) => i));
 	const video = join(dir, 'Week 3.mp4');
@@ -101,7 +101,7 @@ describe('serveVaultFile', () => {
 });
 
 describe('resolveInside', () => {
-	const tmp = mkdtempSync(join(tmpdir(), 'fen-resolve-'));
+	const tmp = mkdtempSync(join(tmpdir(), 'reedlight-resolve-'));
 	afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 	const trove = join(tmp, 'trove');
 	const outside = join(tmp, 'outside');

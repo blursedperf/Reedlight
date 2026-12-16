@@ -1,5 +1,5 @@
 /** Smoke checks: a note's title above its text. */
-import { type App, MarkdownView } from '@fen/api';
+import { type App, MarkdownView } from '@reedlight/api';
 import { runScopeHandlers } from '@codemirror/view';
 import { type CheckFn, sleep } from './harness';
 

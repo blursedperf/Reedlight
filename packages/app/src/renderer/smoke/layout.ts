@@ -1,5 +1,5 @@
 /** Smoke checks: alignment across panes, settings and fonts. */
-import { type App, MarkdownView, Platform, topModal } from '@fen/api';
+import { type App, MarkdownView, Platform, topModal } from '@reedlight/api';
 import { type CheckFn, sleep } from './harness';
 
 /** Alignment across panes, settings and fonts. */

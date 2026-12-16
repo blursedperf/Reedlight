@@ -1,5 +1,5 @@
 {
-  "name": "@fen/app",
+  "name": "@reedlight/app",
   "version": "1.16.1",
   "private": true,
   "type": "module",

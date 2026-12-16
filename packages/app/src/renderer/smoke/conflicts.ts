@@ -1,5 +1,5 @@
 /** Smoke checks: a note changed on another device while open here. */
-import { type App, type HostBridge, type HostConflict, type HostFs, MarkdownView } from '@fen/api';
+import { type App, type HostBridge, type HostConflict, type HostFs, MarkdownView } from '@reedlight/api';
 import { type CheckFn, sleep } from './harness';
 import { conflictsStore } from '../conflicts';
 

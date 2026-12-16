@@ -2,7 +2,7 @@
  * Database: the trove's notes in a table, by their properties. A database is a `.base` file (the same YAML as
  * Obsidian's Bases) saying which notes to show, the columns, the sort and the grouping; it opens in a pane.
  */
-import { type App, Modal, Notice, type OpenWhere, Plugin, type SearchResult, Setting, TFile, debounce, normalizePath, stringifyYaml } from '@fen/api';
+import { type App, Modal, Notice, type OpenWhere, Plugin, type SearchResult, Setting, TFile, debounce, normalizePath, stringifyYaml } from '@reedlight/api';
 import { replaceBlock } from './blocks';
 import { type Base, newBase } from './base';
 import { type PlankState, propertiesPlank } from './plank';
@@ -27,8 +27,8 @@ export default class DatabasePlugin extends Plugin {
 		this.registerMarkdownCodeBlockProcessor('base', (source, el, ctx) => {
 			const box = el.createDiv({ cls: 'database-embed' });
 			// The arrow keys from the note's text ask the element the block was given: the table takes it.
-			el.addEventListener('fen-enter', (e) => {
-				if (!box.dispatchEvent(new CustomEvent('fen-enter', { cancelable: true, detail: (e as CustomEvent).detail }))) e.preventDefault();
+			el.addEventListener('reedlight-enter', (e) => {
+				if (!box.dispatchEvent(new CustomEvent('reedlight-enter', { cancelable: true, detail: (e as CustomEvent).detail }))) e.preventDefault();
 			});
 			ctx.addChild(new DatabaseBody(this.app, box, this.blockSource(ctx.sourcePath, source, ctx.keepDrawn), { embedded: true }));
 		});

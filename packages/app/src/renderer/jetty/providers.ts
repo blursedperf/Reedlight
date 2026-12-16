@@ -6,7 +6,7 @@ import {
 	type App, type Command, type OpenWhere, type SearchResult, MarkdownView, Platform, TFile,
 	consolidateNoteHits, formatHotkey, fuzzyScore, getAllTags, isPluginPrefix, wordMatch, FileView, type WorkspaceLeaf,
 	commandLabel,
-} from '@fen/api';
+} from '@reedlight/api';
 import type { Jetty } from './jetty';
 import { countNotes, revealInStashes } from './planks/stashes';
 import { revealInTroveFiles } from './planks/trove';

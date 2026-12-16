@@ -82,12 +82,12 @@
 }
 
 /* Dictionary-style definition tucked directly beneath the Reedlight hero wordmark. */
-.fen-hero-heading {
+.reedlight-hero-heading {
 	display: flex;
 	flex-direction: column;
 	margin: 0;
 }
-.fen-hero-name {
+.reedlight-hero-name {
 	width: fit-content;
 	max-width: 392px;
 	letter-spacing: -0.4px;
@@ -101,7 +101,7 @@
 	background-clip: text;
 	-webkit-text-fill-color: var(--vp-home-hero-name-color);
 }
-.fen-hero-text {
+.reedlight-hero-text {
 	width: fit-content;
 	max-width: 392px;
 	margin: 0 auto;
@@ -111,7 +111,7 @@
 	font-weight: 700;
 	color: var(--vp-c-text-1);
 }
-.fen-hero-tagline {
+.reedlight-hero-tagline {
 	padding-top: 10px;
 	margin: 0 auto;
 	max-width: 392px;
@@ -121,17 +121,17 @@
 	color: var(--vp-c-text-2);
 }
 @media (min-width: 640px) {
-	.fen-hero-name {
+	.reedlight-hero-name {
 		max-width: 576px;
 		line-height: 58px;
 		font-size: 52px;
 	}
-	.fen-hero-text {
+	.reedlight-hero-text {
 		max-width: 576px;
 		line-height: 46px;
 		font-size: 38px;
 	}
-	.fen-hero-tagline {
+	.reedlight-hero-tagline {
 		padding-top: 12px;
 		max-width: 576px;
 		line-height: 30px;
@@ -139,17 +139,17 @@
 	}
 }
 @media (min-width: 960px) {
-	.fen-hero-name {
+	.reedlight-hero-name {
 		margin: 0;
 		line-height: 66px;
 		font-size: 60px;
 	}
-	.fen-hero-text {
+	.reedlight-hero-text {
 		margin: 0;
 		line-height: 50px;
 		font-size: 42px;
 	}
-	.fen-hero-tagline {
+	.reedlight-hero-tagline {
 		margin: 0;
 		line-height: 32px;
 		font-size: 20px;
@@ -214,6 +214,6 @@
 @media (max-width: 640px) { .vp-doc .shots { grid-template-columns: 1fr; } }
 
 /* The home page's opening words: the idea behind Reedlight, in a calm, readable column. */
-.fen-intro { max-width: 720px; margin: 8px auto 32px; text-align: center; }
-.fen-intro p { font-size: 18px; line-height: 1.75; color: var(--vp-c-text-2); }
-.fen-intro a { font-weight: 600; white-space: nowrap; }
+.reedlight-intro { max-width: 720px; margin: 8px auto 32px; text-align: center; }
+.reedlight-intro p { font-size: 18px; line-height: 1.75; color: var(--vp-c-text-2); }
+.reedlight-intro a { font-weight: 600; white-space: nowrap; }

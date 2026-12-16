@@ -2,8 +2,8 @@
 .vertical-tab-content .setting-item.mod-hotkeys .setting-item-control { width: auto; min-width: var(--control-width); flex-wrap: wrap; }
 .hotkey-pill {
 	display: inline-flex; align-items: center; gap: var(--space-1); height: calc(var(--row-h) - var(--space-1)); padding: 0 var(--space-1) 0 var(--space-2);
-	font-family: var(--font-monospace); font-size: var(--text-xs); color: var(--fen-yellow-text, var(--fen-yellow));
-	background: var(--fen-base2); border: var(--border-width) solid var(--fen-border-subtle); border-radius: var(--radius-s);
+	font-family: var(--font-monospace); font-size: var(--text-xs); color: var(--rl-yellow-text, var(--rl-yellow));
+	background: var(--rl-base2); border: var(--border-width) solid var(--rl-border-subtle); border-radius: var(--radius-s);
 	box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.18);
 }
 .hotkey-pill-remove { display: inline-flex; padding: 2px; color: var(--text-faint); cursor: var(--cursor); border-radius: 2px; }
@@ -16,11 +16,11 @@
 .setting-item.mod-hotkeys:not(.mod-jetty-key) { padding: var(--space-1) 0; min-height: var(--header-band); }
 .is-recording-hotkey {
 	width: auto; padding: 0 var(--space-2); font-family: var(--font-chrome); font-size: var(--text-xs);
-	color: var(--fen-blue-text); background: rgba(var(--fen-blue-rgb), 0.16); border-color: var(--fen-blue); outline: none;
+	color: var(--rl-blue-text); background: rgba(var(--rl-blue-rgb), 0.16); border-color: var(--rl-blue); outline: none;
 }
 /* Vim: block cursor in the accent, and the ":" command line as a minibuffer. */
-.cm-editor .cm-fat-cursor { background: rgba(var(--fen-blue-rgb), 0.75) !important; color: var(--fen-on-accent) !important; outline: none !important; }
-.cm-editor:not(.cm-focused) .cm-fat-cursor { background: none !important; outline: 1px solid var(--fen-blue) !important; }
-.cm-vim-panel { padding: var(--space-1) var(--space-3); font-family: var(--font-monospace); font-size: var(--text-sm); background: var(--fen-base0); color: var(--text-normal); }
+.cm-editor .cm-fat-cursor { background: rgba(var(--rl-blue-rgb), 0.75) !important; color: var(--rl-on-accent) !important; outline: none !important; }
+.cm-editor:not(.cm-focused) .cm-fat-cursor { background: none !important; outline: 1px solid var(--rl-blue) !important; }
+.cm-vim-panel { padding: var(--space-1) var(--space-3); font-family: var(--font-monospace); font-size: var(--text-sm); background: var(--rl-base0); color: var(--text-normal); }
 .cm-vim-panel input { height: auto; padding: 0; border: none; background: transparent; box-shadow: none; font-family: inherit; color: inherit; }
 

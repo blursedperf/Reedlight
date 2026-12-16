@@ -6,7 +6,7 @@ Your writing never leaves your computer.
 - **No AI.** Citations are checked with fixed rules written from the AGLC4 text, not by a language model or any other AI service. Nothing you write is sent anywhere to be analysed, and the same text always gets the same result.
 - **No telemetry, no accounts.** There is no tracking, analytics or sign-in.
 - **Your files stay where they are.** Word and HTML exports are written into your trove; Word imports are read on your computer. Nothing is uploaded.
-- **What it stores.** Its settings, in your trove's `.fen` folder, and the [version history](version-history.md), in a folder of your trove (`.aglc-history` by default).
+- **What it stores.** Its settings, in your trove's `.reedlight` folder, and the [version history](version-history.md), in a folder of your trove (`.aglc-history` by default).
 
 ## How this is checked
 

@@ -1,10 +1,10 @@
-/* Database in Fen: a .base file open in a pane. The table is drawn as notes' tables are: square, hairlines,
+/* Database in Reedlight: a .base file open in a pane. The table is drawn as notes' tables are: square, hairlines,
    the heading row told apart by bold alone; the toolbar's buttons take the app's quiet look. */
 .database-view { position: relative; display: flex; flex-direction: column; padding: 0; overflow: hidden; container-type: inline-size; }
 
 .database-toolbar {
 	display: flex; align-items: center; gap: var(--space-1); flex-wrap: wrap;
-	padding: var(--space-2) var(--space-4); border-bottom: var(--border-width) solid var(--fen-border-subtle);
+	padding: var(--space-2) var(--space-4); border-bottom: var(--border-width) solid var(--rl-border-subtle);
 	font-family: var(--font-interface); font-size: var(--text-sm);
 }
 .database-count { flex-shrink: 0; margin-left: auto; padding: 0 var(--space-1); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -14,30 +14,30 @@
 	padding: 2px var(--space-2); border: none; border-radius: var(--radius-s); background: none; box-shadow: none;
 	font: inherit; color: var(--text-muted); cursor: var(--cursor);
 }
-.database-toolbar button:hover, .database-filters button:hover { background: var(--fen-hover); color: var(--text-normal); }
-.database-view-tab[aria-selected="true"] { color: var(--fen-blue-text); background: rgba(var(--fen-blue-rgb), 0.1); }
+.database-toolbar button:hover, .database-filters button:hover { background: var(--rl-hover); color: var(--text-normal); }
+.database-view-tab[aria-selected="true"] { color: var(--rl-blue-text); background: rgba(var(--rl-blue-rgb), 0.1); }
 .database-tool-icon { display: flex; }
-.database-toolbar .database-view-picker { display: none; flex-shrink: 0; max-width: 12em; margin-right: var(--space-1); color: var(--fen-blue-text); background: rgba(var(--fen-blue-rgb), 0.1); }
+.database-toolbar .database-view-picker { display: none; flex-shrink: 0; max-width: 12em; margin-right: var(--space-1); color: var(--rl-blue-text); background: rgba(var(--rl-blue-rgb), 0.1); }
 .database-view-picker-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.database-tool.is-on .database-tool-icon { color: var(--fen-blue-text); }
+.database-tool.is-on .database-tool-icon { color: var(--rl-blue-text); }
 .database-tool-badge {
 	min-width: 16px; padding: 0 var(--space-1); border-radius: 8px; font-size: var(--text-xs); line-height: 16px; text-align: center;
-	color: var(--fen-blue-text); background: rgba(var(--fen-blue-rgb), 0.14);
+	color: var(--rl-blue-text); background: rgba(var(--rl-blue-rgb), 0.14);
 }
 .database-tool-icon .svg-icon, .database-filter-remove .svg-icon, .database-sort .svg-icon, .database-group-chevron .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 /* The filters: a row each, "Where [property] [test] [value] ×", then Add filter. */
 .database-filters {
 	display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) var(--space-4);
-	border-bottom: var(--border-width) solid var(--fen-border-subtle); font-family: var(--font-interface); font-size: var(--text-sm);
+	border-bottom: var(--border-width) solid var(--rl-border-subtle); font-family: var(--font-interface); font-size: var(--text-sm);
 }
 .database-filter { display: flex; align-items: center; gap: var(--space-1); flex-wrap: wrap; }
 .database-filter-lead { flex-shrink: 0; width: 4.5em; color: var(--text-muted); }
 .database-filter :is(select, input) {
-	height: auto; min-height: 0; padding: 2px var(--space-2); border: var(--border-width) solid var(--fen-border-subtle);
+	height: auto; min-height: 0; padding: 2px var(--space-2); border: var(--border-width) solid var(--rl-border-subtle);
 	border-radius: var(--radius-s); background-color: var(--background-primary); box-shadow: none; font: inherit; color: var(--text-normal);
 }
 .database-filter select { padding-right: var(--space-6); background-position: calc(100% - 14px) 55%, calc(100% - 9px) 55%; }
-.database-filter select:hover, .database-filter input:hover { border-color: var(--fen-border-strong); }
+.database-filter select:hover, .database-filter input:hover { border-color: var(--rl-border-strong); }
 .database-filter :is(select, input):focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: -1px; }
 select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 .database-filter-prop { max-width: 12em; }
@@ -61,7 +61,7 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 .database-table {
 	border-collapse: separate; border-spacing: 0; min-width: 100%; font-variant-numeric: tabular-nums;
 	font-size: var(--table-font-size, 1em); line-height: var(--table-line-height, 1.45);
-	background: var(--background-primary); border: var(--border-width) solid var(--fen-border-subtle);
+	background: var(--background-primary); border: var(--border-width) solid var(--rl-border-subtle);
 }
 .database-table th, .database-table td { padding: var(--table-pad-y, var(--space-1)) var(--table-pad-x, var(--space-3)); text-align: left; vertical-align: top; }
 /* Values keep to one line (the table scrolls sideways instead); a list's chips may wrap, within a sensible width. */
@@ -69,8 +69,8 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 .database-table td.is-list { white-space: normal; min-width: 12em; }
 /* A chip keeps its words together: whole chips wrap, never the text inside one. */
 .database-table td .metadata-chip { white-space: nowrap; }
-.database-table :is(th, td):not(:last-child) { border-right: var(--border-width) solid var(--fen-hairline); }
-.database-table tr > :is(th, td) { border-bottom: var(--border-width) solid var(--fen-hairline); }
+.database-table :is(th, td):not(:last-child) { border-right: var(--border-width) solid var(--rl-hairline); }
+.database-table tr > :is(th, td) { border-bottom: var(--border-width) solid var(--rl-hairline); }
 .database-table tbody:last-child tr:last-child > :is(th, td) { border-bottom: 0; }
 .database-table thead th { position: sticky; top: calc(-1 * var(--space-3)); z-index: 1; padding: 0; background: var(--background-primary); }
 .database-table .database-heading {
@@ -78,7 +78,7 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 	padding: var(--space-1) var(--space-3); border: none; border-radius: 0; background: none; box-shadow: none;
 	font: inherit; font-weight: var(--font-bold); color: var(--text-normal); white-space: nowrap; cursor: var(--cursor);
 }
-.database-table .database-heading:hover { background: var(--fen-hover); }
+.database-table .database-heading:hover { background: var(--rl-hover); }
 /* A column given a width by hand: its values cut short with … (a list's chips wrap within it). */
 .database-table .is-sized { overflow: hidden; text-overflow: ellipsis; }
 .database-table th.is-sized .database-heading > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -91,17 +91,17 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 .database-table th.is-dragging { opacity: 0.5; }
 .database-table th.is-drop-before { box-shadow: inset 2px 0 0 var(--interactive-accent); }
 .database-table th.is-drop-after { box-shadow: inset -2px 0 0 var(--interactive-accent); }
-.database-sort { display: flex; align-items: center; color: var(--fen-blue-text); }
+.database-sort { display: flex; align-items: center; color: var(--rl-blue-text); }
 /* Sorted by more than one column: each sorted heading's place in the order, beside its arrow. */
 .database-sort-level { font-size: var(--text-xs); font-variant-numeric: tabular-nums; line-height: 1; }
 .database-sort-row button:disabled { opacity: 0.35; cursor: default; }
 .database-table td.is-number { text-align: right; }
 .database-table td.is-error { color: var(--text-error); }
-.database-check { display: flex; color: var(--fen-blue-text); }
+.database-check { display: flex; color: var(--rl-blue-text); }
 .database-check .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .database-table .database-note, .database-card .database-note {
 	height: auto; min-height: 0; padding: 0; border: none; background: none; box-shadow: none;
-	font: inherit; color: var(--fen-blue-text); text-align: left; cursor: var(--cursor);
+	font: inherit; color: var(--rl-blue-text); text-align: left; cursor: var(--cursor);
 }
 .database-table .database-note:hover, .database-card .database-note:hover { text-decoration: underline; }
 .database-table td .metadata-chips { padding: 0; }
@@ -112,20 +112,20 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 	padding: var(--space-1) var(--space-2); border: none; border-radius: 0; background: none; box-shadow: none;
 	font: inherit; font-weight: var(--font-semibold); color: var(--text-normal); cursor: var(--cursor);
 }
-.database-group .database-group-toggle:hover { background: var(--fen-hover); }
+.database-group .database-group-toggle:hover { background: var(--rl-hover); }
 .database-table tbody tr:hover > td { background: var(--table-hover); }
 .database-group-chevron { display: flex; color: var(--text-faint); }
 .database-group-label.is-none { color: var(--text-muted); font-style: italic; font-weight: var(--font-normal); }
 .database-group-count { margin-left: var(--space-1); color: var(--text-faint); font-weight: var(--font-normal); font-size: var(--text-xs); }
 
 /* Focused from the keyboard: the app's selected look. */
-.database-view button:focus-visible { background: var(--fen-selected); box-shadow: var(--fen-selected-ring); color: var(--fen-blue-text); outline: none; }
+.database-view button:focus-visible { background: var(--rl-selected); box-shadow: var(--rl-selected-ring); color: var(--rl-blue-text); outline: none; }
 
 /* Cells: the one focused in the selected look (arrow keys move); a value being edited in a field filling its cell. */
 .database-table tbody td { outline: none; }
-.database-table tbody td:focus { background: var(--fen-selected); box-shadow: inset 0 0 0 2px rgba(var(--fen-blue-rgb), 0.55); }
+.database-table tbody td:focus { background: var(--rl-selected); box-shadow: inset 0 0 0 2px rgba(var(--rl-blue-rgb), 0.55); }
 .database-table td.is-editable { cursor: var(--cursor); }
-.database-table td.is-editing { padding: 0; background: var(--background-primary); box-shadow: inset 0 0 0 2px var(--fen-blue); }
+.database-table td.is-editing { padding: 0; background: var(--background-primary); box-shadow: inset 0 0 0 2px var(--rl-blue); }
 .database-table .database-input {
 	width: 100%; min-width: 8em; height: auto; min-height: 0; margin: 0;
 	padding: var(--space-1) var(--space-3); border: none; border-radius: 0; background: none; box-shadow: none;
@@ -134,7 +134,7 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 .database-table .database-input:focus { outline: none; box-shadow: none; }
 .database-table textarea.database-input { display: block; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: break-word; line-height: inherit; }
 .database-table .database-input.is-invalid { color: var(--text-error); }
-.database-table td.is-checkbox input[type="checkbox"] { width: 13px; height: 13px; margin: 0; accent-color: var(--fen-blue); cursor: var(--cursor); }
+.database-table td.is-checkbox input[type="checkbox"] { width: 13px; height: 13px; margin: 0; accent-color: var(--rl-blue); cursor: var(--cursor); }
 
 /* The notes' names stay in view while the table scrolls sideways. */
 /* They stick where they start, so they never move. A block of the background covers the strip to their left (the
@@ -149,7 +149,7 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 	content: ''; position: absolute; top: 0; bottom: calc(-1 * var(--border-width)); right: 100%;
 	width: var(--names-cover); background: var(--background-primary);
 	/* The cover lies over the table's left edge, so it draws that edge again. */
-	box-sizing: border-box; border-right: var(--border-width) solid var(--fen-border-subtle);
+	box-sizing: border-box; border-right: var(--border-width) solid var(--rl-border-subtle);
 }
 .database-table thead th[data-col="file.name"] { z-index: 2; }
 /* Long names give way to the other columns: the names take at most about a third of the width (cut short with …,
@@ -157,7 +157,7 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 .database-table td[data-col="file.name"]:not(.is-sized) { max-width: max(9em, 35cqi); }
 .database-table td[data-col="file.name"] .database-note { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .database-table tbody tr:hover > td[data-col="file.name"] { background: linear-gradient(var(--table-hover), var(--table-hover)), var(--background-primary); }
-.database-table tbody tr > td[data-col="file.name"]:focus { background: linear-gradient(var(--fen-selected), var(--fen-selected)), var(--background-primary); }
+.database-table tbody tr > td[data-col="file.name"]:focus { background: linear-gradient(var(--rl-selected), var(--rl-selected)), var(--background-primary); }
 .database-group .database-group-toggle { position: sticky; left: var(--border-width); width: auto; }
 
 /* More than one line in a cell (Layout › Lines in a cell): values wrap, and stop with … after that many lines, or
@@ -182,7 +182,7 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 /* A database in a note (![[Cases.base]] or a ```base block): framed, no taller than a screenful, scrolling inside. */
 .database-view.is-embedded {
 	max-height: 28em; margin: var(--space-2) 0; overflow: hidden;
-	border: var(--border-width) solid var(--fen-border-subtle); border-radius: var(--radius-m);
+	border: var(--border-width) solid var(--rl-border-subtle); border-radius: var(--radius-m);
 	background: var(--background-primary); font-family: var(--font-interface); font-size: var(--text-sm); line-height: 1.45;
 }
 .database-view.is-embedded .database-toolbar { padding: var(--space-1) var(--space-2); }
@@ -212,7 +212,7 @@ body.is-touch .database-filters button,
 body.is-touch .database-filter :is(select, input) { min-height: 36px; }
 /* A column's edge for a finger: wider to catch, and its mark always shown, so it can be found. */
 body.is-touch .database-resize { right: calc(-1 * var(--space-3)); width: var(--space-6); }
-body.is-touch .database-resize::after { top: 25%; bottom: 25%; width: 3px; background: var(--fen-border-strong, var(--text-faint)); opacity: 0.6; }
+body.is-touch .database-resize::after { top: 25%; bottom: 25%; width: 3px; background: var(--rl-border-strong, var(--text-faint)); opacity: 0.6; }
 body.is-touch .database-table.is-resizing .database-resize:active::after { opacity: 1; background: var(--interactive-accent); }
 body.is-touch .database-table td.is-checkbox input[type="checkbox"] { width: 18px; height: 18px; }
 
@@ -220,8 +220,8 @@ body.is-touch .database-table td.is-checkbox input[type="checkbox"] { width: 18p
 .database-filters.database-popover {
 	position: absolute; z-index: 20; width: max-content; min-width: 280px; max-width: calc(100% - var(--space-4));
 	max-height: min(420px, 70vh); overflow: auto; padding: var(--space-2) var(--space-3);
-	border: var(--border-width) solid var(--fen-border-subtle); border-radius: var(--radius-m);
-	background: var(--background-primary); box-shadow: var(--fen-shadow);
+	border: var(--border-width) solid var(--rl-border-subtle); border-radius: var(--radius-m);
+	background: var(--background-primary); box-shadow: var(--rl-shadow);
 }
 .database-view.is-embedded .database-filters.database-popover { padding: var(--space-2) var(--space-3); }
 
@@ -231,17 +231,17 @@ body.is-touch .database-table td.is-checkbox input[type="checkbox"] { width: 18p
 	display: flex; flex-direction: column; flex: 0 0 248px; max-height: 100%; min-height: 96px;
 	border-radius: var(--radius-m); background: var(--background-secondary); border: var(--border-width) solid transparent;
 }
-.database-board-column.is-drop-target { border-color: var(--interactive-accent); background: rgba(var(--fen-blue-rgb), 0.06); }
+.database-board-column.is-drop-target { border-color: var(--interactive-accent); background: rgba(var(--rl-blue-rgb), 0.06); }
 .database-board-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); font-weight: var(--font-semibold); color: var(--text-normal); }
 .database-board-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .database-board-count { color: var(--text-faint); font-weight: var(--font-normal); font-variant-numeric: tabular-nums; }
 .database-board-cards { display: flex; flex-direction: column; gap: var(--space-2); padding: 0 var(--space-2) var(--space-2); overflow-y: auto; }
 .database-card {
 	display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) var(--space-3);
-	border: var(--border-width) solid var(--fen-border-subtle); border-radius: var(--radius-s); background: var(--background-primary);
-	box-shadow: var(--fen-shadow-sm); cursor: grab;
+	border: var(--border-width) solid var(--rl-border-subtle); border-radius: var(--radius-s); background: var(--background-primary);
+	box-shadow: var(--rl-shadow-sm); cursor: grab;
 }
-.database-card:hover { border-color: var(--fen-border-strong); }
+.database-card:hover { border-color: var(--rl-border-strong); }
 .database-card:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 1px; }
 .database-card.is-dragging { opacity: 0.45; }
 .database-card-title .database-note { font-weight: var(--font-semibold); white-space: normal; text-align: left; }
@@ -253,5 +253,5 @@ body.is-touch .database-table td.is-checkbox input[type="checkbox"] { width: 18p
 /* In a note, a database is clipped at its own edges: its drop-downs open in place, under the toolbar. */
 .database-view.is-embedded .database-filters.database-popover {
 	position: static; width: auto; max-width: none; min-width: 0; max-height: none; overflow: visible;
-	border: none; border-bottom: var(--border-width) solid var(--fen-border-subtle); border-radius: 0; box-shadow: none;
+	border: none; border-bottom: var(--border-width) solid var(--rl-border-subtle); border-radius: 0; box-shadow: none;
 }

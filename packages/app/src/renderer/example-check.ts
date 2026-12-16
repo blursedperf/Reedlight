@@ -1,9 +1,9 @@
 /**
  * Checking the example trove (npm run check:example): the shots run, opened on a fresh copy of the example, goes
  * through its tour notes and planks, checks each draws what it should, and captures a screenshot of each to
- * FEN_SMOKE_OUT. Its report lists the checks, as the smoke run's does.
+ * REEDLIGHT_SMOKE_OUT. Its report lists the checks, as the smoke run's does.
  */
-import { type App, MarkdownView, type TFile } from '@fen/api';
+import { type App, MarkdownView, type TFile } from '@reedlight/api';
 import { todayIso, welcomeNote } from './welcome-note';
 
 interface Check { name: string; ok: boolean; detail?: string; ms: number }
@@ -17,7 +17,7 @@ async function until(test: () => boolean, ms: number): Promise<boolean> {
 
 type Jetty = { open(o?: { plank?: string; query?: string }): void; close(hide?: boolean): void; dismissHint(): void };
 
-/** Whether the open trove is Fen's example trove. */
+/** Whether the open trove is Reedlight's example trove. */
 export async function isExampleTrove(app: App): Promise<boolean> {
 	return app.vault.adapter.exists(`${app.vault.configDir}/example.json`);
 }

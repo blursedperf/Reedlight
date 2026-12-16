@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { HostBridge } from '@fen/api';
+import type { HostBridge } from '@reedlight/api';
 import { RENDERER, start } from '../src/start';
 
 describe('start', () => {
-	it('installs window.fen, with the trove native opened, before it loads the renderer', async () => {
+	it('installs window.reedlight, with the trove native opened, before it loads the renderer', async () => {
 		const scope: Record<string, unknown> = {};
 		const order: string[] = [];
 		const native = async (channel: string) => {
@@ -15,13 +15,13 @@ describe('start', () => {
 		let hostWhenLoaded: HostBridge | undefined;
 		await start(native, async (url) => {
 			order.push(url);
-			hostWhenLoaded = scope.fen as HostBridge;
+			hostWhenLoaded = scope.reedlight as HostBridge;
 		}, scope);
 		expect(order).toEqual(['host:info', RENDERER]);
 		expect(hostWhenLoaded?.platform).toBe('ios');
 		expect(hostWhenLoaded?.vault).toEqual({ path: 'iCloud Drive/Law', name: 'Law' });
 		expect(await hostWhenLoaded!.fs.read('Start here.md')).toBe('# Start');
-		expect(typeof (scope.__fenNative as { emit: unknown }).emit).toBe('function');
+		expect(typeof (scope.__reedlightNative as { emit: unknown }).emit).toBe('function');
 	});
 
 	it('does not load the renderer when native cannot answer', async () => {

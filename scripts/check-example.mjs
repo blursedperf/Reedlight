@@ -1,7 +1,7 @@
 /**
  * Check the example trove in the app (npm run check:example): a fresh copy of it is built in a temporary folder and
  * opened in a test run of the app, which goes through its tour notes and planks (example-check.ts), and saves a
- * screenshot of each. Screenshots go to FEN_SMOKE_OUT, or node_modules/.cache/example-check.
+ * screenshot of each. Screenshots go to REEDLIGHT_SMOKE_OUT, or node_modules/.cache/example-check.
  *
  * Run `npm run build` first (check:example does).
  */
@@ -13,13 +13,13 @@ import { fileURLToPath } from 'node:url';
 import { buildExample } from '../packages/app/example/build.mjs';
 
 const root = resolve(fileURLToPath(import.meta.url), '../..');
-const out = process.env.FEN_SMOKE_OUT ?? join(root, 'node_modules', '.cache', 'example-check');
-const parent = mkdtempSync(join(tmpdir(), 'fen-example-check-'));
-const trove = join(parent, 'Fen example');
+const out = process.env.REEDLIGHT_SMOKE_OUT ?? join(root, 'node_modules', '.cache', 'example-check');
+const parent = mkdtempSync(join(tmpdir(), 'reedlight-example-check-'));
+const trove = join(parent, 'Reedlight example');
 await buildExample(trove);
 
 const electron = join(root, 'node_modules', '.bin', process.platform === 'win32' ? 'electron.cmd' : 'electron');
-const child = spawn(electron, ['.', '--shots', `--trove=${trove}`], { cwd: join(root, 'packages', 'app'), env: { ...process.env, FEN_SMOKE_OUT: out } });
+const child = spawn(electron, ['.', '--shots', `--trove=${trove}`], { cwd: join(root, 'packages', 'app'), env: { ...process.env, REEDLIGHT_SMOKE_OUT: out } });
 let text = '';
 child.stdout.on('data', (d) => { text += d; });
 child.stderr.on('data', (d) => process.stderr.write(d));

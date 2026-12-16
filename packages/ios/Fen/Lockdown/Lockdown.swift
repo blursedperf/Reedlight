@@ -3,16 +3,16 @@ import WebKit
 
 /**
  * Keeps the page offline (PLAN §2.7, docs/mobile/decisions.md §3): a content rule list that blocks every load but
- * fen://app/, data: and blob:, navigation only within fen://app/, no new windows, and no permissions.
+ * reedlight://app/, data: and blob:, navigation only within reedlight://app/, no new windows, and no permissions.
  */
 enum Lockdown {
-	static let ruleListID = "fen-offline-v1"
+	static let ruleListID = "reedlight-offline-v1"
 
 	/** Block everything, then let through the app's own scheme, data: and blob:. */
 	static let rules = """
 	[
 		{ "trigger": { "url-filter": ".*" }, "action": { "type": "block" } },
-		{ "trigger": { "url-filter": "^fen://app/" }, "action": { "type": "ignore-previous-rules" } },
+		{ "trigger": { "url-filter": "^reedlight://app/" }, "action": { "type": "ignore-previous-rules" } },
 		{ "trigger": { "url-filter": "^data:" }, "action": { "type": "ignore-previous-rules" } },
 		{ "trigger": { "url-filter": "^blob:" }, "action": { "type": "ignore-previous-rules" } }
 	]
@@ -25,9 +25,9 @@ enum Lockdown {
 		}
 	}
 
-	/** Only fen://app/ may be shown. */
+	/** Only reedlight://app/ may be shown. */
 	static func allows(_ url: URL?) -> Bool {
-		url?.scheme?.lowercased() == "fen" && url?.host?.lowercased() == "app"
+		url?.scheme?.lowercased() == "reedlight" && url?.host?.lowercased() == "app"
 	}
 
 	/** Settings that would otherwise reach the network or hand links to other apps. */
@@ -38,7 +38,7 @@ enum Lockdown {
 	}
 }
 
-/** The navigation and UI delegate: refuses leaving fen://app/, new windows and permission requests. */
+/** The navigation and UI delegate: refuses leaving reedlight://app/, new windows and permission requests. */
 final class LockdownDelegate: NSObject, WKNavigationDelegate, WKUIDelegate {
 	/** Navigations refused, for the smoke checks (PLAN Phase 1: blocked requests = 0). */
 	private(set) var refused: [String] = []

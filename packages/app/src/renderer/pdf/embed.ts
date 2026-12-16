@@ -5,7 +5,7 @@
  *
  * The pages are drawn by the same engine as the PDF tab, loaded the first time a PDF is shown.
  */
-import { type App, type TFile, addEmbedCreator, setIcon } from '@fen/api';
+import { type App, type TFile, addEmbedCreator, setIcon } from '@reedlight/api';
 import type { PdfHandle } from './engine';
 import { pageFromSubpath } from './text';
 import { loadEngine } from './view';

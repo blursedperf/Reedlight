@@ -1,5 +1,5 @@
 /** Smoke checks: spellcheck, the right-click and menu-key menus, and moving tabs. */
-import { type App, MarkdownView } from '@fen/api';
+import { type App, MarkdownView } from '@reedlight/api';
 import { type CheckFn, sleep, until } from './harness';
 
 /** Spellcheck, the right-click and menu-key menus, and moving tabs. */
@@ -90,7 +90,7 @@ export async function spellingChecks(app: App, check: CheckFn): Promise<void> {
 		[...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent?.startsWith('Add "mispelled"'))?.click();
 		await sleep(150);
 		const gone = ![...document.querySelectorAll('.cm-misspelled')].some((e) => e.textContent === 'mispelled');
-		const saved = (await vault.adapter.read('.fen/dictionary.txt').catch(() => '')).includes('mispelled');
+		const saved = (await vault.adapter.read('.reedlight/dictionary.txt').catch(() => '')).includes('mispelled');
 		const notices = await app.host.app.notices();
 		const licences = notices.includes('SCOWL') && notices.includes('nspell');
 		return (fixed && gone && saved && licences) || `menu=${items.map((i) => i.textContent).join('|')} fixed=${fixed} gone=${gone} saved=${saved} licences=${licences}`;

@@ -2,7 +2,7 @@
  * "What's new": the changelog bundled with the app, shown once after it has been upgraded by hand and from
  * Settings → About. Nothing is fetched: the text is part of the build (virtual:changelog).
  */
-import { type App, Component, MarkdownRenderer, Modal } from '@fen/api';
+import { type App, Component, MarkdownRenderer, Modal } from '@reedlight/api';
 import changelogText from 'virtual:changelog';
 import { changesSince, parseChangelog } from './changelog';
 

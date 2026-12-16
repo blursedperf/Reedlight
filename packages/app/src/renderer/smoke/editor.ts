@@ -1,5 +1,5 @@
 /** Smoke checks: the editor and properties. */
-import { type App, MarkdownView, Platform } from '@fen/api';
+import { type App, MarkdownView, Platform } from '@reedlight/api';
 import { type CheckFn, silentWav, sleep, until } from './harness';
 
 /** The editor and properties. */
@@ -131,7 +131,7 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		if (!row('status')?.querySelector('input[type="date"]')) problems.push('status not shown as a date');
 		// Kinds are kept for the trove, as Obsidian keeps them.
 		await sleep(100);
-		const types = (await vault.adapter.exists('.fen/types.json')) ? JSON.parse(await vault.adapter.read('.fen/types.json')) as { types?: Record<string, string> } : {};
+		const types = (await vault.adapter.exists('.reedlight/types.json')) ? JSON.parse(await vault.adapter.read('.reedlight/types.json')) as { types?: Record<string, string> } : {};
 		if (types.types?.status !== 'date' || types.types?.topics !== 'multitext') problems.push(`types.json: ${JSON.stringify(types)}`);
 		if (app.metadataCache.getPropertyKeys().find((k) => k.key === 'status')?.type !== 'date') problems.push('the saved kind is not offered for new status properties');
 		// Renamed in place.
@@ -297,10 +297,10 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		const dir = `${app.vault.configDir}/plugins/trust-check`;
 		await app.vault.adapter.mkdir(dir);
 		await app.vault.adapter.write(`${dir}/manifest.json`, JSON.stringify({ id: 'trust-check', name: 'Trust check', version: '1.0.0', minAppVersion: '0.1.0' }));
-		await app.vault.adapter.write(`${dir}/main.js`, "import { Plugin } from '@fen/api';\nexport default class extends Plugin { onload() { globalThis.__fenTrustCheck = true; } }\n");
+		await app.vault.adapter.write(`${dir}/main.js`, "import { Plugin } from '@reedlight/api';\nexport default class extends Plugin { onload() { globalThis.__reedlightTrustCheck = true; } }\n");
 		const pm = app.plugins;
 		await pm.loadManifests();
-		// iPhone and iPad load only Fen's own plugins, never one kept in a trove: it must not even be listed there.
+		// iPhone and iPad load only Reedlight's own plugins, never one kept in a trove: it must not even be listed there.
 		if (Platform.isMobileApp) {
 			const listed = pm.source('trust-check');
 			await app.vault.adapter.rmdir(dir, true);
@@ -312,15 +312,15 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		// The main process serves an untrusted trove's plugin files to no one, whatever the page asks for.
 		await app.vault.adapter.write(`${dir}/styles.css`, '.trust-check { color: red; }');
 		const served = (): Promise<boolean> => new Promise((resolve) => {
-			const link = document.head.createEl('link', { attr: { rel: 'stylesheet', href: `fen://app/plugins/trust-check/styles.css?${Date.now()}` } });
+			const link = document.head.createEl('link', { attr: { rel: 'stylesheet', href: `reedlight://app/plugins/trust-check/styles.css?${Date.now()}` } });
 			link.onload = () => { link.remove(); resolve(true); };
 			link.onerror = () => { link.remove(); resolve(false); };
 		});
 		if (await served()) problems.push("an untrusted trove's plugin file was served");
 		pm.waitingForTrust = ['trust-check'];
-		if ((globalThis as { __fenTrustCheck?: boolean }).__fenTrustCheck) problems.push('the plugin ran before the trove was trusted');
+		if ((globalThis as { __reedlightTrustCheck?: boolean }).__reedlightTrustCheck) problems.push('the plugin ran before the trove was trusted');
 		await pm.trustAndEnableWaiting();
-		if (!(globalThis as { __fenTrustCheck?: boolean }).__fenTrustCheck) problems.push(`the plugin did not run once trusted (${pm.loadError('trust-check')})`);
+		if (!(globalThis as { __reedlightTrustCheck?: boolean }).__reedlightTrustCheck) problems.push(`the plugin did not run once trusted (${pm.loadError('trust-check')})`);
 		if (!(await pm.isTroveTrusted())) problems.push('the trove is not trusted after saying yes');
 		if (!(await served())) problems.push("a trusted trove's plugin file was not served");
 		let refused = false;
@@ -328,7 +328,7 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		if (!refused) problems.push('the page could write the trusted list');
 		await pm.distrustTrove();
 		if (await pm.isTroveTrusted()) problems.push('the trove is still trusted after stopping');
-		if ((globalThis as { __fenTrustCheck?: boolean }).__fenTrustCheck && pm.enabledPlugins.has('trust-check')) problems.push('the plugin stayed on after trust was taken back');
+		if ((globalThis as { __reedlightTrustCheck?: boolean }).__reedlightTrustCheck && pm.enabledPlugins.has('trust-check')) problems.push('the plugin stayed on after trust was taken back');
 		pm.waitingForTrust = [];
 		await pm.disablePluginAndSave('trust-check');
 		await app.vault.adapter.rmdir(dir, true);

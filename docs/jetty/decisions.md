@@ -4,7 +4,7 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 
 ## Phase 0
 
-1. **"Vault" is "trove" in the interface.** The plan's generic "vault" maps onto Fen's trove (the
+1. **"Vault" is "trove" in the interface.** The plan's generic "vault" maps onto Reedlight's trove (the
    folder of notes). The API keeps `app.vault` for plugin compatibility. Whether the Jetty's Mod+5 plank is
    called "Vault" or "Trove" is an open question for Checkpoint 0.
 2. **The command registry extends the existing `Command` interface rather than replacing it.** Plugins use
@@ -38,9 +38,9 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 
 ## Phase 1
 
-13. **Command ids keep Fen's existing form** (`app:new-note`, `editor:toggle-bold`, `<pluginId>:<name>`)
+13. **Command ids keep Reedlight's existing form** (`app:new-note`, `editor:toggle-bold`, `<pluginId>:<name>`)
     rather than the plan's `core.note.new` / `plugin.<id>.<name>`. Renaming would break saved hotkeys in
-    `.fen/hotkeys.json` and any plugin calling `executeCommandById`. `source` ("core" or "plugin:<id>") and
+    `.reedlight/hotkeys.json` and any plugin calling `executeCommandById`. `source` ("core" or "plugin:<id>") and
     `section` carry the grouping the dotted names were for.
 14. **`title` is `name`, `defaultShortcut` is `hotkeys`** (the existing field names, kept for plugins). The plan's
     other fields are new optional fields on `Command`: `aliases`, `keywords`, `section`, `context`, `when`,
@@ -61,7 +61,7 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 
 ## Phase 2
 
-20. **Feature flag**: Settings → Appearance → Jetty → "Use the Jetty (preview)" (`jetty` in `.fen/app.json`,
+20. **Feature flag**: Settings → Appearance → Jetty → "Use the Jetty (preview)" (`jetty` in `.reedlight/app.json`,
     off by default). Off, nothing of the Jetty is built and Mod+P opens the command palette as before. On,
     Mod+P opens the Jetty and the palette's default shortcut is removed (its commands are the `>` prefix).
 21. **Esc in steps**: actions → results; plank or tabs → input; text in the input → cleared (back to the plank);
@@ -99,7 +99,7 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
     of the first match with the words marked. Ranking: a cheap score for every match (use, same folder or
     stash, name matching), then the costly checks (whole phrase present, match near the top) for the best
     300 only, which keeps keystrokes inside the budget when thousands of notes match.
-31. **Use is recorded in `.fen/usage.json`**: note paths and command ids with a count and the last time,
+31. **Use is recorded in `.reedlight/usage.json`**: note paths and command ids with a count and the last time,
     no note text. Frecency halves every week. This is on disk like `workspace.json` (which already lists
     open notes); the locking phase must decide whether locked notes' paths may appear there.
 32. **Context**: notes in the same folder as the open note rank higher than notes in the same stash (top
@@ -134,7 +134,7 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
     jurisdiction and sections; secondary sources: journal articles and books in footnotes. Short titles
     defined with ('…') count later uses as occurrences. Jurisdiction comes from the court or report series.
     A case or Act found without a citation (or year and jurisdiction) is **unconfirmed**.
-39. **Confirm and merge decisions** are kept in `.fen/authorities.json` by authority key (kind and name),
+39. **Confirm and merge decisions** are kept in `.reedlight/authorities.json` by authority key (kind and name),
     not by note, so they apply in every note. No note text or paths are stored.
 40. **"Every note citing this"** uses the index's candidates (notes containing all words of the name), then
     detects authorities in just those, a hundred at a time so the window stays responsive.
@@ -289,7 +289,7 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 
 85. **Decided with the user**: notes and folders can be locked; a passphrase plus a recovery key shown once;
     PBKDF2-SHA-256 (600,000 iterations, built in, no new dependency); auto-lock after idle time (15 minutes)
-    and on sleep or screen lock, each can be turned off; always locked after Fen closes (turning that off
+    and on sleep or screen lock, each can be turned off; always locked after Reedlight closes (turning that off
     would need the key on disk, through the system keychain, which was not chosen). Design: `locking.md`.
 86. **A locked note keeps its file name and `.md`**, with a readable header for other apps and the ciphertext
     in a comment (AES-256-GCM, fresh IV per write). Links, folders and Stashes keep working; names stay visible.
@@ -297,7 +297,7 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
     writes to a locked note (or a note in a locked folder) are sealed. Plugins using the vault get the same.
     Writing straight through `vault.adapter` bypasses it (documented).
 88. **Locking clears memory**: tabs of locked notes are saved and closed, then their text, links, search index
-    entries and usage are dropped. **Unlocking** reads them again. Fen starts locked and does not reopen
+    entries and usage are dropped. **Unlocking** reads them again. Reedlight starts locked and does not reopen
     locked notes' tabs at start.
 89. **While locked**, Stashes lists locked notes by name with a lock (Enter asks for the passphrase, no actions);
     search, Authorities, links, mentions, embeds and the usage record show nothing of them. Opening one asks

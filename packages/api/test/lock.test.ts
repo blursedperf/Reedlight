@@ -12,7 +12,7 @@ describe('a weakened lock file', () => {
 		await expect(recover(weak, recoveryKey, 'q', IT)).rejects.toBeInstanceOf(WeakLockError);
 		await expect(changePassphrase(weak, 'p', 'q', IT)).rejects.toBeInstanceOf(WeakLockError);
 		await expect(unlockWithPassphrase({ ...lock, kdf: { ...lock.kdf, iterations: '600000' as never } }, 'p', IT)).rejects.toBeInstanceOf(WeakLockError);
-		// Fen's own count is the floor outside tests.
+		// Reedlight's own count is the floor outside tests.
 		await expect(unlockWithPassphrase(lock, 'p')).rejects.toThrow(/at least 600,000/);
 	});
 });
@@ -64,7 +64,9 @@ describe('locking: sealed notes', () => {
 		const two = await createLock('p', IT);
 		const sealed = await seal(one.key, 'text');
 		await expect(open(two.key, sealed)).rejects.toBeInstanceOf(SealError);
-		const i = sealed.indexOf('v3\n') + 3;
+		const marker = 'reedlight-encrypted v1\n';
+		expect(sealed).toContain(marker);
+		const i = sealed.indexOf(marker) + marker.length;
 		const tampered = sealed.slice(0, i) + (sealed[i] === 'A' ? 'B' : 'A') + sealed.slice(i + 1);
 		await expect(open(one.key, tampered)).rejects.toBeInstanceOf(SealError);
 	});

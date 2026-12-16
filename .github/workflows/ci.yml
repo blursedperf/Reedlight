@@ -57,13 +57,13 @@ jobs:
         run: npx electron-builder --config electron-builder.json --publish never --win nsis --x64 --arm64
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: fen-windows
+          name: reedlight-windows
           path: packages/app/release/*.exe
           if-no-files-found: error
       - name: Start-up of the packaged app (app.asar, as installed)
         continue-on-error: true
         env:
-          FEN_APP: ${{ github.workspace }}\packages\app\release\win-unpacked\Reedlight.exe
+          REEDLIGHT_APP: ${{ github.workspace }}\packages\app\release\win-unpacked\Reedlight.exe
         run: node scripts/bench.mjs 1000
 
   screenshots:
@@ -78,7 +78,7 @@ jobs:
       - run: npm ci
       - name: Take screenshots
         env:
-          FEN_SMOKE_OUT: ${{ runner.temp }}/shots
+          REEDLIGHT_SMOKE_OUT: ${{ runner.temp }}/shots
         run: |
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           sudo apt-get update && sudo apt-get install -y xvfb

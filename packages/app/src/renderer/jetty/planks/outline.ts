@@ -3,7 +3,7 @@
  * it; Alt+←/→ promotes or demotes a heading with its subheadings. A case brief also lists its fields
  * (Facts, Issues, Held, Ratio, Obiter), and Enter on a missing one adds it. Links from the note follow.
  */
-import { type App, BRIEF_FIELDS, type JettyPlank, addBriefField, isCaseBrief, moveSection, outlineHeadings, parseFrontMatter, shiftLevel } from '@fen/api';
+import { type App, BRIEF_FIELDS, type JettyPlank, addBriefField, isCaseBrief, moveSection, outlineHeadings, parseFrontMatter, shiftLevel } from '@reedlight/api';
 import type { EditorView } from '@codemirror/view';
 import type { Jetty } from '../jetty';
 import { showLinksFrom } from '../actions';

@@ -12,12 +12,12 @@ final class TroveFSTests: XCTestCase {
 		base = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
 		root = base.appendingPathComponent("Trove")
 		outside = base.appendingPathComponent("Outside")
-		for dir in [root!, outside!, root.appendingPathComponent("Torts/Negligence"), root.appendingPathComponent(".fen")] {
+		for dir in [root!, outside!, root.appendingPathComponent("Torts/Negligence"), root.appendingPathComponent(".reedlight")] {
 			try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
 		}
 		try "# Welcome".write(to: root.appendingPathComponent("Welcome.md"), atomically: true, encoding: .utf8)
 		try "duty".write(to: root.appendingPathComponent("Torts/Negligence/Duty of care.md"), atomically: true, encoding: .utf8)
-		try "{}".write(to: root.appendingPathComponent(".fen/stashes.json"), atomically: true, encoding: .utf8)
+		try "{}".write(to: root.appendingPathComponent(".reedlight/stashes.json"), atomically: true, encoding: .utf8)
 		try "secret".write(to: outside.appendingPathComponent("secret.md"), atomically: true, encoding: .utf8)
 		try FileManager.default.createSymbolicLink(at: root.appendingPathComponent("Escape"), withDestinationURL: outside)
 		try FileManager.default.createSymbolicLink(at: root.appendingPathComponent("Dangling.md"), withDestinationURL: outside.appendingPathComponent("not-yet.md"))
@@ -75,14 +75,14 @@ final class TroveFSTests: XCTestCase {
 
 	func testListIncludesHiddenNames() throws {
 		let l = try fs.list("")
-		XCTAssertEqual(l.folders, [".fen", "Torts"])
+		XCTAssertEqual(l.folders, [".reedlight", "Torts"])
 		XCTAssertEqual(l.files, ["Dangling.md", "Escape", "Welcome.md"], "symlinks are listed, not followed")
 	}
 
 	func testStatAndExists() throws {
 		XCTAssertEqual(try fs.stat("Torts")?.type, "folder")
 		XCTAssertNil(try fs.stat("Missing.md"))
-		XCTAssertTrue(try fs.exists(".fen/stashes.json"))
+		XCTAssertTrue(try fs.exists(".reedlight/stashes.json"))
 		XCTAssertFalse(try fs.exists("Missing.md"))
 	}
 
@@ -173,14 +173,14 @@ final class TroveFSTests: XCTestCase {
 		try fs.write("Pic.png", Data([3]))
 		try changeOnDisk("Torts/Negligence/Duty of care.md", "changed")
 		try fs.write("Torts/Negligence/Duty of care.md", Data("never read here".utf8))
-		XCTAssertEqual(try text("Torts/Negligence/Duty of care.md"), "never read here", "a file Fen never read is written as on desktop")
+		XCTAssertEqual(try text("Torts/Negligence/Duty of care.md"), "never read here", "a file Reedlight never read is written as on desktop")
 	}
 
 	func testSettingsInFenStayLastWriteWins() throws {
-		_ = try fs.read(".fen/stashes.json")
-		try changeOnDisk(".fen/stashes.json", "{\"other\":1}")
-		try fs.write(".fen/stashes.json", Data("{}".utf8))
-		XCTAssertEqual(try text(".fen/stashes.json"), "{}")
+		_ = try fs.read(".reedlight/stashes.json")
+		try changeOnDisk(".reedlight/stashes.json", "{\"other\":1}")
+		try fs.write(".reedlight/stashes.json", Data("{}".utf8))
+		XCTAssertEqual(try text(".reedlight/stashes.json"), "{}")
 	}
 
 	func testTheGuardFollowsRenamesAndForgetsRemovals() throws {
@@ -219,7 +219,7 @@ final class TroveFSTests: XCTestCase {
 		XCTAssertThrowsError(try fs.read("Torts/Brief.md")) { e in
 			XCTAssertTrue((e as? TroveError)?.message.contains("still downloading from iCloud") == true)
 		}
-		// iCloud brings it while Fen waits.
+		// iCloud brings it while Reedlight waits.
 		fs.downloadWait = 5
 		DispatchQueue.global().asyncAfter(deadline: .now() + 0.3) {
 			try? "# Brief".write(to: self.root.appendingPathComponent("Torts/Brief.md"), atomically: true, encoding: .utf8)
@@ -299,7 +299,7 @@ final class TroveFSTests: XCTestCase {
 	}
 }
 
-/** Changes made outside Fen, found by rescanning (decisions.md §5). */
+/** Changes made outside Reedlight, found by rescanning (decisions.md §5). */
 final class TroveWatcherTests: XCTestCase {
 	private var root: URL!
 	private var fs: TroveFS!

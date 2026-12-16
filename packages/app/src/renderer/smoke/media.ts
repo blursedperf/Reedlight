@@ -1,5 +1,5 @@
 /** Smoke checks: attachments and embeds: pictures, files, recordings and PDFs. */
-import { type App, MarkdownView } from '@fen/api';
+import { type App, MarkdownView } from '@reedlight/api';
 import { type CheckFn, silentWav, sleep, tinyPdf, until } from './harness';
 
 /** Attachments and embeds: pictures, files, recordings and PDFs. */
@@ -82,7 +82,7 @@ export async function mediaChecks(app: App, check: CheckFn): Promise<void> {
 		a.load();
 		// A note never loads as media. The answer itself (403) is checked natively (AppFilesTests on iOS); WebKit
 		// does not always pass that failure to an audio element in time, so not loading at all counts as refused.
-		const note = await media(`fen://app/vault/${encodeURIComponent('Welcome.md')}`);
+		const note = await media(`reedlight://app/vault/${encodeURIComponent('Welcome.md')}`);
 		const refused = typeof note === 'string';
 		await vault.delete(file);
 		return (duration === seconds && seekable === seconds && seeked && at === 25 && refused)
@@ -119,16 +119,16 @@ export async function mediaChecks(app: App, check: CheckFn): Promise<void> {
 		if (!view.editor.getValue().includes('[[Week 3 smoke.wav#t=0:45|0:45]]')) problems.push(`no timestamp inserted: ${JSON.stringify(view.editor.getValue())}`);
 		commands.executeCommandById('media:faster');
 		if (first.playbackRate !== 1.25) problems.push(`speed ${first.playbackRate}`);
-		// Fen's controls: the play button plays and pauses; the speed and time show.
-		const player = first.closest<HTMLElement>('.fen-player');
-		const playBtn = player?.querySelector<HTMLButtonElement>('.fen-player-play');
+		// Reedlight's controls: the play button plays and pauses; the speed and time show.
+		const player = first.closest<HTMLElement>('.reedlight-player');
+		const playBtn = player?.querySelector<HTMLButtonElement>('.reedlight-player-play');
 		if (!player || !playBtn) problems.push('no player controls');
 		else {
-			const speedText = () => player.querySelector('.fen-player-speed')?.textContent;
-			const timeText = () => player.querySelector('.fen-player-time')?.textContent;
+			const speedText = () => player.querySelector('.reedlight-player-speed')?.textContent;
+			const timeText = () => player.querySelector('.reedlight-player-time')?.textContent;
 			await until(() => speedText() === '1.25×' && timeText() === '0:45', 1000);
-			if (player.querySelector('.fen-player-speed')?.textContent !== '1.25×') problems.push(`speed shows ${player.querySelector('.fen-player-speed')?.textContent}`);
-			if (player.querySelector('.fen-player-time')?.textContent !== '0:45') problems.push(`time shows ${player.querySelector('.fen-player-time')?.textContent}`);
+			if (player.querySelector('.reedlight-player-speed')?.textContent !== '1.25×') problems.push(`speed shows ${player.querySelector('.reedlight-player-speed')?.textContent}`);
+			if (player.querySelector('.reedlight-player-time')?.textContent !== '0:45') problems.push(`time shows ${player.querySelector('.reedlight-player-time')?.textContent}`);
 			playBtn.click();
 			await until(() => !first.paused, 1000);
 			playBtn.click();

@@ -6,7 +6,7 @@ import {
 	TFile,
 	WorkspaceLeaf,
 	setIcon,
-} from "@fen/api";
+} from "@reedlight/api";
 import PomodoroFlashcardsPlugin from "./main";
 import { Flashcard, PomodoroPhase, PomodoroState, Rating } from "./types";
 import { isCardDue, previewIntervals } from "./srs";
@@ -654,7 +654,7 @@ export class FlashcardStudyView extends ItemView {
 			)}`,
 		});
 
-		// The note's name, as Fen shows notes (no folders or ".md"); the full path and line are in the tooltip.
+		// The note's name, as Reedlight shows notes (no folders or ".md"); the full path and line are in the tooltip.
 		const displaySource = (card.sourcePath.split("/").pop() || card.sourcePath).replace(/\.md$/i, "");
 		const sourceBtn = headerRight.createEl("button", {
 			cls: "pomo-fc-source-link",

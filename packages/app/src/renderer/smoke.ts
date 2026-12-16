@@ -6,7 +6,7 @@
  * The checks are in smoke/, one file for each area, run in this order: later checks depend on what earlier ones
  * leave behind.
  */
-import { type App, type TFile } from '@fen/api';
+import { type App, type TFile } from '@reedlight/api';
 import { type Check, type CheckResult, sleep, startupTimes, WIDE_ONLY } from './smoke/harness';
 import { noteChecks } from './smoke/notes';
 import { mediaChecks } from './smoke/media';
@@ -30,7 +30,7 @@ export { runShots } from './smoke/shots';
 export async function runSmoke(app: App): Promise<void> {
 	const checks: Check[] = [];
 	const notices: string[] = [];
-	(globalThis as { __fenNotices?: string[] }).__fenNotices = notices;
+	(globalThis as { __reedlightNotices?: string[] }).__reedlightNotices = notices;
 	const check = async (name: string, fn: () => Promise<CheckResult> | CheckResult) => {
 		// On a narrow window (an iPhone) what needs a wide one is not offered: those checks say so and are skipped.
 		const wide = document.body.classList.contains('is-compact') ? WIDE_ONLY.find(([prefix]) => name.startsWith(prefix)) : undefined;

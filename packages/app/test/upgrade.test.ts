@@ -6,7 +6,7 @@ import { BACKUPS_DIR, BACKUPS_KEPT, checkLaunch, compareVersions } from '../src/
 import { CONFIG_NAME } from '../src/main/user-data';
 import { changesSince, parseChangelog } from '../src/renderer/changelog';
 
-const tmp = mkdtempSync(join(tmpdir(), 'fen-upgrade-'));
+const tmp = mkdtempSync(join(tmpdir(), 'reedlight-upgrade-'));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
 /** A user-data folder holding `config` as its settings (none when it is null). */
@@ -47,7 +47,7 @@ describe('checkLaunch', () => {
 		const dir = userData('upgrade', config);
 		const r = await checkLaunch(dir, config, '0.26.0', true);
 		expect(r).toMatchObject({ kind: 'upgrade', from: '0.25.4', save: true });
-		expect(r.backup).toBe(join(dir, BACKUPS_DIR, 'fen-0.25.4.json'));
+		expect(r.backup).toBe(join(dir, BACKUPS_DIR, 'settings-0.25.4.json'));
 		expect(JSON.parse(readFileSync(r.backup!, 'utf8'))).toEqual({ lastRunVersion: '0.25.4', last: '/notes' });
 		expect(config.lastRunVersion).toBe('0.26.0');
 	});
@@ -58,7 +58,7 @@ describe('checkLaunch', () => {
 		const r = await checkLaunch(dir, config, '0.26.0', true);
 		expect(r).toMatchObject({ kind: 'upgrade', save: true });
 		expect(r.from).toBeUndefined();
-		expect(r.backup).toBe(join(dir, BACKUPS_DIR, 'fen-earlier.json'));
+		expect(r.backup).toBe(join(dir, BACKUPS_DIR, 'settings-earlier.json'));
 	});
 
 	it('keeps the newer version recorded when an older copy opens', async () => {
@@ -66,7 +66,7 @@ describe('checkLaunch', () => {
 		const dir = userData('downgrade', config);
 		const r = await checkLaunch(dir, config, '0.26.0', true);
 		expect(r).toMatchObject({ kind: 'downgrade', from: '0.27.0', save: false });
-		expect(r.backup).toBe(join(dir, BACKUPS_DIR, 'fen-0.27.0-opened-in-0.26.0.json'));
+		expect(r.backup).toBe(join(dir, BACKUPS_DIR, 'settings-0.27.0-opened-in-0.26.0.json'));
 		expect(config.lastRunVersion).toBe('0.27.0');
 	});
 

@@ -6,42 +6,42 @@
 .markdown-rendered h1 { font-size: var(--h1-size); color: var(--h1-color); letter-spacing: -0.015em; margin-bottom: 0.7em; }
 .markdown-rendered h2 { font-size: var(--h2-size); color: var(--h2-color); letter-spacing: -0.01em; margin-bottom: 0.6em; }
 .markdown-rendered h3 { font-size: var(--h3-size); color: var(--h3-color); margin-bottom: 0.5em; }
-body.heading-rules .markdown-rendered h1 { border-bottom: 1px solid var(--fen-border-subtle); padding-bottom: 0.22em; }
-body.heading-rules .markdown-rendered h2 { border-bottom: 1px solid var(--fen-hairline); padding-bottom: 0.16em; }
+body.heading-rules .markdown-rendered h1 { border-bottom: 1px solid var(--rl-border-subtle); padding-bottom: 0.22em; }
+body.heading-rules .markdown-rendered h2 { border-bottom: 1px solid var(--rl-hairline); padding-bottom: 0.16em; }
 .markdown-rendered h4 { font-size: var(--h4-size); color: var(--h4-color); }
 .markdown-rendered h5 { font-size: var(--h5-size); color: var(--h5-color); }
 .markdown-rendered h6 { font-size: var(--h6-size); color: var(--h6-color); }
 .markdown-rendered :is(h1, h2, h3, h4, h5, h6) :is(strong, em) { color: inherit; }
-:is(.markdown-rendered, .cm-table-widget) strong { color: var(--fen-orange-text); }
-:is(.markdown-rendered, .cm-table-widget) em { color: var(--fen-green-text); }
-:is(.markdown-rendered, .cm-table-widget) a { color: var(--fen-blue-text); text-decoration: underline; text-decoration-color: rgba(var(--fen-blue-rgb), 0.4); text-underline-offset: 2px; cursor: var(--cursor); }
+:is(.markdown-rendered, .cm-table-widget) strong { color: var(--rl-orange-text); }
+:is(.markdown-rendered, .cm-table-widget) em { color: var(--rl-green-text); }
+:is(.markdown-rendered, .cm-table-widget) a { color: var(--rl-blue-text); text-decoration: underline; text-decoration-color: rgba(var(--rl-blue-rgb), 0.4); text-underline-offset: 2px; cursor: var(--cursor); }
 :is(.markdown-rendered, .cm-table-widget) a.is-unresolved { color: var(--text-muted); text-decoration-style: dashed; opacity: 0.9; }
 :is(.markdown-rendered, .cm-table-widget) a.external-link::after { content: " ↗"; font-size: 0.8em; color: var(--text-faint); }
-:is(.markdown-rendered, .cm-table-widget) code { font-family: var(--font-monospace); font-size: 0.88em; color: var(--fen-teal-text); background: var(--fen-base1); border: var(--border-width) solid var(--fen-hairline); border-radius: var(--radius-s); padding: 1px var(--space-1); }
-.markdown-rendered pre { background: var(--fen-base1); border: var(--border-width) solid var(--fen-hairline); border-radius: var(--radius-l); padding: var(--space-3) var(--space-4); overflow: auto; }
+:is(.markdown-rendered, .cm-table-widget) code { font-family: var(--font-monospace); font-size: 0.88em; color: var(--rl-teal-text); background: var(--rl-base1); border: var(--border-width) solid var(--rl-hairline); border-radius: var(--radius-s); padding: 1px var(--space-1); }
+.markdown-rendered pre { background: var(--rl-base1); border: var(--border-width) solid var(--rl-hairline); border-radius: var(--radius-l); padding: var(--space-3) var(--space-4); overflow: auto; }
 .markdown-rendered pre code { background: none; border: none; padding: 0; color: inherit; }
-.markdown-rendered blockquote { margin: 1em 0; padding: 0.4em 1em; border-left: 3px solid var(--fen-blue); border-radius: 0 var(--radius-m) var(--radius-m) 0; background: rgba(var(--fen-blue-rgb), 0.05); color: var(--text-muted); }
+.markdown-rendered blockquote { margin: 1em 0; padding: 0.4em 1em; border-left: 3px solid var(--rl-blue); border-radius: 0 var(--radius-m) var(--radius-m) 0; background: rgba(var(--rl-blue-rgb), 0.05); color: var(--text-muted); }
 .markdown-rendered table {
 	display: block; width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: thin;
 	border-collapse: separate; border-spacing: 0; margin: 1em 0; font-variant-numeric: tabular-nums;
 	font-size: var(--table-font-size, 1em); line-height: var(--table-line-height, 1.45);
-	background: var(--background-primary); border: var(--border-width) solid var(--fen-border-subtle); border-radius: 0;
+	background: var(--background-primary); border: var(--border-width) solid var(--rl-border-subtle); border-radius: 0;
 }
 .markdown-rendered th, .markdown-rendered td { padding: var(--table-pad-y, var(--space-2)) var(--table-pad-x, var(--space-3)); vertical-align: top; }
 /* The heading row is told apart by bold alone: the line under it is the same as between any two rows. */
-.markdown-rendered th { font-weight: var(--font-bold); line-height: var(--line-height-tight); text-align: left; border-bottom: var(--border-width) solid var(--fen-hairline); }
-:is(.markdown-rendered, .cm-table-widget) table :is(th, td):not(:last-child) { border-right: var(--border-width) solid var(--fen-hairline); }
-:is(.markdown-rendered, .cm-table-widget) tbody tr:not(:last-child) > td { border-bottom: var(--border-width) solid var(--fen-hairline); }
+.markdown-rendered th { font-weight: var(--font-bold); line-height: var(--line-height-tight); text-align: left; border-bottom: var(--border-width) solid var(--rl-hairline); }
+:is(.markdown-rendered, .cm-table-widget) table :is(th, td):not(:last-child) { border-right: var(--border-width) solid var(--rl-hairline); }
+:is(.markdown-rendered, .cm-table-widget) tbody tr:not(:last-child) > td { border-bottom: var(--border-width) solid var(--rl-hairline); }
 :is(.markdown-rendered, .cm-table-widget) thead:has(+ tbody:empty) th { border-bottom: 0; }
 @media (prefers-reduced-motion: no-preference) {
 	:is(.markdown-rendered, .cm-table-widget) :is(th, td), .cm-table-add { transition: background-color 80ms ease-out, border-color 80ms ease-out, color 80ms ease-out, opacity 120ms ease-out; }
 }
 :is(.markdown-rendered, .cm-table-widget) mark { background: var(--text-highlight-bg); color: inherit; border-radius: 2px; }
 :is(.markdown-rendered, .cm-table-widget) :is(del, s) { color: var(--text-muted); text-decoration: line-through; }
-.markdown-rendered hr { border: none; border-top: var(--border-width) solid var(--fen-border-subtle); margin: 2em 0; }
+.markdown-rendered hr { border: none; border-top: var(--border-width) solid var(--rl-border-subtle); margin: 2em 0; }
 .markdown-rendered img { max-width: 100%; }
 .markdown-rendered :is(ul, ol) { padding-left: var(--list-indent); }
-.markdown-rendered li::marker { color: var(--fen-blue-text); font-weight: var(--font-bold); }
+.markdown-rendered li::marker { color: var(--rl-blue-text); font-weight: var(--font-bold); }
 .markdown-rendered .task-list-item { list-style: none; }
 .markdown-rendered .task-list-item-checkbox { margin: 0 6px 0 -1.4em; vertical-align: middle; cursor: var(--cursor); }
 .markdown-rendered .task-list-item.is-checked { color: var(--text-muted); opacity: 0.72; text-decoration: line-through; text-decoration-color: var(--text-faint); }
@@ -52,7 +52,7 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 	display: block; margin: 0 0 var(--space-3); overflow: hidden;
 	font-family: var(--font-chrome); font-size: var(--text-sm); line-height: 1.2; font-variant-numeric: tabular-nums;
 	background: var(--background-primary);
-	border: var(--border-width) solid var(--fen-border-subtle); border-radius: var(--radius-m);
+	border: var(--border-width) solid var(--rl-border-subtle); border-radius: var(--radius-m);
 }
 .metadata-header {
 	display: flex; align-items: center; justify-content: space-between; gap: var(--space-1);
@@ -67,20 +67,20 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 /* Pointing at the heading lights the whole row, edge to edge with its + and </> buttons, not the toggle alone (the
    toggle is a button, and the app's button:hover would otherwise give it a box that stops short of them). */
 .metadata-header { border-radius: var(--radius-s); }
-.metadata-header:hover { background: var(--fen-hover); }
+.metadata-header:hover { background: var(--rl-hover); }
 .metadata-toggle:hover { color: var(--text-normal); background: transparent; }
 .metadata-toggle:focus-visible { background: transparent; box-shadow: none; outline: none; }
-.metadata-toggle:focus-visible .metadata-toggle-icon { color: var(--fen-blue-text); }
+.metadata-toggle:focus-visible .metadata-toggle-icon { color: var(--rl-blue-text); }
 .metadata-toggle-icon { display: flex; flex-shrink: 0; color: var(--text-faint); }
 .metadata-toggle-icon .svg-icon { width: 12px; height: 12px; }
-.metadata-toggle:hover .metadata-toggle-icon { color: var(--fen-blue-text); }
+.metadata-toggle:hover .metadata-toggle-icon { color: var(--rl-blue-text); }
 .metadata-toggle-count {
 	font-weight: var(--font-normal); text-transform: none; letter-spacing: 0; color: var(--text-faint);
 }
 .metadata-header-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 .metadata-container.is-collapsed :is(.metadata-properties, .metadata-add-row) { display: none; }
 /* Under the rows, "+ Add property": quiet, as the one under a title is, and where Enter in a value goes next. */
-.metadata-add-row { border-top: var(--border-width) solid var(--fen-hairline); }
+.metadata-add-row { border-top: var(--border-width) solid var(--rl-hairline); }
 .cm-properties .metadata-add-button {
 	display: flex; align-items: center; justify-content: flex-start; gap: var(--space-1); width: 100%; height: var(--prop-row); min-height: 0;
 	padding: 0 var(--space-2); border: none; border-radius: 0; background: none; box-shadow: none;
@@ -88,7 +88,7 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 }
 .cm-properties .metadata-add-icon { display: flex; }
 .cm-properties .metadata-add-icon .svg-icon { width: 12px; height: 12px; }
-.cm-properties .metadata-add-button:hover { background: var(--fen-hover); color: var(--text-muted); }
+.cm-properties .metadata-add-button:hover { background: var(--rl-hover); color: var(--text-muted); }
 /* One grid for every row: the names' column is as wide as the longest name (up to half), so a long name in a narrow
    pane isn't cut short while the values' column has room to spare. */
 .metadata-properties { display: grid; grid-template-columns: fit-content(50%) minmax(0, 1fr); }
@@ -96,7 +96,7 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 .metadata-property {
 	display: grid; grid-template-columns: subgrid; align-items: stretch;
 	min-height: var(--prop-row);
-	border-top: var(--border-width) solid var(--fen-hairline);
+	border-top: var(--border-width) solid var(--rl-hairline);
 }
 .cm-properties .metadata-property-key { min-width: 8em; }
 .metadata-property:hover { background: var(--table-hover); }
@@ -105,9 +105,9 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 	color: var(--text-muted); font-weight: var(--font-medium);
 	overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 	/* A line between a property's name and its value, as between rows. */
-	border-right: var(--border-width) solid var(--fen-hairline);
+	border-right: var(--border-width) solid var(--rl-hairline);
 }
-.metadata-property:hover > .metadata-property-key { color: var(--fen-blue-text); }
+.metadata-property:hover > .metadata-property-key { color: var(--rl-blue-text); }
 .metadata-property-value {
 	display: flex; align-items: center; min-width: 0; padding: 0 var(--space-2);
 	color: var(--text-normal);
@@ -124,7 +124,7 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 	flex-shrink: 0; width: 18px; height: 18px; min-width: 18px; min-height: 18px; padding: 0; border-radius: var(--radius-s); color: var(--text-faint);
 }
 .cm-properties .metadata-property-type .svg-icon { width: 12px; height: 12px; }
-.cm-properties .metadata-property-type:hover, .cm-properties .metadata-property-type:focus-visible { color: var(--fen-blue-text); background: rgba(var(--fen-blue-rgb), 0.12); }
+.cm-properties .metadata-property-type:hover, .cm-properties .metadata-property-type:focus-visible { color: var(--rl-blue-text); background: rgba(var(--rl-blue-rgb), 0.12); }
 /* Reached with ← from the name: the same ring as a name or value, on the icon alone. */
 .cm-properties .metadata-property-type:focus-visible { outline: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--table-accent) 70%, transparent); }
 /* ▾ after a text or list field: the values this property has in other notes. */
@@ -134,10 +134,10 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 }
 .cm-properties .metadata-property-dropdown .svg-icon { width: 12px; height: 12px; }
 .cm-properties .metadata-property:hover .metadata-property-dropdown, .cm-properties .metadata-property-value:focus-within .metadata-property-dropdown, .is-touch .cm-properties .metadata-property-dropdown { opacity: 1; }
-.cm-properties .metadata-property-dropdown:hover { color: var(--fen-blue-text); background: rgba(var(--fen-blue-rgb), 0.12); }
+.cm-properties .metadata-property-dropdown:hover { color: var(--rl-blue-text); background: rgba(var(--rl-blue-rgb), 0.12); }
 .cm-properties .metadata-property-key input { color: var(--text-muted); font-weight: var(--font-medium); text-overflow: ellipsis; field-sizing: content; min-width: 3ch; }
 .cm-properties .metadata-property:hover > .metadata-property-key input,
-.cm-properties .metadata-property-key input:focus { color: var(--fen-blue-text); }
+.cm-properties .metadata-property-key input:focus { color: var(--rl-blue-text); }
 /* Editing: no ring or border, only the row being edited tinted, the way a table's row is on hover, and the caret. */
 .cm-properties input:not([type="checkbox"]):focus { box-shadow: none; background: transparent; outline: none; }
 .cm-properties .metadata-property:has(input:focus) { background: color-mix(in srgb, var(--table-accent) 9%, transparent); }
@@ -153,11 +153,11 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 }
 .cm-properties .metadata-property-key:focus input,
 .metadata-container .metadata-toggle:focus-visible,
-.cm-properties .metadata-add-button:focus-visible { color: var(--fen-blue-text); }
+.cm-properties .metadata-add-button:focus-visible { color: var(--rl-blue-text); }
 .cm-properties input { caret-color: var(--table-accent); }
-.cm-properties input.is-invalid { color: var(--fen-red-text, var(--fen-red)); }
+.cm-properties input.is-invalid { color: var(--rl-red-text, var(--rl-red)); }
 .cm-properties .metadata-property-value input[type="date"] { width: auto; }
-.cm-properties .metadata-property-value input[type="checkbox"] { width: 13px; height: 13px; margin: 0 var(--space-1); accent-color: var(--fen-blue); cursor: var(--cursor); }
+.cm-properties .metadata-property-value input[type="checkbox"] { width: 13px; height: 13px; margin: 0 var(--space-1); accent-color: var(--rl-blue); cursor: var(--cursor); }
 .cm-properties .metadata-yaml-button {
 	width: 18px; height: 18px; min-width: 18px; min-height: 18px; border-radius: var(--radius-s); align-self: center;
 }
@@ -179,10 +179,10 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 .cm-properties .metadata-kind:not([aria-checked="true"]) > span:not(.metadata-kind-icon) { display: none; }
 .cm-properties .metadata-kind:not([aria-checked="true"]) { padding: 0 var(--space-1); }
 .cm-properties .metadata-kind-icon .svg-icon { width: 12px; height: 12px; }
-.cm-properties .metadata-kind:hover { background: var(--fen-hover); color: var(--text-normal); }
-.cm-properties .metadata-kind[aria-checked="true"] { color: var(--fen-blue-text); }
+.cm-properties .metadata-kind:hover { background: var(--rl-hover); color: var(--text-normal); }
+.cm-properties .metadata-kind[aria-checked="true"] { color: var(--rl-blue-text); }
 .cm-editor .cm-properties .metadata-kind[aria-checked="true"]:focus-visible, .cm-editor .cm-properties .metadata-kind[aria-checked="true"]:focus {
-	background: var(--fen-selected); box-shadow: var(--fen-selected-ring); outline: none;
+	background: var(--rl-selected); box-shadow: var(--rl-selected-ring); outline: none;
 }
 /* A note without properties: a quiet "+ Add property" under the title, reached with ↓ from the title or ↑ from the
    first line (properties-editor.ts). Pointed at or focused, it takes the app's hover and selected look. */
@@ -195,9 +195,9 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 }
 .cm-add-property-icon { display: flex; }
 .cm-add-property-icon .svg-icon { width: 14px; height: 14px; }
-.cm-add-property:hover { background: var(--fen-hover); color: var(--text-muted); }
+.cm-add-property:hover { background: var(--rl-hover); color: var(--text-muted); }
 .cm-editor .cm-add-property:focus-visible {
-	background: var(--fen-selected); box-shadow: var(--fen-selected-ring); color: var(--fen-blue-text); outline: none;
+	background: var(--rl-selected); box-shadow: var(--rl-selected-ring); color: var(--rl-blue-text); outline: none;
 }
 /* The heading's </> shows while the box is pointed at or being edited (always on touch screens). */
 .cm-properties .metadata-header-actions { opacity: 0; }
@@ -209,13 +209,13 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 .cm-properties .metadata-property-value.mod-date:has(.metadata-date-text):not(:focus-within) input[type="date"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .cm-properties .metadata-property-value.mod-date:focus-within .metadata-date-text { display: none; }
 .metadata-date-text { padding: 0 var(--space-1); }
-.markdown-rendered .metadata-property-value input[type="checkbox"] { width: 13px; height: 13px; margin: 0; accent-color: var(--fen-blue); pointer-events: none; }
+.markdown-rendered .metadata-property-value input[type="checkbox"] { width: 13px; height: 13px; margin: 0; accent-color: var(--rl-blue); pointer-events: none; }
 .metadata-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 2px 0; }
 .metadata-chip {
 	display: inline-flex; align-items: center; gap: 2px; height: 18px; padding: 0 var(--space-1) 0 var(--space-2);
-	border: var(--border-width) solid rgba(var(--fen-blue-rgb), 0.26); border-radius: 999px;
-	background: linear-gradient(90deg, rgba(var(--fen-blue-rgb), 0.16), rgba(var(--fen-blue-rgb), 0.09));
-	color: var(--fen-blue-text); font-size: var(--text-xs); line-height: 1;
+	border: var(--border-width) solid rgba(var(--rl-blue-rgb), 0.26); border-radius: 999px;
+	background: linear-gradient(90deg, rgba(var(--rl-blue-rgb), 0.16), rgba(var(--rl-blue-rgb), 0.09));
+	color: var(--rl-blue-text); font-size: var(--text-xs); line-height: 1;
 }
 .metadata-chip:not(:has(.metadata-chip-remove)) { padding: 0 var(--space-2); }
 /* A chip's ×: a plain mark (none of a button's box, border or hover fill); pointed at, it and its chip darken. */
@@ -224,7 +224,7 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 	color: inherit; opacity: 0.6; cursor: var(--cursor); line-height: 1;
 }
 .metadata-chip-remove:hover { opacity: 1; }
-.metadata-chip:has(.metadata-chip-remove:hover) { border-color: rgba(var(--fen-blue-rgb), 0.5); }
+.metadata-chip:has(.metadata-chip-remove:hover) { border-color: rgba(var(--rl-blue-rgb), 0.5); }
 .cm-properties .metadata-chips { flex: 1; min-width: 0; padding: 0; }
 .cm-properties .metadata-property-value .metadata-chips input.metadata-chip-input { flex: 1 0 1.5em; width: 1.5em; min-width: 1.5em; height: 18px; padding: 0 2px; }
 /* The ▾ takes no room until it shows, so a list's chips and its field keep to one line where they can. */

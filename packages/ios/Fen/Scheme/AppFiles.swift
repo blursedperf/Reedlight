@@ -1,7 +1,7 @@
 import Foundation
 
 /**
- * What fen://app/ answers for a URL: which bundled file, with which headers, or an error status. Kept apart
+ * What reedlight://app/ answers for a URL: which bundled file, with which headers, or an error status. Kept apart
  * from WebKit so it can be tested. Mirrors registerProtocol() in packages/app/src/main/main.ts; the design is in
  * docs/mobile/decisions.md §3.
  */
@@ -99,7 +99,7 @@ struct AppFiles {
 
 	/** The answer for a request: `range` is its Range header, `method` GET or HEAD (trove files honour both). */
 	func answer(for url: URL, method: String = "GET", range: String? = nil) -> Answer {
-		guard url.scheme?.lowercased() == "fen", url.host?.lowercased() == "app" else { return .error(404) }
+		guard url.scheme?.lowercased() == "reedlight", url.host?.lowercased() == "app" else { return .error(404) }
 		guard let parts = Self.parts(of: url) else { return .error(403) }
 
 		if parts.isEmpty || parts == ["index.html"] {
@@ -127,7 +127,7 @@ struct AppFiles {
 
 	/**
 	 * The decoded parts of the URL's path, or nil if one is unsafe: empty, `.`, `..`, or holding NUL, `\` or `/`
-	 * (an encoded slash). `fen://app/` has no parts.
+	 * (an encoded slash). `reedlight://app/` has no parts.
 	 */
 	static func parts(of url: URL) -> [String]? {
 		var path = URLComponents(url: url, resolvingAgainstBaseURL: false)?.percentEncodedPath ?? ""

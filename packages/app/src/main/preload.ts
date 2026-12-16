@@ -83,4 +83,4 @@ const bridge = {
 	},
 };
 
-contextBridge.exposeInMainWorld('fen', bridge);
+contextBridge.exposeInMainWorld('reedlight', bridge);

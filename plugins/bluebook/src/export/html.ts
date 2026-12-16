@@ -1,6 +1,6 @@
 /**
  * Self-contained print-ready HTML5 export for Bluebook Citations (Whitepages & Bluepages).
- * Also feeds Fen's host `printToPdf()` for PDF export.
+ * Also feeds Reedlight's host `printToPdf()` for PDF export.
  */
 import { buildTableOfAuthorities, formatNoteRefs } from '../bluebook/authorities';
 import { numberHeadings } from '../layout/headings';

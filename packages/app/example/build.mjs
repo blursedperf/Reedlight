@@ -1,7 +1,7 @@
 /**
  * The example trove: the notes in ./trove, plus a sample recording, a sample reading and a sample picture made
- * here, so no audio, PDF or image is kept in the repository, and the website's guide as notes (guide.mjs), so Fen
- * can be learnt offline. build.mjs writes it to dist/example-trove; Fen copies it
+ * here, so no audio, PDF or image is kept in the repository, and the website's guide as notes (guide.mjs), so Reedlight
+ * can be learnt offline. build.mjs writes it to dist/example-trove; Reedlight copies it
  * into the user's Documents when they ask for it (src/main/example.ts).
  */
 import { cp, mkdir, writeFile } from 'node:fs/promises';

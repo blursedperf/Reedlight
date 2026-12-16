@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Set Fen's version everywhere it is written, for a release or a beta:
+ * Set Reedlight's version everywhere it is written, for a release or a beta:
  *
  *   node scripts/set-version.mjs 0.27.0          a release
  *   node scripts/set-version.mjs 0.27.0-beta.1   a beta (its tag, v0.27.0-beta.1, makes a GitHub pre-release)
@@ -9,7 +9,7 @@
  * the iOS project's MARKETING_VERSION, which Apple allows only digits and dots in: a beta's is its release number,
  * and its build number (CURRENT_PROJECT_VERSION, the app's CFBundleVersion), new and higher for every version:
  * 0.26.10 → 261099, 0.27.0-beta.2 → 270002 (a beta's is below its release's). iCloud reads the app's iCloud Drive
- * folder (its NSUbiquitousContainers settings: public, named Fen, with the app's icon) only when the build
+ * folder (its NSUbiquitousContainers settings: public, named Reedlight, with the app's icon) only when the build
  * number changes, and TestFlight takes each upload only with a higher one.
  * It changes nothing else (the changelog and CLAUDE.md are edited by hand) and prints what it changed.
  */

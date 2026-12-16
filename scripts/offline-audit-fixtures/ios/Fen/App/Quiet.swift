@@ -6,5 +6,5 @@ final class Opener {
 	func open(location: String) -> Bool { true }
 	func file() -> URL { URL(fileURLWithPath: "/tmp/notes.md") }
 	// A comment naming URLSession, NWConnection and "https://example.com" is ignored.
-	let scheme = "fen://app/index.html"
+	let scheme = "reedlight://app/index.html"
 }

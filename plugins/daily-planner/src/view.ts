@@ -2,7 +2,7 @@
  * Daily Planner workspace tab (ItemView): Day timeline + tasks + notes preview, Week planner grid,
  * and Month calendar overview. Every edit writes directly to plain Markdown daily notes (or source trove notes).
  */
-import { ItemView, MarkdownRenderer, Notice, Platform, type ViewStateResult, WorkspaceLeaf, setIcon } from '@fen/api';
+import { ItemView, MarkdownRenderer, Notice, Platform, type ViewStateResult, WorkspaceLeaf, setIcon } from '@reedlight/api';
 import {
 	addDays,
 	addMonths,
@@ -315,7 +315,7 @@ export class DailyPlannerView extends ItemView {
 
 		const right = bar.createDiv({ cls: 'dp-toolbar-right' });
 
-		// Day / Week / Month mode tabs (matching Fen's quiet tab look).
+		// Day / Week / Month mode tabs (matching Reedlight's quiet tab look).
 		const tabs = right.createDiv({ cls: 'dp-mode-tabs', attr: { role: 'tablist', 'aria-label': 'Planner view' } });
 		for (const [m, label] of [['day', 'Day'], ['week', 'Week'], ['month', 'Month']] as [PlannerViewMode, string][]) {
 			const tab = tabs.createEl('button', {

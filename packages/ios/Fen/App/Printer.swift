@@ -4,7 +4,7 @@ import WebKit
 /**
  * Export to PDF on iOS (docs/mobile/PLAN.md, Phase 2), as desktop does it (app:printToPdf in main.ts): the page
  * the renderer made is shown in a web view of its own that runs no scripts, under the same offline rules, with
- * pictures and fonts from fen://app/ only, and printed onto pages with WebKit's own print output.
+ * pictures and fonts from reedlight://app/ only, and printed onto pages with WebKit's own print output.
  */
 final class Printer: NSObject, WKNavigationDelegate {
 	/** Paper sizes, in points, portrait. */
@@ -17,8 +17,8 @@ final class Printer: NSObject, WKNavigationDelegate {
 	]
 	/** Margins as desktop's (inches): 0.75 top and bottom, 0.8 at the sides. */
 	static let margins = UIEdgeInsets(top: 54, left: 57.6, bottom: 54, right: 57.6)
-	/** Where the page is said to be, so its fen://app/ pictures and fonts load. Only this may be shown. */
-	static let base = URL(string: "fen://app/print/")!
+	/** Where the page is said to be, so its reedlight://app/ pictures and fonts load. Only this may be shown. */
+	static let base = URL(string: "reedlight://app/print/")!
 
 	private let webView: WKWebView
 	private let paper: CGSize
@@ -26,13 +26,13 @@ final class Printer: NSObject, WKNavigationDelegate {
 	/** Keeps a printer alive until it has answered. */
 	private static var busy = Set<Printer>()
 
-	/** `rules`: the offline rule list; `scheme`: the fen://app/ handler (its own, for this page). */
+	/** `rules`: the offline rule list; `scheme`: the reedlight://app/ handler (its own, for this page). */
 	init(rules: WKContentRuleList, scheme: WKURLSchemeHandler, pageSize: String?, landscape: Bool) {
 		let config = WKWebViewConfiguration()
 		Lockdown.apply(to: config)
 		config.defaultWebpagePreferences.allowsContentJavaScript = false
 		config.websiteDataStore = .nonPersistent()
-		config.setURLSchemeHandler(scheme, forURLScheme: "fen")
+		config.setURLSchemeHandler(scheme, forURLScheme: "reedlight")
 		config.userContentController.add(rules)
 		let size = Self.sizes[pageSize ?? ""] ?? Self.sizes["A4"]!
 		paper = landscape ? CGSize(width: size.height, height: size.width) : size

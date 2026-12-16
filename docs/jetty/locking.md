@@ -4,7 +4,7 @@ Decided with the user on 2026-11-25. Notes and folders can be locked; locked not
 
 ## What the user sees
 
-- **Set up locking** once: choose a passphrase. Fen shows a **recovery key** once, to print or store
+- **Set up locking** once: choose a passphrase. Reedlight shows a **recovery key** once, to print or store
   safely. Forget the passphrase and lose the recovery key, and locked notes cannot be read by anyone.
 - **Lock a note or a folder** (a stash or topic): its notes are encrypted on disk. New notes made in a
   locked folder are encrypted too. **Remove the lock** decrypts them again.
@@ -13,7 +13,7 @@ Decided with the user on 2026-11-25. Notes and folders can be locked; locked not
   appears anywhere: not in search, Authorities, links, mentions, previews, embeds, exports, the usage record
   or logs. Opening one asks for the passphrase.
 - **Auto-lock**: after a set idle time (15 minutes by default) and when the computer sleeps or the screen
-  locks, each can be turned off (Settings → Security). Fen is always locked after it closes: the key is
+  locks, each can be turned off (Settings → Security). Reedlight is always locked after it closes: the key is
   never written to disk.
 
 ## How it works
@@ -23,18 +23,18 @@ Decided with the user on 2026-11-25. Notes and folders can be locked; locked not
   trove key (AES-GCM). A wrong passphrase fails the authentication check; nothing is compared directly.
 - **Recovery key**: 200 random bits shown as 8 groups of 5 letters and digits (no 0, O, 1 or I); it wraps the trove key
   the same way (its own salt). Using it lets you set a new passphrase.
-- **`.fen/lock.json`**: format version, KDF parameters, the two wrapped keys, and the lists of locked
+- **`.reedlight/lock.json`**: format version, KDF parameters, the two wrapped keys, and the lists of locked
   folders. No note names beyond the locked folders' paths; no key or passphrase.
 - **A locked note on disk** keeps its file name and `.md` extension (so links and folders still work) and
   holds a short readable header for other apps, then the ciphertext:
 
   ```
   ---
-  fen-locked: 1
+  reedlight-locked: 1
   ---
   This note is encrypted by Reedlight. Open it in Reedlight to read it.
 
-  <!-- fen-encrypted v3
+  <!-- reedlight-encrypted v1
   base64(iv ‖ ciphertext and tag)
   -->
   ```
@@ -51,8 +51,8 @@ Decided with the user on 2026-11-25. Notes and folders can be locked; locked not
 ## Not covered
 
 - File and folder names, attachments (pictures, PDFs) and the folder structure are not encrypted.
-- Someone who can run code as you while Fen is unlocked can read what Fen can.
-- Copies made before a note was locked (other backups, sync services) are outside Fen's reach.
+- Someone who can run code as you while Reedlight is unlocked can read what Reedlight can.
+- Copies made before a note was locked (other backups, sync services) are outside Reedlight's reach.
 
 ## Face ID and Touch ID on iPhone and iPad (design: not built, waiting for sign-off)
 
@@ -61,14 +61,14 @@ off.** The passphrase stays the way in that always works; Face ID is a quicker w
 
 ### What the user sees
 
-- After unlocking with the passphrase on an iPhone or iPad, Fen offers once: **"Unlock with Face ID on
+- After unlocking with the passphrase on an iPhone or iPad, Reedlight offers once: **"Unlock with Face ID on
   this iPhone?"** (Touch ID on a device that has it). It is also in Settings → Security, with **Forget Face ID
   on this device**.
 - Locked, the unlock prompt shows Face ID first; **Use passphrase** is always beside it. Cancelling Face ID
   leaves the passphrase field.
 - It is per device and per trove: the Mac, another iPhone and other troves are untouched. Nothing about it
   goes into the trove or syncs.
-- Fen still locks on leaving (when that is on), after the idle time and on closing; Face ID only makes
+- Reedlight still locks on leaving (when that is on), after the idle time and on closing; Face ID only makes
   unlocking again quicker.
 
 ### How it works
@@ -81,7 +81,7 @@ off.** The passphrase stays the way in that always works; Face ID is a quicker w
   - it is never in a backup and never leaves the device (iCloud Keychain included); turning off the device
     passcode deletes it;
   - **the device passcode does not open it** (no `.devicePasscode` / `.userPresence`): someone who knows the
-    phone's passcode cannot reach locked notes. The fallback button is Fen's own passphrase.
+    phone's passcode cannot reach locked notes. The fallback button is Reedlight's own passphrase.
   The item's account is the trove's place (its bookmark id), and its label says what it is, not which notes.
 - **Enrolling** happens straight after a passphrase unlock, the one moment the page holds the raw key (in
   `unlockWithPassphrase`, before it is imported as a non-extractable `CryptoKey` and wiped). The page passes the
@@ -93,11 +93,11 @@ off.** The passphrase stays the way in that always works; Face ID is a quicker w
   asked for. A passphrase change or recovery keeps the same trove key, so the item stays good.
 - **Forgetting**: "Forget Face ID on this device", removing locking from the trove, and forgetting the
   trove on this device all delete the item.
-- **Bridge channels** (page ↔ Swift; only the main frame at fen://app/, as every channel):
+- **Bridge channels** (page ↔ Swift; only the main frame at reedlight://app/, as every channel):
   `lock:biometry` (what the device has: none, Face ID, Touch ID), `lock:biometryEnrol(raw)`,
   `lock:biometryUnlock()` → the raw key, or null when cancelled or gone, and `lock:biometryForget()`. Each acts
   on the open trove only; the page never names another.
-- `NSFaceIDUsageDescription`: "Fen uses Face ID to unlock your locked notes."
+- `NSFaceIDUsageDescription`: "Reedlight uses Face ID to unlock your locked notes."
 - Desktop is unchanged. (Touch ID on a Mac could use the same design later.)
 
 ### What it does not change, and what it adds
@@ -106,7 +106,7 @@ off.** The passphrase stays the way in that always works; Face ID is a quicker w
   device without Face ID, or on the Mac, works exactly as now.
 - **Added exposure**: the trove key is in the device's Keychain, behind the Secure Enclave's biometric check,
   instead of only in memory while unlocked. Someone who can get past Face ID on this device (or run code as
-  Fen on a compromised device) can unlock. This is the same trade that banking and password apps make, and
+  Reedlight on a compromised device) can unlock. This is the same trade that banking and password apps make, and
   it is opt-in.
 - The raw key crosses the bridge, inside the app's own process, at enrolling and at each Face ID unlock.
 

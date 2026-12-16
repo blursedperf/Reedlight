@@ -5,14 +5,14 @@
  *
  * pdf.js lives in its own module (engine.ts), loaded the first time a PDF opens.
  */
-import { type App, FileView, MarkdownView, Menu, Notice, Platform, formatHotkey, type TFile, type ViewStateResult, type WorkspaceLeaf, setIcon } from '@fen/api';
+import { type App, FileView, MarkdownView, Menu, Notice, Platform, formatHotkey, type TFile, type ViewStateResult, type WorkspaceLeaf, setIcon } from '@reedlight/api';
 import type * as Engine from './engine';
 import { cleanSelection, pageFromSubpath, paragraphFromSelection } from './text';
 
 type EngineModule = typeof Engine;
 let engine: Promise<EngineModule> | null = null;
 
-/** The engine module, loaded once (retried on failure). Served from fen://app, like the renderer. */
+/** The engine module, loaded once (retried on failure). Served from reedlight://app, like the renderer. */
 export function loadEngine(): Promise<EngineModule> {
 	const url = '/pdf/engine.js';
 	engine ??= (import(url) as Promise<EngineModule>).catch((err) => { engine = null; throw err; });

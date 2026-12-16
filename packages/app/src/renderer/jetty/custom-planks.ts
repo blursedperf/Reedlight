@@ -4,7 +4,7 @@
  * are built and arranged in the Jetty itself, from the keyboard: "Arrange the Jetty's planks" lists every plank
  * (show or hide, move, edit yours, make a new one); "Customise this plank…" at the end of yours edits its contents.
  */
-import { type App, type JettyPlank, Notice, commandLabel, type SearchResult, TFile, TFolder, formatHotkey, getAllTags } from '@fen/api';
+import { type App, type JettyPlank, Notice, commandLabel, type SearchResult, TFile, TFolder, formatHotkey, getAllTags } from '@reedlight/api';
 import type { Jetty } from './jetty';
 import { noteActions } from './actions';
 import { openFileIn } from './providers';

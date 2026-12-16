@@ -9,11 +9,11 @@ const { frontmatter } = useData();
 <template>
 	<Layout>
 		<template #home-hero-info>
-			<h1 class="heading fen-hero-heading">
-				<span v-if="frontmatter.hero?.name" class="name clip fen-hero-name">{{ frontmatter.hero.name }}</span>
+			<h1 class="heading reedlight-hero-heading">
+				<span v-if="frontmatter.hero?.name" class="name clip reedlight-hero-name">{{ frontmatter.hero.name }}</span>
 			</h1>
-			<p v-if="frontmatter.hero?.text" class="text fen-hero-text">{{ frontmatter.hero.text }}</p>
-			<p v-if="frontmatter.hero?.tagline" class="tagline fen-hero-tagline">{{ frontmatter.hero.tagline }}</p>
+			<p v-if="frontmatter.hero?.text" class="text reedlight-hero-text">{{ frontmatter.hero.text }}</p>
+			<p v-if="frontmatter.hero?.tagline" class="tagline reedlight-hero-tagline">{{ frontmatter.hero.tagline }}</p>
 		</template>
 	</Layout>
 </template>

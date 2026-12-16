@@ -3,7 +3,7 @@
  * (or right-click a tab / run a command) to pin it as a collapsible, resizable sidebar beside your notes.
  * When no planks are pinned on a side, nothing is rendered on that side.
  */
-import { type App, type JettyPlank, type JettyPlankUI, Menu, Notice, Platform, setIcon } from '@fen/api';
+import { type App, type JettyPlank, type JettyPlankUI, Menu, Notice, Platform, setIcon } from '@reedlight/api';
 import { type Jetty, revealInList } from './jetty';
 import { empty, row, section } from './planks/common';
 import {
@@ -20,7 +20,7 @@ import {
 	unpinPlank,
 } from './sidebars-model';
 
-const PLANK_MIME = 'text/x-fen-plank';
+const PLANK_MIME = 'text/x-reedlight-plank';
 
 interface SideDom {
 	root: HTMLElement;

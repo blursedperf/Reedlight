@@ -1,5 +1,5 @@
 /**
- * The PDF engine: pdf.js, built into its own module (fen://app/pdf/engine.js) and loaded the first time
+ * The PDF engine: pdf.js, built into its own module (reedlight://app/pdf/engine.js) and loaded the first time
  * a PDF is opened, so it costs nothing at start-up.
  *
  * Offline and locked down:
@@ -8,7 +8,7 @@
  * - Fonts and character maps come from the app through `readAsset` (an IPC call that only reads files
  *   shipped with the app), never fetched.
  * - No WebAssembly (it would need 'wasm-unsafe-eval'): JPEG 2000 and JBIG2 images use pdf.js's JavaScript
- *   decoders, imported from fen://app/pdf/wasm/.
+ *   decoders, imported from reedlight://app/pdf/wasm/.
  * - No scripting, no XFA forms, no annotation layer: links inside the PDF are not followed.
  */
 import { type PDFDocumentProxy, type PDFPageProxy, type PageViewport, type RenderTask, TextLayer, getDocument } from 'pdfjs-dist';
@@ -76,9 +76,9 @@ export async function openPdf(container: HTMLElement, data: Uint8Array, opts: Pd
 		data,
 		BinaryDataFactory: AppBinaryData as never,
 		// Names only: the factory above reads them from the app. The wasm URL is where the JS decoders are.
-		cMapUrl: 'fen://app/pdf/cmaps/',
-		standardFontDataUrl: 'fen://app/pdf/standard_fonts/',
-		wasmUrl: 'fen://app/pdf/wasm/',
+		cMapUrl: 'reedlight://app/pdf/cmaps/',
+		standardFontDataUrl: 'reedlight://app/pdf/standard_fonts/',
+		wasmUrl: 'reedlight://app/pdf/wasm/',
 		useWasm: false,
 		useWorkerFetch: false,
 		enableXfa: false,

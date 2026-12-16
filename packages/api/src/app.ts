@@ -282,7 +282,7 @@ class TrovePluginsModal extends Modal {
 		this.setTitle('Turn on this trove\'s own plugins?');
 	}
 	override onOpen(): void {
-		// Drawn as Fen draws it: the trove's own CSS could otherwise hide "Keep them off" or relabel the buttons.
+		// Drawn as Reedlight draws it: the trove's own CSS could otherwise hide "Keep them off" or relabel the buttons.
 		this.app.customCss.setTroveCssSuspended(true);
 		const pm = this.app.plugins;
 		const names = pm.waitingForTrust.map((id) => pm.manifests[id]?.name ?? id);
@@ -434,11 +434,11 @@ export class PluginManager {
 		const notHere = cannotRunHere(manifest);
 		if (notHere) { this.errors[id] = notHere; return false; }
 		try {
-			const url = `fen://app/plugins/${encodeURIComponent(id)}/main.js`;
+			const url = `reedlight://app/plugins/${encodeURIComponent(id)}/main.js`;
 			const mod = (await import(/* webpackIgnore: true */ url)) as { default?: new (app: App, m: PluginManifest) => Plugin };
 			if (typeof mod.default !== 'function') throw new Error('main.js has no default export');
 			if (this.info[id]?.hasStyles) {
-				const link = document.head.createEl('link', { attr: { rel: 'stylesheet', href: `fen://app/plugins/${encodeURIComponent(id)}/styles.css` } });
+				const link = document.head.createEl('link', { attr: { rel: 'stylesheet', href: `reedlight://app/plugins/${encodeURIComponent(id)}/styles.css` } });
 				this.styleEls.set(id, link);
 			}
 			const plugin = new mod.default(this.app, manifest);
@@ -563,7 +563,7 @@ export interface AppConfig {
 	touchDensity?: 'compact' | 'comfortable' | 'spacious';
 	/** How tightly rows and cells are spaced in Markdown tables (live preview and reading view). */
 	tableDensity: 'compact' | 'comfortable' | 'spacious';
-	/** Installed CSS theme (folder name in .fen/themes), or empty. */
+	/** Installed CSS theme (folder name in .reedlight/themes), or empty. */
 	cssTheme: string;
 	enabledSnippets: string[];
 	/** The Jetty (always on; false only while tests take it down and build it again). */
@@ -719,7 +719,7 @@ export class App extends Events {
 	jetty: JettyRegistry;
 	/** Audio and video players on screen, and the one in use. */
 	readonly media = new MediaPlayers();
-	/** Where you were in each recording and PDF (.fen/positions.json). */
+	/** Where you were in each recording and PDF (.reedlight/positions.json). */
 	readonly positions = new Positions(this);
 	/** The in-memory search index and the record of what is used (for ranking). */
 	search: SearchService;
@@ -811,7 +811,7 @@ export class App extends Events {
 	/** Locking: setting up, unlocking, locking notes and folders (lock/service.ts). */
 	lock: LockService;
 
-	/** The trove: the folder of notes Fen has open. (The API calls it `vault`, as plugins expect.) */
+	/** The trove: the folder of notes Reedlight has open. (The API calls it `vault`, as plugins expect.) */
 	get trove(): Vault { return this.vault; }
 
 	// ---------------------------------------------------------------------------------------------
@@ -965,8 +965,8 @@ export class App extends Events {
 
 	/** Load the vault, index it, load plugins, then restore the layout. */
 	async start(): Promise<void> {
-		// Each step's end, as a performance mark (fen:<step>), so test runs can report where start-up goes.
-		const done = (step: string) => performance.mark(`fen:${step}`);
+		// Each step's end, as a performance mark (reedlight:<step>), so test runs can report where start-up goes.
+		const done = (step: string) => performance.mark(`reedlight:${step}`);
 		await this.loadConfig();
 		await this.commands.loadHotkeys();
 		done('settings');

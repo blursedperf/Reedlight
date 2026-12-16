@@ -1,7 +1,7 @@
 /**
- * The website's guide (site/), as notes in the example trove, so Fen can be learnt without going online. Built from
+ * The website's guide (site/), as notes in the example trove, so Reedlight can be learnt without going online. Built from
  * the same pages as the website every time the app is built, in the website's order (its sidebar), so the two never
- * drift apart. VitePress's extras become plain Markdown Fen shows: links between pages become note links (an anchor
+ * drift apart. VitePress's extras become plain Markdown Reedlight shows: links between pages become note links (an anchor
  * becomes its heading), screenshots become embedded pictures, and tip, warning and details boxes become quotes.
  */
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -17,7 +17,7 @@ export const WEBSITE = 'https://blursedperf.github.io/Reedlight';
 export const GUIDE_FOLDER = 'Reedlight guide';
 export const PICTURES = 'pictures';
 
-/** Pages that are about getting Fen or giving to it, not using it: they stay on the website. */
+/** Pages that are about getting Reedlight or giving to it, not using it: they stay on the website. */
 const ONLINE_ONLY = new Set(['/download', '/support']);
 
 /** The website's sidebar: its groups, each with its pages' titles and paths ('/guide/jetty'), in order. */
@@ -46,7 +46,7 @@ function plainHeading(text) {
 	return text.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '').trim();
 }
 
-/** Each heading of a page by its anchor, as written (Fen matches a [[Note#Heading]] by the heading's text). */
+/** Each heading of a page by its anchor, as written (Reedlight matches a [[Note#Heading]] by the heading's text). */
 export function headings(markdown) {
 	const out = new Map();
 	let fenced = false;
@@ -119,7 +119,7 @@ export function convertPage(markdown, from, pages, pictures) {
 		const text = convertLine(line, from, pages, pictures);
 		out.push(box && box !== 'v-pre' ? (text ? `> ${text}` : '>') : text);
 	}
-	// The page's title: Fen shows the note's name above it already.
+	// The page's title: Reedlight shows the note's name above it already.
 	return out.join('\n').replace(/\n{3,}/g, '\n\n').trim().replace(/^# [^\n]*\n+/, '');
 }
 

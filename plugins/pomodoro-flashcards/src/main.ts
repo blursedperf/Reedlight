@@ -10,7 +10,7 @@ import {
 	TFolder,
 	WorkspaceLeaf,
 	debounce,
-} from "@fen/api";
+} from "@reedlight/api";
 import {
 	DEFAULT_SETTINGS,
 	DEFAULT_STATS,
@@ -558,7 +558,7 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 			parts.push({ icon: "layers", text: n === 0 ? "No cards due" : `${n} ${n === 1 ? "card" : "cards"} due` });
 		}
 
-		// Icons, as the rest of Fen's status bar has, rather than emoji.
+		// Icons, as the rest of Reedlight's status bar has, rather than emoji.
 		this.statusBarEl.empty();
 		for (const p of parts) {
 			const part = this.statusBarEl.createSpan({ cls: "status-bar-part" });

@@ -3,7 +3,7 @@
  * has (with how many notes each), and a value for its notes (with their folders). Enter opens and closes a level
  * as in the Stashes plank; → on a property makes a database of it.
  */
-import { type App, type JettyPlank, type JettyPlankUI, type OpenWhere, PROPERTY_TYPES, type TFile, formatPropertyDate } from '@fen/api';
+import { type App, type JettyPlank, type JettyPlankUI, type OpenWhere, PROPERTY_TYPES, type TFile, formatPropertyDate } from '@reedlight/api';
 import { isEmpty, text } from './expr';
 import { troveRows, propertyValues } from './view';
 
