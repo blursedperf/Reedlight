@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A new task's text is typed after its box.** **Make or tick task** (⌘Enter, or the keyboard bar on iPhone) leaves
+  the cursor after "- [ ] ", not before the dash; a cursor in the text keeps its place.
 - **A note opens with the cursor after the bullet or task box under its heading.** When the line under a note's first
   heading is a list item, a task or a quote, the cursor starts where its text is typed, not before its marker.
 - **Tidier plank tabs on iPhone.** The plank row's line runs its full width, only an end that hides planks fades, and

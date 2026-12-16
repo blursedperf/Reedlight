@@ -269,6 +269,12 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 			if (v.editor.getValue() !== '- [ ] **Duty** of care') problems.push(`task: ${JSON.stringify(v.editor.getValue())}`);
 			press('Make or tick task'); await sleep(30);
 			if (v.editor.getValue() !== '- [x] **Duty** of care') problems.push(`done: ${JSON.stringify(v.editor.getValue())}`);
+			// A new task's text is typed after its box: the cursor goes after "- [ ] ", from anywhere before it.
+			v.editor.setValue('Brief it');
+			cm.dispatch({ selection: { anchor: 0 } });
+			press('Make or tick task'); await sleep(30);
+			const head = cm.state.selection.main.head;
+			if (v.editor.getValue() !== '- [ ] Brief it' || head !== 6) problems.push(`a new task's cursor is at ${head} in ${JSON.stringify(v.editor.getValue())}, not after "- [ ] "`);
 			v.editor.setValue('Negligence');
 			press('Heading level'); await sleep(30);
 			if (v.editor.getValue() !== '# Negligence') problems.push(`heading: ${JSON.stringify(v.editor.getValue())}`);

@@ -28,7 +28,7 @@ import { stashesStore } from './stashes-store';
 import { registerLocking } from './locking';
 import { NameModal, NewNoteModal, type NewNoteOptions, createNote, freePath, notePlaces, promptRename } from './dialogs';
 import { LinkSuggest } from './link-suggest';
-import { cycleHeading, toggleTask } from './line-edits';
+import { caretAfterEdit, cycleHeading, toggleTask } from './line-edits';
 import { redo, undo } from '@codemirror/commands';
 
 /** Pick a folder (for "Move file"). */
@@ -830,10 +830,16 @@ export function registerCore(app: App): { reveal(): void } {
 		for (const r of cm.state.selection.ranges) {
 			for (let n = cm.state.doc.lineAt(r.from).number; n <= cm.state.doc.lineAt(r.to).number; n++) lines.add(n);
 		}
-		cm.dispatch({
-			changes: [...lines].map((n) => { const l = cm.state.doc.line(n); return { from: l.from, to: l.to, insert: change(l.text) }; }),
-			userEvent: 'input',
-		});
+		const edits = new Map([...lines].map((n) => { const l = cm.state.doc.line(n); return [n, { line: l, text: change(l.text) }] as const; }));
+		const changes = cm.state.changes([...edits.values()].map(({ line, text }) => ({ from: line.from, to: line.to, insert: text })));
+		// Each cursor keeps its place in its line's text, after the new marker (caretAfterEdit), not before it.
+		const place = (pos: number) => {
+			const e = edits.get(cm.state.doc.lineAt(pos).number);
+			if (!e) return changes.mapPos(pos);
+			return changes.mapPos(e.line.from, -1) + caretAfterEdit(e.line.text, e.text, pos - e.line.from);
+		};
+		const selection = EditorSelection.create(cm.state.selection.ranges.map((r) => EditorSelection.range(place(r.anchor), place(r.head))), cm.state.selection.mainIndex);
+		cm.dispatch({ changes, selection, userEvent: 'input' });
 	};
 	const onLines = (id: string, name: string, icon: string, change: (line: string) => string, aliases: string[] = [], hotkeys?: Hotkey[]) => add({
 		id, name, icon, section: 'Edit', context: hotkeys ? 'editor' : undefined, hotkeys, aliases, editorCallback: (editor: { cm: EditorView }) => eachLine(editor.cm, change),

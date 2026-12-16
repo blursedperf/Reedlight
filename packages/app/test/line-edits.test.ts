@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { cycleHeading, toggleTask } from '../src/renderer/line-edits';
+import { caretAfterEdit, cycleHeading, toggleTask } from '../src/renderer/line-edits';
+
+describe('caretAfterEdit', () => {
+	it('puts a cursor at or before the marker just after the new one', () => {
+		expect(caretAfterEdit('Brief it', '- [ ] Brief it', 0)).toBe(6);
+		expect(caretAfterEdit('', '- [ ] ', 0)).toBe(6);
+		expect(caretAfterEdit('\tBrief it', '\t- [ ] Brief it', 1)).toBe(7);
+		expect(caretAfterEdit('- Brief it', '- [ ] Brief it', 1)).toBe(6);
+		expect(caretAfterEdit('Negligence', '# Negligence', 0)).toBe(2);
+	});
+	it('keeps its place in the text after the marker', () => {
+		expect(caretAfterEdit('Brief it', '- [ ] Brief it', 5)).toBe(11);
+		expect(caretAfterEdit('- [ ] Brief it', '- [x] Brief it', 8)).toBe(8);
+		expect(caretAfterEdit('### Negligence', 'Negligence', 6)).toBe(2);
+		expect(caretAfterEdit('### Negligence', 'Negligence', 2)).toBe(0);
+	});
+});
 
 describe('toggleTask', () => {
 	it('makes a line a task, then done, then open again', () => {

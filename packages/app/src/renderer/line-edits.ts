@@ -19,6 +19,21 @@ export function toggleTask(line: string): string {
 	return `${indent}${bullet} [${box === ' ' ? 'x' : ' '}] ${rest}`;
 }
 
+/** How much of a line is its marker: its indent, a list item's bullet and task box, or a heading's #s, with the space after. */
+export function markerLength(line: string): number {
+	return Math.max(LIST.exec(line)?.[0].length ?? 0, /^#{1,6} /.exec(line)?.[0].length ?? 0, /^\s*/.exec(line)![0].length);
+}
+
+/**
+ * Where the cursor goes when a line's marker changes: it keeps its place in the text after the marker, and a cursor
+ * that was in or before the old marker goes just after the new one (so a new task's text is typed after "- [ ] ").
+ */
+export function caretAfterEdit(before: string, after: string, offset: number): number {
+	const [was, now] = [markerLength(before), markerLength(after)];
+	if (offset <= was) return now || Math.max(0, offset + after.length - before.length);
+	return Math.min(after.length, offset - was + now);
+}
+
 /** The line's heading, one level deeper each time: none → # → ## → ### → none. */
 export function cycleHeading(line: string): string {
 	const m = /^(#{1,6}) /.exec(line);
