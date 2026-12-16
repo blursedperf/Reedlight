@@ -153,6 +153,7 @@ workflow publishes it to GitHub Pages on every release tag, so its download link
 | `packages/ios` | the iPhone and iPad app (a Swift shell around the same page), in testing |
 | `site` | the website: user guide and downloads |
 | `scripts/offline-audit.mjs` | fails the build if anything shipped could reach the network or run generated code |
+| `scripts/plugin-build.mjs`, `scripts/plugin-audit.mjs` | the build and the stricter offline audit every built-in plugin shares |
 
 ## Themes
 

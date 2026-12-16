@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /*
  * Offline audit for Fen: fails if anything that ships could make a network request, run generated
- * code, or inject raw HTML. Same rules as the AGLC4 plugin's audit, applied to:
+ * code, or inject raw HTML. Applied to:
  *   - the app's source (packages/api/src, packages/app/src, packages/ios/src),
  *   - the iOS shell (Swift in packages/ios/Fen and FenTests, its Info.plist and Xcode project),
  *   - the built app (packages/app/dist: main, preload, renderer bundle, shims, CSS),
- *   - every plugin, through its own audit (plugins/<name>/scripts/offline-audit.mjs) or these rules.
+ *   - every plugin, with the plugins' own rules (scripts/plugin-audit.mjs).
  *
  * A few uses are deliberate; each is listed in ALLOWED with its reason, and must still be found (so a
  * stale entry fails too).
@@ -13,9 +13,9 @@
  *   node scripts/offline-audit.mjs
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { auditPlugin } from './plugin-audit.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -221,22 +221,10 @@ if (existsSync(engineFile)) {
 	if (/getDocument\(\{[^}]*\burl\s*:/s.test(engine)) problems.push('packages/app/src/renderer/pdf/engine.ts: pdf.js must be given bytes, never a URL');
 }
 
-// Plugins: their own audit if they have one, otherwise these rules.
+// Plugins: the plugins' own, stricter rules (scripts/plugin-audit.mjs).
 const pluginsDir = join(ROOT, 'plugins');
 for (const name of existsSync(pluginsDir) ? readdirSync(pluginsDir) : []) {
-	const dir = join(pluginsDir, name);
-	const own = join(dir, 'scripts/offline-audit.mjs');
-	if (existsSync(own)) {
-		try {
-			execFileSync(process.execPath, [own], { stdio: 'pipe' });
-		} catch (e) {
-			problems.push(`plugins/${name}: its offline audit failed:\n${e.stdout?.toString() ?? ''}${e.stderr?.toString() ?? ''}`);
-		}
-	} else {
-		for (const f of [...walk(join(dir, 'src'), ['.ts', '.js']), ...['main.js'].map((x) => join(dir, x)).filter(existsSync)]) {
-			check(f, stripComments(readFileSync(f, 'utf8')), [...CODE_RULES, ...SOURCE_ONLY_RULES]);
-		}
-	}
+	for (const p of auditPlugin(join(pluginsDir, name)).problems) problems.push(`plugins/${name}/${p}`);
 }
 
 ALLOWED.forEach(([file, label], i) => {

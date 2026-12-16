@@ -24,7 +24,7 @@ To try a change, run `npm start` from the repository root: it builds the plugin 
 
 ## Offline audit
 
-`npm test` also runs `scripts/offline-audit.mjs` over the source and the built bundle, and fails if anything could make a network request, run generated code, encode or decode base64, or inject raw HTML ([privacy](privacy.md)).
+`npm test` also runs the plugins' shared offline audit (`scripts/plugin-audit.mjs` at the repository's root) over the source and the built bundle, and fails if anything could make a network request, run generated code, encode or decode base64, or inject raw HTML ([privacy](privacy.md)).
 
 ## The docs
 

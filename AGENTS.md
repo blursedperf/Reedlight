@@ -34,7 +34,7 @@ npm run bench       # Build and run scripts/bench.mjs
 - `plugins/whole-tree-search/src/` — Built-in `~` outline search in the Jetty.
 - `plugins/database/src/` — Built-in Database: `.base` files (Obsidian Bases' format) shown as tables of notes by their properties.
 - `plugins/daily-planner/src/` — Built-in Daily Planner: daily plain-Markdown notes, a **Daily** plank in the Jetty, and a Day/Week/Month planner tab.
-- `scripts/` — `offline-audit.mjs`, `css-lint.mjs`, `shots-diff.mjs`, `set-version.mjs`, `bench.mjs`.
+- `scripts/` — `offline-audit.mjs`, `plugin-build.mjs` and `plugin-audit.mjs` (shared by every plugin), `css-lint.mjs`, `shots-diff.mjs`, `set-version.mjs`, `bench.mjs`.
 - `test/visual/` — Screenshot baselines (`linux/`, `ios/`); `docs/` — design & platform plans (`DEVELOPING.md`, `docket/`, `mobile/`); `site/` — static docs site.
 
 ## 4. Coding Conventions

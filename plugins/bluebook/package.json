@@ -7,7 +7,7 @@
 	"scripts": {
 		"build": "node esbuild.config.mjs production",
 		"dev": "node esbuild.config.mjs",
-		"test": "vitest run && node scripts/offline-audit.mjs"
+		"test": "vitest run && node ../../scripts/plugin-audit.mjs"
 	},
 	"dependencies": {
 		"docx": "^9.16.2",

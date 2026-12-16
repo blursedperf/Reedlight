@@ -1,17 +1,18 @@
 #!/usr/bin/env node
 /*
- * Offline audit: fails if the plugin's source, built bundle or styles could make a network request,
- * run dynamically generated code, or inject raw HTML.
+ * The offline audit every built-in plugin shares: fails if a plugin's source, built bundle or styles could make a
+ * network request, run dynamically generated code, encode or decode base64, or inject raw HTML. It checks
+ * src/**\/*.{ts,js,mjs}, main.js (when built) and styles.css. Run from a plugin's folder (its `npm test` does), or
+ * give the folder:
  *
- *   node scripts/offline-audit.mjs
+ *   node scripts/plugin-audit.mjs [plugin folder]
  *
- * Checks src/**\/*.{ts,js,mjs}, main.js (when built) and styles.css.
+ * scripts/offline-audit.mjs runs it for every plugin too.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { join, relative, resolve } from 'node:path';
+import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Patterns forbidden in code. */
 const CODE_RULES = [
@@ -34,6 +35,8 @@ const CODE_RULES = [
 	[/\bwindow\.open\s*\(/, 'window.open()'],
 	[/\beval\s*\(/, 'eval()'],
 	[/\bnew\s+Function\s*\(/, 'new Function()'],
+	[/\b(?:btoa|atob)\s*\(/, 'base64 encode or decode (btoa/atob)'],
+	[/(?:\bfrom\s*\([^)]*,\s*|\.toString\s*\(\s*)["'`]base64(?:url)?["'`]/, 'base64 Buffer conversion'],
 	[/\bset(?:Timeout|Interval)\s*\(\s*["'`]/, 'string timer (implicit eval)'],
 	[/\.innerHTML\s*[+]?=/, 'innerHTML assignment'],
 	[/\.outerHTML\s*[+]?=/, 'outerHTML assignment'],
@@ -87,31 +90,33 @@ function walk(dir, exts, found = []) {
 	return found;
 }
 
-const problems = [];
-function check(path, text, rules) {
-	const lines = text.split('\n');
-	for (const [regex, label] of rules) {
-		for (let i = 0; i < lines.length; i++) {
-			if (regex.test(lines[i])) {
-				problems.push(`${relative(ROOT, path)}:${i + 1}: ${label}`);
+/** Audit the plugin in `dir`: the problems found (`file:line: what`), and how many code files were read. */
+export function auditPlugin(dir) {
+	const problems = [];
+	const check = (path, text, rules) => {
+		const lines = text.split('\n');
+		for (const [regex, label] of rules) {
+			for (let i = 0; i < lines.length; i++) {
+				if (regex.test(lines[i])) problems.push(`${relative(dir, path)}:${i + 1}: ${label}`);
 			}
 		}
+	};
+	const codeFiles = walk(join(dir, 'src'), ['.ts', '.js', '.mjs']);
+	if (existsSync(join(dir, 'main.js'))) codeFiles.push(join(dir, 'main.js'));
+	for (const path of codeFiles) check(path, stripComments(readFileSync(path, 'utf8')), CODE_RULES);
+	if (existsSync(join(dir, 'styles.css'))) {
+		const css = readFileSync(join(dir, 'styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+		check(join(dir, 'styles.css'), css, CSS_RULES);
 	}
+	return { problems, files: codeFiles.length };
 }
 
-const codeFiles = walk(join(ROOT, 'src'), ['.ts', '.js', '.mjs']);
-if (existsSync(join(ROOT, 'main.js'))) codeFiles.push(join(ROOT, 'main.js'));
-for (const path of codeFiles) {
-	check(path, stripComments(readFileSync(path, 'utf8')), CODE_RULES);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	const { problems, files } = auditPlugin(resolve(process.argv[2] ?? '.'));
+	if (problems.length > 0) {
+		console.error('Offline audit failed:');
+		for (const p of problems) console.error(`  ${p}`);
+		process.exit(1);
+	}
+	console.log(`Offline audit passed: ${files} code file(s) and styles make no network requests.`);
 }
-if (existsSync(join(ROOT, 'styles.css'))) {
-	const css = readFileSync(join(ROOT, 'styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-	check(join(ROOT, 'styles.css'), css, CSS_RULES);
-}
-
-if (problems.length > 0) {
-	console.error('Offline audit failed:');
-	for (const p of problems) console.error(`  ${p}`);
-	process.exit(1);
-}
-console.log(`Offline audit passed: ${codeFiles.length} code file(s) and styles make no network requests.`);
