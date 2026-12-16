@@ -1,6 +1,6 @@
 /**
  * A row of buttons above the on-screen keyboard while a note is being edited (docs/mobile/PLAN.md, Phase 2): a link,
- * bold, a task, a heading, a footnote and an AGLC4 citation (when AGLC4 is on), the slash menu, undo, and a
+ * bold, a task, outdent and indent, a heading, a footnote and an AGLC4 citation (when AGLC4 is on), the slash menu, undo, and a
  * button that puts the keyboard away. Each runs a command. The buttons never take the keyboard from the note.
  * Shown only while an on-screen keyboard is up (body.has-keyboard, layout-mode.ts): never on desktop.
  */
@@ -21,6 +21,8 @@ export const TOOLBAR: ToolbarButton[] = [
 	{ label: 'Link to a note', icon: 'link', command: 'editor:insert-wikilink' },
 	{ label: 'Bold', icon: 'bold', command: 'editor:toggle-bold' },
 	{ label: 'Make or tick task', icon: 'check-square', command: 'editor:toggle-task' },
+	{ label: 'Outdent', icon: 'list-indent-decrease', command: 'editor:outdent' },
+	{ label: 'Indent', icon: 'list-indent-increase', command: 'editor:indent' },
 	{ label: 'Heading level', icon: 'heading', command: 'editor:cycle-heading' },
 	{ label: 'Footnote', icon: 'superscript', command: 'aglc-citations:insert-footnote' },
 	{ label: 'Cite a kind of source (AGLC4)', icon: 'quote', command: 'aglc-citations:cite-kind-of-source' },

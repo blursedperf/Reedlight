@@ -275,6 +275,10 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 			press('Make or tick task'); await sleep(30);
 			const head = cm.state.selection.main.head;
 			if (v.editor.getValue() !== '- [ ] Brief it' || head !== 6) problems.push(`a new task's cursor is at ${head} in ${JSON.stringify(v.editor.getValue())}, not after "- [ ] "`);
+			press('Indent'); await sleep(30);
+			if (!/^\s+- \[ \] Brief it$/.test(v.editor.getValue())) problems.push(`indent: ${JSON.stringify(v.editor.getValue())}`);
+			press('Outdent'); await sleep(30);
+			if (v.editor.getValue() !== '- [ ] Brief it') problems.push(`outdent: ${JSON.stringify(v.editor.getValue())}`);
 			v.editor.setValue('Negligence');
 			press('Heading level'); await sleep(30);
 			if (v.editor.getValue() !== '# Negligence') problems.push(`heading: ${JSON.stringify(v.editor.getValue())}`);

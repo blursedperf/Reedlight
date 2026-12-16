@@ -12,7 +12,7 @@ export const LUCIDE_TO_PHOSPHOR: Record<string, string> = {
 	'bar-chart': 'chart-bar', 'bar-chart-2': 'chart-bar', bell: 'bell', bold: 'text-b', book: 'book', 'book-open': 'book-open',
 	'book-open-text': 'book-open-text', bookmark: 'bookmark-simple', bot: 'robot', 'box': 'package', 'calendar': 'calendar-blank',
 	'calendar-days': 'calendar', check: 'check', 'check-circle': 'check-circle', 'check-circle-2': 'check-circle',
-	'check-square': 'check-square', 'chevron-down': 'caret-down', 'chevron-left': 'caret-left', 'chevron-right': 'caret-right',
+	'check-square': 'check-square', 'list-indent-increase': 'text-indent', 'list-indent-decrease': 'text-outdent', 'chevron-down': 'caret-down', 'chevron-left': 'caret-left', 'chevron-right': 'caret-right',
 	'chevron-up': 'caret-up', 'chevrons-down': 'caret-double-down', 'chevrons-down-up': 'arrows-in-line-vertical', 'chevrons-up-down': 'arrows-out-line-vertical',
 	'chevrons-left': 'caret-double-left', 'chevrons-right': 'caret-double-right', circle: 'circle', 'circle-check': 'check-circle', 'circle-help': 'question',
 	'help-circle': 'question', 'circle-dot': 'radio-button', clipboard: 'clipboard', 'clipboard-copy': 'clipboard-text',

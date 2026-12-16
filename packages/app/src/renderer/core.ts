@@ -29,7 +29,7 @@ import { registerLocking } from './locking';
 import { NameModal, NewNoteModal, type NewNoteOptions, createNote, freePath, notePlaces, promptRename } from './dialogs';
 import { LinkSuggest } from './link-suggest';
 import { caretAfterEdit, cycleHeading, toggleTask } from './line-edits';
-import { redo, undo } from '@codemirror/commands';
+import { indentLess, indentMore, redo, undo } from '@codemirror/commands';
 
 /** Pick a folder (for "Move file"). */
 class FolderPicker extends FuzzySuggestModal<TFolder> {
@@ -853,6 +853,8 @@ export function registerCore(app: App): { reveal(): void } {
 			return line.startsWith(`${hashes} `) ? stripped : `${hashes} ${stripped}`;
 		}, [`H${level}`], [{ modifiers: ['Alt'], key: String(level) }]);
 	}
+	add({ id: 'editor:indent', name: 'Indent', icon: 'list-indent-increase', section: 'Edit', aliases: ['Indent list', 'Nest'], editorCallback: (editor: { cm: EditorView }) => { indentMore(editor.cm); } });
+	add({ id: 'editor:outdent', name: 'Outdent', icon: 'list-indent-decrease', section: 'Edit', aliases: ['Unindent', 'Unindent list'], editorCallback: (editor: { cm: EditorView }) => { indentLess(editor.cm); } });
 	add({ id: 'editor:undo', name: 'Undo', icon: 'undo-2', section: 'Edit', editorCallback: (editor: { cm: EditorView }) => { undo(editor.cm); } });
 	add({ id: 'editor:redo', name: 'Redo', icon: 'redo-2', section: 'Edit', editorCallback: (editor: { cm: EditorView }) => { redo(editor.cm); } });
 	add({
