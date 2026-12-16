@@ -20,12 +20,12 @@ step out, find a note, run a command or open a plank, then **Esc** brings you ba
 where you left it. Reedlight was made on a laptop, where permanent sidebars cost too much of the screen, so nothing needs
 to stay open for you to reach it. A mouse works everywhere too; it is just never required.
 
-## Your pond, in plain files
+## Your trove, in plain files
 
-Your notes live in a **pond**: an ordinary folder of Markdown files that you choose. There is no database, no
-import and no export. Any text editor can open your notes today, and any will open them in twenty years. Sync the
-folder however you like, back it up however you like, and keep as many ponds as you need: one for everything, or
-one for each subject.
+Your notes live in a **trove**: an ordinary folder of Markdown files that you choose, kept like a hoard among the
+reeds. There is no database, no import and no export. Any text editor can open your notes today, and any will open
+them in twenty years. Sync the folder however you like, back it up however you like, and keep as many troves as you
+need: one for everything, or one for each subject.
 
 ## Kept safe
 
@@ -36,7 +36,7 @@ out of search and out of sight until you unlock them.
 
 ## Plain by default, specialised by choice
 
-A new pond starts with just its files, the pond and a layout chooser. Tasks, flashcards with a focus timer, outline
+A new trove starts with just its files, the Trove plank and a layout chooser. Tasks, flashcards with a focus timer, outline
 search, and AGLC4 and Bluebook citations for law students are built in but switched off until you want them. When
 they are off you will never see them. Plugins use the same Jetty, planks and commands as everything else, so
 turning one on adds to Reedlight without changing how it feels.
@@ -44,7 +44,7 @@ turning one on adds to Reedlight without changing how it feels.
 ## The names
 
 - **Reedlight**: the light among the reeds of still, sheltered water, where your notes are kept safe.
-- **Pond**: one body of that water, a folder of your notes.
+- **Trove**: what is hidden there and kept, a folder of your notes.
 - **Jetty**: the way out over the water to everything Reedlight can do, and back again.
 
 [Download Reedlight](/download) · [Get started](/guide/getting-started) · [Privacy](/privacy)
