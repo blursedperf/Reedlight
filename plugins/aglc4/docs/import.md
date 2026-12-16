@@ -13,7 +13,11 @@
 
 Images, embedded objects, equations, comments, tables in footnotes and symbols it cannot read are left out, and the import notice says so. It also says how many footnotes came across and how many AGLC4 problems the note has.
 
-The imported note is marked as an assignment note (property `aglc` ticked), so the plugin works in it even when it is limited to assignment notes ([notes](notes.md)).
+Before the note is made, the import asks whether the document is an AGLC4 assignment:
+
+- **AGLC4 assignment**: the note gets every AGLC4 property, as the [AGLC4 assignment template](notes.md#the-aglc4-assignment-template) has them: `aglc` ticked, so the plugin works in it even when it is limited to assignment notes, and its heading style, bibliography, font, sizes, line spacing, page numbers and the rest, set to the defaults with AGLC4 headings, each with the values it takes beside it. Change them for this assignment, or delete the lines you would rather leave to the settings.
+- **Not an assignment**: no AGLC4 properties; the note follows **Use AGLC4 in**, like any other ([notes](notes.md)).
+- **Cancel** imports nothing.
 
 A document protected with a password, or saved in the old Word format (`.doc`), cannot be read: remove the password, or save it as a `.docx` in Word, and import that.
 

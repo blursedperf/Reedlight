@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Importing a Word document asks whether it is an AGLC4 assignment.** Say yes and the new note gets every AGLC4 property, as the AGLC4 assignment template has them (headings, bibliography, font and sizes, line spacing, page numbers, keeping footnotes together, paragraph prompts), set to the defaults with AGLC4 headings and ready to change for that assignment. Say no and it gets none, following **Use AGLC4 in** like any other note; Cancel imports nothing. Before, every import was marked as an assignment.
+
 ## v1.16.0
 
 - **AGLC4 headings by default.** AGLC4 notes now number and format their headings in the AGLC4 hierarchy (I, A, 1, (a), (i)) unless you choose otherwise: new setups start with **Heading style** set to **AGLC4 hierarchy**, and `aglc-headings: plain` keeps one note's headings as written. If you have changed AGLC4 settings before, your saved heading style is kept.

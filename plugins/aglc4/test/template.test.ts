@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 // The YAML reader the app reads properties with.
 import { parse as parseYaml } from 'yaml';
-import { assignmentTemplate } from '../src/template';
+import { assignmentTemplate, propertyLines, withAssignmentProperties } from '../src/template';
 import { NOTE_PROPERTIES, ON_PROPERTY, noteSettings } from '../src/scope';
 import { PROMPTS_PROPERTY } from '../src/prompts/engine';
 import { DEFAULT_SETTINGS } from '../src/settings';
@@ -29,5 +29,24 @@ describe('AGLC4 assignment template', () => {
 	it('starts with the title and a place for the cursor', () => {
 		expect(body).toContain('# {{title}}');
 		expect(body).toContain('{{cursor}}');
+	});
+});
+
+describe('an imported assignment', () => {
+	it('gets every AGLC4 property', () => {
+		const md = withAssignmentProperties('# Essay\n\nText.[^1]\n\n[^1]: Note.\n');
+		expect(md.startsWith(`---\n${propertyLines().join('\n')}\n---\n\n# Essay\n`)).toBe(true);
+	});
+
+	it('keeps properties the document already has, and their values', () => {
+		const md = withAssignmentProperties('---\ntitle: Mine\naglc-font: Garamond\n---\n# Essay\n');
+		const [, yaml] = /^---\n([\s\S]*?)\n---\n/.exec(md)!;
+		const props = parseYaml(yaml!) as Record<string, unknown>;
+		expect(props.title).toBe('Mine');
+		expect(props['aglc-font']).toBe('Garamond');
+		expect(props.aglc).toBe(true);
+		expect(props['aglc-headings']).toBe('aglc');
+		expect(md.match(/^aglc-font:/gm)).toHaveLength(1);
+		expect(md.endsWith('---\n# Essay\n')).toBe(true);
 	});
 });

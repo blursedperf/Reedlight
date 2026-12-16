@@ -9,7 +9,7 @@ import { PROMPTS_PROPERTY } from './prompts/engine';
 import { BUILT_IN_SETS } from './prompts/sets';
 
 /** The settings each note property overrides, at their defaults, with AGLC4 headings. */
-function propertyLines(): string[] {
+export function propertyLines(): string[] {
 	const d = DEFAULT_SETTINGS as unknown as Record<string, unknown>;
 	const lines = [`${ON_PROPERTY}: true # AGLC4 checks this note, whatever "Use AGLC4 in" says (false: off)`];
 	for (const [prop, def] of Object.entries(NOTE_PROPERTIES)) {
@@ -36,4 +36,18 @@ export function assignmentTemplate(): string {
 		'## Conclusion',
 		'',
 	].join('\n');
+}
+
+/**
+ * `markdown` marked as an AGLC4 assignment, with every AGLC4 property (as in the template) in its properties. A
+ * property the note already has keeps its value.
+ */
+export function withAssignmentProperties(markdown: string): string {
+	const front = /^---\n([\s\S]*?)\n?---\n/.exec(markdown);
+	const own = front ? front[1]! : '';
+	const has = new Set([...own.matchAll(/^([^\s:#][^:]*):/gm)].map((m) => m[1]!.trim()));
+	const added = propertyLines().filter((l) => !has.has(l.slice(0, l.indexOf(':'))));
+	if (!front) return `---\n${added.join('\n')}\n---\n\n${markdown}`;
+	const lines = [own, ...added].filter((l) => l.length > 0);
+	return `---\n${lines.join('\n')}\n---\n${markdown.slice(front[0].length)}`;
 }

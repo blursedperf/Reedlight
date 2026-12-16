@@ -2530,6 +2530,39 @@ export async function runSmoke(app: App): Promise<void> {
 		await until(() => !document.querySelector('.modal-container'), 2000);
 		return (ok && kinds) || `markdown leaves: ${workspace.getLeavesOfType('markdown').length}; kinds listed: ${kinds}`;
 	});
+	await check('AGLC4: importing a Word document asks whether it is an assignment, and an assignment gets every property', async () => {
+		const essay = vault.getMarkdownFiles().find((f) => f.basename === 'AGLC4 example essay');
+		const plugin = app.plugins.getPlugin(id) as unknown as {
+			writeExport(f: TFile, format: 'docx', path: string): Promise<void>;
+			importWord(data: Uint8Array, name: string, folder: string): void;
+		};
+		if (!essay) return 'no essay';
+		const docx = 'Smoke import source.docx';
+		await plugin.writeExport(essay, 'docx', docx);
+		const data = new Uint8Array(await vault.adapter.readBinary(docx));
+		const made: string[] = [docx];
+		const importAs = async (name: string, button: string): Promise<string | null> => {
+			plugin.importWord(data, name, '');
+			const asked = await until(() => [...document.querySelectorAll<HTMLButtonElement>('.modal-container button')].some((b) => b.textContent === button), 3000);
+			if (!asked) return null;
+			[...document.querySelectorAll<HTMLButtonElement>('.modal-container button')].find((b) => b.textContent === button)!.click();
+			await until(() => !!vault.getFileByPath(`${name}.md`), 3000);
+			made.push(`${name}.md`);
+			const file = vault.getFileByPath(`${name}.md`);
+			return file ? vault.read(file) : null;
+		};
+		const yes = await importAs('Smoke import assignment', 'AGLC4 assignment');
+		const no = await importAs('Smoke import other', 'Not an assignment');
+		// The imports opened in tabs of their own: close them before deleting the notes.
+		for (const l of workspace.getLeavesOfType('markdown')) if (((l.view as MarkdownView).file?.basename ?? '').startsWith('Smoke import')) l.detach();
+		await sleep(80);
+		for (const p of made) { const f = vault.getFileByPath(p); if (f) await vault.delete(f); }
+		const main = workspace.getLeavesOfType('markdown').find((l) => (l.view as MarkdownView).file === essay);
+		if (main) workspace.setActiveLeaf(main, { focus: true });
+		const every = !!yes && ['aglc: true', 'aglc-headings: aglc', 'aglc-bibliography:', 'aglc-font:', 'aglc-line-spacing:', 'aglc-keep-footnotes-together:', 'aglc-prompts:'].every((p) => yes.includes(`\n${p}`));
+		const none = no !== null && !/^aglc/m.test(no);
+		return (every && none) || `assignment: ${yes?.slice(0, 160) ?? 'not asked or not made'}; other has AGLC4 properties: ${!none}`;
+	});
 	await check('AGLC4: the AGLC4 assignment template is offered with every property', async () => {
 		const t = allTemplates(app).find((x) => x.name === 'AGLC4 assignment');
 		if (!t?.builtin) return 'not listed among the templates';
