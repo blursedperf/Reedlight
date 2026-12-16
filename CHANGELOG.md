@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.16.1
 
 - **Importing a Word document asks whether it is an AGLC4 assignment.** Say yes and the new note gets every AGLC4 property, as the AGLC4 assignment template has them (headings, bibliography, font and sizes, line spacing, page numbers, keeping footnotes together, paragraph prompts), set to the defaults with AGLC4 headings and ready to change for that assignment. Say no and it gets none, following **Use AGLC4 in** like any other note; Cancel imports nothing. Before, every import was marked as an assignment.
 
