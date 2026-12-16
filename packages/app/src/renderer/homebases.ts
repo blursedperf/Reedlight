@@ -297,7 +297,7 @@ export function registerHomebases(app: App): void {
 	add({ id: 'app:create-homebase', name: 'New pond…', icon: 'folder-plus', aliases: ['New pond', 'New vault', 'Generic pond', 'Legal pond'], run: () => createHomebase(app) });
 	add({ id: 'app:open-example-homebase', name: 'Open example pond', icon: 'graduation-cap', aliases: ['Sample notes', 'Demo', 'Tutorial'], when: () => !!app.host.app.openExample, run: () => { void openExample(app); } });
 	add({ id: 'app:forget-homebase', name: 'Forget a recent pond…', icon: 'list-x', run: () => { void showForget(app); } });
-	add({ id: 'app:save-homebase-template', name: "Save planks as pond template…", icon: 'layout-list', aliases: ['Pond template', 'Save panels', 'Save layout as template'], run: () => promptSaveTemplate(app) });
+	add({ id: 'app:save-homebase-template', name: "Save planks as pond template…", icon: 'layout-list', aliases: ['Pond template', 'Save layout as template'], run: () => promptSaveTemplate(app) });
 	add({ id: 'app:remove-homebase-template', name: 'Remove pond template…', icon: 'trash-2', aliases: ['Delete template'], run: () => { void showRemoveTemplate(app); } });
 
 	// The homebase's name at the left of the status bar, after the mode badge: click to switch.

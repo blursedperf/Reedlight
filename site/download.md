@@ -46,9 +46,7 @@ notes stay in your ponds, and your settings stay in `%APPDATA%\Fen` (the folder 
 
 ## Linux
 
-Pick the package for your system. Each comes for ordinary PCs (x86-64) and for ARM (arm64). Earlier releases came out
-under the app's previous names (`Fen-`, `Obiterism-`, `Caselore-`, `Docketeer-`); upgrading to Reedlight replaces them automatically
-and brings your settings across.
+Pick the package for your system. Each comes for ordinary PCs (x86-64) and for ARM (arm64).
 
 | System | Download | Install |
 |---|---|---|

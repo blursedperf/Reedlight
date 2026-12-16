@@ -315,8 +315,8 @@ export function registerCustomPanels(app: App, docket: Docket): () => void {
 		void save({ ...config, order: moveItem(ids, from, to - from) });
 	});
 
-	app.commands.addCommand({ id: 'app:arrange-panels', name: "Arrange planks", icon: 'layout-list', section: 'Jetty', aliases: ['Arrange panels', 'Customise panels', 'Hide panel', 'Reorder panels', 'Edit panels'], run: () => arrange() });
-	app.commands.addCommand({ id: 'app:new-panel', name: 'New plank…', icon: 'plus', section: 'Jetty', aliases: ['New panel', 'Custom panel', 'Make a panel'], run: () => newPanel() });
+	app.commands.addCommand({ id: 'app:arrange-panels', name: "Arrange planks", icon: 'layout-list', section: 'Jetty', aliases: ['Customise planks', 'Hide plank', 'Reorder planks', 'Edit planks'], run: () => arrange() });
+	app.commands.addCommand({ id: 'app:new-panel', name: 'New plank…', icon: 'plus', section: 'Jetty', aliases: ['Custom plank', 'Make a plank'], run: () => newPanel() });
 	void load();
 	return () => {
 		app.workspace.offref(tabMoved);

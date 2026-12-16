@@ -11,7 +11,7 @@ import { openFileIn } from './providers';
 export function registerNoteCommands(app: App): void {
 	const fileArg = (args: Record<string, unknown>) => (args.file instanceof TFile ? args.file : app.workspace.getActiveFile());
 	app.commands.addCommand({
-		id: 'app:toggle-pin-note', name: 'Pin in Stashes', icon: 'pin', section: 'Notes', aliases: ['Pin note', 'Unpin note', 'Pin in Units'],
+		id: 'app:toggle-pin-note', name: 'Pin in Stashes', icon: 'pin', section: 'Notes', aliases: ['Pin note', 'Unpin note'],
 		when: (ctx) => !!fileArg(ctx.args),
 		run: (ctx) => togglePin(app, fileArg(ctx.args)!),
 	});

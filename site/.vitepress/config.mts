@@ -8,13 +8,6 @@ const repoSlug = process.env.GITHUB_REPOSITORY || 'blursedperf/Reedlight';
 const [owner, repoName] = repoSlug.split('/');
 const repo = `https://github.com/${repoSlug}`;
 const base = `/${repoName}/`;
-/** The name the installers of that version carry: releases up to 0.25.4 came out as Docketeer, and up to 1.10.0 as Fen. */
-const older = (a: string, b: string) => {
-	const [x, y] = [a, b].map((v) => v.split('.').map(Number));
-	for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i];
-	return false;
-};
-const assetName = older('1.10.0', version) ? 'Reedlight' : older('0.25.4', version) ? 'Fen' : 'Docketeer';
 
 export default defineConfig({
 	title: 'Reedlight',
@@ -32,7 +25,7 @@ export default defineConfig({
 		['meta', { property: 'og:image', content: `https://${owner}.github.io${base}screenshots/01-main-crisp-light.png` }],
 	],
 	vite: {
-		define: { __VERSION__: JSON.stringify(version), __ASSET_NAME__: JSON.stringify(assetName), __REPO__: JSON.stringify(repo) },
+		define: { __VERSION__: JSON.stringify(version), __REPO__: JSON.stringify(repo) },
 	},
 	themeConfig: {
 		// Beside the site's name, so it says nothing more to a screen reader.

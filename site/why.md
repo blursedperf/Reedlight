@@ -47,8 +47,4 @@ turning one on adds to Reedlight without changing how it feels.
 - **Pond**: one body of that water, a folder of your notes.
 - **Jetty**: the way out over the water to everything Reedlight can do, and back again.
 
-Reedlight has had other names on the way here (Caselore, Docketeer, Quire, Obiterism, Fen), and the Jetty was once
-the Docket.
-The ideas have stayed the same.
-
 [Download Reedlight](/download) · [Get started](/guide/getting-started) · [Privacy](/privacy)

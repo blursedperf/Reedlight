@@ -100,25 +100,7 @@
       "libnotify",
       "xdg-utils"
     ],
-    "packageName": "fen",
-    "fpm": [
-      "--replaces",
-      "quire",
-      "--conflicts",
-      "quire",
-      "--replaces",
-      "docketeer",
-      "--conflicts",
-      "docketeer",
-      "--replaces",
-      "caselore",
-      "--conflicts",
-      "caselore",
-      "--replaces",
-      "obiterism",
-      "--conflicts",
-      "obiterism"
-    ]
+    "packageName": "fen"
   },
   "deb": {
     "depends": [
@@ -130,24 +112,6 @@
       "libnotify4",
       "xdg-utils"
     ],
-    "packageName": "fen",
-    "fpm": [
-      "--replaces",
-      "quire",
-      "--conflicts",
-      "quire",
-      "--replaces",
-      "docketeer",
-      "--conflicts",
-      "docketeer",
-      "--replaces",
-      "caselore",
-      "--conflicts",
-      "caselore",
-      "--replaces",
-      "obiterism",
-      "--conflicts",
-      "obiterism"
-    ]
+    "packageName": "fen"
   }
 }

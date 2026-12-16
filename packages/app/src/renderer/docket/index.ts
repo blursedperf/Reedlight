@@ -24,7 +24,7 @@ export function registerDocket(app: App): { start(): void; get(): Docket | null 
 	const add = (c: Parameters<App['commands']['addCommand']>[0]) => app.commands.addCommand({ section: 'Jetty', ...c });
 
 	add({
-		id: 'app:docket', name: 'Open or close the Jetty', icon: 'panel-top', aliases: ['Jetty', 'Docket', 'Everything'],
+		id: 'app:docket', name: 'Open or close the Jetty', icon: 'panel-top', aliases: ['Jetty', 'Everything'],
 		hotkeys: [defaultDocketKey(Platform)], when: on, run: () => docket?.toggle(),
 	});
 	add({
@@ -38,12 +38,12 @@ export function registerDocket(app: App): { start(): void; get(): Docket | null 
 	const topOnly = () => !!docket && !!sidebars && !docket.isSidebar;
 	add({
 		id: 'app:docket-pin-panel-left', name: 'Pin plank on left', icon: 'panel-left',
-		aliases: ['Pin panel left', 'Sidebar panel left'], when: topOnly,
+		aliases: ['Pin plank left', 'Sidebar plank left'], when: topOnly,
 		run: () => { if (docket) sidebars?.pin(docket.activePanelId, 'left'); },
 	});
 	add({
 		id: 'app:docket-pin-panel-right', name: 'Pin plank on right', icon: 'panel-right',
-		aliases: ['Pin panel right', 'Sidebar panel right'], when: topOnly,
+		aliases: ['Pin plank right', 'Sidebar plank right'], when: topOnly,
 		run: () => { if (docket) sidebars?.pin(docket.activePanelId, 'right'); },
 	});
 	add({
@@ -60,7 +60,7 @@ export function registerDocket(app: App): { start(): void; get(): Docket | null 
 	add({ id: 'app:docket-shorter', name: 'Make Jetty shorter', context: 'docket', hotkeys: [{ modifiers: ['Mod', 'Alt'], key: 'ArrowUp' }], when: () => !!docket?.isOpen, run: () => docket?.resize(-0.05) });
 	for (let n = 1; n <= 9; n++) {
 		add({
-			id: `app:docket-panel-${n}`, name: `Show plank ${n}`, aliases: [`Show panel ${n}`], hotkeys: [{ modifiers: ['Mod'], key: String(n) }],
+			id: `app:docket-panel-${n}`, name: `Show plank ${n}`, hotkeys: [{ modifiers: ['Mod'], key: String(n) }],
 			when: () => !!docket?.isOpen && app.docket.orderedPanels().length >= n,
 			run: () => docket?.showPanelNumber(n),
 		});
@@ -96,7 +96,7 @@ export function registerDocket(app: App): { start(): void; get(): Docket | null 
 	add({ id: 'app:search', name: 'Search notes', icon: 'search', section: 'Search', aliases: ['Find in notes', 'Full-text search'], hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'f' }], when: () => !!docket, run: () => open() });
 	add({ id: 'app:show-outline', name: 'Show outline', icon: 'list-tree', section: 'View', when: () => !!docket, run: () => open({ panel: 'core:outline' }) });
 	add({ id: 'app:show-tags', name: 'Show tags', icon: 'tags', section: 'View', when: () => !!docket, run: () => open({ query: '#' }) });
-	add({ id: 'app:reveal-file', name: 'Show in Stashes', icon: 'folders', section: 'Notes', aliases: ['Reveal current file in navigation', 'Show in Units'], when: () => !!docket && !!note(), run: () => open({ panel: 'core:subjects' }) });
+	add({ id: 'app:reveal-file', name: 'Show in Stashes', icon: 'folders', section: 'Notes', aliases: ['Reveal current file in navigation'], when: () => !!docket && !!note(), run: () => open({ panel: 'core:subjects' }) });
 	add({ id: 'app:show-backlinks', name: 'Show backlinks', icon: 'link', section: 'View', aliases: ['Backlinks'], when: () => !!docket && !!note(), run: () => { const f = note(); if (f && docket) { docket.open(); void showLinksTo(app, docket, f); } } });
 	add({ id: 'app:show-outgoing-links', name: 'Show outgoing links', icon: 'arrow-up-right', section: 'View', aliases: ['Outgoing links'], when: () => !!docket && !!note(), run: () => { const f = note(); if (f && docket) { docket.open(); showLinksFrom(app, docket, f); } } });
 	add({ id: 'app:show-mentions', name: 'Show mentions', icon: 'text-search', section: 'View', aliases: ['Unlinked mentions'], when: () => !!docket && !!note(), run: () => { const f = note(); if (f && docket) { docket.open(); void showMentions(app, docket, f); } } });

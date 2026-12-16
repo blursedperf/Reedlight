@@ -4,11 +4,10 @@
 import { computed, onMounted, ref } from 'vue';
 
 declare const __VERSION__: string;
-declare const __ASSET_NAME__: string;
 declare const __REPO__: string;
 const v = __VERSION__;
-/** The installers' name for this version (Docketeer up to 0.25.4). */
-const n = __ASSET_NAME__;
+/** The installers' name. */
+const n = 'Reedlight';
 const base = `${__REPO__}/releases/download/v${v}`;
 
 interface Download { os: 'mac' | 'win' | 'linux'; label: string; detail: string; file: string }
