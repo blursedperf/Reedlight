@@ -51,8 +51,13 @@ export function bodyStart(state: EditorState): number {
 	const doc = state.doc;
 	let n = doc.lineAt(range.to).number + 1;
 	while (n < doc.lines && doc.line(n).text.trim() === '') n++;
-	if (!/^#{1,6}\s/.test(doc.line(n).text)) return range.to + 1;
-	return n < doc.lines ? doc.line(n + 1).from : doc.line(n).to;
+	if (!/^#{1,6}\s/.test(doc.line(n).text)) return afterMarker(doc.line(doc.lineAt(range.to).number + 1));
+	return n < doc.lines ? afterMarker(doc.line(n + 1)) : doc.line(n).to;
+}
+
+/** A line's start, past a list bullet, number, task box or quote mark: where its text is typed ("- [ ] |Brief it"). */
+function afterMarker(line: { from: number; text: string }): number {
+	return line.from + (/^\s*(?:(?:[-*+]|\d+[.)]) (?:\[[ xX]\] )?|> )?/.exec(line.text)?.[0].length ?? 0);
 }
 
 // -------------------------------------------------------------------------------------------------

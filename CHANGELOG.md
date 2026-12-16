@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A note opens with the cursor after the bullet or task box under its heading.** When the line under a note's first
+  heading is a list item, a task or a quote, the cursor starts where its text is typed, not before its marker.
 - **Tidier plank tabs on iPhone.** The plank row's line runs its full width, only an end that hides planks fades, and
   the tabs are taller for a finger; the chosen plank scrolls into view.
 - **No line under the top bar.** The top bar with the Jetty button and the tab strip below it are one band of chrome.

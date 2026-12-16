@@ -64,6 +64,13 @@ describe('a note opens with the cursor after its properties', () => {
 		expect(at('---\na: 1\n---\n# Title')).toBe('---\na: 1\n---\n# Title'.length);
 		expect(at('---\na: 1\n---\nText\n# Later')).toBe('---\na: 1\n---\n'.length);
 	});
+	it('after the bullet, number, task box or quote mark of the line it lands on', () => {
+		expect(at('---\na: 1\n---\n# Title\n- [ ] Brief it')).toBe('---\na: 1\n---\n# Title\n- [ ] '.length);
+		expect(at('---\na: 1\n---\n# Title\n\t- Facts')).toBe('---\na: 1\n---\n# Title\n\t- '.length);
+		expect(at('---\na: 1\n---\n# Title\n1. Facts')).toBe('---\na: 1\n---\n# Title\n1. '.length);
+		expect(at('---\na: 1\n---\n> Quote')).toBe('---\na: 1\n---\n> '.length);
+		expect(at('---\na: 1\n---\n# Title\n-not a list')).toBe('---\na: 1\n---\n# Title\n'.length);
+	});
 	it('the start, without properties or with nothing after them', () => {
 		expect(at('# Title')).toBe(0);
 		expect(at('---\ntype: brief\n---')).toBe(0);
