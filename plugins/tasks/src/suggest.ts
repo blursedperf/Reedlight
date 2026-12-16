@@ -8,7 +8,7 @@ import {
 	TFile,
 	setIcon,
 } from "@fen/api";
-import type TaskDocketPlugin from "./main";
+import type TasksPlugin from "./main";
 import { InlineChoice, findTrigger, inlineChoices, normaliseTrigger, removeTrigger } from "./inline";
 import { isoDate } from "./arrange";
 import { Task, parseTaskLine, setDueLine, setPriorityLine } from "./task";
@@ -62,7 +62,7 @@ const CHOICE_ICON: Record<InlineChoice["kind"], string> = {
 
 /** Typing the trigger ("@" by default) on a task line offers due dates, times and priorities. */
 export class TaskPropertySuggest extends EditorSuggest<InlineChoice> {
-	constructor(private plugin: TaskDocketPlugin) {
+	constructor(private plugin: TasksPlugin) {
 		super(plugin.app);
 		this.limit = 20;
 		this.setInstructions([
@@ -86,11 +86,11 @@ export class TaskPropertySuggest extends EditorSuggest<InlineChoice> {
 	}
 
 	renderSuggestion(choice: InlineChoice, el: HTMLElement): void {
-		el.addClass("task-docket-suggestion");
-		const icon = el.createSpan({ cls: "task-docket-suggestion-icon" });
+		el.addClass("tasks-suggestion");
+		const icon = el.createSpan({ cls: "tasks-suggestion-icon" });
 		setIcon(icon, choice.kind === "priority" ? (PRIORITY_ICON[choice.priority] ?? "circle") : CHOICE_ICON[choice.kind]);
-		el.createSpan({ cls: "task-docket-suggestion-label", text: choice.label });
-		if (choice.kind === "due") el.createSpan({ cls: "task-docket-suggestion-detail", text: choice.detail });
+		el.createSpan({ cls: "tasks-suggestion-label", text: choice.label });
+		if (choice.kind === "due") el.createSpan({ cls: "tasks-suggestion-detail", text: choice.detail });
 	}
 
 	selectSuggestion(choice: InlineChoice): void {

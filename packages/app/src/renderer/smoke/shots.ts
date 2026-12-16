@@ -315,7 +315,7 @@ export async function runShots(app: App): Promise<void> {
 		document.querySelector<HTMLElement>('.hover-popover .hover-popover-close')?.click();
 		await sleep(100);
 		window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-		app.commands.executeCommandById('task-docket:open');
+		app.commands.executeCommandById('tasks:open');
 		await sleep(300);
 		await shot('44-jetty-tasks');
 		jetty.close(true);

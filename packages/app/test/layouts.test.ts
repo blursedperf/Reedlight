@@ -86,7 +86,7 @@ describe('a new Generic trove', () => {
 		const fresh = join(tmp, 'generic-plugins');
 		mkdirSync(fresh);
 		expect(await writeGenericPlugins(fresh)).toBe(true);
-		expect(JSON.parse(readFileSync(join(fresh, '.fen', 'plugins.json'), 'utf8'))).toEqual(['task-docket', 'daily-planner']);
+		expect(JSON.parse(readFileSync(join(fresh, '.fen', 'plugins.json'), 'utf8'))).toEqual(['tasks', 'daily-planner']);
 		const old = join(tmp, 'old-plugins');
 		mkdirSync(join(old, '.fen'), { recursive: true });
 		writeFileSync(join(old, '.fen', 'plugins.json'), '[]');

@@ -1,14 +1,14 @@
 import { type Editor, Menu, Notice, Plugin, TFile, debounce, normalizePath, setIcon } from "@fen/api";
 import { TaskIndex } from "./index";
 import { type PlankState, tasksPlank } from "./plank";
-import { DEFAULT_SETTINGS, TaskDocketSettingTab, TaskDocketSettings } from "./settings";
+import { DEFAULT_SETTINGS, TasksSettingTab, TasksSettings } from "./settings";
 import { AddTaskModal, DueDateModal, NewTask, PriorityModal } from "./modals";
 import { TaskPropertySuggest, inCodeOrFrontmatter, rewriteTaskLine, taskOnLine } from "./suggest";
 import { Priority, Task, buildTaskLine, setDueLine, setPriorityLine, toggleTaskLine } from "./task";
 import { addDays, isoDate, whenBucket } from "./arrange";
 
-export default class TaskDocketPlugin extends Plugin {
-	settings: TaskDocketSettings = { ...DEFAULT_SETTINGS };
+export default class TasksPlugin extends Plugin {
+	settings: TasksSettings = { ...DEFAULT_SETTINGS };
 	index!: TaskIndex;
 	private statusEl: HTMLElement | null = null;
 	/** What the Tasks plank shows (kept while Fen runs; it starts from the settings' defaults). */
@@ -58,7 +58,7 @@ export default class TaskDocketPlugin extends Plugin {
 				if (!task || inCodeOrFrontmatter(this.app, info.file, line)) return;
 				const today = isoDate(new Date());
 				const item = (title: string, icon: string, run: () => void) =>
-					menu.addItem((i) => i.setTitle(title).setIcon(icon).setSection("task-docket").onClick(run));
+					menu.addItem((i) => i.setTitle(title).setIcon(icon).setSection("tasks").onClick(run));
 				item("Task due today", "calendar-check", () => this.setLineDue(editor, line, today));
 				item("Task due tomorrow", "calendar-plus", () => this.setLineDue(editor, line, addDays(today, 1)));
 				item("Set task due date…", "calendar-clock", () => this.pickDue(editor, line));
@@ -67,7 +67,7 @@ export default class TaskDocketPlugin extends Plugin {
 			})
 		);
 
-		this.addSettingTab(new TaskDocketSettingTab(this.app, this));
+		this.addSettingTab(new TasksSettingTab(this.app, this));
 
 		this.register(this.index.onChange(() => this.refreshStatusBar()));
 		this.refreshStatusBar();
@@ -90,7 +90,7 @@ export default class TaskDocketPlugin extends Plugin {
 
 	async loadSettings(): Promise<void> {
 		const data: unknown = await this.loadData();
-		const saved = data !== null && typeof data === "object" ? (data as Partial<TaskDocketSettings>) : {};
+		const saved = data !== null && typeof data === "object" ? (data as Partial<TasksSettings>) : {};
 		this.settings = { ...DEFAULT_SETTINGS, ...saved };
 	}
 
@@ -117,7 +117,7 @@ export default class TaskDocketPlugin extends Plugin {
 		}
 		if (!this.statusEl) {
 			this.statusEl = this.addStatusBarItem();
-			this.statusEl.addClass("task-docket-status", "mod-clickable");
+			this.statusEl.addClass("tasks-status", "mod-clickable");
 			this.statusEl.setAttr("role", "button");
 			this.statusEl.setAttr("tabindex", "0");
 			this.statusEl.setAttr("aria-label", "Show tasks");
@@ -174,7 +174,7 @@ export default class TaskDocketPlugin extends Plugin {
 	private async editTask(task: Task, transform: (line: string) => string): Promise<void> {
 		const file = this.app.vault.getFileByPath(task.path);
 		if (!file) {
-			new Notice("Task Docket: the note for this task no longer exists.");
+			new Notice("Tasks: the note for this task no longer exists.");
 			return;
 		}
 		let applied = false;
@@ -192,7 +192,7 @@ export default class TaskDocketPlugin extends Plugin {
 			applied = true;
 			return lines.join("\n");
 		});
-		if (!applied) new Notice("Task Docket: this task changed in its note. The list has been refreshed; try again.");
+		if (!applied) new Notice("Tasks: this task changed in its note. The list has been refreshed; try again.");
 	}
 
 	toggleTask(task: Task): Promise<void> {

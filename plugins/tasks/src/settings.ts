@@ -1,9 +1,9 @@
 import { type App, PluginSettingTab, Setting } from "@fen/api";
-import type TaskDocketPlugin from "./main";
+import type TasksPlugin from "./main";
 import type { GroupMode, SortMode } from "./arrange";
 import type { MetadataFormat } from "./task";
 
-export interface TaskDocketSettings {
+export interface TasksSettings {
 	/** Note new tasks are added to (created if missing). */
 	inboxPath: string;
 	/** One folder per line; tasks in these folders (and subfolders) are ignored. */
@@ -24,7 +24,7 @@ export interface TaskDocketSettings {
 	editorMenu: boolean;
 }
 
-export const DEFAULT_SETTINGS: TaskDocketSettings = {
+export const DEFAULT_SETTINGS: TasksSettings = {
 	inboxPath: "Tasks.md",
 	excludedFolders: "",
 	stampDoneDate: true,
@@ -53,14 +53,14 @@ export const GROUP_OPTIONS: Record<GroupMode, string> = {
 	none: "No grouping",
 };
 
-type Key = keyof TaskDocketSettings;
+type Key = keyof TasksSettings;
 
-export class TaskDocketSettingTab extends PluginSettingTab {
-	constructor(app: App, private plugin: TaskDocketPlugin) {
+export class TasksSettingTab extends PluginSettingTab {
+	constructor(app: App, private plugin: TasksPlugin) {
 		super(app, plugin);
 	}
 
-	private async set<K extends Key>(key: K, value: TaskDocketSettings[K]): Promise<void> {
+	private async set<K extends Key>(key: K, value: TasksSettings[K]): Promise<void> {
 		this.plugin.settings[key] = value;
 		await this.plugin.saveSettings();
 		if (key === "excludedFolders") this.plugin.requestRebuild();

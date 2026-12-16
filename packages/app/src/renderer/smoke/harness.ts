@@ -155,7 +155,7 @@ export function tinyPdf(pages: string[], firstLabel: number): ArrayBuffer {
 }
 
 /** Built-in plugins exercised by the smoke and screenshot suites (new troves start with them off). */
-export const SUITE_PLUGINS = ['aglc-citations', 'task-docket', 'whole-tree-search', 'pomodoro-flashcards', 'database'] as const;
+export const SUITE_PLUGINS = ['aglc-citations', 'tasks', 'whole-tree-search', 'pomodoro-flashcards', 'database'] as const;
 
 export async function enableSuitePlugins(app: App): Promise<void> {
 	for (const id of SUITE_PLUGINS) await app.plugins.enablePlugin(id);

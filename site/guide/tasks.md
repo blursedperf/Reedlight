@@ -1,6 +1,6 @@
 # Tasks
 
-Every checkbox in every note is a task, and the **Tasks** plank in the Jetty (from the built-in **Task Docket**
+Every checkbox in every note is a task, and the **Tasks** plank in the Jetty (from the built-in **Tasks**
 plugin) lists them all in one place, most urgent first.
 
 ![The Tasks plank in the Jetty](/screenshots/44-jetty-tasks.png){.shot}

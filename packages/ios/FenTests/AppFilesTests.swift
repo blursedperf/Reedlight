@@ -15,8 +15,8 @@ final class AppFilesTests: XCTestCase {
 		try write("renderer/index.html", "<!DOCTYPE html>")
 		try write("renderer/renderer.js", "1")
 		try write("renderer/fonts/a.woff2", "f")
-		try write("plugins/task-docket/main.js", "p")
-		try write("plugins/task-docket/notes.txt", "n")
+		try write("plugins/tasks/main.js", "p")
+		try write("plugins/tasks/notes.txt", "n")
 		try write("example-trove/pics/cat.png", "png")
 		try write("example-trove/Welcome.md", "# Hi")
 		try FileManager.default.createDirectory(at: outside, withIntermediateDirectories: true)
@@ -97,11 +97,11 @@ final class AppFilesTests: XCTestCase {
 	}
 
 	func testPluginsOnlyServeTheirThreeFiles() {
-		XCTAssertEqual(answer("fen://app/plugins/task-docket/main.js").status, 200)
-		XCTAssertEqual(answer("fen://app/plugins/task-docket/styles.css").status, 404)
-		XCTAssertEqual(answer("fen://app/plugins/task-docket/notes.txt").status, 403)
+		XCTAssertEqual(answer("fen://app/plugins/tasks/main.js").status, 200)
+		XCTAssertEqual(answer("fen://app/plugins/tasks/styles.css").status, 404)
+		XCTAssertEqual(answer("fen://app/plugins/tasks/notes.txt").status, 403)
 		XCTAssertEqual(answer("fen://app/plugins/-bad/main.js").status, 403)
-		XCTAssertEqual(answer("fen://app/plugins/task-docket").status, 404)
+		XCTAssertEqual(answer("fen://app/plugins/tasks").status, 404)
 	}
 
 	func testVaultServesOnlyMediaTypes() {
@@ -227,7 +227,7 @@ final class ChannelsTests: XCTestCase {
 		for (rel, text) in [
 			("pdfjs/cmaps/Adobe-Japan1-UCS2.bcmap", "cmap"),
 			("dictionaries/en-AU/index.aff", "aff"), ("dictionaries/en-AU/index.dic", "dic"),
-			("plugins/task-docket/manifest.json", #"{"id":"task-docket","name":"Tasks"}"#), ("plugins/task-docket/main.js", ""),
+			("plugins/tasks/manifest.json", #"{"id":"tasks","name":"Tasks"}"#), ("plugins/tasks/main.js", ""),
 			("plugins/broken/manifest.json", "{"), ("plugins/broken/main.js", ""),
 			("example-trove/Welcome.md", "# Hi"), ("example-trove/.fen/example.json", "{}"),
 		] {
@@ -307,7 +307,7 @@ final class ChannelsTests: XCTestCase {
 	func testPluginsAndExampleFiles() throws {
 		let plugins = try channels().answer("plugins:list", []) as? [[String: Any]]
 		XCTAssertEqual(plugins?.count, 1)
-		XCTAssertEqual((plugins?.first?["manifest"] as? [String: Any])?["id"] as? String, "task-docket")
+		XCTAssertEqual((plugins?.first?["manifest"] as? [String: Any])?["id"] as? String, "tasks")
 		XCTAssertEqual(plugins?.first?["hasStyles"] as? Bool, false)
 		XCTAssertThrowsError(try channels().answer("example:files", []), "Phase 0's in-memory example is gone")
 	}
@@ -378,7 +378,7 @@ final class ChannelsTests: XCTestCase {
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 		let c = channels()
 		c.chooseFolder = { done in done(folder) }
-		let plugins = #"["task-docket","daily-planner"]"#
+		let plugins = #"["tasks","daily-planner"]"#
 		let workspace = #"{"main":{"type":"split","children":[]}}"#
 		var result: Result<Any, Error>?
 		c.answerLater("app:chooseVault", [true, "generic", #"{}"#, [String](), "# Welcome\n", plugins, workspace]) { result = $0 }

@@ -173,7 +173,7 @@ Items:
 ### Phase 4 — Ecosystem
 - Install plugins from a local folder or `.zip` (never from the network); per-plugin permission summary
   derived from the audit.
-- Port the other local plugins (`legal-core`, `inline-autocomplete`, `task-docket`, `outline-to-draft`,
+- Port the other local plugins (`legal-core`, `inline-autocomplete`, `tasks`, `outline-to-draft`,
   `whole-tree-search`, …) — each needs only the API surface it uses; extend API v0 as required.
 - Declarative settings (`getSettingDefinitions`) so settings render natively and are searchable.
 - Theme API and community-style CSS snippets in `.fen/snippets/`.

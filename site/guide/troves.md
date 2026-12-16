@@ -17,7 +17,7 @@ A folder of Markdown notes you already have opens as a trove as it is.
 
 **Create a new trove** asks which planks it should start with:
 
-- **Generic** *(default)*: Trove, Files and Folders, Tasks, Daily and Layout (the Task Docket and Daily Planner plugins start turned on). Other built-in planks (such as Outline or Stashes) are hidden, not gone, and can be shown anytime in *Arrange the Jetty's planks*.
+- **Generic** *(default)*: Trove, Files and Folders, Tasks, Daily and Layout (the Tasks and Daily Planner plugins start turned on). Other built-in planks (such as Outline or Stashes) are hidden, not gone, and can be shown anytime in *Arrange the Jetty's planks*.
 - **Legal**: Trove, Authorities, Outline, Stashes, Cite and Layout — an optional preset for law notes and legal citations.
 - **Your own templates**: set up a trove's planks the way you like them, then run **Save this trove's planks as
   a template…**. Every new trove can then start the same way, with the folders its planks show already made.

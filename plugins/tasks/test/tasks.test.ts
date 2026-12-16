@@ -208,7 +208,7 @@ const T = (raw: string, line = 0) => {
 	assert.strictEqual(setDueLine("- [ ] Read [priority:: high]", "2026-11-14", null, "emoji"), "- [ ] Read [priority:: high] [due:: 2026-11-14]", "keeps the line's field format");
 }
 
-console.log("All Task Docket tests passed!");
+console.log("All Tasks tests passed!");
 
 // Fen's Tasks plank: a task's title without its Markdown or tags.
 {

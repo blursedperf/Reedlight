@@ -34,12 +34,12 @@ export class AddTaskModal extends Modal {
 
 	onOpen(): void {
 		this.setTitle("Add task");
-		this.modalEl.addClass("task-docket-modal");
+		this.modalEl.addClass("tasks-modal");
 		const { contentEl } = this;
 
 		new Setting(contentEl).setName("Task").addText((text) => {
 			text.setPlaceholder("Read Donoghue v Stevenson #torts").onChange((v) => (this.value.text = v));
-			text.inputEl.addClass("task-docket-modal-text");
+			text.inputEl.addClass("tasks-modal-text");
 			text.inputEl.addEventListener("keydown", (e) => {
 				if (e.key === "Enter" && !e.isComposing) {
 					e.preventDefault();
@@ -71,7 +71,7 @@ export class AddTaskModal extends Modal {
 			.setDesc(this.activeNotePath && this.activeNotePath !== this.inboxPath ? "" : `Added to ${this.inboxPath}`)
 			.addButton((b) => b.setButtonText("Cancel").onClick(() => this.close()))
 			.addButton((b) => b.setButtonText("Add task").setCta().onClick(() => this.submit()))
-			.settingEl.addClass("task-docket-modal-footer");
+			.settingEl.addClass("tasks-modal-footer");
 	}
 
 	private submit(): void {
@@ -97,7 +97,7 @@ export class DueDateModal extends Modal {
 
 	onOpen(): void {
 		this.setTitle("Due date");
-		this.modalEl.addClass("task-docket-modal");
+		this.modalEl.addClass("tasks-modal");
 		let due = this.initial.due ?? "";
 		let time = this.initial.time ?? "";
 		new Setting(this.contentEl)
@@ -126,7 +126,7 @@ export class DueDateModal extends Modal {
 						this.close();
 					})
 			)
-			.settingEl.addClass("task-docket-modal-footer");
+			.settingEl.addClass("tasks-modal-footer");
 	}
 
 	onClose(): void {
@@ -139,7 +139,7 @@ export class PriorityModal extends SuggestModal<Priority> {
 	constructor(app: App, private current: Priority, private onPick: (priority: Priority) => void) {
 		super(app);
 		this.setPlaceholder("Priority");
-		this.modalEl.addClass("task-docket-priority-modal");
+		this.modalEl.addClass("tasks-priority-modal");
 	}
 
 	getSuggestions(query: string): Priority[] {
@@ -148,11 +148,11 @@ export class PriorityModal extends SuggestModal<Priority> {
 	}
 
 	renderSuggestion(p: Priority, el: HTMLElement): void {
-		el.addClass("task-docket-suggestion");
-		const icon = el.createSpan({ cls: "task-docket-suggestion-icon" });
+		el.addClass("tasks-suggestion");
+		const icon = el.createSpan({ cls: "tasks-suggestion-icon" });
 		setIcon(icon, PRIORITY_ICON[p] ?? "circle");
-		el.createSpan({ cls: "task-docket-suggestion-label", text: PRIORITY_OPTIONS[String(p)] });
-		if (p === this.current) el.createSpan({ cls: "task-docket-suggestion-detail", text: "Current" });
+		el.createSpan({ cls: "tasks-suggestion-label", text: PRIORITY_OPTIONS[String(p)] });
+		if (p === this.current) el.createSpan({ cls: "tasks-suggestion-detail", text: "Current" });
 	}
 
 	onChooseSuggestion(p: Priority): void {

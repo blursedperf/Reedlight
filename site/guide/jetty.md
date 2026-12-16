@@ -87,7 +87,7 @@ through them. Inside a plank, **↑ ↓** move and **Enter** acts, as with resul
 | **Layout** | Ready-made and saved pane layouts. See [Panes](./panes). |
 | **Outline** | The note's headings. Enter jumps to one; **⌥↑ ↓** moves a section, **⌥← →** changes its level. (Hidden by default in Generic; show it anytime.) |
 | **Stashes** | Folders you mark as stashes and topics with their notes, plus pinned and recent notes. See [Troves](./troves). |
-| **Tasks** | Every checkbox task in the trove, by when it is due (optional Task Docket plugin). See [Tasks](./tasks). |
+| **Tasks** | Every checkbox task in the trove, by when it is due (optional Tasks plugin). See [Tasks](./tasks). |
 | **Study** | The focus timer and your flashcard decks (optional Pomodoro Flashcards plugin). See [Study](./study). |
 | **Properties** | Every property your notes use, by kind; open one for its values, a value for its notes (optional Database plugin). See [Databases](./database#the-properties-plank). |
 | **Authorities** | Optional legal plank: cases, legislation and secondary sources cited in the note. See [AGLC4](./aglc4). |

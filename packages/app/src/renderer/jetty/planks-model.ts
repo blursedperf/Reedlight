@@ -152,8 +152,8 @@ const OLD_GENERIC_ORDER = ['custom:files-and-folders', 'core:trove', 'core:layou
 /** Layouts a new trove can start with: Generic (the default) or Legal (all built-in planks). */
 export type TroveLayout = 'generic' | 'legal';
 
-/** The plugins a new Generic trove starts with turned on: Task Docket (the Tasks plank) and Daily Planner (the Daily plank). */
-export const GENERIC_PLUGINS = ['task-docket', 'daily-planner'];
+/** The plugins a new Generic trove starts with turned on: Tasks (the Tasks plank) and Daily Planner (the Daily plank). */
+export const GENERIC_PLUGINS = ['tasks', 'daily-planner'];
 
 /** A new Generic trove's plugins file (`.fen/plugins.json`): the plugins it starts with turned on. */
 export function genericPluginsFile(): string {

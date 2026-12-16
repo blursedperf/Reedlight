@@ -159,7 +159,7 @@ export function parseMetadata(text: string): CachedMetadata {
 	}
 	if (tags.length) meta.tags = tags;
 
-	// List items (tasks among them): what plugins such as Task Docket look for before reading a note.
+	// List items (tasks among them): what plugins such as Tasks look for before reading a note.
 	const listItems: ListItemCache[] = [];
 	const lre = /^([ \t]*)(?:[-*+]|\d+[.)])[ \t]+(?:\[(.)\](?=\s|$))?/gm;
 	for (let m = lre.exec(text); m; m = lre.exec(text)) {

@@ -157,7 +157,7 @@ function stripTaskMetadata(body: string): {
 		return whole;
 	});
 
-	// Emoji dates (compatible with Task Docket & Obsidian Tasks)
+	// Emoji dates (compatible with the Tasks plugin and Obsidian Tasks)
 	const emojiDateRules: [string, 'due' | 'scheduled' | 'other'][] = [
 		['📅', 'due'], ['🗓️', 'due'], ['🗓', 'due'],
 		['⏳', 'scheduled'],

@@ -20,7 +20,7 @@ const FILES = [
 	'plugins/pomodoro-flashcards/styles.css',
 	'plugins/database/styles.css',
 	'plugins/daily-planner/styles.css',
-	'plugins/task-docket/styles.css',
+	'plugins/tasks/styles.css',
 ];
 /** Selector fragments allowed a raw value, with why. */
 const ALLOW = [

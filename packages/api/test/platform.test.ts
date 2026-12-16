@@ -51,7 +51,7 @@ describe('opt-in built-in plugins', () => {
 				plugins: {
 					list: async () => [
 						{ manifest: { id: 'aglc-citations', name: 'AGLC4', version: '1.0.0' }, source: 'builtin' as const, hasStyles: false },
-						{ manifest: { id: 'task-docket', name: 'Task Docket', version: '1.0.0' }, source: 'builtin' as const, hasStyles: false },
+						{ manifest: { id: 'tasks', name: 'Tasks', version: '1.0.0' }, source: 'builtin' as const, hasStyles: false },
 						{ manifest: { id: 'always-on', name: 'Always On', version: '1.0.0', defaultEnabled: true }, source: 'builtin' as const, hasStyles: false },
 					],
 				},
@@ -103,7 +103,7 @@ describe("a trove's own plugins", () => {
 				},
 				plugins: {
 					list: async () => [
-						{ manifest: { id: 'task-docket', name: 'Task Docket', version: '1.0.0' }, source: 'builtin' as const, hasStyles: false },
+						{ manifest: { id: 'tasks', name: 'Tasks', version: '1.0.0' }, source: 'builtin' as const, hasStyles: false },
 						{ manifest: { id: 'theirs', name: 'Their Plugin', version: '1.0.0' }, source: 'vault' as const, hasStyles: false },
 					],
 				},
@@ -125,11 +125,11 @@ describe("a trove's own plugins", () => {
 	};
 
 	it('do not run in a trove not trusted on this device; built-in plugins still do, and the plugins file keeps them', async () => {
-		const { pm, enabled, files, config } = await makeManager(JSON.stringify(['task-docket', 'theirs']));
+		const { pm, enabled, files, config } = await makeManager(JSON.stringify(['tasks', 'theirs']));
 		await pm.initialize();
-		expect(enabled).toEqual(['task-docket']);
+		expect(enabled).toEqual(['tasks']);
 		expect(pm.waitingForTrust).toEqual(['theirs']);
-		await pm.disablePluginAndSave('task-docket');
+		await pm.disablePluginAndSave('tasks');
 		expect(JSON.parse(files.get('.fen/plugins.json')!)).toEqual(['theirs']);
 		expect(config.trustedTroves).toBeUndefined();
 	});
@@ -150,14 +150,14 @@ describe("a trove's own plugins", () => {
 	});
 
 	it('stop running, and wait to be asked again, when the trove is no longer trusted', async () => {
-		const { pm, files, config } = await makeManager(JSON.stringify(['task-docket', 'theirs']), ['/Users/me/Troves/Shared']);
+		const { pm, files, config } = await makeManager(JSON.stringify(['tasks', 'theirs']), ['/Users/me/Troves/Shared']);
 		await pm.initialize();
-		expect([...pm.enabledPlugins]).toEqual(['task-docket', 'theirs']);
+		expect([...pm.enabledPlugins]).toEqual(['tasks', 'theirs']);
 		await pm.distrustTrove();
-		expect([...pm.enabledPlugins]).toEqual(['task-docket']);
+		expect([...pm.enabledPlugins]).toEqual(['tasks']);
 		expect(pm.waitingForTrust).toEqual(['theirs']);
 		expect(config.trustedTroves).toEqual([]);
-		expect(JSON.parse(files.get('.fen/plugins.json')!)).toEqual(['task-docket', 'theirs']);
+		expect(JSON.parse(files.get('.fen/plugins.json')!)).toEqual(['tasks', 'theirs']);
 	});
 
 	it('turning one on in Settings trusts the trove', async () => {

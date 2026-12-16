@@ -89,7 +89,7 @@ export async function runExampleCheck(app: App): Promise<void> {
 		return left.length ? `still to fill: ${left.join(', ')}` : true;
 	});
 	await check('every built-in plugin is on', async () => {
-		const off = ['aglc-citations', 'bluebook-citations', 'task-docket', 'daily-planner', 'pomodoro-flashcards', 'whole-tree-search', 'database'].filter((id) => !app.plugins.getPlugin(id));
+		const off = ['aglc-citations', 'bluebook-citations', 'tasks', 'daily-planner', 'pomodoro-flashcards', 'whole-tree-search', 'database'].filter((id) => !app.plugins.getPlugin(id));
 		return off.length ? `off: ${off.join(', ')}` : true;
 	});
 	await check('The guide: its contents, and a page with its pictures', async () => {
@@ -209,7 +209,7 @@ export async function runExampleCheck(app: App): Promise<void> {
 	});
 	await check('Tasks: the plank lists them, overdue first', async () => {
 		await open('Tasks.md');
-		jetty.open({ plank: 'task-docket:tasks' });
+		jetty.open({ plank: 'tasks:tasks' });
 		const ok = await until(() => document.querySelectorAll('.jetty-plank .jetty-item').length >= 6, 4000);
 		await shot('tasks-plank');
 		const text = document.querySelector('.jetty-plank')?.textContent ?? '';
@@ -240,7 +240,7 @@ export async function runExampleCheck(app: App): Promise<void> {
 	});
 	await check("Daily planner: the Daily plank comes after Trove, has today's note, and the planner opens", async () => {
 		const first = app.jetty.orderedPlanks().slice(0, 3).map((p) => p.id).join(', ');
-		if (first !== 'core:trove, daily-planner:daily, task-docket:tasks') return `the first planks are ${first}`;
+		if (first !== 'core:trove, daily-planner:daily, tasks:tasks') return `the first planks are ${first}`;
 		jetty.open({ plank: 'daily-planner:daily' });
 		const ok = await until(() => (document.querySelector('.jetty-plank')?.textContent ?? '').includes('Torts tutorial'), 4000);
 		await shot('daily-plank');

@@ -1,0 +1,22 @@
+/* Tasks in Fen: the Tasks plank's rows (drawn by the Jetty; these only add the tasks' own marks). */
+.tasks-plank .tasks-row.is-done .jetty-option-title { color: var(--text-muted); text-decoration: line-through; }
+.tasks-plank .tasks-row.is-overdue .jetty-badge { color: var(--text-error); border-color: currentColor; }
+.tasks-plank .tasks-row.is-overdue .jetty-option-icon { color: var(--text-error); }
+.tasks-plank .tasks-row.is-p5 .jetty-option-icon,
+.tasks-plank .tasks-row.is-p4 .jetty-option-icon { color: var(--text-warning); }
+.tasks-plank .jetty-section-wrap.is-overdue .jetty-section-title { color: var(--text-error); }
+.tasks-plank .jetty-section-wrap.is-today .jetty-section-title { color: var(--text-accent); }
+.tasks-plank .tasks-more { color: var(--text-muted); }
+.tasks-status.has-overdue { color: var(--text-error); }
+.tasks-plank .tasks-box { cursor: var(--cursor); border-radius: var(--radius-s); }
+.tasks-plank .tasks-box:hover { color: var(--text-accent); background: var(--background-modifier-hover); }
+@media (prefers-reduced-motion: no-preference) {
+	.tasks-plank .tasks-box { transition: background-color 100ms ease-out, color 100ms ease-out; }
+}
+
+/* Inline @ task property suggest & Priority modal rows. */
+.suggestion-item.tasks-suggestion { flex-direction: row; align-items: center; gap: var(--space-2); }
+.tasks-suggestion-icon { display: flex; flex-shrink: 0; color: var(--text-muted); }
+.tasks-suggestion-icon .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
+.tasks-suggestion-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tasks-suggestion-detail { flex-shrink: 0; font-size: var(--text-xs); color: var(--text-faint); }

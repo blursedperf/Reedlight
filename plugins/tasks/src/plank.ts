@@ -6,7 +6,7 @@
  * tasks chooses what is shown (open, done, all), the sort and the grouping, or adds a task.
  */
 import type { JettyPlank, JettyPlankUI, OpenWhere } from "@fen/api";
-import type TaskDocketPlugin from "./main";
+import type TasksPlugin from "./main";
 import { type GroupMode, type SortMode, type StatusFilter, addDays, dueLabel, filterTasks, groupTasks, isoDate, sortTasks, whenBucket } from "./arrange";
 import { GROUP_OPTIONS, SORT_OPTIONS } from "./settings";
 import { PRIORITY_NAMES, type Priority, type Task } from "./task";
@@ -38,7 +38,7 @@ export interface PlankState {
 	expanded: Set<string>;
 }
 
-export function tasksPlank(plugin: TaskDocketPlugin, state: PlankState): JettyPlank {
+export function tasksPlank(plugin: TasksPlugin, state: PlankState): JettyPlank {
 	return {
 		id: "tasks",
 		title: "Tasks",
@@ -50,8 +50,8 @@ export function tasksPlank(plugin: TaskDocketPlugin, state: PlankState): JettyPl
 	};
 }
 
-function render(plugin: TaskDocketPlugin, state: PlankState, el: HTMLElement, ui: JettyPlankUI): void {
-	el.addClass("task-docket-plank");
+function render(plugin: TasksPlugin, state: PlankState, el: HTMLElement, ui: JettyPlankUI): void {
+	el.addClass("tasks-plank");
 	const now = new Date();
 	const today = isoDate(now);
 	const minutes = now.getHours() * 60 + now.getMinutes();
@@ -96,12 +96,12 @@ function render(plugin: TaskDocketPlugin, state: PlankState, el: HTMLElement, ui
 		const limit = state.expanded.has(g.key) ? g.tasks.length : PAGE;
 		for (const t of g.tasks.slice(0, limit)) taskRow(plugin, ui, sec, t, today);
 		if (g.tasks.length > limit) {
-			ui.row(sec, `Show ${g.tasks.length - limit} more`, () => { state.expanded.add(g.key); redraw(); }, { icon: "chevrons-down", cls: "task-docket-more" });
+			ui.row(sec, `Show ${g.tasks.length - limit} more`, () => { state.expanded.add(g.key); redraw(); }, { icon: "chevrons-down", cls: "tasks-more" });
 		}
 	}
 }
 
-function taskRow(plugin: TaskDocketPlugin, ui: JettyPlankUI, parent: HTMLElement, t: Task, today: string): void {
+function taskRow(plugin: TasksPlugin, ui: JettyPlankUI, parent: HTMLElement, t: Task, today: string): void {
 	const closed = t.status === "done" || t.status === "cancelled";
 	const bucket = whenBucket(t, today);
 	const note = t.path.split("/").pop()!.replace(/\.md$/i, "");
@@ -117,7 +117,7 @@ function taskRow(plugin: TaskDocketPlugin, ui: JettyPlankUI, parent: HTMLElement
 		detail,
 		badge: !closed && bucket === "overdue" ? "overdue" : undefined,
 		label: `${closed ? "Done: " : ""}${plainText(t.text)}. ${detail}`,
-		cls: `task-docket-row${closed ? " is-done" : ""}${bucket === "overdue" && !closed ? " is-overdue" : ""} is-p${t.priority}`,
+		cls: `tasks-row${closed ? " is-done" : ""}${bucket === "overdue" && !closed ? " is-overdue" : ""} is-p${t.priority}`,
 		actions: () => {
 			const later = (days: number) => addDays(today, days);
 			return [
@@ -137,7 +137,7 @@ function taskRow(plugin: TaskDocketPlugin, ui: JettyPlankUI, parent: HTMLElement
 	// Checking it off from the list: a click on its box, or Space on its row (Enter still opens it).
 	const box = row.querySelector<HTMLElement>(".jetty-option-icon");
 	if (box) {
-		box.addClass("task-docket-box");
+		box.addClass("tasks-box");
 		box.setAttribute("role", "checkbox");
 		box.setAttribute("aria-checked", String(closed));
 		box.setAttribute("aria-label", closed ? "Reopen" : "Check off");

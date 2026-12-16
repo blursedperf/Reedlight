@@ -29,7 +29,7 @@ npm run bench       # Build and run scripts/bench.mjs
 - `packages/app/src/renderer/` — Core UI (`main.ts`, `core.ts`, `styles/` (the stylesheet, joined into `app.css` by `build.mjs`), `tiling.ts`, `locking.ts`, `smoke.ts` (end-to-end checks, by area in `smoke/`), `stashes-{model,store}.ts`, `jetty/` + `jetty/planks/`, `pdf/`).
 - `packages/ios/` — Native Swift `WKWebView` shell (`Fen/{App,Bridge,Trove,Lockdown,Scheme}`, `FenTests/`) and web host bridge (`src/{boot,host,start}.ts`).
 - `plugins/aglc4/src/` — Built-in AGLC4 citations plugin (`aglc/`, `editor/`, `export/`, `history/`, `import/`, `layout/`, `prompts/`).
-- `plugins/task-docket/src/` — Built-in Tasks plank in the Jetty.
+- `plugins/tasks/src/` — Built-in Tasks plank in the Jetty.
 - `plugins/pomodoro-flashcards/src/` — Built-in SM-2 flashcards, Pomodoro timer, and Study plank.
 - `plugins/whole-tree-search/src/` — Built-in `~` outline search in the Jetty.
 - `plugins/database/src/` — Built-in Database: `.base` files (Obsidian Bases' format) shown as tables of notes by their properties.

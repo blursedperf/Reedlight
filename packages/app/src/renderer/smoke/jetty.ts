@@ -26,28 +26,28 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		return (fnKeys[0] === expectFn && (Platform.isWin || jettyKey === (Platform.isMacOS ? '⌘J' : 'Super+J')) && clashes.length === 0 && / \+ /.test(placeholder) && / ~ /.test(placeholder))
 			|| `footnote=${fnKeys.join(',')} jetty=${jettyKey} clashes=${clashes.join(',')} placeholder="${placeholder}"`;
 	});
-	await check('Task Docket: a Tasks plank in the Jetty; tasks checked off and rescheduled from it', async () => {
+	await check('Tasks: a Tasks plank in the Jetty; tasks checked off and rescheduled from it', async () => {
 		const problems: string[] = [];
-		const plugin = app.plugins.getPlugin('task-docket') as unknown as { index: { all(): { text: string }[] } } | null;
-		if (!plugin) return `not loaded: ${app.plugins.loadError('task-docket')}`;
+		const plugin = app.plugins.getPlugin('tasks') as unknown as { index: { all(): { text: string }[] } } | null;
+		if (!plugin) return `not loaded: ${app.plugins.loadError('tasks')}`;
 		const file = await vault.create('Tasks smoke.md', '- [ ] Overdue smoke task 📅 2020-01-01\n- [ ] Later smoke task 📅 2099-01-01\n- [x] Done smoke task\n- [ ] Box smoke task\n- [ ] Space smoke task\n- [ ] Open smoke task #tag\n');
 		if (!(await until(() => plugin.index.all().some((t) => t.text.includes('Later smoke task')), 4000))) problems.push('not indexed');
-		app.commands.executeCommandById('task-docket:open');
+		app.commands.executeCommandById('tasks:open');
 		await sleep(200);
-		const shown = () => [...document.querySelectorAll<HTMLElement>('.task-docket-plank .jetty-option-title')].map((e) => e.textContent ?? '');
+		const shown = () => [...document.querySelectorAll<HTMLElement>('.tasks-plank .jetty-option-title')].map((e) => e.textContent ?? '');
 		const t = shown();
 		if (!t.includes('Overdue smoke task') || !t.includes('Later smoke task') || t.includes('Done smoke task')) problems.push(`rows: ${t.join('|')}`);
-		const sections = [...document.querySelectorAll('.task-docket-plank .jetty-section-title')].map((e) => e.firstChild?.textContent);
+		const sections = [...document.querySelectorAll('.tasks-plank .jetty-section-title')].map((e) => e.firstChild?.textContent);
 		if (sections[0] !== 'Overdue') problems.push(`sections: ${sections.join(',')}`);
 		// → on a row: its actions; "Check off" writes [x] into the note.
-		const rowOf = (title: string) => [...document.querySelectorAll<HTMLElement>('.task-docket-plank .jetty-item')].find((e) => e.querySelector('.jetty-option-title')?.textContent === title);
+		const rowOf = (title: string) => [...document.querySelectorAll<HTMLElement>('.tasks-plank .jetty-item')].find((e) => e.querySelector('.jetty-option-title')?.textContent === title);
 		const action = (title: string) => [...document.querySelectorAll<HTMLElement>('.jetty-option')].find((e) => e.querySelector('.jetty-option-title')?.textContent === title);
 		rowOf('Later smoke task')?.dispatchEvent(new CustomEvent('jetty-actions'));
 		// The row's actions take a moment to show on a slow machine: wait for them, not a fixed time.
 		await until(() => !!action('Due today'), 2000);
 		action('Due today')?.click();
 		await until(async () => (await vault.read(file)).includes('Later smoke task 📅 ' + new Date().toISOString().slice(0, 4)), 2000);
-		app.commands.executeCommandById('task-docket:open');
+		app.commands.executeCommandById('tasks:open');
 		await sleep(150);
 		rowOf('Overdue smoke task')?.dispatchEvent(new CustomEvent('jetty-actions'));
 		await until(() => !!action('Check off'), 2000);
@@ -56,9 +56,9 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const text = await vault.read(file);
 		if (!/Later smoke task 📅 \d{4}-\d{2}-\d{2}/.test(text) || text.includes('2099')) problems.push(`due today: ${JSON.stringify(text)}`);
 		// Checked off from the list itself: a click on the row's box, or Space on the row.
-		app.commands.executeCommandById('task-docket:open');
+		app.commands.executeCommandById('tasks:open');
 		await sleep(150);
-		rowOf('Box smoke task')?.querySelector<HTMLElement>('.task-docket-box')?.click();
+		rowOf('Box smoke task')?.querySelector<HTMLElement>('.tasks-box')?.click();
 		if (!(await until(async () => (await vault.read(file)).includes('- [x] Box smoke task'), 2000))) problems.push('a click on the box did not check it off');
 		if (!ui()?.isOpen) problems.push('checking off closed the Jetty');
 		await sleep(250);

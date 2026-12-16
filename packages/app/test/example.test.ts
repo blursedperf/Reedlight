@@ -119,7 +119,7 @@ describe('the example trove', async () => {
 		expect(bluebookIn(path, memo, settings)).toBe(true);
 		expect(bluebookIn('Law/Negligence essay.md', filled('Law/Negligence essay.md'), settings)).toBe(false);
 		const on = JSON.parse(readFileSync(join(out, '.fen/plugins.json'), 'utf8'));
-		expect(on).toEqual(expect.arrayContaining(['aglc-citations', 'bluebook-citations', 'task-docket', 'daily-planner', 'pomodoro-flashcards', 'whole-tree-search', 'database']));
+		expect(on).toEqual(expect.arrayContaining(['aglc-citations', 'bluebook-citations', 'tasks', 'daily-planner', 'pomodoro-flashcards', 'whole-tree-search', 'database']));
 	});
 
 	it("has the website's guide, every page in the website's order, its section links pointing at headings that exist", async () => {
@@ -145,7 +145,7 @@ describe('the example trove', async () => {
 	});
 
 	it('puts the Daily plank after Trove, then Tasks', () => {
-		expect(JSON.parse(readFileSync(join(out, '.fen/planks.json'), 'utf8')).order.slice(0, 3)).toEqual(['core:trove', 'daily-planner:daily', 'task-docket:tasks']);
+		expect(JSON.parse(readFileSync(join(out, '.fen/planks.json'), 'utf8')).order.slice(0, 3)).toEqual(['core:trove', 'daily-planner:daily', 'tasks:tasks']);
 	});
 
 	it('opens on notes that exist', () => {

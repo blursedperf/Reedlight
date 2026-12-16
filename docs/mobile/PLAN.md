@@ -59,7 +59,7 @@ Read this section before every phase.
 | `packages/api/src/workspace.ts:1359`, `app.ts:715` | Save and load `.fen/workspace.json` (pane layout) | Needs a separate file per device |
 | `packages/app/src/renderer/tiling.ts`, `jetty/` | Panes and the Jetty | Compact layout on iPhone |
 | `packages/api/src/lock/` | Locked notes (Web Crypto) | Works in WKWebView; locking on background is new |
-| `plugins/aglc4`, `plugins/task-docket` | Built-in plugins | Bundled. AGLC4 exports write into the trove with `vault.createBinary` |
+| `plugins/aglc4`, `plugins/tasks` | Built-in plugins | Bundled. AGLC4 exports write into the trove with `vault.createBinary` |
 | `scripts/offline-audit.mjs` | Fails the build on network code | Extend to Swift and Xcode files |
 | `packages/app/src/renderer/smoke.ts` | End-to-end checks | Split into renderer checks and host checks; run on the simulator |
 
