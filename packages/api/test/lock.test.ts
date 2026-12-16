@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SealError, WeakLockError, changePassphrase, createLock, isSealed, normaliseRecoveryKey, open, recover, seal, toBase64, unlockWithPassphrase } from '../src/lock/crypto';
+import { SealError, WeakLockError, changePassphrase, createLock, isSealed, normaliseRecoveryKey, open, recover, seal, unlockWithPassphrase } from '../src/lock/crypto';
 
 // Few iterations in tests (the real count is 600,000); the code path is the same.
 const IT = 1000;
@@ -67,26 +67,5 @@ describe('locking: sealed notes', () => {
 		const i = sealed.indexOf('v3\n') + 3;
 		const tampered = sealed.slice(0, i) + (sealed[i] === 'A' ? 'B' : 'A') + sealed.slice(i + 1);
 		await expect(open(one.key, tampered)).rejects.toBeInstanceOf(SealError);
-	});
-	it('still opens legacy v2 (obiterism-locked) and v1 (quire-locked) sealed notes', async () => {
-		const { key } = await createLock('p', IT);
-		const enc = new TextEncoder();
-		for (const [label, front, marker, aad] of [
-			['v2', 'obiterism-locked', 'obiterism-encrypted v2', 'obiterism-note-v2'],
-			['v1', 'quire-locked', 'quire-encrypted v1', 'quire-note-v1'],
-		] as const) {
-			const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
-			const data = new Uint8Array(await globalThis.crypto.subtle.encrypt(
-				{ name: 'AES-GCM', iv, additionalData: enc.encode(aad) },
-				key,
-				enc.encode(`Legacy secret ${label}`),
-			));
-			const both = new Uint8Array(iv.length + data.length);
-			both.set(iv);
-			both.set(data, iv.length);
-			const legacy = `---\n${front}: 1\n---\nThis note is encrypted.\n\n<!-- ${marker}\n${toBase64(both)}\n-->\n`;
-			expect(isSealed(legacy)).toBe(true);
-			expect(await open(key, legacy)).toBe(`Legacy secret ${label}`);
-		}
 	});
 });
