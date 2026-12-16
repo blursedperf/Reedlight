@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.0.0
 
 > **Upgrading from 1.x? Read [Moving to Reedlight 2](https://blursedperf.github.io/Reedlight/upgrading) first, and unlock your locked notes in 1.x before you
 > install this version: Reedlight 2 cannot open notes locked by Reedlight 1.**

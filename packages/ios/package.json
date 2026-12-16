@@ -1,6 +1,6 @@
 {
   "name": "@reedlight/ios",
-  "version": "1.16.1",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "Reedlight for iPhone and iPad: the web side of the native shell (docs/mobile/PLAN.md).",
