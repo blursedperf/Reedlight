@@ -163,7 +163,7 @@ both link to, so they cannot disagree again. Rewrite root `PLAN.md` in today's w
 **1.4.** Remove the Mac App Store build: the `mas`/`masDev` config, the two `entitlements.mas*` files,
 `sandbox.ts`, and the bookmark branches in `main.ts` (`IN_SANDBOX`, `regainAccess`, `rememberBookmark`,
 `forgetBookmark`, the `Bookmarks` type and wherever settings keep bookmarks). Update `icloud.ts`'s comment.
-**1.5.** Mention `app-icon-windows.swift` and `store-header.swift` in `docs/DEVELOPING.md`.
+**1.5.** Mention `app-icon-windows.swift` and `store-header.swift` beside `app-icon.swift` in `packages/ios/README.md`, where the icons are documented.
 
 ### Phase 2: remove compatibility code for old names
 

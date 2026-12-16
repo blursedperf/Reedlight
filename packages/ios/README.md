@@ -36,8 +36,15 @@ full-bleed and opaque here (iOS rounds the corners itself; App Store icons must 
 
 ```bash
 swift scripts/app-icon.swift docs/design/app-icon-source.jpeg \
-  packages/ios/Fen/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png packages/app/build/icon.png
+  packages/ios/Fen/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png packages/app/packaging/icon.png
 ```
+
+Two more images come from the same source, each by its own script (the command is at the top of each):
+
+- the Windows icon, which fills its square edge to edge: `scripts/app-icon-windows.swift` →
+  `packages/app/packaging/icon-win.png`;
+- the App Store's header and search-results images: `packages/ios/scripts/store-header.swift`, from the icon and
+  an iPad screenshot.
 
 To try it, open `Fen/Fen.xcodeproj` in Xcode after `npm run build -w @quire/ios`, pick a simulator and
 run. For a device, pick a signing team first. In Debug builds the page's console errors reach the system log as
