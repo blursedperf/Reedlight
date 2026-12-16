@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.1.2
 
 - **The Jetty button closes the Jetty when it is open.** Clicking it closed the Jetty and opened it again at once.
 - **Pointing at a tab is steady.** A tab under the pointer no longer covers the tab strip's line (it looked for a moment
