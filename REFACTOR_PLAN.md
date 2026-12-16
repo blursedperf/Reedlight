@@ -213,24 +213,36 @@ Quire/Caselore/Docketeer mentions in `docs/mobile/PLAN.md` and `packages/ios/REA
 
 **3.1. One plugin build config**: `scripts/plugin-build.mjs` holds the externals and options; each plugin's
 `esbuild.config.mjs` shrinks to its name and entry, or goes away if the root build can loop over `plugins/*`.
+*Done:* each config is one call, `buildPlugin(import.meta.url)`; the banner's name comes from the manifest, and
+`docxWithoutBase64` (aglc4, bluebook) lives there too. The seven bundles were byte-identical before and after.
 
 **3.2. One offline audit**: the root `scripts/offline-audit.mjs` takes a plugin folder and uses the strictest rules
 from the drifted copies; the seven plugin copies go. Run the old copies and the new one over every plugin first:
 they must agree, except where a stricter rule now finds something (a finding to fix, not a regression).
+*Done:* `scripts/plugin-audit.mjs` (aglc4's rules, with its base64 ones, for every plugin), run by each plugin's
+`npm test` and by the root audit. Old and new agreed on all seven, and the stricter rules found nothing new.
 
-**3.3. One test stub** for `@reedlight/api` shared by aglc4 and bluebook tests.
+**3.3. One test stub** for `@reedlight/api` shared by aglc4 and bluebook tests. *Done:* `test/api-stub.ts`.
 
 **3.4. Workspace scripts from `workspaces`**: `build`, `test` and `typecheck` loop over the workspaces instead of
-naming each plugin three times.
+naming each plugin three times. *Done:* `plugins/*` in `workspaces`, `-w plugins` in the scripts.
 
 **3.5. Split `smoke.ts` by area** (`smoke/editor.ts`, `smoke/jetty.ts`, `smoke/troves.ts`, `smoke/plugins.ts`,
 `smoke/ios.ts`…), called in today's order from a short `smoke.ts`. Before and after, the run's list of check names
 must be identical. One area per commit. Doing this before Phase 4 keeps the rename diffs small.
+*Done:* `smoke.ts` is 80 lines; `smoke/` has `harness.ts` and a file for each area, named after the sections the
+file already had (`notes`, `media`, `homebases`, `editor`, `spelling`, `preview`, `commands`, `aglc4`, `layout`,
+`theming`, `jetty`, `tiling`, `locking`, `titles`, `conflicts`, `compact`, `shots`, `bench`); the code moved
+unchanged. 212 check names, identical and in the same order. `smoke/jetty.ts` (3,478 lines) is one function still;
+split it with 3.7, after 4.1.
 
 **3.6. Split `app.css` by area** if `build.mjs` can join CSS files (check first); screenshots must not change.
+*Done:* `src/renderer/styles/`, one file per section, joined in `APP_STYLES` order by `build.mjs` (which fails on
+a file it does not list). The built `app.css` was byte-identical, apart from the header comment saying so.
 
 **3.7. Split the largest modules** (`workspace.ts`, `docket.ts`, `database/src/view.ts`, `tables-editor.ts`)
-along their seams. Lowest priority; can come after Phase 4.
+along their seams. Lowest priority; can come after Phase 4. *Deferred* until after 4.1, which renames
+`docket.ts` and its folder: splitting first would move the same code twice.
 
 ### Phase 4: renames inside the repo
 
