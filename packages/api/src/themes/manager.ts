@@ -84,31 +84,9 @@ export function darkChromeAccentVars(hex: string): Record<string, string> | null
 	};
 }
 
-/** Normalise legacy `ob-*` and `doom-*` palette keys and `var(--ob-*)`/`var(--doom-*)` values to canonical `fen-*`. */
-function normalisePaletteVars(vars: Record<string, string>): Record<string, string> {
-	const out: Record<string, string> = {};
-	for (const [k, v] of Object.entries(vars)) {
-		const nk = k.startsWith('ob-') ? `fen-${k.slice(3)}` : k.startsWith('doom-') ? `fen-${k.slice(5)}` : k;
-		out[nk] = v.replace(/var\(--(?:ob|doom)-/g, 'var(--fen-');
-	}
-	return out;
-}
-
-/** Mirror legacy `--ob-*` and `--doom-*` declarations in user CSS themes/snippets onto `--fen-*` so older themes keep working. */
-function withLegacyTokenAliases(css: string): string {
-	return css.replace(/--(?:ob|doom)-([a-z0-9-]+)\s*:\s*([^;{}]+);/gi, (m, name: string, val: string) => `${m} --fen-${name}: ${val};`);
-}
-
 function block(selector: string, vars: Record<string, string>): string {
 	const lines: string[] = [];
-	for (const [k, v] of Object.entries(vars)) {
-		lines.push(`\t--${k}: ${v};`);
-		// Backwards-compatible --ob-* and --doom-* aliases for plugins/themes reading legacy tokens.
-		if (k.startsWith('fen-')) {
-			lines.push(`\t--ob-${k.slice(4)}: var(--${k});`);
-			lines.push(`\t--doom-${k.slice(4)}: var(--${k});`);
-		}
-	}
+	for (const [k, v] of Object.entries(vars)) lines.push(`\t--${k}: ${v};`);
 	return `${selector} {\n${lines.join('\n')}\n}\n`;
 }
 
@@ -184,7 +162,7 @@ export class CustomCss extends Events {
 		const lightP = this.getPalette(String(c.lightPalette)) ?? this.getPalette('crisp-light')!;
 		const accent = c.accentColor ? accentVars(String(c.accentColor)) : null;
 		// Each mode's tokens, with the accent, then nudged where a pairing would fall short of WCAG AA.
-		const finish = (vars: Record<string, string>) => { const v = { ...normalisePaletteVars(vars), ...(accent ?? {}) }; return { ...v, ...contrastFixes(v) }; };
+		const finish = (vars: Record<string, string>) => { const v = { ...vars, ...(accent ?? {}) }; return { ...v, ...contrastFixes(v) }; };
 		const light = finish(lightP.vars);
 		// The dark chrome in light mode takes the light mode's accent too (yours, or the palette's).
 		const chrome = darkChromeAccentVars(String(c.accentColor || resolveToken(light, 'fen-blue') || ''));
@@ -292,7 +270,7 @@ export class CustomCss extends Events {
 		const css = await this.readChecked('theme', name, `${this.themesFolder}/${name}/theme.css`);
 		if (css === null) return;
 		this.themeEl = document.head.createEl('style', { attr: { 'data-theme': name } });
-		this.themeEl.textContent = withLegacyTokenAliases(css);
+		this.themeEl.textContent = css;
 		document.body.toggleClass('has-css-theme', true);
 	}
 
@@ -304,7 +282,7 @@ export class CustomCss extends Events {
 			const css = await this.readChecked('snippet', name, `${this.snippetsFolder}/${name}.css`);
 			if (css === null) continue;
 			const el = document.head.createEl('style', { attr: { 'data-snippet': name } });
-			el.textContent = withLegacyTokenAliases(css);
+			el.textContent = css;
 			this.snippetEls.set(name, el);
 		}
 	}

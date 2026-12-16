@@ -30,27 +30,27 @@ After editing a file, press **Reload themes and snippets**.
 
 ## Tokens
 
-Every colour in the app comes from the `--doom-*` tokens, set per mode on `body.theme-dark` and
+Every colour in the app comes from the `--fen-*` tokens, set per mode on `body.theme-dark` and
 `body.theme-light`. A theme can change a few of them and leave the rest to the palette:
 
 ```css
 body.theme-dark {
-	--doom-bg: #0f1115;          /* editor background */
-	--doom-bg-alt: #0a0c0f;      /* the Docket, dialogs and menus */
-	--doom-blue: #7aa2f7;        /* accent */
-	--doom-blue-rgb: 122, 162, 247;
-	--doom-blue-text: #7aa2f7;   /* accent as text: keep 4.5:1 against --doom-bg */
+	--fen-bg: #0f1115;          /* editor background */
+	--fen-bg-alt: #0a0c0f;      /* the Docket, dialogs and menus */
+	--fen-blue: #7aa2f7;        /* accent */
+	--fen-blue-rgb: 122, 162, 247;
+	--fen-blue-text: #7aa2f7;   /* accent as text: keep 4.5:1 against --fen-bg */
 }
 ```
 
 | Group | Tokens |
 |---|---|
-| Surfaces | `--doom-bg`, `--doom-bg-alt`, `--doom-base0` … `--doom-base8`, `--doom-modeline-bg` |
-| Text | `--doom-fg`, `--doom-fg-alt`, `--doom-text-muted`, `--doom-text-faint`, `--doom-comment` |
-| Accents | `--doom-red`, `-orange`, `-yellow`, `-green`, `-teal`, `-blue`, `-cyan`, `-violet`, `-magenta`, each with `-rgb` and `-text` (contrast-checked text colour) and some with `-fill` |
-| Lines | `--doom-hairline`, `--doom-border-subtle`, `--doom-border-strong` |
+| Surfaces | `--fen-bg`, `--fen-bg-alt`, `--fen-base0` … `--fen-base8`, `--fen-modeline-bg` |
+| Text | `--fen-fg`, `--fen-fg-alt`, `--fen-text-muted`, `--fen-text-faint`, `--fen-comment` |
+| Accents | `--fen-red`, `-orange`, `-yellow`, `-green`, `-teal`, `-blue`, `-cyan`, `-violet`, `-magenta`, each with `-rgb` and `-text` (contrast-checked text colour) and some with `-fill` |
+| Lines | `--fen-hairline`, `--fen-border-subtle`, `--fen-border-strong` |
 | Headings | `--h1-color` … `--h6-color` |
-| Modeline | `--doom-modeline-bar`, `--doom-modeline-badge-bg`, `--doom-modeline-badge-fg` |
+| Modeline | `--fen-modeline-bar`, `--fen-modeline-badge-bg`, `--fen-modeline-badge-fg` |
 | Spacing and sizes | `--space-1` … `--space-8`, `--text-xs` … `--text-lg`, `--header-band`, `--subheader-band`, `--row-h`, `--control-h`, `--status-h`, `--icon-sm` … `--icon-lg`, `--control-width` (see the top of `app.css`) |
 
 The full list for each built-in palette is in `packages/api/src/themes/palettes.ts`. The standard

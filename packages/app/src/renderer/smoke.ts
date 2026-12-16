@@ -2951,14 +2951,14 @@ export async function runSmoke(app: App): Promise<void> {
 	await check('light mode uses the light palette', async () => {
 		await app.setConfig('theme', 'light');
 		await app.setConfig('lightPalette', 'solarized-light');
-		const ok = document.body.hasClass('theme-light') && cssVar('--fen-bg') === '#fdf6e3' && cssVar('--ob-bg') === '#fdf6e3' && cssVar('--doom-bg') === '#fdf6e3';
+		const ok = document.body.hasClass('theme-light') && cssVar('--fen-bg') === '#fdf6e3';
 		await app.setConfig('lightPalette', 'crisp-light');
 		await app.setConfig('theme', 'dark');
 		return ok || cssVar('--fen-bg');
 	});
 	await check('accent colour override', async () => {
 		await app.setConfig('accentColor', '#ff8800');
-		const ok = cssVar('--fen-blue') === '#ff8800' && cssVar('--ob-blue') === '#ff8800' && cssVar('--doom-blue') === '#ff8800' && cssVar('--interactive-accent') === '#ff8800';
+		const ok = cssVar('--fen-blue') === '#ff8800' && cssVar('--interactive-accent') === '#ff8800';
 		await app.setConfig('accentColor', '');
 		return ok || `${cssVar('--fen-blue')} ${cssVar('--interactive-accent')}`;
 	});
@@ -3002,10 +3002,10 @@ export async function runSmoke(app: App): Promise<void> {
 	await check('CSS theme from a starter template', async () => {
 		const css = app.customCss;
 		const name = await css.createThemeTemplate();
-		await vault.adapter.write(`${css.themesFolder}/${name}/theme.css`, 'body.theme-dark { --doom-bg: #010203; }');
+		await vault.adapter.write(`${css.themesFolder}/${name}/theme.css`, 'body.theme-dark { --fen-bg: #010203; }');
 		await css.load();
 		await css.setTheme(name);
-		const ok = cssVar('--fen-bg') === '#010203' && cssVar('--ob-bg') === '#010203' && cssVar('--doom-bg') === '#010203';
+		const ok = cssVar('--fen-bg') === '#010203';
 		await css.setTheme('');
 		return ok || cssVar('--fen-bg');
 	});
