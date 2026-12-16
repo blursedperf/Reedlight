@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **iPhone and iPad: tapping no longer washes out what you tap.** Drop-downs in Settings, buttons and list items
+  flashed a pale blue box when tapped that made their text hard to read; it is gone.
+
 ## v2.1.0
 
 - **A crisper look.** Every part of the window is set apart by a clear step in colour and a firm line: the tab strips,

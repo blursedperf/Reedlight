@@ -1,6 +1,9 @@
 /* --------------------------------------------------------------------------------- base */
 *, *::before, *::after { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; overflow: hidden; }
+/* No WebKit tap highlight (iOS): it laid a translucent box over whatever was tapped, washing out a drop-down's or
+   button's text. Controls show a press and a focus ring of their own. */
+html { -webkit-tap-highlight-color: transparent; }
 body {
 	font-family: var(--font-interface);
 	font-size: var(--text-md);

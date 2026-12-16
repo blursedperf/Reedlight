@@ -20,6 +20,13 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 		const flags = Platform.isDesktopApp === (f === 'desktop') && Platform.isMobile === (f !== 'desktop') && Platform.isPhone === (f === 'phone') && Platform.isTablet === (f === 'tablet') && Platform.isIosApp === (app.host.platform === 'ios');
 		return (!wide && narrow && !back && flags) || `wide=${wide} narrow=${narrow} back=${back} flags=${flags} (${f})`;
 	});
+	await check('touch: no WebKit tap highlight over drop-downs, buttons or settings pages (it washed out their text on iOS)', async () => {
+		const els = [document.createElement('select'), document.createElement('button'), createDiv({ cls: 'vertical-tab-nav-item' })];
+		for (const el of els) document.body.appendChild(el);
+		const shown = els.map((el) => getComputedStyle(el).getPropertyValue('-webkit-tap-highlight-color')).filter((c) => c && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent');
+		for (const el of els) el.remove();
+		return !shown.length || `tap highlight: ${shown.join(', ')}`;
+	});
 
 	await check('compact layout: one pane, its tabs behind "Open tabs", no tiling, swipe in from the left to go back', async () => {
 		const problems: string[] = [];
