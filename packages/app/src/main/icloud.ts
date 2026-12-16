@@ -11,9 +11,7 @@ import * as path from 'node:path';
 export function cloudHomebasesFolder(platform = process.platform, home = os.homedir()): string | null {
 	if (platform !== 'darwin') return null;
 	const folder = path.join(home, 'Library', 'Mobile Documents', 'iCloud~io~github~blursedperf~fen', 'Documents');
-	if (existsSync(folder)) return folder;
-	const legacy = path.join(home, 'Library', 'Mobile Documents', 'iCloud~io~github~blursedperf~obiterism', 'Documents');
-	return existsSync(legacy) ? legacy : null;
+	return existsSync(folder) ? folder : null;
 }
 
 /** The homebases in that folder: its folders, not hidden ones, by name. */

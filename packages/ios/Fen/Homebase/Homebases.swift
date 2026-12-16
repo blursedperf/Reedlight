@@ -32,7 +32,6 @@ final class Homebases {
 
 	static let exampleName = "Reedlight example"
 	static let exampleMarker = ".fen/example.json"
-	static let legacyExampleMarkers = [".obiterism/example.json", ".quire/example.json"]
 	static let maxRecent = 12
 
 	private let defaults: UserDefaults
@@ -116,13 +115,10 @@ final class Homebases {
 
 	/** The version of the example in `folder`: its marker's `version`, 1 for a marker without one, 0 for no example. */
 	static func exampleVersion(_ folder: URL) -> Int {
-		for marker in [exampleMarker] + legacyExampleMarkers {
-			guard let data = FileManager.default.contents(atPath: folder.appendingPathComponent(marker).path) else { continue }
-			let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
-			if let v = json?["version"] as? Int, v >= 1 { return v }
-			return 1
-		}
-		return 0
+		guard let data = FileManager.default.contents(atPath: folder.appendingPathComponent(exampleMarker).path) else { return 0 }
+		let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+		if let v = json?["version"] as? Int, v >= 1 { return v }
+		return 1
 	}
 
 	/**

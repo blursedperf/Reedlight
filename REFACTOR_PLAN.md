@@ -183,8 +183,9 @@ handlers `obiterism`/`quire` (`ios/src/host.ts:32-33`); `obiterismHighlight`, `q
 322-323,544`, `main/homebase-layout.ts:17-40`, `main/sync-nudge.ts:58`, `Channels.swift:305-333`,
 `HomebaseFS.swift:158-162`); old example names and markers (`main/example.ts:6,17,21`, `Homebases.swift:35`);
 old backup names (`main/upgrade.ts:66`); the Obiterism iCloud container (`main/icloud.ts:16`). Tests:
-`user-data.test.ts` (most of it), `example.test.ts:195-227`, `layouts.test.ts:91-92`. What remains of the
-config-folder checks uses one constant per language (`CONFIG_DIR`).
+`user-data.test.ts` (most of it), `example.test.ts:195-227`, `layouts.test.ts:91-92`. With the old folders gone,
+the duplicated lists become the single name `.fen`; step 4.6's search renames its literals, so no shared constant is
+needed.
 
 **2.3. Old lock formats**: v1 and v2 reading in `api/src/lock/crypto.ts:147-157` and its test
 (`api/test/lock.test.ts:71-76`). Safe: no locked notes exist in any format (see *The owner's own data*).

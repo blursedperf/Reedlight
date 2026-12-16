@@ -59,7 +59,7 @@ homebase opens; anything it does not understand is left out):
 			{ "type": "section", "panel": "core:outline" }
 		] }
 	],
-	"order": ["core:units", "custom:my-week"],
+	"order": ["core:subjects", "custom:my-week"],
 	"hidden": ["core:cite"]
 }
 ```
@@ -67,6 +67,6 @@ homebase opens; anything it does not understand is left out):
 - `rule.kind` is `folder` (with `folder`), `tag` (with `tag`), `recent`, `pinned` or `search` (with `query`);
   `limit` is how many notes (20 if not given).
 - `order` lists panel ids to put first, in that order; the others follow in their usual order. A custom panel's id is
-  `custom:` and its own `id`. The built-in ones are `core:authorities`, `core:outline`, `core:units`, `core:cite`,
+  `custom:` and its own `id`. The built-in ones are `core:authorities`, `core:outline`, `core:subjects`, `core:cite`,
   `core:homebase` and `core:layout`.
 - To find a command's id, choose the command in the Docket (*Add commands…*): the id is then in the file.

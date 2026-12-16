@@ -88,19 +88,8 @@ export class Vault extends Events {
 
 	getName(): string { return this.host.vault?.name ?? ''; }
 
-	/** Read the whole tree from disk, migrating a legacy `.obiterism/` or `.quire/` config folder if needed. */
+	/** Read the whole tree from disk. */
 	async load(): Promise<void> {
-		try {
-			if (!(await this.host.fs.exists(this.configDir))) {
-				if (await this.host.fs.exists('.obiterism')) await this.host.fs.rename('.obiterism', this.configDir);
-				else if (await this.host.fs.exists('.quire')) await this.host.fs.rename('.quire', this.configDir);
-			}
-			const oldSubjects = `${this.configDir}/units.json`;
-			const newSubjects = `${this.configDir}/subjects.json`;
-			if (!(await this.host.fs.exists(newSubjects)) && (await this.host.fs.exists(oldSubjects))) {
-				await this.host.fs.rename(oldSubjects, newSubjects);
-			}
-		} catch { /* mock or read-only host */ }
 		const entries = await this.host.fs.tree('');
 		entries.sort((a, b) => a.path.split('/').length - b.path.split('/').length);
 		for (const e of entries) this.addEntry(e, false);

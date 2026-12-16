@@ -7,7 +7,7 @@ import type { EditorSelection } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
 import {
 	type App, type DocketPanel, type DocketPanelUI, type OpenWhere, type SearchResult,
-	DEFAULT_CONFIG, MarkdownView, Menu, Notice, Platform, TFile, canonicalPanelId, clampHeight, contextPanel, formatHotkey, groupResults, isPluginPrefix, mergeResults, parsePrefix, pointerMoved, setIcon, topModal,
+	DEFAULT_CONFIG, MarkdownView, Menu, Notice, Platform, TFile, clampHeight, contextPanel, formatHotkey, groupResults, isPluginPrefix, mergeResults, parsePrefix, pointerMoved, setIcon, topModal,
 } from '@fen/api';
 
 import { noteActions } from './actions';
@@ -153,7 +153,7 @@ export class Docket {
 
 		container.prepend(this.handleEl, this.el);
 		container.addClass('has-docket');
-		this.panelId = canonicalPanelId(String(app.config.docketPanel || 'core:outline'));
+		this.panelId = String(app.config.docketPanel || 'core:outline');
 		this.applyMode();
 		this.applyDock();
 		this.applyHeight();
@@ -273,7 +273,6 @@ export class Docket {
 			if (ctx?.panel === 'cite' && visibleIds.has('core:cite')) panel = 'core:cite';
 			else if (ctx?.panel === 'authorities' && visibleIds.has('core:authorities')) { panel = 'core:authorities'; this.panelFocus = ctx.focus; }
 		}
-		if (panel) panel = canonicalPanelId(panel);
 		if (panel && this.app.docket.panels.has(panel)) this.panelId = panel;
 		if (!this.app.docket.panels.has(this.panelId) || (!panel && visibleIds.size > 0 && !visibleIds.has(this.panelId))) {
 			this.panelId = this.app.docket.orderedPanels()[0]?.id ?? '';
@@ -657,7 +656,6 @@ export class Docket {
 	}
 
 	showPanel(id: string, focus?: string): void {
-		id = canonicalPanelId(id);
 		if (!this.opened) { this.open({ panel: id }); return; }
 		this.panelId = id;
 		this.panelFocus = focus;

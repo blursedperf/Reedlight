@@ -302,7 +302,7 @@ final class Channels {
 
 	/** A new homebase's panels (only if it has none) and a template's folders, made inside it only (fs refuses others). */
 	private func startNewHomebase(panels: String?, folders: [String]) throws {
-		guard let panels, let fs = homebases.fs, !(try fs.exists(".fen/panels.json")), !(try fs.exists(".obiterism/panels.json")), !(try fs.exists(".quire/panels.json")) else { return }
+		guard let panels, let fs = homebases.fs, !(try fs.exists(".fen/panels.json")) else { return }
 		try fs.write(".fen/panels.json", Data(panels.utf8))
 		for folder in folders where !(try fs.exists(folder)) { try fs.mkdir(folder) }
 	}
@@ -323,14 +323,14 @@ final class Channels {
 	/** A new pond's starting plugins, and its layout when its welcome note was written; never over files already there. */
 	private func writeStart(_ start: StartFiles, welcomed: Bool) throws {
 		guard let fs = homebases.fs else { return }
-		let none = { (name: String) throws -> Bool in try ![".fen", ".obiterism", ".quire"].contains(where: { try fs.exists("\($0)/\(name)") }) }
+		let none = { (name: String) throws -> Bool in try !fs.exists(".fen/\(name)") }
 		if let plugins = start.plugins, try none("plugins.json") { _ = try fs.write(".fen/plugins.json", Data(plugins.utf8)) }
 		if welcomed, let workspace = start.workspace, try none("workspace.json") { _ = try fs.write(".fen/workspace.json", Data(workspace.utf8)) }
 	}
 
-	/** Opening an existing plain folder for the first time (no .fen/.obiterism/.quire yet): start it with Generic panels. */
+	/** Opening an existing plain folder for the first time (no .fen yet): start it with Generic panels. */
 	private func startFreshHomebase(panels: String?) throws {
-		guard let panels, let fs = homebases.fs, !(try fs.exists(".fen")), !(try fs.exists(".obiterism")), !(try fs.exists(".quire")) else { return }
+		guard let panels, let fs = homebases.fs, !(try fs.exists(".fen")) else { return }
 		try fs.write(".fen/panels.json", Data(panels.utf8))
 	}
 

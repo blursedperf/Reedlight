@@ -10,7 +10,7 @@ describe('panels.json', () => {
 				{ type: 'files', folder: '/Torts/' },
 				{ type: 'section', panel: 'core:outline' },
 			] }],
-			order: ['core:units', 'custom:my-week', 'core:subjects'],
+			order: ['core:subjects', 'custom:my-week', 'core:subjects'],
 			hidden: ['core:cite'],
 		}));
 		expect(c.panels).toEqual([{ id: 'my-week', title: 'My week', icon: 'calendar', elements: [

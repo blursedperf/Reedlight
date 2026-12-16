@@ -13,7 +13,7 @@ import { noteEnabled as bluebookIn } from '../../../plugins/bluebook/src/scope';
 import { DEFAULT_SETTINGS as BLUEBOOK_DEFAULTS } from '../../../plugins/bluebook/src/settings';
 import { readBase, run } from '../../../plugins/database/src/base';
 import type { Row } from '../../../plugins/database/src/expr';
-import { EXAMPLE_MARKER, EXAMPLE_NAME, LEGACY_EXAMPLE_NAMES, exampleVersion, installExample } from '../src/main/example';
+import { EXAMPLE_MARKER, EXAMPLE_NAME, exampleVersion, installExample } from '../src/main/example';
 
 const tmp = mkdtempSync(join(tmpdir(), 'fen-example-'));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
@@ -192,40 +192,17 @@ describe('installExample', () => {
 		expect(existsSync(join(dest, 'Start here.md'))).toBe(true);
 	});
 
-	it('opens an "Obiterism example", "Caselore example", "Docketeer example" or "Quire example" made before a rename, as it is, when it is this version', async () => {
-		const version = await exampleVersion(source);
-		for (const [i, name] of LEGACY_EXAMPLE_NAMES.entries()) {
-			const docs = join(tmp, `docs4-${i}`);
-			const legacy = join(docs, name);
-			mkdirSync(join(legacy, '.fen'), { recursive: true });
-			writeFileSync(join(legacy, EXAMPLE_MARKER), JSON.stringify({ version }));
-			writeFileSync(join(legacy, 'Start here.md'), 'Changed by the user');
-			expect(await installExample(source, docs)).toBe(legacy);
-			expect(existsSync(join(docs, EXAMPLE_NAME))).toBe(false);
-			expect(readFileSync(join(legacy, 'Start here.md'), 'utf8')).toBe('Changed by the user');
-		}
-	});
-
-	it('leaves an older example alone, under any name, and copies the new one beside it', async () => {
+	it('leaves an older example alone and copies the new one beside it', async () => {
 		expect(await exampleVersion(source)).toBeGreaterThan(1);
 		const docs = join(tmp, 'docs5');
-		for (const name of [...LEGACY_EXAMPLE_NAMES, EXAMPLE_NAME]) {
-			mkdirSync(join(docs, name, '.fen'), { recursive: true });
-			writeFileSync(join(docs, name, EXAMPLE_MARKER), '{}');
-			writeFileSync(join(docs, name, 'Start here.md'), 'The old example');
-		}
+		mkdirSync(join(docs, EXAMPLE_NAME, '.fen'), { recursive: true });
+		writeFileSync(join(docs, EXAMPLE_NAME, EXAMPLE_MARKER), '{}');
+		writeFileSync(join(docs, EXAMPLE_NAME, 'Start here.md'), 'The old example');
 		const dest = await installExample(source, docs);
 		expect(dest).toBe(join(docs, `${EXAMPLE_NAME} 2`));
 		expect(readFileSync(join(docs, EXAMPLE_NAME, 'Start here.md'), 'utf8')).toBe('The old example');
 		expect(readFileSync(join(dest, 'Start here.md'), 'utf8')).not.toBe('The old example');
 		expect(await installExample(source, docs)).toBe(dest);
-	});
-
-	it('copies a new example when the only one is an older one made before a rename', async () => {
-		const docs = join(tmp, 'docs6');
-		mkdirSync(join(docs, 'Quire example', '.fen'), { recursive: true });
-		writeFileSync(join(docs, 'Quire example', EXAMPLE_MARKER), '{}');
-		expect(await installExample(source, docs)).toBe(join(docs, EXAMPLE_NAME));
 	});
 
 	it('refuses a source that is not the example', async () => {

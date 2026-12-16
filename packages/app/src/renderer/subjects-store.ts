@@ -1,7 +1,7 @@
 /**
  * The homebase's subject/topic tags (see subjects-model.ts), loaded once from `.fen/subjects.json`
- * (migrating legacy `units.json` if present), saved on every change, and kept right when folders are renamed,
- * moved or deleted. Changes fire `subjects-changed` (and legacy `units-changed`) on the workspace.
+ * saved on every change, and kept right when folders are renamed,
+ * moved or deleted. Changes fire `subjects-changed` on the workspace.
  */
 import { type App, TFolder } from '@fen/api';
 import { type UnitKind, type UnitTagMap, deleteUnitTags, parseUnitTags, renameUnitTags } from './subjects-model';
@@ -22,16 +22,12 @@ export class SubjectsStore {
 	}
 
 	private get path(): string { return `${this.app.vault.configDir}/subjects.json`; }
-	private get legacyPath(): string { return `${this.app.vault.configDir}/units.json`; }
 
 	async load(): Promise<void> {
 		try {
 			const adapter = this.app.vault.adapter;
 			if (await adapter.exists(this.path)) {
 				this.tags = parseUnitTags(await adapter.read(this.path));
-			} else if (await adapter.exists(this.legacyPath)) {
-				this.tags = parseUnitTags(await adapter.read(this.legacyPath));
-				await adapter.write(this.path, JSON.stringify(this.tags, null, '\t')).catch(() => undefined);
 			} else {
 				this.tags = {};
 			}
@@ -40,7 +36,6 @@ export class SubjectsStore {
 		}
 		this.loaded = true;
 		this.app.workspace.trigger('subjects-changed');
-		this.app.workspace.trigger('units-changed');
 	}
 
 	kind(path: string): UnitKind | null { return this.tags[path] ?? null; }
@@ -58,7 +53,6 @@ export class SubjectsStore {
 		this.tags = Object.fromEntries(Object.entries(tags).sort(([a], [b]) => a.localeCompare(b)));
 		await this.app.vault.adapter.write(this.path, JSON.stringify(this.tags, null, '\t'));
 		this.app.workspace.trigger('subjects-changed');
-		this.app.workspace.trigger('units-changed');
 	}
 }
 

@@ -155,11 +155,11 @@ final class HomebaseFS {
 	// MARK: The conflict guard
 
 	/**
-	 * Files the guard covers: everything but the settings in .fen/ (and legacy .obiterism/ or .quire/), which stay last-write-wins as on desktop
+	 * Files the guard covers: everything but the settings in .fen/, which stay last-write-wins as on desktop
 	 * (decisions.md §5).
 	 */
 	static func guarded(_ rel: String) -> Bool {
-		!(rel == ".fen" || rel.hasPrefix(".fen/") || rel == ".obiterism" || rel.hasPrefix(".obiterism/") || rel == ".quire" || rel.hasPrefix(".quire/"))
+		!(rel == ".fen" || rel.hasPrefix(".fen/"))
 	}
 
 	private func remember(_ rel: String, _ mtime: Int?) {

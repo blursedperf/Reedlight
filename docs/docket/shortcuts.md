@@ -105,7 +105,7 @@ In **Homebase › Files**, N and F on a row make a new note or folder there, and
 
 Subjects lists the folders marked as subjects and topics, with their notes; an opened subject ends with "+ New note" and "+ New topic". Mark a folder with → on it, here
 or in **Homebase › Files**, which lists every file and folder in the homebase. Marks are kept in
-`.quire/units.json`; the folders themselves are not changed.
+`.fen/subjects.json`; the folders themselves are not changed.
 
 | Keys | Action |
 |---|---|

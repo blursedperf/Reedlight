@@ -39,7 +39,6 @@ export interface PanelsConfig { panels: CustomPanel[]; order: string[]; hidden: 
 export const panelId = (p: { id: string }): string => `custom:${p.id}`;
 
 const str = (v: unknown): v is string => typeof v === 'string';
-const normPanelId = (id: string): string => (id === 'core:units' ? 'core:subjects' : id);
 
 function parseRule(v: unknown): NoteRule | null {
 	if (!v || typeof v !== 'object') return null;
@@ -67,7 +66,7 @@ function parseElement(v: unknown): PanelElement | null {
 			const limit = typeof e.limit === 'number' && e.limit > 0 ? Math.floor(e.limit) : undefined;
 			return { type: 'notes', ...title, rule, ...(limit ? { limit } : {}) };
 		}
-		case 'section': return str(e.panel) && !e.panel.startsWith('custom:') ? { type: 'section', ...title, panel: normPanelId(e.panel) } : null;
+		case 'section': return str(e.panel) && !e.panel.startsWith('custom:') ? { type: 'section', ...title, panel: e.panel } : null;
 		default: return null;
 	}
 }
@@ -90,10 +89,10 @@ export function parsePanelsConfig(json: string): PanelsConfig {
 			elements: (Array.isArray(q.elements) ? q.elements : []).map(parseElement).filter((e): e is PanelElement => !!e),
 		});
 	}
-	out.order = Array.isArray(d.order) ? [...new Set(d.order.filter(str).map(normPanelId))] : [];
+	out.order = Array.isArray(d.order) ? [...new Set(d.order.filter(str))] : [];
 	// The Generic layout's order as it was before Pond came first: a pond that never moved its tabs gets the new one.
 	if (out.order.join('|') === OLD_GENERIC_ORDER.join('|')) out.order = genericPanels().order;
-	out.hidden = Array.isArray(d.hidden) ? [...new Set(d.hidden.filter(str).map(normPanelId))] : [];
+	out.hidden = Array.isArray(d.hidden) ? [...new Set(d.hidden.filter(str))] : [];
 	return out;
 }
 

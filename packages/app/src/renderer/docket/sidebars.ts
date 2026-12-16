@@ -3,7 +3,7 @@
  * (or right-click a tab / run a command) to pin it as a collapsible, resizable sidebar beside your notes.
  * When no panels are pinned on a side, nothing is rendered on that side.
  */
-import { type App, type DocketPanel, type DocketPanelUI, Menu, Notice, Platform, canonicalPanelId, setIcon } from '@fen/api';
+import { type App, type DocketPanel, type DocketPanelUI, Menu, Notice, Platform, setIcon } from '@fen/api';
 import { type Docket, revealInList } from './docket';
 import { empty, row, section } from './panels/common';
 import {
@@ -168,12 +168,12 @@ export class DocketSidebars {
 
 	private draggedPanelId(e: DragEvent): string | null {
 		const raw = e.dataTransfer?.getData(PANEL_MIME) || this.draggingPanel;
-		return raw ? canonicalPanelId(raw) : null;
+		return raw || null;
 	}
 
 	private startDrag(panelId: string): void {
 		if (!this.allowed) return;
-		this.draggingPanel = canonicalPanelId(panelId);
+		this.draggingPanel = panelId;
 		for (const side of ['left', 'right'] as const) {
 			this.sides[side].dropzone.removeAttribute('hidden');
 		}
@@ -192,7 +192,7 @@ export class DocketSidebars {
 	/** Pin `panelId` to `side`, expand that sidebar, and dismiss peek Docket if open. Only active when Docket is at the top. */
 	pin(panelId: string, side: SidebarSide): void {
 		if (!this.allowed) return;
-		const id = canonicalPanelId(panelId);
+		const id = panelId;
 		const panel = this.app.docket.panels.get(id);
 		if (!panel) return;
 		const next = pinPanelToSide(this.config(), id, side);
@@ -203,7 +203,7 @@ export class DocketSidebars {
 
 	/** Unpin `panelId` from whichever sidebar holds it. */
 	unpin(panelId: string): void {
-		const id = canonicalPanelId(panelId);
+		const id = panelId;
 		const prev = this.config();
 		if (!pinnedSideOf(prev, id)) return;
 		this.save(unpinPanel(prev, id));
@@ -224,7 +224,7 @@ export class DocketSidebars {
 		if (!this.allowed) return;
 		e.preventDefault();
 		e.stopPropagation();
-		const id = canonicalPanelId(panelId);
+		const id = panelId;
 		const side = pinnedSideOf(this.config(), id);
 		const menu = new Menu();
 		if (side !== 'left') menu.addItem((i) => i.setTitle('Pin to left sidebar').setIcon('panel-left').onClick(() => this.pin(id, 'left')));
@@ -246,7 +246,7 @@ export class DocketSidebars {
 
 	private refreshPanelId(id: string): void {
 		if (!this.allowed) return;
-		const target = canonicalPanelId(id);
+		const target = id;
 		const cfg = this.config();
 		for (const side of ['left', 'right'] as const) {
 			if (!cfg[side].collapsed && cfg[side].active === target) void this.renderBody(side, target);

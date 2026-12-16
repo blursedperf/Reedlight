@@ -14,15 +14,15 @@ import { WELCOME_NOTE_NAME, todayIso, wantsWelcome, welcomeLayoutFile, welcomeNo
 /** A saved template, as the page sends it: its panels file's text, and folders to make. */
 export interface TemplateLayout { panels: unknown; folders?: unknown }
 
-/** Whether a folder already has a Fen (or earlier Obiterism/Quire) config directory. */
+/** Whether a folder already has a config directory (`.fen`). */
 export function hasHomebaseConfigDir(dir: string): boolean {
-	return existsSync(path.join(dir, '.fen')) || existsSync(path.join(dir, '.obiterism')) || existsSync(path.join(dir, '.quire'));
+	return existsSync(path.join(dir, '.fen'));
 }
 
 export async function applyHomebaseLayout(dir: string, layout: HomebaseLayout | TemplateLayout): Promise<boolean> {
 	if (layout !== 'generic' && (!layout || typeof layout !== 'object')) return false;
 	const file = path.join(dir, '.fen', 'panels.json');
-	if (existsSync(file) || existsSync(path.join(dir, '.obiterism', 'panels.json')) || existsSync(path.join(dir, '.quire', 'panels.json'))) return false;
+	if (existsSync(file)) return false;
 	const template = typeof layout === 'object' ? layout : null;
 	// The page's panels are read again here, so only what Fen understands is written.
 	const panels = template ? parsePanelsConfig(typeof template.panels === 'string' ? template.panels : '') : genericPanels();
@@ -35,9 +35,9 @@ export async function applyHomebaseLayout(dir: string, layout: HomebaseLayout | 
 	return true;
 }
 
-/** Write `name` into the pond's `.fen` folder unless it, or an older config folder's, is already there. */
+/** Write `name` into the pond's `.fen` folder unless it is already there. */
 async function writeConfigOnce(dir: string, name: string, text: string): Promise<boolean> {
-	if (['.fen', '.obiterism', '.quire'].some((c) => existsSync(path.join(dir, c, name)))) return false;
+	if (existsSync(path.join(dir, '.fen', name))) return false;
 	await fsp.mkdir(path.join(dir, '.fen'), { recursive: true });
 	await fsp.writeFile(path.join(dir, '.fen', name), text);
 	return true;

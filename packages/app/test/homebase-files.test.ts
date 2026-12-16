@@ -15,7 +15,7 @@ describe('vaultType', () => {
 		expect(vaultType('Lectures/Week 3.vtt')).toBe('text/vtt; charset=utf-8');
 	});
 	it('refuses notes, pages, scripts and unknown files', () => {
-		for (const p of ['Note.md', 'page.html', 'x.htm', 'evil.js', 'data.json', 'keys', 'Week 3.srt', '.quire/lock.json']) {
+		for (const p of ['Note.md', 'page.html', 'x.htm', 'evil.js', 'data.json', 'keys', 'Week 3.srt', '.fen/lock.json']) {
 			expect(vaultType(p), p).toBeNull();
 		}
 	});

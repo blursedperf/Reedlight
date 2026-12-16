@@ -82,16 +82,16 @@ describe('the welcome note', () => {
 });
 
 describe('a new Generic pond', () => {
-	it('starts with Tasks and Daily Planner turned on, never over a plugins file (an older config folder\'s included)', async () => {
+	it('starts with Tasks and Daily Planner turned on, never over a plugins file', async () => {
 		const fresh = join(tmp, 'generic-plugins');
 		mkdirSync(fresh);
 		expect(await writeGenericPlugins(fresh)).toBe(true);
 		expect(JSON.parse(readFileSync(join(fresh, '.fen', 'plugins.json'), 'utf8'))).toEqual(['task-docket', 'daily-planner']);
 		const old = join(tmp, 'old-plugins');
-		mkdirSync(join(old, '.quire'), { recursive: true });
-		writeFileSync(join(old, '.quire', 'plugins.json'), '[]');
+		mkdirSync(join(old, '.fen'), { recursive: true });
+		writeFileSync(join(old, '.fen', 'plugins.json'), '[]');
 		expect(await writeGenericPlugins(old)).toBe(false);
-		expect(existsSync(join(old, '.fen', 'plugins.json'))).toBe(false);
+		expect(readFileSync(join(old, '.fen', 'plugins.json'), 'utf8')).toBe('[]');
 	});
 });
 
@@ -112,7 +112,7 @@ describe('homebase templates', () => {
 	it("makes the folders its panels show, once each, and only safe ones", () => {
 		expect(templateFolders(week)).toEqual(['Torts/Cases', 'Contracts']);
 		expect(templateFolders(genericPanels())).toEqual([]);
-		expect(safeFolders(['Torts', '/abs', '../up', 'a/../b', '.quire', 'a/.hidden', 'C:\\x', 'a\\b', ' ', 'Torts', 'Week/', 3])).toEqual(['Torts', 'Week']);
+		expect(safeFolders(['Torts', '/abs', '../up', 'a/../b', '.fen', 'a/.hidden', 'C:\\x', 'a\\b', ' ', 'Torts', 'Week/', 3])).toEqual(['Torts', 'Week']);
 	});
 	it('says what a template holds', () => {
 		expect(describeTemplate({ name: 'S', panels: week })).toBe('Your planks: My week, Everything · 2 hidden · makes 2 folders');

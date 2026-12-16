@@ -51,7 +51,7 @@ export { AUTHORITIES_FILE, type AuthorityGroup, addToAuthorities, authorityGroup
 export { Positions, type Position, resumeTime, trimPositions } from './positions';
 export { CITATION_STYLES, AGLC4, planCitation, footnoteChanges, noteFootnotes, type CitationStyle, type FieldDef, type Source, type SourceKind, type SourceKindDef } from './cite';
 export { Usage, frecency, type UsageEntry } from './usage';
-export { DocketRegistry, arrangePanels, canonicalPanelId, type PanelArrangement, type DocketPanel, type DocketPanelUI, type DocketAction, type DocketRowOptions, type SearchProvider, type SearchResult, type SearchResults, type SearchResultLine, type SearchQuery, type ResultAction, type OpenWhere } from './docket-registry';
+export { DocketRegistry, arrangePanels, type PanelArrangement, type DocketPanel, type DocketPanelUI, type DocketAction, type DocketRowOptions, type SearchProvider, type SearchResult, type SearchResults, type SearchResultLine, type SearchQuery, type ResultAction, type OpenWhere } from './docket-registry';
 export { canShare, shareFile, exportedNotice } from './share';
 export { App, Commands, PluginManager, DEFAULT_CONFIG, formatHotkey, type AppConfig } from './app';
 export { SettingsModal } from './settings-modal';

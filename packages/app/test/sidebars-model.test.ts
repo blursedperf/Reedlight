@@ -30,7 +30,7 @@ describe('Jetty sidebar model', () => {
 
 	it('pins, moves across sides, selects, reorders, collapses and unpins panels cleanly', () => {
 		let cfg = emptySidebarsConfig();
-		cfg = pinPanelToSide(cfg, 'core:units', 'left'); // legacy id canonicalised to core:subjects
+		cfg = pinPanelToSide(cfg, 'core:subjects', 'left');
 		expect(cfg.left.panels).toEqual(['core:subjects']);
 		expect(cfg.left.active).toBe('core:subjects');
 		expect(pinnedSideOf(cfg, 'core:subjects')).toBe('left');

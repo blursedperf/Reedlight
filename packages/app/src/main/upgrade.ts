@@ -63,7 +63,7 @@ async function backUpSettings(dir: string, version: string, note?: string): Prom
 	await fsp.utimes(to, now, now);
 	const files = [];
 	for (const name of await fsp.readdir(backups)) {
-		const m = /^(?:fen|obiterism|quire)-(.*)\.json$/.exec(name);
+		const m = /^fen-(.*)\.json$/.exec(name);
 		if (!m) continue;
 		const p = path.join(backups, name);
 		files.push({ p, version: m[1]!, time: (await fsp.stat(p)).mtimeMs });

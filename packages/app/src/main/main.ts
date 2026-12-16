@@ -12,7 +12,7 @@ import { resolveInside, serveVaultFile, vaultType } from './homebase-files';
 import { installExample } from './example';
 import { cloudHomebases, cloudHomebasesFolder } from './icloud';
 import { nudgeHomebase } from './sync-nudge';
-import { CONFIG_NAME, LEGACY_APP_NAMES, USER_DATA_NAME, migrateUserData } from './user-data';
+import { CONFIG_NAME, USER_DATA_NAME } from './user-data';
 import { checkLaunch, type LaunchCheck } from './upgrade';
 import { applyHomebaseLayout, hasHomebaseConfigDir, openWelcomeAtStart, writeGenericPlugins, writeWelcomeNote } from './homebase-layout';
 import { fontsOnce } from './fonts';
@@ -200,25 +200,11 @@ function startWatching() {
 	}
 }
 
-async function migrateHomebaseConfig(root: string): Promise<void> {
-	const newDir = path.join(root, '.fen');
-	if (!existsSync(newDir)) {
-		const legacyDir = ['.obiterism', '.quire'].map((n) => path.join(root, n)).find((p) => existsSync(p));
-		if (legacyDir) await fsp.rename(legacyDir, newDir).catch(() => undefined);
-	}
-	const oldSubjects = path.join(newDir, 'units.json');
-	const newSubjects = path.join(newDir, 'subjects.json');
-	if (!existsSync(newSubjects) && existsSync(oldSubjects)) {
-		await fsp.rename(oldSubjects, newSubjects).catch(() => undefined);
-	}
-}
-
 async function setVault(p: string | null) {
 	if (p && !(await statOf(p))?.type) p = null;
 	vaultRoot = p ? path.resolve(p) : null;
 	vaultReal = vaultRoot ? await fsp.realpath(vaultRoot) : null;
 	if (vaultRoot) {
-		await migrateHomebaseConfig(vaultRoot);
 		config.last = vaultRoot;
 		config.recent = [{ path: vaultRoot, name: path.basename(vaultRoot), time: Date.now() }, ...config.recent.filter((r) => r.path !== vaultRoot)].slice(0, 12);
 		if (!SMOKE) await saveConfig();
@@ -316,8 +302,6 @@ function registerIpc() {
 		await scan(BUILTIN_PLUGINS, 'builtin');
 		if (vaultRoot) {
 			await scan(path.join(vaultRoot, '.fen', 'plugins'), 'vault');
-			await scan(path.join(vaultRoot, '.obiterism', 'plugins'), 'vault');
-			await scan(path.join(vaultRoot, '.quire', 'plugins'), 'vault');
 		}
 		return out;
 	});
@@ -536,10 +520,8 @@ function registerProtocol() {
 			// A pond's own plugins only once the pond is trusted on this device (app:setPondTrusted): the page checks too,
 			// but this way nothing in it can load an untrusted pond's code by URL.
 			if (vaultRoot && pondTrusted(vaultRoot)) {
-				for (const dir of ['.fen', '.obiterism', '.quire']) {
-					const abs = await resolvePath(`${dir}/plugins/${id}/${file}`).catch(() => null);
-					if (abs && existsSync(abs)) return serve(abs);
-				}
+				const abs = await resolvePath(`.fen/plugins/${id}/${file}`).catch(() => null);
+				if (abs && existsSync(abs)) return serve(abs);
 			}
 			return new Response('Not found', { status: 404 });
 		}
@@ -767,13 +749,6 @@ app.whenReady().then(async () => {
 	registerIpc();
 	csp = await fsp.readFile(path.join(RENDERER_DIR, 'csp.txt'), 'utf8').then((s) => s.trim());
 	if (SMOKE) configAtStart = await fsp.readFile(configFile(), 'utf8').catch(() => null);
-	// The first launch after a rename (from Obiterism, Caselore, Docketeer or Quire) brings the settings across (never in a
-	// test run, nor run from source).
-	else if (!FROM_SOURCE) {
-		const appData = app.getPath('appData');
-		await migrateUserData(LEGACY_APP_NAMES.map((n) => path.join(appData, n)), app.getPath('userData'))
-			.catch((e) => console.error('Settings from before the rename were not copied', e));
-	}
 	const hadSettings = existsSync(configFile());
 	await loadConfig();
 	// The first launch of a version replaced by hand: back up the settings and record the version (upgrade.ts).

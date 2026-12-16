@@ -55,7 +55,7 @@ async function collectHydrateTargets(root: string, dir: string, out: string[]): 
 	}
 	for (const e of entries) {
 		if (e.isSymbolicLink()) continue;
-		const isConfigDir = dir === root && (e.name === '.fen' || e.name === '.obiterism' || e.name === '.quire');
+		const isConfigDir = dir === root && e.name === '.fen';
 		if (e.name.startsWith('.') && !isConfigDir) continue;
 		if (e.name === WINDOWS_NUDGE_NAME) continue;
 		const abs = path.join(dir, e.name);

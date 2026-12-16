@@ -2,7 +2,6 @@
  * Pure state helpers for Docket docking (top tray vs. collapsible left/right sidebar) and panels
  * dragged out and pinned as collapsible left/right sidebars. Kept free of DOM so it is unit-tested.
  */
-import { canonicalPanelId } from '@fen/api';
 
 export type DocketDock = 'top' | 'left' | 'right';
 export type SidebarSide = 'left' | 'right';
@@ -51,11 +50,11 @@ function parseSide(raw: unknown): PinnedSidebarState {
 	if (Array.isArray(r.panels)) {
 		for (const x of r.panels) {
 			if (typeof x !== 'string' || !x) continue;
-			const id = canonicalPanelId(x);
+			const id = x;
 			if (!panels.includes(id)) panels.push(id);
 		}
 	}
-	const rawActive = typeof r.active === 'string' && r.active ? canonicalPanelId(r.active) : null;
+	const rawActive = typeof r.active === 'string' && r.active ? r.active : null;
 	const active = rawActive && panels.includes(rawActive) ? rawActive : (panels[0] ?? null);
 	return {
 		panels,
@@ -78,7 +77,7 @@ export function parseSidebarsConfig(raw: unknown): DocketSidebarsConfig {
 
 /** Which side `panelId` is currently pinned to, or null. */
 export function pinnedSideOf(cfg: DocketSidebarsConfig, panelId: string): SidebarSide | null {
-	const id = canonicalPanelId(panelId);
+	const id = panelId;
 	if (cfg.left.panels.includes(id)) return 'left';
 	if (cfg.right.panels.includes(id)) return 'right';
 	return null;
@@ -86,7 +85,7 @@ export function pinnedSideOf(cfg: DocketSidebarsConfig, panelId: string): Sideba
 
 /** Pin `panelId` to `side` (moving it if pinned on the other side), select it, and expand that side. */
 export function pinPanelToSide(cfg: DocketSidebarsConfig, panelId: string, side: SidebarSide): DocketSidebarsConfig {
-	const id = canonicalPanelId(panelId);
+	const id = panelId;
 	const other: SidebarSide = side === 'left' ? 'right' : 'left';
 	const otherPanels = cfg[other].panels.filter((p) => p !== id);
 	const otherActive = cfg[other].active === id ? (otherPanels[0] ?? null) : cfg[other].active;
@@ -100,7 +99,7 @@ export function pinPanelToSide(cfg: DocketSidebarsConfig, panelId: string, side:
 
 /** Remove `panelId` from whichever sidebar holds it. */
 export function unpinPanel(cfg: DocketSidebarsConfig, panelId: string): DocketSidebarsConfig {
-	const id = canonicalPanelId(panelId);
+	const id = panelId;
 	const drop = (s: PinnedSidebarState): PinnedSidebarState => {
 		if (!s.panels.includes(id)) return s;
 		const panels = s.panels.filter((p) => p !== id);
@@ -112,8 +111,8 @@ export function unpinPanel(cfg: DocketSidebarsConfig, panelId: string): DocketSi
 
 /** Reorder a pinned panel within `side` before `beforeId`. */
 export function reorderSidebarPanel(cfg: DocketSidebarsConfig, side: SidebarSide, panelId: string, beforeId: string): DocketSidebarsConfig {
-	const id = canonicalPanelId(panelId);
-	const target = canonicalPanelId(beforeId);
+	const id = panelId;
+	const target = beforeId;
 	const s = cfg[side];
 	if (id === target || !s.panels.includes(id) || !s.panels.includes(target)) return cfg;
 	const without = s.panels.filter((p) => p !== id);
@@ -124,7 +123,7 @@ export function reorderSidebarPanel(cfg: DocketSidebarsConfig, side: SidebarSide
 
 /** Select `panelId` on `side` and expand that sidebar. */
 export function selectSidebarPanel(cfg: DocketSidebarsConfig, side: SidebarSide, panelId: string): DocketSidebarsConfig {
-	const id = canonicalPanelId(panelId);
+	const id = panelId;
 	const s = cfg[side];
 	if (!s.panels.includes(id)) return cfg;
 	return { ...cfg, [side]: { ...s, active: id, collapsed: false } };
