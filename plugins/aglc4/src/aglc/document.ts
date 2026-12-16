@@ -102,17 +102,38 @@ function shortReference(c: CitationAnalysis, footnote: number): string | null {
 }
 
 /**
- * Drops "unexpected text" that a style problem with a fix explains: in "175 CLR 1 at 45", the "at" is
- * flagged (with a fix), and once it is fixed "45" is an ordinary pinpoint. Reporting " at 45" as well
- * would underline the pinpoint with a warning that has no fix.
+ * Text-level rules about spans of numbers, which do not apply where the citation says the numbers are not a
+ * span: a CCH unique reference ("¶81-161" keeps its hyphen) or a starting page given as a range.
+ */
+const SPAN_RULES = new Set(['en-dash', 'span-digits']);
+const NOT_SPANS = new Set(['cch-reference', 'start-page-span']);
+
+/** Leaves out span rules inside a number the citation's own rules have already explained. */
+function withoutSpanRules(lint: Issue[], analysis: Issue[]): Issue[] {
+	const owned = analysis.filter((g) => NOT_SPANS.has(g.rule));
+	if (owned.length === 0) return lint;
+	return lint.filter((l) => !SPAN_RULES.has(l.rule) || !owned.some((g) => l.from >= g.from - 1 && l.to <= g.to + 1));
+}
+
+/** Structural complaints that a style problem with a fix can explain. */
+const EXPLAINABLE = new Set(['unexpected', 'incomplete', 'possibly-incomplete']);
+
+/**
+ * Drops a structural complaint that style problems with fixes explain: in "175 CLR 1 at 45", the "at" is
+ * flagged (with a fix), and once it is fixed "45" is an ordinary pinpoint. Reporting " at 45" as "unexpected
+ * text" as well would underline the pinpoint with a warning that has no fix. The fixes in or beside the
+ * complaint are applied together ("("*Mabo*")" needs both quotation marks changed), and the complaint is
+ * kept if the footnote still raises it.
  */
 function withoutExplained(text: string, issues: Issue[], lint: Issue[], inProgress: boolean): Issue[] {
 	return issues.filter((u) => {
-		if (u.rule !== 'unexpected') return true;
-		const cause = lint.find((l) => l.fix && l.from >= u.from && l.from <= u.from + 1 && l.to <= u.to);
-		if (!cause?.fix) return true;
-		const fixed = text.slice(0, cause.fix.from) + cause.fix.insert + text.slice(cause.fix.to);
-		return analyseFootnote(fixed, { showInfo: false, inProgress }).issues.some((i) => i.rule === 'unexpected');
+		if (!EXPLAINABLE.has(u.rule)) return true;
+		// A style problem covering all of the unexpected text says what is wrong with it ("et seq").
+		if (u.rule === 'unexpected' && lint.some((l) => l.from <= u.from + 1 && l.to >= u.to)) return false;
+		const causes = lint.filter((l) => l.fix && l.to >= u.from - 1 && l.from <= u.to + 2);
+		if (causes.length === 0) return true;
+		const fixed = applyFixes(text, causes).text;
+		return analyseFootnote(fixed, { showInfo: u.rule === 'possibly-incomplete', inProgress }).issues.some((i) => i.rule === u.rule);
 	});
 }
 
@@ -127,7 +148,7 @@ export function analyseDocument(text: string, opts: AnalyseOptions = {}): Docume
 		const end = note.contentFrom + note.content.replace(/\s+$/, '').length;
 		const inProgress = opts.cursor !== undefined && opts.cursor >= note.contentFrom && opts.cursor <= end;
 		const analysis = analyseFootnote(note.content, { showInfo: opts.showInfo !== false, inProgress });
-		const lint = lintFootnote(note.content, disabled);
+		const lint = withoutSpanRules(lintFootnote(note.content, disabled), analysis.issues);
 		for (const i of withoutExplained(note.content, analysis.issues, lint, inProgress)) push(shiftIssue(i, note.contentFrom));
 		for (const i of lint) push(shiftIssue(i, note.contentFrom));
 		return { note, analysis };

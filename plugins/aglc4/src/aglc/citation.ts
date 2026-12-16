@@ -30,11 +30,16 @@ export interface CitationAnalysis {
 	issues: Issue[];
 }
 
-const SIGNAL_RE = new RegExp(`^(?:${SIGNALS.map(escapeRe).join('|')})\\s`, 'i');
+/**
+ * A signal at the start of a citation. Signals AGLC4 does not use ("Eg,") or writes differently ("Cf.") are read
+ * as signals too, so the citation after them is still checked; signal-form and signal-unknown flag them.
+ */
+const SIGNAL_RE = new RegExp(`^(?:${SIGNALS.map(escapeRe).join('|')}|Eg,|Cf\\.)\\s`, 'i');
 /** Signals written in a non-AGLC way, mapped to the correct form. */
 const SIGNAL_FIXES: [RegExp, string][] = [
 	[/^See,?\s(?:e\.g\.|eg\.?|for example),?\s/i, 'See, eg, '],
-	[/^(?:E\.g\.|e\.g\.),?\s/, 'Eg, '],
+	// "Eg" is not a signal on its own: AGLC4 writes "See, eg," (r 1.2).
+	[/^(?:E\.g\.|e\.g\.),?\s/, 'See, eg, '],
 	[/^Cf\.\s/i, 'Cf '],
 	[/^Compare\swith\s/i, 'Compare '],
 ];
@@ -108,7 +113,7 @@ function quotedRanges(text: string): [number, number][] {
 }
 
 /** Abbreviations and initials after which a full stop does not end a sentence (should AGLC4's rule against them be broken). */
-const NO_BREAK_BEFORE = /(?:^|\s)(?:[A-Z]|Pty|Co|Inc|No|Nos|Dr|Mr|Mrs|Ms|Prof|Jr|Sr|St|vol|Vol|ch|pt|ed|eds|v|cf|eg|ie|al|e\.g|i\.e|op cit|loc cit)$/;
+const NO_BREAK_BEFORE = /(?:^|\s)(?:[A-Z]|Pty|Co|Inc|No|Nos|Dr|Mr|Mrs|Ms|Prof|Jr|Sr|St|vol|Vol|ch|pt|ed|eds|v|cf|Cf|eg|Eg|ie|al|e\.g|i\.e|op cit|loc cit)$/;
 
 /** Whether the full stop at `i` ends a sentence: followed by a space and a capital, outside quotations. */
 function sentenceBreak(text: string, i: number, quoted: [number, number][]): boolean {
@@ -208,7 +213,7 @@ export function analyseSegment(seg: Segment, opts: { showInfo?: boolean } = {}):
 			const nextEl = best.spec.elements[best.next];
 			issues.push({
 				rule: 'unexpected', severity: 'warning', from: seg.bodyFrom + best.pos, to: seg.bodyFrom + seg.body.length,
-				message: `Unexpected text after the ${lastLabel(best)} of this ${best.spec.label.toLowerCase()} citation${nextEl ? `: expected ${nextEl.label.toLowerCase()} or the end of the citation` : ''}.`,
+				message: `Unexpected text after the ${lastLabel(best)} of this ${best.spec.label.toLowerCase()} citation${nextEl ? `: expected ${nextEl.label.toLowerCase()} or the end of the citation. ${nextEl.label}: ${nextEl.hint.replace(/\s*\(AGLC4[^)]*\)$/, '')}.` : ': the citation should end here.'}`,
 				ref: best.spec.ref,
 			});
 		}

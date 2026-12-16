@@ -82,6 +82,16 @@ export const VOLUME_SERIES = new Set([
  */
 export const VOLUME_SERIES_FROM: Readonly<Record<string, number>> = { NSWLR: 1982 };
 
+/**
+ * CCH report series that number each decision with a unique reference instead of a starting page, cited with a
+ * paragraph mark and a hyphen: "(1992) Aust Torts Reports ¶81-161" (AGLC4 r 2.2.4). They have no volume numbers,
+ * and AGLC4's examples give their year in round brackets.
+ */
+export const CCH_SERIES = new Set([
+	'Aust Torts Reports', 'ATPR', 'ATPR (Digest)', 'FLC', 'EOC', 'NSW Conv R', 'ANZ Conv R', 'Q Conv R',
+	'Aust Contract Reports', 'ANZ Insurance Cases', 'AIPC',
+]);
+
 /** Report series arranged by year: the year goes in square brackets (AGLC4 r 2.2.1). */
 export const YEAR_SERIES = new Set([
 	'AC', 'QB', 'KB', 'Ch', 'Fam', 'WLR', 'All ER', 'Qd R', 'Tas SR', 'SR (NSW)', 'NZLR',

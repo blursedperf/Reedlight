@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **AGLC4 knows CCH reports.** A case in a CCH series numbered by decision rather than page (the *Aust Torts Reports*, *ATPR*, *FLC*, *EOC*, the conveyancing reports and others) is checked as AGLC4 writes it, `(1992) Aust Torts Reports ¶81-161`: a reference written as `81–161` or without its ¶ is flagged with a one-click fix, the year goes in round brackets, and the hyphen is no longer called a mistake. **Cite a kind of source** has a template for them, so there is no need to type the ¶.
+- **Fewer false alarms in AGLC4 checks.** The Federal Circuit and Family Court's medium neutral citations (`[2022] FedCFamC1F 12`), the *Charter of the United Nations* cited by its title, and page numbers such as `21,195` are now accepted; a case name followed by a comma is no longer taken for a treaty.
+- **Clearer AGLC4 problems, with fixes.** Mistakes that were only "unexpected text" now say what is wrong and, where they can, fix it: a comma before the year or the publication details, a missing comma before a paragraph pinpoint (`HCA 3 [81]`), `[3-5]`, `44 (2)`, a starting page given as a range, `Pt 2`, `(Justice Brennan)` and `(Brennan J.)`, `ff` and `et seq`, a short title without inverted commas, "accessed" dates after a URL, `C.L.R.`, `Cf.` and `Eg,`. When a fix explains a problem, it is no longer reported twice.
+- **The AGLC4 hover box names its rule and its fix.** It shows the rule's identifier (to look up in the rules reference, or to turn off), and its button says what it will do, such as **Remove “,”** or **Fix: “¶81-161”**, instead of "Fix: remove".
+
 ## v1.15.8
 
 - **Moving a footnote number takes its footnote with it.** In AGLC4 notes, cut and paste a footnote number, drag it, or move its line, and the footnotes are renumbered 1, 2, 3 … in reading order at once: the footnote text moves with its number, and cross-references such as (n 1) follow. Nothing changes until the number is pasted. It follows the **Renumber footnotes** setting, on by default.

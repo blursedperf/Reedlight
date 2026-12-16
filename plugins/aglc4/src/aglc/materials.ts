@@ -33,6 +33,12 @@ export const MATERIALS: Material[] = [
 		example: '*Smith v Jones* (1992) 175 CLR 1, 30', ref: 'r 2.2',
 	},
 	{
+		id: 'case-cch', group: CASES, label: 'Case (CCH report, by unique reference)',
+		hint: 'A case in a CCH series numbered by decision, not page: Aust Torts Reports, ATPR, FLC, EOC, NSW Conv R …',
+		template: '*${Party v Party}* (${Year}) ${Aust Torts Reports} ¶${81-000}',
+		example: '*Smith v Jones* (1992) Aust Torts Reports ¶81-161', ref: 'r 2.2.3',
+	},
+	{
 		id: 'case-mnc', group: CASES, label: 'Case (medium neutral citation)',
 		hint: 'A case with a medium neutral citation, when no report is available',
 		template: '*${Party v Party}* [${Year}] ${HCA} ${Number}',

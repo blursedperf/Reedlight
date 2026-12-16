@@ -6,7 +6,7 @@
  * element is expected next, and where a finished citation stops conforming. Element checks then look at
  * what was matched for formatting errors (missing italics, wrong brackets, and so on).
  */
-import { JURISDICTIONS, JURISDICTION_FIXES, LEG_PINPOINTS, MNC_COURTS, MONTHS, VOLUME_SERIES, VOLUME_SERIES_FROM, YEAR_SERIES, escapeRe } from './data';
+import { CCH_SERIES, JURISDICTIONS, JURISDICTION_FIXES, LEG_PINPOINTS, MNC_COURTS, MONTHS, VOLUME_SERIES, VOLUME_SERIES_FROM, YEAR_SERIES, escapeRe } from './data';
 import type { Issue } from './types';
 
 export type SourceKind =
@@ -87,8 +87,10 @@ const CLOSE_Q = '[\'’]';
 /** A footnote pinpoint within a page or paragraph: "n 6", "nn 7–8". */
 const PIN_NOTE = '(?:\\snn?\\s\\d+(?:[–-]\\d+)?)?';
 /** A page (with thousands separators, as in CCH reports: "91,970"), optionally with paragraphs: "6 [23]". */
-const PIN_PAGE = `(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:[–-]\\d+)?(?:\\s\\[[\\d.]+\\](?:[–-]\\[[\\d.]+\\])?)?${PIN_NOTE}`;
-const PIN_PARA = `\\[[\\d.]+\\](?:[–-]\\[[\\d.]+\\])?${PIN_NOTE}`;
+/** A paragraph: "[23]", "[4.12]"; a span in one pair of brackets ("[50–9]") is read so para-span can flag it. */
+const PARA = '\\[[\\d.]+(?:[–-][\\d.]+)?\\]';
+const PIN_PAGE = `(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:[–-]\\d+)?(?:\\s${PARA}(?:[–-]${PARA})?)?${PIN_NOTE}`;
+const PIN_PARA = `${PARA}(?:[–-]${PARA})?${PIN_NOTE}`;
 const PIN = `(?:${PIN_PARA}|${PIN_PAGE})`;
 /** Book pinpoints (r 6.4–6.5): pages and paragraphs, or chapters and parts ("ch 5", "pt 1 ch 2"), volumes and books ("vol 16, 159"). */
 const BOOK_PIN = `(?:(?:vol|bk)\\s\\d+(?:,\\s(?:${PIN_PARA}|${PIN_PAGE}))?|(?:chs?|pts?)\\s[\\dIVXLC]+(?:[–-][\\dIVXLC]+)?(?:\\s(?:chs?|pts?)\\s[\\dIVXLC]+)*|${PIN_PARA}|${PIN_PAGE})`;
@@ -116,7 +118,11 @@ const NAME = '\\p{Lu}[\\p{L}\\p{N}.\'’&-]*(?:\\s(?:\\p{Lu}[\\p{L}\\p{N}.\'’&
 /** Authors (r 4.1): names separated by commas, a body's jurisdiction ("Department for Women (NSW)"), editors. */
 const AUTHOR_NAME = `${NAME}(?:\\s\\((?:Cth|NSW|Vic|Qld|WA|SA|Tas|ACT|NT)\\))?`;
 const AUTHORS = `${AUTHOR_NAME}(?:,\\s${AUTHOR_NAME})*(?:\\s\\((?:ed|eds)\\))?`;
-const SHORT_TITLE = `\\s\\((?:\\*${OPEN_Q}[^'’*\\n]+${CLOSE_Q}\\*|${OPEN_Q}\\*[^*\\n]+\\*${CLOSE_Q}|${OPEN_Q}[^'’\\n]+${CLOSE_Q})\\)`;
+/**
+ * A short title: ('*Mabo*'). Also read, so they can be flagged: the inverted commas inside the italics, and at the
+ * very end of a citation a title of a few capitalised words with none ("(*Mabo*)", "(Mabo)").
+ */
+const SHORT_TITLE = `\\s\\((?:\\*${OPEN_Q}[^'’*\\n]+${CLOSE_Q}\\*|${OPEN_Q}\\*[^*\\n]+\\*${CLOSE_Q}|${OPEN_Q}[^'’\\n]+${CLOSE_Q}|[*_]?\\p{Lu}[\\p{L}\\p{N}’-]*(?:\\s\\p{Lu}[\\p{L}\\p{N}’-]*){0,3}[*_]?(?=\\)$))\\)`;
 
 function isItalic(s: string): boolean {
 	const t = s.trim();
@@ -238,14 +244,19 @@ const shortTitle = (id = 'short'): ElementSpec => ({
 	label: 'Short title',
 	hint: 'Only if the source is cited again: (\'*Short*\') (AGLC4 r 1.4.4)',
 	insert: ' (\'*${Short Title}*\')',
-	re: S(SHORT_TITLE),
+	re: new RegExp(SHORT_TITLE, 'yu'),
 	optional: true,
 	check: (m) => {
 		// The inverted commas are not italic: ('*Mabo*'), not (*'Mabo'*).
 		const x = /^\s\(\*(['‘])([^'’*]+)(['’])\*\)$/.exec(m.text);
-		return x
-			? [issue(m, 'short-title-quotes', 'warning', 'Put the inverted commas of a short title outside the italics: (\'*Short Title*\').', 'r 1.4.4', { from: m.from + 2, to: m.to - 1, insert: `${x[1]}*${x[2]}*${x[3]}` }, m.from + 1, m.to)]
-			: [];
+		if (x) return [issue(m, 'short-title-quotes', 'warning', 'Put the inverted commas of a short title outside the italics: (\'*Short Title*\').', 'r 1.4.4', { from: m.from + 2, to: m.to - 1, insert: `${x[1]}*${x[2]}*${x[3]}` }, m.from + 1, m.to)];
+		// No inverted commas: (*Mabo*) or (Mabo).
+		const bare = /^\s\(([*_]?)([^'‘’*_]+)\1\)$/.exec(m.text);
+		if (bare) {
+			const title = bare[1] ? `*${bare[2]}*` : bare[2]!;
+			return [issue(m, 'short-title-quotes', 'warning', `Put a short title in inverted commas: ('${title}'), italicised if the source's title is.`, 'r 1.4.4', { from: m.from + 2, to: m.to - 1, insert: `'${title}'` }, m.from + 1, m.to)];
+		}
+		return [];
 	},
 });
 
@@ -362,8 +373,18 @@ const pageStart: ElementSpec = {
 	label: 'Starting page',
 	hint: 'First page of the source',
 	insert: ' ${1}',
-	re: S('\\s\\d+'),
+	// A span is matched so it can be flagged: the starting page alone is given.
+	re: S('\\s\\d+(?:[-–—]\\d+)?'),
+	check: (m) => startPageSpan(m, 'ch 6'),
 };
+
+/** A starting page given as a range of pages ("1–20"): only the first page is given, and a pinpoint follows a comma. */
+function startPageSpan(m: ElementMatch, ref: string): Issue[] {
+	const x = /^(\s)(\d+)([-–—]\d+)$/.exec(m.text);
+	if (!x) return [];
+	const at = m.from + 1 + x[2]!.length;
+	return [issue(m, 'start-page-span', 'warning', `Give only the starting page, "${x[2]}". To refer to particular pages, add them as a pinpoint after a comma, eg "${x[2]}, ${Number(x[2]) + 4}".`, ref, { from: at, to: m.to, insert: '', label: 'Keep the starting page only' }, m.from + 1, m.to)];
+}
 
 // ---------------------------------------------------------------------------------------------------------
 // Source specifications, in priority order: when two kinds match equally well the earlier one wins.
@@ -476,7 +497,8 @@ const LEGISLATION_SHORT: SourceSpec = {
 			hint: 'The Australian Constitution, or the short title defined when the Act was first cited',
 			insert: '*${Short Title}*',
 			re: S(ITALIC),
-			check: (m) => (/^[*_](?:Australian |Commonwealth )?Constitution[*_]$/.test(m.text)
+			// The Constitution, and the UN Charter and ICJ Statute, which are cited by title alone (r 8.8).
+			check: (m) => (/^[*_](?:(?:Australian |Commonwealth )?Constitution|Charter of the United Nations|Statute of the International Court of Justice)[*_]$/.test(m.text)
 				? []
 				: [issue(m, 'leg-short-n', 'error', 'A later reference to legislation by its short title needs the footnote of the full citation: "*Short Title* (n X) s 5".', 'r 3.5', undefined)]),
 		},
@@ -521,7 +543,8 @@ const CASE_MNC: SourceSpec = {
 			label: 'Court identifier',
 			hint: 'eg HCA, FCAFC, NSWCA, VSCA, QCA (AGLC4 r 2.3.1)',
 			insert: ' ${HCA}',
-			re: S('\\s[A-Z][A-Za-z]*(?:\\s(?:Civ|Crim|Admin|Ch|Fam|QB|KB|Comm|Pat|TCC))?'),
+			// Identifiers can hold digits: "FedCFamC1F" (Federal Circuit and Family Court of Australia, from 2021).
+			re: S('\\s[A-Z][A-Za-z0-9]*(?:\\s(?:Civ|Crim|Admin|Ch|Fam|QB|KB|Comm|Pat|TCC))?'),
 			reject: (m) => !MNC_COURTS.has(m[0].trim()),
 		},
 		{
@@ -535,9 +558,16 @@ const CASE_MNC: SourceSpec = {
 			...pinpoints,
 			hint: 'Paragraph in square brackets, eg ", [23]"',
 			insert: ', [${1}]',
-			check: (m) => (/^,\s\d/.test(m.text)
-				? [issue(m, 'mnc-pinpoint', 'warning', 'Pinpoints to a medium neutral citation are paragraph numbers in square brackets.', 'r 2.3.1', { from: m.from + 2, to: m.to, insert: `[${m.text.slice(2)}]` }, m.from + 2, m.to)]
-				: []),
+			// The comma before a paragraph is matched even when it is missing ("NSWSC 1 [3]"), so it can be flagged.
+			re: S(`(?:,\\s|\\s(?=\\[))${PIN}(?:${JUDGES})?`),
+			check: (m) => {
+				if (!m.text.startsWith(',')) {
+					return [issue(m, 'mnc-pinpoint-comma', 'error', 'Put a comma between the judgment number and the paragraph: "HCA 3, [81]".', 'r 2.3.1', { from: m.from, to: m.from, insert: ',', label: 'Add comma' }, m.from + 1, m.to)];
+				}
+				return /^,\s\d/.test(m.text)
+					? [issue(m, 'mnc-pinpoint', 'warning', 'Pinpoints to a medium neutral citation are paragraph numbers in square brackets.', 'r 2.3.1', { from: m.from + 2, to: m.to, insert: `[${m.text.slice(2)}]` }, m.from + 2, m.to)]
+					: [];
+			},
 		},
 		judges,
 		notes,
@@ -569,7 +599,8 @@ const CASE_REPORTED: SourceSpec = {
 			label: 'Law report series',
 			hint: 'Abbreviation of the report series, eg CLR, ALR, NSWLR, VR (AGLC4 r 2.2.2)',
 			insert: ' ${CLR}',
-			re: S('\\s[A-Z][A-Za-z\'’]*\\.?(?:\\s(?:\\([A-Z][A-Za-z]*\\)|[A-Z][A-Za-z\'’]*\\.?|\\d[a-z]{1,2}))*?(?=\\s\\d|\\s¶|$)'),
+			// "C.L.R." is recognised so that its full stops can be flagged.
+			re: S('\\s(?:(?:[A-Z]\\.\\s?){2,}(?:[A-Z][a-z]*\\.?)?|[A-Z][A-Za-z\'’]*\\.?(?:\\s(?:\\([A-Z][A-Za-z]*\\)|[A-Z][A-Za-z\'’]*\\.?|\\d[a-z]{1,2}))*?)(?=\\s\\d|\\s¶|$)'),
 			reject: (m) => MNC_COURTS.has(m[0].trim()),
 			check: (m, ctx) => {
 				const out: Issue[] = [];
@@ -602,12 +633,34 @@ const CASE_REPORTED: SourceSpec = {
 		},
 		{
 			...pageStart,
-			hint: 'First page, or the report\'s unique reference (eg ¶93-198)',
-			re: S('\\s(?:\\d+|¶\\d+-\\d+)'),
+			hint: 'First page, or the report\'s unique reference (eg ¶81-161 in the Aust Torts Reports)',
+			// A span is matched so it can be flagged: a starting page given as a range, or a CCH unique reference
+			// written without its paragraph mark or with a dash ("81–161").
+			// Pages may have thousands separators, as in "(2004) 11 BPR 21,195".
+			re: S('\\s(?:¶\\s?\\d+[-–—]\\d+|\\d{1,3}(?:,\\d{3})+|\\d+(?:[-–—]\\d+)?)'),
 			check: (m, ctx) => {
-				// A series arranged by volume needs a volume, except one cited by unique reference (r 2.2.1, 2.2.4).
+				const series = ctx.matched.series?.text.trim() ?? '';
 				const year = ctx.matched.year;
-				if (!year || !year.text.includes('(') || ctx.matched.volume || m.text.includes('¶')) return [];
+				const span = /^(¶)?\s?(\d+)[-–—](\d+)$/.exec(m.text.trim());
+				// A unique reference: marked with ¶, in a CCH series, or shaped like one ("41-703") with no volume.
+				const unique = !!span && (!!span[1] || CCH_SERIES.has(series) || (!ctx.matched.volume && /^\d{2}$/.test(span[2]!) && /^\d{3}$/.test(span[3]!)));
+				if (span && unique) {
+					const out: Issue[] = [];
+					const want = `¶${span[2]}-${span[3]}`;
+					const at = bodyStart(m);
+					if (m.text.trim() !== want) {
+						out.push(issue(m, 'cch-reference', 'error', `${series || 'This report'} numbers each decision with a unique reference, not a page: write it with a paragraph mark and a hyphen, "${want}".`, 'r 2.2.3', { from: at, to: m.to, insert: want, label: `Write ${want}` }, at, m.to));
+					}
+					if (year && !year.text.includes('(') && /^\[\d{4}\]$/.test(year.text.trim())) {
+						const y = year.text.trim().slice(1, -1);
+						const yFrom = bodyStart(year);
+						out.push(issue(m, 'year-brackets', 'warning', `${series || 'A report cited by unique reference'} has no volumes: give the year in round brackets, "(${y})", as AGLC4's examples do.`, 'r 2.2.1', { from: yFrom, to: year.to, insert: `(${y})` }, yFrom, year.to));
+					}
+					return out;
+				}
+				if (span) return startPageSpan(m, 'r 2.2.3');
+				// A series arranged by volume needs a volume, except one cited by unique reference.
+				if (!year || !year.text.includes('(') || ctx.matched.volume || CCH_SERIES.has(series)) return [];
 				return [issue(m, 'volume-missing', 'error', 'A year in round brackets must be followed by a volume number.', 'r 2.2.1', undefined, bodyStart(year), ctx.matched.series?.to ?? m.to)];
 			},
 		},
@@ -721,7 +774,8 @@ const TREATY: SourceSpec = {
 	example: '*Convention on the Rights of the Child*, opened for signature 20 November 1989, 1577 UNTS 3 (entered into force 2 September 1990) art 3',
 	start: '*${Treaty Title}*, opened for signature ${1 January 2000}, ${1} UNTS ${1} (entered into force ${1 January 2000})',
 	elements: [
-		{ id: 'title', label: 'Treaty title', hint: 'Title in italics', insert: '*${Treaty Title}*', re: S(ITALIC) },
+		// A case name ("*Smith v Jones*, [2019] …") is not a treaty title.
+		{ id: 'title', label: 'Treaty title', hint: 'Title in italics', insert: '*${Treaty Title}*', re: S(ITALIC), reject: (m) => /\sv\s/.test(m[0]) },
 		{
 			id: 'opened',
 			label: 'Opened for signature',
@@ -818,11 +872,19 @@ const JOURNAL: SourceSpec = {
 			hint: 'Volume and issue, eg 28(1); issue only for year-organised journals, eg [2000] (1) (AGLC4 r 5.4)',
 			insert: ' ${Volume}(${Issue})',
 			// "28(1)", "66(1–2)", "133 (January)", "31 (Winter)", or an issue alone: "(1)", "(Winter)".
-			re: S(`\\s(?:\\d+(?:\\(\\d+(?:[–-]\\d+)?\\))?(?:\\s\\((?:${MONTH}|Spring|Summer|Autumn|Winter|Fall)\\))?|\\((?:\\d+(?:[–-]\\d+)?|${MONTH}|Spring|Summer|Autumn|Winter|Fall)\\))(?=\\s|$)`),
+			// "44 (2)" is read so the space can be flagged.
+			re: S(`\\s(?:\\d+(?:\\s?\\(\\d+(?:[–-]\\d+)?\\))?(?:\\s\\((?:${MONTH}|Spring|Summer|Autumn|Winter|Fall)\\))?|\\((?:\\d+(?:[–-]\\d+)?|${MONTH}|Spring|Summer|Autumn|Winter|Fall)\\))(?=\\s|$)`),
 			optional: true,
-			check: (m, ctx) => (/^\s\d+$/.test(m.text) && ctx.matched.year?.text.includes('(')
-				? [issue(m, 'journal-issue', 'info', 'Include the issue number after the volume, eg "40(1)", if the journal has issues.', 'r 5.4')]
-				: []),
+			check: (m, ctx) => {
+				const gap = /^\s\d+\s\(\d/.exec(m.text);
+				if (gap) {
+					const at = m.from + gap[0].length - 3;
+					return [issue(m, 'journal-issue-space', 'warning', 'No space between the volume and the issue: "44(2)".', 'r 5.4', { from: at, to: at + 1, insert: '' }, m.from + 1, m.to)];
+				}
+				return /^\s\d+$/.test(m.text) && ctx.matched.year?.text.includes('(')
+					? [issue(m, 'journal-issue', 'info', 'Include the issue number after the volume, eg "40(1)", if the journal has issues.', 'r 5.4')]
+					: [];
+			},
 		},
 		{
 			id: 'journal',
@@ -835,7 +897,8 @@ const JOURNAL: SourceSpec = {
 		{
 			...pageStart,
 			hint: 'First page of the article; (forthcoming) or (advance); for online journals the article number and page range, eg 416:1–19',
-			re: S('\\s(?:\\d+:\\d+(?:–\\d+)?|\\d+|\\(forthcoming\\)|\\(advance\\))'),
+			re: S('\\s(?:\\d+:\\d+(?:–\\d+)?|\\d+(?:[-–—]\\d+)?|\\(forthcoming\\)|\\(advance\\))'),
+			check: (m) => startPageSpan(m, 'r 5.6'),
 		},
 		pinpoints,
 		shortTitle(),
@@ -924,7 +987,7 @@ const urlElement = (optional: boolean): ElementSpec => ({
 	label: 'URL',
 	hint: 'In angle brackets: <https://…>',
 	insert: ' <${https://}>',
-	re: S('\\s(?:<[^>\\s]+>|https?:\\/\\/[^\\s;]+?)(?=[.;]?$|;|\\s\\()'),
+	re: S('\\s(?:<[^>\\s]+>|https?:\\/\\/[^\\s;]+?)(?=[.;]?$|;|\\s\\(|,\\s)'),
 	optional,
 	check: (m) => (m.text.trim().startsWith('<')
 		? []

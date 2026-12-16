@@ -45,6 +45,9 @@ const MONTH = `(?:${MONTHS.join('|')})`;
 const SHORT_MONTHS: Record<string, string> = Object.fromEntries(MONTHS.map((m) => [m.slice(0, 3), m]));
 SHORT_MONTHS.Sept = 'September';
 
+/** AGLC4 signals for words used as signals that it does not use. */
+const SIGNAL_FOR: Record<string, string> = { Contra: 'But see', Compare: 'Cf', 'Eg,': 'See, eg,' };
+
 function latinFix(s: string): string {
 	return s.startsWith('et') ? 'et al' : s.replace(/\./g, '');
 }
@@ -66,7 +69,9 @@ const RULES: LintRule[] = [
 		ref: 'r 1.6.3',
 		fix: () => '–',
 		// A hyphen is right in tax-style section numbers ("s 20-110", r 3.1.4) and CCH references ("¶41-703").
-		skip: (m) => /(?:\b(?:ss?|regs?|rr?)\s|¶)\d+$/.test(m.input.slice(0, m.index + 1)),
+		// Inside one pair of brackets ("[3-5]"), para-span gives the whole fix.
+		skip: (m) => /(?:\b(?:ss?|regs?|rr?)\s|¶)\d+$/.test(m.input.slice(0, m.index + 1))
+			|| (/\[\d+$/.test(m.input.slice(0, m.index + 1)) && /^\d+\]/.test(m.input.slice(m.index + m[0].length))),
 	},
 	{
 		rule: 'span-digits',
@@ -81,7 +86,7 @@ const RULES: LintRule[] = [
 	},
 	{
 		rule: 'para-span',
-		re: /\[(?<target>(\d+)–(\d+))\]/g,
+		re: /\[(?<target>(\d+)[–-](\d+))\]/g,
 		severity: 'error',
 		message: (m) => `Give each paragraph of a span in its own brackets: "[${m[2]}]–[${expandSpan(m[2]!, m[3]!)}]".`,
 		ref: 'r 1.1.7',
@@ -89,11 +94,11 @@ const RULES: LintRule[] = [
 	},
 	{
 		rule: 'signal-unknown',
-		re: /^(?<target>Contra|Compare)\b/g,
+		re: /^(?<target>Contra\b|Compare\b|Eg,)/g,
 		severity: 'warning',
-		message: (m) => `"${m.groups!.target!}" is not an AGLC4 introductory signal: use ${m.groups!.target === 'Compare' ? '"Cf"' : '"But see"'}.`,
+		message: (m) => `"${m.groups!.target!.replace(/,$/, '')}" is not an AGLC4 introductory signal: use "${SIGNAL_FOR[m.groups!.target!]}".`,
 		ref: 'r 1.2',
-		fix: (m) => (m.groups!.target === 'Compare' ? 'Cf' : 'But see'),
+		fix: (m) => SIGNAL_FOR[m.groups!.target!]!,
 	},
 	{
 		rule: 'initials',
@@ -103,6 +108,57 @@ const RULES: LintRule[] = [
 		message: 'Initials take no full stops or spaces ("HLA Hart").',
 		ref: 'r 1.6.1',
 		fix: (m) => m.groups!.target!.replace(/[.\s]/g, ''),
+	},
+	{
+		rule: 'comma-before-details',
+		// "*Mabo*, (1992)", "*Principles*, (Federation Press, 2018)", "'Title', (2004)", "*Mabo*, (n 3)".
+		re: /(?<=[*_'’])(?<target>,)\s(?=[([]\d{4}[)\]]|\([^()\n]*\d{4}\)|\(n\s\d)/g,
+		severity: 'error',
+		message: 'No comma between a title and the brackets that follow it.',
+		ref: 'r 1.1.3',
+		fix: () => '',
+	},
+	{
+		rule: 'pinpoint-case',
+		// "(Cth) Pt 2", "sch 1 Pt 2": designators are lower case within a citation.
+		re: /(?<=\)\s|\d\s)(?<target>Pts?|Divs?|Sub-divs?|Schs?|Chs?|Cls?|Regs?|Arts?|Items?|Paras?|Apps?)(?=\s[\dIVXLC]+[A-Z]?\b)/g,
+		severity: 'warning',
+		message: (m) => `Pinpoint designators are lower case in a citation: "${m.groups!.target!.toLowerCase()}".`,
+		ref: 'r 3.1.4',
+		fix: (m) => m.groups!.target!.toLowerCase(),
+	},
+	{
+		rule: 'judge-title',
+		// "(Justice Brennan)" → "(Brennan J)" (r 2.4.1).
+		re: /\((?<target>(Chief\s)?Justice\s([A-Z][\p{L}’'-]+))(?=[),])/gu,
+		severity: 'warning',
+		message: (m) => `Give the judge's name and title: "${m[3]} ${m[2] ? 'CJ' : 'J'}".`,
+		ref: 'r 2.4.1',
+		fix: (m) => `${m[3]} ${m[2] ? 'CJ' : 'J'}`,
+	},
+	{
+		rule: 'judge-stop',
+		// "(Brennan J.)": judicial titles take no full stop.
+		re: /[\p{Ll}’']\s(?<target>(?:CJ|ACJ|DCJ|JJA|JJ|JA|AJA|AJ|J|P|LJJ|LJ|MR)\.)(?=\)|,\s|\sand\s|\s\p{Ll})/gu,
+		severity: 'warning',
+		message: (m) => `"${m.groups!.target!.slice(0, -1)}" takes no full stop.`,
+		ref: 'r 2.4.1',
+		fix: (m) => m.groups!.target!.slice(0, -1),
+	},
+	{
+		rule: 'pinpoint-ff',
+		re: /(?<=\d)(?<target>\s?ff\.?|\set\s(?:seq|sqq)\.?)(?=[\s,.;)]|$)/g,
+		severity: 'error',
+		message: 'Give the pages or paragraphs referred to as a span ("30–5"), not "ff" or "et seq".',
+		ref: 'r 1.1.7',
+	},
+	{
+		rule: 'accessed-date',
+		re: new RegExp(`(?<target>,?\\s\\(?(?:last\\s)?(?:accessed|viewed|retrieved|visited)(?:\\son)?\\s\\d{1,2}\\s${MONTH}\\s\\d{4}\\)?)`, 'gi'),
+		severity: 'error',
+		message: 'AGLC4 does not give the date a web page was accessed: leave it out.',
+		ref: 'r 7.15',
+		fix: () => '',
 	},
 	{
 		rule: 'per-judge',
