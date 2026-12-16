@@ -351,7 +351,8 @@ the app and grant any permissions again. Mac signing and notarisation are unaffe
 `build-xcode.mjs`, `set-version.mjs`, the offline-audit fixture (`scripts/offline-audit-fixtures/ios/Fen/Obiterism.xcodeproj`),
 and CLAUDE.md. *Manual:* Xcode Cloud's manifest is managed by Xcode: regenerate it from Xcode after the rename.
 
-**5.6. (Optional) the local folder** `~/Work/fen` → `~/Work/reedlight`. Nothing in the repo depends on it.
+**5.6. (Optional) the local folder** `~/Work/fen` → `~/Work/reedlight`. Nothing in the repo depends on it. *Done
+2026-12-17.*
 
 **Phase 5 in the repo done (2026-12-16)**, 5.1 to 5.5; 5.6 is left to the owner. As built:
 - 5.4 also removed `displayLocation`, which showed saved *Fen* places as *Reedlight*: places are written with

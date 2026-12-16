@@ -19,8 +19,6 @@ const HISTORY = new Set(['CHANGELOG.md', 'REFACTOR_PLAN.md', 'docs/names.md', 's
 /** Lines allowed to keep an old name: [file pattern, line pattern, why]. */
 const ALLOW = [
 	[/^packages\/ios\/Reedlight\/Reedlight\.xcodeproj\/xcshareddata\/xcodecloud\/manifest\.json$/, /./, 'Xcode Cloud\'s manifest, written by Xcode: the owner regenerates it'],
-	[/^CLAUDE\.md$/, /still be `fen`|Reedlight fen && cd fen/, 'the local folder, which may keep its name'],
-	[/^PLAN\.md$/, /^fen\/$/, 'the local folder, which may keep its name'],
 	[/^plugins\/bluebook\//, /\bdocket\b/i, 'a court docket number, a Bluebook citation element'],
 ];
 

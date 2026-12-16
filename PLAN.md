@@ -23,7 +23,7 @@ enforced, not just intended. The first plugin is a port of `obsidian-aglc4` (AGL
 ## Architecture
 
 ```
-fen/
+reedlight/
   packages/api/      @reedlight/api — the plugin API: runtime classes + types (shared by app and plugins)
   packages/app/      Electron app: main process, preload bridge, renderer (the UI)
   plugins/aglc4/     first plugin: AGLC4 citations (port of obsidian-aglc4)

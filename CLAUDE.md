@@ -8,7 +8,7 @@ troves. `npm run lint` fails on an old name (`scripts/names-lint.mjs`). Don't ad
 A local-first, offline Markdown notes app for law students: a folder of plain `.md` files (a *trove*), a CodeMirror 6 editor with live preview, the **Jetty** (a keyboard-first tray of search and planks), tiling
 panes, and a plugin API shaped like Obsidian's. GitHub: **blursedperf/Reedlight**; the website is
 **blursedperf.github.io/Reedlight** (its base path follows the repo's name, from `GITHUB_REPOSITORY`). The local
-folder may still be `fen`. Default branch: **`master`**. History is kept linear.
+folder is `reedlight`. Default branch: **`master`**. History is kept linear.
 
 Read `PLAN.md` for the design and its *Offline guarantees*; read **`docs/mobile/PLAN.md`** before any iOS work.
 
@@ -139,7 +139,7 @@ Setting up on a Mac:
 
 ```bash
 xcode-select --install            # if `xcodebuild -version` fails; also open Xcode once to install components
-gh repo clone blursedperf/Reedlight fen && cd fen
+gh repo clone blursedperf/Reedlight reedlight && cd reedlight
 npm ci && npm test
 claude                            # Claude Code, started in the repo folder
 ```
