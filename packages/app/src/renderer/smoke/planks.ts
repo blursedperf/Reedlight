@@ -805,6 +805,21 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 			const r = last.containerEl.getBoundingClientRect();
 			if (r.left < box.left - 1 || r.right > box.right + 1) problems.push(`the picked looseleaf tab is not fully shown (${Math.round(r.left - box.left)}..${Math.round(r.right - box.left)} of ${Math.round(box.width)})`);
 		}
+		// The tab strip stays, a tab for each sheet: picking one there brings its sheet forward and into full view.
+		{
+			const strip = tabs.tabsEl;
+			if (!strip.getClientRects().length) problems.push('the tab strip is hidden while looseleaf');
+			const titles = tabs.children.filter((l) => l.tabHeaderEl.getClientRects().length > 0).length;
+			if (titles !== tabs.children.length) problems.push(`the looseleaf tab strip shows ${titles} of ${tabs.children.length} tabs`);
+			const last = tabs.children[tabs.children.length - 1]!;
+			tabs.revealStacked(tabs.children[0]!, false);
+			last.tabHeaderEl.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
+			for (let k = 0, at = -1; k < 30 && tabs.contentEl.scrollLeft !== at; k++) { at = tabs.contentEl.scrollLeft; await sleep(100); }
+			if (workspace.activeLeaf !== last) problems.push('a tab in the looseleaf strip did not bring its sheet forward');
+			const box = tabs.contentEl.getBoundingClientRect();
+			const r = last.containerEl.getBoundingClientRect();
+			if (r.left < box.left - 1 || r.right > box.right + 1) problems.push('a tab picked in the looseleaf strip did not slide its sheet into view');
+		}
 		if (!JSON.stringify(workspace.getLayout()).includes('"stacked":true')) problems.push('stacking is not saved');
 		// Spines drag as tabs do. Pressing one does not bring its tab forward (that would slide it from under the pointer).
 		{
@@ -866,7 +881,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 			await sleep(150);
 			if (tabs.children.includes(folded)) problems.push('a folded tab\'s close button did not close it on the first click');
 		}
-		// Each spine closes its own tab (the tab strip is hidden while stacked).
+		// Each spine closes its own tab.
 		const lastTab = tabs.children[tabs.children.length - 1]!;
 		const stackedCount = tabs.children.length;
 		const spineClose = lastTab.containerEl.querySelector<HTMLElement>('.workspace-leaf-spine-close');

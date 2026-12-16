@@ -26,7 +26,7 @@ Text on them: muted text 7:1 on the note and popups and 6:1 on the chrome; faint
   The pane you are not in steps back: its tabs, header line and spines in fainter text, the shown tab's accent gone.
 - **Header line under the tabs** and plugins' view toolbars: part of the note, no line beneath.
 - **Top bar**: chrome; the Jetty is a framed button in it. **Bottom bar**: chrome with a firm line on top.
-- **Looseleaf**: spines are chrome with an accent edge on the shown page; pages
+- **Looseleaf**: the strip keeps a tab for each page; spines are chrome with an accent edge on the shown page; pages
   have a firm line and a short shadow.
 - **Jetty and popups**: firm frame (`--rl-line`), small corners, short shadow; the Jetty's plank rows are connected tabs.
 - **Settings**: page list and title bar in the chrome, firm lines between rows, the current page marked by an accent bar.

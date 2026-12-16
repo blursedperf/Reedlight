@@ -240,6 +240,23 @@ export async function runShots(app: App): Promise<void> {
 	await sleep(150);
 	await shot('32-jetty-trove');
 	jetty.close(true);
+	// Looseleaf tabs: the note's pane with three tabs side by side, a tab for each in the strip above.
+	{
+		const leaf = workspace.activeLeaf!;
+		const tabs = leaf.parent as WorkspaceTabs;
+		const open = (leaf.view as { file?: unknown }).file;
+		const files = app.vault.getMarkdownFiles().filter((f) => f !== open).slice(0, 2);
+		const more = [];
+		for (const f of files) { const l = workspace.createLeafInTabs(tabs); await l.openFile(f); more.push(l); }
+		tabs.setStacked(true);
+		workspace.setActiveLeaf(more[0] ?? leaf, { focus: true });
+		await sleep(400);
+		await shot('59-looseleaf-tabs');
+		tabs.setStacked(false);
+		for (const l of more) l.detach();
+		workspace.setActiveLeaf(leaf, { focus: true });
+		await sleep(150);
+	}
 	// Tiling: three panes, then the Layout plank over them.
 	const first = workspace.activeLeaf!;
 	const right = await workspace.duplicateLeaf(first, 'vertical');

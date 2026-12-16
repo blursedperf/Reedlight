@@ -26,6 +26,7 @@ edge of the window. From the keyboard, **⌥←** or **⌥→** (Alt on Windows 
 
 **Toggle looseleaf tabs** (or *Looseleaf tabs* in a tab's menu) lays a pane's tabs side by side like loose pages, at
 a reading width, scrolling sideways. Tabs fold into spines with their titles at the edges; click one to bring it back.
+The tab strip above them still has a tab for each page: click one to slide its page into view.
 
 ## Layouts
 

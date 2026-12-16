@@ -10,6 +10,8 @@
 - **Redesigned tabs.** The shown tab is the note's own colour and joins it, like a folder tab; every tab is the same
   width and has its close button; the panes you are not working in step back, their tabs and header in fainter text.
   The Jetty's plank row has the same tabs, and the Jetty button in the top bar is drawn as a button.
+- **Looseleaf tabs keep their tab strip.** With a pane's tabs side by side (**Toggle looseleaf tabs**), the strip above
+  still has a tab for each page: click one to slide that page into view.
 - **Settings**: the page list and title bar are a band of their own, the page you are on has an accent bar beside it,
   and buttons and menus are filled and framed alike.
 - For themes and snippets: `--rl-chrome` (the band colour), `--rl-line` (structural lines, 3:1 against the note) and

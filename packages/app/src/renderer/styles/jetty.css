@@ -673,9 +673,9 @@ body.is-dragging-table-part, body.is-dragging-table-part * { cursor: grabbing !i
 
 /* Stacked tabs (WorkspaceTabs.stacked): side by side at a reading width, scrolling sideways; each tab sticks after the
    spines before it and before the spines after it, so tabs fold into spines at either edge. Tabs that do not fill
-   the pane (one or two left after others are closed) grow to share its width, so no empty space is left beside them. */
+   the pane (one or two left after others are closed) grow to share its width, so no empty space is left beside them.
+   The tab strip stays: a tab there brings its sheet forward and slides it into view (selectTab, revealStacked). */
 .workspace-tabs.mod-stacked { --stack-width: min(44rem, 85%); --spine-width: var(--space-8); }
-.workspace-tabs.mod-stacked .workspace-tab-header-container-inner { display: none; }
 .workspace-tabs.mod-stacked .workspace-tab-container { display: flex; overflow-x: auto; overflow-y: hidden; }
 .workspace-tabs.mod-stacked .workspace-tab-container > .workspace-leaf {
 	display: flex; flex: 1 0 var(--stack-width); flex-direction: row; position: sticky;
