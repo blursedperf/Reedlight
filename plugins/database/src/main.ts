@@ -6,7 +6,8 @@ import { type App, Modal, Notice, type OpenWhere, Plugin, type SearchResult, Set
 import { replaceBlock } from './blocks';
 import { type Base, newBase } from './base';
 import { type PlankState, propertiesPlank } from './plank';
-import { type BaseSource, DATABASE_VIEW, DatabaseBody, DatabaseView, fileSource } from './view';
+import { type BaseSource, DatabaseBody } from './view';
+import { DATABASE_VIEW, DatabaseView, fileSource } from './file-view';
 
 export default class DatabasePlugin extends Plugin {
 	override async onload(): Promise<void> {

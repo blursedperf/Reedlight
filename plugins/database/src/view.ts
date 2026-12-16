@@ -1,11 +1,10 @@
 /**
- * A database open in a pane: its notes in a table, filtered, sorted and grouped as its `.base` file says.
- * The toolbar and the column headings change the view and save it to the file; the notes themselves are read
- * from the metadata cache, so the table follows them as they change.
+ * A database, in a tab (file-view.ts) or embedded in a note: its notes in a table, filtered, sorted and grouped as
+ * its `.base` file says. The toolbar and the column headings change the view and save it to the file; the notes
+ * themselves are read from the metadata cache, so the table follows them as they change.
  */
 import {
-	type App, Component, FileView, type TFolder, FuzzySuggestModal, InputSuggest, Menu, Notice, PROPERTY_TYPES, Platform, type PropertyType, type TAbstractFile, type TFile,
-	debounce, formatPropertyDate, getAllTags, parseYaml, propertyType, setIcon, stringifyYaml,
+	type App, Component, type TFolder, FuzzySuggestModal, InputSuggest, Menu, Notice, PROPERTY_TYPES, Platform, type PropertyType, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, setIcon, stringifyYaml,
 } from '@reedlight/api';
 import {
 	type Base, type Filter, type Result, type Sort, type ViewSpec, FILE_PROPERTIES, type Group, type Layout, MIN_COLUMN_WIDTH, addSort, linesOf, withLimit, withLines, boardColumns, columnSizes, layoutOf, movedValue, withLayout, describeFilter, moveColumn, nextSort, propertyId, setColumnSize,
@@ -13,53 +12,12 @@ import {
 } from './base';
 import { type Row, isEmpty, text } from './expr';
 import { type Condition, type FilterKind, OPS, compile, defaultOp, fileKind, filterList, filterMode, newNoteDefaults, opFor, parseCondition, requiredFilters, withFilters } from './filters';
+import { propertyValues, troveRows } from './rows';
 
 /** A filter row in the editor: a test, or a filter it cannot show as one (kept as it is). */
 interface FilterRow { c: Condition; obj?: Filter }
-
-export const DATABASE_VIEW = 'database';
-
 /** Notes drawn at most in one table; more say how many are left out. */
 const MAX_ROWS = 2000;
-
-/** Every note in the trove as a row (locked notes are left out: their properties are not to be read). */
-export function troveRows(app: App): Row[] {
-	const rows: Row[] = [];
-	for (const f of app.vault.getMarkdownFiles()) {
-		if (app.isLocked(f)) continue;
-		const cache = app.metadataCache.getFileCache(f);
-		rows.push({
-			path: f.path,
-			name: f.basename,
-			folder: f.parent && f.parent.path !== '/' ? f.parent.path : '',
-			ext: f.extension,
-			mtime: f.stat.mtime,
-			ctime: f.stat.ctime,
-			size: f.stat.size,
-			tags: (cache ? getAllTags(cache) ?? [] : []).map((t) => t.replace(/^#/, '')),
-			links: (cache?.links ?? []).map((l) => l.link),
-			props: { ...(cache?.frontmatter ?? {}) },
-		});
-	}
-	return rows;
-}
-
-/** The values `key` has across the trove, each with how many notes have it (a list's items each counted), most used first. */
-export function propertyValues(rows: Row[], key: string): { value: unknown; label: string; count: number; paths: string[] }[] {
-	const counts = new Map<string, { value: unknown; label: string; count: number; paths: string[] }>();
-	for (const r of rows) {
-		const v = r.props[key];
-		for (const x of Array.isArray(v) ? v : [v]) {
-			if (isEmpty(x)) continue;
-			const k = text(x).toLowerCase();
-			const e = counts.get(k) ?? { value: x, label: text(x), count: 0, paths: [] as string[] };
-			if (e.paths[e.paths.length - 1] !== r.path) { e.count++; e.paths.push(r.path); }
-			counts.set(k, e);
-		}
-	}
-	return [...counts.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, undefined, { numeric: true }));
-}
-
 /** A list to choose one thing from, typed to narrow it. */
 class ChoiceModal<T> extends FuzzySuggestModal<T> {
 	constructor(app: App, placeholder: string, private items: T[], private label: (t: T) => string, private chosen: (t: T) => void) {
@@ -1650,38 +1608,9 @@ function sizeCell(el: HTMLElement, width: number): void {
 	el.addClass('is-sized');
 	el.style.width = el.style.minWidth = el.style.maxWidth = `${width}px`;
 }
-
-/** A `.base` file open in a pane. */
-export class DatabaseView extends FileView {
-	private body: DatabaseBody | null = null;
-
-	getViewType(): string { return DATABASE_VIEW; }
-	override getIcon(): string { return 'table'; }
-	override canAcceptExtension(ext: string): boolean { return ext === 'base'; }
-
-	override async onLoadFile(file: TFile): Promise<void> {
-		this.contentEl.empty();
-		this.body = this.addChild(new DatabaseBody(this.app, this.contentEl, fileSource(this.app, file)));
-	}
-
-	override async onUnloadFile(): Promise<void> {
-		if (this.body) this.removeChild(this.body);
-		this.body = null;
-	}
-
-	/** Add a filter to the database shown (for checks). */
-	async addFilter(f: string): Promise<void> { await this.body?.addFilter(f); }
-}
-
-/** A `.base` file as a database's source. */
-export function fileSource(app: App, file: TFile): BaseSource {
-	return {
-		get name() { return file.basename; },
-		read: () => app.vault.read(file),
-		write: (yaml) => app.vault.modify(file, yaml),
-		watches: (f) => f === file,
-		folder: () => file.parent?.path ?? '',
-	};
+/** Say why a database was not saved, rather than lose the change quietly. */
+export function saveFailed(e: unknown): void {
+	new Notice(`The database could not be saved: ${(e as Error).message}`);
 }
 
 /** "[[Torts/Duty|duty of care]]" → "duty of care"; "[[Caparo]]" → "Caparo"; other text as it is. */
@@ -1689,9 +1618,4 @@ function linkText(s: string): string {
 	const m = /^\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]$/.exec(s.trim());
 	if (!m) return s;
 	return m[2] ?? m[1]!.slice(m[1]!.lastIndexOf('/') + 1);
-}
-
-/** Say why a database was not saved, rather than lose the change quietly. */
-export function saveFailed(e: unknown): void {
-	new Notice(`The database could not be saved: ${(e as Error).message}`);
 }

@@ -5,7 +5,7 @@
  */
 import { type App, type JettyPlank, type JettyPlankUI, type OpenWhere, PROPERTY_TYPES, type TFile, formatPropertyDate } from '@reedlight/api';
 import { isEmpty, text } from './expr';
-import { troveRows, propertyValues } from './view';
+import { troveRows, propertyValues } from './rows';
 
 /** Values listed under a property before the rest are left to a database. */
 const MAX_VALUES = 60;
