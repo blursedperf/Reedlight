@@ -1,0 +1,375 @@
+/**
+ * Smoke checks: the built-in plugins that live in the Jetty (Tasks, Whole-Tree Search, Pomodoro Flashcards,
+ * Bluebook Citations, the Daily Planner).
+ */
+import { type App, MarkdownView, type TFile } from '@reedlight/api';
+import { type CheckFn, sleep, until } from './harness';
+import { input, jettyKit, titles, type } from './jetty-kit';
+
+/** Tasks and Whole-Tree Search, in the Jetty. */
+export async function tasksAndOutlineChecks(app: App, check: CheckFn): Promise<void> {
+	const { vault, workspace } = app;
+	const { ui } = jettyKit(app);
+	await check('Tasks: a Tasks plank in the Jetty; tasks checked off and rescheduled from it', async () => {
+		const problems: string[] = [];
+		const plugin = app.plugins.getPlugin('tasks') as unknown as { index: { all(): { text: string }[] } } | null;
+		if (!plugin) return `not loaded: ${app.plugins.loadError('tasks')}`;
+		const file = await vault.create('Tasks smoke.md', '- [ ] Overdue smoke task 📅 2020-01-01\n- [ ] Later smoke task 📅 2099-01-01\n- [x] Done smoke task\n- [ ] Box smoke task\n- [ ] Space smoke task\n- [ ] Open smoke task #tag\n');
+		if (!(await until(() => plugin.index.all().some((t) => t.text.includes('Later smoke task')), 4000))) problems.push('not indexed');
+		app.commands.executeCommandById('tasks:open');
+		await sleep(200);
+		const shown = () => [...document.querySelectorAll<HTMLElement>('.tasks-plank .jetty-option-title')].map((e) => e.textContent ?? '');
+		const t = shown();
+		if (!t.includes('Overdue smoke task') || !t.includes('Later smoke task') || t.includes('Done smoke task')) problems.push(`rows: ${t.join('|')}`);
+		const sections = [...document.querySelectorAll('.tasks-plank .jetty-section-title')].map((e) => e.firstChild?.textContent);
+		if (sections[0] !== 'Overdue') problems.push(`sections: ${sections.join(',')}`);
+		// → on a row: its actions; "Check off" writes [x] into the note.
+		const rowOf = (title: string) => [...document.querySelectorAll<HTMLElement>('.tasks-plank .jetty-item')].find((e) => e.querySelector('.jetty-option-title')?.textContent === title);
+		const action = (title: string) => [...document.querySelectorAll<HTMLElement>('.jetty-option')].find((e) => e.querySelector('.jetty-option-title')?.textContent === title);
+		rowOf('Later smoke task')?.dispatchEvent(new CustomEvent('jetty-actions'));
+		// The row's actions take a moment to show on a slow machine: wait for them, not a fixed time.
+		await until(() => !!action('Due today'), 2000);
+		action('Due today')?.click();
+		await until(async () => (await vault.read(file)).includes('Later smoke task 📅 ' + new Date().toISOString().slice(0, 4)), 2000);
+		app.commands.executeCommandById('tasks:open');
+		await sleep(150);
+		rowOf('Overdue smoke task')?.dispatchEvent(new CustomEvent('jetty-actions'));
+		await until(() => !!action('Check off'), 2000);
+		action('Check off')?.click();
+		if (!(await until(async () => (await vault.read(file)).startsWith('- [x] Overdue smoke task'), 2000))) problems.push(`check off: ${JSON.stringify(await vault.read(file))}`);
+		const text = await vault.read(file);
+		if (!/Later smoke task 📅 \d{4}-\d{2}-\d{2}/.test(text) || text.includes('2099')) problems.push(`due today: ${JSON.stringify(text)}`);
+		// Checked off from the list itself: a click on the row's box, or Space on the row.
+		app.commands.executeCommandById('tasks:open');
+		await sleep(150);
+		rowOf('Box smoke task')?.querySelector<HTMLElement>('.tasks-box')?.click();
+		if (!(await until(async () => (await vault.read(file)).includes('- [x] Box smoke task'), 2000))) problems.push('a click on the box did not check it off');
+		if (!ui()?.isOpen) problems.push('checking off closed the Jetty');
+		await sleep(250);
+		const spaceRow = rowOf('Space smoke task');
+		spaceRow?.focus();
+		spaceRow?.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+		if (!(await until(async () => (await vault.read(file)).includes('- [x] Space smoke task'), 2000))) problems.push('Space did not check it off');
+		if (workspace.getActiveFile() === file) problems.push('Space opened the task');
+		// Opening a task puts the caret at the end of its line.
+		await sleep(250);
+		rowOf('Open smoke task')?.click();
+		await until(() => workspace.getActiveFile() === file, 2000);
+		await sleep(100);
+		const ed = workspace.activeEditor?.editor;
+		const cur = ed?.getCursor();
+		if (!ed || !cur || ed.getLine(cur.line) !== '- [ ] Open smoke task #tag' || cur.ch !== '- [ ] Open smoke task #tag'.length) problems.push(`caret at ${JSON.stringify(cur)} on ${JSON.stringify(cur ? ed?.getLine(cur.line) : null)}`);
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		ui()?.close(true);
+		await vault.delete(file);
+		return problems.length === 0 || problems.join('; ');
+	});
+	await check('Whole-Tree Search: ~ in the Jetty finds outlines with their heading, parents and children; -words and "phrases" in the search', async () => {
+		const problems: string[] = [];
+		if (!app.plugins.getPlugin('whole-tree-search')) return `not loaded: ${app.plugins.loadError('whole-tree-search')}`;
+		const file = await vault.create('Outline smoke.md', '# Smoke torts\n\n- Smoke duty of care\n\t- Smokedonoghue v Stevenson\n\t\t- snail in the bottle\n- Smoke breach\n\t- standard of care\n');
+		const other = await vault.create('Outline smoke other.md', '- Smoke duty to negotiate\n');
+		await until(() => app.search.index.has(file.path) && app.search.index.has(other.path), 3000);
+		const prefix = () => document.querySelector('.jetty-prefix')?.textContent ?? '';
+		// The command opens the Jetty with ~ typed.
+		app.commands.executeCommandById('whole-tree-search:open');
+		await sleep(150);
+		if (input().value !== '~' || !ui()?.isOpen) problems.push(`command: "${input().value}"`);
+		if (!(document.querySelector('.jetty-empty')?.textContent ?? '').startsWith('Type words')) problems.push(`empty: ${document.querySelector('.jetty-empty')?.textContent}`);
+		await type('~smokedonoghue');
+		await until(() => document.querySelectorAll('.jetty-option.mod-tree').length > 0, 2000);
+		if (prefix() !== 'Whole-tree search') problems.push(`label: ${prefix()}`);
+		const lines = [...document.querySelectorAll<HTMLElement>('.jetty-option.mod-tree .jetty-tree-line')].map((l) => `${l.style.getPropertyValue('--depth')}${l.classList.contains('is-match') ? '*' : ''}${l.textContent}`);
+		if (lines.join('|') !== '0Smoke torts|1Smoke duty of care|2*Smokedonoghue v Stevenson|3snail in the bottle') problems.push(`tree: ${lines.join('|')}`);
+		if (!document.querySelector('.jetty-option.mod-tree mark')) problems.push('no highlight');
+		// Spread down a branch: "torts" in the heading, "standard" in a child.
+		await type('~smoke standard');
+		await sleep(150);
+		const spread = [...document.querySelectorAll('.jetty-option.mod-tree .jetty-tree-line.is-match')].map((e) => e.textContent);
+		if (spread.join('|') !== 'standard of care') problems.push(`spread: ${spread.join('|')}`);
+		// Enter opens the note at the line found.
+		await type('~smokedonoghue');
+		await sleep(150);
+		input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+		await until(() => workspace.getActiveFile() === file, 2000);
+		await sleep(100);
+		const at = workspace.activeEditor?.editor?.getCursor().line;
+		if (at !== 3) problems.push(`opened at line ${at}`);
+		// The cheat sheet lists ~.
+		ui()?.open({ query: '?whole' });
+		await sleep(150);
+		if (!titles().includes('Whole-tree search')) problems.push(`cheat sheet: ${titles().join('|')}`);
+		// The Jetty's own full-text search: -word leaves notes out; a "phrase" must appear as written.
+		const inNotes = async (q: string) => {
+			ui()?.open({ query: q });
+			await sleep(200);
+			return [...document.querySelectorAll<HTMLElement>('.jetty-group[aria-label="Notes"] .jetty-option-title')].map((e) => e.textContent ?? '').filter((t) => t.startsWith('Outline smoke')).sort();
+		};
+		const plain = await inNotes('smoke duty');
+		const without = await inNotes('smoke duty -negotiate');
+		const phrase = await inNotes('"duty to negotiate"');
+		if (plain.length !== 2 || without.join() !== 'Outline smoke' || phrase.join() !== 'Outline smoke other') problems.push(`full text: ${plain.join('+')} / ${without.join('+')} / ${phrase.join('+')}`);
+		ui()?.close(true);
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		await sleep(80);
+		await vault.delete(file);
+		await vault.delete(other);
+		return problems.length === 0 || problems.join('; ');
+	});
+}
+
+/** Pomodoro Flashcards, Bluebook Citations and the Daily Planner. */
+export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): Promise<void> {
+	const { vault, workspace } = app;
+	const { ui } = jettyKit(app);
+	await check('Pomodoro Flashcards: a case brief makes cards; the Study plank lists decks with what is due; the status bar has icons', async () => {
+		const problems: string[] = [];
+		type Fc = { cards: { question: string; deck: string }[] };
+		const fc = app.plugins.getPlugin('pomodoro-flashcards') as unknown as Fc | null;
+		if (!fc) return `not loaded: ${app.plugins.loadError('pomodoro-flashcards')}`;
+		const brief = await vault.create('Smoke v Brief.md', '---\ntype: case-brief\n---\n# Smoke v Brief\n\n## Facts\n\nSmoke facts.\n\n## Ratio\n\nSmoke ratio.\n');
+		const deck = await vault.create('Smoke deck.md', '---\ndeck: Smoke deck\n---\nSmoke question :: smoke answer\n');
+		const qs = () => fc.cards.map((c) => c.question);
+		if (!(await until(() => qs().includes('What is the ratio of *Smoke v Brief*?') && qs().includes('Smoke question'), 4000))) problems.push(`cards: ${qs().join(' | ')}`);
+		ui()?.open({ plank: 'pomodoro-flashcards:study' });
+		await sleep(200);
+		const rows = [...document.querySelectorAll<HTMLElement>('.pomo-fc-plank [data-jetty-item]')].map((r) => r.textContent ?? '');
+		if (!rows.some((r) => r.startsWith('Focus')) || !rows.some((r) => r.startsWith('Smoke deck') && r.includes('1 due')) || !rows.some((r) => r.startsWith('All decks'))) problems.push(`plank: ${rows.join(' | ')}`);
+		ui()?.close(true);
+		const bar = document.querySelector<HTMLElement>('.status-bar .pomo-fc-statusbar');
+		if (bar && (!bar.querySelector('svg') || /[\u{1F345}\u{1F5C2}\u{23F8}\u{2615}]/u.test(bar.textContent ?? ''))) problems.push(`status bar: ${bar.textContent}`);
+		await vault.delete(brief);
+		await vault.delete(deck);
+		return problems.length === 0 || problems.join('; ');
+	});
+	await check('Pomodoro Flashcards: the study view follows the density setting', async () => {
+		const fc = app.plugins.getPlugin('pomodoro-flashcards') as unknown as { studyDeck(d: string, m: string): Promise<void> } | null;
+		if (!fc) return 'not loaded';
+		const note = await vault.create('Smoke density deck.md', '---\ndeck: Smoke density\n---\nDensity question :: density answer\n');
+		const type = 'pomodoro-flashcards-study-view';
+		// The density this screen uses (a touch screen has its own); put back as it was.
+		const key = app.densityKey();
+		const was = app.config[key];
+		const sizes: Record<string, string> = {};
+		try {
+			await until(async () => { await fc.studyDeck('Smoke density', 'cram'); return !!document.querySelector('.pomo-fc-view-root .pomo-fc-card'); }, 4000);
+			for (const d of ['compact', 'spacious'] as const) {
+				await app.setConfig(key, d);
+				await until(() => document.body.classList.contains(`density-${d}`), 2000);
+				await new Promise((r) => requestAnimationFrame(r));
+				const root = document.querySelector<HTMLElement>('.pomo-fc-view-root');
+				const card = document.querySelector<HTMLElement>('.pomo-fc-card');
+				if (!root || !card) return 'no study view';
+				const r = getComputedStyle(root), c = getComputedStyle(card);
+				sizes[d] = `${r.paddingTop} ${r.rowGap} ${c.paddingTop} ${c.rowGap}`;
+				sizes[`${d}-vars`] = `--setting-pad ${r.getPropertyValue('--setting-pad')} in the view, ${getComputedStyle(document.body).getPropertyValue('--setting-pad')} in the page`;
+			}
+		} finally {
+			await app.setConfig(key, was ?? (key === 'density' ? 'comfortable' : undefined));
+			workspace.detachLeavesOfType(type);
+			await until(() => !workspace.getLeavesOfType(type).length, 2000);
+			await sleep(80);
+			await vault.delete(note);
+		}
+		// Every padding and gap is bigger when spacious than when compact.
+		const [a, b] = [sizes.compact!.split(' ').map(parseFloat), sizes.spacious!.split(' ').map(parseFloat)];
+		return a.every((v, i) => v < b[i]!) || `compact ${sizes.compact} (${sizes['compact-vars']}), spacious ${sizes.spacious} (${sizes['spacious-vars']})`;
+	});
+	await check('Bluebook Citations: Whitepages & Bluepages checking, page preview, Table of Authorities, and Word export', async () => {
+		const problems: string[] = [];
+		const ok = await app.plugins.enablePlugin('bluebook-citations');
+		if (!ok) return `failed to enable bluebook-citations: ${app.plugins.loadError('bluebook-citations') ?? 'unknown'}`;
+		const prevFile = workspace.getActiveFile();
+		let paper: TFile | null = null;
+		const cleanupPaths: string[] = [];
+		try {
+			if (!app.commands.findCommand('bluebook-citations:export-docx')) problems.push('missing export-docx command');
+			app.commands.executeCommandById('bluebook-citations:create-example-paper');
+			await until(() => workspace.getActiveFile()?.name === 'Bluebook example paper.md', 3000);
+			paper = workspace.getActiveFile();
+			if (!paper || paper.name !== 'Bluebook example paper.md') return 'example Bluebook paper did not open';
+			const view = workspace.getActiveViewOfType(MarkdownView);
+			if (!view) return 'no active MarkdownView';
+			await sleep(150);
+			// Fix all fixable Bluebook errors in Practice Section.
+			app.commands.executeCommandById('bluebook-citations:fix-all');
+			await sleep(100);
+			const fixedText = view.editor.getValue();
+			if (!fixedText.includes('*Id.* at 153') || !fixedText.includes('Roe v. Wade') || !fixedText.includes('§ 1983')) {
+				problems.push('fix-all did not fix expected Bluebook errors');
+			}
+			// Insert Table of Authorities.
+			app.commands.executeCommandById('bluebook-citations:insert-table-of-authorities');
+			await sleep(100);
+			if (!view.editor.getValue().includes('## Table of Authorities')) problems.push('Table of Authorities was not inserted');
+			// Open US Letter Bluebook Page Preview.
+			app.commands.executeCommandById('bluebook-citations:page-preview');
+			await until(() => !!document.querySelector('.bb-pv-page'), 4000);
+			if (!document.querySelector('.bb-pv-page')) problems.push('Bluebook page preview did not render');
+			// Export Word (.docx) & HTML.
+			const plugin = app.plugins.getPlugin('bluebook-citations') as unknown as {
+				exportNoteDocx(f: TFile): Promise<string | null>;
+				exportNoteHtml(f: TFile): Promise<string>;
+			};
+			const docxPath = await plugin.exportNoteDocx(paper);
+			if (!docxPath || !(await vault.adapter.exists(docxPath))) problems.push('Word export file missing');
+			else {
+				cleanupPaths.push(docxPath);
+				const buf = new Uint8Array(await vault.adapter.readBinary(docxPath));
+				if (buf[0] !== 0x50 || buf[1] !== 0x4b) problems.push('exported .docx is not a zip archive');
+			}
+			const htmlPath = await plugin.exportNoteHtml(paper);
+			if (!(await vault.adapter.exists(htmlPath))) problems.push('HTML export file missing');
+			else {
+				cleanupPaths.push(htmlPath);
+				const html = await vault.adapter.read(htmlPath);
+				if (!html.includes('@page { size: letter; margin: 1in; }') || !html.includes('<span class="sc">')) {
+					problems.push('HTML export missing US Letter / Whitepages Small Caps');
+				}
+			}
+		} finally {
+			workspace.detachLeavesOfType('bluebook-page-preview');
+			await app.plugins.disablePlugin('bluebook-citations');
+			for (const p of cleanupPaths) { if (await vault.adapter.exists(p)) await vault.adapter.remove(p); }
+			if (paper) await vault.delete(paper);
+			if (prevFile) await workspace.getLeaf(false).openFile(prevFile);
+		}
+		return problems.length === 0 || problems.join('; ');
+	});
+	await check('Daily Planner: Daily plank in Jetty, planner tab (Day/Week/Month), time blocks, tasks and carry-over', async () => {
+		const problems: string[] = [];
+		const ok = await app.plugins.enablePlugin('daily-planner');
+		if (!ok) return `failed to enable daily-planner: ${app.plugins.loadError('daily-planner') ?? 'unknown'}`;
+		const prevFile = workspace.getActiveFile();
+		const now = new Date();
+		const pad = (n: number) => String(n).padStart(2, '0');
+		const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+		const yDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+		const yesterday = `${yDate.getFullYear()}-${pad(yDate.getMonth() + 1)}-${pad(yDate.getDate())}`;
+		const todayPath = `Daily/${today}.md`;
+		const yesterdayPath = `Daily/${yesterday}.md`;
+		const jettyUI = (app as unknown as { jettyUI?: { open(o?: { plank?: string }): number; close(hide?: boolean): void } }).jettyUI;
+		try {
+			if (!app.jetty.planks.has('daily-planner:daily')) problems.push('Daily plank not registered');
+			if (!app.commands.findCommand('daily-planner:open-planner')) problems.push('missing open-planner command');
+			// Seed yesterday's daily note with an unfinished task for carry-over verification.
+			if (!vault.getAbstractFileByPath('Daily')) await vault.createFolder('Daily');
+			await vault.create(yesterdayPath, `# Yesterday\n\n## Tasks\n- [ ] Carry-over smoke task\n`);
+			await sleep(450);
+
+			// 1. Open the Daily plank in the Jetty and confirm mini calendar and actions render.
+			jettyUI?.open({ plank: 'daily-planner:daily' });
+			await until(() => !!document.querySelector('.daily-planner-plank .dp-mini-cal'), 3000);
+			if (!document.querySelector('.daily-planner-plank .dp-mini-cal')) problems.push('Daily plank mini calendar missing');
+			if (!document.querySelector('.daily-planner-plank .jetty-chip')) problems.push('Daily plank action chips missing');
+			jettyUI?.close(true);
+			await sleep(50);
+
+			// 2. Open the Daily Planner in a workspace tab.
+			app.commands.executeCommandById('daily-planner:open-planner');
+			await until(() => !!document.querySelector('.dp-view .dp-timeline'), 3000);
+			if (!document.querySelector('.dp-view .dp-timeline')) problems.push('Daily Planner tab timeline missing');
+			if (workspace.getLeavesOfType('daily-planner-view').length !== 1) problems.push('expected 1 daily-planner-view leaf');
+
+			// 3. Add a time block and a task via the Day view forms (creates today's plain Markdown daily note).
+			const blockInput = document.querySelector<HTMLInputElement>('.dp-block-form .dp-input-grow');
+			const blockForm = document.querySelector<HTMLFormElement>('.dp-block-form');
+			if (blockInput && blockForm) {
+				blockInput.value = 'Smoke study block';
+				blockForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+				await until(() => !!document.querySelector('.dp-block'), 3000);
+			}
+			if (!document.querySelector('.dp-block')) problems.push('time block did not render on timeline');
+
+			const taskInput = document.querySelector<HTMLInputElement>('.dp-tasks-card .dp-inline-form .dp-input-grow');
+			const taskForm = document.querySelector<HTMLFormElement>('.dp-tasks-card .dp-inline-form');
+			if (taskInput && taskForm) {
+				taskInput.value = 'Smoke daily task';
+				taskForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+				await until(() => (document.querySelector('.dp-tasks-card')?.textContent ?? '').includes('Smoke daily task'), 3000);
+			}
+			if (!(document.querySelector('.dp-tasks-card')?.textContent ?? '').includes('Smoke daily task')) problems.push('daily task did not appear');
+
+			// 4. Carry over unfinished task from yesterday.
+			app.commands.executeCommandById('daily-planner:carry-over');
+			await until(() => (document.querySelector('.dp-tasks-card')?.textContent ?? '').includes('Carry-over smoke task'), 3000);
+			if (!(document.querySelector('.dp-tasks-card')?.textContent ?? '').includes('Carry-over smoke task')) problems.push('carry-over task missing');
+
+			// 5. Switch to Week and Month modes in the tab.
+			document.querySelector<HTMLButtonElement>('.dp-mode-tab[data-mode="week"]')?.click();
+			await until(() => !!document.querySelector('.dp-week-grid'), 2000);
+			if (document.querySelectorAll('.dp-week-col').length !== 7) problems.push('Week view did not render 7 day columns');
+			document.querySelector<HTMLButtonElement>('.dp-mode-tab[data-mode="month"]')?.click();
+			await until(() => !!document.querySelector('.dp-month-grid'), 2000);
+			if (document.querySelectorAll('.dp-month-cell').length !== 42) problems.push('Month view did not render 42 calendar cells');
+
+			// Keys: D W M T and ← →; the calendars' arrows (one Tab stop, on past the month); the hours' ↑ ↓ and Enter.
+			{
+				const root = document.querySelector<HTMLElement>('.dp-view')!;
+				const at = () => document.activeElement as HTMLElement | null;
+				const key = async (k: string, on: Element | null = at(), init: KeyboardEventInit = {}) => { on?.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init })); await sleep(80); };
+				const isoIn = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+				const title = () => document.querySelector('.dp-toolbar-title')?.textContent ?? '';
+				root.focus();
+				await key('d', root);
+				if (!document.querySelector('.dp-view .dp-timeline')) problems.push('D did not show the day');
+				const todayTitle = title();
+				await key('ArrowRight');
+				if (title() === todayTitle) problems.push('→ did not go to the next day');
+				await key('t');
+				if (title() !== todayTitle) problems.push(`T did not come back to today: ${title()}`);
+				const stops = document.querySelectorAll('.dp-mini-cal-grid [tabindex="0"]').length;
+				if (stops !== 1) problems.push(`${stops} Tab stops in the calendar`);
+				document.querySelector<HTMLElement>('.dp-mini-cal-grid [tabindex="0"]')?.focus();
+				await key('ArrowRight');
+				if (at()?.dataset.dpKey !== `mini:${isoIn(1)}`) problems.push(`→ in the calendar went to ${at()?.dataset.dpKey}`);
+				for (let i = 0; i < 6; i++) await key('ArrowDown');
+				if (at()?.dataset.dpKey !== `mini:${isoIn(43)}`) problems.push(`six weeks on in the calendar went to ${at()?.dataset.dpKey}, not ${isoIn(43)}`);
+				await key('w', root);
+				if (!document.querySelector('.dp-week-grid')) problems.push('W did not show the week');
+				await key('m', root);
+				if (!document.querySelector('.dp-month-grid')) problems.push('M did not show the month');
+				document.querySelector<HTMLElement>('.dp-month-grid [tabindex="0"]')?.focus();
+				const was = at()?.dataset.dpKey;
+				await key('ArrowLeft');
+				if (!at()?.dataset.dpKey?.startsWith('month:') || at()?.dataset.dpKey === was) problems.push(`← in the month went to ${at()?.dataset.dpKey}`);
+				await key('d', root);
+				await key('t', root);
+				const hour = document.querySelector<HTMLElement>('.dp-hour-track[tabindex="0"]');
+				if (!hour) problems.push('no hour to schedule at from the keyboard');
+				else {
+					hour.focus();
+					await key('ArrowDown');
+					const h = at()?.dataset.dpKey;
+					await key('Enter');
+					const start = document.querySelector<HTMLInputElement>('.dp-block-form input[type="time"]')?.value ?? '';
+					if (!h?.startsWith('hour-') || start !== `${h.slice(5).padStart(2, '0')}:00`) problems.push(`↓ then Enter on the hours: ${h}, start ${start}`);
+				}
+			}
+
+			// 6. Verify today's daily note was written cleanly in plain Markdown.
+			const todayFile = vault.getFileByPath(todayPath);
+			if (!todayFile) {
+				problems.push('today daily note file was not created');
+			} else {
+				const md = await vault.read(todayFile);
+				if (!md.includes('Smoke study block') || !md.includes('Smoke daily task') || !md.includes('Carry-over smoke task')) {
+					problems.push('daily note Markdown missing expected entries');
+				}
+			}
+		} finally {
+			jettyUI?.close(true);
+			workspace.detachLeavesOfType('daily-planner-view');
+			await sleep(80);
+			await app.plugins.disablePlugin('daily-planner');
+			if (prevFile) await workspace.getLeaf(false).openFile(prevFile);
+			for (const p of [todayPath, yesterdayPath]) {
+				const f = vault.getFileByPath(p);
+				if (f) await vault.delete(f);
+			}
+			const dailyDir = vault.getAbstractFileByPath('Daily');
+			if (dailyDir) await vault.delete(dailyDir);
+		}
+		return problems.length === 0 || problems.join('; ');
+	});
+}
