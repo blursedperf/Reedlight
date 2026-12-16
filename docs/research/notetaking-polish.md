@@ -27,7 +27,7 @@ screen. *Medium.*
 
 **V2. The title is shown three times.** Tab, header band and the name-as-title above the text all say "Week 3
 lecture" (and often the first heading does too). Keep the tab and the title above the text; use the header band for
-**where the note is**: *Torts › Negligence*, each part opening that subject or topic in Units. That turns a
+**where the note is**: *Torts › Negligence*, each part opening that stash or topic in Stashes. That turns a
 redundant line into context that is otherwise only in the Jetty. *Small.*
 
 **V3. Edit and reading views style text differently.** Bold is white in edit mode and orange in reading view;
@@ -63,7 +63,7 @@ A choice of scaffold (case brief, statute, principle, lecture, exam issue) with 
 same dialog, removes the most repeated typing in a law student's week. The example homebase's notes are the
 starting templates.
 
-**W2. A lecture note in one step.** *New lecture note*: dated name ("Week 4 lecture"), the subject's folder, and a
+**W2. A lecture note in one step.** *New lecture note*: dated name ("Week 4 lecture"), the stash's folder, and a
 recording picked from the homebase (or the newest in it) embedded at the top, cursor on the first bullet.
 
 **W3. Timestamps that match what was said.** People press Alt+T after hearing the point. Options: insert the time
@@ -92,14 +92,14 @@ name teach people to ignore the spellchecker.
 
 | Item | Status |
 |---|---|
-| B1 citation brackets | **Done.** Only links with a URL or a defined reference get `.cm-link` (`realLinkRanges`, unit-tested). |
+| B1 citation brackets | **Done.** Only links with a URL or a defined reference get `.cm-link` (`realLinkRanges`, stash-tested). |
 | B2 punctuation after links | **Done.** Cause confirmed: widget buffers (inline images) around the replaced `]]`. Hidden syntax followed by text is now a `display: none` mark. |
 | B3 accented words | **Done.** A word whose accent-free form is in the dictionary is accepted (tested with the real en-AU dictionary). |
 | B5 gap above embeds | **Done.** An embed-only line collapses while not edited; an embed of a missing file stays visible. |
 | B4 / W8 names | **Done.** Words in note and file names, and in the authorities found in the note (parties, short titles, authors), are accepted with their possessives; *Skip names* (on by default) leaves capitalised words mid-sentence alone. Finding authorities costs ~5 ms per edit on a 59,000-character note (cached per document version). |
 
 | V1 properties table | **Done.** `properties-editor.ts`: a block widget over the frontmatter (a state field, as block replacements must be); shown as YAML while the selection is in it; invalid YAML always as written. A cursor at position 0 (where notes open) does not count as editing. |
-| V2 header trail | **Done.** `MarkdownView.updateTitle`: subject › topic, each part firing `reveal-folder`, which the Jetty shows in Units. |
+| V2 header trail | **Done.** `MarkdownView.updateTitle`: stash › topic, each part firing `reveal-folder`, which the Jetty shows in Stashes. |
 | V3 one set of styles | **Done.** The cause of plain bold and italics in lists was `.cm-list { color: inherit }` overriding them (every token in a list also carries `cm-list`); removed. H1/H2 lines get the reading view's rule. |
 
 Smoke check: *live preview: citation brackets are not links, punctuation stays with its link, embeds take their
@@ -118,6 +118,6 @@ line*.
 | 7 | V4 themed player with ticks, V6 PDF chrome and dark pages | Polish for long sessions | M |
 | 8 | V7 footnotes, V8 Jetty details, W7 focus mode | Refinements | S–M |
 
-Each should come with a smoke or unit check (B1: an AGLC4 line has no `.cm-link`; B2: punctuation stays on the
+Each should come with a smoke or stash check (B1: an AGLC4 line has no `.cm-link`; B2: punctuation stays on the
 link's line; B3: "café" accepted; V1: no YAML text visible away from the cursor) and, where the screen changes,
 updated screenshot references.

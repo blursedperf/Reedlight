@@ -10,7 +10,7 @@ import { noteActions } from './actions';
 import { openFileIn } from './providers';
 import { filesTree } from './planks/homebase';
 import { empty, row, section } from './planks/common';
-import { byName } from './planks/subjects';
+import { byName } from './planks/stashes';
 import { ConfirmModal, NameModal, placeName } from '../dialogs';
 import {
 	type CustomPlank, type NoteRule, type PlankElement, type PlanksConfig, describeElement, elementHeading, moveItem, newPlankId, plankId, parsePlanksConfig,

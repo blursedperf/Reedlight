@@ -11,7 +11,7 @@
  *           { "type": "section", "plank": "core:outline" }
  *         ] }
  *     ],
- *     "order": ["core:subjects", "custom:my-week", "core:outline"],
+ *     "order": ["core:stashes", "custom:my-week", "core:outline"],
  *     "hidden": ["core:cite"]
  *   }
  *
@@ -168,7 +168,7 @@ export function genericPlanks(): PlanksConfig {
 	return {
 		planks: [{ id: 'files-and-folders', title: 'Files and Folders', icon: 'folder-tree', elements: [{ type: 'files', folder: '' }] }],
 		order: ['core:homebase', 'custom:files-and-folders', 'core:layout'],
-		hidden: ['core:authorities', 'core:outline', 'core:subjects', 'core:cite'],
+		hidden: ['core:authorities', 'core:outline', 'core:stashes', 'core:cite'],
 	};
 }
 

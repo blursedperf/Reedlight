@@ -16,7 +16,7 @@ describe('soft nudge for a homebase', () => {
 		writeFileSync(path.join(d, 'Welcome.md'), '# Welcome\n');
 		writeFileSync(path.join(d, 'Torts', 'Duty.md'), 'Duty of care.\n');
 		writeFileSync(path.join(d, 'Empty.md'), '');
-		writeFileSync(path.join(d, '.fen', 'subjects.json'), '{}');
+		writeFileSync(path.join(d, '.fen', 'stashes.json'), '{}');
 		writeFileSync(path.join(d, '.hidden', 'ignored.md'), 'skip');
 		writeFileSync(path.join(d, 'Lecture.mp4'), Buffer.from([0, 1, 2, 3]));
 		return d;
@@ -28,7 +28,7 @@ describe('soft nudge for a homebase', () => {
 		const win = await nudgeHomebase(dir, { platform: 'win32', now: stamp });
 		expect(win.ok).toBe(true);
 		expect(win.nudged).toBe(true);
-		// Welcome.md, Torts/Duty.md, Empty.md, .fen/subjects.json (not Lecture.mp4, .hidden/ignored.md, or the marker itself)
+		// Welcome.md, Torts/Duty.md, Empty.md, .fen/stashes.json (not Lecture.mp4, .hidden/ignored.md, or the marker itself)
 		expect(win.filesChecked).toBe(4);
 		expect(win.failed).toBe(0);
 		const marker = path.join(dir, WINDOWS_NUDGE_FILE);

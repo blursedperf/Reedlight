@@ -587,7 +587,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 
 	/**
 	 * The header band says where the note is ("Torts › Negligence"; the homebase for a note at the top), since
-	 * its name is the title above the text. Each part shows that subject or topic in Subjects. With the title
+	 * its name is the title above the text. Each part shows that stash or topic in Stashes. With the title
 	 * turned off, the band shows the note's name as before.
 	 */
 	override updateTitle(): void {

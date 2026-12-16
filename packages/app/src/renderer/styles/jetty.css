@@ -421,7 +421,7 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 
 /* Jetty planks (Phase 4). */
 .jetty-section { display: flex; flex-direction: column; margin-bottom: var(--space-3); }
-/* Indentation guides for nested rows in file trees, subjects and outlines. */
+/* Indentation guides for nested rows in file trees, stashes and outlines. */
 .jetty-item[data-level]::before {
 	content: "";
 	position: absolute;
@@ -506,7 +506,7 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 .is-compact .jetty-hint { display: block; white-space: normal; width: max-content; max-width: calc(100vw - 2 * var(--space-3)); line-height: 1.6; }
 .is-compact .jetty-hint-close { float: right; margin: 0 0 0 var(--space-2); }
 
-/* Units: a short explanation and its keys. */
+/* Stashes: a short explanation and its keys. */
 .jetty-help { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-1) var(--space-3) var(--space-2); font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-faint); }
 .jetty-help-key { white-space: nowrap; }
 /* Keys mean nothing on a phone without a keyboard. */

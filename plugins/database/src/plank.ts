@@ -1,7 +1,7 @@
 /**
  * The Properties plank in the Jetty: every property the pond's notes use, by its kind; open one for the values it
  * has (with how many notes each), and a value for its notes (with their folders). Enter opens and closes a level
- * as in the Subjects plank; → on a property makes a database of it.
+ * as in the Stashes plank; → on a property makes a database of it.
  */
 import { type App, type JettyPlank, type JettyPlankUI, type OpenWhere, PROPERTY_TYPES, type TFile, formatPropertyDate } from '@fen/api';
 import { isEmpty, text } from './expr';

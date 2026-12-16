@@ -6,10 +6,10 @@ Decided with the user on 2026-11-25. Notes and folders can be locked; locked not
 
 - **Set up locking** once: choose a passphrase. Fen shows a **recovery key** once, to print or store
   safely. Forget the passphrase and lose the recovery key, and locked notes cannot be read by anyone.
-- **Lock a note or a folder** (a subject or topic): its notes are encrypted on disk. New notes made in a
+- **Lock a note or a folder** (a stash or topic): its notes are encrypted on disk. New notes made in a
   locked folder are encrypted too. **Remove the lock** decrypts them again.
 - **Unlocked / locked**: one passphrase opens every locked note for the session; **Lock now** (Mod+L)
-  forgets it. While locked, locked notes are listed by name in Units with a lock, and nothing else about them
+  forgets it. While locked, locked notes are listed by name in Stashes with a lock, and nothing else about them
   appears anywhere: not in search, Authorities, links, mentions, previews, embeds, exports, the usage record
   or logs. Opening one asks for the passphrase.
 - **Auto-lock**: after a set idle time (15 minutes by default) and when the computer sleeps or the screen

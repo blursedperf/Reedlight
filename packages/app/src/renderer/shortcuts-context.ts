@@ -67,7 +67,7 @@ function plankSpecificItems(plankId: string | null | undefined, isMac: boolean):
 				{ keys: `${alt}↑ ↓`, label: 'Move section up or down' },
 				{ keys: `${alt}← →`, label: 'Promote or demote heading' },
 			];
-		case 'core:subjects':
+		case 'core:stashes':
 			return [
 				{ keys: '↑ ↓', label: 'Move through stashes' },
 				{ keys: '↵', label: 'Open note or toggle folder' },

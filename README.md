@@ -42,7 +42,7 @@ sections. Notes tile into panes from the keyboard.
   properties, templates, offline spelling, PDFs with page quotes, audio recordings with timestamps, and export to PDF.
 - **Locking**: lock a note or a whole folder and it is encrypted on disk.
   [Guide](https://blursedperf.github.io/Reedlight/guide/locking)
-- **Ponds**: starts with a clean *Generic* plank layout by default, with an optional *Legal* preset (Subjects,
+- **Ponds**: starts with a clean *Generic* plank layout by default, with an optional *Legal* preset (Stashes,
   Authorities, Outline, Cite, Pond and Layout) or templates saved from your own ponds.
 
 Seven optional plugins ship built in (turn on only what you want in Settings → Plugins):
@@ -121,7 +121,7 @@ To work on a change and try it without publishing anything (from source, test in
 
 ```bash
 npm run build        # plugins, then the app (packages/app/dist)
-npm test             # typecheck, CSS token lint, unit tests (API, app, every plugin), build, offline audit
+npm test             # typecheck, CSS token lint, stash tests (API, app, every plugin), build, offline audit
 npm run smoke        # boot the app offscreen on a throwaway pond and drive it end to end
 npm run shots        # screenshots of every surface in several palettes, densities and icon sets
 npm run shots:diff -- <dir>   # compare them with test/visual/<platform>/ (--update to accept)

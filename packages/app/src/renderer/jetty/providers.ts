@@ -8,10 +8,10 @@ import {
 	commandLabel,
 } from '@fen/api';
 import type { Jetty } from './jetty';
-import { countNotes, revealInSubjects } from './planks/subjects';
+import { countNotes, revealInStashes } from './planks/stashes';
 import { revealInHomebaseFiles } from './planks/homebase';
-import { subjectsStore } from '../subjects-store';
-import { taggedParent } from '../subjects-model';
+import { stashesStore } from '../stashes-store';
+import { taggedParent } from '../stashes-model';
 import { createNote, notePlaces, placeName } from '../dialogs';
 
 /** The best score of `q` against any of `texts` (the first counts most); word-wise for commands and settings. */
@@ -218,7 +218,7 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 						},
 					});
 				}
-				// Subjects and topics by name (Enter shows them in Subjects).
+				// Stashes and topics by name (Enter shows them in Stashes).
 				if (!only || only === 'Folders') {
 					const archive = String(app.config.archiveFolder || 'Archive');
 					const folders: SearchResult[] = [];
@@ -227,13 +227,13 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 						const s = fuzzyScore(text, folder.name);
 						if (s === null || s < 500) continue; // the name contains what was typed
 						const notes = countNotes(folder);
-						const store = subjectsStore(app);
-						const inSubjects = !!store.kind(folder.path) || !!taggedParent(store.tags, folder.path);
+						const store = stashesStore(app);
+						const inStashes = !!store.kind(folder.path) || !!taggedParent(store.tags, folder.path);
 						folders.push({
 							id: `folder:${folder.path}`, type: 'Folders', title: folder.name, icon: 'folder',
-							detail: `${folder.parent && !folder.parent.isRoot() ? `in ${placeName(folder.parent)} · ` : ''}${notes} note${notes === 1 ? '' : 's'} · Enter shows it in ${inSubjects ? 'Stashes' : 'Pond › Files'}`,
+							detail: `${folder.parent && !folder.parent.isRoot() ? `in ${placeName(folder.parent)} · ` : ''}${notes} note${notes === 1 ? '' : 's'} · Enter shows it in ${inStashes ? 'Stashes' : 'Pond › Files'}`,
 							score: s, open: () => {
-								if (inSubjects) { revealInSubjects(folder.path); ui.showPlank('core:subjects'); }
+								if (inStashes) { revealInStashes(folder.path); ui.showPlank('core:stashes'); }
 								else { revealInHomebaseFiles(folder.path); ui.showPlank('core:homebase'); }
 							},
 						});
@@ -319,13 +319,13 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 					const s = text ? best(text, [folder.name, folder.path]) : 0;
 					if (s === null) continue;
 					const notes = folder.children.filter((c) => c instanceof TFile && c.extension === 'md').length;
-					const store = subjectsStore(app);
-					const inSubjects = !!store.kind(folder.path) || !!taggedParent(store.tags, folder.path);
+					const store = stashesStore(app);
+					const inStashes = !!store.kind(folder.path) || !!taggedParent(store.tags, folder.path);
 					out.push({
 						id: folder.path, type: 'Folders', title: folder.name, detail: `${folder.path} · ${notes} note${notes === 1 ? '' : 's'}`,
 						icon: 'folder', score: s,
 						open: () => {
-							if (inSubjects) { revealInSubjects(folder.path); ui.showPlank('core:subjects'); }
+							if (inStashes) { revealInStashes(folder.path); ui.showPlank('core:stashes'); }
 							else { revealInHomebaseFiles(folder.path); ui.showPlank('core:homebase'); }
 						},
 					});

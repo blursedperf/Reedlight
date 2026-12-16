@@ -1,8 +1,8 @@
 {
-	"Biology": "subject",
+	"Biology": "stash",
 	"Biology/Cells": "topic",
-	"History": "subject",
+	"History": "stash",
 	"History/Industrial Revolution": "topic",
-	"Law": "subject",
+	"Law": "stash",
 	"Law/Torts": "topic"
 }

@@ -24,7 +24,7 @@ import { registerHomebases } from './homebases';
 import { SLASH_ITEMS, SlashSuggest } from './slash';
 import { registerTemplates, templateSlashItems } from './templates';
 import { registerExportPdf } from './export-pdf';
-import { subjectsStore } from './subjects-store';
+import { stashesStore } from './stashes-store';
 import { registerLocking } from './locking';
 import { NameModal, NewNoteModal, type NewNoteOptions, createNote, freePath, notePlaces, promptRename } from './dialogs';
 import { LinkSuggest } from './link-suggest';
@@ -913,7 +913,7 @@ export function registerCore(app: App): { reveal(): void } {
 	registerPdf(app);
 	registerPdfEmbeds(app);
 	registerHomebases(app);
-	subjectsStore(app);
+	stashesStore(app);
 	(app as unknown as { tiling: typeof tiling }).tiling = tiling;
 	const jetty = registerJetty(app);
 	// Last: it narrows the tiling commands registered above while the window is compact.

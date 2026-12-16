@@ -13,7 +13,7 @@ interface Doc {
 	path: string;
 	name: string;
 	lowerName: string;
-	/** First folder: the unit (subject) the note belongs to. */
+	/** First folder: the top folder the note is in. */
 	unit: string;
 	folder: string;
 	text: string;

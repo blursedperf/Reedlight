@@ -57,9 +57,9 @@ describe('buildContextShortcuts', () => {
 		// Peek/pin toggle is omitted when Jetty is docked as a sidebar.
 		expect(outline.groups[1]!.items.some((i) => i.keys === '⌘⇧J')).toBe(false);
 
-		const subjects = buildContextShortcuts({ region: 'pinned-plank', plankId: 'core:subjects', plankTitle: 'Subjects', isMac: false, keyOf });
-		expect(subjects.heading).toBe('Sidebar · Subjects');
-		expect(subjects.groups[0]!.items.some((i) => i.keys === 'Del')).toBe(true);
+		const stashes = buildContextShortcuts({ region: 'pinned-plank', plankId: 'core:stashes', plankTitle: 'Stashes', isMac: false, keyOf });
+		expect(stashes.heading).toBe('Sidebar · Stashes');
+		expect(stashes.groups[0]!.items.some((i) => i.keys === 'Del')).toBe(true);
 	});
 
 	it('returns tab shortcuts when hovering the tab bar and omits zoom when single pane', () => {

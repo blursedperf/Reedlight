@@ -2,8 +2,8 @@
 import { type App, MarkdownView, Platform, saveAttachment, type TFile, topModal, WorkspaceTabs } from '@fen/api';
 import { isExamplePond, runExampleCheck } from '../example-check';
 import { enableSuitePlugins, sleep, until } from './harness';
-import { subjectsStore } from '../subjects-store';
-import { revealInSubjects } from '../jetty/planks/subjects';
+import { stashesStore } from '../stashes-store';
+import { revealInStashes } from '../jetty/planks/stashes';
 import { applyKeyboard } from '../layout-mode';
 import { LongPress } from '../long-press';
 
@@ -229,13 +229,13 @@ export async function runShots(app: App): Promise<void> {
 	await app.vault.create('Torts/Negligence/Week 2 duty.md', '').catch(() => undefined);
 	await app.vault.create('Torts/Negligence/Week 10 breach.md', '').catch(() => undefined);
 	(app.workspace as unknown as { getActiveFile(): unknown });
-	dp.showPlank('core:subjects');
+	dp.showPlank('core:stashes');
 	await sleep(150);
 	[...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((r) => r.textContent?.startsWith('Torts'))?.click();
 	await sleep(100);
 	[...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((r) => r.textContent?.startsWith('Negligence'))?.click();
 	await sleep(150);
-	await shot('31-jetty-subjects');
+	await shot('31-jetty-stashes');
 	dp.showPlank('core:homebase');
 	await sleep(150);
 	await shot('32-jetty-homebase');
@@ -255,7 +255,7 @@ export async function runShots(app: App): Promise<void> {
 	jetty.open({ query: '?' });
 	await shot('35-jetty-cheat-sheet');
 	jetty.close(true);
-	// Locking: the Security settings page, Units with a locked note, and the unlock dialog.
+	// Locking: the Security settings page, Stashes with a locked note, and the unlock dialog.
 	// Live preview: only what the cursor touches shows its Markdown; lists laid out as in reading view.
 	{
 		const note = await app.vault.create('Lists and formatting.md', [
@@ -459,14 +459,14 @@ export async function runShots(app: App): Promise<void> {
 	const matter = await app.vault.create('Torts/Negligence/Client matter.md', '# Client matter\n\nPrivate.\n');
 	await app.lock.lockNote(matter);
 	await app.lock.lock();
-	// Units lists marked folders: mark the subject and topic the locked note is in.
-	await subjectsStore(app).replace({ Torts: 'subject', 'Torts/Negligence': 'topic' });
-	revealInSubjects('Torts/Negligence');
+	// Stashes lists marked folders: mark the stash and topic the locked note is in.
+	await stashesStore(app).replace({ Torts: 'stash', 'Torts/Negligence': 'topic' });
+	revealInStashes('Torts/Negligence');
 	document.querySelectorAll('.notice').forEach((n) => n.detach());
-	jetty.open({ plank: 'core:subjects' });
+	jetty.open({ plank: 'core:stashes' });
 	await sleep(150);
 	[...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((r) => r.textContent?.startsWith('Client matter'))?.scrollIntoView({ block: 'center' });
-	await shot('37-subjects-locked-note');
+	await shot('37-stashes-locked-note');
 	jetty.close(true);
 	void app.lock.requestUnlock();
 	await sleep(150);
@@ -501,10 +501,10 @@ async function runPhoneShots(app: App): Promise<void> {
 	await sleep(250);
 	(document.activeElement as HTMLElement | null)?.blur();
 	await shot('02-phone-jetty');
-	jetty.open({ plank: 'core:subjects' });
+	jetty.open({ plank: 'core:stashes' });
 	await sleep(250);
 	(document.activeElement as HTMLElement | null)?.blur();
-	await shot('03-phone-jetty-subjects');
+	await shot('03-phone-jetty-stashes');
 	jetty.close(true);
 	// Writing: the keyboard's room at the foot, the toolbar on it.
 	const view = workspace.getActiveViewOfType(MarkdownView);
@@ -541,7 +541,7 @@ async function runPhoneShots(app: App): Promise<void> {
 
 /**
  * The App Store's screenshots (iPhone and iPad, npm run shots:store -w @fen/ios): a small law homebase (Torts as a
- * subject, a case brief, an outline with flashcards, the AGLC4 example essay) shown at its best, in light mode. Each
+ * stash, a case brief, an outline with flashcards, the AGLC4 example essay) shown at its best, in light mode. Each
  * screen is taken at the store's sizes by the native test; nothing here is compared with references.
  */
 async function runStoreShots(app: App): Promise<void> {
@@ -554,9 +554,9 @@ async function runStoreShots(app: App): Promise<void> {
 	await app.setConfig('theme', 'light');
 	jetty.dismissHint();
 
-	// A subject, a topic, a case brief and an outline with flashcards.
+	// A stash, a topic, a case brief and an outline with flashcards.
 	for (const f of ['Torts', 'Torts/Negligence']) if (!vault.getFolderByPath(f)) await vault.createFolder(f);
-	await subjectsStore(app).replace({ Torts: 'subject', 'Torts/Negligence': 'topic' });
+	await stashesStore(app).replace({ Torts: 'stash', 'Torts/Negligence': 'topic' });
 	const brief = await vault.create('Torts/Negligence/Donoghue v Stevenson.md', [
 		'---', 'type: case-brief', 'court: House of Lords', 'year: 1932', 'tags:', '  - negligence', '  - duty-of-care', '---',
 		'## Facts', '', 'Mrs Donoghue drank ginger beer, bought for her by a friend, from an opaque bottle. The decomposed remains of a snail were in it, and she fell ill.', '',
@@ -586,11 +586,11 @@ async function runStoreShots(app: App): Promise<void> {
 	await sleep(400);
 	blur();
 	await shot('01-store-case-brief');
-	// 2. The Jetty: subjects and topics, and their notes.
-	jetty.open({ plank: 'core:subjects' });
+	// 2. The Jetty: stashes and topics, and their notes.
+	jetty.open({ plank: 'core:stashes' });
 	await sleep(400);
 	blur();
-	await shot('02-store-subjects');
+	await shot('02-store-stashes');
 	jetty.close(true);
 	// 3. Citations: the essay's authorities.
 	if (essay) await workspace.getLeaf(false).openFile(essay);

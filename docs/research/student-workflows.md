@@ -56,12 +56,12 @@ ratio/held), **Legal Core** (shared authorities store across notes).
   judges, procedural history, facts, issues, held, ratio, obiter, dissent, *significance / use for*),
   Statute section (text, elements, defined terms, interpreting cases), Principle (elements, each with
   authorities), Lecture note (date, recording link, slide link), **Exam issue** (trigger facts, rule,
-  elements, leading authority, counter-arguments, remedies). Offer them from Ctrl+N and from Units' **N**.
+  elements, leading authority, counter-arguments, remedies). Offer them from Ctrl+N and from Stashes' **N**.
 - **Port Inline Schema Expander first.** It gives one-line records (`#case-law [court:: HCA] [ratio:: …]`)
   for fast lecture capture, a sortable table, and promote-to-note into the case-brief scaffold. It is also
   the data source for flashcards and for the authority store.
 - **Topic summary roll-up**: a Jetty plank (or embedded block) that lists every case/statute note under a
-  subject or topic folder with its ratio/elements, refreshed live. This is the student's "outline by topic"
+  stash or topic folder with its ratio/elements, refreshed live. This is the student's "outline by topic"
   generated from briefs.
 - **Problem-answer builder**: select issues from an Exam-issue scaffold (or tick them in a checklist),
   generate IRAC/MIRAT stubs per issue with the rule and authority pre-filled as AGLC4 footnotes, then let
@@ -130,7 +130,7 @@ stay plain Markdown, which matches Fen's plain-files rule).
 - **Quote with pinpoint** (command and selection menu): inserts a blockquote plus a link; with the AGLC4
   plugin, a footnote using the PDF's page labels (`getPageLabels`) or the detected paragraph number.
 - **Search**: extract PDF text into the in-memory search index (same privacy rules: never logged).
-- **Locking**: attachments are not encrypted today. A locked subject full of PDFs leaks them; either encrypt
+- **Locking**: attachments are not encrypted today. A locked stash full of PDFs leaks them; either encrypt
   attachments in locked folders or warn clearly.
 
 ## 5. Lecture video (and audio) embeds

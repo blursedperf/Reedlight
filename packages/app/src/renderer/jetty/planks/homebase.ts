@@ -7,8 +7,8 @@ import type { ActionItem, Jetty } from '../jetty';
 import { archiveRoot, noteActions, pluginFileActions } from '../actions';
 import { NameModal, NewNoteModal, notePlaces, placeName } from '../../dialogs';
 import { openFileIn } from '../providers';
-import { subjectsStore } from '../../subjects-store';
-import { byName, subjectTagActions } from './subjects';
+import { stashesStore } from '../../stashes-store';
+import { byName, stashTagActions } from './stashes';
 import { row, section } from './common';
 import { draggablePath, dropIntoFolder } from '../drag';
 import { CompareModal, conflictsStore, savedWhen } from '../../conflicts';
@@ -99,14 +99,14 @@ export function revealInHomebaseFiles(path: string): void { pendingFilesReveal =
 
 /**
  * The homebase's files and folders as they are on disk (the Files section of Homebase): everything, not only
- * the units. Folders first, A–Z; Enter opens a file or opens and closes a folder; → for actions, including
- * marking a folder as a subject (unit) or topic. N and F on a row make a new note or folder there (in a folder
+ * the stashes. Folders first, A–Z; Enter opens a file or opens and closes a folder; → for actions, including
+ * marking a folder as a stash or topic. N and F on a row make a new note or folder there (in a folder
  * row's folder, beside a file); hints beside the section's heading show those keys and, clicked, make one where the
  * highlight is (the top of the tree when nothing is highlighted).
  */
 export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set<string>, root: TFolder = app.vault.getRoot(), showKeys = true): void {
 	parent.addClass('jetty-tree');
-	const store = subjectsStore(app);
+	const store = stashesStore(app);
 	/** New note in `folder`: the name first (the same dialog as Ctrl+N, with the place chosen). */
 	const newNote = (folder: TFolder) => {
 		jetty.close();
@@ -185,7 +185,7 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 				actions: () => [
 					{ title: 'New note here (N)', icon: 'square-pen', run: () => newNote(f) },
 					{ title: 'New folder here (F)', icon: 'folder-plus', run: () => newFolder(f) },
-					...subjectTagActions(app, f), ...common(f),
+					...stashTagActions(app, f), ...common(f),
 				],
 			});
 			r.setAttribute('aria-expanded', String(expanded));

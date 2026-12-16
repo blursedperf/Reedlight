@@ -17,7 +17,7 @@ final class HomebaseFSTests: XCTestCase {
 		}
 		try "# Welcome".write(to: root.appendingPathComponent("Welcome.md"), atomically: true, encoding: .utf8)
 		try "duty".write(to: root.appendingPathComponent("Torts/Negligence/Duty of care.md"), atomically: true, encoding: .utf8)
-		try "{}".write(to: root.appendingPathComponent(".fen/subjects.json"), atomically: true, encoding: .utf8)
+		try "{}".write(to: root.appendingPathComponent(".fen/stashes.json"), atomically: true, encoding: .utf8)
 		try "secret".write(to: outside.appendingPathComponent("secret.md"), atomically: true, encoding: .utf8)
 		try FileManager.default.createSymbolicLink(at: root.appendingPathComponent("Escape"), withDestinationURL: outside)
 		try FileManager.default.createSymbolicLink(at: root.appendingPathComponent("Dangling.md"), withDestinationURL: outside.appendingPathComponent("not-yet.md"))
@@ -82,7 +82,7 @@ final class HomebaseFSTests: XCTestCase {
 	func testStatAndExists() throws {
 		XCTAssertEqual(try fs.stat("Torts")?.type, "folder")
 		XCTAssertNil(try fs.stat("Missing.md"))
-		XCTAssertTrue(try fs.exists(".fen/subjects.json"))
+		XCTAssertTrue(try fs.exists(".fen/stashes.json"))
 		XCTAssertFalse(try fs.exists("Missing.md"))
 	}
 
@@ -177,10 +177,10 @@ final class HomebaseFSTests: XCTestCase {
 	}
 
 	func testSettingsInFenStayLastWriteWins() throws {
-		_ = try fs.read(".fen/subjects.json")
-		try changeOnDisk(".fen/subjects.json", "{\"other\":1}")
-		try fs.write(".fen/subjects.json", Data("{}".utf8))
-		XCTAssertEqual(try text(".fen/subjects.json"), "{}")
+		_ = try fs.read(".fen/stashes.json")
+		try changeOnDisk(".fen/stashes.json", "{\"other\":1}")
+		try fs.write(".fen/stashes.json", Data("{}".utf8))
+		XCTAssertEqual(try text(".fen/stashes.json"), "{}")
 	}
 
 	func testTheGuardFollowsRenamesAndForgetsRemovals() throws {

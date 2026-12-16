@@ -589,7 +589,7 @@ export interface AppConfig {
 	jettyPlank: string;
 	/** The first-run hint ("Press the Jetty key for everything") was seen. */
 	jettyHintSeen: boolean;
-	/** Notes pinned in the Subjects plank (paths). */
+	/** Notes pinned in the Stashes plank (paths). */
 	pinnedNotes: string[];
 	/** Lock the homebase after this many idle minutes (0: never). */
 	lockIdleMinutes: number;

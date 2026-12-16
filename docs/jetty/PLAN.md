@@ -47,7 +47,7 @@ Goal: understand what exists before changing it.
 - Inventory all existing commands, keyboard shortcuts, search features and the plugin API.
 - Write `docs/jetty/inventory.md` with a parity table: existing feature | where it lives now | new home
   (Jetty plank or command) | planned improvement.
-- Find out how notes are organised on disk (folders, frontmatter or tags) so the Units plank can be mapped onto it.
+- Find out how notes are organised on disk (folders, frontmatter or tags) so the Stashes plank can be mapped onto it.
 
 🛑 Checkpoint 0: present the inventory and parity table, and list any open questions.
 
@@ -87,7 +87,7 @@ Behaviour:
 - A thin handle at the top of the window, with a "⌘K" hint, opens it with the mouse.
 
 Input prefixes: (none) search everything (notes, headings, commands, authorities); `>` commands; `@`
-authorities; `#` units, topics and tags; `/` headings in the current note; `?` shortcut help.
+authorities; `#` stashes, topics and tags; `/` headings in the current note; `?` shortcut help.
 
 Planks: Mod+1 to Mod+6 switch planks (order from Phase 4). Tab / Shift+Tab move between the input line, the
 results list and the plank actions.
@@ -107,8 +107,8 @@ Accessibility: dialog, combobox and listbox ARIA roles; result counts announced;
 
 ## Phase 3: Unified search
 
-- Providers: notes (titles and full text), headings, commands, authorities, units and tags, settings, plugin providers.
-- Ranking combines fuzzy matching, recency and frequency of use, and context (items from the current unit rank higher).
+- Providers: notes (titles and full text), headings, commands, authorities, stashes and tags, settings, plugin providers.
+- Ranking combines fuzzy matching, recency and frequency of use, and context (items from the current stash rank higher).
 - Results grouped by type, a few items per group, with "show all" for each.
 - The index is local and updated as notes change, and follows the security rules above.
 - A benchmark using a generated 10,000-note fixture.
@@ -126,11 +126,11 @@ must end up in a plank or a command.
   Tas, ACT, NT).
 - **Outline (Mod+2):** headings, plus case brief fields (Facts, Issues, Held, Ratio, Obiter) when the note is a
   case brief. Alt+↑/↓ move a section; Alt+←/→ promote or demote a heading.
-- **Units (Mod+3):** subjects, then topics, then notes, plus recent and pinned notes. Create, rename, move and
-  archive notes from the keyboard. Data model ready for subjects/topics to become clients/matters later.
+- **Stashes (Mod+3):** stashes, then topics, then notes, plus recent and pinned notes. Create, rename, move and
+  archive notes from the keyboard. Data model ready for stashes/topics to become clients/matters later.
 - **Cite (Mod+4):** an AGLC citation builder in its own formatter module that can support more than one edition,
   starting with AGLC4. Footnotes, Ibid and cross-references (above n, n X) handled automatically.
-  Fixture-based unit tests with original fixtures marked `// VERIFY against AGLC`; no text copied from the guide.
+  Fixture-based stash tests with original fixtures marked `// VERIFY against AGLC`; no text copied from the guide.
 - **Vault (Mod+5):** lock status, lock now, lock/unlock a single note or notebook; encryption status; export
   with a confirmation step and an option to redact.
 - **Layout (Mod+6):** layout presets and open panes, and switching between them (Phase 5).
@@ -196,6 +196,6 @@ workspace and restored on launch. Dragging tabs to dock them is optional, only a
 
 - What's the default Jetty shortcut: Mod+K, or a double-tap of a modifier key?
 - Should Peek or Pinned be the default mode?
-- Are units and topics stored as folders, frontmatter or tags?
+- Are stashes and topics stored as folders, frontmatter or tags?
 - Is the "Classic sidebars" fallback needed for existing users?
 - Which planks should plugins be allowed to add, and should plugins be able to search locked content once it's unlocked?

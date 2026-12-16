@@ -29,7 +29,7 @@ has landed (its *Status* says *done*):
 | Its config folder | | `.fen/` | `.reedlight/` | `.obiterism/`, `.quire/` | 2.2, 4.6 | 2.2 done (old folders ignored) |
 | The tray | Jetty | `jetty` (`Jetty`, `jetty/`, `jetty-*` CSS, `app:jetty*`) | | Docket | 4.1 | done |
 | Its sections | plank | `plank` (`JettyPlank`, `registerJettyPlank`, `planks.json`) | | panel | 4.2 | done |
-| Top folders you mark | stash | `subject`, `unit` (`subjects.json`, `core:subjects`) | stash / `stash` (`stashes.json`, `core:stashes`) | subject, unit | 2.2, 4.3 | 2.2 done (`units.json`, `core:units` gone) |
+| Top folders you mark | stash | `stash` (`stashes.json`, `core:stashes`, `STASH_LABELS`) | | subject, unit | 2.2, 4.3 | done |
 | The tasks plugin | Task Docket | `task-docket` | Tasks / `tasks` | | 4.5 | to do |
 | Locked notes | | `fen-locked`, AAD `fen-note-v3` | `reedlight-locked`, AAD `reedlight-note-v1` (one format) | the v1 and v2 formats | 2.3, 4.6 | 2.3 done (only the current format is read) |
 | Linux package and command | | `fen` | `reedlight` | `quire`, `docketeer`, `caselore`, `obiterism` | 2.6, 5.2 | 2.6 done (no replaces list) |

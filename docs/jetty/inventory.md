@@ -27,7 +27,7 @@ tiled tabs replace the sidebars. Written for Checkpoint 0 of `docs/jetty/PLAN.md
 - **Attachments**: `attachments/` by default (setting).
 - **App state**: `.fen/` (app.json, workspace.json, hotkeys.json, dictionary.txt, plugins.json, plugin data,
   themes, snippets); AGLC4 history in `.aglc-history/`.
-- **No concept of subjects, topics or units yet**, and **no locking or encryption** of any kind.
+- **No concept of stashes or topics yet**, and **no locking or encryption** of any kind.
 
 ## 3. Sidebars and chrome
 
@@ -102,13 +102,13 @@ suggestions; Enter/Escape footnote return (AGLC4).
 
 | Existing feature | Where it lives now | New home | Planned improvement |
 |---|---|---|---|
-| File tree, open, new note/folder | Files sidebar | **Units** plank (Mod+3) + commands | Subjects → topics → notes; recent and pinned; all from the keyboard |
-| Rename, move, copy, delete, show in folder | Files context menu, commands | Units plank actions (→ / Mod+.) + `core.note.*` commands | Same actions on any search result |
-| Drag to move, drag into editor to link | Files sidebar | Units plank "move to…" action; Shift+Enter "insert link" | Keyboard equivalent for both |
+| File tree, open, new note/folder | Files sidebar | **Stashes** plank (Mod+3) + commands | Stashes → topics → notes; recent and pinned; all from the keyboard |
+| Rename, move, copy, delete, show in folder | Files context menu, commands | Stashes plank actions (→ / Mod+.) + `core.note.*` commands | Same actions on any search result |
+| Drag to move, drag into editor to link | Files sidebar | Stashes plank "move to…" action; Shift+Enter "insert link" | Keyboard equivalent for both |
 | Plugin file actions (version history, export, import Word) | `file-menu` event in Files | Result actions (`registerResultAction`) | Available from search results, not only the tree |
 | Full-text search | Search sidebar | Jetty input (no prefix) | Indexed, ranked, grouped by type; locked notes excluded |
-| Tags | Tags sidebar | `#` prefix and Units plank | Combined with units and topics |
-| Backlinks, unlinked mentions | Right sidebar | Result actions on a note ("Show links to…") + Units/Authorities | Also "every note citing this authority" |
+| Tags | Tags sidebar | `#` prefix and Stashes plank | Combined with stashes and topics |
+| Backlinks, unlinked mentions | Right sidebar | Result actions on a note ("Show links to…") + Stashes/Authorities | Also "every note citing this authority" |
 | Outgoing links | Right sidebar | Result action; Outline plank section | — |
 | Outline | Right sidebar | **Outline** plank (Mod+2) and `/` prefix | Move sections, promote/demote; case-brief fields |
 | Page preview | AGLC4 view (right) | **Cite** plank (Mod+4) action or a pane (it is a view, so it can tile) | Open in a split from the Jetty |
@@ -161,8 +161,8 @@ suggestions; Enter/Escape footnote return (AGLC4).
 From the plan:
 1. Default Jetty shortcut: **Mod+K** (moving "Insert internal link" to another key), or a double-tap of a modifier?
 2. Default mode: **Peek** or **Pinned**?
-3. Units and topics: **folders**, **frontmatter** (`unit:`, `topic:`), or **tags**? (Recommendation:
-   folders for subjects/topics, since notes already live in folders and it maps cleanly to clients/matters
+3. Stashes and topics: **folders**, **frontmatter** (`stash:`, `topic:`), or **tags**? (Recommendation:
+   folders for stashes/topics, since notes already live in folders and it maps cleanly to clients/matters
    later, with a frontmatter override.)
 4. Is the **"Classic sidebars"** fallback needed? (Only you use Fen so far.)
 5. Which planks may plugins add, and may plugins search locked content once unlocked?
@@ -182,8 +182,8 @@ Every row of the parity table (§6), and where it is now reachable from the Jett
 
 | Existing feature | Status | In the Jetty |
 |---|---|---|
-| File tree, open, new note/folder | ✓ | Units (Mod+3): subjects → topics → notes; Enter opens, Mod/Alt+Enter splits; "New subject", "New note"; → on a folder: new note / new topic here |
-| Rename, move, copy, delete, show in folder | ✓ | → on any note (search results, Units, Links lists) and on folders; also commands (`>rename` …) |
+| File tree, open, new note/folder | ✓ | Stashes (Mod+3): stashes → topics → notes; Enter opens, Mod/Alt+Enter splits; "New stash", "New note"; → on a folder: new note / new topic here |
+| Rename, move, copy, delete, show in folder | ✓ | → on any note (search results, Stashes, Links lists) and on folders; also commands (`>rename` …) |
 | Drag to move, drag into editor to link | ✓ | "Move to…" action; Shift+Enter inserts `[[link]]` at the cursor |
 | Plugin file actions (version history, export, import Word) | ✓ | → on a note lists every plugin `file-menu` item (e.g. "Export to Word with AGLC4 footnotes") |
 | Full-text search | ✓ | Jetty input: "In notes" group, matched words marked (Phase 3) |

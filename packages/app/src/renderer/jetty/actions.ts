@@ -1,5 +1,5 @@
 /**
- * Actions on notes, wherever a note appears in the Jetty (search results, Subjects, Authorities): the
+ * Actions on notes, wherever a note appears in the Jetty (search results, Stashes, Authorities): the
  * file commands, pin and archive, links to and from the note, and every action plugins add to the file
  * menu (export to Word, version history …), so nothing that was a right-click away is out of reach.
  */

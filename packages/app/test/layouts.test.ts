@@ -14,7 +14,7 @@ describe('homebase layouts', () => {
 	it('Generic: Pond first, then Files and Folders and Layout, the rest hidden; it reads back as written', () => {
 		const g = genericPlanks();
 		expect(g.order).toEqual(['core:homebase', 'custom:files-and-folders', 'core:layout']);
-		expect(g.hidden.sort()).toEqual(['core:authorities', 'core:cite', 'core:outline', 'core:subjects']);
+		expect(g.hidden.sort()).toEqual(['core:authorities', 'core:cite', 'core:outline', 'core:stashes']);
 		expect(parsePlanksConfig(JSON.stringify(g))).toEqual(g);
 	});
 	it('a pond still in the old Generic order gets Pond first; an order chosen by hand is kept', () => {
@@ -48,7 +48,7 @@ const week: PlanksConfig = {
 		{ id: 'all', title: 'Everything', elements: [{ type: 'files', folder: '' }, { type: 'files', folder: 'Torts/Cases' }] },
 	],
 	order: ['custom:week', 'core:outline'],
-	hidden: ['core:cite', 'core:subjects'],
+	hidden: ['core:cite', 'core:stashes'],
 };
 
 describe('the welcome note', () => {

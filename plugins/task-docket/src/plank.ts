@@ -32,7 +32,7 @@ export interface PlankState {
 	status: StatusFilter;
 	sort: SortMode;
 	group: GroupMode;
-	/** Optional subject/folder filter ("": all). */
+	/** Optional folder filter ("": all). */
 	folder?: string;
 	/** Groups showing all their rows. */
 	expanded: Set<string>;

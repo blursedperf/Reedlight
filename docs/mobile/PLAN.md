@@ -109,7 +109,7 @@ packages/ios/
   src/
     boot.ts               entry: asks native for host info, installs window.fen, then import('/renderer.js')
     host.ts               HostBridge over webkit.messageHandlers.fen (request/reply), event subscriptions
-    host.test.ts          unit tests with a fake native side
+    host.test.ts          stash tests with a fake native side
   Fen/              Xcode project (universal iPhone + iPad)
     App/                  app lifecycle, scene, window, WKWebView setup
     Bridge/               message handler: dispatch by channel name, mirrors preload.ts
@@ -121,7 +121,7 @@ packages/ios/
 ```
 
 Add `packages/ios` to the root `workspaces`. Root `npm test` must still pass on Linux, so iOS's own test
-script runs the `src/` unit tests only. Xcode steps live behind `npm run build:xcode`, which exits with a
+script runs the `src/` stash tests only. Xcode steps live behind `npm run build:xcode`, which exits with a
 clear message off macOS.
 
 ### 2.3 Boot order
@@ -179,7 +179,7 @@ synchronously (`sendSync('host:info')`). On iOS:
   changed on disk since then is refused with error code `conflict`. The renderer then saves the editor's text
   as `<name> (conflict <date>).md` and shows a notice.
 - **Per-device layout:** save the pane layout to `workspace.ipad.json` or `workspace.iphone.json` when
-  `formFactor` is tablet or phone. On first open, fall back to reading `workspace.json`. Settings, units,
+  `formFactor` is tablet or phone. On first open, fall back to reading `workspace.json`. Settings, stashes,
   hotkeys and planks stay shared.
 
 ### 2.7 Offline enforcement on iOS

@@ -92,7 +92,7 @@ The **Stashes** plank lists the folders you mark as **stashes** and **topics**, 
 folders, attachments and scratch notes stay out of the way. Mark a folder with **→** on it, here or in Pond ›
 Files. Marks follow a folder that is renamed or moved, and the folders themselves are not changed.
 
-![The Stashes plank: the Torts stash, its Negligence topic and their notes](/screenshots/37-subjects-locked-note.png){.shot}
+![The Stashes plank: the Torts stash, its Negligence topic and their notes](/screenshots/37-stashes-locked-note.png){.shot}
 
 In the plank:
 

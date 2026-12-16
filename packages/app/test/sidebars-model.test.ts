@@ -30,29 +30,29 @@ describe('Jetty sidebar model', () => {
 
 	it('pins, moves across sides, selects, reorders, collapses and unpins planks cleanly', () => {
 		let cfg = emptySidebarsConfig();
-		cfg = pinPlankToSide(cfg, 'core:subjects', 'left');
-		expect(cfg.left.planks).toEqual(['core:subjects']);
-		expect(cfg.left.active).toBe('core:subjects');
-		expect(pinnedSideOf(cfg, 'core:subjects')).toBe('left');
+		cfg = pinPlankToSide(cfg, 'core:stashes', 'left');
+		expect(cfg.left.planks).toEqual(['core:stashes']);
+		expect(cfg.left.active).toBe('core:stashes');
+		expect(pinnedSideOf(cfg, 'core:stashes')).toBe('left');
 
 		cfg = pinPlankToSide(cfg, 'core:outline', 'left');
-		expect(cfg.left.planks).toEqual(['core:subjects', 'core:outline']);
+		expect(cfg.left.planks).toEqual(['core:stashes', 'core:outline']);
 		expect(cfg.left.active).toBe('core:outline');
 
-		cfg = reorderSidebarPlank(cfg, 'left', 'core:outline', 'core:subjects');
-		expect(cfg.left.planks).toEqual(['core:outline', 'core:subjects']);
+		cfg = reorderSidebarPlank(cfg, 'left', 'core:outline', 'core:stashes');
+		expect(cfg.left.planks).toEqual(['core:outline', 'core:stashes']);
 
 		cfg = toggleSidebarCollapsed(cfg, 'left');
 		expect(cfg.left.collapsed).toBe(true);
 
 		// Selecting a plank expands the collapsed sidebar.
-		cfg = selectSidebarPlank(cfg, 'left', 'core:subjects');
+		cfg = selectSidebarPlank(cfg, 'left', 'core:stashes');
 		expect(cfg.left.collapsed).toBe(false);
-		expect(cfg.left.active).toBe('core:subjects');
+		expect(cfg.left.active).toBe('core:stashes');
 
 		// Moving a plank to the right side removes it from the left side.
 		cfg = pinPlankToSide(cfg, 'core:outline', 'right');
-		expect(cfg.left.planks).toEqual(['core:subjects']);
+		expect(cfg.left.planks).toEqual(['core:stashes']);
 		expect(cfg.right.planks).toEqual(['core:outline']);
 		expect(pinnedSideOf(cfg, 'core:outline')).toBe('right');
 

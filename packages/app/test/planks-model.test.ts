@@ -10,7 +10,7 @@ describe('planks.json', () => {
 				{ type: 'files', folder: '/Torts/' },
 				{ type: 'section', plank: 'core:outline' },
 			] }],
-			order: ['core:subjects', 'custom:my-week', 'core:subjects'],
+			order: ['core:stashes', 'custom:my-week', 'core:stashes'],
 			hidden: ['core:cite'],
 		}));
 		expect(c.planks).toEqual([{ id: 'my-week', title: 'My week', icon: 'calendar', elements: [
@@ -19,7 +19,7 @@ describe('planks.json', () => {
 			{ type: 'files', folder: 'Torts' },
 			{ type: 'section', plank: 'core:outline' },
 		] }]);
-		expect(c.order).toEqual(['core:subjects', 'custom:my-week']);
+		expect(c.order).toEqual(['core:stashes', 'custom:my-week']);
 		expect(c.hidden).toEqual(['core:cite']);
 	});
 	it('leaves out what it does not understand, and survives a broken file', () => {

@@ -24,7 +24,7 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 5. **The Jetty opens with Mod+P**, taking over the command palette's key; the palette lives on as the `>`
    prefix. Peek/Pinned switching moves from Mod+Shift+K to **Mod+Shift+P**. "Insert internal link" keeps Mod+K.
 6. **Peek is the default mode.**
-7. **Units are folders**: subjects and topics are folders in the homebase (a frontmatter override may come
+7. **Stashes are folders**: stashes and topics are folders in the homebase (a frontmatter override may come
    later). Ready to become clients and matters.
 8. **The "Classic sidebars" fallback stays**, as a setting, as long as it does not add much overhead.
 9. **Plugins may add Jetty planks, and views in tabs or splits** (existing `registerView`). Whether plugins
@@ -97,20 +97,20 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
     and follows every create, change, rename and delete. Locked notes are never added (`app.isLocked`).
 30. **Full text matches every word as a prefix** (the last word is usually half typed). Results show the line
     of the first match with the words marked. Ranking: a cheap score for every match (use, same folder or
-    unit, name matching), then the costly checks (whole phrase present, match near the top) for the best
+    stash, name matching), then the costly checks (whole phrase present, match near the top) for the best
     300 only, which keeps keystrokes inside the budget when thousands of notes match.
 31. **Use is recorded in `.fen/usage.json`**: note paths and command ids with a count and the last time,
     no note text. Frecency halves every week. This is on disk like `workspace.json` (which already lists
     open notes); the locking phase must decide whether locked notes' paths may appear there.
-32. **Context**: notes in the same folder as the open note rank higher than notes in the same unit (top
-    folder), which rank higher than the rest, per decision 7 (units are folders).
+32. **Context**: notes in the same folder as the open note rank higher than notes in the same stash (top
+    folder), which rank higher than the rest, per decision 7 (stashes are folders).
 33. **Groups**: Notes (names), Headings (all notes), Commands, In notes (full text), Settings; `/` still
     searches only the open note's headings. The unprefixed search shows up to five of each group, with a
     "Show all N" row; choosing it lists that group alone (up to 200) and Esc returns. Providers may return
     only their best results with `totals`, so counts are right without building every result.
 34. **Settings search** draws each settings page off screen once per session, when the Jetty first opens,
     and matches names (descriptions only for close matches).
-35. **Benchmark**: `scripts/fixture.mjs` generates a deterministic homebase (10,000 notes, 22 MB, subject
+35. **Benchmark**: `scripts/fixture.mjs` generates a deterministic homebase (10,000 notes, 22 MB, stash
     and topic folders). `npm test` includes an index benchmark (90% of keystrokes under 16 ms); `npm run
     bench` runs the app on the fixture and checks all three budgets. CI runs it and reports, without failing
     the build, since shared machines vary.
@@ -149,9 +149,9 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
     note's last footnote. The plugin's "Tidy footnotes" renumbers when references are out of order.
 43. **Outline edits** move or re-level whole sections (with their subheadings) as one undo step. A note is a
     case brief when `type: case-brief`, a `case-brief` tag, or three of the five field headings.
-44. **Units**: pinned notes are `pinnedNotes` in app.json (paths, followed on rename, dropped on delete);
-    "Archive note" moves a note to `Archive/<its path>` (`archiveFolder` setting), listed last in Units. The
-    words "Subject" and "Topic" live in one place (`UNIT_LABELS`) for clients and matters later.
+44. **Stashes**: pinned notes are `pinnedNotes` in app.json (paths, followed on rename, dropped on delete);
+    "Archive note" moves a note to `Archive/<its path>` (`archiveFolder` setting), listed last in Stashes. The
+    words "Stash" and "Topic" live in one place (`STASH_LABELS`) for clients and matters later.
 45. **Export** (Homebase plank) writes Markdown or HTML to `Exports/` in the homebase after a dialog that says
     exactly what will be written, with options to drop comments and properties and to black out listed names
     or phrases (█). Nothing leaves the computer.
@@ -220,7 +220,7 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
     | Show outline | Jetty, Outline plank (Mod+2) |
     | Show tags | Jetty with `#` |
     | Show backlinks / outgoing links | Jetty list "Links to …" / "Links from …" for the open note |
-    | Reveal current file in navigation | Jetty, Units plank (opens the way to the note) |
+    | Reveal current file in navigation | Jetty, Stashes plank (opens the way to the note) |
     | Toggle left / right sidebar, Collapse all folders | Unavailable (no sidebars); removed with the code |
     | Status bar sidebar button | Status bar Jetty button |
 
@@ -241,7 +241,7 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
     backlinks, outgoing links, reveal file), plus a new "Show mentions of this note"; names now say what they do
     ("Find a note", "Show links to this note"). Mod+O and Mod+Shift+F keep working.
 70. **The quick switcher could create a note**; the Jetty now offers "Create note “…”" when no note has exactly
-    that name. "#" folder results open Units at that folder; tag results list the notes with that tag
+    that name. "#" folder results open Stashes at that folder; tag results list the notes with that tag
     (including nested tags).
 
 ## Phase 7
@@ -257,7 +257,7 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 74. **Security checks**: the smoke homebase holds a private phrase, and the test types a private search; the
     main process fails the run if any console message contains either, or the note's path (`logsClean`). A
     check locks a note (through `app.isLocked`, as the locking phase will) and confirms it is absent from name,
-    full-text, heading, `@` and `#` results and from Units, and that its own planks say it is locked. The
+    full-text, heading, `@` and `#` results and from Stashes, and that its own planks say it is locked. The
     no-network audit and the run-time request blocking are unchanged.
 75. **Accessibility checks** (automated): the Jetty is a labelled dialog; the input a combobox controlling a
     listbox with a valid active option; options have the option role; tabs are a tablist with one selected; a
@@ -266,16 +266,16 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 76. **Budgets with 10,000 notes** (`npm run bench`, this machine): the Jetty opens in about 2 ms, keystrokes
     take a median of 6 ms (90 % under 12 ms, worst 14 ms), a split about 9 ms; CI reports the same checks.
 
-## After 0.5.0: Units and note creation (user feedback)
+## After 0.5.0: Stashes and note creation (user feedback)
 
-78. **Names first.** "New note" (Mod+N, Units, N on a row) opens one dialog: the name, then the place (a
-    subject or topic; the open note's folder unless another was chosen). Enter creates it. No "Untitled" note
+78. **Names first.** "New note" (Mod+N, Stashes, N on a row) opens one dialog: the name, then the place (a
+    stash or topic; the open note's folder unless another was chosen). Enter creates it. No "Untitled" note
     to rename afterwards. A note that already exists by that name is opened instead.
-79. **Creating in a chosen place**: N on any Units row makes a note in that folder (a note row: its folder),
-    T a topic there (at the top: a subject); every opened folder ends with "+ New note in …"; "+ New subject"
+79. **Creating in a chosen place**: N on any Stashes row makes a note in that folder (a note row: its folder),
+    T a topic there (at the top: a stash); every opened folder ends with "+ New note in …"; "+ New stash"
     closes the list. "Create note “X”" in search says where it will go, and → lists every other place.
-80. **Subjects and topics are explained once** at the top of Units (with the keys); folder rows show an arrow
-    (open or closed) and their note count instead of a "Subject"/"Topic" label on every row. The attachments
+80. **Stashes and topics are explained once** at the top of Stashes (with the keys); folder rows show an arrow
+    (open or closed) and their note count instead of a "Stash"/"Topic" label on every row. The attachments
     folder is not listed (it holds pasted files, not notes).
 81. **Sorting stays A–Z** (the user's choice), now ignoring case and with numbers in order ("Week 2" before
     "Week 10"); folders before notes.
@@ -292,14 +292,14 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
     and on sleep or screen lock, each can be turned off; always locked after Fen closes (turning that off
     would need the key on disk, through the system keychain, which was not chosen). Design: `locking.md`.
 86. **A locked note keeps its file name and `.md`**, with a readable header for other apps and the ciphertext
-    in a comment (AES-256-GCM, fresh IV per write). Links, folders and Units keep working; names stay visible.
+    in a comment (AES-256-GCM, fresh IV per write). Links, folders and Stashes keep working; names stay visible.
 87. **Encryption sits under the vault** (`Vault.crypt`): reads of a sealed note decrypt or throw `LockedError`;
     writes to a locked note (or a note in a locked folder) are sealed. Plugins using the vault get the same.
     Writing straight through `vault.adapter` bypasses it (documented).
 88. **Locking clears memory**: tabs of locked notes are saved and closed, then their text, links, search index
     entries and usage are dropped. **Unlocking** reads them again. Fen starts locked and does not reopen
     locked notes' tabs at start.
-89. **While locked**, Units lists locked notes by name with a lock (Enter asks for the passphrase, no actions);
+89. **While locked**, Stashes lists locked notes by name with a lock (Enter asks for the passphrase, no actions);
     search, Authorities, links, mentions, embeds and the usage record show nothing of them. Opening one asks
     for the passphrase; without it nothing opens.
 90. **Plugins may read unlocked notes** through the vault (that is how they work on them); `app.isEncrypted`
@@ -320,12 +320,12 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 
 ## Jetty review (before 0.6.0)
 
-93. **Walking through the Jetty as a new user** found: typing a subject's name ("torts") offered only to
-    create a note (subjects were only under `#`); notes matched by name were listed again under "In notes"
+93. **Walking through the Jetty as a new user** found: typing a stash's name ("torts") offered only to
+    create a note (stashes were only under `#`); notes matched by name were listed again under "In notes"
     with a blank line; the full command list was one A–Z jumble with plugin commands first; a plugin's ribbon
     buttons duplicated its own commands; headings said "# in …"; places read "Torts/Negligence".
-94. **Now**: the plain search lists subjects and topics (a name containing what was typed, with their note
-    count including topics; Enter shows them in Units) right after notes; a note appears once; ">" alone
+94. **Now**: the plain search lists stashes and topics (a name containing what was typed, with their note
+    count including topics; Enter shows them in Stashes) right after notes; a note appears once; ">" alone
     shows "Recently used" then commands by section; authorities and note text come before commands (which
     are a ">" away); ribbon-made commands are dropped when the plugin has the same command (compared without
     the plugin's name); headings read "in <note>" and places "Torts / Negligence".
@@ -336,14 +336,14 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
     the first row of a plank. Results no longer wrap from the top to the bottom.
 96. **← and → switch planks** when nothing is typed (with text, they move the caret as usual); in the plank
     tabs they did already.
-97. **Delete (⌘⌫ on macOS) and F2 on a Units row** delete or rename that note or folder. They are Jetty-only
+97. **Delete (⌘⌫ on macOS) and F2 on a Stashes row** delete or rename that note or folder. They are Jetty-only
     commands, so they never act while typing in the search. Deleting a folder says how many notes it holds;
     locked notes are only deleted with the homebase unlocked. After a confirmation closes, the keyboard goes
     to the row where the deleted one was.
 98. **The Jetty follows the homebase**: notes and folders made, renamed, moved or deleted while it is open
-    show at once (results and planks redraw, keeping the keyboard where it was). Before, Units stayed as it
+    show at once (results and planks redraw, keeping the keyboard where it was). Before, Stashes stayed as it
     was until reopened.
-99. **Checked, no change needed**: after creating a note (search, Mod+N or Units) or opening one, the keyboard
+99. **Checked, no change needed**: after creating a note (search, Mod+N or Stashes) or opening one, the keyboard
     is in that note's editor.
 
 ## The note's name as its title (user request, 0.7.1)

@@ -268,12 +268,12 @@ export async function runExampleCheck(app: App): Promise<void> {
 		await sleep(80);
 		return opened ? true : 'the planner did not open';
 	});
-	await check('Subjects: Biology, History and Law', async () => {
-		jetty.open({ plank: 'core:subjects' });
+	await check('Stashes: Biology, History and Law', async () => {
+		jetty.open({ plank: 'core:stashes' });
 		const ok = await until(() => { const t = document.querySelector('.jetty-plank')?.textContent ?? ''; return ['Biology', 'History', 'Law'].every((n) => t.includes(n)); }, 4000);
-		await shot('subjects');
+		await shot('stashes');
 		jetty.close(true);
-		return ok ? true : 'subjects not listed';
+		return ok ? true : 'stashes not listed';
 	});
 	await check('Law: AGLC4 finds the mistake made on purpose in the essay', async () => {
 		await open('Law/Negligence essay.md');

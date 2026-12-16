@@ -99,13 +99,13 @@ The homebase's name at the left of the status bar opens the same list.
 Lock a note or folder from its actions (→ in the Jetty), or with "Lock note" / "Lock folder". Unlock by
 opening a locked note, from the status bar lock, or with "Unlock".
 
-## In Subjects
+## In Stashes
 
 In **Homebase › Files**, N and F on a row make a new note or folder there, and opened folders end with *+ New note* and *+ New folder*.
 
-Subjects lists the folders marked as subjects and topics, with their notes; an opened subject ends with "+ New note" and "+ New topic". Mark a folder with → on it, here
+Stashes lists the folders marked as stashes and topics, with their notes; an opened stash ends with "+ New note" and "+ New topic". Mark a folder with → on it, here
 or in **Homebase › Files**, which lists every file and folder in the homebase. Marks are kept in
-`.fen/subjects.json`; the folders themselves are not changed.
+`.fen/stashes.json`; the folders themselves are not changed.
 
 | Keys | Action |
 |---|---|

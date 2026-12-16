@@ -3,7 +3,7 @@
 **Names: read [`docs/names.md`](docs/names.md) first.** One name per thing, the same in the UI and the code, and no
 aliases or migrations for old names (decided 2026-12-16; the owner is the only user and starts fresh). The renames
 are under way in the order of [`REFACTOR_PLAN.md`](REFACTOR_PLAN.md): until a name's step has landed, code keeps its
-current code name (`fen`, `homebase`, `subject`) and text people read uses the visible name
+current code name (`fen`, `homebase`) and text people read uses the visible name
 (Reedlight, the Jetty, planks, stashes, and *pond* until troves land in step 4.4). Don't add compatibility code for
 old names, and don't remove the existing shims outside the plan's steps.
 

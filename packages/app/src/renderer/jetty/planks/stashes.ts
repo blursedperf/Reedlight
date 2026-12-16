@@ -1,35 +1,35 @@
 /**
- * Subjects (Mod+4 in the Legal layout; "units" in the code): pinned and recent notes, then the folders tagged as subjects and topics, each with
- * its notes, A–Z (numbers in order). Tags are kept in .fen/subjects.json (subjects-store.ts); other folders are
+ * Stashes (Mod+4 in the Legal layout): pinned and recent notes, then the folders tagged as stashes and topics, each with
+ * its notes, A–Z (numbers in order). Tags are kept in .fen/stashes.json (stashes-store.ts); other folders are
  * not shown here (Homebase › Files lists everything). Enter opens a note, or opens and closes a folder (the arrow shows
  * which). On a row, N makes a new note there and T a new topic, both asking for the name first; each
- * opened folder ends with "+ New note" (and a subject with "+ New topic"); → offers renaming, moving, pinning, archiving and deleting. The
+ * opened folder ends with "+ New note" (and a stash with "+ New topic"); → offers renaming, moving, pinning, archiving and deleting. The
  * archive folder is listed last.
  *
- * Words for the levels live in UNIT_LABELS so subjects and topics can become clients and matters.
+ * Words for the levels live in STASH_LABELS so stashes and topics can become clients and matters.
  */
 import { type App, type JettyPlank, Notice, TFile, TFolder } from '@fen/api';
 import type { ActionItem, Jetty } from '../jetty';
 import { archiveRoot, isArchived, noteActions, pluginFileActions } from '../actions';
 import { NameModal, NewNoteModal, notePlaces, placeName } from '../../dialogs';
 import { openFileIn } from '../providers';
-import { subjectsStore } from '../../subjects-store';
-import { type UnitKind, suggestedUnitTags, unitChildren, unitRoots } from '../../subjects-model';
+import { stashesStore } from '../../stashes-store';
+import { type StashKind, suggestedStashTags, stashChildren, stashRoots } from '../../stashes-model';
 import { empty, row, section } from './common';
 import { draggablePath, dropIntoFolder } from '../drag';
 
-export const UNIT_LABELS = { level1: 'Stash', level2: 'Topic', plural1: 'Stashes' };
+export const STASH_LABELS = { level1: 'Stash', level2: 'Topic', plural1: 'Stashes' };
 
-/** A folder to open the way to next time Subjects is drawn (from a "#" folder result). */
+/** A folder to open the way to next time Stashes is drawn (from a "#" folder result). */
 let pendingReveal: string | null = null;
-export function revealInSubjects(path: string): void { pendingReveal = path; }
+export function revealInStashes(path: string): void { pendingReveal = path; }
 
 /** A–Z, ignoring case, with numbers in order ("Week 2" before "Week 10"). */
 export function byName(a: { name: string }, b: { name: string }): number {
 	return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
 }
 
-export function subjectsPlank(app: App, jetty: Jetty): JettyPlank {
+export function stashesPlank(app: App, jetty: Jetty): JettyPlank {
 	const open = new Set<string>();
 	const archive = () => archiveRoot(app);
 
@@ -39,20 +39,20 @@ export function subjectsPlank(app: App, jetty: Jetty): JettyPlank {
 		new NewNoteModal(app, folder, notePlaces(app, archive())).open();
 	};
 
-	/** New topic (folder) in `folder`, or a new subject at the top; opened in Subjects afterwards. */
+	/** New topic (folder) in `folder`, or a new stash at the top; opened in Stashes afterwards. */
 	const newTopic = (folder: TFolder) => {
-		const label = (folder.isRoot() ? UNIT_LABELS.level1 : UNIT_LABELS.level2).toLowerCase();
+		const label = (folder.isRoot() ? STASH_LABELS.level1 : STASH_LABELS.level2).toLowerCase();
 		new NameModal(app, folder.isRoot() ? `New ${label}` : `New ${label} in ${placeName(folder)}`, '', 'Create', (name) => {
 			const n = name.trim();
 			if (!n) return;
 			if (/[\\/:]/.test(n)) { new Notice('A name cannot contain / \\ or :'); return; }
 			const path = folder.isRoot() ? n : `${folder.path}/${n}`;
 			app.vault.createFolder(path).then(async () => {
-				// Made here, so it is a unit: a subject at the top, a topic inside another.
-				await subjectsStore(app).set(path, folder.isRoot() ? 'subject' : 'topic');
+				// Made here, so it is a stash: a stash at the top, a topic inside another.
+				await stashesStore(app).set(path, folder.isRoot() ? 'stash' : 'topic');
 				if (!folder.isRoot()) open.add(folder.path);
 				open.add(path);
-				jetty.showPlank('core:subjects');
+				jetty.showPlank('core:stashes');
 			}).catch((e: unknown) => new Notice(e instanceof Error ? e.message : String(e)));
 		}).open();
 	};
@@ -64,8 +64,8 @@ export function subjectsPlank(app: App, jetty: Jetty): JettyPlank {
 		};
 		const list = [
 			{ title: 'New note here (N)', icon: 'square-pen', run: () => newNote(folder) },
-			{ title: `New ${UNIT_LABELS.level2.toLowerCase()} here (T)`, icon: 'folder-plus', run: () => newTopic(folder) },
-			...subjectTagActions(app, folder),
+			{ title: `New ${STASH_LABELS.level2.toLowerCase()} here (T)`, icon: 'folder-plus', run: () => newTopic(folder) },
+			...stashTagActions(app, folder),
 			cmd('app:lock-folder', 'Lock folder', { folder }),
 			cmd('app:remove-folder-lock', 'Remove folder lock', { folder }),
 			cmd('app:rename-file', 'Rename…', { file: folder }),
@@ -107,36 +107,36 @@ export function subjectsPlank(app: App, jetty: Jetty): JettyPlank {
 		return r;
 	};
 
-	/** A tagged folder's row; opened, its tagged folders, then its notes, then "+ New note" (and, in a subject, "+ New topic"). */
-	const unitRow = (parent: HTMLElement, folder: TFolder, level: number) => {
-		const store = subjectsStore(app);
+	/** A tagged folder's row; opened, its tagged folders, then its notes, then "+ New note" (and, in a stash, "+ New topic"). */
+	const stashRow = (parent: HTMLElement, folder: TFolder, level: number) => {
+		const store = stashesStore(app);
 		const expanded = open.has(folder.path);
 		const r = row(parent, jetty, folder.name, () => { if (expanded) open.delete(folder.path); else open.add(folder.path); void jetty.refreshPlank(); }, {
-			icon: expanded ? 'chevron-down' : 'chevron-right', level, badge: `${app.lock.isFolderLocked(folder) ? 'locked · ' : ''}${unitNoteCount(app, folder)}`, actions: () => folderActions(folder), cls: 'jetty-folder',
+			icon: expanded ? 'chevron-down' : 'chevron-right', level, badge: `${app.lock.isFolderLocked(folder) ? 'locked · ' : ''}${stashNoteCount(app, folder)}`, actions: () => folderActions(folder), cls: 'jetty-folder',
 		});
 		r.setAttribute('aria-expanded', String(expanded));
 		r.dataset.path = folder.path;
-		r.dataset.unit = store.kind(folder.path) ?? '';
+		r.dataset.stash = store.kind(folder.path) ?? '';
 		draggablePath(r, folder.path);
 		dropIntoFolder(r, app, folder.path);
 		keys(r, folder);
 		if (!expanded) return;
-		for (const p of unitChildren(store.tags, folder.path).map((x) => app.vault.getFolderByPath(x)).filter((f): f is TFolder => !!f).sort(byName)) unitRow(parent, p, level + 1);
+		for (const p of stashChildren(store.tags, folder.path).map((x) => app.vault.getFolderByPath(x)).filter((f): f is TFolder => !!f).sort(byName)) stashRow(parent, p, level + 1);
 		const notes = folder.children.filter((c): c is TFile => c instanceof TFile && c.extension === 'md').sort((a, b) => byName({ name: a.basename }, { name: b.basename }));
 		for (const f of notes) noteRow(parent, f, level + 1);
 		// The + rows say what they make, not where: their indent puts them in the folder (a long name would crowd them).
 		const add = row(parent, jetty, 'New note', () => newNote(folder), { icon: 'plus', level: level + 1, cls: 'is-command', label: `New note in ${folder.name}` });
 		keys(add, folder);
 		dropIntoFolder(add, app, folder.path);
-		if (store.kind(folder.path) === 'subject') {
-			const addTopic = row(parent, jetty, `New ${UNIT_LABELS.level2.toLowerCase()}`, () => newTopic(folder), { icon: 'folder-plus', level: level + 1, cls: 'is-command', label: `New ${UNIT_LABELS.level2.toLowerCase()} in ${folder.name}` });
+		if (store.kind(folder.path) === 'stash') {
+			const addTopic = row(parent, jetty, `New ${STASH_LABELS.level2.toLowerCase()}`, () => newTopic(folder), { icon: 'folder-plus', level: level + 1, cls: 'is-command', label: `New ${STASH_LABELS.level2.toLowerCase()} in ${folder.name}` });
 			keys(addTopic, folder);
 		}
 	};
 
 	/** Folders as they are (for the archive): every folder and note inside `items`. */
 	const folderTree = (parent: HTMLElement, items: TFolder['children'], level: number) => {
-		// The attachments folder (pictures and files pasted into notes) is not a subject.
+		// The attachments folder (pictures and files pasted into notes) is not a stash.
 		const attachments = String(app.config.attachmentFolder ?? '').replace(/^\/+|\/+$/g, '');
 		const folders = items.filter((c): c is TFolder => c instanceof TFolder && !c.name.startsWith('.') && !(attachments && !attachments.startsWith('.') && c.path === attachments)).sort(byName);
 		// Locked notes are listed by name, with a lock: Enter asks for the passphrase. Nothing else of them shows.
@@ -160,14 +160,14 @@ export function subjectsPlank(app: App, jetty: Jetty): JettyPlank {
 	};
 
 	return {
-		id: 'core:subjects', title: UNIT_LABELS.plural1, icon: 'folders', order: 3, source: 'core',
+		id: 'core:stashes', title: STASH_LABELS.plural1, icon: 'folders', order: 3, source: 'core',
 		render: (el) => {
 			const active = app.workspace.getActiveFile();
 			// Open the way to the open note, and to a folder chosen from a "#" result.
 			if (active) { const parts = active.path.split('/'); for (let i = 1; i < parts.length; i++) open.add(parts.slice(0, i).join('/')); }
 			if (pendingReveal) { const parts = pendingReveal.split('/'); for (let i = 1; i <= parts.length; i++) open.add(parts.slice(0, i).join('/')); pendingReveal = null; }
 
-			const store = subjectsStore(app);
+			const store = stashesStore(app);
 
 			const pinned = (app.config.pinnedNotes ?? []).map((p) => app.vault.getFileByPath(p)).filter((f): f is TFile => !!f && !app.isLocked(f));
 			if (pinned.length) {
@@ -181,7 +181,7 @@ export function subjectsPlank(app: App, jetty: Jetty): JettyPlank {
 			}
 
 			const root = app.vault.getRoot();
-			const sec = section(el, UNIT_LABELS.plural1);
+			const sec = section(el, STASH_LABELS.plural1);
 			sec.addClass('jetty-tree');
 			if (!store.loaded) empty(sec, 'Loading…');
 			else if (store.isEmpty) {
@@ -189,14 +189,14 @@ export function subjectsPlank(app: App, jetty: Jetty): JettyPlank {
 				const suggested = suggestedTags(app);
 				const n = Object.keys(suggested).length;
 				if (n) {
-					empty(sec, `This plank shows the folders you mark as ${UNIT_LABELS.plural1.toLowerCase()} and ${UNIT_LABELS.level2.toLowerCase()}s. None are marked yet.`);
-					row(sec, jetty, `Mark my folders: top folders as ${UNIT_LABELS.plural1.toLowerCase()}, folders inside them as ${UNIT_LABELS.level2.toLowerCase()}s`, () => { void store.replace(suggested); }, { icon: 'wand', tip: `${n} folder${n === 1 ? '' : 's'}; change any later with → on it`, cls: 'is-command' });
-				} else empty(sec, `No ${UNIT_LABELS.plural1.toLowerCase()} yet. Make one, then notes in it.`);
+					empty(sec, `This plank shows the folders you mark as ${STASH_LABELS.plural1.toLowerCase()} and ${STASH_LABELS.level2.toLowerCase()}s. None are marked yet.`);
+					row(sec, jetty, `Mark my folders: top folders as ${STASH_LABELS.plural1.toLowerCase()}, folders inside them as ${STASH_LABELS.level2.toLowerCase()}s`, () => { void store.replace(suggested); }, { icon: 'wand', tip: `${n} folder${n === 1 ? '' : 's'}; change any later with → on it`, cls: 'is-command' });
+				} else empty(sec, `No ${STASH_LABELS.plural1.toLowerCase()} yet. Make one, then notes in it.`);
 			}
-			const roots = unitRoots(store.tags).map((p) => app.vault.getFolderByPath(p)).filter((f): f is TFolder => !!f && !isArchived(app, f)).sort(byName);
-			for (const f of roots) unitRow(sec, f, 0);
-			const addSubject = row(sec, jetty, `New ${UNIT_LABELS.level1.toLowerCase()}`, () => newTopic(root), { icon: 'plus', cls: 'is-command' });
-			keys(addSubject, root);
+			const roots = stashRoots(store.tags).map((p) => app.vault.getFolderByPath(p)).filter((f): f is TFolder => !!f && !isArchived(app, f)).sort(byName);
+			for (const f of roots) stashRow(sec, f, 0);
+			const addStash = row(sec, jetty, `New ${STASH_LABELS.level1.toLowerCase()}`, () => newTopic(root), { icon: 'plus', cls: 'is-command' });
+			keys(addStash, root);
 			const arch = app.vault.getFolderByPath(archive());
 			if (arch) {
 				const as = section(el, 'Archive', countNotes(arch));
@@ -207,30 +207,30 @@ export function subjectsPlank(app: App, jetty: Jetty): JettyPlank {
 	};
 }
 
-/** The folders Subjects would mark for a homebase with no tags: see suggestedUnitTags. */
-export function suggestedTags(app: App): Record<string, UnitKind> {
+/** The folders Stashes would mark for a homebase with no tags: see suggestedStashTags. */
+export function suggestedTags(app: App): Record<string, StashKind> {
 	const attachments = String(app.config.attachmentFolder ?? '').replace(/^\/+|\/+$/g, '');
 	const archive = archiveRoot(app);
 	const skip = (p: string) => p === attachments || p === archive || p.startsWith(`${archive}/`);
-	return suggestedUnitTags(app.vault.getAllFolders().filter((f) => !f.isRoot()).map((f) => f.path), skip);
+	return suggestedStashTags(app.vault.getAllFolders().filter((f) => !f.isRoot()).map((f) => f.path), skip);
 }
 
-/** Mark-as actions for a folder: subject, topic, or out of Subjects. */
-export function subjectTagActions(app: App, folder: TFolder): ActionItem[] {
-	const store = subjectsStore(app);
+/** Mark-as actions for a folder: stash, topic, or out of Stashes. */
+export function stashTagActions(app: App, folder: TFolder): ActionItem[] {
+	const store = stashesStore(app);
 	const kind = store.kind(folder.path);
 	const out: ActionItem[] = [];
-	if (kind !== 'subject') out.push({ title: `Mark as ${UNIT_LABELS.level1.toLowerCase()}`, icon: 'book', run: () => { void store.set(folder.path, 'subject'); } });
-	if (kind !== 'topic') out.push({ title: `Mark as ${UNIT_LABELS.level2.toLowerCase()}`, icon: 'bookmark', run: () => { void store.set(folder.path, 'topic'); } });
-	if (kind) out.push({ title: `Remove from ${UNIT_LABELS.plural1} (the folder stays)`, icon: 'bookmark-minus', run: () => { void store.set(folder.path, null); } });
+	if (kind !== 'stash') out.push({ title: `Mark as ${STASH_LABELS.level1.toLowerCase()}`, icon: 'book', run: () => { void store.set(folder.path, 'stash'); } });
+	if (kind !== 'topic') out.push({ title: `Mark as ${STASH_LABELS.level2.toLowerCase()}`, icon: 'bookmark', run: () => { void store.set(folder.path, 'topic'); } });
+	if (kind) out.push({ title: `Remove from ${STASH_LABELS.plural1} (the folder stays)`, icon: 'bookmark-minus', run: () => { void store.set(folder.path, null); } });
 	return out;
 }
 
-/** Notes Subjects lists under a tagged folder: its own, and those of the tagged folders inside it. */
-export function unitNoteCount(app: App, folder: TFolder): number {
-	const store = subjectsStore(app);
+/** Notes Stashes lists under a tagged folder: its own, and those of the tagged folders inside it. */
+export function stashNoteCount(app: App, folder: TFolder): number {
+	const store = stashesStore(app);
 	let n = folder.children.filter((c) => c instanceof TFile && c.extension === 'md').length;
-	for (const p of unitChildren(store.tags, folder.path)) { const f = app.vault.getFolderByPath(p); if (f) n += unitNoteCount(app, f); }
+	for (const p of stashChildren(store.tags, folder.path)) { const f = app.vault.getFolderByPath(p); if (f) n += stashNoteCount(app, f); }
 	return n;
 }
 
