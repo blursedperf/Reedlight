@@ -86,17 +86,6 @@
     "shortcutName": "Reedlight",
     "deleteAppDataOnUninstall": false
   },
-  "mas": {
-    "entitlements": "packaging/entitlements.mas.plist",
-    "entitlementsInherit": "packaging/entitlements.mas.inherit.plist",
-    "hardenedRuntime": false,
-    "category": "public.app-category.productivity"
-  },
-  "masDev": {
-    "entitlements": "packaging/entitlements.mas.plist",
-    "entitlementsInherit": "packaging/entitlements.mas.inherit.plist",
-    "hardenedRuntime": false
-  },
   "dmg": {
     "title": "Reedlight ${version}"
   },

@@ -9,7 +9,6 @@ import * as fsp from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { resolveInside, serveVaultFile, vaultType } from './homebase-files';
-import { type Bookmarks, IN_SANDBOX, forgetBookmark, regainAccess, rememberBookmark } from './sandbox';
 import { installExample } from './example';
 import { cloudHomebases, cloudHomebasesFolder } from './icloud';
 import { nudgeHomebase } from './sync-nudge';
@@ -59,7 +58,7 @@ protocol.registerSchemesAsPrivileged([
 const PAGE_SETTINGS = new Set(['hotkeys', 'homebaseTemplates', 'windowFrame']);
 
 interface Recent { path: string; name: string; time: number; }
-interface MainConfig { recent: Recent[]; last: string | null; bookmarks?: Bookmarks; [key: string]: unknown; }
+interface MainConfig { recent: Recent[]; last: string | null; [key: string]: unknown; }
 
 /** Height of the top bar when the title bar is hidden: room for the window buttons. */
 const TITLE_BAR_HEIGHT = 32;
@@ -112,7 +111,7 @@ function knownHomebase(p: unknown): boolean {
 	const resolved = path.resolve(p);
 	return (!!vaultRoot && resolved === path.resolve(vaultRoot))
 		|| config.recent.some((r) => path.resolve(r.path) === resolved)
-		|| (!IN_SANDBOX && cloudHomebases(cloudHomebasesFolder()).some((h) => path.resolve(h.path) === resolved));
+		|| cloudHomebases(cloudHomebasesFolder()).some((h) => path.resolve(h.path) === resolved);
 }
 
 /** Whether the person trusted this pond's own plugins on this device (only app:setPondTrusted changes the list). */
@@ -215,8 +214,6 @@ async function migrateHomebaseConfig(root: string): Promise<void> {
 }
 
 async function setVault(p: string | null) {
-	// The Mac App Store build reaches a homebase only through its bookmark.
-	if (p && !regainAccess(config.bookmarks ??= {}, path.resolve(p))) p = null;
 	if (p && !(await statOf(p))?.type) p = null;
 	vaultRoot = p ? path.resolve(p) : null;
 	vaultReal = vaultRoot ? await fsp.realpath(vaultRoot) : null;
@@ -348,14 +345,13 @@ function registerIpc() {
 	handle('app:recent', () => {
 		const recent = config.recent.map((r) => ({ ...r, missing: !existsSync(r.path), current: r.path === vaultRoot }));
 		const known = new Set(config.recent.map((r) => path.resolve(r.path)));
-		const fromCloud = IN_SANDBOX ? [] : cloudHomebases(cloudHomebasesFolder())
+		const fromCloud = cloudHomebases(cloudHomebasesFolder())
 			.filter((h) => !known.has(path.resolve(h.path)))
 			.map((h) => ({ path: h.path, name: h.name, time: 0, missing: false, current: h.path === vaultRoot, cloud: true }));
 		return [...recent, ...fromCloud];
 	});
 	handle('app:forgetVault', async (p: string) => {
 		config.recent = config.recent.filter((r) => r.path !== p);
-		forgetBookmark(config.bookmarks ??= {}, p);
 		if (config.last === p) config.last = vaultRoot;
 		if (!SMOKE) await saveConfig();
 	});
@@ -367,11 +363,10 @@ function registerIpc() {
 	});
 	handle('app:chooseVault', async (create: boolean, layout?: unknown) => {
 		// A new homebase: in the iPhone app's iCloud folder first, when there is one, so it is on the iPhone and iPad too.
-		const cloud = create && !IN_SANDBOX ? cloudHomebasesFolder() : null;
-		const r = await dialog.showOpenDialog(win!, { title: create ? 'Create a pond in a folder' : 'Open a folder as a pond', properties: ['openDirectory', 'createDirectory'], securityScopedBookmarks: IN_SANDBOX, ...(cloud ? { defaultPath: cloud } : {}) });
+		const cloud = create ? cloudHomebasesFolder() : null;
+		const r = await dialog.showOpenDialog(win!, { title: create ? 'Create a pond in a folder' : 'Open a folder as a pond', properties: ['openDirectory', 'createDirectory'], ...(cloud ? { defaultPath: cloud } : {}) });
 		const p = r.filePaths[0];
 		if (r.canceled || !p) return false;
-		rememberBookmark(config.bookmarks ??= {}, path.resolve(p), r.bookmarks?.[0]);
 		// A new homebase starts with the layout chosen (Generic by default, or a template; Legal leaves all built-in panels shown).
 		// Opening a plain folder that has never been a Fen homebase before also starts with Generic panels.
 		if (create) {
@@ -392,7 +387,7 @@ function registerIpc() {
 	handle('app:openVault', async (p: string) => {
 		// Only a pond the person chose before: one in the recent list or Fen's iCloud folder (the picker adds new ones).
 		if (!knownHomebase(p)) return false;
-		if (!regainAccess(config.bookmarks ??= {}, path.resolve(p)) || !(await statOf(p))) return false;
+		if (!(await statOf(p))) return false;
 		await openVaultAndReload(p);
 		return true;
 	});
@@ -403,7 +398,7 @@ function registerIpc() {
 			dir = vaultRoot;
 		} else if (typeof target === 'string' && !target.includes('\0')) {
 			const resolved = path.resolve(target);
-			if (knownHomebase(resolved) && regainAccess(config.bookmarks ??= {}, resolved)) dir = resolved;
+			if (knownHomebase(resolved)) dir = resolved;
 		}
 		if (!dir) return { ok: false, nudged: false, filesChecked: 0, failed: 0 };
 		return nudgeHomebase(dir);

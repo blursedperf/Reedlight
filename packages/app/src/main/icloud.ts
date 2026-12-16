@@ -1,8 +1,7 @@
 /**
  * The iPhone and iPad app's own iCloud folder ("iCloud Drive › Fen"), as it syncs to a Mac: homebases made on
  * the iPhone or iPad are found there and listed with the recent ones, and a new homebase is offered there first.
- * macOS keeps the folder in sync; Fen only reads and writes files in it. Not on other systems, nor in the Mac
- * App Store build (its sandbox reaches only the folders the user chooses).
+ * macOS keeps the folder in sync; Fen only reads and writes files in it. Not on other systems.
  */
 import { readdirSync, statSync, existsSync } from 'node:fs';
 import * as os from 'node:os';
