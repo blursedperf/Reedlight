@@ -8,11 +8,12 @@ The one place that says what each thing is called. `CLAUDE.md` and `AGENTS.md` l
 old names: the owner is the only user and starts fresh (decided 2026-12-16), so a stored name (a folder, a file, a
 settings key, a command id, a file format, an app id) is renamed like any other.
 
-Every rename inside the repo is done. Only the Xcode project and its Swift module (Phase 5 of
-[`REFACTOR_PLAN.md`](../REFACTOR_PLAN.md)) still say *Fen*; until their step lands, code keeps them as they are.
+Every rename is done ([`REFACTOR_PLAN.md`](../REFACTOR_PLAN.md), Phases 1 to 5). What is left outside the repo
+(registering the new ids with Apple, moving troves to the new iCloud folder, uninstalling the old apps) is listed in
+the plan's Phase 5.
 
 `scripts/names-lint.mjs` (part of `npm run lint`) fails on an old name in any tracked file. Each line it allows is
-listed there with its reason; a new one needs a reason too, and the Phase 5 entries go with their steps.
+listed there with its reason; a new one needs a reason too.
 
 ## The map
 
@@ -31,7 +32,7 @@ listed there with its reason; a new one needs a reason too, and the Phase 5 entr
 | Linux package and command | | `reedlight` | | `fen`, `quire`, `docketeer`, `caselore`, `obiterism` | 2.6, 5.2 | done (no replaces list: uninstall `fen` by hand) |
 | Desktop app id | | `io.github.blursedperf.reedlight` | | `io.github.blursedperf.fen` | 5.3 | done (Windows: uninstall the old app first) |
 | iOS bundle id and iCloud container | | `io.github.blursedperf.reedlight`, `iCloud.io.github.blursedperf.reedlight` | | `…fen` and `…obiterism` ids and containers | 2.2, 5.4 | done (the new id and container must be registered with Apple; move troves across by hand) |
-| Xcode project | | `packages/ios/Fen/`, `FenTests/` | `packages/ios/Reedlight/`, `ReedlightTests/` | | 5.5 | to do |
+| Xcode project | | `packages/ios/Reedlight/`, `ReedlightTests/`, scheme and module `Reedlight` | | `Fen/`, `FenTests/`, `Fen.xcodeproj` | 5.5 | done (Xcode Cloud's manifest is regenerated from Xcode) |
 
 When a step lands, set its rows to *done* and move the new name into the *now* columns.
 

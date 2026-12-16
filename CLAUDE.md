@@ -1,10 +1,9 @@
 # Reedlight: notes for coding agents
 
 **Names: read [`docs/names.md`](docs/names.md) first.** One name per thing, the same in the UI and the code, and no
-aliases or migrations for old names (decided 2026-12-16; the owner is the only user and starts fresh). The renames
-inside the repo are done: Reedlight (`reedlight`, `--rl-*` tokens), the Jetty, planks, stashes, troves. Only the
-platform identities still say *Fen* until Phase 5 of [`REFACTOR_PLAN.md`](REFACTOR_PLAN.md): the Xcode project
-(`packages/ios/Fen/`) and its Swift module. Don't add compatibility code for old names.
+aliases or migrations for old names (decided 2026-12-16; the owner is the only user and starts fresh). Every rename is
+done: Reedlight (`reedlight`, `--rl-*` tokens, app id `io.github.blursedperf.reedlight`), the Jetty, planks, stashes,
+troves. `npm run lint` fails on an old name (`scripts/names-lint.mjs`). Don't add compatibility code for old names.
 
 A local-first, offline Markdown notes app for law students: a folder of plain `.md` files (a *trove*), a CodeMirror 6 editor with live preview, the **Jetty** (a keyboard-first tray of search and planks), tiling
 panes, and a plugin API shaped like Obsidian's. GitHub: **blursedperf/Reedlight**; the website is
@@ -19,7 +18,7 @@ Read `PLAN.md` for the design and its *Offline guarantees*; read **`docs/mobile/
 |---|---|
 | `packages/api` | `@reedlight/api`: the plugin API and the renderer's runtime (vault, metadata cache, workspace, editor, live preview, the Jetty's registry in `jetty-registry.ts`). `src/host.ts` is the contract with the platform (`window.reedlight`). |
 | `packages/app` | Electron app: `src/main` (main process, preload bridge, `trove-files.ts`, `reedlight://app/` protocol, network lockdown), `src/renderer` (core UI, the Jetty in `jetty/` and its planks in `jetty/planks/`, `smoke.ts` end-to-end checks and screenshots, by area in `smoke/`), `build.mjs`; `packaging/` holds the icon and entitlements |
-| `packages/ios` | `@reedlight/ios`: the Swift `WKWebView` shell (`Fen/`, `FenTests/`) and its web host bridge (`src/`), in progress (see *Mobile port* below) |
+| `packages/ios` | `@reedlight/ios`: the Swift `WKWebView` shell (`Reedlight/`, `ReedlightTests/`) and its web host bridge (`src/`), in progress (see *Mobile port* below) |
 | `plugins/aglc4` | Built-in plugin: AGLC4 citations (footnotes, checks, Word/HTML/PDF export) |
 | `plugins/bluebook` | Built-in plugin: US Bluebook citations (Whitepages and Bluepages, preview, Word export) |
 | `plugins/tasks` | Built-in plugin: the Tasks plank in the Jetty |
@@ -109,7 +108,7 @@ State on 2026-12-04:
 - **The owner's devices, in order: macOS, then iPhone; the iPad is a distant third** (`docs/mobile/decisions.md` §8).
   Phase 2 is the iPhone, with full editing; Phase 3 is the iPad, later and trimmed.
 - **Phases 0 to 2 are built and on `master`** (`ios-scaffold` was merged at 0.22.0; don't work on it). That covers:
-  - the Swift shell (`packages/ios/Fen/`);
+  - the Swift shell (`packages/ios/Reedlight/`);
   - troves from the folder picker, and Reedlight's own folder in iCloud Drive (0.26.6, 0.26.10);
   - iCloud change watching, the conflict guard and conflict versions, and streaming media;
   - the compact layout, the Jetty from the bottom, the keyboard toolbar, long-press menus, Share… and Export to
@@ -129,7 +128,7 @@ State on 2026-12-04:
   - done: `scripts/set-version.mjs` sets the iOS `MARKETING_VERSION` and a new, higher build number
     (`CURRENT_PROJECT_VERSION`) for every version;
   - builds go to TestFlight (`docs/DEVELOPING.md`, *iPhone*). The owner is setting up Xcode Cloud; its manifest is
-    `Fen.xcodeproj/xcshareddata/xcodecloud/manifest.json`, managed by Xcode. Leave it alone unless asked;
+    `Reedlight.xcodeproj/xcshareddata/xcodecloud/manifest.json`, managed by Xcode. Leave it alone unless asked;
   - not done: neither `ci.yml` nor `release.yml` builds or tests the iOS app (`release.yml`'s macOS job is the
     desktop app).
 - Debug builds take `-openExample` (opens the example trove); temporary `console.warn` lines reach the system

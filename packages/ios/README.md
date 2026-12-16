@@ -9,26 +9,26 @@ plan and its progress are in [docs/mobile/PLAN.md](../../docs/mobile/PLAN.md); d
 | `src/boot.ts` | The page's first script: installs `window.reedlight`, then loads `/renderer.js` |
 | `src/start.ts` | The boot order (host info, the trove, the bridge, then the renderer) |
 | `src/host.ts` | `window.reedlight` over `webkit.messageHandlers.reedlight`, native events, base64 for bytes |
-| `build.mjs` | Builds the page into `Fen/Resources/app/` (git-ignored) for Safari 17 |
-| `Fen/Fen.xcodeproj` | The Xcode project (universal iPhone and iPad, iOS 17 and later; no Swift packages) |
-| `Fen/App/` | App and scene, `PageViewController` (the one `WKWebView`), the Debug-only console relay |
-| `Fen/Scheme/` | `AppFiles` (what each `reedlight://app/` URL answers) and `ReedlightSchemeHandler` |
-| `Fen/Bridge/` | `Channels` (the answer for each channel) and `Bridge` (the message handler, events to the page) |
-| `Fen/Trove/` | `TroveFS` (the trove on disk, every `fs:*` call) and `Troves` (folder bookmarks, the recent list, the example) |
-| `Fen/Lockdown/` | The offline content rule list, and the navigation and UI delegate |
-| `FenTests/` | XCTests: paths, routes and headers; channels; the trove on disk; bookmarks and the recent list |
+| `build.mjs` | Builds the page into `Reedlight/Resources/app/` (git-ignored) for Safari 17 |
+| `Reedlight/Reedlight.xcodeproj` | The Xcode project (universal iPhone and iPad, iOS 17 and later; no Swift packages) |
+| `Reedlight/App/` | App and scene, `PageViewController` (the one `WKWebView`), the Debug-only console relay |
+| `Reedlight/Scheme/` | `AppFiles` (what each `reedlight://app/` URL answers) and `ReedlightSchemeHandler` |
+| `Reedlight/Bridge/` | `Channels` (the answer for each channel) and `Bridge` (the message handler, events to the page) |
+| `Reedlight/Trove/` | `TroveFS` (the trove on disk, every `fs:*` call) and `Troves` (folder bookmarks, the recent list, the example) |
+| `Reedlight/Lockdown/` | The offline content rule list, and the navigation and UI delegate |
+| `ReedlightTests/` | XCTests: paths, routes and headers; channels; the trove on disk; bookmarks and the recent list |
 
 ```bash
 npm run build                 # from the repository root: the plugins and the desktop app
-npm run build -w @reedlight/ios   # the iOS page, into packages/ios/Fen/Resources/app/
+npm run build -w @reedlight/ios   # the iOS page, into packages/ios/Reedlight/Resources/app/
 npm test -w @reedlight/ios        # unit tests for src/, then the iOS build
-npm run build:xcode -w @reedlight/ios   # macOS: the page, then the app for the simulator (Fen/build/)
+npm run build:xcode -w @reedlight/ios   # macOS: the page, then the app for the simulator (Reedlight/build/)
 npm run test:xcode -w @reedlight/ios    # macOS: the XCTests on a simulator (REEDLIGHT_SIMULATOR, default "iPhone 17"),
                                     # the page's smoke checks in WebKit among them, in an iPad-sized window and
                                     # an iPhone-sized one (about 3 min)
 npm run shots:ios -w @reedlight/ios     # macOS: the iPhone's screenshots, compared with test/visual/ios/
                                     # (after a change on purpose: node ../../scripts/shots-diff.mjs
-                                    #  Fen/build/shots --platform ios --update)
+                                    #  Reedlight/build/shots --platform ios --update)
 ```
 
 The app icon is rendered from `docs/design/app-icon-source.jpeg`, with the desktop icon, by `scripts/app-icon.swift`:
@@ -36,7 +36,7 @@ full-bleed and opaque here (iOS rounds the corners itself; App Store icons must 
 
 ```bash
 swift scripts/app-icon.swift docs/design/app-icon-source.jpeg \
-  packages/ios/Fen/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png packages/app/packaging/icon.png
+  packages/ios/Reedlight/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png packages/app/packaging/icon.png
 ```
 
 Two more images come from the same source, each by its own script (the command is at the top of each):
@@ -46,7 +46,7 @@ Two more images come from the same source, each by its own script (the command i
 - the App Store's header and search-results images: `packages/ios/scripts/store-header.swift`, from the icon and
   an iPad screenshot.
 
-To try it, open `Fen/Fen.xcodeproj` in Xcode after `npm run build -w @reedlight/ios`, pick a simulator and
+To try it, open `Reedlight/Reedlight.xcodeproj` in Xcode after `npm run build -w @reedlight/ios`, pick a simulator and
 run. For a device, pick a signing team first. In Debug builds the page's console errors reach the system log as
 `[page] …`, and Safari's Web Inspector can attach (Develop menu).
 

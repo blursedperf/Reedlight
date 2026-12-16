@@ -1,5 +1,5 @@
 import XCTest
-@testable import Fen
+@testable import Reedlight
 
 /** Troves in the app's iCloud folder, with a temporary folder standing in for it (cloudOverride). */
 final class TrovesCloudTests: XCTestCase {

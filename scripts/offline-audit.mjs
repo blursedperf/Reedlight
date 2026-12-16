@@ -3,7 +3,7 @@
  * Offline audit for Reedlight: fails if anything that ships could make a network request, run generated
  * code, or inject raw HTML. Applied to:
  *   - the app's source (packages/api/src, packages/app/src, packages/ios/src),
- *   - the iOS shell (Swift in packages/ios/Fen and FenTests, its Info.plist and Xcode project),
+ *   - the iOS shell (Swift in packages/ios/Reedlight and ReedlightTests, its Info.plist and Xcode project),
  *   - the built app (packages/app/dist: main, preload, renderer bundle, shims, CSS),
  *   - every plugin, with the plugins' own rules (scripts/plugin-audit.mjs).
  *
@@ -71,10 +71,10 @@ const CSS_RULES = [
 /** Deliberate uses: [file (relative), label, reason]. */
 const ALLOWED = [
 	['packages/api/src/app.ts', 'dynamic import()', 'loads a plugin\'s main.js from reedlight://app/plugins/ (local files only; the CSP allows scripts only from reedlight:)'],
-	['packages/ios/Fen/App/PageViewController.swift', 'URLRequest', 'iOS: the WebView opens the app\'s own page, reedlight://app/index.html (served from the bundle by ReedlightSchemeHandler)'],
-	['packages/ios/Fen/App/PageViewController.swift', 'opening a URL in another app', 'iOS: "Show in folder" opens the Files app at a folder on the device (shareddocuments://, checked before it opens); never a web address'],
-	['packages/ios/FenTests/AppFilesTests.swift', 'URLRequest', 'iOS test: builds reedlight://app/ requests for a stand-in WebKit task, to test the scheme handler; nothing is sent'],
-	['packages/ios/FenTests/AppFilesTests.swift', 'a web address', 'iOS test: checks that the scheme handler refuses an https: address'],
+	['packages/ios/Reedlight/App/PageViewController.swift', 'URLRequest', 'iOS: the WebView opens the app\'s own page, reedlight://app/index.html (served from the bundle by ReedlightSchemeHandler)'],
+	['packages/ios/Reedlight/App/PageViewController.swift', 'opening a URL in another app', 'iOS: "Show in folder" opens the Files app at a folder on the device (shareddocuments://, checked before it opens); never a web address'],
+	['packages/ios/ReedlightTests/AppFilesTests.swift', 'URLRequest', 'iOS test: builds reedlight://app/ requests for a stand-in WebKit task, to test the scheme handler; nothing is sent'],
+	['packages/ios/ReedlightTests/AppFilesTests.swift', 'a web address', 'iOS test: checks that the scheme handler refuses an https: address'],
 	['packages/ios/src/boot.ts', 'dynamic import()', 'iOS: loads the app\'s own renderer from reedlight://app/renderer.js once window.reedlight is in place (the CSP allows scripts only from reedlight:)'],
 	['packages/app/src/renderer/main.ts', 'dynamic import()', 'lazy-loads the smoke/shots/bench harness only in test runs (local chunk from reedlight://app)'],
 	['packages/app/src/renderer/smoke.ts', 'fetch()', 'smoke test: checks that a request from the page is refused'],
@@ -157,10 +157,10 @@ for (const f of walk(join(ROOT, 'packages/app/src'), ['.css'])) check(f, readFil
 /** Swift packages the shell may use. Empty: none so far. */
 const SWIFT_PACKAGES = [];
 
-/** Audit an iOS shell: `pkg` holds the app folder `Fen/` and `FenTests/`. Returns the Swift files seen. */
+/** Audit an iOS shell: `pkg` holds the app folder `Reedlight/` and `ReedlightTests/`. Returns the Swift files seen. */
 function auditIos(pkg, sink = problems, allow = true) {
-	const appDir = join(pkg, 'Fen');
-	const swiftFiles = [...walk(appDir, ['.swift'], [], ['Resources', 'build']), ...walk(join(pkg, 'FenTests'), ['.swift'])];
+	const appDir = join(pkg, 'Reedlight');
+	const swiftFiles = [...walk(appDir, ['.swift'], [], ['Resources', 'build']), ...walk(join(pkg, 'ReedlightTests'), ['.swift'])];
 	for (const f of swiftFiles) check(f, stripComments(readFileSync(f, 'utf8')), SWIFT_RULES, sink, allow);
 	for (const f of walk(appDir, ['.plist'], [], ['Resources', 'build'])) {
 		if (/NSAppTransportSecurity|NSAllows\w*Loads|NSExceptionDomains/.test(readFileSync(f, 'utf8'))) sink.push(`${rel(f)}: App Transport Security exceptions are not allowed`);

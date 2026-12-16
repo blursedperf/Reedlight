@@ -1,7 +1,7 @@
 // Renders the app icons from docs/design/app-icon-source.jpeg (glowing aqua-teal reeds and cattails rising from calm
 // marsh water on a deep nocturnal teal ground):
 //   swift scripts/app-icon.swift docs/design/app-icon-source.jpeg \
-//     packages/ios/Fen/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png packages/app/packaging/icon.png 191,190,640 0.45,0.85
+//     packages/ios/Reedlight/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png packages/app/packaging/icon.png 191,190,640 0.45,0.85
 // The 640 px crop zooms in on the reeds and water (544 px square, centred, in the source) so they fill about 85% of the
 // tile, as Apple's own icons fill theirs; with the full source they took up half of it, and with a 770 px crop 70%,
 // and the icon looked smaller than its neighbours in the Dock and on the Home Screen. "0.45,0.85" brightens it.

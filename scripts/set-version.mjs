@@ -48,10 +48,10 @@ for (const rel of ['package.json', 'packages/api/package.json', 'packages/app/pa
 // The root and the three workspaces' entries in the lock file.
 edit('package-lock.json', pkg, `"version": "${next}"`);
 edit('packages/api/src/index.ts', `apiVersion = '${esc(current)}'`, `apiVersion = '${next}'`, 1);
-edit('packages/ios/Fen/Fen.xcodeproj/project.pbxproj', `MARKETING_VERSION = ${esc(current.split('-')[0])};`, `MARKETING_VERSION = ${appleVersion};`, 2);
+edit('packages/ios/Reedlight/Reedlight.xcodeproj/project.pbxproj', `MARKETING_VERSION = ${esc(current.split('-')[0])};`, `MARKETING_VERSION = ${appleVersion};`, 2);
 const [major, minor, patch] = appleVersion.split('.').map(Number);
 const betaNumber = next.includes('-') ? Math.min(98, Number(/(\d+)$/.exec(next)?.[1] ?? 0)) : 99;
 const build = major * 1_000_000 + minor * 10_000 + patch * 100 + betaNumber;
-edit('packages/ios/Fen/Fen.xcodeproj/project.pbxproj', 'CURRENT_PROJECT_VERSION = \\d+;', `CURRENT_PROJECT_VERSION = ${build};`, 2);
+edit('packages/ios/Reedlight/Reedlight.xcodeproj/project.pbxproj', 'CURRENT_PROJECT_VERSION = \\d+;', `CURRENT_PROJECT_VERSION = ${build};`, 2);
 console.log(`iOS build number: ${build}`);
 console.log(`${current} → ${next}${appleVersion !== next ? ` (iOS ${appleVersion})` : ''}`);

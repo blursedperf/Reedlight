@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "D0C4E7E30000000000000006"
-               BuildableName = "Fen.app"
-               BlueprintName = "Fen"
-               ReferencedContainer = "container:Fen.xcodeproj">
+               BuildableName = "Reedlight.app"
+               BlueprintName = "Reedlight"
+               ReferencedContainer = "container:Reedlight.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,9 +33,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "D0C4E7E30000000000000007"
-               BuildableName = "FenTests.xctest"
-               BlueprintName = "FenTests"
-               ReferencedContainer = "container:Fen.xcodeproj">
+               BuildableName = "ReedlightTests.xctest"
+               BlueprintName = "ReedlightTests"
+               ReferencedContainer = "container:Reedlight.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -55,9 +55,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "D0C4E7E30000000000000006"
-            BuildableName = "Fen.app"
-            BlueprintName = "Fen"
-            ReferencedContainer = "container:Fen.xcodeproj">
+            BuildableName = "Reedlight.app"
+            BlueprintName = "Reedlight"
+            ReferencedContainer = "container:Reedlight.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>

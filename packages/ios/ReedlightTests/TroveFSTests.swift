@@ -1,5 +1,5 @@
 import XCTest
-@testable import Fen
+@testable import Reedlight
 
 /** The trove on disk: path checks, hidden files, atomic writes, rename, copy, trash (decisions.md §5). */
 final class TroveFSTests: XCTestCase {

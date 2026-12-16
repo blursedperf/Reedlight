@@ -1,6 +1,6 @@
 import WebKit
 import XCTest
-@testable import Fen
+@testable import Reedlight
 
 /** reedlight://app/: routes, path checks and headers (docs/mobile/decisions.md §3). */
 final class AppFilesTests: XCTestCase {

@@ -9,7 +9,7 @@
     "test": "vitest run && node build.mjs",
     "build:xcode": "node scripts/build-xcode.mjs",
     "test:xcode": "node scripts/build-xcode.mjs --test",
-    "shots:ios": "node scripts/build-xcode.mjs --shots && node ../../scripts/shots-diff.mjs Fen/build/shots --platform ios",
-    "shots:store": "node scripts/build-xcode.mjs --store-shots && swift scripts/store-canvas.swift Fen/build/store-shots/phone-large Fen/build/store-shots/phone-medium Fen/build/store-shots/tablet"
+    "shots:ios": "node scripts/build-xcode.mjs --shots && node ../../scripts/shots-diff.mjs Reedlight/build/shots --platform ios",
+    "shots:store": "node scripts/build-xcode.mjs --store-shots && swift scripts/store-canvas.swift Reedlight/build/store-shots/phone-large Reedlight/build/store-shots/phone-medium Reedlight/build/store-shots/tablet"
   }
 }

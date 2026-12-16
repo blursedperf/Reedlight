@@ -105,19 +105,19 @@ Capacitor serves its own scheme from its own handler, which makes `/vault/` and 
 ```
 packages/ios/
   package.json            workspace "@reedlight/ios": scripts build, test (vitest for src/), build:xcode (macOS only)
-  build.mjs               runs packages/app's renderer build with an iOS target, copies output into Fen/Resources/app/
+  build.mjs               runs packages/app's renderer build with an iOS target, copies output into Reedlight/Resources/app/
   src/
     boot.ts               entry: asks native for host info, installs window.reedlight, then import('/renderer.js')
     host.ts               HostBridge over webkit.messageHandlers.reedlight (request/reply), event subscriptions
     host.test.ts          stash tests with a fake native side
-  Fen/              Xcode project (universal iPhone + iPad)
+  Reedlight/              Xcode project (universal iPhone + iPad)
     App/                  app lifecycle, scene, window, WKWebView setup
     Bridge/               message handler: dispatch by channel name, mirrors preload.ts
     Scheme/               ReedlightSchemeHandler: reedlight://app/* (bundle, plugins, vault with Range, CSP header)
     Trove/             TroveFS (all HostFs calls), bookmarks, NSFileCoordinator, change watching, conflicts
     Lockdown/             WKContentRuleList, navigation and UI delegates
     Resources/app/        build output (git-ignored)
-  FenTests/             XCTest: path safety, atomic writes, rename, tree, Range, conflicts
+  ReedlightTests/             XCTest: path safety, atomic writes, rename, tree, Range, conflicts
 ```
 
 Add `packages/ios` to the root `workspaces`. Root `npm test` must still pass on Linux, so iOS's own test
@@ -225,7 +225,7 @@ with a Magic Keyboard?
       still green on Linux.
 - [x] `packages/ios/build.mjs`: run the existing renderer build with an iOS target. This means
       `target: 'safari17'` instead of `chrome130`, the iOS `index.html` with `/boot.js` (§2.3), and output
-      to `Fen/Resources/app/`. Refactor `packages/app/build.mjs` into a reusable function rather than
+      to `Reedlight/Resources/app/`. Refactor `packages/app/build.mjs` into a reusable function rather than
       copying it.
 - [x] Swift shell: one scene, one `WKWebView`, and `ReedlightSchemeHandler` serving bundled files for
       `reedlight://app/*` with the CSP header on `index.html`. Start the page at `reedlight://app/index.html`.
@@ -286,7 +286,7 @@ that editing feels right, or decides what changes. Stop here and report.
 - [x] Per-device workspace file (§2.6), with a vitest test in `packages/api/test`. (`formFactor` is on
       `HostBridge` now; the `Platform` flags are the next task.)
 - [x] `Platform` and `formFactor` come from the host (§2.5), with a test.
-- [x] **XCTest suite** (`FenTests/`) mirroring `packages/app/test/vault-files.test.ts`:
+- [x] **XCTest suite** (`ReedlightTests/`) mirroring `packages/app/test/vault-files.test.ts`:
       - path escapes, hidden files, atomic write, rename and copy;
       - Range responses;
       - conflict detection;

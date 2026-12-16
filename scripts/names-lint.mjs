@@ -16,17 +16,11 @@ const OLD = /\b(?:quire|docketeer|caselore|obiterism|fen|docket|homebases?|ponds
 /** Files that tell the names' history, read whole. */
 const HISTORY = new Set(['CHANGELOG.md', 'REFACTOR_PLAN.md', 'docs/names.md', 'scripts/names-lint.mjs']);
 
-/**
- * Lines allowed to keep an old name: [file pattern, line pattern, why].
- * The platform identities keep *Fen* until Phase 5 of REFACTOR_PLAN.md; remove each entry with its step.
- */
+/** Lines allowed to keep an old name: [file pattern, line pattern, why]. */
 const ALLOW = [
-	[/./, /\bFen(?:Tests)?(?:\/|`)|Fen\.(?:xcodeproj|entitlements|app|xcscheme)\b|\bFenTests\b/, 'the Xcode project and its folders (5.5)'],
-	[/^packages\/ios\/Fen\/Fen\.xcodeproj\//, /./, 'the Xcode project, managed by Xcode (5.5)'],
-	[/^packages\/ios\/(?:scripts\/build-xcode\.mjs|build\.mjs)$|^scripts\/offline-audit\.mjs$/, /'Fen'/, 'the Xcode project\'s folder and scheme (5.5)'],
-	[/^packages\/ios\/FenTests\//, /@testable import Fen$/, 'the Swift module (5.5)'],
-	[/^(?:CLAUDE|AGENTS)\.md$/, /still say \*Fen\*|still be `fen`|Reedlight fen && cd fen/, 'the platform identities, and the local folder'],
-	[/^(?:PLAN\.md|docs\/mobile\/PLAN\.md|packages\/ios\/README\.md)$/, /^fen\/$|^\s*\|? ?`?Fen\//, 'the repo folder and the Xcode project (5.5)'],
+	[/^packages\/ios\/Reedlight\/Reedlight\.xcodeproj\/xcshareddata\/xcodecloud\/manifest\.json$/, /./, 'Xcode Cloud\'s manifest, written by Xcode: the owner regenerates it'],
+	[/^CLAUDE\.md$/, /still be `fen`|Reedlight fen && cd fen/, 'the local folder, which may keep its name'],
+	[/^PLAN\.md$/, /^fen\/$/, 'the local folder, which may keep its name'],
 	[/^site\/why\.md$/, /\bponds?\b/i, 'the owner\'s own telling of why notes live in a trove'],
 	[/^plugins\/bluebook\//, /\bdocket\b/i, 'a court docket number, a Bluebook citation element'],
 ];

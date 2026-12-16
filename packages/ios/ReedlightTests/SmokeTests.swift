@@ -1,6 +1,6 @@
 import UIKit
 import XCTest
-@testable import Fen
+@testable import Reedlight
 
 /**
  * The page's smoke checks (packages/app/src/renderer/smoke.ts) in WebKit, on the iOS host: a throwaway trove

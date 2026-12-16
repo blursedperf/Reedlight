@@ -1,7 +1,7 @@
 /**
  * Builds the iOS app for the simulator (macOS with Xcode only): the page first (build.mjs), then the Xcode project.
  * `--test` also runs the XCTests on a simulator (REEDLIGHT_SIMULATOR names it; default "iPhone 17"). `--shots`
- * runs only the iPhone screenshots, into Fen/build/shots/ (compare them: npm run shots:ios).
+ * runs only the iPhone screenshots, into Reedlight/build/shots/ (compare them: npm run shots:ios).
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -13,7 +13,7 @@ if (process.platform !== 'darwin') {
 	process.exit(1);
 }
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');
-const project = join(here, 'Fen', 'Fen.xcodeproj');
+const project = join(here, 'Reedlight', 'Reedlight.xcodeproj');
 if (!existsSync(project)) {
 	console.error(`There is no Xcode project at ${project}.`);
 	process.exit(1);
@@ -24,7 +24,7 @@ const run = (cmd, args, env = process.env) => {
 };
 run(process.execPath, ['build.mjs']);
 // --store-shots: the App Store's screenshots (the page's store tour), for each size the store asks for, into
-// Fen/build/store-shots/<size>/: phone-large (6.9-inch), phone-medium (6.3-inch), tablet (13-inch iPad).
+// Reedlight/build/store-shots/<size>/: phone-large (6.9-inch), phone-medium (6.3-inch), tablet (13-inch iPad).
 const store = process.argv.includes('--store-shots');
 const shots = !store && process.argv.includes('--shots');
 const test = store || shots || process.argv.includes('--test');
@@ -34,10 +34,10 @@ const STORE = [
 	{ device: 'tablet', simulator: 'iPad Pro 13-inch (M5)', scale: 2 },
 ];
 const xcode = (simulator, only, env) => run('xcodebuild', [
-	test ? 'test' : 'build', '-project', project, '-scheme', 'Fen', '-configuration', 'Debug',
+	test ? 'test' : 'build', '-project', project, '-scheme', 'Reedlight', '-configuration', 'Debug',
 	'-destination', test ? `platform=iOS Simulator,name=${simulator}` : 'generic/platform=iOS Simulator',
-	'-derivedDataPath', join(here, 'Fen', 'build'), 'CODE_SIGNING_ALLOWED=NO', '-quiet',
-	...(only ? [`-only-testing:FenTests/SmokeTests/${only}`] : []),
+	'-derivedDataPath', join(here, 'Reedlight', 'build'), 'CODE_SIGNING_ALLOWED=NO', '-quiet',
+	...(only ? [`-only-testing:ReedlightTests/SmokeTests/${only}`] : []),
 ], env);
 const sim = process.env.REEDLIGHT_SIMULATOR;
 if (store) {
@@ -45,7 +45,7 @@ if (store) {
 		console.log(`Store screenshots: ${s.device} on ${s.simulator}`);
 		xcode(sim ?? s.simulator, 'testStoreScreenshots', {
 			...process.env,
-			TEST_RUNNER_REEDLIGHT_SHOTS: join(here, 'Fen', 'build', 'store-shots', s.device),
+			TEST_RUNNER_REEDLIGHT_SHOTS: join(here, 'Reedlight', 'build', 'store-shots', s.device),
 			TEST_RUNNER_REEDLIGHT_STORE_SHOTS: '1',
 			TEST_RUNNER_REEDLIGHT_STORE_DEVICE: s.device,
 			TEST_RUNNER_REEDLIGHT_SHOT_SCALE: String(s.scale),
@@ -53,6 +53,6 @@ if (store) {
 	}
 } else {
 	xcode(sim ?? 'iPhone 17', shots ? 'testPhoneScreenshots' : null,
-		shots ? { ...process.env, TEST_RUNNER_REEDLIGHT_SHOTS: join(here, 'Fen', 'build', 'shots') } : process.env);
+		shots ? { ...process.env, TEST_RUNNER_REEDLIGHT_SHOTS: join(here, 'Reedlight', 'build', 'shots') } : process.env);
 }
-console.log(test ? 'The XCTests passed.' : `Built ${join(here, 'Fen', 'build', 'Build', 'Products', 'Debug-iphonesimulator', 'Fen.app')}`);
+console.log(test ? 'The XCTests passed.' : `Built ${join(here, 'Reedlight', 'build', 'Build', 'Products', 'Debug-iphonesimulator', 'Reedlight.app')}`);

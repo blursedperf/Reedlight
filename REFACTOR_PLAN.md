@@ -341,6 +341,14 @@ and CLAUDE.md. *Manual:* Xcode Cloud's manifest is managed by Xcode: regenerate 
 
 **5.6. (Optional) the local folder** `~/Work/fen` → `~/Work/reedlight`. Nothing in the repo depends on it.
 
+**Phase 5 in the repo done (2026-12-16)**, 5.1 to 5.5; 5.6 is left to the owner. As built:
+- 5.4 also removed `displayLocation`, which showed saved *Fen* places as *Reedlight*: places are written with
+  *Reedlight* now, so it had nothing left to do.
+- 5.5 renamed the offline-audit fixture's folders as well. Xcode Cloud's manifest moved with the project but its
+  contents are untouched (it still names *Fen* and the *Obiterism* workflow): regenerate it from Xcode.
+- None of it is released. The manual steps above (Apple ids and container, App Store Connect, Xcode Cloud, moving
+  troves, uninstalling the old desktop and Linux apps) wait for the release that carries them.
+
 ### Afterwards, by hand
 
 Delete `~/Library/Application Support/{Fen,Obiterism,Quire,Docketeer,Caselore}`, the old example folders in

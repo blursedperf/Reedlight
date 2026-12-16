@@ -88,7 +88,7 @@ and there is no third-party code for the offline audit to check.
 What else Phase 0 settled:
 
 - **The Xcode project uses synchronised folders** (Xcode 16 and later): `App/`, `Bridge/`, `Trove/`,
-  `Lockdown/`, `Scheme/` and `FenTests/` are included whole, so a new Swift file needs no change to
+  `Lockdown/`, `Scheme/` and `ReedlightTests/` are included whole, so a new Swift file needs no change to
   `project.pbxproj`. No project generator is needed.
 - **Bundle id `io.github.blursedperf.reedlight`**, the same as the desktop app id (renamed 2026-12-16; the
   App Store name is still open, PLAN §6). **iOS 17** is the minimum, as assumed in PLAN §6.
@@ -180,7 +180,7 @@ root, Range answers, conflict detection, a bookmark round trip.
 
 **What the folder picker work settled (Phase 1):**
 
-- **`vault.path` is where the folder is, in words** ("iCloud Drive/Law/Torts", "On My iPad/Fen/Reedlight
+- **`vault.path` is where the folder is, in words** ("iCloud Drive/Law/Torts", "On My iPad/Reedlight/Reedlight
   example"), because the start screen and the switcher show it. It is also the key of the folder's bookmark, so
   the page still never sees a real path.
 - **A new Generic trove's planks come from the page.** `genericPlanks()` lives in the renderer, so the iOS

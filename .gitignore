@@ -4,8 +4,8 @@ plugins/*/main.js
 *.map
 .DS_Store
 release/
-packages/ios/Fen/Resources/app/
-packages/ios/Fen/build/
-packages/ios/Fen/Fen.xcodeproj/xcuserdata/
-packages/ios/Fen/Fen.xcodeproj/project.xcworkspace/xcuserdata/
+packages/ios/Reedlight/Resources/app/
+packages/ios/Reedlight/build/
+packages/ios/Reedlight/Reedlight.xcodeproj/xcuserdata/
+packages/ios/Reedlight/Reedlight.xcodeproj/project.xcworkspace/xcuserdata/
 packages/app/packaging/embedded.provisionprofile*
