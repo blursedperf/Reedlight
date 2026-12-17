@@ -127,7 +127,7 @@ export class SettingsModal extends Modal {
 			name.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGroup(); } });
 			for (const row of rows) results.appendChild(row);
 		}
-		if (found === 0) results.createDiv({ cls: 'settings-search-empty', text: `No settings match "${query.trim()}".` });
+		if (found === 0) results.createDiv({ cls: 'settings-search-empty', text: `No settings match “${query.trim()}”.` });
 	}
 
 	openTab(tab: SettingTab): void {

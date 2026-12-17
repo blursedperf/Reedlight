@@ -93,7 +93,7 @@ export function registerCustomPlanks(app: App, jetty: Jetty): () => void {
 	const drawElement = async (p: CustomPlank, e: PlankElement, i: number, sec: HTMLElement) => {
 		switch (e.type) {
 			case 'commands': {
-				if (!e.commands.length) empty(sec, 'No commands yet: choose some in "Customise this plank".');
+				if (!e.commands.length) empty(sec, 'No commands yet: choose some in “Customise this plank”.');
 				for (const id of e.commands) {
 					const c = app.commands.findCommand(id);
 					if (!c) { empty(sec, `${id} (not available: its plugin may be off)`); continue; }

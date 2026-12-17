@@ -425,7 +425,7 @@ export default class Aglc4Plugin extends Plugin {
 				new PromptModal(this.app, 'Name this version', 'Name', '', (name) => {
 					if (!name.trim()) return;
 					void this.history.snapshot(file.path, text, { name: name.trim() }).then((ok) => {
-						new Notice(ok ? `Version "${name.trim()}" saved.` : 'Version history is turned off in settings.');
+						new Notice(ok ? `Version “${name.trim()}” saved.` : 'Version history is turned off in settings.');
 					});
 				}).open();
 			},
@@ -972,7 +972,7 @@ export default class Aglc4Plugin extends Plugin {
 		new ChoiceModal(
 			this.app,
 			'Is this an AGLC4 assignment?',
-			`An assignment gets every AGLC4 property (headings, bibliography, font, line spacing, page numbers and the rest), set to the defaults with AGLC4 headings, ready to change for this assignment, and AGLC4 checks it whatever "Use AGLC4 in" says. ${result.footnotes} ${result.footnotes === 1 ? 'footnote' : 'footnotes'} found.`,
+			`An assignment gets every AGLC4 property (headings, bibliography, font, line spacing, page numbers and the rest), set to the defaults with AGLC4 headings, ready to change for this assignment, and AGLC4 checks it whatever “Use AGLC4 in” says. ${result.footnotes} ${result.footnotes === 1 ? 'footnote' : 'footnotes'} found.`,
 			[
 				{ label: 'Not an assignment', action: () => { void this.writeImport(result, name, folder, false); } },
 				{ label: 'AGLC4 assignment', cta: true, action: () => { void this.writeImport(result, name, folder, true); } },
@@ -990,7 +990,7 @@ export default class Aglc4Plugin extends Plugin {
 
 		const problems = analyseDocument(result.markdown, { disabled: new Set(this.settings.disabledRules), showInfo: false }).issues.length;
 		const lines = [`Imported ${file.basename} with ${result.footnotes} ${result.footnotes === 1 ? 'footnote' : 'footnotes'}.`];
-		if (problems > 0) lines.push(`${problems} AGLC4 ${problems === 1 ? 'problem' : 'problems'} found: run "List AGLC4 problems".`);
+		if (problems > 0) lines.push(`${problems} AGLC4 ${problems === 1 ? 'problem' : 'problems'} found: run “List AGLC4 problems”.`);
 		if (result.numberedHeadings > 0) {
 			lines.push(assignment || this.settings.headingScheme === 'aglc'
 				? 'Heading numbers were removed: AGLC4 headings number them automatically.'
@@ -1128,7 +1128,7 @@ export default class Aglc4Plugin extends Plugin {
 				fm[PROMPTS_PROPERTY] = set.custom ? set.name : set.id;
 				if (!this.enabledFor(file)) fm[ON_PROPERTY] = true;
 			}).then(() => {
-				if (set && !this.settings.paragraphPrompts) new Notice('Paragraph prompts are turned off in settings: turn on "Show paragraph prompts" to see them.', 8000);
+				if (set && !this.settings.paragraphPrompts) new Notice('Paragraph prompts are turned off in settings: turn on “Show paragraph prompts” to see them.', 8000);
 				else if (set) new Notice(`Paragraph prompts: ${set.name}. They show at an empty paragraph.`);
 			});
 		}).open();
@@ -1166,7 +1166,7 @@ export default class Aglc4Plugin extends Plugin {
 			view.editor.setCursor(at);
 			view.editor.focus();
 		}
-		if (!this.settings.paragraphPrompts) new Notice('Paragraph prompts are turned off in settings: turn on "Show paragraph prompts" to see them.', 8000);
+		if (!this.settings.paragraphPrompts) new Notice('Paragraph prompts are turned off in settings: turn on “Show paragraph prompts” to see them.', 8000);
 	}
 
 	private copyPromptSet() {
@@ -1176,7 +1176,7 @@ export default class Aglc4Plugin extends Plugin {
 				const n = name.trim();
 				if (!n) return;
 				if (this.promptSets().some((s) => s.name.toLowerCase() === n.toLowerCase())) {
-					new Notice(`There is already a prompt set called "${n}".`);
+					new Notice(`There is already a prompt set called “${n}”.`);
 					return;
 				}
 				void this.app.vault.create(this.newNotePath('', `Prompts - ${n}`), setToNote(set, n)).then((file) => this.app.workspace.getLeaf('tab').openFile(file));
@@ -1437,7 +1437,7 @@ export default class Aglc4Plugin extends Plugin {
 	private async disableRule(rule: string) {
 		if (!this.settings.disabledRules.includes(rule)) this.settings.disabledRules.push(rule);
 		await this.saveSettings();
-		new Notice(`AGLC4 rule "${rule}" disabled. Re-enable it in the plugin settings.`);
+		new Notice(`AGLC4 rule “${rule}” disabled. Re-enable it in the plugin settings.`);
 	}
 
 	private refreshEditors() {

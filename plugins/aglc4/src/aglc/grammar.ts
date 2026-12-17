@@ -163,20 +163,20 @@ const caseName: ElementSpec = {
 		const nameAt = m.from + m.text.indexOf(name);
 		// Find-and-replace style rules for parties' names (r 2.1.1–2.1.8).
 		const partyRules: [RegExp, (m: RegExpExecArray) => string, string, string, Issue['severity']][] = [
-			[/\((No|Nos) (\d+(?: and \d+)?)\)/, (x) => `[${x[1]} ${x[2]}]`, 'case-number', 'The number of a decision goes in square brackets: "[No 2]".', 'error'],
-			[/^(Regina|Rex)(?=\sv\s)|^(The Queen|The King)(?=\sv\s)/, () => 'R', 'case-crown', 'When the Crown is the first party, write "R".', 'error'],
-			[/\s(?:&|and) (?:Anor|Ors|Another|Others)\b/, () => '', 'case-others', 'Cite only the first plaintiff and first defendant: omit "& Anor" and "& Ors".', 'error'],
-			[/\bProprietary Limited\b|\bPty\.? Limited\b|\bProprietary Ltd\b/, () => 'Pty Ltd', 'case-company', 'Abbreviate corporate status: "Pty Ltd".', 'error'],
-			[/\bLimited\b/, () => 'Ltd', 'case-company', 'Abbreviate "Limited" to "Ltd".', 'error'],
-			[/\bIncorporated\b/, () => 'Inc', 'case-company', 'Abbreviate "Incorporated" to "Inc".', 'error'],
-			[/\bCompany(?=\s(?:Pty|Ltd|Inc)\b|\sv\s|$)/, () => 'Co', 'case-company', 'Abbreviate "Company" to "Co".', 'error'],
-			[/\(in (?:liquidation|provisional liquidation)\)/, (x) => (x[0].includes('provisional') ? '(in prov liq)' : '(in liq)'), 'case-company', 'Abbreviate "(in liquidation)" to "(in liq)".', 'error'],
-			[/\b(?:The )?Commonwealth of Australia\b/, () => 'Commonwealth', 'case-state', 'Write the Commonwealth as "Commonwealth".', 'error'],
-			[/\b(?:The )?State of (?=New South Wales|Victoria|Queensland|Western Australia|South Australia|Tasmania)/, () => '', 'case-state', 'Write only the name of the State: "New South Wales", not "State of New South Wales".', 'error'],
-			[/\bAttorney-General\b/, () => 'A-G', 'case-officer', 'In citations an Attorney-General is "A-G", followed by the jurisdiction: "A-G (Cth)".', 'error'],
-			[/\bDirector of Public Prosecutions\b/, () => 'DPP', 'case-officer', 'In citations a Director of Public Prosecutions is "DPP", followed by the jurisdiction: "DPP (Vic)".', 'error'],
-			[/^In re\b|^In the matter of\b/, () => 'Re', 'case-re', 'Shorten "In re" and "In the matter of" to "Re".', 'error'],
-			[/\bex parte\b|\bEx Parte\b|\bEx p\b/, () => 'Ex parte', 'case-ex-parte', 'Write "Ex parte" (not abbreviated; "parte" in lower case).', 'error'],
+			[/\((No|Nos) (\d+(?: and \d+)?)\)/, (x) => `[${x[1]} ${x[2]}]`, 'case-number', 'The number of a decision goes in square brackets: “[No 2]”.', 'error'],
+			[/^(Regina|Rex)(?=\sv\s)|^(The Queen|The King)(?=\sv\s)/, () => 'R', 'case-crown', 'When the Crown is the first party, write “R”.', 'error'],
+			[/\s(?:&|and) (?:Anor|Ors|Another|Others)\b/, () => '', 'case-others', 'Cite only the first plaintiff and first defendant: omit “& Anor” and “& Ors”.', 'error'],
+			[/\bProprietary Limited\b|\bPty\.? Limited\b|\bProprietary Ltd\b/, () => 'Pty Ltd', 'case-company', 'Abbreviate corporate status: “Pty Ltd”.', 'error'],
+			[/\bLimited\b/, () => 'Ltd', 'case-company', 'Abbreviate “Limited” to “Ltd”.', 'error'],
+			[/\bIncorporated\b/, () => 'Inc', 'case-company', 'Abbreviate “Incorporated” to “Inc”.', 'error'],
+			[/\bCompany(?=\s(?:Pty|Ltd|Inc)\b|\sv\s|$)/, () => 'Co', 'case-company', 'Abbreviate “Company” to “Co”.', 'error'],
+			[/\(in (?:liquidation|provisional liquidation)\)/, (x) => (x[0].includes('provisional') ? '(in prov liq)' : '(in liq)'), 'case-company', 'Abbreviate “(in liquidation)” to “(in liq)”.', 'error'],
+			[/\b(?:The )?Commonwealth of Australia\b/, () => 'Commonwealth', 'case-state', 'Write the Commonwealth as “Commonwealth”.', 'error'],
+			[/\b(?:The )?State of (?=New South Wales|Victoria|Queensland|Western Australia|South Australia|Tasmania)/, () => '', 'case-state', 'Write only the name of the State: “New South Wales”, not “State of New South Wales”.', 'error'],
+			[/\bAttorney-General\b/, () => 'A-G', 'case-officer', 'In citations an Attorney-General is “A-G”, followed by the jurisdiction: “A-G (Cth)”.', 'error'],
+			[/\bDirector of Public Prosecutions\b/, () => 'DPP', 'case-officer', 'In citations a Director of Public Prosecutions is “DPP”, followed by the jurisdiction: “DPP (Vic)”.', 'error'],
+			[/^In re\b|^In the matter of\b/, () => 'Re', 'case-re', 'Shorten “In re” and “In the matter of” to “Re”.', 'error'],
+			[/\bex parte\b|\bEx Parte\b|\bEx p\b/, () => 'Ex parte', 'case-ex-parte', 'Write “Ex parte” (not abbreviated; “parte” in lower case).', 'error'],
 		];
 		const reported = new Set<string>();
 		for (const [re, replace, rule, message, severity] of partyRules) {
@@ -191,7 +191,7 @@ const caseName: ElementSpec = {
 		const vs = /\s(vs\.?|v\.|versus)\s/.exec(m.text);
 		if (vs) {
 			const at = m.from + vs.index + 1;
-			out.push(issue(m, 'case-v', 'error', 'Separate the parties with "v" (no full stop).', 'r 2.1.11', { from: at, to: at + vs[1]!.length, insert: 'v' }, at, at + vs[1]!.length));
+			out.push(issue(m, 'case-v', 'error', 'Separate the parties with “v” (no full stop).', 'r 2.1.11', { from: at, to: at + vs[1]!.length, insert: 'v' }, at, at + vs[1]!.length));
 		}
 		return out;
 	},
@@ -212,7 +212,7 @@ const PARTY_RULE_REFS: Record<string, string> = {
 const pinpoints: ElementSpec = {
 	id: 'pinpoint',
 	label: 'Pinpoint',
-	hint: 'Page (", 23"), paragraph (", [23]") or both (", 6 [23]"), each optionally followed by its judge',
+	hint: 'Page (“, 23”), paragraph (“, [23]”) or both (“, 6 [23]”), each optionally followed by its judge',
 	insert: ', ${pinpoint}',
 	// Pinpoints can alternate with judges: "509 [43], [45] (French J), 529–30 [137] (Stone J)" (r 2.4).
 	re: S(`,\\s${PIN}(?:${JUDGES})?`),
@@ -272,7 +272,7 @@ const author = (optional = false): ElementSpec => ({
 		const amp = m.text.indexOf(' & ');
 		if (amp >= 0) {
 			const at = m.from + amp + 1;
-			out.push(issue(m, 'author-and', 'warning', 'Join authors with "and", not "&".', 'r 4.1', { from: at, to: at + 1, insert: 'and' }, at, at + 1));
+			out.push(issue(m, 'author-and', 'warning', 'Join authors with “and”, not “&”.', 'r 4.1', { from: at, to: at + 1, insert: 'and' }, at, at + 1));
 		}
 		const names = m.text.replace(/\s\((?:ed|eds)\)$/, '').split(/,\s|\sand\s/).filter((n) => n.trim());
 		// Organisations can have commas in their names ("Department of Infrastructure, Transport, …"): only
@@ -280,12 +280,12 @@ const author = (optional = false): ElementSpec => ({
 		const people = names.every((n) => n.trim().split(/\s+/).length >= 2)
 			&& !/^(?:Department|Commission|Council|Committee|Office|Ministry|Institute|Association|Society|Authority|Agency|Bureau|Parliament|Government|University|Centre|Center|Foundation|Board|Tribunal|Court)\b/.test(names[0]!.trim());
 		if (names.length >= 4 && people && !/\bet al\b/.test(m.text)) {
-			out.push(issue(m, 'et-al-four', 'warning', 'With four or more authors, give the first author followed by "et al".', 'r 4.1', { from: m.from, to: m.to, insert: `${names[0]!.trim()} et al` }));
+			out.push(issue(m, 'et-al-four', 'warning', 'With four or more authors, give the first author followed by “et al”.', 'r 4.1', { from: m.from, to: m.to, insert: `${names[0]!.trim()} et al` }));
 		}
 		const etal = /\bet al\./.exec(m.text);
 		if (etal) {
 			const at = m.from + etal.index;
-			out.push(issue(m, 'et-al', 'error', '"et al" takes no full stop.', 'r 4.1', { from: at, to: at + 7, insert: 'et al' }, at, at + 7));
+			out.push(issue(m, 'et-al', 'error', '“et al” takes no full stop.', 'r 4.1', { from: at, to: at + 7, insert: 'et al' }, at, at + 7));
 		}
 		return out;
 	},
@@ -330,7 +330,7 @@ function titleCaseIssue(m: ElementMatch, from: number, to: number, ctx: CheckCon
 	const title = ctx.text.slice(from, to);
 	if (/https?:|<|\d{4}/.test(title)) return [];
 	const fixed = titleCase(title);
-	return fixed ? [issue(m, 'title-case', 'warning', `Capitalise the title: "${fixed.replace(/[*_]/g, '')}".`, 'r 1.7', { from, to, insert: fixed }, from, to)] : [];
+	return fixed ? [issue(m, 'title-case', 'warning', `Capitalise the title: “${fixed.replace(/[*_]/g, '')}”.`, 'r 1.7', { from, to, insert: fixed }, from, to)] : [];
 }
 
 const quotedTitle = (id: string, label: string, follow: string, leadingOptional = false): ElementSpec => ({
@@ -383,7 +383,7 @@ function startPageSpan(m: ElementMatch, ref: string): Issue[] {
 	const x = /^(\s)(\d+)([-–—]\d+)$/.exec(m.text);
 	if (!x) return [];
 	const at = m.from + 1 + x[2]!.length;
-	return [issue(m, 'start-page-span', 'warning', `Give only the starting page, "${x[2]}". To refer to particular pages, add them as a pinpoint after a comma, eg "${x[2]}, ${Number(x[2]) + 4}".`, ref, { from: at, to: m.to, insert: '', label: 'Keep the starting page only' }, m.from + 1, m.to)];
+	return [issue(m, 'start-page-span', 'warning', `Give only the starting page, “${x[2]}”. To refer to particular pages, add them as a pinpoint after a comma, eg “${x[2]}, ${Number(x[2]) + 4}”.`, ref, { from: at, to: m.to, insert: '', label: 'Keep the starting page only' }, m.from + 1, m.to)];
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -437,9 +437,9 @@ const LEGISLATION: SourceSpec = {
 				const fixed = JURISDICTION_FIXES[name];
 				if (fixed) {
 					const at = bodyStart(m);
-					out.push(issue(m, 'leg-jurisdiction', 'error', `Abbreviate the jurisdiction as "${fixed}".`, 'r 3.1.3', { from: at + 1, to: m.to - 1, insert: fixed }, at, m.to));
+					out.push(issue(m, 'leg-jurisdiction', 'error', `Abbreviate the jurisdiction as “${fixed}”.`, 'r 3.1.3', { from: at + 1, to: m.to - 1, insert: fixed }, at, m.to));
 				} else if (!(JURISDICTIONS as readonly string[]).includes(name)) {
-					out.push(issue(m, 'leg-jurisdiction-unknown', 'warning', `"${name}" is not a recognised AGLC4 jurisdiction abbreviation.`, 'r 3.1.3', undefined, bodyStart(m), m.to));
+					out.push(issue(m, 'leg-jurisdiction-unknown', 'warning', `“${name}” is not a recognised AGLC4 jurisdiction abbreviation.`, 'r 3.1.3', undefined, bodyStart(m), m.to));
 				}
 				return out;
 			},
@@ -464,7 +464,7 @@ const LEGISLATION: SourceSpec = {
 		{
 			id: 'pinpoint-more',
 			label: 'Further pinpoint',
-			hint: 'Another designator, eg ", sch 2"',
+			hint: 'Another designator, eg “, sch 2”',
 			insert: ', ${s 1}',
 			re: S(`,\\s${LEG_PIN}`),
 			optional: true,
@@ -480,7 +480,7 @@ function legAndCheck(m: ElementMatch): Issue[] {
 	const x = /\s(and|or)\s(?=[\d(])/.exec(m.text);
 	if (!x) return [];
 	const at = m.from + x.index;
-	return [issue(m, 'leg-and', 'warning', 'Separate pinpoints with commas, not "and".', 'r 3.1.5', { from: at, to: at + x[0].length, insert: ', ' }, at + 1, at + 1 + x[1]!.length)];
+	return [issue(m, 'leg-and', 'warning', 'Separate pinpoints with commas, not “and”.', 'r 3.1.5', { from: at, to: at + x[0].length, insert: ', ' }, at + 1, at + 1 + x[1]!.length)];
 }
 
 const LEGISLATION_SHORT: SourceSpec = {
@@ -500,7 +500,7 @@ const LEGISLATION_SHORT: SourceSpec = {
 			// The Constitution, and the UN Charter and ICJ Statute, which are cited by title alone (r 8.8).
 			check: (m) => (/^[*_](?:(?:Australian |Commonwealth )?Constitution|Charter of the United Nations|Statute of the International Court of Justice)[*_]$/.test(m.text)
 				? []
-				: [issue(m, 'leg-short-n', 'error', 'A later reference to legislation by its short title needs the footnote of the full citation: "*Short Title* (n X) s 5".', 'r 3.5', undefined)]),
+				: [issue(m, 'leg-short-n', 'error', 'A later reference to legislation by its short title needs the footnote of the full citation: “*Short Title* (n X) s 5”.', 'r 3.5', undefined)]),
 		},
 		{
 			id: 'pinpoint',
@@ -512,7 +512,7 @@ const LEGISLATION_SHORT: SourceSpec = {
 		{
 			id: 'pinpoint-more',
 			label: 'Further pinpoint',
-			hint: 'Another designator, eg ", sch 2"',
+			hint: 'Another designator, eg “, sch 2”',
 			insert: ', ${s 1}',
 			re: S(`,\\s${LEG_PIN}`),
 			optional: true,
@@ -556,13 +556,13 @@ const CASE_MNC: SourceSpec = {
 		},
 		{
 			...pinpoints,
-			hint: 'Paragraph in square brackets, eg ", [23]"',
+			hint: 'Paragraph in square brackets, eg “, [23]”',
 			insert: ', [${1}]',
 			// The comma before a paragraph is matched even when it is missing ("NSWSC 1 [3]"), so it can be flagged.
 			re: S(`(?:,\\s|\\s(?=\\[))${PIN}(?:${JUDGES})?`),
 			check: (m) => {
 				if (!m.text.startsWith(',')) {
-					return [issue(m, 'mnc-pinpoint-comma', 'error', 'Put a comma between the judgment number and the paragraph: "HCA 3, [81]".', 'r 2.3.1', { from: m.from, to: m.from, insert: ',', label: 'Add comma' }, m.from + 1, m.to)];
+					return [issue(m, 'mnc-pinpoint-comma', 'error', 'Put a comma between the judgment number and the paragraph: “HCA 3, [81]”.', 'r 2.3.1', { from: m.from, to: m.from, insert: ',', label: 'Add comma' }, m.from + 1, m.to)];
 				}
 				return /^,\s\d/.test(m.text)
 					? [issue(m, 'mnc-pinpoint', 'warning', 'Pinpoints to a medium neutral citation are paragraph numbers in square brackets.', 'r 2.3.1', { from: m.from + 2, to: m.to, insert: `[${m.text.slice(2)}]` }, m.from + 2, m.to)]
@@ -649,12 +649,12 @@ const CASE_REPORTED: SourceSpec = {
 					const want = `¶${span[2]}-${span[3]}`;
 					const at = bodyStart(m);
 					if (m.text.trim() !== want) {
-						out.push(issue(m, 'cch-reference', 'error', `${series || 'This report'} numbers each decision with a unique reference, not a page: write it with a paragraph mark and a hyphen, "${want}".`, 'r 2.2.3', { from: at, to: m.to, insert: want, label: `Write ${want}` }, at, m.to));
+						out.push(issue(m, 'cch-reference', 'error', `${series || 'This report'} numbers each decision with a unique reference, not a page: write it with a paragraph mark and a hyphen, “${want}”.`, 'r 2.2.3', { from: at, to: m.to, insert: want, label: `Write ${want}` }, at, m.to));
 					}
 					if (year && !year.text.includes('(') && /^\[\d{4}\]$/.test(year.text.trim())) {
 						const y = year.text.trim().slice(1, -1);
 						const yFrom = bodyStart(year);
-						out.push(issue(m, 'year-brackets', 'warning', `${series || 'A report cited by unique reference'} has no volumes: give the year in round brackets, "(${y})", as AGLC4's examples do.`, 'r 2.2.1', { from: yFrom, to: year.to, insert: `(${y})` }, yFrom, year.to));
+						out.push(issue(m, 'year-brackets', 'warning', `${series || 'A report cited by unique reference'} has no volumes: give the year in round brackets, “(${y})”, as AGLC4's examples do.`, 'r 2.2.1', { from: yFrom, to: year.to, insert: `(${y})` }, yFrom, year.to));
 					}
 					return out;
 				}
@@ -736,7 +736,7 @@ const HANSARD: SourceSpec = {
 			re: S(',\\s(?:\\*Parliamentary Debates\\*|_Parliamentary Debates_|Parliamentary Debates)'),
 			check: (m) => (isItalic(m.text.slice(2))
 				? []
-				: [issue(m, 'hansard-italics', 'error', '"Parliamentary Debates" is italicised.', 'ch 7', { from: m.from + 2, to: m.to, insert: '*Parliamentary Debates*' }, m.from + 2, m.to)]),
+				: [issue(m, 'hansard-italics', 'error', '“Parliamentary Debates” is italicised.', 'ch 7', { from: m.from + 2, to: m.to, insert: '*Parliamentary Debates*' }, m.from + 2, m.to)]),
 		},
 		{
 			id: 'chamber',
@@ -760,7 +760,7 @@ const HANSARD: SourceSpec = {
 				if (!found) return [];
 				const cleaned = m.text.replace(re, '').replace(/\(\s+/, '(');
 				const words = found.map((f) => f.trim()).join('", "');
-				return [issue(m, 'hansard-speaker', 'warning', `Leave out "${words}": give the speaker's first and last names only.`, 'r 7.5.1', { from: m.from, to: m.to, insert: cleaned }, m.from + 1, m.to)];
+				return [issue(m, 'hansard-speaker', 'warning', `Leave out “${words}”: give the speaker's first and last names only.`, 'r 7.5.1', { from: m.from, to: m.to, insert: cleaned }, m.from + 1, m.to)];
 			},
 		},
 	],
@@ -836,11 +836,11 @@ function journalChecks(m: ElementMatch, ctx: CheckContext): Issue[] {
 		return out;
 	}
 	if (/^The\s/.test(name)) {
-		out.push(issue(m, 'journal-the', 'error', 'Leave out "The" at the start of a journal title.', 'r 5.5', { from, to: from + 4, insert: '' }, from, from + 3));
+		out.push(issue(m, 'journal-the', 'error', 'Leave out “The” at the start of a journal title.', 'r 5.5', { from, to: from + 4, insert: '' }, from, from + 3));
 	}
 	const amp = name.indexOf('&');
 	if (amp >= 0) {
-		out.push(issue(m, 'journal-ampersand', 'warning', 'Write "and", not "&", in a journal title.', 'r 5.5', { from: from + amp, to: from + amp + 1, insert: 'and' }, from + amp, from + amp + 1));
+		out.push(issue(m, 'journal-ampersand', 'warning', 'Write “and”, not “&”, in a journal title.', 'r 5.5', { from: from + amp, to: from + amp + 1, insert: 'and' }, from + amp, from + amp + 1));
 	}
 	const colon = name.indexOf(':');
 	if (colon > 0) {
@@ -879,17 +879,17 @@ const JOURNAL: SourceSpec = {
 				const gap = /^\s\d+\s\(\d/.exec(m.text);
 				if (gap) {
 					const at = m.from + gap[0].length - 3;
-					return [issue(m, 'journal-issue-space', 'warning', 'No space between the volume and the issue: "44(2)".', 'r 5.4', { from: at, to: at + 1, insert: '' }, m.from + 1, m.to)];
+					return [issue(m, 'journal-issue-space', 'warning', 'No space between the volume and the issue: “44(2)”.', 'r 5.4', { from: at, to: at + 1, insert: '' }, m.from + 1, m.to)];
 				}
 				return /^\s\d+$/.test(m.text) && ctx.matched.year?.text.includes('(')
-					? [issue(m, 'journal-issue', 'info', 'Include the issue number after the volume, eg "40(1)", if the journal has issues.', 'r 5.4')]
+					? [issue(m, 'journal-issue', 'info', 'Include the issue number after the volume, eg “40(1)”, if the journal has issues.', 'r 5.4')]
 					: [];
 			},
 		},
 		{
 			id: 'journal',
 			label: 'Journal',
-			hint: 'Full title of the journal, in italics, without a leading "The" (AGLC4 ch 5)',
+			hint: 'Full title of the journal, in italics, without a leading “The” (AGLC4 ch 5)',
 			insert: ' *${Journal Title}*',
 			re: S('\\s(?:\\*[^*\\n]+\\*|_[^_\\n]+_|[A-Z][A-Za-z&\'’ .:()-]*?)(?=\\s\\d|\\s\\((?:forthcoming|advance)\\)|$)'),
 			check: (m, ctx) => journalChecks(m, ctx),
@@ -926,7 +926,7 @@ const CHAPTER: SourceSpec = {
 				if (br && /[E.]/.test(br[1]!)) {
 					const fixed = br[1]!.replace('.', '').toLowerCase();
 					const at = m.to - br[1]!.length - 1;
-					return [issue(m, 'editor-abbrev', 'error', `Write "(${fixed})": lower case, no full stop.`, 'ch 6', { from: at, to: m.to - 1, insert: fixed }, at, m.to - 1)];
+					return [issue(m, 'editor-abbrev', 'error', `Write “(${fixed})”: lower case, no full stop.`, 'ch 6', { from: at, to: m.to - 1, insert: fixed }, at, m.to - 1)];
 				}
 				return [];
 			},
@@ -962,18 +962,18 @@ function publicationChecks(m: ElementMatch): Issue[] {
 	if (publisher && !/\b(?:Report|Paper|Thesis|Dissertation|Inquiry|Submission|No)\b/.test(publisher[1]!)) {
 		const at = m.from + 2;
 		if (/^The\s/.test(publisher[1]!)) {
-			out.push(issue(m, 'publisher-the', 'warning', 'Leave out "The" at the start of a publisher\'s name.', 'r 6.3.1', { from: at, to: at + 4, insert: '' }, at, at + 3));
+			out.push(issue(m, 'publisher-the', 'warning', 'Leave out “The” at the start of a publisher\'s name.', 'r 6.3.1', { from: at, to: at + 4, insert: '' }, at, at + 3));
 		}
 		const corp = /\s(?:Pty|Ltd|Co|Inc|Limited|Company|Pty Ltd)$/.exec(publisher[1]!);
 		if (corp) {
 			const cAt = at + corp.index;
-			out.push(issue(m, 'publisher-corporate', 'warning', 'Leave out corporate status in a publisher\'s name ("Lawbook", not "Lawbook Co").', 'r 6.3.1', { from: cAt, to: cAt + corp[0].length, insert: '' }, cAt + 1, cAt + corp[0].length));
+			out.push(issue(m, 'publisher-corporate', 'warning', 'Leave out corporate status in a publisher\'s name (“Lawbook”, not “Lawbook Co”).', 'r 6.3.1', { from: cAt, to: cAt + corp[0].length, insert: '' }, cAt + 1, cAt + corp[0].length));
 		}
 	}
 	const ed = /\b(\d+(?:st|nd|rd|th))\s(edition|[Ee]dn?\.?|Ed\.?)(?=[,)])/.exec(m.text);
 	if (ed && ed[2] !== 'ed') {
 		const at = m.from + ed.index + ed[1]!.length + 1;
-		out.push(issue(m, 'edition', 'error', 'Write the edition as "2nd ed".', 'ch 6', { from: at, to: at + ed[2]!.length, insert: 'ed' }, at, at + ed[2]!.length));
+		out.push(issue(m, 'edition', 'error', 'Write the edition as “2nd ed”.', 'ch 6', { from: at, to: at + ed[2]!.length, insert: 'ed' }, at, at + ed[2]!.length));
 	}
 	if (/[^,]\s\d{4}\)$/.test(m.text) && !/\(\d{4}\)$/.test(m.text.trim()) && !/\d{1,2}\s\w+\s\d{4}\)$/.test(m.text) && !/\b[A-Z][a-z]+\s\d{4}\)$/.test(m.text)) {
 		out.push(issue(m, 'publication-comma', 'warning', 'Separate the publisher and year with a comma.', 'ch 6', undefined));
@@ -1021,7 +1021,7 @@ const BOOK: SourceSpec = {
 			repeat: false,
 			insert: ' ${pinpoint}',
 			re: S(`\\s${BOOK_PIN}`),
-			hint: 'Page (" 45") or paragraph (" [4.12]") after a space',
+			hint: 'Page (“ 45”) or paragraph (“ [4.12]”) after a space',
 		},
 		{
 			...pinpoints,
@@ -1058,7 +1058,7 @@ const NEWSPAPER: SourceSpec = {
 			re: S('(?:^|,\\s)[A-Z][\\w ]*?(?=,\\s[*_])'),
 			optional: true,
 		},
-		{ ...italicTitle('paper', 'Newspaper', 'Name of the newspaper, in italics, including "The" from the masthead'), check: undefined },
+		{ ...italicTitle('paper', 'Newspaper', 'Name of the newspaper, in italics, including “The” from the masthead'), check: undefined },
 		{
 			id: 'details',
 			label: 'Place and date',
@@ -1214,7 +1214,7 @@ const EXPLANATORY: SourceSpec = {
 		{
 			id: 'pinpoint',
 			label: 'Pinpoint',
-			hint: 'Page, paragraph, or both: "12", "[45]", "12 [45]"; several separated by commas',
+			hint: 'Page, paragraph, or both: “12”, “[45]”, “12 [45]”; several separated by commas',
 			insert: ' ${1}',
 			re: S(`\\s(?:${PIN_PARA}|${PIN_PAGE})(?:,\\s(?:${PIN_PARA}|${PIN_PAGE}))*`),
 			optional: true,
@@ -1234,7 +1234,7 @@ const IBID: SourceSpec = {
 		{
 			id: 'ibid',
 			label: 'Ibid',
-			hint: '"Ibid" (capitalised unless it follows a signal)',
+			hint: '“Ibid” (capitalised unless it follows a signal)',
 			insert: 'Ibid',
 			// Italicised ("*Ibid*") is matched so it can be flagged: it is set in roman (r 1.8.3).
 			re: S('[*_][Ii]bid\\.?[*_]|[Ii]bid\\.?'),
@@ -1245,17 +1245,17 @@ const IBID: SourceSpec = {
 					let word = m.text.slice(1, -1);
 					word = (ctx.hasSignal ? 'ibid' : 'Ibid') + word.slice(4);
 					if (word.endsWith('.') && m.to < ctx.text.length) word = word.slice(0, -1);
-					out.push(issue(m, 'ibid-italics', 'error', '"Ibid" is not italicised.', 'r 1.4.3, 1.8.3', { from: m.from, to: m.to, insert: word }));
+					out.push(issue(m, 'ibid-italics', 'error', '“Ibid” is not italicised.', 'r 1.4.3, 1.8.3', { from: m.from, to: m.to, insert: word }));
 					return out;
 				}
 				const word = m.text.slice(0, 4);
 				if (ctx.hasSignal && word === 'Ibid') {
-					out.push(issue(m, 'ibid-case', 'error', '"ibid" is lower case after an introductory signal.', 'r 1.4.3', { from: m.from, to: m.from + 4, insert: 'ibid' }));
+					out.push(issue(m, 'ibid-case', 'error', '“ibid” is lower case after an introductory signal.', 'r 1.4.3', { from: m.from, to: m.from + 4, insert: 'ibid' }));
 				} else if (!ctx.hasSignal && word === 'ibid') {
-					out.push(issue(m, 'ibid-case', 'error', '"Ibid" is capitalised at the start of a footnote.', 'r 1.4.3', { from: m.from, to: m.from + 4, insert: 'Ibid' }));
+					out.push(issue(m, 'ibid-case', 'error', '“Ibid” is capitalised at the start of a footnote.', 'r 1.4.3', { from: m.from, to: m.from + 4, insert: 'Ibid' }));
 				}
 				if (m.text.endsWith('.') && m.to < ctx.text.length) {
-					out.push(issue(m, 'ibid-stop', 'error', '"Ibid" takes no full stop.', 'r 1.4.3', { from: m.to - 1, to: m.to, insert: '' }, m.to - 1, m.to));
+					out.push(issue(m, 'ibid-stop', 'error', '“Ibid” takes no full stop.', 'r 1.4.3', { from: m.to - 1, to: m.to, insert: '' }, m.to - 1, m.to));
 				}
 				return out;
 			},
@@ -1263,12 +1263,12 @@ const IBID: SourceSpec = {
 		{
 			id: 'pinpoint',
 			label: 'Pinpoint',
-			hint: 'New pinpoint after a space, eg "Ibid 45", "Ibid [12]", "Ibid s 5", "Ibid 222, 239"',
+			hint: 'New pinpoint after a space, eg “Ibid 45”, “Ibid [12]”, “Ibid s 5”, “Ibid 222, 239”',
 			insert: ' ${pinpoint}',
 			re: S(`,?\\s(?:${LEG_PIN}|${PIN}(?:,\\s${PIN})*)`),
 			optional: true,
 			check: (m) => (m.text.startsWith(',')
-				? [issue(m, 'ibid-comma', 'error', 'No comma between "Ibid" and the pinpoint.', 'r 1.4.3', { from: m.from, to: m.from + 1, insert: '' }, m.from, m.from + 1)]
+				? [issue(m, 'ibid-comma', 'error', 'No comma between “Ibid” and the pinpoint.', 'r 1.4.3', { from: m.from, to: m.from + 1, insert: '' }, m.from, m.from + 1)]
 				: []),
 		},
 		judges,
@@ -1299,17 +1299,17 @@ const SUBSEQUENT: SourceSpec = {
 			re: S('\\s\\((?:n|fn|note|supra n)\\.?\\s?\\d+\\)'),
 			check: (m) => (/^\s\(n\s\d/.test(m.text)
 				? []
-				: [issue(m, 'n-format', 'error', 'Cross-references are written "(n X)".', 'r 1.4.1', { from: m.from + 1, to: m.to, insert: `(n ${/\d+/.exec(m.text)![0]})` }, m.from + 1, m.to)]),
+				: [issue(m, 'n-format', 'error', 'Cross-references are written “(n X)”.', 'r 1.4.1', { from: m.from + 1, to: m.to, insert: `(n ${/\d+/.exec(m.text)![0]})` }, m.from + 1, m.to)]),
 		},
 		{
 			id: 'pinpoint',
 			label: 'Pinpoint',
-			hint: 'After a space, no comma: "(n 3) 30" or "(n 3) [12]"',
+			hint: 'After a space, no comma: “(n 3) 30” or “(n 3) [12]”',
 			insert: ' ${pinpoint}',
 			re: S(`,?\\s(?:${LEG_PIN}|${PIN})(?:,\\s${PIN})*`),
 			optional: true,
 			check: (m) => (m.text.startsWith(',')
-				? [issue(m, 'n-comma', 'error', 'No comma between "(n X)" and the pinpoint.', 'r 1.4.1', { from: m.from, to: m.from + 1, insert: '' }, m.from, m.from + 1)]
+				? [issue(m, 'n-comma', 'error', 'No comma between “(n X)” and the pinpoint.', 'r 1.4.1', { from: m.from, to: m.from + 1, insert: '' }, m.from, m.from + 1)]
 				: []),
 		},
 		judges,

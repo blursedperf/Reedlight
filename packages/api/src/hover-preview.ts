@@ -163,7 +163,7 @@ export class HoverPreview {
 		this.component = new Component();
 		this.component.load();
 		if (!dest) {
-			inner.createDiv({ cls: 'hover-popover-empty', text: `No note called "${bare}" yet. Click the link to make it.` });
+			inner.createDiv({ cls: 'hover-popover-empty', text: `No note called “${bare}” yet. Click the link to make it.` });
 		} else {
 			// A note (or one of its sections or blocks), a picture or a recording: drawn as its embed would be.
 			const subpath = linktext.slice(bare.length);

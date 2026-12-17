@@ -207,7 +207,7 @@ export class HistoryView extends ItemView {
 			if (!name.trim()) return;
 			void (async () => {
 				const ok = await this.host.history.snapshot(file.path, await this.currentText(file), { name: name.trim() });
-				new Notice(ok ? `Version named "${name.trim()}".` : 'Version history is turned off in settings.');
+				new Notice(ok ? `Version named “${name.trim()}”.` : 'Version history is turned off in settings.');
 				await this.render();
 			})();
 		}).open();
@@ -226,7 +226,7 @@ export class HistoryView extends ItemView {
 		if (!this.host.history.enabled) {
 			this.listEl.empty();
 			this.detailEl.empty();
-			this.listEl.createDiv({ cls: 'aglc-hist-empty', text: 'Version history is turned off. Turn on "Keep version history" in the plugin\'s settings.' });
+			this.listEl.createDiv({ cls: 'aglc-hist-empty', text: 'Version history is turned off. Turn on “Keep version history” in the plugin\'s settings.' });
 			return;
 		}
 		const versions = await this.host.history.versions(file.path);

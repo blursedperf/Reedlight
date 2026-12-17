@@ -1057,7 +1057,7 @@ export class Jetty {
 		if (r.id.startsWith('jetty:more:')) { this.showAll(r.type); return; }
 		if (where === 'insert') {
 			const text = r.insert?.() ?? null;
-			if (!text) { new Notice(`"${r.title}" cannot be inserted as a link.`); return; }
+			if (!text) { new Notice(`“${r.title}” cannot be inserted as a link.`); return; }
 			this.insertText(text);
 			return;
 		}

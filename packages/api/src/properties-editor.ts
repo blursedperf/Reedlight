@@ -126,7 +126,7 @@ export function editFrontmatter(yaml: string, edit: PropertyEdit): string {
 		case 'delete': doc.delete(edit.key); break;
 		case 'rename': {
 			if (edit.to === edit.from) break;
-			if (doc.has(edit.to)) throw new Error(`There is already a property called "${edit.to}".`);
+			if (doc.has(edit.to)) throw new Error(`There is already a property called “${edit.to}”.`);
 			const pair = map.items.find((p) => (isScalar(p.key) ? p.key.value : p.key) === edit.from);
 			if (pair) pair.key = doc.createNode(edit.to);
 			break;

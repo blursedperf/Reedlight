@@ -190,7 +190,7 @@ function renderDailyPlank(
 	if (!summary.blocks.length && !dayTasks.length && !summary.overdueTasks.length) {
 		ui.empty(agendaCol, summary.locked
 			? 'This daily note is locked.'
-			: 'Nothing scheduled yet. Press "+ Add" or open the Daily Planner tab to plan this day.');
+			: 'Nothing scheduled yet. Press “+ Add” or open the Daily Planner tab to plan this day.');
 	}
 
 	// Recent daily notes for quick switching.

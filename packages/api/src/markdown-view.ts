@@ -203,7 +203,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 				}));
 			}
 			menu.addSeparator();
-			menu.addItem((i) => i.setTitle(`Add "${hit.word}" to dictionary`).setIcon('book-open').onClick(() => { void sp.addWord(hit.word); }));
+			menu.addItem((i) => i.setTitle(`Add “${hit.word}” to dictionary`).setIcon('book-open').onClick(() => { void sp.addWord(hit.word); }));
 			menu.addItem((i) => i.setTitle('Ignore').setIcon('eye-off').onClick(() => sp.ignore(hit.word)));
 			menu.addSeparator();
 		}

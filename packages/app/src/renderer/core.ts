@@ -68,7 +68,7 @@ class EditorTab extends SettingTab {
 			if (mode === 'hover') new Setting(el).setName('Hover preview delay').setDesc(`How long the mouse rests on a link before its popup shows, in milliseconds (1000 is a second). With ${key} held it shows at once.`)
 				.addSlider((s) => s.setLimits(HOVER_DELAY_RANGE[0], HOVER_DELAY_RANGE[1], 50).setValue(Number(c.hoverDelay ?? HOVER_DELAY)).onChange((v) => { void this.app.setConfig('hoverDelay', v); }));
 		}
-		new Setting(el).setName('Templates folder').setDesc('Notes in this folder are templates: offered in the / menu, by "Insert template…" and by "New note from template…". In a template, {{title}}, {{date}}, {{time}} (or {{date:D MMMM YYYY}}) are filled in, and {{cursor}} is where the cursor goes.')
+		new Setting(el).setName('Templates folder').setDesc('Notes in this folder are templates: offered in the / menu, by “Insert template…” and by “New note from template…”. In a template, {{title}}, {{date}}, {{time}} (or {{date:D MMMM YYYY}}) are filled in, and {{cursor}} is where the cursor goes.')
 			.addText((t) => t.setPlaceholder('Templates').setValue(String(c.templatesFolder ?? '')).onChange((v) => { void this.app.setConfig('templatesFolder', v.trim()); }));
 		new Setting(el).setName('Note name as title').setDesc('Show each note\'s name as a title above its text. Editing it (then Enter, or moving away) renames the note; links to it follow. It is not part of the note\'s text.')
 			.addToggle((t) => t.setValue(c.inlineTitle !== false).onChange((v) => { void this.app.setConfig('inlineTitle', v); }));
@@ -404,7 +404,7 @@ export function jettyKeyProblem(app: App, h: Hotkey): string | null {
 	const typing = !h.modifiers.some((m) => m === 'Mod' || m === 'Ctrl' || m === 'Meta' || m === 'Alt') && !/^F\d{1,2}$/.test(h.key);
 	if (typing) return `${formatHotkey(h)} types text: hold ${Platform.isMacOS ? '⌘, ⌃ or ⌥' : 'Ctrl or Alt'} with it, or use a function key.`;
 	const sys = app.commands.reservedFor(h);
-	if (sys) return `${formatHotkey(h)} is the system's "${sys}".`;
+	if (sys) return `${formatHotkey(h)} is the system's “${sys}”.`;
 	return null;
 }
 
@@ -443,7 +443,7 @@ class HotkeysTab extends SettingTab {
 		if (!cmd) return;
 		const keys = cmds.hotkeysFor(cmd);
 		const row = new Setting(box).setName('Jetty key').setClass('mod-hotkeys').setClass('mod-jetty-key');
-		const clashes = keys.flatMap((k) => cmds.conflicts(k, cmd.id).map((c) => `${formatHotkey(k)} also runs "${c.name}"`));
+		const clashes = keys.flatMap((k) => cmds.conflicts(k, cmd.id).map((c) => `${formatHotkey(k)} also runs “${c.name}”`));
 		row.setDesc(clashes.length ? clashes.join('; ') : 'Opens and closes the Jetty, in every trove.');
 		if (clashes.length) row.descEl.addClass('mod-warning');
 		for (const k of keys) row.controlEl.createSpan({ cls: 'hotkey-pill', text: formatHotkey(k) });
@@ -481,7 +481,7 @@ class HotkeysTab extends SettingTab {
 			const keys = cmds.hotkeysFor(cmd);
 			const clashes = keys.flatMap((k) => {
 				const sys = cmds.reservedFor(k);
-				return [...cmds.conflicts(k, cmd.id).map((c) => `${formatHotkey(k)} also runs "${c.name}"`), ...(sys ? [`${formatHotkey(k)} is the system's "${sys}"`] : [])];
+				return [...cmds.conflicts(k, cmd.id).map((c) => `${formatHotkey(k)} also runs “${c.name}”`), ...(sys ? [`${formatHotkey(k)} is the system's “${sys}”`] : [])];
 			});
 			if (clashes.length) row.setDesc(clashes.join('; ')).descEl.addClass('mod-warning');
 			for (const [i, k] of keys.entries()) {

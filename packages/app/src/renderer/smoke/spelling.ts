@@ -87,7 +87,7 @@ export async function spellingChecks(app: App, check: CheckFn): Promise<void> {
 		const second = [...document.querySelectorAll('.cm-misspelled')].find((e) => e.textContent === 'mispelled');
 		if (!second) return `fixed=${fixed}; second mark missing`;
 		rightClick(second);
-		[...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent?.startsWith('Add "mispelled"'))?.click();
+		[...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent?.startsWith('Add “mispelled”'))?.click();
 		await sleep(150);
 		const gone = ![...document.querySelectorAll('.cm-misspelled')].some((e) => e.textContent === 'mispelled');
 		const saved = (await vault.adapter.read('.reedlight/dictionary.txt').catch(() => '')).includes('mispelled');

@@ -112,7 +112,7 @@ class TemplatePicker extends FuzzySuggestModal<TemplateItem> {
 	constructor(app: App, private onChoose: (t: TemplateItem) => void) {
 		super(app);
 		this.setPlaceholder('Choose a template…');
-		this.emptyStateText = `No templates yet: notes in "${templatesFolder(app)}" are templates. "Save as template…" makes one.`;
+		this.emptyStateText = `No templates yet: notes in “${templatesFolder(app)}” are templates. “Save as template…” makes one.`;
 	}
 	getItems(): TemplateItem[] { return allTemplates(this.app); }
 	getItemText(t: TemplateItem): string { return t.name; }
@@ -165,5 +165,5 @@ async function saveTemplate(app: App, name: string, text: string): Promise<void>
 	const existing = app.vault.getFileByPath(path);
 	if (existing) await app.vault.modify(existing, text);
 	else await app.vault.create(path, text);
-	new Notice(`Saved the template "${clean}". Type / or use "Insert template…" to use it.`);
+	new Notice(`Saved the template “${clean}”. Type / or use “Insert template…” to use it.`);
 }

@@ -39,7 +39,7 @@ export class Events {
 		try {
 			ref.fn.apply(ref.ctx, args);
 		} catch (e) {
-			console.error(`Error in "${ref.name}" handler`, e);
+			console.error(`Error in “${ref.name}” handler`, e);
 		}
 	}
 }

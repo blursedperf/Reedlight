@@ -158,7 +158,7 @@ export function analyseSegment(seg: Segment, opts: { showInfo?: boolean } = {}):
 		if (m && m[0] !== fixed) {
 			issues.push({
 				rule: 'signal-form', severity: 'error', from: seg.from, to: seg.from + m[0].trimEnd().length,
-				message: `Write the signal as "${fixed.trim()}".`, ref: 'r 1.2',
+				message: `Write the signal as “${fixed.trim()}”.`, ref: 'r 1.2',
 				fix: { from: seg.from, to: seg.from + m[0].length, insert: fixed },
 			});
 		}

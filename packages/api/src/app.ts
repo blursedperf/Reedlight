@@ -433,7 +433,7 @@ export class PluginManager {
 		} catch (e) {
 			console.error(`Plugin ${id} failed to load`, e);
 			this.errors[id] = e instanceof Error ? e.message : String(e);
-			new Notice(`Plugin "${manifest.name}" failed to load: ${this.errors[id]}`);
+			new Notice(`Plugin “${manifest.name}” failed to load: ${this.errors[id]}`);
 			await this.disablePlugin(id);
 			return false;
 		}

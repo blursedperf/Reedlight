@@ -196,7 +196,7 @@ export function analyseDocument(text: string, opts: AnalyseOptions = {}): Docume
 		for (const r of n.refs.slice(1)) {
 			push({
 				rule: 'ref-reused', severity: 'warning', from: r.from, to: r.to,
-				message: `Footnote ${n.number} is referenced more than once. Each reference needs its own footnote; cite again with "Ibid" or "(n ${n.number})".`,
+				message: `Footnote ${n.number} is referenced more than once. Each reference needs its own footnote; cite again with “Ibid” or “(n ${n.number})”.`,
 				ref: 'r 1.4',
 			});
 		}
@@ -228,21 +228,21 @@ export function analyseDocument(text: string, opts: AnalyseOptions = {}): Docume
 					const pTo = base + c.segment.bodyFrom + pinEl.to;
 					push({
 						rule: 'ibid-same-pinpoint', severity: 'warning', from: pFrom, to: pTo,
-						message: 'The pinpoint is the same as in the preceding footnote: write "Ibid" alone.', ref: 'r 1.4.3',
+						message: 'The pinpoint is the same as in the preceding footnote: write “Ibid” alone.', ref: 'r 1.4.3',
 						fix: { from: pFrom, to: pTo, insert: '' },
 					});
 				}
 			}
 			if (c.kind === 'ibid') {
 				if (idx === 0) {
-					push({ rule: 'ibid-first', severity: 'error', from, to, message: '"Ibid" refers to the preceding footnote, but this is the first footnote.', ref: 'r 1.4.3' });
+					push({ rule: 'ibid-first', severity: 'error', from, to, message: '“Ibid” refers to the preceding footnote, but this is the first footnote.', ref: 'r 1.4.3' });
 				} else if (segIdx > 0) {
-					push({ rule: 'ibid-position', severity: 'warning', from, to, message: '"Ibid" refers to the preceding footnote: it is normally the first source in a footnote.', ref: 'r 1.4.3' });
+					push({ rule: 'ibid-position', severity: 'warning', from, to, message: '“Ibid” refers to the preceding footnote: it is normally the first source in a footnote.', ref: 'r 1.4.3' });
 				} else if (prev && prev.segments.every((s) => s.kind === null)) {
 					// A warning: the preceding footnote may cite a kind of source the checker does not recognise.
-					push({ rule: 'ibid-no-source', severity: 'warning', from, to, message: '"Ibid" refers to the source in the preceding footnote, which does not look like a citation.', ref: 'r 1.4.3' });
+					push({ rule: 'ibid-no-source', severity: 'warning', from, to, message: '“Ibid” refers to the source in the preceding footnote, which does not look like a citation.', ref: 'r 1.4.3' });
 				} else if (prev && !prevSingle) {
-					push({ rule: 'ibid-multiple', severity: 'error', from, to, message: '"Ibid" cannot be used when the preceding footnote cites more than one source. Use a short reference with "(n X)".', ref: 'r 1.4.3' });
+					push({ rule: 'ibid-multiple', severity: 'error', from, to, message: '“Ibid” cannot be used when the preceding footnote cites more than one source. Use a short reference with “(n X)”.', ref: 'r 1.4.3' });
 				}
 			}
 
@@ -255,20 +255,20 @@ export function analyseDocument(text: string, opts: AnalyseOptions = {}): Docume
 					if (target > notes.length) {
 						push({ rule: 'n-missing', severity: 'error', from: nFrom, to: nTo, message: `There is no footnote ${target}.`, ref: 'r 1.4.1' });
 					} else if (target >= na.note.number) {
-						push({ rule: 'n-forward', severity: 'error', from: nFrom, to: nTo, message: `"(n ${target})" must refer to an earlier footnote.`, ref: 'r 1.4.1' });
+						push({ rule: 'n-forward', severity: 'error', from: nFrom, to: nTo, message: `“(n ${target})” must refer to an earlier footnote.`, ref: 'r 1.4.1' });
 					} else {
 						const targetContent = notes[target - 1]!.note.content;
 						const short = elementText(c, 'short');
 						const words = short ? stripMarks(short).split(' ').filter((w) => w.length > 2) : [];
 						if (words.length > 0 && !words.some((w) => stripMarks(targetContent).includes(w))) {
-							push({ rule: 'n-mismatch', severity: 'warning', from: nFrom, to: nTo, message: `Footnote ${target} does not seem to cite "${short!.replace(/[*_]/g, '')}".`, ref: 'r 1.4.1' });
+							push({ rule: 'n-mismatch', severity: 'warning', from: nFrom, to: nTo, message: `Footnote ${target} does not seem to cite “${short!.replace(/[*_]/g, '')}”.`, ref: 'r 1.4.1' });
 						}
 						if (target === na.note.number - 1 && prevSingle && segIdx === 0 && !(pinpointTexts(c).length === 0 && prevPinpoint(prev))) {
 							const pins = pinpointTexts(c);
 							const pin = pins.length > 0 ? ` ${pins.join(', ')}` : '';
 							push({
 								rule: 'use-ibid', severity: 'warning', from, to,
-								message: 'The source is the only one in the preceding footnote: use "Ibid".', ref: 'r 1.4.3',
+								message: 'The source is the only one in the preceding footnote: use “Ibid”.', ref: 'r 1.4.3',
 								fix: { from, to, insert: `${c.segment.signal ? 'ibid' : 'Ibid'}${pin}`, label: 'Replace with Ibid' },
 							});
 						}
@@ -285,14 +285,14 @@ export function analyseDocument(text: string, opts: AnalyseOptions = {}): Docume
 					const pin = pinpointTexts(c).join(', ');
 					push({
 						rule: 'use-ibid', severity: 'warning', from, to,
-						message: 'Same source as the preceding footnote: use "Ibid".', ref: 'r 1.4.3',
+						message: 'Same source as the preceding footnote: use “Ibid”.', ref: 'r 1.4.3',
 						fix: { from, to, insert: `${c.segment.signal ? 'ibid' : 'Ibid'}${pin ? ` ${pin}` : ''}`, label: 'Replace with Ibid' },
 					});
 				} else if (earlier !== na.note.number) {
 					const short = shortReference(c, earlier);
 					push({
 						rule: 'repeat-citation', severity: 'warning', from, to,
-						message: `Already cited in full in footnote ${earlier}: use a short reference${short ? ` such as "${short.replace(/[*_]/g, '')}"` : ' with "(n X)"'}.`, ref: 'r 1.4.1',
+						message: `Already cited in full in footnote ${earlier}: use a short reference${short ? ` such as "${short.replace(/[*_]/g, '')}"` : ' with “(n X)”'}.`, ref: 'r 1.4.1',
 						fix: short ? { from, to, insert: short, label: 'Use short reference' } : undefined,
 					});
 				}

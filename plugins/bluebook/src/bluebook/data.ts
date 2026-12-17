@@ -227,22 +227,22 @@ export const COMMON_JOURNALS = [
 
 /** Common reporter spacing errors (Rule 6.1(a): adjacent single capitals close up; single cap + longer abbr gets a space). */
 export const SPACING_FIXES: [RegExp, string, string][] = [
-	[/\bS\.Ct\./g, 'S. Ct.', 'Rule 6.1(a): insert a space between single capital "S." and longer abbreviation "Ct."'],
-	[/\bL\.Ed\.\s*2d\b/g, 'L. Ed. 2d', 'Rule 6.1(a): insert spaces in "L. Ed. 2d"'],
-	[/\bL\.Ed\./g, 'L. Ed.', 'Rule 6.1(a): insert a space in "L. Ed."'],
-	[/\bF\.Supp\.\s*3d\b/g, 'F. Supp. 3d', 'Rule 6.1(a): insert spaces in "F. Supp. 3d"'],
-	[/\bF\.Supp\.\s*2d\b/g, 'F. Supp. 2d', 'Rule 6.1(a): insert spaces in "F. Supp. 2d"'],
-	[/\bF\.Supp\./g, 'F. Supp.', 'Rule 6.1(a): insert a space in "F. Supp."'],
-	[/\bF\.\s+2d\b/g, 'F.2d', 'Rule 6.1(a): close up "F.2d" (single capital + ordinal)'],
-	[/\bF\.\s+3d\b/g, 'F.3d', 'Rule 6.1(a): close up "F.3d" (single capital + ordinal)'],
-	[/\bF\.\s+4th\b/g, 'F.4th', 'Rule 6.1(a): close up "F.4th" (single capital + ordinal)'],
-	[/\bU\.\s+S\.\s*C\./g, 'U.S.C.', 'Rule 6.1(a): close up adjacent single capitals in "U.S.C."'],
-	[/\bU\.\s+S\.(?=\s+\d|\s+Const\.)/g, 'U.S.', 'Rule 6.1(a): close up adjacent single capitals in "U.S."'],
-	[/\bC\.\s+F\.\s+R\./g, 'C.F.R.', 'Rule 6.1(a): close up adjacent single capitals in "C.F.R."'],
-	[/\bS\.\s+D\.\s+N\.\s+Y\./g, 'S.D.N.Y.', 'Rule 6.1(a): close up adjacent single capitals in "S.D.N.Y."'],
-	[/\bE\.\s+D\.\s+N\.\s+Y\./g, 'E.D.N.Y.', 'Rule 6.1(a): close up adjacent single capitals in "E.D.N.Y."'],
-	[/\bD\.\s+C\.\s+Cir\./g, 'D.C. Cir.', 'Rule 6.1(a): close up "D.C." with a space before "Cir."'],
-	[/\bN\.\s+Y\.\s+U\./g, 'N.Y.U.', 'Rule 6.1(a): close up adjacent single capitals in "N.Y.U."'],
+	[/\bS\.Ct\./g, 'S. Ct.', 'Rule 6.1(a): insert a space between single capital “S.” and longer abbreviation “Ct.”'],
+	[/\bL\.Ed\.\s*2d\b/g, 'L. Ed. 2d', 'Rule 6.1(a): insert spaces in “L. Ed. 2d”'],
+	[/\bL\.Ed\./g, 'L. Ed.', 'Rule 6.1(a): insert a space in “L. Ed.”'],
+	[/\bF\.Supp\.\s*3d\b/g, 'F. Supp. 3d', 'Rule 6.1(a): insert spaces in “F. Supp. 3d”'],
+	[/\bF\.Supp\.\s*2d\b/g, 'F. Supp. 2d', 'Rule 6.1(a): insert spaces in “F. Supp. 2d”'],
+	[/\bF\.Supp\./g, 'F. Supp.', 'Rule 6.1(a): insert a space in “F. Supp.”'],
+	[/\bF\.\s+2d\b/g, 'F.2d', 'Rule 6.1(a): close up “F.2d” (single capital + ordinal)'],
+	[/\bF\.\s+3d\b/g, 'F.3d', 'Rule 6.1(a): close up “F.3d” (single capital + ordinal)'],
+	[/\bF\.\s+4th\b/g, 'F.4th', 'Rule 6.1(a): close up “F.4th” (single capital + ordinal)'],
+	[/\bU\.\s+S\.\s*C\./g, 'U.S.C.', 'Rule 6.1(a): close up adjacent single capitals in “U.S.C.”'],
+	[/\bU\.\s+S\.(?=\s+\d|\s+Const\.)/g, 'U.S.', 'Rule 6.1(a): close up adjacent single capitals in “U.S.”'],
+	[/\bC\.\s+F\.\s+R\./g, 'C.F.R.', 'Rule 6.1(a): close up adjacent single capitals in “C.F.R.”'],
+	[/\bS\.\s+D\.\s+N\.\s+Y\./g, 'S.D.N.Y.', 'Rule 6.1(a): close up adjacent single capitals in “S.D.N.Y.”'],
+	[/\bE\.\s+D\.\s+N\.\s+Y\./g, 'E.D.N.Y.', 'Rule 6.1(a): close up adjacent single capitals in “E.D.N.Y.”'],
+	[/\bD\.\s+C\.\s+Cir\./g, 'D.C. Cir.', 'Rule 6.1(a): close up “D.C.” with a space before “Cir.”'],
+	[/\bN\.\s+Y\.\s+U\./g, 'N.Y.U.', 'Rule 6.1(a): close up adjacent single capitals in “N.Y.U.”'],
 ];
 
 /**

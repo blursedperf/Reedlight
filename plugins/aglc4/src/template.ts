@@ -11,7 +11,7 @@ import { BUILT_IN_SETS } from './prompts/sets';
 /** The settings each note property overrides, at their defaults, with AGLC4 headings. */
 export function propertyLines(): string[] {
 	const d = DEFAULT_SETTINGS as unknown as Record<string, unknown>;
-	const lines = [`${ON_PROPERTY}: true # AGLC4 checks this note, whatever "Use AGLC4 in" says (false: off)`];
+	const lines = [`${ON_PROPERTY}: true # AGLC4 checks this note, whatever “Use AGLC4 in” says (false: off)`];
 	for (const [prop, def] of Object.entries(NOTE_PROPERTIES)) {
 		const value = def.key === 'headingScheme' ? 'aglc' : d[def.key];
 		lines.push(`${prop}: ${String(value)} # ${def.values}`);

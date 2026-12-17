@@ -65,7 +65,7 @@ export class SetUpLockModal extends Modal {
 			try {
 				const key = await this.app.lock.setUp(this.a);
 				this.close();
-				new RecoveryKeyModal(this.app, key, () => { new Notice('Locking is set up. Lock a note or folder from its actions (→), or with "Lock note".'); this.after?.(); }).open();
+				new RecoveryKeyModal(this.app, key, () => { new Notice('Locking is set up. Lock a note or folder from its actions (→), or with “Lock note”.'); this.after?.(); }).open();
 			} catch (e) {
 				say(e instanceof Error ? e.message : String(e));
 			}

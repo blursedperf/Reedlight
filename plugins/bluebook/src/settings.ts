@@ -128,7 +128,7 @@ export class BluebookSettingTab extends PluginSettingTab {
 					},
 					{
 						name: 'Folders',
-						desc: 'Comma-separated folder paths when Active notes is "Selected folders only".',
+						desc: 'Comma-separated folder paths when Active notes is “Selected folders only”.',
 						control: { type: 'text', key: 'folders', placeholder: 'Law Review, Briefs, Memos' },
 					},
 					{ name: 'Underline citation issues', desc: 'Highlight Bluebook errors, warnings and suggestions in the editor.', control: { type: 'toggle', key: 'showUnderlines' } },

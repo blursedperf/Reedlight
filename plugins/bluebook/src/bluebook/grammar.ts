@@ -144,7 +144,7 @@ function checkCaseName(raw: string, from: number, opts: BluebookOptions, isShort
 				severity: 'info',
 				from: wFrom,
 				to: wFrom + word.length,
-				message: `Abbreviate "${word}" to "${abbr}" in a cited case name (Table T6).`,
+				message: `Abbreviate “${word}” to “${abbr}” in a cited case name (Table T6).`,
 				ref: 'R 10.2.1(c) / T6',
 				fix: { from: wFrom, to: wFrom + word.length, insert: abbr, label: `Abbreviate to ${abbr}` },
 			});
@@ -199,7 +199,7 @@ export const SOURCE_SPECS: SourceSpec[] = [
 						severity: 'error',
 						from,
 						to: from + raw.length,
-						message: `Format "Id." as ${want} (capitalised, italicised with the period).`,
+						message: `Format “Id.” as ${want} (capitalised, italicised with the period).`,
 						ref: 'R 4.1 / B4',
 						fix: { from, to: from + raw.length, insert: want, label: `Format as ${want}` },
 					}];
@@ -251,7 +251,7 @@ export const SOURCE_SPECS: SourceSpec[] = [
 						severity: 'warning',
 						from,
 						to: from + m[1]!.length,
-						message: 'Italicise "supra".',
+						message: 'Italicise “supra”.',
 						ref: 'R 4.2',
 						fix: { from, to: from + m[1]!.length, insert: '*supra*', label: 'Italicise supra' },
 					}];
@@ -287,7 +287,7 @@ export const SOURCE_SPECS: SourceSpec[] = [
 						severity: 'warning',
 						from,
 						to: from + m[1]!.length,
-						message: 'Italicise "infra".',
+						message: 'Italicise “infra”.',
 						ref: 'R 3.5',
 						fix: { from, to: from + m[1]!.length, insert: '*infra*', label: 'Italicise infra' },
 					}];

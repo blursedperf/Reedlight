@@ -73,7 +73,7 @@ function tokens(src: string): Tok[] {
 			continue;
 		}
 		const op = OPS.find((o) => src.startsWith(o, i));
-		if (!op) throw new ExprError(`"${c}" is not understood`, i);
+		if (!op) throw new ExprError(`“${c}” is not understood`, i);
 		out.push({ t: 'op', v: op, at: i });
 		i += op.length;
 	}
@@ -88,7 +88,7 @@ export function parse(src: string): Node {
 	const peek = () => ts[p]!;
 	const isOp = (v: string) => peek().t === 'op' && peek().v === v;
 	const expect = (v: string) => {
-		if (!isOp(v)) throw new ExprError(`Expected "${v}"`, peek().at);
+		if (!isOp(v)) throw new ExprError(`Expected “${v}”`, peek().at);
 		p++;
 	};
 	const binary = (next: () => Node, ops: string[]): (() => Node) => () => {
@@ -120,7 +120,7 @@ export function parse(src: string): Node {
 		}
 		if (tok.t === 'op' && tok.v === '(') { const e = or(); expect(')'); return e; }
 		if (tok.t === 'op' && tok.v === '[') return { k: 'list', items: args(']') };
-		throw new ExprError(tok.t === 'end' ? 'The expression ends too soon' : `"${tok.v}" is not expected here`, tok.at);
+		throw new ExprError(tok.t === 'end' ? 'The expression ends too soon' : `“${tok.v}” is not expected here`, tok.at);
 	};
 	const postfix = (): Node => {
 		let n = primary();
@@ -128,7 +128,7 @@ export function parse(src: string): Node {
 			if (isOp('.')) {
 				p++;
 				const tok = ts[p++]!;
-				if (tok.t !== 'id') throw new ExprError('Expected a name after "."', tok.at);
+				if (tok.t !== 'id') throw new ExprError('Expected a name after “.”', tok.at);
 				n = { k: 'member', obj: n, name: tok.v, at: tok.at };
 			} else if (isOp('[')) {
 				p++;
@@ -151,7 +151,7 @@ export function parse(src: string): Node {
 	const and = binary(cmp, ['&&']);
 	const or = binary(and, ['||']);
 	const tree = or();
-	if (peek().t !== 'end') throw new ExprError(`"${peek().v}" is not expected here`, peek().at);
+	if (peek().t !== 'end') throw new ExprError(`“${peek().v}” is not expected here`, peek().at);
 	return tree;
 }
 
@@ -346,7 +346,7 @@ export function evaluate(node: Node, row: Row, formulas: Formulas = {}, seen: Se
 				if (node.obj.k === 'id' && (node.obj.name === 'note' || node.obj.name === 'file')) return null;
 			}
 			const m = valueMember(obj, node.name);
-			if (m === undefined) throw new ExprError(`"${node.name}" is not something a value has`, node.at);
+			if (m === undefined) throw new ExprError(`“${node.name}” is not something a value has`, node.at);
 			return m;
 		}
 		case 'index': {
@@ -393,7 +393,7 @@ export function evaluate(node: Node, row: Row, formulas: Formulas = {}, seen: Se
 				case '/': return isEmpty(a) || isEmpty(b) ? null : Number(a) / Number(b);
 				case '%': return isEmpty(a) || isEmpty(b) ? null : Number(a) % Number(b);
 			}
-			throw new ExprError(`"${node.op}" is not understood`, node.at);
+			throw new ExprError(`“${node.op}” is not understood`, node.at);
 		}
 	}
 }
@@ -402,8 +402,8 @@ function formulaValue(name: string, row: Row, formulas: Formulas, seen: Set<stri
 	// Only the file's own formulas: never something every object has ("constructor", "__proto__").
 	const raw: unknown = Object.prototype.hasOwnProperty.call(formulas, name) ? formulas[name] : undefined;
 	const src = typeof raw === 'string' ? raw : typeof raw === 'number' || typeof raw === 'boolean' ? String(raw) : undefined;
-	if (src === undefined) throw new ExprError(`There is no formula called "${name}"`, at);
-	if (seen.has(name)) throw new ExprError(`The formula "${name}" uses itself`, at);
+	if (src === undefined) throw new ExprError(`There is no formula called “${name}”`, at);
+	if (seen.has(name)) throw new ExprError(`The formula “${name}” uses itself`, at);
 	const inner = new Set(seen).add(name);
 	return evaluate(compiled(src), row, formulas, inner);
 }

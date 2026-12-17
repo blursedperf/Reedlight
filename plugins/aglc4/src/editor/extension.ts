@@ -395,7 +395,7 @@ function renderTooltip(view: EditorView, issues: Issue[], host: AglcHost): HTMLE
 			});
 		}
 		const ignore = actions.createEl('button', { text: 'Ignore this rule' });
-		ignore.setAttribute('aria-label', `Disable rule "${i.rule}" in settings`);
+		ignore.setAttribute('aria-label', `Disable rule “${i.rule}” in settings`);
 		ignore.addEventListener('click', (e) => {
 			e.preventDefault();
 			host.disableRule(i.rule);

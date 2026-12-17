@@ -41,7 +41,7 @@ export function lintCitation(text: string, opts: BluebookOptions): Issue[] {
 			severity: 'error',
 			from,
 			to: from + m[0].length,
-			message: `Bluebook uses ${want}, not "Ibid.".`,
+			message: `Bluebook uses ${want}, not “Ibid.”.`,
 			ref: 'R 4.1 / B4',
 			fix: { from, to: from + m[0].length, insert: want, label: `Replace with ${want}` },
 		});
@@ -56,7 +56,7 @@ export function lintCitation(text: string, opts: BluebookOptions): Issue[] {
 			severity: 'error',
 			from,
 			to: from + m[2]!.length,
-			message: 'Do not place a comma after "Id." before "at".',
+			message: 'Do not place a comma after “Id.” before “at”.',
 			ref: 'R 4.1',
 			fix: { from, to: from + m[2]!.length, insert: ' at', label: 'Remove comma after Id.' },
 		});
@@ -71,9 +71,9 @@ export function lintCitation(text: string, opts: BluebookOptions): Issue[] {
 			severity: 'error',
 			from,
 			to: from + m[0].length,
-			message: 'Use "v." (with a period) between party names in Bluebook citations.',
+			message: 'Use “v.” (with a period) between party names in Bluebook citations.',
 			ref: 'R 10.2 / B10.1.1',
-			fix: { from, to: from + m[0].length, insert: 'v.', label: 'Change to "v."' },
+			fix: { from, to: from + m[0].length, insert: 'v.', label: 'Change to “v.”' },
 		});
 	}
 
@@ -87,7 +87,7 @@ export function lintCitation(text: string, opts: BluebookOptions): Issue[] {
 			severity: 'error',
 			from,
 			to: from + m[0].length,
-			message: `Bluebook uses "${fixed}" rather than "${m[0]}".`,
+			message: `Bluebook uses “${fixed}” rather than “${m[0]}”.`,
 			ref: 'R 6.2(b) / T16',
 			fix: { from, to: from + m[0].length, insert: fixed, label: `Change to ${fixed}` },
 		});
@@ -105,7 +105,7 @@ export function lintCitation(text: string, opts: BluebookOptions): Issue[] {
 				to: from + m[0].length,
 				message: msg,
 				ref: 'R 6.1(a)',
-				fix: { from, to: from + m[0].length, insert: replacement, label: `Change to "${replacement}"` },
+				fix: { from, to: from + m[0].length, insert: replacement, label: `Change to “${replacement}”` },
 			});
 		}
 	}
@@ -120,7 +120,7 @@ export function lintCitation(text: string, opts: BluebookOptions): Issue[] {
 			severity: 'error',
 			from,
 			to: from + m[0].length,
-			message: `Insert a space after "${m[1]}".`,
+			message: `Insert a space after “${m[1]}”.`,
 			ref: 'R 6.2(c)',
 			fix: { from, to: from + m[0].length, insert: fixed, label: `Insert space (${fixed})` },
 		});
@@ -136,9 +136,9 @@ export function lintCitation(text: string, opts: BluebookOptions): Issue[] {
 			severity: 'warning',
 			from,
 			to: from + m[0].length,
-			message: `Use "${sym}" rather than "${m[1]}" in citations.`,
+			message: `Use “${sym}” rather than “${m[1]}” in citations.`,
 			ref: 'R 3.3 / R 6.2(c)',
-			fix: { from, to: from + m[0].length, insert: `${sym} ${m[2]}`, label: `Use "${sym} ${m[2]}"` },
+			fix: { from, to: from + m[0].length, insert: `${sym} ${m[2]}`, label: `Use “${sym} ${m[2]}”` },
 		});
 	}
 	for (const m of text.matchAll(/\b(paras?\.)\s+(\d)/gi)) {
@@ -150,9 +150,9 @@ export function lintCitation(text: string, opts: BluebookOptions): Issue[] {
 			severity: 'warning',
 			from,
 			to: from + m[0].length,
-			message: `Use "${sym}" rather than "${m[1]}" in citations.`,
+			message: `Use “${sym}” rather than “${m[1]}” in citations.`,
 			ref: 'R 3.3',
-			fix: { from, to: from + m[0].length, insert: `${sym} ${m[2]}`, label: `Use "${sym} ${m[2]}"` },
+			fix: { from, to: from + m[0].length, insert: `${sym} ${m[2]}`, label: `Use “${sym} ${m[2]}”` },
 		});
 	}
 
@@ -165,9 +165,9 @@ export function lintCitation(text: string, opts: BluebookOptions): Issue[] {
 			severity: 'warning',
 			from,
 			to: from + m[0].length,
-			message: `Omit "at" before "${m[1]}".`,
+			message: `Omit “at” before “${m[1]}”.`,
 			ref: 'R 3.3',
-			fix: { from, to: from + m[0].length, insert: m[1]!, label: `Remove "at"` },
+			fix: { from, to: from + m[0].length, insert: m[1]!, label: `Remove “at”` },
 		});
 	}
 
@@ -180,9 +180,9 @@ export function lintCitation(text: string, opts: BluebookOptions): Issue[] {
 			severity: 'error',
 			from,
 			to: from + m[0].length,
-			message: 'Do not use "p." or "pp." for page citations; use "at" or the page number directly.',
+			message: 'Do not use “p.” or “pp.” for page citations; use “at” or the page number directly.',
 			ref: 'R 3.2(a)',
-			fix: { from, to: from + m[0].length, insert: `at ${m[2]}`, label: `Replace with "at ${m[2]}"` },
+			fix: { from, to: from + m[0].length, insert: `at ${m[2]}`, label: `Replace with “at ${m[2]}”` },
 		});
 	}
 
@@ -199,8 +199,8 @@ export function lintCitation(text: string, opts: BluebookOptions): Issue[] {
 		const shortened = shortenBluebookSpan(a, b);
 		if (sep === '-' || shortened !== m[0]) {
 			const msg = sep === '-'
-				? `Use an en-dash and retain the last two digits: "${shortened}".`
-				: `Drop repetitious digits in page span (keeping the last two): "${shortened}".`;
+				? `Use an en-dash and retain the last two digits: “${shortened}”.`
+				: `Drop repetitious digits in page span (keeping the last two): “${shortened}”.`;
 			issues.push({
 				rule: 'page-span',
 				severity: 'warning',
@@ -225,7 +225,7 @@ export function lintCitation(text: string, opts: BluebookOptions): Issue[] {
 				severity: 'warning',
 				from,
 				to: from + m[0].length,
-				message: `Abbreviate "${fullMonth}" to "${abbr}" in citations (Table T12).`,
+				message: `Abbreviate “${fullMonth}” to “${abbr}” in citations (Table T12).`,
 				ref: 'T12',
 				fix: { from, to: from + m[0].length, insert: abbr, label: `Abbreviate to ${abbr}` },
 			});
@@ -241,7 +241,7 @@ export function lintCitation(text: string, opts: BluebookOptions): Issue[] {
 				severity: 'warning',
 				from,
 				to: from + m[0].length,
-				message: `Table T12 uses "${right}" rather than "${wrong}".`,
+				message: `Table T12 uses “${right}” rather than “${wrong}”.`,
 				ref: 'T12',
 				fix: { from, to: from + m[0].length, insert: right, label: `Change to ${right}` },
 			});
@@ -260,7 +260,7 @@ export function lintCitation(text: string, opts: BluebookOptions): Issue[] {
 			severity: 'warning',
 			from,
 			to: from + word.length,
-			message: `Italicise "${word}".`,
+			message: `Italicise “${word}”.`,
 			ref: word === 'infra' ? 'R 3.5' : 'R 4.2',
 			fix: { from, to: from + word.length, insert: `*${word}*`, label: `Italicise ${word}` },
 		});
@@ -277,7 +277,7 @@ export function lintCitation(text: string, opts: BluebookOptions): Issue[] {
 			severity: 'warning',
 			from,
 			to: from + sig.length,
-			message: `Italicise introductory signal "${sig}" (Rule 1.2 / B1.2).`,
+			message: `Italicise introductory signal “${sig}” (Rule 1.2 / B1.2).`,
 			ref: opts.mode === 'bluepages' ? 'B1.2' : 'R 1.2',
 			fix: { from, to: from + sig.length, insert: want, label: `Format as ${want}` },
 		});
@@ -293,7 +293,7 @@ export function lintCitation(text: string, opts: BluebookOptions): Issue[] {
 			severity: 'error',
 			from,
 			to: from + m[0].length,
-			message: '"See, e.g.," requires commas before and after "e.g.".',
+			message: '“See, e.g.,” requires commas before and after “e.g.”.',
 			ref: 'R 1.2(a)',
 			fix: { from, to: from + m[0].length, insert: want, label: `Fix to ${want}` },
 		});

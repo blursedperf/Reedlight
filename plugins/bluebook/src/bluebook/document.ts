@@ -97,9 +97,9 @@ export function analyseDocument(doc: string, opts: BluebookOptions, cursor = -1)
 				severity: 'warning',
 				from: r.from,
 				to: r.to + 1,
-				message: `Place the footnote call number after "${after}".`,
+				message: `Place the footnote call number after “${after}”.`,
 				ref: 'R 1.1(a)',
-				fix: { from: r.from, to: r.to + 1, insert: `${after}${doc.slice(r.from, r.to)}`, label: `Move after "${after}"` },
+				fix: { from: r.from, to: r.to + 1, insert: `${after}${doc.slice(r.from, r.to)}`, label: `Move after “${after}”` },
 			});
 		}
 	}
@@ -159,7 +159,7 @@ export function analyseDocument(doc: string, opts: BluebookOptions, cursor = -1)
 						severity: 'error',
 						from: def.bodyFrom + sa.segment.from,
 						to: def.bodyFrom + sa.segment.to,
-						message: 'Cannot use "Id." here: there is no immediately preceding authority.',
+						message: 'Cannot use “Id.” here: there is no immediately preceding authority.',
 						ref: 'R 4.1 / B4',
 					});
 				} else if (prevFn.kinds.length > 1) {
@@ -168,7 +168,7 @@ export function analyseDocument(doc: string, opts: BluebookOptions, cursor = -1)
 						severity: 'warning',
 						from: def.bodyFrom + sa.segment.from,
 						to: def.bodyFrom + sa.segment.to,
-						message: `Footnote ${prevFn.num} cites multiple authorities; avoid "Id." when the referent is ambiguous.`,
+						message: `Footnote ${prevFn.num} cites multiple authorities; avoid “Id.” when the referent is ambiguous.`,
 						ref: 'R 4.1',
 					});
 				}
@@ -185,7 +185,7 @@ export function analyseDocument(doc: string, opts: BluebookOptions, cursor = -1)
 							severity: 'error',
 							from: def.bodyFrom + sa.segment.from,
 							to: def.bodyFrom + sa.segment.to,
-							message: `"supra note ${targetNum}" points forward (use "infra" for later notes).`,
+							message: `“supra note ${targetNum}” points forward (use “infra” for later notes).`,
 							ref: 'R 4.2 / R 3.5',
 						});
 					} else {
@@ -196,7 +196,7 @@ export function analyseDocument(doc: string, opts: BluebookOptions, cursor = -1)
 								severity: 'error',
 								from: def.bodyFrom + sa.segment.from,
 								to: def.bodyFrom + sa.segment.to,
-								message: `Footnote ${targetNum} referenced by "supra note ${targetNum}" does not exist.`,
+								message: `Footnote ${targetNum} referenced by “supra note ${targetNum}” does not exist.`,
 								ref: 'R 4.2',
 							});
 						} else if (target.kinds.length > 0 && target.kinds.every((k) => NO_SUPRA_KINDS.has(k))) {
@@ -205,7 +205,7 @@ export function analyseDocument(doc: string, opts: BluebookOptions, cursor = -1)
 								severity: 'error',
 								from: def.bodyFrom + sa.segment.from,
 								to: def.bodyFrom + sa.segment.to,
-								message: 'Bluebook Rule 4.2 forbids "supra" for cases, statutes, constitutions, and regulations; use a short-form citation instead.',
+								message: 'Bluebook Rule 4.2 forbids “supra” for cases, statutes, constitutions, and regulations; use a short-form citation instead.',
 								ref: 'R 4.2 / B4',
 							});
 						}
@@ -224,7 +224,7 @@ export function analyseDocument(doc: string, opts: BluebookOptions, cursor = -1)
 						severity: 'info',
 						from: def.bodyFrom + sa.segment.from,
 						to: def.bodyFrom + sa.segment.to,
-						message: `Same authority as footnote ${prevFn.num}; consider using "*Id.*" here.`,
+						message: `Same authority as footnote ${prevFn.num}; consider using “*Id.*” here.`,
 						ref: 'R 4.1',
 					});
 				} else if (prevCited !== undefined && (kind === 'case-full' || kind === 'journal' || kind === 'book')) {

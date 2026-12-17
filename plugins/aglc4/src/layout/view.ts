@@ -206,7 +206,7 @@ export class PagePreviewView extends ItemView {
 		const file = this.file;
 		if (!file) return;
 		if (!this.host.enabled(file)) {
-			this.clear('AGLC4 is off for this note. Run "Turn AGLC4 on for this note" to preview its pages.');
+			this.clear('AGLC4 is off for this note. Run “Turn AGLC4 on for this note” to preview its pages.');
 			// Still the note in view: turning AGLC4 on shows its pages.
 			this.file = file;
 			return;

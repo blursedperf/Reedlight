@@ -155,7 +155,7 @@ export function problem(base: Base, view: ViewSpec): string | undefined {
 		try { compiled(f); } catch (e) { return `The filter ${JSON.stringify(f)} is not understood: ${(e as Error).message}.`; }
 	}
 	for (const [name, src] of Object.entries(base.formulas ?? {})) {
-		try { compiled(String(src)); } catch (e) { return `The formula "${name}" is not understood: ${(e as Error).message}.`; }
+		try { compiled(String(src)); } catch (e) { return `The formula “${name}” is not understood: ${(e as Error).message}.`; }
 	}
 	return undefined;
 }

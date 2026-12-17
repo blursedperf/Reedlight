@@ -214,7 +214,7 @@ export class WorkspaceLeaf extends Events {
 			}
 			if (this.view.getViewType() !== state.type) {
 				const creator = this.workspace.getViewCreator(state.type);
-				if (!creator) throw new Error(`No view of type "${state.type}" is registered`);
+				if (!creator) throw new Error(`No view of type “${state.type}” is registered`);
 				const old = this.view;
 				await old.onClose();
 				old.unload();
