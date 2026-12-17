@@ -90,8 +90,6 @@ export function parsePlanksConfig(json: string): PlanksConfig {
 		});
 	}
 	out.order = Array.isArray(d.order) ? [...new Set(d.order.filter(str))] : [];
-	// The Generic layout's order as it was before Trove came first: a trove that never moved its tabs gets the new one.
-	if (out.order.join('|') === OLD_GENERIC_ORDER.join('|')) out.order = genericPlanks().order;
 	out.hidden = Array.isArray(d.hidden) ? [...new Set(d.hidden.filter(str))] : [];
 	return out;
 }
@@ -146,14 +144,14 @@ export function moveItem<T>(list: T[], i: number, by: number): T[] {
 	return out;
 }
 
-/** The Generic layout's tab order until 0.33.5, when Trove moved to the front. */
-const OLD_GENERIC_ORDER = ['custom:files-and-folders', 'core:trove', 'core:layout'];
-
 /** Layouts a new trove can start with: Generic (the default) or Legal (all built-in planks). */
 export type TroveLayout = 'generic' | 'legal';
 
-/** The plugins a new Generic trove starts with turned on: Tasks (the Tasks plank) and Daily Planner (the Daily plank). */
-export const GENERIC_PLUGINS = ['tasks', 'daily-planner'];
+/**
+ * The plugins a new Generic trove starts with turned on: Tasks (the Tasks plank), Daily Planner (the Daily plank) and
+ * Database (tables of notes, and the Properties plank).
+ */
+export const GENERIC_PLUGINS = ['tasks', 'daily-planner', 'database'];
 
 /** A new Generic trove's plugins file (`.reedlight/plugins.json`): the plugins it starts with turned on. */
 export function genericPluginsFile(): string {
@@ -161,13 +159,13 @@ export function genericPluginsFile(): string {
 }
 
 /**
- * The Generic layout: three planks, Trove (first, as in every layout), Files and Folders (the whole trove as a tree)
- * and Layout. The others are hidden, not removed: "Arrange the Jetty's planks" shows them again.
+ * The Generic layout: Trove (first, as in every layout), Daily, Tasks, Properties and Layout. The others are hidden,
+ * not removed: "Arrange the Jetty's planks" shows them again.
  */
 export function genericPlanks(): PlanksConfig {
 	return {
-		planks: [{ id: 'files-and-folders', title: 'Files and Folders', icon: 'folder-tree', elements: [{ type: 'files', folder: '' }] }],
-		order: ['core:trove', 'custom:files-and-folders', 'core:layout'],
+		planks: [],
+		order: ['core:trove', 'daily-planner:daily', 'tasks:tasks', 'database:properties', 'core:layout'],
 		hidden: ['core:authorities', 'core:outline', 'core:stashes', 'core:cite'],
 	};
 }

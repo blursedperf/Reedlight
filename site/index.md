@@ -34,6 +34,9 @@ features:
   - icon: ⌨️
     title: The Jetty
     details: "⌘J (Super+J on Linux, Ctrl+P on Windows) and the Jetty comes down over your note, as wide as a line of it: find a note, run a command, open a plank. Your hands never leave the keys."
+  - icon: ☑️
+    title: Tasks and a daily planner
+    details: Tasks written anywhere in your notes, gathered in one plank by when they are due. A plain note for each day, with its schedule, laid out as a day, a week or a month.
   - icon: 🔒
     title: Kept safe, kept offline
     details: Reedlight cannot reach the internet; the app itself refuses every request, whatever a plugin tries. No account, no tracking, no cloud. Lock the notes that matter with a passphrase only you know.
@@ -79,6 +82,33 @@ links to it. Pin it above your note, dock it at either side, or stretch it to th
 <div class="showcase-row">
 <div class="showcase-text">
 
+## Every task, from every note
+
+Write a task as a checkbox anywhere: in lecture notes, a reading, a draft. The **Tasks** plank gathers them from
+the whole trove, overdue first, then today and the days ahead. Type `@fri` or `@tom` on a task line for a due date,
+tick a task with **Space** in the plank, or reschedule it without opening its note. The tasks stay in your notes, as
+plain Markdown. [Tasks →](/guide/tasks)
+
+</div>
+<img :src="shot('44-jetty-tasks')" alt="The Tasks plank in the Jetty: tasks from across the trove, by when they are due">
+</div>
+
+<div class="showcase-row">
+<div class="showcase-text">
+
+## Plan the day, the week, the month
+
+The **Daily Planner** keeps a plain note for each day, with its schedule and its tasks. The Jetty's **Daily** plank
+shows today at a glance; **Open daily planner** lays out the day on a timeline, the week side by side, or the month.
+Unfinished tasks carry over to today in one step. [Daily planner →](/guide/daily-planner)
+
+</div>
+<img :src="shot('61-daily-planner-week')" alt="The daily planner's week: each day's time blocks and tasks side by side">
+</div>
+
+<div class="showcase-row">
+<div class="showcase-text">
+
 ## Troves, not databases
 
 A trove is just a folder. Reedlight reads the Markdown files in it, and that is all it needs: no import, no export, no
@@ -94,7 +124,7 @@ and sorts out versions that arrive from your other devices. Switch between trove
 
 ## Quiet, and yours
 
-Eighteen colour palettes in light and dark, led by Crisp Light and Crisp Dark, plus your own accent, fonts, three
+Twenty colour palettes in light and dark, led by Reedlight Day and Reedlight Night, plus your own accent, fonts, three
 densities and two icon sets. Tile notes into panes from the keyboard, save layouts, and build your own Jetty planks
 from commands, file trees and note lists. However you set it, it stays calm.
 

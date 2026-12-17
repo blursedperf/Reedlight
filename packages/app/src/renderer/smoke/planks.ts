@@ -473,18 +473,19 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		await drag(optEl('File tree: the whole trove'), optEl('Commands: 0 commands'));
 		const saved = await vault.adapter.read('.reedlight/planks.json');
 		if (!(saved.indexOf('"files"') >= 0 && saved.indexOf('"files"') < saved.indexOf('"commands"'))) problems.push(`elements: ${saved.slice(0, 160)}`);
-		// The Generic layout: Trove, Files and Folders, Layout.
-		await vault.adapter.write('.reedlight/planks.json', JSON.stringify(genericPlanks()));
+		// The Generic layout: Trove, Daily, Tasks, Properties and Layout, first and in that order (those whose plugin is on).
+		const generic = genericPlanks();
+		await vault.adapter.write('.reedlight/planks.json', JSON.stringify(generic));
 		await app.setConfig('jetty', false);
 		await app.setConfig('jetty', true);
-		await until(() => app.jetty.planks.has('custom:files-and-folders'), 2000);
-		// Built-in plugins' planks (Tasks) come after the layout's own.
+		await until(() => app.jetty.orderedPlanks()[0]?.id === 'core:trove', 2000);
 		const own = () => app.jetty.orderedPlanks().filter((p) => !p.source?.startsWith('plugin:'));
-		const tabs = own().map((p) => p.id).join(',');
-		if (tabs !== 'core:trove,custom:files-and-folders,core:layout') problems.push(`generic tabs: ${tabs}`);
-		ui.showPlank('custom:files-and-folders');
-		await sleep(150);
-		if (!rowEl('Folder')) problems.push('Files and Folders shows no tree');
+		const want = generic.order.filter((id) => app.jetty.planks.has(id));
+		const tabs = app.jetty.orderedPlanks().slice(0, want.length).map((p) => p.id).join(',');
+		if (tabs !== want.join(',')) problems.push(`generic tabs: ${tabs}, not ${want.join(',')}`);
+		if (!want.includes('tasks:tasks') || !want.includes('database:properties')) problems.push(`Tasks or Properties not on: ${want.join(',')}`);
+		const shownHidden = generic.hidden.filter((id) => app.jetty.orderedPlanks().some((p) => p.id === id));
+		if (shownHidden.length) problems.push(`hidden planks shown: ${shownHidden.join(',')}`);
 		// Back as it was.
 		await vault.adapter.remove('.reedlight/planks.json');
 		await app.setConfig('jetty', false);

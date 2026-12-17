@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **New troves start with Trove, Daily, Tasks, Properties and Layout.** The Generic layout's planks, in that order,
+  with the Tasks, Daily Planner and Database plugins turned on. Files and Folders is no longer one of them (the Trove
+  plank shows the same tree).
+- **Database is on by default**, in new troves of either layout.
+- **The Welcome note suggests the other plugins** near its top: AGLC4 or Bluebook citations, Pomodoro Flashcards and
+  Whole-Tree Search, each turned on in Settings › Plugins.
+- **The website features Tasks and the Daily Planner**, each with a picture.
+
 ## v2.2.0
 
 - **A narrow window with the title bar hidden keeps clear of the window buttons.** At its narrowest the window shows the

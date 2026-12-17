@@ -351,6 +351,37 @@ export async function runShots(app: App): Promise<void> {
 		await app.vault.delete(note);
 		await app.vault.delete(tasks);
 	}
+	// The Daily Planner's week, for the website: a fixed week (so the screen reads the same whichever day it is taken),
+	// with a daily note for each weekday.
+	{
+		await app.plugins.enablePlugin('daily-planner');
+		if (!app.vault.getAbstractFileByPath('Daily')) await app.vault.createFolder('Daily');
+		const week: [string, string][] = [
+			['2026-03-09', '- [x] 09:00–10:00 Torts lecture: duty of care\n- [ ] 14:00–15:30 Read [[Donoghue v Stevenson]]\n\n## Tasks\n- [x] Print the reading guide'],
+			['2026-03-10', '- [ ] 10:00–11:00 Contracts tutorial\n- [ ] 13:00 Study group\n\n## Tasks\n- [ ] Draft the problem answer'],
+			['2026-03-11', '- [ ] 09:00–10:30 Torts tutorial: breach\n- [ ] 15:00–16:30 Write the essay introduction\n\n## Tasks\n- [ ] Review the flashcards due today\n- [ ] Email the tutor'],
+			['2026-03-12', '- [ ] 11:00–12:00 Criminal law lecture\n\n## Tasks\n- [ ] Brief *R v Brown*'],
+			['2026-03-13', '- [ ] 09:00–12:00 Library: research memo\n\n## Tasks\n- [ ] Submit the memo'],
+		];
+		const made: TFile[] = [];
+		for (const [d, body] of week) made.push(await app.vault.create(`Daily/${d}.md`, `---\ndate: ${d}\n---\n\n## Schedule\n${body}\n`));
+		await sleep(400);
+		// The planner alone in the window: the panes as they are kept, then put back afterwards.
+		const panes = workspace.getMainLayout();
+		await workspace.setMainLayout({ type: 'split', direction: 'vertical', children: [{ type: 'tabs', current: 0, children: [{ type: 'daily-planner-view', state: { date: '2026-03-11', mode: 'week' }, active: true }] }] });
+		await until(() => workspace.getLeavesOfType('daily-planner-view').length > 0, 3000);
+		const planner = workspace.getLeavesOfType('daily-planner-view')[0]!;
+		const pv = planner.view as unknown as { setDate(d: string, redraw?: boolean): void; setMode(m: string): void };
+		pv.setDate('2026-03-11', false);
+		pv.setMode('week');
+		document.querySelectorAll('.notice').forEach((n) => n.detach());
+		await sleep(500);
+		await shot('61-daily-planner-week');
+		await workspace.setMainLayout(panes);
+		await sleep(300);
+		for (const f of made) await app.vault.delete(f);
+		await app.plugins.disablePlugin('daily-planner');
+	}
 	// Editing: a property's value with its earlier values listed, and a table's cell.
 	{
 		const earlier = await app.vault.create('Shot earlier.md', '---\ncourse: Contracts\n---\n');

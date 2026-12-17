@@ -11,15 +11,13 @@ const tmp = mkdtempSync(join(tmpdir(), 'reedlight-layout-'));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
 describe('trove layouts', () => {
-	it('Generic: Trove first, then Files and Folders and Layout, the rest hidden; it reads back as written', () => {
+	it('Generic: Trove, Daily, Tasks, Properties and Layout, the rest hidden; it reads back as written', () => {
 		const g = genericPlanks();
-		expect(g.order).toEqual(['core:trove', 'custom:files-and-folders', 'core:layout']);
+		expect(g.order).toEqual(['core:trove', 'daily-planner:daily', 'tasks:tasks', 'database:properties', 'core:layout']);
 		expect(g.hidden.sort()).toEqual(['core:authorities', 'core:cite', 'core:outline', 'core:stashes']);
 		expect(parsePlanksConfig(JSON.stringify(g))).toEqual(g);
 	});
-	it('a trove still in the old Generic order gets Trove first; an order chosen by hand is kept', () => {
-		const old = { ...genericPlanks(), order: ['custom:files-and-folders', 'core:trove', 'core:layout'] };
-		expect(parsePlanksConfig(JSON.stringify(old)).order).toEqual(['core:trove', 'custom:files-and-folders', 'core:layout']);
+	it('an order chosen by hand is kept', () => {
 		const mine = { ...genericPlanks(), order: ['core:layout', 'custom:files-and-folders', 'core:trove'] };
 		expect(parsePlanksConfig(JSON.stringify(mine)).order).toEqual(['core:layout', 'custom:files-and-folders', 'core:trove']);
 	});
@@ -82,11 +80,11 @@ describe('the welcome note', () => {
 });
 
 describe('a new Generic trove', () => {
-	it('starts with Tasks and Daily Planner turned on, never over a plugins file', async () => {
+	it('starts with Tasks, Daily Planner and Database turned on, never over a plugins file', async () => {
 		const fresh = join(tmp, 'generic-plugins');
 		mkdirSync(fresh);
 		expect(await writeGenericPlugins(fresh)).toBe(true);
-		expect(JSON.parse(readFileSync(join(fresh, '.reedlight', 'plugins.json'), 'utf8'))).toEqual(['tasks', 'daily-planner']);
+		expect(JSON.parse(readFileSync(join(fresh, '.reedlight', 'plugins.json'), 'utf8'))).toEqual(['tasks', 'daily-planner', 'database']);
 		const old = join(tmp, 'old-plugins');
 		mkdirSync(join(old, '.reedlight'), { recursive: true });
 		writeFileSync(join(old, '.reedlight', 'plugins.json'), '[]');

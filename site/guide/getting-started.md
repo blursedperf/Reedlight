@@ -16,7 +16,8 @@ or sync however you like. The first time Reedlight opens, it asks for one:
 
 - **Open a folder as a trove**: use a folder of Markdown notes you already have (brand-new folders start with Generic planks).
 - **Create a new trove**: make an empty folder, starting with the planks you choose, and a *Welcome* note on how to use Reedlight, open and ready to read:
-  - **Generic** *(default)*: Trove, Files and Folders, Tasks, Daily and Layout; any other plank can be shown or built later.
+  - **Generic** *(default)*: Trove, Daily, Tasks, Properties and Layout, with the Tasks, Daily Planner and Database
+    plugins on; any other plank can be shown or built later.
   - **Legal**: Trove, Authorities, Outline, Stashes, Cite and Layout, an optional preset for law notes and legal citations.
 - **Try the example trove**: a term of study notes with a working example of every part of Reedlight (a recording, a reading, tasks, flashcards, databases, and a law section with AGLC4 citations), copied into *Reedlight example* in your Documents. Its *Start here* note is a tour.
 
@@ -66,8 +67,8 @@ Start with one of these to search for one kind of thing:
 
 ### Planks
 
-Under the search box are the **planks**: by default **Trove**, **Files and Folders** and **Layout** — plus any
-other built-in planks (such as Outline or Stashes), custom planks you build, or plugin planks (Tasks, Study) you turn
+Under the search box are the **planks**: by default **Trove**, **Daily**, **Tasks**, **Properties** and **Layout** —
+plus any other built-in planks (such as Outline or Stashes), custom planks you build, or plugin planks (Study) you turn
 on. **⌘1** to **⌘9** jump to one, or press **←** and **→** with nothing typed. **↑ ↓** and
 **Enter** work in a plank as they do in the results.
 

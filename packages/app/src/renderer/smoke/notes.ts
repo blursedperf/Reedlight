@@ -6,11 +6,11 @@ import { type CheckFn, enableSuitePlugins, sleep, SUITE_PLUGINS } from './harnes
 export async function noteChecks(app: App, check: CheckFn): Promise<void> {
 	const { vault, workspace, metadataCache, commands } = app;
 	await check('vault indexed', () => vault.getMarkdownFiles().length === 3 || `found ${vault.getMarkdownFiles().map((f) => f.path).join(', ')}`);
-	await check('plugins: built-in plugins are opt-in by default in a new trove', async () => {
-		const initial = [...app.plugins.enabledPlugins];
-		if (initial.length !== 0) return `expected no plugins enabled at start, got: ${initial.join(', ')}`;
+	await check('plugins: a new trove without a layout starts with Database on, the other built-in plugins off', async () => {
+		const initial = [...app.plugins.enabledPlugins].sort().join(', ');
 		await enableSuitePlugins(app);
 		const missing = SUITE_PLUGINS.filter((id) => !app.plugins.enabledPlugins.has(id));
+		if (initial !== 'database') return `expected only Database on at start, got: ${initial || 'none'}`;
 		return missing.length === 0 || `failed to enable suite plugins: ${missing.join(', ')}`;
 	});
 	await check('frontmatter parsed', () => {
