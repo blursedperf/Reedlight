@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.2.0
 
 - **A narrow window with the title bar hidden keeps clear of the window buttons.** At its narrowest the window shows the
   phone layout, which has no top bar, so a note's arrows and title sat under the macOS window buttons; a strip at the top
