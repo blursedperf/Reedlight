@@ -7,7 +7,7 @@
 import type { EditorView } from '@codemirror/view';
 import {
 	type App, type Editor, MarkdownView, Modal, Notice, Plugin, SuggestModal, TFile,
-	type WorkspaceLeaf, exportedNotice, normalizePath,
+	type WorkspaceLeaf, exportedNotice, normalizePath, setIcon,
 } from '@reedlight/api';
 import { withTableOfAuthorities } from './bluebook/authorities';
 import { suggestNext } from './bluebook/citation';
@@ -102,6 +102,8 @@ export default class BluebookPlugin extends Plugin {
 			}
 		});
 		this.renderStatus([], null, true, this.settings.mode);
+		this.registerEvent(this.app.workspace.on('active-leaf-change', () => this.updateStatusVisibility()));
+		this.app.workspace.onLayoutReady(() => this.updateStatusVisibility());
 
 		this.registerEditorExtension([
 			placeholderExtension(),
@@ -113,7 +115,9 @@ export default class BluebookPlugin extends Plugin {
 						void this.saveSettings();
 					}
 				},
-				onAnalysis: (_path, issues, nextHint, enabled, mode) => {
+				onAnalysis: (path, issues, nextHint, enabled, mode) => {
+					// Only the note being worked in: another pane's note must not take over the status bar.
+					if (path !== this.app.workspace.getActiveFile()?.path) return;
 					this.renderStatus(issues, nextHint, enabled, mode);
 				},
 				onReturnFromFootnote: (view) => this.returnFromFootnote(view),
@@ -291,21 +295,39 @@ export default class BluebookPlugin extends Plugin {
 		}
 	}
 
+	/** Shown only while a note, or the Bluebook preview, has the focus (as AGLC4's is). */
+	private updateStatusVisibility(): void {
+		const view = this.app.workspace.activeLeaf?.view;
+		this.statusEl?.toggle(view instanceof MarkdownView || view instanceof BluebookPreviewView);
+	}
+
+	/** Drawn as AGLC4's is: the name, then a tick or an icon and figure for errors and warnings. */
 	private renderStatus(issues: Issue[], nextHint: string | null, enabled: boolean, mode: 'whitepages' | 'bluepages'): void {
-		if (!this.statusEl) return;
-		this.statusEl.empty();
-		const tag = mode === 'whitepages' ? 'Bluebook · WP' : 'Bluebook · BP';
+		const el = this.statusEl;
+		if (!el) return;
+		el.empty();
+		el.toggleClass('bb-status-is-off', !enabled);
 		if (!enabled) {
-			this.statusEl.createSpan({ cls: 'bb-status-off', text: 'Bluebook off' });
+			el.setText('Bluebook off');
+			el.setAttribute('aria-label', 'Bluebook is off for this note');
 			return;
 		}
-		this.statusEl.createSpan({ text: tag });
+		const part = (icon: string | null, text: string, cls = '') => {
+			const p = el.createSpan({ cls: `status-bar-part ${cls}`.trim() });
+			if (icon) setIcon(p.createSpan({ cls: 'status-bar-item-icon' }), icon);
+			if (text) p.createSpan({ text });
+		};
 		const errors = issues.filter((i) => i.severity === 'error').length;
 		const warnings = issues.filter((i) => i.severity === 'warning').length;
-		if (errors > 0) this.statusEl.createSpan({ cls: 'bb-status-err', text: `${errors}E` });
-		if (warnings > 0) this.statusEl.createSpan({ cls: 'bb-status-warn', text: `${warnings}W` });
-		if (errors === 0 && warnings === 0) this.statusEl.createSpan({ cls: 'bb-status-ok', text: '✓' });
-		if (nextHint) this.statusEl.createSpan({ cls: 'bb-status-hint', text: `next: ${nextHint}` });
+		part(null, 'Bluebook');
+		part(null, mode === 'whitepages' ? 'Whitepages' : 'Bluepages', 'bb-status-mode');
+		if (errors + warnings === 0) part('check', '', 'bb-status-ok');
+		if (errors > 0) part('circle-x', String(errors), 'bb-status-err');
+		if (warnings > 0) part('triangle-alert', String(warnings), 'bb-status-warn');
+		if (nextHint) part(null, `next: ${nextHint}`, 'bb-status-hint');
+		el.setAttribute('aria-label', errors + warnings > 0
+			? `Show Bluebook problems in this note: ${errors} ${errors === 1 ? 'error' : 'errors'}, ${warnings} ${warnings === 1 ? 'warning' : 'warnings'}`
+			: 'Show Bluebook problems in this note');
 	}
 
 	private async toggleMode(): Promise<void> {

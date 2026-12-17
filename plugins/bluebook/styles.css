@@ -81,17 +81,13 @@
 .bb-suggest-detail { font-size: var(--text-xs, 11px); color: var(--text-faint); }
 
 /* Status bar */
-.bb-status {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--space-1, 4px);
-	cursor: var(--cursor, pointer);
-}
-.bb-status-off { opacity: 0.6; }
+/* Status bar: drawn as AGLC4's (core's .status-bar-part spacing). */
+.bb-status.bb-status-is-off { color: var(--text-faint); }
+.bb-status-mode { color: var(--text-muted); }
 .bb-status-err { color: var(--text-error); }
 .bb-status-warn { color: var(--text-warning); }
 .bb-status-ok { color: var(--text-success); }
-.bb-status-hint { color: var(--text-faint); font-style: italic; }
+.bb-status-hint { color: var(--text-muted); }
 
 /* Paginated Bluebook Page Preview */
 .bb-pv-root {

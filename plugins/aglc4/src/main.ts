@@ -207,8 +207,10 @@ export default class Aglc4Plugin extends Plugin {
 
 		this.statusEl = this.addStatusBarItem();
 		this.statusEl.addClass('aglc-status', 'mod-clickable');
+		this.statusEl.setAttribute('role', 'button');
+		this.statusEl.setAttribute('tabindex', '0');
 		this.statusEl.setAttribute('aria-label', 'Show AGLC4 problems in this note');
-		this.registerDomEvent(this.statusEl, 'click', () => {
+		const statusClick = () => {
 			const file = this.app.workspace.getActiveFile();
 			if (this.statusOff && this.isMarkdown(file)) {
 				void this.setNoteEnabled(file, true);
@@ -216,6 +218,10 @@ export default class Aglc4Plugin extends Plugin {
 			}
 			const editor = this.activeEditor();
 			if (editor) this.showIssues(editor);
+		};
+		this.registerDomEvent(this.statusEl, 'click', statusClick);
+		this.registerDomEvent(this.statusEl, 'keydown', (e: KeyboardEvent) => {
+			if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); statusClick(); }
 		});
 		this.updateStatusVisibility();
 
@@ -242,7 +248,7 @@ export default class Aglc4Plugin extends Plugin {
 		// A template with every property the plugin reads (New note from template…, Insert template…, the / menu).
 		this.registerTemplate?.({ id: 'assignment', name: 'AGLC4 assignment', description: 'every AGLC4 property, AGLC4 headings', content: assignmentTemplate() });
 
-		this.registerEvent(this.app.workspace.on('active-leaf-change', () => { void this.onLeafChange(); this.updatePreviewButton(); }));
+		this.registerEvent(this.app.workspace.on('active-leaf-change', () => { void this.onLeafChange(); this.updatePreviewButton(); this.updateStatusVisibility(); }));
 		// Turning AGLC4 on or off for a note (its "aglc" property) shows or hides the Preview button.
 		this.registerEvent(this.app.metadataCache.on('changed', (file: TFile) => { if (file === this.app.workspace.getActiveFile()) this.updatePreviewButton(); }));
 		// The footnote pane serves one note: it closes when that note is closed or another opens in its place.
@@ -270,6 +276,7 @@ export default class Aglc4Plugin extends Plugin {
 		}));
 		this.app.workspace.onLayoutReady(() => {
 			this.updatePreviewButton();
+			this.updateStatusVisibility();
 			this.lastFile = this.app.workspace.getActiveFile();
 			void this.loadCustomSets();
 		});
@@ -572,13 +579,12 @@ export default class Aglc4Plugin extends Plugin {
 			if (icon) setIcon(p.createSpan({ cls: 'status-bar-item-icon' }), icon);
 			p.createSpan({ text });
 		};
-		if (analysis.notes.length > 0 || analysis.issues.length > 0) {
-			part(null, 'AGLC4');
-			if (errors + warnings === 0) part('check', '', 'aglc-status-clean');
-			if (errors > 0) part('circle-x', String(errors), 'aglc-status-error-count');
-			if (warnings > 0) part('triangle-alert', String(warnings), 'aglc-status-warning-count');
-			el.setAttribute('aria-label', `Show AGLC4 problems in this note: ${errors} ${errors === 1 ? 'error' : 'errors'}, ${warnings} ${warnings === 1 ? 'warning' : 'warnings'}`);
-		}
+		// Always shown in a note AGLC4 works in, so it does not come and go: a tick when there is nothing to fix.
+		part(null, 'AGLC4');
+		if (errors + warnings === 0) part('check', '', 'aglc-status-clean');
+		if (errors > 0) part('circle-x', String(errors), 'aglc-status-error-count');
+		if (warnings > 0) part('triangle-alert', String(warnings), 'aglc-status-warning-count');
+		if (errors + warnings > 0) el.setAttribute('aria-label', `Show AGLC4 problems in this note: ${errors} ${errors === 1 ? 'error' : 'errors'}, ${warnings} ${warnings === 1 ? 'warning' : 'warnings'}`);
 		if (next) part(null, `next: ${next}`, 'aglc-status-next');
 		this.statusEl.toggleClass('aglc-status-errors', errors > 0);
 	}
@@ -603,8 +609,13 @@ export default class Aglc4Plugin extends Plugin {
 		btn.setAttribute('title', label);
 	}
 
+	/**
+	 * Shown only while a note, or the page preview, has the focus: in a planner, database or PDF the counts would
+	 * be another note's.
+	 */
 	private updateStatusVisibility() {
-		this.statusEl?.toggle(this.settings.statusBar);
+		const view = this.app.workspace.activeLeaf?.view;
+		this.statusEl?.toggle(this.settings.statusBar && (view instanceof MarkdownView || view instanceof PagePreviewView));
 	}
 
 	private showIssues(editor: Editor) {

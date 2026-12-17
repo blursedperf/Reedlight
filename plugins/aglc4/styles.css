@@ -217,9 +217,7 @@
 .aglc-issue-row-info .aglc-suggestion-label { color: var(--text-accent); }
 
 /* Status bar */
-.aglc-status-errors {
-	color: var(--text-error);
-}
+.aglc-status-error-count { color: var(--text-error); }
 .aglc-status-warning-count { color: var(--text-warning); }
 .aglc-status-clean { color: var(--text-success); }
 .aglc-status-next { color: var(--text-muted); }
