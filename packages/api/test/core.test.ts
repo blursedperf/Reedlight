@@ -144,7 +144,7 @@ describe('themes', () => {
 		expect(BUILTIN_PALETTES).toHaveLength(20);
 		// Optional: heading colours (without them, the accent, magenta, violet, orange, green and teal), a blue for
 		// plugins apart from the accent (without it, the accent), and a chrome colour of its own (without it, worked out), and a Jetty button's colours.
-		const tokens = (vars: Record<string, string>) => Object.keys(vars).filter((k) => !/^(?:h[1-6]-color|color-blue(?:-rgb)?|rl-chrome|rl-jetty-button(?:-fg|-line|-key|-key-rgb)?)$/.test(k)).sort();
+		const tokens = (vars: Record<string, string>) => Object.keys(vars).filter((k) => !/^(?:h[1-6]-color|color-blue(?:-rgb)?|rl-chrome|rl-jetty-button(?:-fg|-line|-hover|-key|-key-rgb)?)$/.test(k)).sort();
 		const keys = tokens(BUILTIN_PALETTES[0]!.vars);
 		for (const p of BUILTIN_PALETTES) expect(tokens(p.vars)).toEqual(keys);
 		expect(BUILTIN_PALETTES.filter((p) => p.mode === 'dark')).toHaveLength(11);
@@ -172,6 +172,8 @@ describe('themes', () => {
 			const v = (k: string) => parseHex(p.vars[k]!)!;
 			expect(contrastRatio(v('rl-jetty-button-fg'), v('rl-jetty-button')), p.id).toBeGreaterThanOrEqual(7);
 			expect(contrastRatio(v('rl-jetty-button-key'), v('rl-jetty-button')), p.id).toBeGreaterThanOrEqual(4.5);
+			expect(contrastRatio(v('rl-jetty-button-fg'), v('rl-jetty-button-hover')), p.id).toBeGreaterThanOrEqual(7);
+			expect(contrastRatio(v('rl-jetty-button-key'), v('rl-jetty-button-hover')), p.id).toBeGreaterThanOrEqual(4.5);
 		}
 	});
 

@@ -11,7 +11,7 @@
 - **Crisp's bars have a hint of teal.** The tab strips, the top bar and the bottom bar of Crisp Light and Crisp Dark take a hint of
   teal in place of plain grey, as far from the page as before, so text on them reads as well.
 - **For themes:** a palette can bring its own colours for the Jetty and dialogs (`chrome` beside `vars`, with an
-  accent of its own), its own `rl-chrome`, and the Jetty button's (`rl-jetty-button`, `-fg`, `-line`, `-key`, `-key-rgb`); lines are
+  accent of its own), its own `rl-chrome`, and the Jetty button's (`rl-jetty-button`, `-fg`, `-line`, `-hover`, `-key`, `-key-rgb`); lines are
   still worked out for it.
 - **A new task's text is typed after its box.** **Make or tick task** (⌘Enter, or the keyboard bar on iPhone) leaves
   the cursor after "- [ ] ", not before the dash; a cursor in the text keeps its place.

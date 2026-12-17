@@ -18,7 +18,11 @@
 	background: var(--rl-jetty-button, var(--rl-bg)); border: var(--border-width) solid var(--rl-jetty-button-line, var(--rl-line));
 	box-shadow: none; cursor: var(--cursor);
 }
-.jetty-handle-button:hover, .jetty-handle-button:focus-visible { border-color: var(--rl-border-strong); color: var(--rl-jetty-button-fg, var(--text-normal)); }
+.jetty-handle-button:hover, .jetty-handle-button:focus-visible {
+	/* A coloured button keeps its colour, a shade lighter (the shared button hover is the chrome's, pale on timber). */
+	background: var(--rl-jetty-button-hover, var(--rl-chrome-hover));
+	border-color: var(--rl-jetty-button-line, var(--rl-border-strong)); color: var(--rl-jetty-button-fg, var(--text-normal));
+}
 .jetty-handle-icon { display: flex; }
 .jetty-handle-key { line-height: 1.4; }
 .jetty-handle-icon svg { width: var(--icon-sm); height: var(--icon-sm); }
