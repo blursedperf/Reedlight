@@ -48,7 +48,7 @@ editing and it is brought up to date.
 ## Page preview and exporting
 
 **Show or hide Bluebook page preview** (or **Preview** in the bottom bar) opens the preview beside the note, or closes
-it. It shows the note as it will print: US Letter pages with one-inch margins, numbered headings (I., A., 1., a.) and each footnote at the foot of its page.
+it. It shows the note as it will print, with embedded notes set in place and pictures drawn (as in the exports): US Letter pages with one-inch margins, numbered headings (I., A., 1., a.) and each footnote at the foot of its page.
 From a Bluebook note's menu or the Jetty:
 
 - **Export to Word with Bluebook footnotes**: real Word footnotes, the Table of Authorities, and Small Caps in

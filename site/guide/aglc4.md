@@ -63,7 +63,8 @@ to it, and `@` in the Jetty searches authorities.
 ## Page preview and exporting
 
 **Show or hide AGLC4 page preview** (⌥⌘P; Win+Alt+P on Windows, Super+Alt+P on Linux; or **Preview** in the bottom bar) shows the note as it will print: A4 pages, AGLC4 headings, each footnote at the foot of its
-page. From an AGLC4 note's menu (or the Jetty's actions):
+page. A note or section embedded on a line of its own is set in its place, with its footnotes, and a picture is drawn
+at its size; the exports have them too. From an AGLC4 note's menu (or the Jetty's actions):
 
 - **Export to Word with AGLC4 footnotes**: a `.docx` with real Word footnotes, AGLC4 headings and a bibliography on
   a new page, ready to hand in.

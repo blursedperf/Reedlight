@@ -9,7 +9,8 @@ are editing.
 ## New notes
 
 **⌘N** asks for the name and the folder it belongs in, in one dialog, so there are no "Untitled" notes.
-In the Jetty, `+` and a name does the same (`+Weekly notes`, then Enter). A note's file name is its title.
+In the Jetty, `+` and a name does the same (`+Weekly notes`, then Enter). A note's file name is its title, shown above
+its text; a first heading that only repeats it (`# Weekly notes`) is hidden under it, while staying in the file.
 
 ## The / menu
 
@@ -64,8 +65,9 @@ when one comes straight after them.
 ## Footnotes
 
 Write `[^1]` where the note goes and `[^1]: The note.` on a line of its own, usually at the end. While you write, a
-reference shows as its number, raised, as it will print; it shows as written when the cursor reaches it, so it can be
-edited. Numbers follow the order the references come in, whatever their labels.
+reference shows as its number, raised, as it will print, and the note's own line starts "1." in place of `[^1]:`;
+each shows as written when the cursor reaches it, so it can be edited. Numbers follow the order the references come
+in, whatever their labels.
 
 ## Pictures, embeds and attachments
 
