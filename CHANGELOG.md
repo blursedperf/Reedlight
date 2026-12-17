@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+- **The AGLC4 and Bluebook status is only there for a note, and always there in one.** It shows while a note or its
+  page preview has the focus, never another note's counts beside a planner, database or PDF, and in a note it always
+  shows, with a tick when there is nothing to fix. Bluebook's is drawn like AGLC4's (icons and figures, not "2E 1W"),
+  and both answer Enter and Space.
+- **Only the pane you are working in shows Markdown at the cursor.** Notes in other panes are fully formatted, wherever
+  their cursor was left.
+- **One way of asking before acting.** Every confirmation has Cancel first and draws a choice that deletes, replaces or
+  trusts in red; Enter gives the safe answer (Cancel when a choice is red, otherwise the main choice). Cancelling
+  Bluebook's question about an edited Word file no longer leaves the export waiting.
+- **The accent colour picker is one swatch everywhere**, framed like the other controls (on iPhone it was a ringed blob).
+- **Each palette says where it comes from** in Settings › Appearance, in light and dark mode alike.
+- **Tidier words and empty states.** Messages quote with curly quotes; Study's phases are in sentence case; a narrow
+  database still says "6 notes"; the Trove plank's line is "11 notes · 4 folders" (with "Indexing…" only while it
+  is); empty lists show one muted line and empty views a centred title and sentence, the same in every plugin.
+- **The Daily Planner's times are in the app's font**, and timed and untimed items in Week are one size.
+- **For plugins:** `ask(app, { title, message, choices, cancel?, onCancel? })` (with `AskModal` and `addChoices`) for
+  confirmations; a palette's `about` line; `.empty-message` and `.empty-state-container` / `-title` / `-text` for
+  empty states.
+
 ## v2.3.0
 
 - **New troves start with Trove, Daily, Tasks, Properties and Layout.** The Generic layout's planks, in that order,
