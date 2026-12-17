@@ -80,7 +80,6 @@ function render(plugin: PomodoroFlashcardsPlugin, el: HTMLElement, ui: JettyPlan
 		ui.row(decks, name, () => { ui.close(); void plugin.studyDeck(deck, due ? "due" : "cram"); }, {
 			icon: deck === "ALL" ? "layers" : "folder",
 			detail: deckDetail(deckCards, now),
-			badge: due ? String(due) : undefined,
 			actions,
 			label: `${name}: ${deckDetail(deckCards, now)}`,
 		});

@@ -94,14 +94,14 @@ function render(plugin: TasksPlugin, state: PlankState, el: HTMLElement, ui: Jet
 		const sec = ui.section(el, g.label, g.tasks.length);
 		if (g.tone) sec.parentElement?.addClass(`is-${g.tone}`);
 		const limit = state.expanded.has(g.key) ? g.tasks.length : PAGE;
-		for (const t of g.tasks.slice(0, limit)) taskRow(plugin, ui, sec, t, today);
+		for (const t of g.tasks.slice(0, limit)) taskRow(plugin, ui, sec, t, today, state.group);
 		if (g.tasks.length > limit) {
 			ui.row(sec, `Show ${g.tasks.length - limit} more`, () => { state.expanded.add(g.key); redraw(); }, { icon: "chevrons-down", cls: "tasks-more" });
 		}
 	}
 }
 
-function taskRow(plugin: TasksPlugin, ui: JettyPlankUI, parent: HTMLElement, t: Task, today: string): void {
+function taskRow(plugin: TasksPlugin, ui: JettyPlankUI, parent: HTMLElement, t: Task, today: string, group: GroupMode): void {
 	const closed = t.status === "done" || t.status === "cancelled";
 	const bucket = whenBucket(t, today);
 	const note = t.path.split("/").pop()!.replace(/\.md$/i, "");
@@ -115,7 +115,8 @@ function taskRow(plugin: TasksPlugin, ui: JettyPlankUI, parent: HTMLElement, t: 
 	const row = ui.row(parent, plainText(t.text) || "(empty task)", open, {
 		icon: closed ? "check-square" : t.status === "in-progress" ? "square-dot" : "square",
 		detail,
-		badge: !closed && bucket === "overdue" ? "overdue" : undefined,
+		// Said once: under the Overdue heading (grouped by due date) the row needs no "overdue" of its own.
+		badge: !closed && bucket === "overdue" && group !== "when" ? "overdue" : undefined,
 		label: `${closed ? "Done: " : ""}${plainText(t.text)}. ${detail}`,
 		cls: `tasks-row${closed ? " is-done" : ""}${bucket === "overdue" && !closed ? " is-overdue" : ""} is-p${t.priority}`,
 		actions: () => {
