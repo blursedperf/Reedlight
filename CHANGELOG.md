@@ -24,8 +24,19 @@
   rest beside each item, the tab bar's menu the keys for its commands, and Settings › Hotkeys shows keys as the Jetty does.
 - **Reedlight's own tooltips.** Pointing at an icon button, or reaching it with the keyboard, shows its name in the
   Jetty's colours after a moment, with its key when it has one, in place of the system's plain tooltip.
-- **The PDF viewer's toolbar is on the line under its tab**, in place of a title that repeated the tab, so the pages
-  start higher.
+- **Toolbars are on the line under the tab.** The PDF viewer, databases, the Daily Planner, Study, the AGLC4 and
+  Bluebook page previews and AGLC4's version history put their buttons on the header line in one look (framed, an
+  icon and a word, icons alone when the pane is narrow), in place of a title that repeated the tab and a second row,
+  so what they show starts higher. Database views, the planner's Day, Week and Month, and Study's phases are one
+  segmented control (←/→ move between them); Study's Reset sits beside its phases rather than among them.
+- **Study shows its keys as keycaps** (Space, 1–4), and its deck badge has the app's small corners.
+- **Pomodoro's right-click shows a menu** (Start or Pause, Skip, Start this phase again, Open study) instead of
+  quietly starting or pausing the timer.
+- **One PDF export in a citation note's menus.** In a note AGLC4 or Bluebook is on for, the plugin's PDF export
+  takes the place of Reedlight's own, in the tab's menu and the editor's; their exports are offered only in their
+  own notes.
+- **Bluebook works as AGLC4 does**: commands named alike, a page preview that opens beside the note and closes
+  again (with a **Preview** button in the bottom bar), and the same toolbar, menus and icons.
 - **Plugins' colours follow every palette.** The built-in plugins take their colours only from Reedlight's own
   tokens, which the stylesheet check now insists on.
 - **For plugins:** `ask(app, { title, message, choices, cancel?, onCancel? })` (with `AskModal` and `addChoices`) for
@@ -33,7 +44,7 @@
   empty states; `ItemView.addToolbar()` with `Toolbar` and `Segments`; `keycap()`, `keyText()`,
   `MenuItem.setHotkey()`, `setTooltip()` and `app.commands.hotkeyFor(id)`; tint tokens `--rl-blue-wash`,
   `-wash-strong`, `-line`, `-line-strong`, `--rl-red-wash`, `--rl-green-wash`, and `--rl-field`; every palette has
-  `--rl-blue-fill`.
+  `--rl-blue-fill`; `Plugin.registerPdfExport(file => boolean)` for notes a plugin exports to PDF itself.
 
 ## v2.3.0
 
