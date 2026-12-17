@@ -130,7 +130,7 @@ must end up in a plank or a command.
   archive notes from the keyboard. Data model ready for stashes/topics to become clients/matters later.
 - **Cite (Mod+4):** an AGLC citation builder in its own formatter module that can support more than one edition,
   starting with AGLC4. Footnotes, Ibid and cross-references (above n, n X) handled automatically.
-  Fixture-based stash tests with original fixtures marked `// VERIFY against AGLC`; no text copied from the guide.
+  Fixture-based unit tests with original fixtures marked `// VERIFY against AGLC`; no text copied from the guide.
 - **Vault (Mod+5):** lock status, lock now, lock/unlock a single note or notebook; encryption status; export
   with a confirmation step and an option to redact.
 - **Layout (Mod+6):** layout presets and open panes, and switching between them (Phase 5).

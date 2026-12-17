@@ -2,7 +2,7 @@
 
 **Names: read [`docs/names.md`](docs/names.md) first.** One name per thing, the same in the UI and the code, and no
 aliases or migrations for old names (decided 2026-12-16; the owner is the only user and starts fresh). Every rename is
-done: Reedlight (`reedlight`, `--rl-*` tokens, app id `io.github.blursedperf.reedlight`), the Jetty, planks, stashes,
+done: Reedlight (`reedlight`, `--rl-*` tokens, app id `io.github.blursedperf.reedlight`), the Jetty, planks,
 troves. `npm run lint` fails on an old name (`scripts/names-lint.mjs`). Don't add compatibility code for old names.
 
 A local-first, offline Markdown notes app for law students: a folder of plain `.md` files (a *trove*), a CodeMirror 6 editor with live preview, the **Jetty** (a keyboard-first tray of search and planks), tiling

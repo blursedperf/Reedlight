@@ -92,7 +92,7 @@ name teach people to ignore the spellchecker.
 
 | Item | Status |
 |---|---|
-| B1 citation brackets | **Done.** Only links with a URL or a defined reference get `.cm-link` (`realLinkRanges`, stash-tested). |
+| B1 citation brackets | **Done.** Only links with a URL or a defined reference get `.cm-link` (`realLinkRanges`, unit-tested). |
 | B2 punctuation after links | **Done.** Cause confirmed: widget buffers (inline images) around the replaced `]]`. Hidden syntax followed by text is now a `display: none` mark. |
 | B3 accented words | **Done.** A word whose accent-free form is in the dictionary is accepted (tested with the real en-AU dictionary). |
 | B5 gap above embeds | **Done.** An embed-only line collapses while not edited; an embed of a missing file stays visible. |
@@ -118,6 +118,6 @@ line*.
 | 7 | V4 themed player with ticks, V6 PDF chrome and dark pages | Polish for long sessions | M |
 | 8 | V7 footnotes, V8 Jetty details, W7 focus mode | Refinements | S–M |
 
-Each should come with a smoke or stash check (B1: an AGLC4 line has no `.cm-link`; B2: punctuation stays on the
+Each should come with a smoke or unit check (B1: an AGLC4 line has no `.cm-link`; B2: punctuation stays on the
 link's line; B3: "café" accepted; V1: no YAML text visible away from the cursor) and, where the screen changes,
 updated screenshot references.
