@@ -74,6 +74,8 @@ function getParser(): MarkdownItInstance {
 	if (!parser) {
 		parser = new MarkdownIt({ html: false, linkify: false, typographer: false, breaks: false });
 		parser.use(footnote);
+		// A footnote's number is just its number, raised, as in the editor: "1", not "[1]" (nor "[1:1]" when used again).
+		parser.renderer.rules.footnote_caption = (tokens, idx) => String((tokens[idx]!.meta as { id: number }).id + 1);
 		parser.use(setextMinPlugin);
 		parser.use(wikilinks);
 		parser.enable(['table', 'strikethrough']);

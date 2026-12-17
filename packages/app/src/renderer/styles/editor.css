@@ -58,6 +58,8 @@ body.heading-rules .cm-line.cm-lp-h2 { border-bottom: 1px solid var(--rl-hairlin
 .cm-footnote-ref { color: var(--rl-violet-text); font-size: 0.85em; vertical-align: 0.15em; }
 .cm-lp-footnote { color: var(--rl-violet-text); font-size: 0.72em; line-height: 0; vertical-align: super; padding: 0 1px; cursor: text; font-variant-numeric: tabular-nums; }
 .cm-footnote-def { color: var(--rl-violet-text); font-weight: var(--font-semibold); }
+/* A footnote's own text starts with its number, as on a printed page. */
+.cm-lp-footnote-def { color: var(--rl-violet-text); font-weight: var(--font-semibold); font-variant-numeric: tabular-nums; cursor: text; }
 .cm-highlight { background: var(--text-highlight-bg); border-radius: 2px; }
 /* Raw YAML frontmatter (Source mode / "Edit as YAML"): compact tinted card matching live-preview properties. */
 .cm-frontmatter {

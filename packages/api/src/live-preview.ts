@@ -7,8 +7,9 @@
  * List items are laid out as in reading view: each level indented by --list-indent, the marker in the
  * space before the text, and wrapped lines under the text (not under the marker).
  *
- * A footnote's reference ([^1]) shows as its number, raised, as in reading view, until the cursor touches it; footnote
- * definitions are left exactly as written (the AGLC4 plugin underlines and edits them).
+ * A footnote's reference ([^1]) shows as its number, raised, as in reading view, until the cursor touches it; a
+ * footnote's own text starts "1." in place of "[^1]:" in the same way (its text is left as written: the AGLC4 plugin
+ * underlines and edits it).
  *
  * Only the pane being worked in shows Markdown at its cursor: a note in another pane is fully formatted, wherever
  * its cursor was left. An editor outside the panes (a hover preview) counts as being worked in.
@@ -55,6 +56,19 @@ class FootnoteRefWidget extends WidgetType {
 		el.className = 'cm-lp-footnote';
 		el.textContent = String(this.n);
 		el.title = `Footnote ${this.n}`;
+		return el;
+	}
+	override ignoreEvent(): boolean { return false; }
+}
+
+/** The start of a footnote's own text ("[^1]: "), drawn as its number: "1.". */
+class FootnoteDefWidget extends WidgetType {
+	constructor(readonly n: number) { super(); }
+	override eq(other: FootnoteDefWidget): boolean { return other.n === this.n; }
+	toDOM(): HTMLElement {
+		const el = document.createElement('span');
+		el.className = 'cm-lp-footnote-def';
+		el.textContent = `${this.n}.`;
 		return el;
 	}
 	override ignoreEvent(): boolean { return false; }
@@ -278,6 +292,14 @@ function build(view: EditorView, opts: LivePreviewOptions): DecorationSet {
 			const n = numbers.get(m[1]!);
 			if (!n || touches(start, end) || inComment(start) || insideCode(state, start)) continue;
 			add(start, end, Decoration.replace({ widget: new FootnoteRefWidget(n, m[1]!) }));
+		}
+		// A footnote's own text: "[^1]:" shows as "1." (a footnote nothing refers to keeps its label, as written).
+		for (const m of text.matchAll(/^\[\^([^\]\s]+)\]:/gm)) {
+			const start = from + m.index;
+			const end = start + m[0].length;
+			const n = numbers.get(m[1]!);
+			if (!n || doc.lineAt(start).from !== start || touches(start, end) || inComment(start) || insideCode(state, start)) continue;
+			add(start, end, Decoration.replace({ widget: new FootnoteDefWidget(n) }));
 		}
 		for (const m of text.matchAll(/(!?)\[\[([^\]\n|]+)(?:\|([^\]\n]*))?\]\]|==([^=\n]+)==/g)) {
 			const start = from + m.index;

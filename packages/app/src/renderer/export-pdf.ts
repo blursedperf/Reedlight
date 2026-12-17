@@ -44,6 +44,8 @@ img { max-width: 100%; }
 	font-size: 9pt; background: #f6f6f6; border-left: 2pt solid #bbb; }
 .metadata-property { display: contents; }
 .metadata-property-key { color: #555; }
+.metadata-property-type { display: none; }
+sup.footnote-ref a { text-decoration: none; color: inherit; }
 .markdown-embed { margin: 1em 0; padding: 0.2em 0 0.2em 1em; border-left: 1.5pt solid #ccc; }
 .markdown-embed-title { font-size: 9pt; color: #666; margin-bottom: 0.3em; }
 .export-media { color: #555; font-style: italic; }

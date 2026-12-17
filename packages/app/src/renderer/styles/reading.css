@@ -46,7 +46,10 @@ body.heading-rules .markdown-rendered h2 { border-bottom: 1px solid var(--rl-hai
 .markdown-rendered .task-list-item-checkbox { margin: 0 6px 0 -1.4em; vertical-align: middle; cursor: var(--cursor); }
 .markdown-rendered .task-list-item.is-checked { color: var(--text-muted); opacity: 0.72; text-decoration: line-through; text-decoration-color: var(--text-faint); }
 .markdown-rendered .footnotes { font-size: 0.88em; color: var(--text-muted); }
-.markdown-rendered .footnote-ref a, .markdown-rendered sup a { font-size: 0.8em; }
+.markdown-rendered sup a { font-size: 0.8em; }
+/* A footnote's number, as in the editor: raised, small, in the footnote colour. */
+.markdown-rendered sup.footnote-ref { font-size: 0.72em; line-height: 0; padding: 0 1px; font-variant-numeric: tabular-nums; }
+.markdown-rendered sup.footnote-ref a { font-size: inherit; color: var(--rl-violet-text); text-decoration: none; }
 body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 .metadata-container {
 	display: block; margin: 0 0 var(--space-3); overflow: hidden;

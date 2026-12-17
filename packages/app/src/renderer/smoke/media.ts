@@ -33,12 +33,13 @@ export async function mediaChecks(app: App, check: CheckFn): Promise<void> {
 		const linked = view.editor.getValue().includes('[[Lease terms.pdf]]');
 		return (saved && linked) || `saved=${saved} linked=${linked}`;
 	});
-	await check('a note embedded in the editor shows as in reading view, with its footnotes; references show as numbers', async () => {
+	await check('a note embedded in the editor shows as in reading view, with its footnotes; references show as numbers, and a footnote starts "1." until the cursor is on it', async () => {
 		const part = await vault.create('Embedded part.md', '## Part\n\nText of the part.[^1]\n\n## Other\n\nNot shown.\n\n[^1]: Defined at the end.\n');
 		const host = await vault.create('Embed smoke.md', 'First line.[^x]\n\n![[Embedded part#Part]]\n\nLast line.\n\n[^x]: Mine.\n');
 		await workspace.getLeaf(false).openFile(host);
 		const view = workspace.getActiveViewOfType(MarkdownView)!;
-		view.editor.setCursor({ line: view.editor.lastLine(), ch: 0 });
+		// The cursor on the footnote's own line (the last line is empty).
+		view.editor.setCursor({ line: view.editor.lastLine() - 1, ch: 0 });
 		const problems: string[] = [];
 		const embed = () => view.contentEl.querySelector<HTMLElement>('.cm-note-embed .markdown-embed-content');
 		if (!(await until(() => !!embed()?.textContent?.includes('Text of the part.'), 3000))) problems.push(`no embed: ${view.contentEl.querySelector('.cm-note-embed')?.textContent ?? 'none'}`);
@@ -47,6 +48,14 @@ export async function mediaChecks(app: App, check: CheckFn): Promise<void> {
 		const ref = view.contentEl.querySelector('.cm-lp-footnote');
 		if (ref?.textContent !== '1') problems.push(`the reference shows as ${ref?.textContent ?? 'written'}`);
 		if (!view.contentEl.querySelector('.cm-line')?.textContent?.startsWith('First line.') || view.contentEl.querySelector('.cm-line')?.textContent?.includes('[^x]')) problems.push('the first line shows its reference as written');
+		// The embed's reference is a bare number too, as in reading view.
+		const embedRef = embed()?.querySelector('sup.footnote-ref');
+		if (embedRef && embedRef.textContent !== '1') problems.push(`the embed's reference shows as ${embedRef.textContent}`);
+		// The footnote's own text: "[^x]:" while the cursor is on it, "1." once it leaves.
+		const lastLine = () => [...view.contentEl.querySelectorAll<HTMLElement>('.cm-line')].find((l) => l.textContent?.includes('Mine.'))?.textContent ?? '';
+		if (!lastLine().startsWith('[^x]:')) problems.push(`with the cursor on it the footnote reads ${lastLine()}`);
+		view.editor.setCursor({ line: 0, ch: 0 });
+		if (!(await until(() => lastLine().startsWith('1.') && !lastLine().includes('[^x]'), 2000))) problems.push(`away from the cursor the footnote reads ${lastLine()}`);
 		await vault.modify(part, '## Part\n\nChanged text.\n');
 		if (!(await until(() => !!embed()?.textContent?.includes('Changed text.'), 3000))) problems.push('the embed did not follow its note');
 		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
