@@ -1,6 +1,7 @@
 import {
 	Editor,
 	MarkdownView,
+	Menu,
 	Notice,
 	Platform,
 	setIcon,
@@ -116,10 +117,7 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 			this.statusBarEl.addClass("pomo-fc-statusbar", "mod-clickable");
 			this.statusBarEl.setAttribute("role", "button");
 			this.statusBarEl.setAttribute("tabindex", "0");
-			this.statusBarEl.setAttribute(
-				"title",
-				"Click to open Pomodoro Flashcards · Right-click to Start/Pause timer"
-			);
+			this.statusBarEl.setAttribute("aria-label", "Pomodoro and flashcards: open study, or right-click for the timer");
 			this.registerDomEvent(this.statusBarEl, "click", () => {
 				void this.activateStudyView();
 			});
@@ -129,9 +127,17 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 					void this.activateStudyView();
 				}
 			});
+			// Right-click (or the menu key): the timer's menu, so what it does is in sight.
 			this.registerDomEvent(this.statusBarEl, "contextmenu", (evt) => {
 				evt.preventDefault();
-				this.pomodoro.toggle();
+				const running = this.pomodoro.getState().isRunning;
+				const menu = new Menu();
+				menu.addItem((i) => i.setTitle(running ? "Pause timer" : "Start timer").setIcon(running ? "pause" : "play").onClick(() => this.pomodoro.toggle()));
+				menu.addItem((i) => i.setTitle("Skip to the next phase").setIcon("skip-forward").onClick(() => this.pomodoro.skipPhase()));
+				menu.addItem((i) => i.setTitle("Start this phase again").setIcon("rotate-ccw").onClick(() => this.pomodoro.reset()));
+				menu.addSeparator();
+				menu.addItem((i) => i.setTitle("Open study").setIcon("layers").onClick(() => { void this.activateStudyView(); }));
+				menu.showAtMouseEvent(evt);
 			});
 
 			this.unsubscribeStatusBar = this.pomodoro.subscribe((state) => {
