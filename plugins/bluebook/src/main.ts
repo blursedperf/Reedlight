@@ -7,7 +7,7 @@
 import type { EditorView } from '@codemirror/view';
 import {
 	type App, type Editor, MarkdownView, Notice, Plugin, SuggestModal, TFile,
-	type WorkspaceLeaf, ask, exportedNotice, normalizePath, setIcon,
+	type WorkspaceLeaf, ask, expandEmbeds, exportedNotice, normalizePath, pagePicture, setIcon,
 } from '@reedlight/api';
 import { withTableOfAuthorities } from './bluebook/authorities';
 import { suggestNext } from './bluebook/citation';
@@ -20,10 +20,11 @@ import { MaterialModal, NextElementModal, NextElementSuggest } from './editor/su
 import { EXAMPLE_PAPER, EXAMPLE_PAPER_NAME } from './example';
 import { exportDocx } from './export/docx';
 import { exportHtml } from './export/html';
+import { type Pictures, pictureLine } from './export/pictures';
 import { scanFootnotes, tidyFootnotes } from './footnotes';
 import { importDocx } from './import/docx';
 import { BLUEBOOK_PREVIEW_VIEW, BluebookPreviewView } from './layout/view';
-import { exportStyleForNote, noteEnabled, optionsForNote, propsEnabled, setFrontmatterProp } from './scope';
+import { type EffectiveExportStyle, exportStyleForNote, noteEnabled, optionsForNote, propsEnabled, setFrontmatterProp } from './scope';
 import { type BluebookSettings, BluebookSettingTab, DEFAULT_SETTINGS } from './settings';
 
 class IssueModal extends SuggestModal<Issue> {
@@ -67,7 +68,7 @@ export default class BluebookPlugin extends Plugin {
 
 		this.registerView(
 			BLUEBOOK_PREVIEW_VIEW,
-			(leaf) => new BluebookPreviewView(leaf, () => this.settings),
+			(leaf) => new BluebookPreviewView(leaf, (file, text) => this.forPages(file, text)),
 		);
 
 		this.statusEl = this.addStatusBarItem();
@@ -567,13 +568,29 @@ export default class BluebookPlugin extends Plugin {
 		return candidate;
 	}
 
+	/**
+	 * A note's text and style as the pages show it (the preview and every export), as AGLC4's: its embedded notes set
+	 * inline, and the pictures it shows on lines of their own loaded.
+	 */
+	async forPages(file: TFile, text: string): Promise<{ markdown: string; style: EffectiveExportStyle }> {
+		const markdown = await expandEmbeds(this.app, text, file.path);
+		const pictures: Pictures = {};
+		for (const line of markdown.split('\n')) {
+			const path = pictureLine(line);
+			if (path && !(path in pictures)) {
+				const pic = await pagePicture(this.app, path);
+				if (pic) pictures[path] = pic;
+			}
+		}
+		return { markdown, style: { ...exportStyleForNote(text, this.settings), pictures } };
+	}
+
 	async exportNoteDocx(file: TFile): Promise<string | null> {
 		const appAny = this.app as unknown as { isEncrypted?: (f: TFile) => boolean };
 		if (appAny.isEncrypted?.(file)) {
 			new Notice('Note is locked/encrypted: the exported Word file will be written unencrypted.');
 		}
-		const markdown = await this.readNoteText(file);
-		const style = exportStyleForNote(markdown, this.settings);
+		const { markdown, style } = await this.forPages(file, await this.readNoteText(file));
 		const bytes = await exportDocx(markdown, style);
 		const dir = file.parent?.path && file.parent.path !== '/' ? file.parent.path : '';
 		const defaultPath = normalizePath(dir ? `${dir}/${file.basename}.docx` : `${file.basename}.docx`);
@@ -612,8 +629,7 @@ export default class BluebookPlugin extends Plugin {
 	}
 
 	async exportNoteHtml(file: TFile): Promise<string> {
-		const markdown = await this.readNoteText(file);
-		const style = exportStyleForNote(markdown, this.settings);
+		const { markdown, style } = await this.forPages(file, await this.readNoteText(file));
 		const html = exportHtml(markdown, file.basename, style);
 		const dir = file.parent?.path && file.parent.path !== '/' ? file.parent.path : '';
 		const outPath = normalizePath(dir ? `${dir}/${file.basename}.html` : `${file.basename}.html`);
@@ -628,8 +644,7 @@ export default class BluebookPlugin extends Plugin {
 			new Notice('PDF printing is not available on this platform; exported HTML instead.');
 			return this.exportNoteHtml(file);
 		}
-		const markdown = await this.readNoteText(file);
-		const style = exportStyleForNote(markdown, this.settings);
+		const { markdown, style } = await this.forPages(file, await this.readNoteText(file));
 		const html = exportHtml(markdown, file.basename, style);
 		const pdf = await host.app.printToPdf(html);
 		const bytes = pdf instanceof Uint8Array ? pdf : new Uint8Array(pdf);

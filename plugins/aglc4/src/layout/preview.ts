@@ -9,6 +9,7 @@ import { type ExportOptions, prepare } from '../export/docx';
 import { type Block, type Inline, type MdDocument, footnoteParagraphs, parseMarkdown, taskBox } from '../export/markdown';
 import { CONTENT_HEIGHT, CONTENT_WIDTH, PAGE, type ParaStyle, type Styles, NUMBER_SPACE, cssFontFamily, keepFootnoteTogether, lineHeight, styles } from './metrics';
 import { type PBlock, type PNote, type Page, paginate } from './paginate';
+import { pictureSize } from '../export/pictures';
 
 const PX = 96 / 72;
 
@@ -160,6 +161,18 @@ class Builder {
 					el.setCssStyles({ fontFamily: '"Courier New", "Liberation Mono", Cousine, monospace', whiteSpace: 'pre-wrap' });
 					b.v.split('\n').forEach((l, i) => { if (i > 0) el.createEl('br'); el.appendText(l); });
 					this.add(el, this.st.body);
+					break;
+				}
+				case 'image': {
+					// As Word draws it: centred, at its size on the page; kept whole on one page.
+					const pic = this.opts.pictures?.[b.path];
+					if (!pic) break;
+					const size = pictureSize(pic);
+					const el = createDiv({ cls: 'aglc-pv-picture' });
+					el.setCssStyles({ textAlign: 'center', lineHeight: '0', padding: `${this.st.body.size / 2}pt 0` });
+					const img = el.createEl('img', { attr: { src: pic.url, alt: b.path } });
+					img.setCssStyles({ width: `${size.width}pt`, height: `${size.height}pt` });
+					this.blocks.push({ el, style: { ...this.st.body, keepLines: true }, lh: 0, atomic: true });
 					break;
 				}
 				case 'hr': {

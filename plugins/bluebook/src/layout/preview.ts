@@ -9,6 +9,7 @@ import type { EffectiveExportStyle } from '../scope';
 import { numberHeadings } from './headings';
 import { type ParaStyle, cssFontStack, documentStyles, keepFootnoteTogether, pageGeometry } from './metrics';
 import { type PBlock, type PNote, type PagePlan, paginate } from './paginate';
+import { pictureSize } from '../export/pictures';
 
 function renderInlineDom(parent: HTMLElement, nodes: InlineNode[], underlineEmphasis: boolean, onFnRef?: (id: number, el: HTMLElement) => void): void {
 	for (const n of nodes) {
@@ -206,6 +207,20 @@ export async function layoutNote(host: HTMLElement, markdown: string, style: Eff
 				}
 				const pStyle: ParaStyle = { ...st.body, spaceBefore: 6, spaceAfter: 8 };
 				addBlockEl(el, pStyle, { keepLines: true });
+				prevWasHeading = false;
+			} else if (b.type === 'image') {
+				// As Word draws it: centred, at its size on the page; kept whole on one page.
+				const pic = style.pictures?.[b.path];
+				if (pic) {
+					const size = pictureSize(pic, style.paperSize);
+					const el = measure.createDiv({ cls: 'bb-pv-block bb-pv-picture' });
+					el.style.textAlign = 'center';
+					el.style.lineHeight = '0';
+					const img = el.createEl('img', { attr: { src: pic.url, alt: b.path } });
+					img.style.width = `${size.width}pt`;
+					img.style.height = `${size.height}pt`;
+					addBlockEl(el, { ...st.body, spaceBefore: 6, spaceAfter: 6 }, { keepLines: true });
+				}
 				prevWasHeading = false;
 			} else if (b.type === 'hr') {
 				const el = measure.createEl('hr', { cls: 'bb-pv-block bb-pv-hr' });

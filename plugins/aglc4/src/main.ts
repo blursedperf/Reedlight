@@ -1,4 +1,4 @@
-import { type App, type Editor, MarkdownView, ask, exportedNotice, formatHotkey, type Menu, Modal, Notice, Platform, Plugin, Setting, SuggestModal, type TAbstractFile, TFile, type WorkspaceLeaf, normalizePath, setIcon } from '@reedlight/api';
+import { type App, type Editor, MarkdownView, ask, expandEmbeds, exportedNotice, pagePicture, formatHotkey, type Menu, Modal, Notice, Platform, Plugin, Setting, SuggestModal, type TAbstractFile, TFile, type WorkspaceLeaf, normalizePath, setIcon } from '@reedlight/api';
 import type { EditorView } from '@codemirror/view';
 import { type DocumentAnalysis, analyseDocument, applyFixes } from './aglc/document';
 import { suggestNext } from './aglc/citation';
@@ -12,6 +12,7 @@ import { MaterialModal, NextElementModal, NextElementSuggest, footnoteTextBefore
 import { insertTemplate, placeholderExtension } from './editor/snippet';
 import { type ExportOptions, exportDocx } from './export/docx';
 import { exportHtml } from './export/html';
+import { type Pictures, pictureLine } from './export/pictures';
 import { PAGE_PREVIEW_VIEW, PagePreviewView } from './layout/view';
 import { importDocx } from './import/docx';
 import { assignmentTemplate, withAssignmentProperties } from './template';
@@ -216,7 +217,7 @@ export default class Aglc4Plugin extends Plugin {
 		});
 
 		this.registerView(PAGE_PREVIEW_VIEW, (leaf) => new PagePreviewView(leaf, {
-			exportOptions: (file) => this.exportOptions(file),
+			forPages: (file, markdown) => this.forPages(file, markdown),
 			enabled: (file) => this.enabledFor(file),
 			open: (file, offset, inNote) => { void this.openAt(file, offset, inNote); },
 		}));
@@ -1209,6 +1210,23 @@ export default class Aglc4Plugin extends Plugin {
 		};
 	}
 
+	/**
+	 * A note's text and options as the pages show it (the preview and every export): its embedded notes set inline,
+	 * and the pictures it shows on lines of their own loaded.
+	 */
+	async forPages(file: TFile, markdown: string): Promise<{ markdown: string; options: ExportOptions }> {
+		const expanded = await expandEmbeds(this.app, markdown, file.path);
+		const pictures: Pictures = {};
+		for (const line of expanded.split('\n')) {
+			const path = pictureLine(line);
+			if (path && !(path in pictures)) {
+				const pic = await pagePicture(this.app, path);
+				if (pic) pictures[path] = pic;
+			}
+		}
+		return { markdown: expanded, options: { ...this.exportOptions(file), pictures } };
+	}
+
 	/** Where a note's export is written. */
 	exportPath(file: TFile, format: ExportFormat): string {
 		const folder = this.settings.exportFolder || file.parent?.path || '';
@@ -1272,13 +1290,14 @@ export default class Aglc4Plugin extends Plugin {
 			let warnings: string[] = [];
 			let data: string | ArrayBuffer;
 			if (format === 'docx') {
-				const r = await exportDocx(markdown, this.exportOptions(file));
+				const pages = await this.forPages(file, markdown);
+				const r = await exportDocx(pages.markdown, pages.options);
 				footnotes = r.footnotes;
 				warnings = r.warnings;
 				data = r.data;
 			} else {
-				const opts = this.exportOptions(file);
-				const r = exportHtml(markdown, { ...opts, title: opts.title ?? file.basename });
+				const pages = await this.forPages(file, markdown);
+				const r = exportHtml(pages.markdown, { ...pages.options, title: pages.options.title ?? file.basename });
 				footnotes = r.footnotes;
 				data = r.html;
 				// A PDF: the same page, printed by Reedlight (on white A4 pages; nothing is fetched).

@@ -424,7 +424,7 @@ export function withFootnotes(part: string, whole: string): string {
 }
 
 /** Extract the paragraph or list item tagged with `^id` at the end of a line. */
-function blockOf(markdown: string, id: string): string | null {
+export function blockOf(markdown: string, id: string): string | null {
 	if (!id) return null;
 	const lines = markdown.split('\n');
 	const re = new RegExp(`(?:^|\\s)\\^${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`);

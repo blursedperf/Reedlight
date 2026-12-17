@@ -3,12 +3,13 @@
  * of its page, numbered by Word, with italics, quotation marks and URLs exactly as written.
  */
 import {
-	AlignmentType, BorderStyle, Document, ExternalHyperlink, Footer, FootnoteReferenceRun, HeadingLevel, LevelFormat,
+	AlignmentType, BorderStyle, Document, ExternalHyperlink, Footer, FootnoteReferenceRun, HeadingLevel, ImageRun, LevelFormat,
 	type IParagraphOptions, Packer, PageNumber, Paragraph, type ParagraphChild, Table, TableCell, TableRow, TextRun, WidthType,
 } from 'docx';
 import { BIBLIOGRAPHY_HEADING, type HeadingScheme, type TopLevel, applyHeadingScheme } from '../layout/headings';
 import { buildBibliography } from '../aglc/bibliography';
 import { NUMBER_SPACE, PAGE, type ParaStyle, type Styles, keepFootnoteTogether, styles, twips } from '../layout/metrics';
+import { type Pictures, pictureLine, pictureSize } from './pictures';
 import { type Block, type Inline, type MdDocument, footnoteParagraphs, parseInline, parseMarkdown, plainText, smartenQuotes, superscriptOrdinals, taskBox, walkBlocks } from './markdown';
 
 export interface ExportOptions {
@@ -31,6 +32,8 @@ export interface ExportOptions {
 	keepFootnotesTogether?: boolean;
 	/** Add a bibliography of the sources cited in the footnotes, on a new page (AGLC4 r 1.13). */
 	bibliography?: boolean;
+	/** The pictures the note shows on a line of their own, by path (loaded by the plugin; see pictures.ts). */
+	pictures?: Pictures;
 }
 
 export const DEFAULT_EXPORT: ExportOptions = {
@@ -287,6 +290,17 @@ class DocxBuilder {
 						]),
 					}));
 					break;
+				case 'image': {
+					// The picture at its size on the page (docx takes pixels at 96 to the inch), centred; one not loaded is left out.
+					const pic = this.opts.pictures?.[b.path];
+					if (!pic) { this.warnings.push(`The picture ${b.path} could not be read, so it was left out.`); break; }
+					const size = pictureSize(pic);
+					out.push(this.para({
+						alignment: AlignmentType.CENTER,
+						children: [new ImageRun({ type: pic.type, data: pic.data, transformation: { width: Math.round(size.width / 0.75), height: Math.round(size.height / 0.75) }, altText: { name: b.path, description: b.path, title: b.path } })],
+					}));
+					break;
+				}
 				case 'hr':
 					out.push(this.para({ border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: 'auto', space: 1 } }, children: [] }));
 					break;
@@ -417,7 +431,10 @@ export function xmlSafe(s: string): string {
 	return s.replace(/[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, '');
 }
 
-/** Embedded notes and pictures (`![[…]]`, `![…](…)`), outside code, which Word export leaves out. */
+/**
+ * Embeds left after expandEmbeds (a PDF, a database, a picture in the middle of a line), outside code, which Word
+ * export leaves out. Pictures on lines of their own are drawn.
+ */
 const EMBED = /!\[\[[^\]\n]+\]\]|!\[[^\]\n]*\]\([^)\n]*\)/;
 
 export async function exportDocx(markdown: string, opts: ExportOptions): Promise<DocxResult> {
@@ -429,6 +446,7 @@ export async function exportDocx(markdown: string, opts: ExportOptions): Promise
 	const document = builder.build();
 	const data = await Packer.toArrayBuffer(document);
 	const warnings = [...builder.warnings];
-	if (EMBED.test(markdown.replace(/```[\s\S]*?```|`[^`\n]*`/g, ''))) warnings.push('Embedded notes and pictures were left out of the Word document.');
+	const rest = markdown.replace(/```[\s\S]*?```|`[^`\n]*`/g, '').split('\n').filter((l) => !pictureLine(l)).join('\n');
+	if (EMBED.test(rest)) warnings.push('Embedded files (other than notes and pictures) were left out of the Word document.');
 	return { data, footnotes: builder.footnoteCount, warnings };
 }

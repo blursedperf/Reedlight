@@ -7,7 +7,8 @@ import { type PreviewTarget, noteSource, paragraphSource, plainWords, previewTar
 export const PAGE_PREVIEW_VIEW = 'aglc4-page-preview';
 
 export interface PreviewHost {
-	exportOptions(file: TFile): ExportOptions;
+	/** The note's text and options as its pages show it (embeds set inline, pictures loaded). */
+	forPages(file: TFile, markdown: string): Promise<{ markdown: string; options: ExportOptions }>;
 	/** Whether the plugin works in the note. */
 	enabled(file: TFile): boolean;
 	/** Go to `offset` in the note: in its footnote's text (in the footnote pane, if footnotes are written there) or in the body. */
@@ -217,7 +218,9 @@ export class PagePreviewView extends ItemView {
 		const markdown = text ?? await this.app.vault.cachedRead(file);
 		let layout;
 		try {
-			layout = await layoutNote(markdown, this.host.exportOptions(file), this.measureEl);
+			const pages = await this.host.forPages(file, markdown);
+			if (gen !== this.generation) return;
+			layout = await layoutNote(pages.markdown, pages.options, this.measureEl);
 		} catch (e) {
 			if (!(e instanceof NotLaidOutError)) throw e;
 			// The pane is hidden or still opening: draw the pages once it has a size.

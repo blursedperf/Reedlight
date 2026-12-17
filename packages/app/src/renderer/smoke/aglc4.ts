@@ -344,6 +344,45 @@ export async function aglc4Checks(app: App, check: CheckFn, notices: string[]): 
 		workspace.setActiveLeaf(essay, { focus: true });
 		return problems.length === 0 || problems.join('; ');
 	});
+	await check('AGLC4: the page preview and Word export show embeds: a picture, and an embedded section with its footnote', async () => {
+		const problems: string[] = [];
+		const canvas = document.createElement('canvas');
+		canvas.width = 40; canvas.height = 20;
+		const g = canvas.getContext('2d')!;
+		g.fillStyle = '#a00'; g.fillRect(0, 0, 40, 20); g.fillStyle = '#00a'; g.fillRect(0, 0, 20, 10);
+		const png = Uint8Array.from(atob(canvas.toDataURL('image/png').split(',')[1]!), (c) => c.charCodeAt(0));
+		const pic = await vault.createBinary('Embeds smoke/diagram.png', png.buffer);
+		const part = await vault.create('Embeds smoke/Facts.md', '---\ncourse: Torts\n---\n\n# Facts\n\nThe embedded facts.[^1]\n\n# Other\n\nNot embedded.\n\n[^1]: An embedded footnote.\n');
+		const essay = await vault.create('Embeds smoke/Embeds essay.md', '---\naglc: true\n---\n\nThe essay.[^1]\n\n![[diagram.png]]\n\n![[Facts#Facts]]\n\n[^1]: The essay\'s footnote.\n');
+		await until(() => !!app.metadataCache.getFileCache(essay)?.frontmatter, 3000);
+		const leaf = workspace.getLeaf('tab');
+		await leaf.openFile(essay);
+		workspace.setActiveLeaf(leaf, { focus: true });
+		const opened = workspace.getLeavesOfType('aglc4-page-preview').length === 0;
+		if (opened) commands.executeCommandById(`${id}:page-preview`);
+		const pages = () => [...document.querySelectorAll<HTMLElement>('.aglc-pv-page')];
+		const text = () => pages().map((p) => p.textContent ?? '').join(' ');
+		if (!(await until(() => text().includes('The embedded facts.') && pages().some((p) => !!p.querySelector('img')), 10000))) problems.push(`preview: ${text().slice(0, 200)}`);
+		if (text().includes('Not embedded.')) problems.push('the preview shows more than the section');
+		if (!text().includes('An embedded footnote.')) problems.push('the embedded footnote is missing');
+		if (!/2 footnotes/.test(document.querySelector('.aglc-pv-info')?.textContent ?? '')) problems.push(`info: ${document.querySelector('.aglc-pv-info')?.textContent}`);
+		commands.executeCommandById(`${id}:export-docx`);
+		const docxPath = 'Embeds smoke/Embeds essay.docx';
+		if (!(await until(() => !!vault.getFileByPath(docxPath), 15000))) problems.push('no Word file');
+		else {
+			const bytes = new Uint8Array(await vault.readBinary(vault.getFileByPath(docxPath)!));
+			const names = new TextDecoder('latin1').decode(bytes);
+			if (!/word\/media\//.test(names)) problems.push('no picture in the Word file');
+		}
+		if (opened) for (const l of workspace.getLeavesOfType('aglc4-page-preview')) l.detach();
+		leaf.detach();
+		await sleep(80);
+		for (const p of [docxPath]) { const f = vault.getFileByPath(p); if (f) await vault.delete(f); }
+		await vault.delete(essay);
+		await vault.delete(part);
+		await vault.delete(pic);
+		return problems.length === 0 || problems.join('; ');
+	});
 	await check('AGLC4: settings page renders', async () => {
 		app.setting.openTabById(id);
 		const ok = await until(() => document.querySelectorAll('.modal.mod-settings .setting-item').length > 20, 2000);

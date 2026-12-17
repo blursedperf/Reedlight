@@ -4,6 +4,8 @@
  * exporters can turn them into real footnotes.
  */
 
+import { pictureLine } from './pictures';
+
 export type Inline =
 	| { t: 'text'; v: string }
 	| { t: 'em'; c: Inline[] }
@@ -33,7 +35,9 @@ export type Block =
 	| { t: 'list'; ordered: boolean; start: number; items: Block[][]; tasks?: (boolean | null)[] }
 	| { t: 'code'; lang: string; v: string }
 	| { t: 'hr' }
-	| { t: 'table'; header: Inline[][]; rows: Inline[][][] };
+	| { t: 'table'; header: Inline[][]; rows: Inline[][][] }
+	/** A picture on a line of its own, by its path in the trove (see pictures.ts). */
+	| { t: 'image'; path: string };
 
 export interface MdDocument {
 	blocks: Block[];
@@ -312,6 +316,12 @@ function parseBlocks(lines: string[]): Block[] {
 			while (i < lines.length && !lines[i]!.startsWith(fence)) body.push(lines[i++]!);
 			i++;
 			blocks.push({ t: 'code', lang: m[2] ?? '', v: body.join('\n') });
+			continue;
+		}
+		const picture = pictureLine(line);
+		if (picture) {
+			blocks.push({ t: 'image', path: picture });
+			i++;
 			continue;
 		}
 		if ((m = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line))) {

@@ -1,7 +1,6 @@
 /** Live US Letter / A4 paginated Bluebook Page Preview pane (`ItemView`). */
 import { ItemView, MarkdownView, type TFile, type WorkspaceLeaf, debounce } from '@reedlight/api';
-import { exportStyleForNote } from '../scope';
-import type { BluebookSettings } from '../settings';
+import type { EffectiveExportStyle } from '../scope';
 import { pageGeometry } from './metrics';
 import { type PreviewLayout, layoutNote, renderPages } from './preview';
 
@@ -21,7 +20,8 @@ export class BluebookPreviewView extends ItemView {
 
 	constructor(
 		leaf: WorkspaceLeaf,
-		private getSettings: () => BluebookSettings,
+		/** The note's text and style as its pages show it (embeds set inline, pictures loaded). */
+		private forPages: (file: TFile, text: string) => Promise<{ markdown: string; style: EffectiveExportStyle }>,
 	) {
 		super(leaf);
 	}
@@ -106,8 +106,9 @@ export class BluebookPreviewView extends ItemView {
 			.find((v): v is MarkdownView => v instanceof MarkdownView && v.file?.path === file.path);
 		const text = mdView ? mdView.editor.getValue() : await this.app.vault.read(file);
 		if (seq !== this.renderSeq) return;
-		const style = exportStyleForNote(text, this.getSettings());
-		const layout = await layoutNote(this.stageEl, text, style);
+		const { markdown, style } = await this.forPages(file, text);
+		if (seq !== this.renderSeq) return;
+		const layout = await layoutNote(this.stageEl, markdown, style);
 		if (seq !== this.renderSeq) return;
 		this.lastLayout = layout;
 		if (this.fitWidth) this.computeFitZoom();

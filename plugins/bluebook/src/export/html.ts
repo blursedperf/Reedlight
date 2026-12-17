@@ -7,6 +7,7 @@ import { numberHeadings } from '../layout/headings';
 import { cssFontStack } from '../layout/metrics';
 import type { EffectiveExportStyle } from '../scope';
 import { type BlockNode, type InlineNode, parseInline, parseMarkdown } from './markdown';
+import { pictureSize } from './pictures';
 
 function esc(s: string): string {
 	return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -60,6 +61,12 @@ export function exportHtml(markdown: string, title: string, style: EffectiveExpo
 				return `<pre><code>${esc(b.text)}</code></pre>`;
 			case 'hr':
 				return '<hr>';
+			case 'image': {
+				const pic = style.pictures?.[b.path];
+				if (!pic) return '';
+				const size = pictureSize(pic, style.paperSize);
+				return `<p class="picture" style="text-align: center"><img src="${pic.url}" alt="${esc(b.path)}" style="width: ${size.width.toFixed(1)}pt; height: ${size.height.toFixed(1)}pt"></p>`;
+			}
 			case 'list': {
 				const tag = b.ordered ? 'ol' : 'ul';
 				const items = b.items.map((it) => `<li>${renderBlocks(it.blocks)}</li>`).join('');

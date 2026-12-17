@@ -3,6 +3,8 @@ import JSZip from 'jszip';
 import { DEFAULT_EXPORT, exportDocx } from '../src/export/docx';
 import { exportHtml } from '../src/export/html';
 import { parseInline, parseMarkdown, plainText, smartenQuotes, taskBox } from '../src/export/markdown';
+import { pictureSize } from '../src/export/pictures';
+import { CONTENT_WIDTH } from '../src/layout/metrics';
 
 const NOTE = `---
 title: Test
@@ -176,8 +178,21 @@ describe('Word export: files Word opens', () => {
 		expect(xml).toContain('😀');
 	});
 
-	it('says when embedded notes and pictures are left out', async () => {
-		expect((await exportDocx('See ![[diagram.png]].\n', DEFAULT_EXPORT)).warnings.join(' ')).toMatch(/Embedded notes and pictures/);
+	it('puts a picture on a line of its own into the Word file, at most as wide as the text', async () => {
+		// A 1×1 PNG.
+		const data = Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 31, 21, 196, 137, 0, 0, 0, 13, 73, 68, 65, 84, 120, 156, 99, 248, 15, 4, 0, 9, 251, 3, 253, 227, 85, 242, 156, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130]);
+		const pictures = { 'diagram.png': { data, type: 'png' as const, width: 4000, height: 1000, url: '' } };
+		const r = await exportDocx('Before.\n\n![[diagram.png]]\n\nAfter.\n', { ...DEFAULT_EXPORT, pictures });
+		expect(r.warnings).toEqual([]);
+		const zip = await JSZip.loadAsync(r.data);
+		expect(Object.keys(zip.files).some((f) => f.startsWith('word/media/'))).toBe(true);
+		expect(pictureSize(pictures['diagram.png']).width).toBeCloseTo(CONTENT_WIDTH);
+		expect(parseMarkdown('![[diagram.png]]\n').blocks).toEqual([{ t: 'image', path: 'diagram.png' }]);
+	});
+	it('says when embedded files are left out (a picture mid-line, a PDF), and when a picture cannot be read', async () => {
+		expect((await exportDocx('See ![[diagram.png]].\n', DEFAULT_EXPORT)).warnings.join(' ')).toMatch(/Embedded files/);
+		expect((await exportDocx('![[Reading.pdf]]\n', DEFAULT_EXPORT)).warnings.join(' ')).toMatch(/Embedded files/);
+		expect((await exportDocx('![[diagram.png]]\n', DEFAULT_EXPORT)).warnings.join(' ')).toMatch(/diagram\.png could not be read/);
 		expect((await exportDocx('A ![chart](chart.png).\n', DEFAULT_EXPORT)).warnings.join(' ')).toMatch(/Embedded/);
 		expect((await exportDocx('Code: `![[x]]` and [[a link]].\n', DEFAULT_EXPORT)).warnings).toEqual([]);
 	});

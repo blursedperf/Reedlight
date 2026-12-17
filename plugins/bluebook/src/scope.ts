@@ -11,6 +11,7 @@
  */
 import type { BluebookMode, BluebookOptions, EmphasisStyle } from './bluebook/types';
 import type { BluebookSettings, HeadingStyle, PaperSize } from './settings';
+import type { Pictures } from './export/pictures';
 
 /** Parse simple top-level YAML frontmatter key: value pairs without external dependencies. */
 export function parseFrontmatterProps(doc: string): Record<string, string> {
@@ -71,6 +72,8 @@ export interface EffectiveExportStyle {
 	includeTableOfAuthorities: boolean;
 	keepFootnotesTogether: boolean;
 	whitepagesSmallCaps: boolean;
+	/** The pictures the note shows on a line of their own, by path (loaded by the plugin; see export/pictures.ts). */
+	pictures?: Pictures;
 }
 
 /** Resolve effective export & page-preview style for a note. */

@@ -6,10 +6,11 @@
  */
 import {
 	AlignmentType, BorderStyle, Document, ExternalHyperlink, Footer, FootnoteReferenceRun,
-	HeadingLevel, LevelFormat, Packer, PageNumber, Paragraph, Table, TableCell, TableRow, TextRun, WidthType,
+	HeadingLevel, ImageRun, LevelFormat, Packer, PageNumber, Paragraph, Table, TableCell, TableRow, TextRun, WidthType,
 } from 'docx';
 import { buildTableOfAuthorities, formatNoteRefs } from '../bluebook/authorities';
 import { numberHeadings } from '../layout/headings';
+import { pictureSize } from './pictures';
 import { keepFootnoteTogether, pageGeometry, twips } from '../layout/metrics';
 import type { EffectiveExportStyle } from '../scope';
 import { type BlockNode, type InlineNode, inlineToPlain, parseInline, parseMarkdown } from './markdown';
@@ -187,6 +188,21 @@ export async function exportDocx(markdown: string, style: EffectiveExportStyle):
 						spacing: { before: 0, after: 0, line: singleTwips },
 						indent: { left: twips(24) },
 						children: [new TextRun({ text: line || ' ', font: 'Courier New', size: Math.max(16, bodySize - 4) })],
+					}));
+				}
+				prevWasHeading = false;
+				continue;
+			}
+
+			if (b.type === 'image') {
+				// The picture at its size on the page (docx takes pixels at 96 to the inch), centred.
+				const pic = style.pictures?.[b.path];
+				if (pic) {
+					const size = pictureSize(pic, style.paperSize);
+					children.push(new Paragraph({
+						alignment: AlignmentType.CENTER,
+						spacing: { before: twips(6), after: twips(6) },
+						children: [new ImageRun({ type: pic.type, data: pic.data, transformation: { width: Math.round(size.width / 0.75), height: Math.round(size.height / 0.75) }, altText: { name: b.path, description: b.path, title: b.path } })],
 					}));
 				}
 				prevWasHeading = false;

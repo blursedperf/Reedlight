@@ -7,6 +7,8 @@
 import { COMMON_JOURNALS, escapeRegExp } from '../bluebook/data';
 import { scanFootnotes } from '../footnotes';
 
+import { pictureLine } from './pictures';
+
 export type InlineNode =
 	| { type: 'text'; text: string }
 	| { type: 'em'; children: InlineNode[] }
@@ -27,7 +29,9 @@ export type BlockNode =
 	| { type: 'code'; lang: string; text: string }
 	| { type: 'hr' }
 	| { type: 'list'; ordered: boolean; items: ListItem[] }
-	| { type: 'table'; aligns: ('left' | 'center' | 'right' | null)[]; header: InlineNode[][]; rows: InlineNode[][][] };
+	| { type: 'table'; aligns: ('left' | 'center' | 'right' | null)[]; header: InlineNode[][]; rows: InlineNode[][][] }
+	/** A picture on a line of its own, by its path in the trove (see pictures.ts). */
+	| { type: 'image'; path: string };
 
 export interface ListItem {
 	blocks: BlockNode[];
@@ -232,6 +236,10 @@ function parseBlocks(lines: string[], refId: (label: string, inlineBody?: string
 
 		// Horizontal rule
 		if (/^\s*(?:---+|\*\*\*+|___+)\s*$/.test(line)) { blocks.push({ type: 'hr' }); i++; continue; }
+
+		// A picture on a line of its own
+		const picture = pictureLine(line);
+		if (picture) { blocks.push({ type: 'image', path: picture }); i++; continue; }
 
 		// Heading
 		const hm = /^(#{1,6})\s+(.+?)\s*#*$/.exec(line);
