@@ -134,6 +134,8 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 		let found = false, gone = false, unlocked = false, back = false;
 		try {
 			found = await until(has, 4000);
+			// Start unlocked: locking a note needs the key, and an earlier check (or the idle timer) may have locked it.
+			if (!app.lock.isUnlocked) await app.lock.unlock(PASS);
 			await app.lock.lockNote(note);
 			await app.lock.lock();
 			gone = await until(() => !has(), 4000);
