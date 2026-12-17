@@ -5,25 +5,25 @@
 	text-decoration-style: wavy;
 	text-underline-offset: 2px;
 }
-.bb-error { text-decoration-color: var(--text-error, #e05252); }
-.bb-warning { text-decoration-color: var(--text-warning, #e09f3e); }
-.bb-info { text-decoration-color: var(--text-accent, #5b8def); }
+.bb-error { text-decoration-color: var(--rl-red-text); }
+.bb-warning { text-decoration-color: var(--rl-orange-text); }
+.bb-info { text-decoration-color: var(--rl-blue-text); }
 
 .bb-ghost-hint {
-	color: var(--text-faint);
+	color: var(--rl-text-faint);
 	font-style: italic;
 	pointer-events: none;
 	user-select: none;
 }
 
 .bb-heading-num {
-	color: var(--text-faint);
+	color: var(--rl-text-faint);
 	font-weight: var(--font-normal);
 	user-select: none;
 }
 
 .bb-placeholder {
-	background: color-mix(in srgb, var(--interactive-accent, #5b8def) 18%, transparent);
+	background: var(--rl-blue-wash);
 	border-radius: var(--radius-s, 3px);
 }
 
@@ -55,15 +55,15 @@
 	font-size: var(--text-xs, 11px);
 	font-weight: var(--font-semibold, 600);
 }
-.bb-sev-error .bb-tooltip-badge { background: var(--background-modifier-error); color: var(--text-error); }
-.bb-sev-warning .bb-tooltip-badge { background: color-mix(in srgb, var(--text-warning) 18%, transparent); color: var(--text-warning); }
-.bb-sev-info .bb-tooltip-badge { background: color-mix(in srgb, var(--interactive-accent) 16%, transparent); color: var(--text-accent); }
+.bb-sev-error .bb-tooltip-badge { background: var(--rl-red-wash); color: var(--rl-red-text); }
+.bb-sev-warning .bb-tooltip-badge { background: color-mix(in srgb, var(--rl-orange-text) 18%, transparent); color: var(--rl-orange-text); }
+.bb-sev-info .bb-tooltip-badge { background: var(--rl-blue-wash); color: var(--rl-blue-text); }
 .bb-tooltip-ref {
 	font-family: var(--font-chrome);
 	font-size: var(--text-xs, 11px);
-	color: var(--text-faint);
+	color: var(--rl-text-faint);
 }
-.bb-tooltip-msg { color: var(--text-normal); }
+.bb-tooltip-msg { color: var(--rl-fg); }
 .bb-tooltip-actions {
 	display: flex;
 	align-items: center;
@@ -77,17 +77,17 @@
 }
 
 /* Suggestions & modals */
-.bb-suggest-label { font-weight: var(--font-medium, 500); color: var(--text-normal); }
-.bb-suggest-detail { font-size: var(--text-xs, 11px); color: var(--text-faint); }
+.bb-suggest-label { font-weight: var(--font-medium, 500); color: var(--rl-fg); }
+.bb-suggest-detail { font-size: var(--text-xs, 11px); color: var(--rl-text-faint); }
 
 /* Status bar */
 /* Status bar: drawn as AGLC4's (core's .status-bar-part spacing). */
-.bb-status.bb-status-is-off { color: var(--text-faint); }
-.bb-status-mode { color: var(--text-muted); }
-.bb-status-err { color: var(--text-error); }
-.bb-status-warn { color: var(--text-warning); }
-.bb-status-ok { color: var(--text-success); }
-.bb-status-hint { color: var(--text-muted); }
+.bb-status.bb-status-is-off { color: var(--rl-text-faint); }
+.bb-status-mode { color: var(--rl-text-muted); }
+.bb-status-err { color: var(--rl-red-text); }
+.bb-status-warn { color: var(--rl-orange-text); }
+.bb-status-ok { color: var(--rl-green-text); }
+.bb-status-hint { color: var(--rl-text-muted); }
 
 /* Paginated Bluebook Page Preview */
 .bb-pv-root {
@@ -95,7 +95,7 @@
 	flex-direction: column;
 	height: 100%;
 	min-height: 0;
-	background: var(--background-secondary);
+	background: var(--rl-bg-alt);
 }
 .bb-pv-toolbar {
 	display: flex;
@@ -104,14 +104,14 @@
 	gap: var(--space-2, 8px);
 	height: var(--subheader-band, 32px);
 	padding: 0 var(--space-3, 12px);
-	background: var(--background-primary);
+	background: var(--rl-bg);
 	flex-shrink: 0;
 }
 .bb-pv-meta {
 	min-width: 0;
 	font-family: var(--font-chrome);
 	font-size: var(--text-xs, 11px);
-	color: var(--text-muted);
+	color: var(--rl-text-muted);
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;

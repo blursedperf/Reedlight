@@ -113,6 +113,7 @@ body.theme-light:not(.light-chrome) .modal {
 	--background-modifier-border: #5e6b70;
 	--background-modifier-border-hover: #5f818e;
 	--background-modifier-border-focus: #22d3ee;
+	--rl-field: #0d1c22;
 	--background-modifier-form-field: #0d1c22;
 	--background-modifier-hover: rgba(34, 211, 238, 0.14);
 	--background-modifier-active-hover: rgba(34, 211, 238, 0.2);

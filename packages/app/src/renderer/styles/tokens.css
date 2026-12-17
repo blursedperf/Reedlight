@@ -175,7 +175,8 @@ body.theme-dark, body.theme-light {
 	--background-modifier-border-hover: var(--rl-border-strong);
 	--background-modifier-border-focus: var(--rl-blue);
 	/* Text fields: set a little into the surface, a step from the chrome-filled buttons beside them. */
-	--background-modifier-form-field: color-mix(in srgb, var(--rl-chrome) 45%, var(--rl-bg));
+	--rl-field: color-mix(in srgb, var(--rl-chrome) 45%, var(--rl-bg));
+	--background-modifier-form-field: var(--rl-field);
 	--background-modifier-error: rgba(var(--rl-red-rgb), 0.18);
 	--background-modifier-success: rgba(var(--rl-green-rgb), 0.18);
 	--text-normal: var(--rl-fg);
@@ -214,6 +215,19 @@ body.theme-dark, body.theme-light {
 	--h6-color: var(--rl-teal-text);
 	--focus-ring: 2px solid var(--rl-blue);
 }
+/* Accent and red tints, by what they are for. Plugins use these, never rgba(var(--rl-blue-rgb), …) of their own
+   (scripts/css-lint.mjs). Worked out again on each surface with colours of its own (the Jetty, dialogs, popups):
+   a tint mixed on body would keep the page's accent there. */
+body.theme-dark, body.theme-light,
+.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal {
+	--rl-blue-wash: rgba(var(--rl-blue-rgb), 0.12);        /* a chosen chip, a time block, the current day */
+	--rl-blue-wash-strong: rgba(var(--rl-blue-rgb), 0.2);  /* the same, pointed at or pressed */
+	--rl-blue-line: rgba(var(--rl-blue-rgb), 0.35);        /* the edge of something chosen */
+	--rl-blue-line-strong: rgba(var(--rl-blue-rgb), 0.55); /* the edge of what has the keyboard, or a drop target */
+	--rl-red-wash: rgba(var(--rl-red-rgb), 0.18);          /* behind an error */
+	--rl-green-wash: rgba(var(--rl-green-rgb), 0.18);      /* behind something added */
+}
+
 /* Coloured headings off (Settings → Appearance): every level in the note's text colour, over any palette's own. */
 body.plain-headings.theme-dark, body.plain-headings.theme-light {
 	--h1-color: var(--rl-fg); --h2-color: var(--rl-fg); --h3-color: var(--rl-fg);

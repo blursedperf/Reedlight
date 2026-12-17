@@ -16,21 +16,21 @@
 }
 
 .aglc-error {
-	--aglc-underline: var(--color-red);
+	--aglc-underline: var(--rl-red);
 }
 
 .aglc-warning {
-	--aglc-underline: var(--color-orange);
+	--aglc-underline: var(--rl-orange);
 }
 
 .aglc-info {
-	background-image: radial-gradient(circle, var(--color-blue) 0.9px, transparent 1.3px);
+	background-image: radial-gradient(circle, var(--rl-blue) 0.9px, transparent 1.3px);
 	background-size: 4px 3px;
 }
 
 /* Next required element, shown faintly after the cursor */
 .aglc-hint {
-	color: var(--text-faint);
+	color: var(--rl-text-faint);
 	font-style: italic;
 	font-size: 0.9em;
 	margin-left: 0.25em;
@@ -42,8 +42,8 @@
 .aglc-guide {
 	margin: 0.4em 0 0.3em;
 	padding: 0.35em 0.7em;
-	border-left: 2px solid var(--background-modifier-border-focus);
-	color: var(--text-faint);
+	border-left: 2px solid var(--rl-blue);
+	color: var(--rl-text-faint);
 	font-size: var(--font-ui-small);
 	line-height: 1.4;
 	user-select: none;
@@ -57,7 +57,7 @@
 }
 
 .aglc-guide-aim {
-	color: var(--text-muted);
+	color: var(--rl-text-muted);
 	font-weight: var(--font-semibold);
 }
 
@@ -70,18 +70,18 @@
 	display: inline-block;
 	padding: 0 0.35em;
 	border-radius: var(--radius-s);
-	color: var(--text-faint);
+	color: var(--rl-text-faint);
 	cursor: pointer;
 }
 
 .aglc-guide-btn:hover {
-	color: var(--text-accent);
-	background-color: var(--background-modifier-hover);
+	color: var(--rl-blue-text);
+	background-color: var(--rl-hover);
 }
 
 .aglc-guide-count {
 	font-size: 0.9em;
-	color: var(--text-faint);
+	color: var(--rl-text-faint);
 	margin: 0 0.2em;
 }
 
@@ -94,16 +94,16 @@
 }
 
 .aglc-guide-sentences li:not(.is-current) .aglc-guide-sentence:hover {
-	color: var(--text-muted);
+	color: var(--rl-text-muted);
 }
 
 .aglc-guide .is-alternative .aglc-guide-sentence {
-	color: var(--text-accent);
+	color: var(--rl-blue-text);
 }
 
 .aglc-guide-more {
 	margin: 0.2em 0 0 1.6em;
-	color: var(--text-muted);
+	color: var(--rl-text-muted);
 }
 
 .aglc-guide-sentences {
@@ -116,11 +116,11 @@
 }
 
 .aglc-guide-sentences li.is-current {
-	color: var(--text-normal);
+	color: var(--rl-fg);
 }
 
 .aglc-guide-sentences li.is-current::marker {
-	color: var(--text-accent);
+	color: var(--rl-blue-text);
 }
 
 .aglc-guide-role {
@@ -129,7 +129,7 @@
 
 /* AGLC4 heading numbers, shown before headings in the editor */
 .aglc-heading-num {
-	color: var(--text-faint);
+	color: var(--rl-text-faint);
 	font-weight: normal;
 	font-style: normal;
 	margin-right: 0.6em;
@@ -146,7 +146,7 @@
 .aglc-tooltip-item + .aglc-tooltip-item {
 	margin-top: var(--size-4-2);
 	padding-top: var(--size-4-2);
-	border-top: 1px solid var(--background-modifier-border);
+	border-top: 1px solid var(--rl-border-subtle);
 }
 
 .aglc-tooltip-head {
@@ -160,12 +160,12 @@
 	font-weight: var(--font-semibold);
 }
 
-.aglc-tooltip-error .aglc-tooltip-severity { color: var(--text-error); }
-.aglc-tooltip-warning .aglc-tooltip-severity { color: var(--text-warning); }
-.aglc-tooltip-info .aglc-tooltip-severity { color: var(--text-accent); }
+.aglc-tooltip-error .aglc-tooltip-severity { color: var(--rl-red-text); }
+.aglc-tooltip-warning .aglc-tooltip-severity { color: var(--rl-orange-text); }
+.aglc-tooltip-info .aglc-tooltip-severity { color: var(--rl-blue-text); }
 
 .aglc-tooltip-ref {
-	color: var(--text-muted);
+	color: var(--rl-text-muted);
 }
 
 .aglc-tooltip-actions {
@@ -194,35 +194,35 @@
 
 .aglc-suggestion-required {
 	font-size: var(--font-ui-smaller);
-	color: var(--text-on-accent);
-	background: var(--interactive-accent);
+	color: var(--rl-on-accent);
+	background: var(--rl-blue-fill);
 	border-radius: var(--radius-s);
 	padding: 0 var(--size-2-2);
 }
 
 .aglc-suggestion-source {
 	font-size: var(--font-ui-smaller);
-	color: var(--text-muted);
+	color: var(--rl-text-muted);
 	margin-left: auto;
 }
 
 .aglc-suggestion-hint {
 	font-size: var(--font-ui-smaller);
-	color: var(--text-muted);
+	color: var(--rl-text-muted);
 	white-space: normal;
 }
 
-.aglc-issue-row-error .aglc-suggestion-label { color: var(--text-error); }
-.aglc-issue-row-warning .aglc-suggestion-label { color: var(--text-warning); }
-.aglc-issue-row-info .aglc-suggestion-label { color: var(--text-accent); }
+.aglc-issue-row-error .aglc-suggestion-label { color: var(--rl-red-text); }
+.aglc-issue-row-warning .aglc-suggestion-label { color: var(--rl-orange-text); }
+.aglc-issue-row-info .aglc-suggestion-label { color: var(--rl-blue-text); }
 
 /* Status bar */
-.aglc-status-error-count { color: var(--text-error); }
-.aglc-status-warning-count { color: var(--text-warning); }
-.aglc-status-clean { color: var(--text-success); }
-.aglc-status-next { color: var(--text-muted); }
+.aglc-status-error-count { color: var(--rl-red-text); }
+.aglc-status-warning-count { color: var(--rl-orange-text); }
+.aglc-status-clean { color: var(--rl-green-text); }
+.aglc-status-next { color: var(--rl-text-muted); }
 /* The Preview button: pressed while the page preview is open. */
-.status-bar-item.aglc-status-preview.is-active { color: var(--text-accent); }
+.status-bar-item.aglc-status-preview.is-active { color: var(--rl-blue-text); }
 
 /* Page preview */
 .workspace-leaf-content[data-type="aglc4-page-preview"] .view-content.aglc-pv-view {
@@ -240,7 +240,7 @@
 	height: var(--subheader-band);
 	padding: 0 var(--space-3);
 	font-size: var(--text-sm);
-	color: var(--text-muted);
+	color: var(--rl-text-muted);
 	flex-shrink: 0;
 }
 
@@ -266,7 +266,7 @@
 .aglc-pv-scroller {
 	flex: 1;
 	overflow: auto;
-	background: var(--background-secondary);
+	background: var(--rl-bg-alt);
 	padding: var(--space-4);
 }
 
@@ -303,7 +303,7 @@
 /* The paragraph or footnote the cursor is in: a bar in the margin beside it, clear of the text (shadows, which its
    clipping leaves alone: the first, in the page's white, is the gap; the second the bar). */
 .aglc-pv-current {
-	box-shadow: calc(-1 * var(--size-2-3)) 0 0 0 #fff, calc(-2 * var(--size-2-3)) 0 0 0 var(--interactive-accent);
+	box-shadow: calc(-1 * var(--size-2-3)) 0 0 0 #fff, calc(-2 * var(--size-2-3)) 0 0 0 var(--rl-blue-fill);
 }
 
 /* Off-screen measuring area at the real text width. */
@@ -421,7 +421,7 @@
 .aglc-hist-list {
 	max-height: 40%;
 	overflow-y: auto;
-	border: var(--border-width) solid var(--background-modifier-border);
+	border: var(--border-width) solid var(--rl-border-subtle);
 	border-radius: var(--radius-s);
 }
 .aglc-hist-day {
@@ -430,8 +430,8 @@
 	padding: var(--space-1) var(--space-2);
 	font-size: var(--text-xs);
 	font-weight: var(--font-semibold);
-	color: var(--text-muted);
-	background: var(--background-secondary);
+	color: var(--rl-text-muted);
+	background: var(--rl-bg-alt);
 	border-bottom: var(--border-width) solid var(--rl-hairline);
 }
 .aglc-hist-row {
@@ -464,11 +464,11 @@ body.is-touch .aglc-hist-row { min-height: 40px; }
 }
 .aglc-hist-name {
 	font-weight: var(--font-semibold);
-	color: var(--text-accent);
+	color: var(--rl-blue-text);
 }
 .aglc-hist-label,
 .aglc-hist-size {
-	color: var(--text-muted);
+	color: var(--rl-text-muted);
 	font-size: var(--font-ui-smaller);
 }
 .aglc-hist-row-actions {
@@ -485,7 +485,7 @@ body.is-touch .aglc-hist-row { min-height: 40px; }
 	font-weight: var(--font-semibold);
 }
 .aglc-hist-detail-stats {
-	color: var(--text-muted);
+	color: var(--rl-text-muted);
 	font-size: var(--font-ui-smaller);
 }
 .aglc-hist-actions {
@@ -499,7 +499,7 @@ body.is-touch .aglc-hist-row { min-height: 40px; }
 	overflow: auto;
 	font-family: var(--font-monospace);
 	font-size: var(--font-ui-smaller);
-	border: var(--border-width) solid var(--background-modifier-border);
+	border: var(--border-width) solid var(--rl-border-subtle);
 	border-radius: var(--radius-s);
 	padding: var(--size-2-2);
 }
@@ -508,13 +508,13 @@ body.is-touch .aglc-hist-row { min-height: 40px; }
 	overflow-wrap: anywhere;
 }
 .aglc-hist-add {
-	background: rgba(var(--color-green-rgb), 0.15);
+	background: var(--rl-green-wash);
 }
 .aglc-hist-del {
-	background: rgba(var(--color-red-rgb), 0.15);
+	background: var(--rl-red-wash);
 }
 .aglc-hist-skip {
-	color: var(--text-faint);
+	color: var(--rl-text-faint);
 	font-style: italic;
 	padding: var(--size-2-1) 0;
 }
@@ -522,39 +522,39 @@ body.is-touch .aglc-hist-row { min-height: 40px; }
 	padding: var(--size-4-2);
 }
 .aglc-hist-error {
-	color: var(--text-error);
+	color: var(--rl-red-text);
 	padding: var(--size-4-2);
 }
 .aglc-hist-footer {
-	color: var(--text-faint);
+	color: var(--rl-text-faint);
 	font-size: var(--font-ui-smaller);
 }
 
 .aglc-status.aglc-status-off {
-	color: var(--text-faint);
+	color: var(--rl-text-faint);
 }
 
 /* Placeholders of an inserted citation, until filled in (Tab moves to the next) */
 .aglc-placeholder {
-	border-bottom: 1px dotted var(--text-faint);
-	background-color: var(--background-modifier-hover);
+	border-bottom: 1px dotted var(--rl-text-faint);
+	background-color: var(--rl-hover);
 	border-radius: 2px;
 }
 
 /* The example of a kind of source in "Cite a kind of source" */
 .aglc-suggestion-example {
-	color: var(--text-faint);
+	color: var(--rl-text-faint);
 	font-size: var(--font-ui-smaller);
 	margin-top: 0.1em;
 }
 
 /* Keyboard: the list is focusable; the chosen version shows the focus ring while the list has the keyboard. */
 .aglc-hist-list:focus { outline: none; }
-.aglc-hist-list:focus-visible .aglc-hist-row.is-selected { outline: 2px solid var(--interactive-accent); outline-offset: -2px; }
+.aglc-hist-list:focus-visible .aglc-hist-row.is-selected { outline: 2px solid var(--rl-blue-fill); outline-offset: -2px; }
 
 .aglc-tooltip-rule {
 	font-size: var(--font-ui-smaller);
-	color: var(--text-faint);
+	color: var(--rl-text-faint);
 	background: none;
 	padding: 0;
 }

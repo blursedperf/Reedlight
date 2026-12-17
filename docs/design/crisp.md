@@ -19,6 +19,15 @@ Text on them: muted text 7:1 on the note and popups and 6:1 on the chrome; faint
 (`CONTRAST_PAIRS`). The stylesheet's own Crisp defaults (`tokens.css`) and the dark Jetty and dialogs in light mode
 (`jetty.css`) carry the values the rules give; a unit test keeps `tokens.css` in step.
 
+**Plugins' colours are `--rl-*` tokens only** (`npm run lint:css` fails otherwise): text `--rl-fg`, `--rl-text-muted`,
+`--rl-text-faint`, `--rl-blue-text`, `--rl-red-text`…; surfaces `--rl-bg`, `--rl-bg-alt`, `--rl-chrome`, `--rl-field`;
+lines `--rl-line`, `--rl-hairline`, `--rl-border-subtle`; fills `--rl-blue-fill` with `--rl-on-accent`; highlights
+`--rl-hover`, `--rl-selected`. Tints of the accent are named for what they do: `--rl-blue-wash` (a chosen chip, a time
+block), `--rl-blue-wash-strong` (the same pointed at), `--rl-blue-line` (its edge), `--rl-blue-line-strong` (the edge of
+what has the keyboard, a drop target); `--rl-red-wash` and `--rl-green-wash` sit behind errors and additions. No
+Obsidian colour aliases, colour literals or `rgba(var(--rl-…-rgb), …)` of a plugin's own; the printed page of the page
+previews is exempt.
+
 ## Elements
 
 - **Tabs**: connected. The strip is chrome with a firm line along its foot; the shown tab is the note's colour,

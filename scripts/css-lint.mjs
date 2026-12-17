@@ -64,9 +64,38 @@ for (const file of FILES) {
 		}
 	}
 }
+/*
+ * Colours in the built-in plugins: only Reedlight's own --rl-* tokens (docs/design/crisp.md). A colour written into a
+ * plugin, or taken from an Obsidian alias (--text-muted, --background-primary, --interactive-accent…), or a tint of
+ * the accent mixed by hand, drifts from the app as palettes change; the tokens for tints are --rl-blue-wash, -wash-strong,
+ * -line, -line-strong, --rl-red-wash and --rl-green-wash. The printed page in the page previews is exempt: paper is
+ * black on white whatever the palette.
+ */
+const PLUGIN_STYLES = readdirSync(join(ROOT, 'plugins')).map((p) => `plugins/${p}/styles.css`)
+	.filter((f) => { try { readFileSync(join(ROOT, f)); return true; } catch { return false; } });
+const PRINTED_PAGE = /\.(?:aglc|bb)-pv-(?:page|content|clip|current|measure|para|marker|hnum-[a-z]+|code|codeblock|table|hr|separator|pagenum|slot|body|block|sc|fnref|fnnum|footnotes|fn-rule|footnote|footer)(?![\w-])/;
+const OBSIDIAN_COLOUR = /var\(--(?:background-[a-z-]+|text-(?:normal|muted|faint|accent(?:-hover)?|error|warning|success|on-accent|selection|highlight-bg)|interactive-[a-z-]+|color-[a-z]+(?:-rgb)?|h[1-6]-color)\b/;
+const LITERAL = /#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl)a?\(\s*[\d.]/;
+const HAND_TINT = /rgba?\(\s*var\(--rl-[a-z]+-rgb\)|color-mix\([^;]*var\(--rl-blue(?:-fill|-text)?\)/;
+for (const file of PLUGIN_STYLES) {
+	const css = readFileSync(join(ROOT, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
+	for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+		const selector = m[1].trim().replace(/\s+/g, ' ');
+		if (PRINTED_PAGE.test(selector)) continue;
+		for (const decl of m[2].split(';')) {
+			const d = /^\s*([a-z-]+)\s*:\s*(.+?)\s*$/s.exec(decl);
+			if (!d || d[1].startsWith('--') && !/color|bg|accent|line|fg/.test(d[1])) continue;
+			const why = OBSIDIAN_COLOUR.test(d[2]) ? 'an Obsidian colour alias' : LITERAL.test(d[2]) ? 'a colour literal' : HAND_TINT.test(d[2]) ? 'a tint mixed by hand' : null;
+			if (!why) continue;
+			const line = css.slice(0, m.index + m[1].length).split('\n').length;
+			problems.push(`${file}:${line} ${selector} { ${d[1]}: ${d[2]} } uses ${why}; use an --rl-* token`);
+		}
+	}
+}
+
 if (problems.length) {
-	console.error(`Design-token lint: ${problems.length} raw value(s); use --space-* / --text-* tokens or add to ALLOW:`);
+	console.error(`Design-token lint: ${problems.length} problem(s); use --space-* / --text-* / --rl-* tokens or add to ALLOW:`);
 	for (const p of problems) console.error(`  ${p}`);
 	process.exit(1);
 }
-console.log(`Design-token lint passed: spacing and font sizes use tokens (${FILES.length} stylesheets).`);
+console.log(`Design-token lint passed: spacing and font sizes use tokens (${FILES.length} stylesheets); plugins' colours are --rl-* tokens (${PLUGIN_STYLES.length}).`);

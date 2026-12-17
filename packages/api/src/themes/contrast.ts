@@ -151,5 +151,7 @@ export function surfaceVars(vars: Record<string, string>): Record<string, string
 /** A palette's tokens as the app applies them: its shared surfaces, then nudged where a pairing falls short. */
 export function finishPalette(vars: Record<string, string>): Record<string, string> {
 	const v = { ...vars, ...surfaceVars(vars) };
+	// Every palette has a fill for primary buttons and chosen chips: its accent, unless it brings one of its own.
+	if (!v['rl-blue-fill'] && v['rl-blue']) v['rl-blue-fill'] = v['rl-blue'];
 	return { ...v, ...contrastFixes(v) };
 }

@@ -7,22 +7,22 @@
 	padding: var(--space-2) var(--space-4);
 	font-family: var(--font-interface); font-size: var(--text-sm);
 }
-.database-count { flex-shrink: 0; margin-left: auto; padding: 0 var(--space-1); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.database-count { flex-shrink: 0; margin-left: auto; padding: 0 var(--space-1); color: var(--rl-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .database-views { display: flex; gap: 2px; margin-right: var(--space-2); }
 .database-toolbar button, .database-filters button {
 	display: inline-flex; align-items: center; gap: var(--space-1); height: auto; min-height: 0;
 	padding: 2px var(--space-2); border: none; border-radius: var(--radius-s); background: none; box-shadow: none;
-	font: inherit; color: var(--text-muted); cursor: var(--cursor);
+	font: inherit; color: var(--rl-text-muted); cursor: var(--cursor);
 }
-.database-toolbar button:hover, .database-filters button:hover { background: var(--rl-hover); color: var(--text-normal); }
-.database-view-tab[aria-selected="true"] { color: var(--rl-blue-text); background: rgba(var(--rl-blue-rgb), 0.1); }
+.database-toolbar button:hover, .database-filters button:hover { background: var(--rl-hover); color: var(--rl-fg); }
+.database-view-tab[aria-selected="true"] { color: var(--rl-blue-text); background: var(--rl-blue-wash); }
 .database-tool-icon { display: flex; }
-.database-toolbar .database-view-picker { display: none; flex-shrink: 0; max-width: 12em; margin-right: var(--space-1); color: var(--rl-blue-text); background: rgba(var(--rl-blue-rgb), 0.1); }
+.database-toolbar .database-view-picker { display: none; flex-shrink: 0; max-width: 12em; margin-right: var(--space-1); color: var(--rl-blue-text); background: var(--rl-blue-wash); }
 .database-view-picker-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .database-tool.is-on .database-tool-icon { color: var(--rl-blue-text); }
 .database-tool-badge {
 	min-width: 16px; padding: 0 var(--space-1); border-radius: 8px; font-size: var(--text-xs); line-height: 16px; text-align: center;
-	color: var(--rl-blue-text); background: rgba(var(--rl-blue-rgb), 0.14);
+	color: var(--rl-blue-text); background: var(--rl-blue-wash);
 }
 .database-tool-icon .svg-icon, .database-filter-remove .svg-icon, .database-sort .svg-icon, .database-group-chevron .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 /* The filters: a row each, "Where [property] [test] [value] ×", then Add filter. */
@@ -31,37 +31,37 @@
 	border-bottom: var(--border-width) solid var(--rl-border-subtle); font-family: var(--font-interface); font-size: var(--text-sm);
 }
 .database-filter { display: flex; align-items: center; gap: var(--space-1); flex-wrap: wrap; }
-.database-filter-lead { flex-shrink: 0; width: 4.5em; color: var(--text-muted); }
+.database-filter-lead { flex-shrink: 0; width: 4.5em; color: var(--rl-text-muted); }
 .database-filter :is(select, input) {
 	height: auto; min-height: 0; padding: 2px var(--space-2); border: var(--border-width) solid var(--rl-border-subtle);
-	border-radius: var(--radius-s); background-color: var(--background-primary); box-shadow: none; font: inherit; color: var(--text-normal);
+	border-radius: var(--radius-s); background-color: var(--rl-bg); box-shadow: none; font: inherit; color: var(--rl-fg);
 }
 .database-filter select { padding-right: var(--space-6); background-position: calc(100% - 14px) 55%, calc(100% - 9px) 55%; }
 .database-filter select:hover, .database-filter input:hover { border-color: var(--rl-border-strong); }
-.database-filter :is(select, input):focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: -1px; }
-select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
+.database-filter :is(select, input):focus-visible { outline: 2px solid var(--rl-blue-fill); outline-offset: -1px; }
+select.database-filter-lead { width: 4.5em; color: var(--rl-text-muted); }
 .database-filter-prop { max-width: 12em; }
 .database-filter-op { max-width: 11em; }
 .database-filter-value { width: 12em; min-width: 6em; }
 .database-filter-value[type="number"] { width: 6em; }
 .database-filter-expr { flex: 1; min-width: 12em; font-family: var(--font-monospace); }
-.database-filter-unit { color: var(--text-muted); }
+.database-filter-unit { color: var(--rl-text-muted); }
 .database-filters .database-filter-remove { display: flex; padding: 2px; opacity: 0.6; }
 .database-filter:hover .database-filter-remove, .database-filter-remove:focus-visible { opacity: 1; }
 .database-filter-foot { display: flex; gap: var(--space-1); margin-left: calc(4.5em + var(--space-1) - var(--space-2)); }
 .database-problem {
 	margin: var(--space-2) var(--space-4); padding: var(--space-2) var(--space-3); border-radius: var(--radius-s);
-	background: var(--background-modifier-error); color: var(--text-error); font-size: var(--text-sm);
+	background: var(--rl-red-wash); color: var(--rl-red-text); font-size: var(--text-sm);
 }
-.database-problem-detail { margin-top: var(--space-1); color: var(--text-muted); }
+.database-problem-detail { margin-top: var(--space-1); color: var(--rl-text-muted); }
 .database-scroll { flex: 1; overflow: auto; padding: var(--space-3) var(--space-4) var(--space-8); scrollbar-gutter: stable; }
 .database-empty { gap: var(--space-2); }
-.database-more { padding: var(--space-2) 0; color: var(--text-faint); font-size: var(--text-sm); }
+.database-more { padding: var(--space-2) 0; color: var(--rl-text-faint); font-size: var(--text-sm); }
 
 .database-table {
 	border-collapse: separate; border-spacing: 0; min-width: 100%; font-variant-numeric: tabular-nums;
 	font-size: var(--table-font-size, 1em); line-height: var(--table-line-height, 1.45);
-	background: var(--background-primary); border: var(--border-width) solid var(--rl-border-subtle);
+	background: var(--rl-bg); border: var(--border-width) solid var(--rl-border-subtle);
 }
 .database-table th, .database-table td { padding: var(--table-pad-y, var(--space-1)) var(--table-pad-x, var(--space-3)); text-align: left; vertical-align: top; }
 /* Values keep to one line (the table scrolls sideways instead); a list's chips may wrap, within a sensible width. */
@@ -72,11 +72,11 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 .database-table :is(th, td):not(:last-child) { border-right: var(--border-width) solid var(--rl-hairline); }
 .database-table tr > :is(th, td) { border-bottom: var(--border-width) solid var(--rl-hairline); }
 .database-table tbody:last-child tr:last-child > :is(th, td) { border-bottom: 0; }
-.database-table thead th { position: sticky; top: calc(-1 * var(--space-3)); z-index: 1; padding: 0; background: var(--background-primary); }
+.database-table thead th { position: sticky; top: calc(-1 * var(--space-3)); z-index: 1; padding: 0; background: var(--rl-bg); }
 .database-table .database-heading {
 	display: flex; align-items: center; justify-content: flex-start; gap: var(--space-1); width: 100%; height: auto; min-height: 0;
 	padding: var(--space-1) var(--space-3); border: none; border-radius: 0; background: none; box-shadow: none;
-	font: inherit; font-weight: var(--font-bold); color: var(--text-normal); white-space: nowrap; cursor: var(--cursor);
+	font: inherit; font-weight: var(--font-bold); color: var(--rl-fg); white-space: nowrap; cursor: var(--cursor);
 }
 .database-table .database-heading:hover { background: var(--rl-hover); }
 /* A column given a width by hand: its values cut short with … (a list's chips wrap within it). */
@@ -85,18 +85,18 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 /* The edge at a heading's right, to drag wider or narrower; a line shows where it is. */
 .database-resize { position: absolute; top: 0; bottom: 0; right: calc(-1 * var(--space-1)); z-index: 3; width: var(--space-2); cursor: col-resize; touch-action: none; }
 .database-resize::after { content: ''; position: absolute; top: 20%; bottom: 20%; left: 50%; width: 2px; transform: translateX(-50%); border-radius: 1px; background: transparent; }
-.database-resize:hover::after, .database-table.is-resizing .database-resize:active::after { background: var(--interactive-accent); }
+.database-resize:hover::after, .database-table.is-resizing .database-resize:active::after { background: var(--rl-blue-fill); }
 .database-table.is-resizing { cursor: col-resize; user-select: none; }
 /* A heading dragged to move its column, and where it would go. */
 .database-table th.is-dragging { opacity: 0.5; }
-.database-table th.is-drop-before { box-shadow: inset 2px 0 0 var(--interactive-accent); }
-.database-table th.is-drop-after { box-shadow: inset -2px 0 0 var(--interactive-accent); }
+.database-table th.is-drop-before { box-shadow: inset 2px 0 0 var(--rl-blue-fill); }
+.database-table th.is-drop-after { box-shadow: inset -2px 0 0 var(--rl-blue-fill); }
 .database-sort { display: flex; align-items: center; color: var(--rl-blue-text); }
 /* Sorted by more than one column: each sorted heading's place in the order, beside its arrow. */
 .database-sort-level { font-size: var(--text-xs); font-variant-numeric: tabular-nums; line-height: 1; }
 .database-sort-row button:disabled { opacity: 0.35; cursor: default; }
 .database-table td.is-number { text-align: right; }
-.database-table td.is-error { color: var(--text-error); }
+.database-table td.is-error { color: var(--rl-red-text); }
 .database-check { display: flex; color: var(--rl-blue-text); }
 .database-check .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .database-table .database-note, .database-card .database-note {
@@ -106,34 +106,34 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 .database-table .database-note:hover, .database-card .database-note:hover { text-decoration: underline; }
 .database-table td .metadata-chips { padding: 0; }
 
-.database-group > th { padding: 0; text-align: left; background: var(--background-secondary); }
+.database-group > th { padding: 0; text-align: left; background: var(--rl-bg-alt); }
 .database-group .database-group-toggle {
 	display: flex; align-items: center; justify-content: flex-start; gap: var(--space-1); width: 100%; height: auto; min-height: 0;
 	padding: var(--space-1) var(--space-2); border: none; border-radius: 0; background: none; box-shadow: none;
-	font: inherit; font-weight: var(--font-semibold); color: var(--text-normal); cursor: var(--cursor);
+	font: inherit; font-weight: var(--font-semibold); color: var(--rl-fg); cursor: var(--cursor);
 }
 .database-group .database-group-toggle:hover { background: var(--rl-hover); }
 .database-table tbody tr:hover > td { background: var(--table-hover); }
-.database-group-chevron { display: flex; color: var(--text-faint); }
-.database-group-label.is-none { color: var(--text-muted); font-style: italic; font-weight: var(--font-normal); }
-.database-group-count { margin-left: var(--space-1); color: var(--text-faint); font-weight: var(--font-normal); font-size: var(--text-xs); }
+.database-group-chevron { display: flex; color: var(--rl-text-faint); }
+.database-group-label.is-none { color: var(--rl-text-muted); font-style: italic; font-weight: var(--font-normal); }
+.database-group-count { margin-left: var(--space-1); color: var(--rl-text-faint); font-weight: var(--font-normal); font-size: var(--text-xs); }
 
 /* Focused from the keyboard: the app's selected look. */
 .database-view button:focus-visible { background: var(--rl-selected); box-shadow: var(--rl-selected-ring); color: var(--rl-blue-text); outline: none; }
 
 /* Cells: the one focused in the selected look (arrow keys move); a value being edited in a field filling its cell. */
 .database-table tbody td { outline: none; }
-.database-table tbody td:focus { background: var(--rl-selected); box-shadow: inset 0 0 0 2px rgba(var(--rl-blue-rgb), 0.55); }
+.database-table tbody td:focus { background: var(--rl-selected); box-shadow: inset 0 0 0 2px var(--rl-blue-line-strong); }
 .database-table td.is-editable { cursor: var(--cursor); }
-.database-table td.is-editing { padding: 0; background: var(--background-primary); box-shadow: inset 0 0 0 2px var(--rl-blue); }
+.database-table td.is-editing { padding: 0; background: var(--rl-bg); box-shadow: inset 0 0 0 2px var(--rl-blue); }
 .database-table .database-input {
 	width: 100%; min-width: 8em; height: auto; min-height: 0; margin: 0;
 	padding: var(--space-1) var(--space-3); border: none; border-radius: 0; background: none; box-shadow: none;
-	font: inherit; color: var(--text-normal);
+	font: inherit; color: var(--rl-fg);
 }
 .database-table .database-input:focus { outline: none; box-shadow: none; }
 .database-table textarea.database-input { display: block; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: break-word; line-height: inherit; }
-.database-table .database-input.is-invalid { color: var(--text-error); }
+.database-table .database-input.is-invalid { color: var(--rl-red-text); }
 .database-table td.is-checkbox input[type="checkbox"] { width: 13px; height: 13px; margin: 0; accent-color: var(--rl-blue); cursor: var(--cursor); }
 
 /* The notes' names stay in view while the table scrolls sideways. */
@@ -143,11 +143,11 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
    place of it. */
 .database-table :is(td, th)[data-col="file.name"] {
 	--names-cover: calc(var(--space-4) + var(--border-width));
-	position: sticky; left: var(--border-width); z-index: 1; background: var(--background-primary);
+	position: sticky; left: var(--border-width); z-index: 1; background: var(--rl-bg);
 }
 .database-table :is(td, th)[data-col="file.name"]::before {
 	content: ''; position: absolute; top: 0; bottom: calc(-1 * var(--border-width)); right: 100%;
-	width: var(--names-cover); background: var(--background-primary);
+	width: var(--names-cover); background: var(--rl-bg);
 	/* The cover lies over the table's left edge, so it draws that edge again. */
 	box-sizing: border-box; border-right: var(--border-width) solid var(--rl-border-subtle);
 }
@@ -156,14 +156,14 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
    the whole name in the tooltip) until their column is sized by hand. */
 .database-table td[data-col="file.name"]:not(.is-sized) { max-width: max(9em, 35cqi); }
 .database-table td[data-col="file.name"] .database-note { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.database-table tbody tr:hover > td[data-col="file.name"] { background: linear-gradient(var(--table-hover), var(--table-hover)), var(--background-primary); }
-.database-table tbody tr > td[data-col="file.name"]:focus { background: linear-gradient(var(--rl-selected), var(--rl-selected)), var(--background-primary); }
+.database-table tbody tr:hover > td[data-col="file.name"] { background: linear-gradient(var(--table-hover), var(--table-hover)), var(--rl-bg); }
+.database-table tbody tr > td[data-col="file.name"]:focus { background: linear-gradient(var(--rl-selected), var(--rl-selected)), var(--rl-bg); }
 .database-group .database-group-toggle { position: sticky; left: var(--border-width); z-index: 1; width: auto; }
 /* A group's row stops at the table's edge as the names do: its label carries the same block of background over the
    strip to its left, so the group's band scrolling past does not show there, and draws the table's edge again. */
 .database-group .database-group-toggle::before {
 	content: ''; position: absolute; top: 0; bottom: calc(-1 * var(--border-width)); right: 100%;
-	width: calc(var(--space-4) + var(--border-width)); background: var(--background-primary);
+	width: calc(var(--space-4) + var(--border-width)); background: var(--rl-bg);
 	box-sizing: border-box; border-right: var(--border-width) solid var(--rl-border-subtle);
 }
 
@@ -182,7 +182,7 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 .database-table .database-chips-editor { padding: 2px var(--space-2); min-height: 100%; }
 .database-table .database-chip-input {
 	flex: 1; min-width: 5em; height: auto; min-height: 0; margin: 0; padding: 2px var(--space-1);
-	border: none; border-radius: 0; background: none; box-shadow: none; font: inherit; font-size: var(--text-sm); color: var(--text-normal);
+	border: none; border-radius: 0; background: none; box-shadow: none; font: inherit; font-size: var(--text-sm); color: var(--rl-fg);
 }
 .database-table .database-chip-input:focus { outline: none; box-shadow: none; }
 
@@ -190,7 +190,7 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 .database-view.is-embedded {
 	max-height: 28em; margin: var(--space-2) 0; overflow: hidden;
 	border: var(--border-width) solid var(--rl-border-subtle); border-radius: var(--radius-m);
-	background: var(--background-primary); font-family: var(--font-interface); font-size: var(--text-sm); line-height: 1.45;
+	background: var(--rl-bg); font-family: var(--font-interface); font-size: var(--text-sm); line-height: 1.45;
 }
 .database-view.is-embedded .database-toolbar { padding: var(--space-1) var(--space-2); }
 .database-view.is-embedded .database-filters { padding: var(--space-1) var(--space-2); }
@@ -219,8 +219,8 @@ body.is-touch .database-filters button,
 body.is-touch .database-filter :is(select, input) { min-height: 36px; }
 /* A column's edge for a finger: wider to catch, and its mark always shown, so it can be found. */
 body.is-touch .database-resize { right: calc(-1 * var(--space-3)); width: var(--space-6); }
-body.is-touch .database-resize::after { top: 25%; bottom: 25%; width: 3px; background: var(--rl-border-strong, var(--text-faint)); opacity: 0.6; }
-body.is-touch .database-table.is-resizing .database-resize:active::after { opacity: 1; background: var(--interactive-accent); }
+body.is-touch .database-resize::after { top: 25%; bottom: 25%; width: 3px; background: var(--rl-border-strong, var(--rl-text-faint)); opacity: 0.6; }
+body.is-touch .database-table.is-resizing .database-resize:active::after { opacity: 1; background: var(--rl-blue-fill); }
 body.is-touch .database-table td.is-checkbox input[type="checkbox"] { width: 18px; height: 18px; }
 
 /* The Filter and Sort drop-downs: under their buttons, over the table, until closed (Escape, the button, a click elsewhere). */
@@ -228,7 +228,7 @@ body.is-touch .database-table td.is-checkbox input[type="checkbox"] { width: 18p
 	position: absolute; z-index: 20; width: max-content; min-width: 280px; max-width: calc(100% - var(--space-4));
 	max-height: min(420px, 70vh); overflow: auto; padding: var(--space-2) var(--space-3);
 	border: var(--border-width) solid var(--rl-border-subtle); border-radius: var(--radius-m);
-	background: var(--background-primary); box-shadow: var(--rl-shadow);
+	background: var(--rl-bg); box-shadow: var(--rl-shadow);
 }
 .database-view.is-embedded .database-filters.database-popover { padding: var(--space-2) var(--space-3); }
 
@@ -236,25 +236,25 @@ body.is-touch .database-table td.is-checkbox input[type="checkbox"] { width: 18p
 .database-board { display: flex; align-items: flex-start; gap: var(--space-3); min-height: 100%; font-family: var(--font-interface); font-size: var(--text-sm); }
 .database-board-column {
 	display: flex; flex-direction: column; flex: 0 0 248px; max-height: 100%; min-height: 96px;
-	border-radius: var(--radius-m); background: var(--background-secondary); border: var(--border-width) solid transparent;
+	border-radius: var(--radius-m); background: var(--rl-bg-alt); border: var(--border-width) solid transparent;
 }
-.database-board-column.is-drop-target { border-color: var(--interactive-accent); background: rgba(var(--rl-blue-rgb), 0.06); }
-.database-board-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); font-weight: var(--font-semibold); color: var(--text-normal); }
+.database-board-column.is-drop-target { border-color: var(--rl-blue-fill); background: var(--rl-blue-wash); }
+.database-board-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); font-weight: var(--font-semibold); color: var(--rl-fg); }
 .database-board-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.database-board-count { color: var(--text-faint); font-weight: var(--font-normal); font-variant-numeric: tabular-nums; }
+.database-board-count { color: var(--rl-text-faint); font-weight: var(--font-normal); font-variant-numeric: tabular-nums; }
 .database-board-cards { display: flex; flex-direction: column; gap: var(--space-2); padding: 0 var(--space-2) var(--space-2); overflow-y: auto; }
 .database-card {
 	display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) var(--space-3);
-	border: var(--border-width) solid var(--rl-border-subtle); border-radius: var(--radius-s); background: var(--background-primary);
+	border: var(--border-width) solid var(--rl-border-subtle); border-radius: var(--radius-s); background: var(--rl-bg);
 	box-shadow: var(--rl-shadow-sm); cursor: grab;
 }
 .database-card:hover { border-color: var(--rl-border-strong); }
-.database-card:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 1px; }
+.database-card:focus-visible { outline: 2px solid var(--rl-blue-fill); outline-offset: 1px; }
 .database-card.is-dragging { opacity: 0.45; }
 .database-card-title .database-note { font-weight: var(--font-semibold); white-space: normal; text-align: left; }
-.database-card-field { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; color: var(--text-muted); }
-.database-card-label { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-xs); color: var(--text-faint); }
-.database-card-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-normal); }
+.database-card-field { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; color: var(--rl-text-muted); }
+.database-card-label { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-xs); color: var(--rl-text-faint); }
+.database-card-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--rl-fg); }
 .database-card-value .metadata-chips { flex-wrap: wrap; white-space: normal; }
 
 /* In a note, a database is clipped at its own edges: its drop-downs open in place, under the toolbar. */
