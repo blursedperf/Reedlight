@@ -173,7 +173,7 @@ function commentRanges(doc: EditorState['doc']): [number, number][] {
 export const paneChanged = StateEffect.define<null>();
 
 /** Whether `view` is in the pane being worked in (or in no pane at all, as a hover preview's editor is). */
-function inActivePane(view: EditorView): boolean {
+export function inActivePane(view: EditorView): boolean {
 	const leaf = view.dom.closest('.workspace-leaf');
 	return !leaf || leaf.classList.contains('mod-active');
 }

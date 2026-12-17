@@ -59,4 +59,45 @@ export async function titleChecks(app: App, check: CheckFn): Promise<void> {
 		const ok = shows && notInText && renamed && linkFollowed && inText && showsNew && escaped && badRefused && takenRefused && upInto && downOut && reading && off;
 		return ok || `shows=${shows} notInText=${notInText} renamed=${renamed} links=${linkFollowed} inText=${inText} showsNew=${showsNew} esc=${escaped} bad=${badRefused} taken=${takenRefused} up=${upInto} down=${downOut} reading=${reading} off=${off}`;
 	});
+	await check('title: a first heading that repeats the note\'s name is hidden under the title, until the cursor is on it, and in reading view', async () => {
+		const problems: string[] = [];
+		const note = await vault.create('Contract law.md', '---\ncourse: Contracts\n---\n\n# Contract law\n\nOffer and acceptance.\n');
+		const leaf = workspace.getLeaf(false);
+		await leaf.openFile(note);
+		const v = leaf.view as MarkdownView;
+		if (v.getMode() !== 'source') await v.setMode('source');
+		const body = v.editor.getValue().indexOf('Offer');
+		v.editor.cm.dispatch({ selection: { anchor: body } });
+		await sleep(80);
+		const lines = () => [...v.editor.cm.contentDOM.querySelectorAll<HTMLElement>('.cm-line')].map((l) => l.textContent ?? '');
+		if (lines().some((l) => l.includes('Contract law'))) problems.push(`shown twice: ${lines().join(' / ')}`);
+		v.editor.cm.dispatch({ selection: { anchor: v.editor.getValue().indexOf('# Contract') + 3 } });
+		await sleep(80);
+		if (!lines().some((l) => l.includes('Contract law'))) problems.push('not shown with the cursor on it');
+		// Another pane worked in: hidden again, wherever this one's cursor was left.
+		const other = workspace.createLeafBySplit(leaf, 'vertical');
+		await other.openFile(vault.getFileByPath('Welcome.md')!);
+		workspace.setActiveLeaf(other, { focus: true });
+		await sleep(120);
+		if (lines().some((l) => l.includes('Contract law'))) problems.push('shown in a pane not being worked in');
+		other.detach();
+		await sleep(80);
+		workspace.setActiveLeaf(leaf, { focus: true });
+		await v.setMode('preview');
+		await sleep(150);
+		const h1 = v.containerEl.querySelector<HTMLElement>('.markdown-reading-view h1');
+		if (!h1 || h1.offsetParent !== null) problems.push(`reading view: ${h1 ? 'shown' : 'no heading'}`);
+		await v.setMode('source');
+		// A heading that says something else stays.
+		await vault.modify(note, '# Offer and acceptance\n\nText.\n');
+		await sleep(150);
+		v.editor.cm.dispatch({ selection: { anchor: v.editor.getValue().length } });
+		await sleep(80);
+		if (!lines().some((l) => l.includes('Offer and acceptance'))) problems.push('a different heading was hidden');
+		if (!(await vault.read(note)).startsWith('# Offer')) problems.push('the file changed');
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		await sleep(80);
+		await vault.delete(note);
+		return problems.length === 0 || problems.join('; ');
+	});
 }

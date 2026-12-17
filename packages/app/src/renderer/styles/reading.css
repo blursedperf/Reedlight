@@ -234,3 +234,6 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 .cm-properties .metadata-property-value { position: relative; }
 .cm-properties .metadata-property-value.mod-list .metadata-property-dropdown { position: absolute; right: var(--space-1); top: 50%; transform: translateY(-50%); background: inherit; }
 
+
+/* A first heading that only repeats the note's name, under the title that shows it. */
+.markdown-rendered h1.is-title-heading { display: none; }

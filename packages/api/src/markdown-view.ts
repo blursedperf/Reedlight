@@ -10,7 +10,7 @@ import { attachFiles, embedMarkdown, isImage } from './attachments';
 import { fileEmbeds } from './embeds-editor';
 import { createPlayer, isMedia, timeFromSubpath } from './media';
 import { type LivePreviewOptions, livePreview } from './live-preview';
-import { type TitleHandlers, destroyTitleElement, inlineTitle, setTitle, titleElement } from './inline-title';
+import { type TitleHandlers, destroyTitleElement, inlineTitle, sameTitle, setTitle, titleElement } from './inline-title';
 import { spellcheckExtension, wordAt } from './spellcheck';
 import { Menu } from './ui';
 import { bodyStart } from './properties-editor';
@@ -643,6 +643,12 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 			this.renderChild.register(() => destroyTitleElement(titleWrap));
 		}
 		await MarkdownRenderer.render(this.app, this.editor.getValue(), inner, this.file?.path ?? '', this.renderChild);
+		// A first heading that only repeats the title is hidden under it, as in the editor.
+		if (this.file && this.app.vault.getConfig('inlineTitle') !== false) {
+			const body = inner.querySelector(':scope > .markdown-rendered-body');
+			const first = body?.firstElementChild;
+			if (first?.tagName === 'H1' && sameTitle(first.textContent ?? '', this.file.basename)) first.addClass('is-title-heading');
+		}
 		this.previewEl.scrollTop = scroll;
 	}
 

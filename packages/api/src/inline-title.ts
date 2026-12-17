@@ -2,9 +2,14 @@
  * The note's name as a title above its text (in the editor and the reading view). It is not part of the
  * file: editing it and pressing Enter (or moving away) renames the file, and links follow. Esc puts the
  * name back; Enter or ↓ goes into the text; ↑ on the first line of the text comes back up.
+ *
+ * A note whose text starts with a heading of the same name ("# Contract law" in Contract law.md) would show its name
+ * twice: that heading is hidden under the title, in the editor until the cursor is on it and in reading view. It is
+ * still in the file and in exports.
  */
-import { type Extension, Prec, StateEffect, StateField } from '@codemirror/state';
-import { Decoration, EditorView, WidgetType, keymap } from '@codemirror/view';
+import { type EditorState, type Extension, Prec, StateEffect, StateField, type Text } from '@codemirror/state';
+import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate, WidgetType, keymap } from '@codemirror/view';
+import { inActivePane, paneChanged } from './live-preview';
 
 export interface TitleHandlers {
 	/** Rename the note to `name`; resolves whether it was renamed. */
@@ -113,6 +118,65 @@ class TitleWidget extends WidgetType {
 	override ignoreEvent(): boolean { return true; }
 }
 
+/** A heading's text and a note's name, compared as a reader would: case and runs of spaces aside. */
+export function sameTitle(heading: string, name: string): boolean {
+	const norm = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
+	return norm(heading) !== '' && norm(heading) === norm(name);
+}
+
+/**
+ * Where the text's first heading repeats the note's name: from the heading to the end of the blank lines after it
+ * (properties first are skipped). Null when the text starts otherwise.
+ */
+export function titleHeading(doc: Text, name: string): { from: number; to: number } | null {
+	let n = 1;
+	if (doc.line(1).text === '---') {
+		for (let i = 2; i <= doc.lines; i++) if (/^(---|\.\.\.)\s*$/.test(doc.line(i).text)) { n = i + 1; break; }
+		if (n === 1) return null;
+	}
+	while (n <= doc.lines && doc.line(n).text.trim() === '') n++;
+	if (n > doc.lines) return null;
+	const head = doc.line(n);
+	const m = /^# +(.*?)(?:\s+#+)?\s*$/.exec(head.text);
+	if (!m || !sameTitle(m[1]!, name)) return null;
+	let end = n;
+	while (end < doc.lines && doc.line(end + 1).text.trim() === '') end++;
+	return { from: head.from, to: doc.line(end).to };
+}
+
+/** Whether the editor is in the pane being worked in (live preview's rule: only there does the cursor show Markdown). */
+const setWorkedIn = StateEffect.define<boolean>();
+const workedIn = StateField.define<boolean>({
+	create: () => true,
+	update(value, tr) {
+		for (const e of tr.effects) if (e.is(setWorkedIn)) value = e.value;
+		return value;
+	},
+});
+/** Keeps `workedIn` up to date as the active pane changes. */
+const watchPane = ViewPlugin.fromClass(class {
+	constructor(view: EditorView) { this.sync(view); }
+	update(u: ViewUpdate) {
+		if (u.transactions.some((t) => t.effects.some((e) => e.is(paneChanged))) || u.focusChanged) this.sync(u.view);
+	}
+	sync(view: EditorView) {
+		queueMicrotask(() => {
+			if (!view.dom.isConnected) return;
+			const w = inActivePane(view);
+			if (view.state.field(workedIn, false) !== undefined && view.state.field(workedIn) !== w) view.dispatch({ effects: setWorkedIn.of(w) });
+		});
+	}
+});
+
+function hiddenHeading(state: EditorState, name: string | null): DecorationSet {
+	if (name === null) return Decoration.none;
+	const r = titleHeading(state.doc, name);
+	if (!r) return Decoration.none;
+	// Shown as written while the cursor (or a selection) is in it, in the pane being worked in, so it can be edited.
+	if (state.field(workedIn) && state.selection.ranges.some((s) => s.from <= r.to && s.to >= r.from)) return Decoration.none;
+	return Decoration.set([Decoration.replace({ block: true }).range(r.from, r.to)]);
+}
+
 /** The title above the text, with ↑ on the first line going up into it. */
 export function inlineTitle(h: TitleHandlers): Extension {
 	const field = StateField.define<string | null>({
@@ -137,7 +201,16 @@ export function inlineTitle(h: TitleHandlers): Extension {
 			return true;
 		},
 	}]));
-	return [field, up];
+	// The text's first heading, when it only repeats the title.
+	const repeated = StateField.define<DecorationSet>({
+		create: (state) => hiddenHeading(state, state.field(field, false) ?? null),
+		update(value, tr) {
+			if (!tr.docChanged && !tr.selection && !tr.effects.some((e) => e.is(setTitle) || e.is(setWorkedIn))) return value;
+			return hiddenHeading(tr.state, tr.state.field(field));
+		},
+		provide: (f) => EditorView.decorations.from(f),
+	});
+	return [field, workedIn, repeated, watchPane, up];
 }
 
 /** Whether the caret is on the first line the title wraps to (so ↑ has nowhere to go within it). */
