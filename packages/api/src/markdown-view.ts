@@ -10,7 +10,7 @@ import { attachFiles, embedMarkdown, isImage } from './attachments';
 import { fileEmbeds } from './embeds-editor';
 import { createPlayer, isMedia, timeFromSubpath } from './media';
 import { type LivePreviewOptions, livePreview } from './live-preview';
-import { type TitleHandlers, destroyTitleElement, inlineTitle, sameTitle, setTitle, titleElement } from './inline-title';
+import { type TitleHandlers, destroyTitleElement, inlineTitle, sameTitle, setTitle, titleElement, titleHeading } from './inline-title';
 import { spellcheckExtension, wordAt } from './spellcheck';
 import { Menu } from './ui';
 import { bodyStart } from './properties-editor';
@@ -144,8 +144,11 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 			}),
 		];
 		const state = EditorState.create({ doc, extensions });
-		// A note opens with the cursor after its properties, so typing goes into its text, not its YAML.
-		const start = bodyStart(state);
+		// A note opens with the cursor after its properties, so typing goes into its text, not its YAML; and below a
+		// first heading that only repeats the note's name, which stays hidden while the cursor is not in it.
+		let start = bodyStart(state);
+		const title = this.file ? titleHeading(state.doc, this.file.basename) : null;
+		if (title && start >= title.from && start <= title.to) start = title.to < state.doc.length ? title.to + 1 : start;
 		return start ? state.update({ selection: { anchor: start } }).state : state;
 	}
 

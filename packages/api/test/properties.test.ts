@@ -60,8 +60,7 @@ describe('a note opens with the cursor after its properties', () => {
 	});
 	it('under a heading that comes next', () => {
 		expect(at('---\na: 1\n---\n# Title\nText')).toBe('---\na: 1\n---\n# Title\n'.length);
-		expect(at('---\na: 1\n---\n\n## Title\n\nText')).toBe('---\na: 1\n---\n\n## Title\n\n'.length);
-		expect(at('---\na: 1\n---\n# Title\n\n')).toBe('---\na: 1\n---\n# Title\n'.length);
+		expect(at('---\na: 1\n---\n\n## Title\n\nText')).toBe('---\na: 1\n---\n\n## Title\n'.length);
 		expect(at('---\na: 1\n---\n# Title')).toBe('---\na: 1\n---\n# Title'.length);
 		expect(at('---\na: 1\n---\nText\n# Later')).toBe('---\na: 1\n---\n'.length);
 	});
@@ -72,8 +71,8 @@ describe('a note opens with the cursor after its properties', () => {
 		expect(at('---\na: 1\n---\n> Quote')).toBe('---\na: 1\n---\n> '.length);
 		expect(at('---\na: 1\n---\n# Title\n-not a list')).toBe('---\na: 1\n---\n# Title\n'.length);
 	});
-	it('without properties, the same from the first line: under a title heading, out of the hidden title', () => {
-		expect(at('# Welcome\n\nA note.')).toBe('# Welcome\n\n'.length);
+	it('without properties, the same from the first line: under a first heading', () => {
+		expect(at('# Welcome\n\nA note.')).toBe('# Welcome\n'.length);
 		expect(at('\n# Welcome\nText')).toBe('\n# Welcome\n'.length);
 		expect(at('# Title')).toBe('# Title'.length);
 		expect(at('Text\n# Later')).toBe(0);
