@@ -663,6 +663,11 @@
 	transform: translateY(-0.45em);
 }
 
+/* An hour's label gives way to the time-now label beside it. */
+.dp-hour-label.is-near-now {
+	visibility: hidden;
+}
+
 .dp-hour-track {
 	position: relative;
 	flex: 1;
@@ -709,7 +714,8 @@
 	border: var(--border-width) solid rgba(var(--rl-blue-rgb), 0.32);
 	border-left: 3px solid var(--rl-blue);
 	border-radius: var(--radius-s);
-	background: rgba(var(--rl-blue-rgb), 0.11);
+	/* Mixed with the page, not see-through: the hour lines don't show through a block. */
+	background: color-mix(in srgb, var(--rl-blue) 11%, var(--background-primary));
 	box-sizing: border-box;
 	overflow: hidden;
 	pointer-events: auto;
@@ -717,7 +723,7 @@
 }
 
 .dp-block:hover {
-	background: rgba(var(--rl-blue-rgb), 0.18);
+	background: color-mix(in srgb, var(--rl-blue) 18%, var(--background-primary));
 	border-color: rgba(var(--rl-blue-rgb), 0.55);
 }
 
@@ -731,11 +737,12 @@
 }
 
 .dp-block.is-done {
-	opacity: 0.65;
 	border-color: var(--rl-border-subtle);
 	border-left-color: var(--text-faint);
 	background: var(--background-secondary);
 }
+/* Faded by its text, not by opacity (which let the hour lines through). */
+.dp-block.is-done .dp-block-time, .dp-block.is-done .dp-checkbox { opacity: 0.65; }
 
 .dp-block.is-done .dp-block-title {
 	text-decoration: line-through;
@@ -890,6 +897,12 @@
 }
 
 .dp-task-link {
+	/* A button that reads as text: left-aligned and wrapping in its space (a button's own centring and single line
+	   spilled a title over the next day in Week). */
+	display: block;
+	width: 100%;
+	white-space: normal;
+	overflow-wrap: anywhere;
 	height: auto;
 	min-height: 0;
 	padding: 0;
@@ -991,7 +1004,8 @@ body.is-touch .dp-task-defer {
 
 .dp-week-grid {
 	display: grid;
-	grid-template-columns: repeat(7, minmax(115px, 1fr));
+	/* Seven days across the pane, however wide; a narrow pane lists them (section 9). */
+	grid-template-columns: repeat(7, minmax(0, 1fr));
 	gap: var(--space-2);
 	align-items: stretch;
 	max-width: 1320px;
@@ -1147,7 +1161,12 @@ body.is-touch .dp-week-note-btn {
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
+	flex: 1;
 	min-width: 0;
+}
+
+.dp-week-item-body .dp-task-link {
+	font-size: var(--text-xs);
 }
 
 .dp-week-time {
@@ -1413,6 +1432,16 @@ body.is-touch .dp-week-note-btn {
 	}
 	.dp-btn-label {
 		display: none;
+	}
+}
+
+/* Narrow Week view: the days as a list, one under another, each as tall as its items. */
+@container (max-width: 760px) {
+	.dp-week-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.dp-week-col {
+		min-height: 0;
 	}
 }
 

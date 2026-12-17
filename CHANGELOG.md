@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **A tidier daily planner.** In **Week**, titles wrap inside their day instead of spilling over the next, the seven
+  days fit the pane without scrolling sideways, and a narrow pane lists the days one under another. In **Day**, time
+  blocks are solid (the hour lines no longer show through them) and an hour's label gives way to the time-now label.
 - **A new palette, Reedlight.** The app's own story: very light, crisp blue notes, deeper blue bars and accents, and a
   Jetty, sidebars and dialogs of brown timber. Choose it in Settings → Appearance → Light palette.
 - **Crisp's bars have a hint of teal.** The tab strips, the top bar and the bottom bar of Crisp Light and Crisp Dark take a hint of

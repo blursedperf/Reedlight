@@ -284,7 +284,8 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 			const taskInput = document.querySelector<HTMLInputElement>('.dp-tasks-card .dp-inline-form .dp-input-grow');
 			const taskForm = document.querySelector<HTMLFormElement>('.dp-tasks-card .dp-inline-form');
 			if (taskInput && taskForm) {
-				taskInput.value = 'Smoke daily task';
+				// Long, to show in Week whether a title keeps to its day.
+				taskInput.value = 'Smoke daily task: read the whole of the judgment and brief its reasoning';
 				taskForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 				await until(() => (document.querySelector('.dp-tasks-card')?.textContent ?? '').includes('Smoke daily task'), 3000);
 			}
@@ -299,6 +300,19 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 			document.querySelector<HTMLButtonElement>('.dp-mode-tab[data-mode="week"]')?.click();
 			await until(() => !!document.querySelector('.dp-week-grid'), 2000);
 			if (document.querySelectorAll('.dp-week-col').length !== 7) problems.push('Week view did not render 7 day columns');
+			// Every title stays inside its day (a button's centring and single line once spilled titles over the next day),
+			// and the seven days fit the pane, no scrolling sideways: at 800 px, the width where they used to.
+			const dpView = document.querySelector<HTMLElement>('.dp-view');
+			if (dpView) dpView.style.width = '800px';
+			await sleep(100);
+			for (const link of document.querySelectorAll<HTMLElement>('.dp-week-col .dp-task-link')) {
+				const [l, c] = [link.getBoundingClientRect(), link.closest('.dp-week-col')!.getBoundingClientRect()];
+				if (l.left < c.left - 1 || l.right > c.right + 1) { problems.push(`a Week title runs out of its day: "${link.textContent}"`); break; }
+			}
+			const weekGrid = document.querySelector<HTMLElement>('.dp-week-grid');
+			const scroller = weekGrid?.closest<HTMLElement>('.dp-body');
+			if (scroller && scroller.scrollWidth > scroller.clientWidth + 1) problems.push(`the Week scrolls sideways (${scroller.scrollWidth} in ${scroller.clientWidth})`);
+			if (dpView) dpView.style.width = '';
 			document.querySelector<HTMLButtonElement>('.dp-mode-tab[data-mode="month"]')?.click();
 			await until(() => !!document.querySelector('.dp-month-grid'), 2000);
 			if (document.querySelectorAll('.dp-month-cell').length !== 42) problems.push('Month view did not render 42 calendar cells');

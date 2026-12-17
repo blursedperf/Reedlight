@@ -563,6 +563,10 @@ export class DailyPlannerView extends ItemView {
 		}
 		lineEl.style.display = '';
 		lineEl.style.top = `${((mins - startMin) / (endMin - startMin)) * 100}%`;
+		// The hour label beside the time-now label gives way to it.
+		lineEl.parentElement?.querySelectorAll<HTMLElement>('.dp-hour-label').forEach((el, i) => {
+			el.toggleClass('is-near-now', Math.abs(mins - (startHour + i) * 60) < 15);
+		});
 		const label = lineEl.querySelector<HTMLElement>('.dp-now-label');
 		if (label) label.setText(nowTime(now));
 	}
