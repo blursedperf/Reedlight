@@ -50,6 +50,8 @@
   in Word, HTML and PDF.
 - **Planks say each thing once:** no due-count badge after "9 due" in Study, and no "overdue" tag under Tasks'
   Overdue heading.
+- **On iPhone the Jetty bar is timber**, as the Jetty button is on the desktop, so the sheet rises from a bar of its
+  own colour.
 - **For plugins:** `ask(app, { title, message, choices, cancel?, onCancel? })` (with `AskModal` and `addChoices`) for
   confirmations; a palette's `about` line; `.empty-message` and `.empty-state-container` / `-title` / `-text` for
   empty states; `ItemView.addToolbar()` with `Toolbar` and `Segments`; `keycap()`, `keyText()`,
