@@ -13,21 +13,30 @@
 .jetty-handle-button {
 	display: flex; align-items: center; gap: var(--space-2); height: calc(100% - var(--space-1)); min-width: 160px; justify-content: center;
 	padding: 0 var(--space-3); border-radius: var(--radius-m);
-	font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-muted);
-	background: var(--rl-bg); border: var(--border-width) solid var(--rl-line); box-shadow: none; cursor: var(--cursor);
+	/* A palette can colour the button (Reedlight's is timber). */
+	font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--rl-jetty-button-fg, var(--text-muted));
+	background: var(--rl-jetty-button, var(--rl-bg)); border: var(--border-width) solid var(--rl-jetty-button-line, var(--rl-line));
+	box-shadow: none; cursor: var(--cursor);
 }
-.jetty-handle-button:hover, .jetty-handle-button:focus-visible { border-color: var(--rl-border-strong); color: var(--text-normal); }
+.jetty-handle-button:hover, .jetty-handle-button:focus-visible { border-color: var(--rl-border-strong); color: var(--rl-jetty-button-fg, var(--text-normal)); }
 .jetty-handle-icon { display: flex; }
 .jetty-handle-key { line-height: 1.4; }
 .jetty-handle-icon svg { width: var(--icon-sm); height: var(--icon-sm); }
 .jetty-handle.is-open .jetty-handle-icon { transform: rotate(180deg); }
 .jetty-handle.is-sidebar-docked.is-open .jetty-handle-icon { transform: none; }
-.jetty-handle.is-sidebar-docked.is-open .jetty-handle-button { color: var(--rl-blue-text); }
+.jetty-handle.is-sidebar-docked.is-open .jetty-handle-button { color: var(--rl-jetty-button-key, var(--rl-blue-text)); }
 .jetty kbd, .jetty-pinned-sidebar kbd, .jetty-handle-key {
 	font-family: var(--font-monospace); font-size: var(--text-xs); padding: 0 var(--space-1); border-radius: var(--radius-s);
 	color: var(--rl-blue-text); background: rgba(var(--rl-blue-rgb), 0.12);
 	border: var(--border-width) solid rgba(var(--rl-blue-rgb), 0.24);
 	box-shadow: inset 0 -1px 0 rgba(var(--rl-blue-rgb), 0.22);
+}
+/* On a coloured Jetty button (Reedlight's timber), the key in the palette's colour for it (gold). */
+.jetty-handle-key {
+	color: var(--rl-jetty-button-key, var(--rl-blue-text));
+	background: rgba(var(--rl-jetty-button-key-rgb, var(--rl-blue-rgb)), 0.12);
+	border-color: rgba(var(--rl-jetty-button-key-rgb, var(--rl-blue-rgb)), 0.24);
+	box-shadow: inset 0 -1px 0 rgba(var(--rl-jetty-button-key-rgb, var(--rl-blue-rgb)), 0.22);
 }
 
 .jetty {

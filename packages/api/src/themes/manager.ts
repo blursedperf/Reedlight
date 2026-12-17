@@ -65,6 +65,8 @@ export function accentVars(hex: string): Record<string, string> | null {
 
 /** Light mode's dark Jetty, sidebars and dialogs (the app's stylesheet gives them their own dark tokens), unless they take the theme's colours. */
 const DARK_CHROME = 'body.theme-light:not(.light-chrome) :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal)';
+/** In dark mode, where a dark palette's own chrome (Reedlight Night's timber) goes. */
+const DARK_MODE_CHROME = 'body.theme-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal)';
 /** The lightest of those surfaces, which the accent must stand out on. */
 const DARK_CHROME_SURFACE: [number, number, number] = [0x13, 0x25, 0x2c];
 
@@ -165,11 +167,17 @@ export class CustomCss extends Events {
 		const finish = (vars: Record<string, string>) => finishPalette({ ...vars, ...(accent ?? {}) });
 		const light = finish(lightP.vars);
 		// The dark chrome in light mode takes the light mode's accent too (yours, or the palette's).
-		// A light palette may bring its own dark chrome (Reedlight's timber Jetty): the accent is measured against it.
-		const own = lightP.chrome ?? {};
-		const surface = parseHex(own['rl-bg'] ?? '') ?? DARK_CHROME_SURFACE;
-		const chrome = { ...own, ...(darkChromeAccentVars(String(c.accentColor || resolveToken(light, 'rl-blue') || ''), surface) ?? {}) };
-		const css = block('body.theme-dark', finish(darkP.vars)) + block('body.theme-light', light) + (Object.keys(chrome).length ? block(DARK_CHROME, chrome) : '');
+		// A palette may bring its own chrome for the Jetty and dialogs (Reedlight's timber), with an accent of its own
+		// (gold); a chosen accent colour wins. The accent is measured against that chrome.
+		const ownChrome = (p: typeof lightP, fallback: string): Record<string, string> => {
+			const own = p.chrome ?? {};
+			const surface = parseHex(own['rl-bg'] ?? '') ?? DARK_CHROME_SURFACE;
+			return { ...own, ...(darkChromeAccentVars(String(c.accentColor || own['rl-blue'] || fallback), surface) ?? {}) };
+		};
+		const chrome = ownChrome(lightP, resolveToken(light, 'rl-blue') ?? '');
+		const darkChrome = darkP.chrome ? ownChrome(darkP, '') : null;
+		const css = block('body.theme-dark', finish(darkP.vars)) + block('body.theme-light', light)
+			+ (Object.keys(chrome).length ? block(DARK_CHROME, chrome) : '') + (darkChrome ? block(DARK_MODE_CHROME, darkChrome) : '');
 		if (!this.paletteEl) this.paletteEl = document.head.createEl('style', { attr: { id: 'reedlight-palette' } });
 		this.paletteEl.textContent = css;
 		body.dataset.paletteDark = darkP.id;

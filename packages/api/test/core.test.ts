@@ -141,23 +141,24 @@ describe('themes', () => {
 		expect(darkChromeAccentVars('nope')).toBeNull();
 	});
 	it('has complete palettes', () => {
-		expect(BUILTIN_PALETTES).toHaveLength(19);
+		expect(BUILTIN_PALETTES).toHaveLength(20);
 		// Optional: heading colours (without them, the accent, magenta, violet, orange, green and teal), a blue for
-		// plugins apart from the accent (without it, the accent), and a chrome colour of its own (without it, worked out).
-		const tokens = (vars: Record<string, string>) => Object.keys(vars).filter((k) => !/^(?:h[1-6]-color|color-blue(?:-rgb)?|rl-chrome)$/.test(k)).sort();
+		// plugins apart from the accent (without it, the accent), and a chrome colour of its own (without it, worked out), and a Jetty button's colours.
+		const tokens = (vars: Record<string, string>) => Object.keys(vars).filter((k) => !/^(?:h[1-6]-color|color-blue(?:-rgb)?|rl-chrome|rl-jetty-button(?:-fg|-line|-key|-key-rgb)?)$/.test(k)).sort();
 		const keys = tokens(BUILTIN_PALETTES[0]!.vars);
 		for (const p of BUILTIN_PALETTES) expect(tokens(p.vars)).toEqual(keys);
-		expect(BUILTIN_PALETTES.filter((p) => p.mode === 'dark')).toHaveLength(10);
+		expect(BUILTIN_PALETTES.filter((p) => p.mode === 'dark')).toHaveLength(11);
 	});
 
-	it('a light palette\'s own dark chrome (Reedlight\'s timber Jetty) is readable and has firm lines', async () => {
+	it('a palette\'s own chrome (Reedlight\'s timber Jetty) is readable and has firm lines', async () => {
 		const { contrastRatio, parseHex } = await import('../src/themes/contrast');
 		const withChrome = BUILTIN_PALETTES.filter((p) => p.chrome);
-		expect(withChrome.map((p) => p.id)).toEqual(['reedlight']);
+		expect(withChrome.map((p) => p.id)).toEqual(['reedlight-night', 'reedlight-day']);
 		for (const p of withChrome) {
 			const c = (k: string) => parseHex(p.chrome![k]!)!;
 			const ratio = (a: string, b: string) => contrastRatio(c(a), c(b));
-			expect(p.mode).toBe('light');
+			// Gold on the timber, at least 4.5:1.
+			expect(ratio('rl-blue', 'rl-bg')).toBeGreaterThanOrEqual(4.5);
 			for (const surface of ['rl-bg', 'rl-bg-alt', 'rl-chrome']) {
 				expect(ratio('rl-fg', surface)).toBeGreaterThanOrEqual(7);
 				expect(ratio('rl-text-muted', surface)).toBeGreaterThanOrEqual(6);
@@ -165,6 +166,12 @@ describe('themes', () => {
 			}
 			expect(ratio('rl-line', 'rl-bg')).toBeGreaterThanOrEqual(3);
 			expect(p.chrome!['text-normal']).toBe(p.chrome!['rl-fg']);
+		}
+		// A palette's Jetty button: its text and key readable on it.
+		for (const p of BUILTIN_PALETTES.filter((q) => q.vars['rl-jetty-button'])) {
+			const v = (k: string) => parseHex(p.vars[k]!)!;
+			expect(contrastRatio(v('rl-jetty-button-fg'), v('rl-jetty-button')), p.id).toBeGreaterThanOrEqual(7);
+			expect(contrastRatio(v('rl-jetty-button-key'), v('rl-jetty-button')), p.id).toBeGreaterThanOrEqual(4.5);
 		}
 	});
 

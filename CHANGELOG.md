@@ -5,12 +5,14 @@
 - **A tidier daily planner.** In **Week**, titles wrap inside their day instead of spilling over the next, the seven
   days fit the pane without scrolling sideways, and a narrow pane lists the days one under another. In **Day**, time
   blocks are solid (the hour lines no longer show through them) and an hour's label gives way to the time-now label.
-- **A new palette, Reedlight.** The app's own story: very light, crisp blue notes, deeper blue bars and accents, and a
-  Jetty, sidebars and dialogs of brown timber. Choose it in Settings → Appearance → Light palette.
+- **New palettes, Reedlight Day and Reedlight Night.** The app's own story: very light, crisp blue notes by day and deep
+  blue water by night, blue bars and accents, and a Jetty, sidebars and dialogs of brown timber, with gold for what the
+  trove holds; the Jetty button is timber too. Choose them in Settings → Appearance (Light palette, Dark palette).
 - **Crisp's bars have a hint of teal.** The tab strips, the top bar and the bottom bar of Crisp Light and Crisp Dark take a hint of
   teal in place of plain grey, as far from the page as before, so text on them reads as well.
-- **For themes:** a light palette can bring its own dark Jetty and dialogs (`chrome` beside `vars`) and its own
-  `rl-chrome`; lines are still worked out for it.
+- **For themes:** a palette can bring its own colours for the Jetty and dialogs (`chrome` beside `vars`, with an
+  accent of its own), its own `rl-chrome`, and the Jetty button's (`rl-jetty-button`, `-fg`, `-line`, `-key`, `-key-rgb`); lines are
+  still worked out for it.
 - **A new task's text is typed after its box.** **Make or tick task** (⌘Enter, or the keyboard bar on iPhone) leaves
   the cursor after "- [ ] ", not before the dash; a cursor in the text keeps its place.
 - **A note opens with the cursor after the bullet or task box under its heading.** When the line under a note's first
