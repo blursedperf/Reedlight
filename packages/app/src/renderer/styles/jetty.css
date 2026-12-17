@@ -403,7 +403,7 @@ input.jetty-input:focus { box-shadow: none; }
 .jetty-option:has(> .jetty-option-hint) > .jetty-option-text { flex: 0 1 auto; }
 .jetty-option:has(> .jetty-option-hint) .jetty-option-detail { flex: 0 1 auto; }
 .jetty-outline-item { padding-left: calc(var(--tree-pad-x) + var(--outline-level, 0) * var(--tree-indent)); }
-.jetty-empty { padding: var(--space-2) var(--tree-pad-x); color: var(--text-muted); }
+.jetty-empty { padding: var(--space-2) var(--tree-pad-x); font-size: var(--text-sm); color: var(--text-muted); }
 /* A plank's own heading (Trove: the trove's name and what is in it): one line, like a section title but in full colour. */
 .jetty-selected { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); padding: var(--space-1) var(--tree-pad-x) var(--space-2); }
 .jetty-selected .jetty-section-title { position: static; height: auto; padding: 0; background: none; }

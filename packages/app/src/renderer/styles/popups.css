@@ -78,7 +78,7 @@ input.prompt-input:focus { box-shadow: none; }
 .suggestion-item.is-selected .suggestion-prefix { color: var(--rl-blue-text); opacity: 0.9; }
 .suggestion-note { flex-shrink: 0; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-faint); }
 .suggestion-item.is-selected .suggestion-note { color: var(--text-muted); }
-.suggestion-empty { padding: var(--space-3); font-size: var(--text-sm); color: var(--text-faint); }
+.suggestion-empty { padding: var(--space-3); font-size: var(--text-sm); color: var(--text-muted); }
 .prompt-instructions { display: flex; gap: var(--space-4); padding: var(--space-2) var(--space-3); font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-faint); background: var(--rl-base0); border-top: var(--border-width) solid var(--rl-border-subtle); }
 .prompt-instruction-command { margin-right: var(--space-1); font-weight: var(--font-semibold); color: var(--rl-blue-text); }
 

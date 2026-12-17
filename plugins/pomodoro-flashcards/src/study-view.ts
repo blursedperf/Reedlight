@@ -567,16 +567,16 @@ export class FlashcardStudyView extends ItemView {
 
 			if (totalInScope === 0) {
 				setIcon(emptyCard.createDiv({ cls: "pomo-fc-empty-icon" }), "layers");
-				emptyCard.createEl("h3", { text: "No flashcards found" });
+				emptyCard.createEl("h3", { cls: "empty-state-title", text: "No flashcards yet" });
 				emptyCard.createEl("p", {
+					cls: "empty-state-text",
 					text: "Create flashcards using Question :: Answer syntax in any note, or click below to add your first card.",
 				});
 			} else {
 				setIcon(emptyCard.createDiv({ cls: "pomo-fc-empty-icon" }), "party-popper");
-				emptyCard.createEl("h3", {
-					text: "All caught up!",
-				});
+				emptyCard.createEl("h3", { cls: "empty-state-title", text: "All caught up" });
 				emptyCard.createEl("p", {
+					cls: "empty-state-text",
 					text: `You have reviewed all due cards in ${
 						this.selectedDeck === "ALL" ? "all decks" : this.selectedDeck
 					}.`,

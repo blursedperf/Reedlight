@@ -659,7 +659,7 @@ export class DailyPlannerView extends ItemView {
 			}
 		} else if (!summary.troveTasks.length && !summary.overdueTasks.length) {
 			card.createDiv({
-				cls: 'dp-empty',
+				cls: 'dp-empty empty-message',
 				text: summary.locked ? 'This daily note is locked.' : 'No tasks yet for this day.',
 			});
 		}
@@ -782,7 +782,7 @@ export class DailyPlannerView extends ItemView {
 			);
 		} else {
 			card.createDiv({
-				cls: 'dp-empty',
+				cls: 'dp-empty empty-message',
 				text: summary.file ? 'No notes written under Notes yet.' : 'Create today\'s note or jot a quick note above.',
 			});
 		}

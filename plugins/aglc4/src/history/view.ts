@@ -216,17 +216,17 @@ export class HistoryView extends ItemView {
 	async render(): Promise<void> {
 		const gen = ++this.generation;
 		const file = this.file;
-		this.titleEl.setText(file ? file.basename : 'No note open');
+		this.titleEl.setText(file ? file.basename : 'No note is open');
 		if (!file) {
 			this.listEl.empty();
 			this.detailEl.empty();
-			this.listEl.createDiv({ cls: 'aglc-hist-empty', text: 'Open a note to see its version history.' });
+			this.listEl.createDiv({ cls: 'aglc-hist-empty empty-message', text: 'Open a note to see its version history.' });
 			return;
 		}
 		if (!this.host.history.enabled) {
 			this.listEl.empty();
 			this.detailEl.empty();
-			this.listEl.createDiv({ cls: 'aglc-hist-empty', text: 'Version history is turned off. Turn on “Keep version history” in the plugin\'s settings.' });
+			this.listEl.createDiv({ cls: 'aglc-hist-empty empty-message', text: 'Version history is turned off. Turn on “Keep version history” in the plugin\'s settings.' });
 			return;
 		}
 		const versions = await this.host.history.versions(file.path);
@@ -243,7 +243,7 @@ export class HistoryView extends ItemView {
 		this.listEl.empty();
 		this.listEl.removeAttribute('aria-activedescendant');
 		if (versions.length === 0) {
-			this.listEl.createDiv({ cls: 'aglc-hist-empty', text: 'No versions yet. A version is saved as you write, and when you open or leave the note.' });
+			this.listEl.createDiv({ cls: 'aglc-hist-empty empty-message', text: 'No versions yet. A version is saved as you write, and when you open or leave the note.' });
 		}
 		let day = '';
 		versions.forEach((v, i) => {
@@ -297,7 +297,7 @@ export class HistoryView extends ItemView {
 		const v = this.selected;
 		this.detailEl.empty();
 		if (!v) {
-			this.detailEl.createDiv({ cls: 'aglc-hist-empty', text: 'Select a version to see what changed since then and to restore it.' });
+			this.detailEl.createDiv({ cls: 'aglc-hist-empty empty-message', text: 'Select a version to see what changed since then and to restore it.' });
 			return;
 		}
 		let text: string;
@@ -386,5 +386,5 @@ function renderHunks(parent: HTMLElement, diff: DiffLine[]) {
 		parent.createDiv({ cls, text: `${l.type === 'add' ? '+ ' : l.type === 'del' ? '− ' : '  '}${l.text}` });
 	});
 	flush();
-	if (!diff.some((l) => l.type !== 'same')) parent.createDiv({ cls: 'aglc-hist-empty', text: 'No changes.' });
+	if (!diff.some((l) => l.type !== 'same')) parent.createDiv({ cls: 'aglc-hist-empty empty-message', text: 'No changes.' });
 }

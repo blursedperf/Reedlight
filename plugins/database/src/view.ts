@@ -220,8 +220,8 @@ export class DatabaseBody extends Component {
 		if (result.error) el.createDiv({ cls: 'database-problem', text: `${result.error} Every note is shown until it is fixed in the file.` });
 		const scroll = el.createDiv({ cls: 'database-scroll' });
 		if (result.total === 0) {
-			const empty = scroll.createDiv({ cls: 'database-empty' });
-			empty.createDiv({ text: filterList(this.view).length ? 'No notes match these filters.' : 'No notes yet.' });
+			const empty = scroll.createDiv({ cls: 'database-empty empty-state-container' });
+			empty.createDiv({ cls: 'empty-state-text', text: filterList(this.view).length ? 'No notes match these filters.' : 'No notes yet.' });
 			if (filterList(this.view).length) {
 				const b = empty.createEl('button', { text: 'Clear filters', attr: { type: 'button', 'data-focus-key': 'clear-filters' } });
 				b.addEventListener('click', () => this.clearFilters());

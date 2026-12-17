@@ -519,7 +519,6 @@ body.is-touch .aglc-hist-row { min-height: 40px; }
 	padding: var(--size-2-1) 0;
 }
 .aglc-hist-empty {
-	color: var(--text-muted);
 	padding: var(--size-4-2);
 }
 .aglc-hist-error {
