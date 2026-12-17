@@ -95,7 +95,15 @@ export async function titleChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(80);
 		if (!lines().some((l) => l.includes('Offer and acceptance'))) problems.push('a different heading was hidden');
 		if (!(await vault.read(note)).startsWith('# Offer')) problems.push('the file changed');
+		// A note without properties opens with the cursor under its title heading, so the heading stays hidden.
+		const plain = await vault.create('Tort law.md', '# Tort law\n\nNegligence.\n');
+		await leaf.openFile(plain);
+		workspace.setActiveLeaf(leaf, { focus: true });
+		await sleep(120);
+		if (lines().some((l) => l.includes('Tort law'))) problems.push(`without properties, opened with the title shown: ${lines().join(' / ')}`);
 		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		await sleep(80);
+		await vault.delete(plain);
 		await sleep(80);
 		await vault.delete(note);
 		return problems.length === 0 || problems.join('; ');

@@ -42,17 +42,23 @@ export function frontmatterRange(state: EditorState): { from: number; to: number
 
 /**
  * Where the cursor goes when a note opens: the line after its properties, or, when a heading comes next (blank lines
- * between are fine), the line under that heading (the end of the heading when nothing follows it). 0 for a note
- * without properties, or with nothing after them.
+ * between are fine), the first line of text under that heading (the line under it when only blank lines follow, the
+ * end of the heading when nothing does). A note without properties starts the same way at its first line, so the
+ * cursor is not in a title heading that is hidden until the cursor is in it (inline-title.ts). 0 for an empty note.
  */
 export function bodyStart(state: EditorState): number {
 	const range = frontmatterRange(state);
-	if (!range || range.to >= state.doc.length) return 0;
+	if (range && range.to >= state.doc.length) return 0;
 	const doc = state.doc;
-	let n = doc.lineAt(range.to).number + 1;
+	const first = range ? doc.lineAt(range.to).number + 1 : 1;
+	let n = first;
 	while (n < doc.lines && doc.line(n).text.trim() === '') n++;
-	if (!/^#{1,6}\s/.test(doc.line(n).text)) return afterMarker(doc.line(doc.lineAt(range.to).number + 1));
-	return n < doc.lines ? afterMarker(doc.line(n + 1)) : doc.line(n).to;
+	if (!/^#{1,6}\s/.test(doc.line(n).text)) return afterMarker(doc.line(first));
+	if (n === doc.lines) return doc.line(n).to;
+	// The first line of text under the heading, past blank lines (which a hidden title heading takes with it).
+	let t = n + 1;
+	while (t < doc.lines && doc.line(t).text.trim() === '') t++;
+	return afterMarker(doc.line(doc.line(t).text.trim() === '' ? n + 1 : t));
 }
 
 /** A line's start, past a list bullet, number, task box or quote mark: where its text is typed ("- [ ] |Brief it"). */
