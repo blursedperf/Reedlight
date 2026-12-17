@@ -189,39 +189,9 @@ body.is-touch {
 
 .pomo-fc-phase-pills {
 	display: flex;
-	gap: var(--space-1);
-	background: var(--rl-bg);
-	padding: 2px;
-	border-radius: var(--radius-m);
-	border: var(--border-width) solid var(--rl-border-subtle);
-}
-
-/* One step under a button, inside the pill group's frame. */
-.pomo-fc-phase-pill {
-	background: transparent;
-	border: none;
-	box-shadow: none;
-	font-size: var(--text-sm);
-	padding: 0 var(--space-3);
-	height: calc(var(--control-h) - var(--space-1));
-	border-radius: var(--radius-s);
-	cursor: var(--cursor);
-	color: var(--rl-text-muted);
-}
-
-.pomo-fc-phase-pill:hover {
-	color: var(--rl-fg);
-	background: var(--rl-hover);
-}
-
-.pomo-fc-phase-pill.is-active {
-	background: var(--pomo-phase-accent);
-	color: var(--rl-on-accent);
-	font-weight: var(--font-semibold);
-}
-
-.pomo-fc-reset-pill {
-	margin-left: 2px;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--space-2);
 }
 
 .pomo-fc-session-stats {
@@ -255,10 +225,6 @@ body.is-touch {
 	--icon-size: var(--icon-md);
 }
 
-.pomo-fc-phase-pill .pomo-fc-btn-icon {
-	--icon-size: var(--icon-sm);
-}
-
 /* button.pomo-fc-btn.pomo-fc-btn-primary (0,2,1) outranks the core button and button:hover rules */
 button.pomo-fc-btn.pomo-fc-btn-primary {
 	background-color: var(--pomo-phase-accent);
@@ -274,49 +240,17 @@ button.pomo-fc-btn.pomo-fc-btn-primary {
    2. Deck and mode
    -------------------------------------------------------------------------- */
 
-.pomo-fc-toolbar {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	flex-wrap: wrap;
-	gap: var(--pomo-gap);
-	padding: var(--pomo-gap) var(--pomo-pad);
-	background-color: var(--rl-bg-alt);
-	border: var(--border-width) solid var(--rl-border-subtle);
-	border-radius: var(--radius-l);
-}
-
-.pomo-fc-toolbar-group {
-	display: flex;
-	align-items: center;
-	gap: var(--pomo-gap);
-}
-
-.pomo-fc-filter-group {
-	flex: 1 1 240px;
-	flex-wrap: wrap;
-	min-width: 0;
-}
-
+/* On the toolbar under the tab (the shared one): the deck and mode menus, then New card and Rescan. */
 .pomo-fc-deck-select,
 .pomo-fc-mode-select {
-	flex: 1 1 auto;
-	min-width: 110px;
+	min-width: 0;
+	max-width: 16em;
 	text-overflow: ellipsis;
 	overflow: hidden;
 	white-space: nowrap;
 }
-
-.pomo-fc-actions-group {
-	flex-shrink: 0;
-	gap: var(--pomo-gap-s);
-}
-
-.pomo-fc-toolbar-label {
-	font-size: var(--text-sm);
-	font-weight: var(--font-semibold);
-	color: var(--rl-text-muted);
-	flex-shrink: 0;
+.view-toolbar > .pomo-fc-filter-group {
+	flex-shrink: 1;
 }
 
 /* --------------------------------------------------------------------------
@@ -372,7 +306,7 @@ button.pomo-fc-btn.pomo-fc-btn-primary {
 	font-size: var(--text-xs);
 	font-weight: var(--font-semibold);
 	padding: 2px var(--space-2);
-	border-radius: 999px;
+	border-radius: var(--radius-s);
 	border: var(--border-width) solid var(--rl-border-subtle);
 	max-width: 160px;
 	overflow: hidden;
@@ -554,9 +488,13 @@ button.pomo-fc-btn.pomo-fc-btn-primary {
 	font-weight: var(--font-semibold);
 }
 
-.pomo-fc-rate-key {
-	font-size: var(--text-xs);
-	color: var(--rl-text-faint);
+/* The key on a primary button: in the button's own colours. */
+.pomo-fc-btn-primary > .keycap {
+	color: inherit;
+	background: transparent;
+	border-color: currentColor;
+	box-shadow: none;
+	opacity: 0.8;
 }
 
 .pomo-fc-rate-again {
@@ -828,8 +766,7 @@ button.pomo-fc-btn.pomo-fc-btn-primary {
 	font-size: calc(var(--text-lg) * 1.5);
 }
 
-.is-touch .pomo-fc-btn,
-.is-touch .pomo-fc-phase-pill {
+.is-touch .pomo-fc-btn {
 	height: auto;
 	min-height: 44px;
 }
@@ -974,15 +911,6 @@ button.pomo-fc-btn.pomo-fc-btn-primary {
 		flex: 1;
 	}
 
-	/* The two menus share a row, the actions the next. */
-	.pomo-fc-toolbar-group {
-		width: 100%;
-	}
-
-	.pomo-fc-actions-group .pomo-fc-btn {
-		flex: 1;
-	}
-
 	.pomo-fc-rating-grid {
 		grid-template-columns: repeat(2, 1fr);
 		gap: var(--pomo-gap-s);
@@ -998,13 +926,13 @@ button.pomo-fc-btn.pomo-fc-btn-primary {
 		align-items: stretch;
 	}
 
-	.pomo-fc-phase-pills {
-		justify-content: stretch;
+	.pomo-fc-phases {
+		flex: 1;
 	}
 
-	.pomo-fc-phase-pill {
+	.pomo-fc-phases > .segment {
 		flex: 1;
-		text-align: center;
+		justify-content: center;
 	}
 
 	.pomo-fc-empty-actions {

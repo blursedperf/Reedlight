@@ -3,9 +3,12 @@ import {
 	MarkdownRenderer,
 	Notice,
 	Platform,
+	Segments,
 	TFile,
 	WorkspaceLeaf,
+	keycap,
 	setIcon,
+	setTooltip,
 } from "@reedlight/api";
 import PomodoroFlashcardsPlugin from "./main";
 import { Flashcard, PomodoroPhase, PomodoroState, Rating } from "./types";
@@ -51,7 +54,7 @@ export class FlashcardStudyView extends ItemView {
 	private cardStageEl: HTMLElement | null = null;
 	private deckSelectEl: HTMLSelectElement | null = null;
 	private modeSelectEl: HTMLSelectElement | null = null;
-	private phasePillEls: Map<PomodoroPhase, HTMLButtonElement> = new Map();
+	private phaseSegments: Segments<PomodoroPhase> | null = null;
 
 	private static readonly RING_RADIUS = 28;
 	private static readonly RING_CIRCUMFERENCE =
@@ -251,29 +254,21 @@ export class FlashcardStudyView extends ItemView {
 		const pomoCenter = expandableSection.createDiv({
 			cls: "pomo-fc-banner-center",
 		});
-		const phasePills = pomoCenter.createDiv({ cls: "pomo-fc-phase-pills" });
-		this.phasePillEls.clear();
-		const phases: { id: PomodoroPhase; label: string }[] = [
-			{ id: "work", label: "Focus" },
-			{ id: "short-break", label: "Short break" },
-			{ id: "long-break", label: "Long break" },
-		];
-		for (const p of phases) {
-			const pill = phasePills.createEl("button", {
-				cls: "pomo-fc-phase-pill",
-				text: p.label,
-			});
-			pill.addEventListener("click", () => {
-				this.plugin.pomodoro.setPhase(p.id, false);
-			});
-			this.phasePillEls.set(p.id, pill);
-		}
-
-		const resetBtn = phasePills.createEl("button", {
-			cls: "pomo-fc-phase-pill pomo-fc-reset-pill",
-			attr: { title: "Reset current phase timer" },
+		// The phase: one of three (the shared segmented control); Reset beside it, not one of them.
+		const phasesEl = pomoCenter.createDiv({ cls: "pomo-fc-phase-pills" });
+		this.phaseSegments = new Segments<PomodoroPhase>(phasesEl, {
+			label: "Pomodoro phase", cls: "pomo-fc-phases", value: this.plugin.pomodoro.getState().phase,
+			options: [
+				{ value: "work", label: "Focus" },
+				{ value: "short-break", label: "Short break" },
+				{ value: "long-break", label: "Long break" },
+			],
+			onChange: (phase) => this.plugin.pomodoro.setPhase(phase, false),
 		});
-		setIconLabel(resetBtn, "rotate-ccw", "Reset");
+		const resetBtn = phasesEl.createEl("button", { cls: "toolbar-button pomo-fc-reset-btn", attr: { type: "button" } });
+		setIcon(resetBtn.createSpan({ cls: "toolbar-button-icon" }), "rotate-ccw");
+		resetBtn.createSpan({ cls: "toolbar-button-label", text: "Reset" });
+		setTooltip(resetBtn, "Start this phase’s timer again");
 		resetBtn.addEventListener("click", () => {
 			this.plugin.pomodoro.reset();
 		});
@@ -282,21 +277,14 @@ export class FlashcardStudyView extends ItemView {
 			cls: "pomo-fc-session-stats",
 		});
 
-		// 2. Deck & Study Mode Toolbar
-		const toolbar = root.createDiv({ cls: "pomo-fc-toolbar" });
-		const filterGroup = toolbar.createDiv({
-			cls: "pomo-fc-toolbar-group pomo-fc-filter-group",
-		});
-
-		if (!Platform.isMobile) {
-			filterGroup.createSpan({
-				cls: "pomo-fc-toolbar-label",
-				text: "Deck:",
-			});
-		}
+		// 2. Deck, study mode, New card and Rescan: the toolbar on the line under the tab (drawn once; the deck list fills in later).
+		const bar = this.addToolbar("Study");
+		bar.el.empty();
+		bar.el.addClass("pomo-fc-toolbar");
+		const filterGroup = bar.addGroup("pomo-fc-filter-group");
 		this.deckSelectEl = filterGroup.createEl("select", {
 			cls: "dropdown pomo-fc-deck-select",
-			attr: { "aria-label": "Select deck" },
+			attr: { "aria-label": "Deck" },
 		});
 		this.populateDeckSelector();
 		this.deckSelectEl.addEventListener("change", () => {
@@ -307,16 +295,10 @@ export class FlashcardStudyView extends ItemView {
 
 		const modeSelect = filterGroup.createEl("select", {
 			cls: "dropdown pomo-fc-mode-select",
-			attr: { "aria-label": "Select study mode" },
+			attr: { "aria-label": "Study mode" },
 		});
-		modeSelect.createEl("option", {
-			value: "due",
-			text: "Due cards",
-		});
-		modeSelect.createEl("option", {
-			value: "cram",
-			text: "All cards (cram)",
-		});
+		modeSelect.createEl("option", { value: "due", text: "Due cards" });
+		modeSelect.createEl("option", { value: "cram", text: "All cards (cram)" });
 		this.modeSelectEl = modeSelect;
 		modeSelect.value = this.studyMode;
 		modeSelect.addEventListener("change", () => {
@@ -325,39 +307,27 @@ export class FlashcardStudyView extends ItemView {
 			this.renderCardStage();
 		});
 
-		const actionsGroup = toolbar.createDiv({
-			cls: "pomo-fc-toolbar-group pomo-fc-actions-group",
-		});
-		const newCardBtn = actionsGroup.createEl("button", {
-			cls: "pomo-fc-btn pomo-fc-new-card-btn",
-			attr: { title: "New flashcard" },
-		});
-		setIconLabel(newCardBtn, "plus", Platform.isMobile ? "Card" : "New card");
-		newCardBtn.addEventListener("click", () => {
-			new CreateFlashcardModal(this.app, this.plugin, {
-				initialDeck:
-					this.selectedDeck !== "ALL"
-						? this.selectedDeck
-						: this.plugin.settings.defaultDeck,
-				onCardCreated: () => this.refreshFromVault(),
-			}).open();
-		});
-
-		const rescanBtn = actionsGroup.createEl("button", {
-			cls: "pomo-fc-btn pomo-fc-rescan-btn",
-			attr: {
-				title: "Look for flashcards in every note again",
-				"aria-label": "Rescan the trove",
+		bar.addSpacer();
+		bar.addButton({
+			icon: "plus", label: "New card", cls: "pomo-fc-new-card-btn",
+			onClick: () => {
+				new CreateFlashcardModal(this.app, this.plugin, {
+					initialDeck:
+						this.selectedDeck !== "ALL"
+							? this.selectedDeck
+							: this.plugin.settings.defaultDeck,
+					onCardCreated: () => this.refreshFromVault(),
+				}).open();
 			},
 		});
-		setIconLabel(rescanBtn, "refresh-cw", Platform.isMobile ? undefined : "Rescan");
-		rescanBtn.addEventListener("click", () => {
-			void this.plugin.scanVaultCards().then(() => {
-				this.refreshFromVault();
-				new Notice(
-					`Scanned ${this.plugin.cards.length} flashcards across vault.`
-				);
-			});
+		bar.addButton({
+			icon: "refresh-cw", label: "Rescan", cls: "pomo-fc-rescan-btn",
+			onClick: () => {
+				void this.plugin.scanVaultCards().then(() => {
+					this.refreshFromVault();
+					new Notice(`Scanned ${this.plugin.cards.length} flashcards across the trove.`);
+				});
+			},
 		});
 
 		// 3. Card Stage Container
@@ -498,9 +468,7 @@ export class FlashcardStudyView extends ItemView {
 			);
 		}
 
-		for (const [phase, btn] of this.phasePillEls.entries()) {
-			btn.toggleClass("is-active", phase === state.phase);
-		}
+		this.phaseSegments?.setValue(state.phase);
 
 		if (this.sessionStatsEl) {
 			this.sessionStatsEl.textContent = `Session: ${state.cardsReviewedInSession} cards reviewed · ${state.completedPomodoros} Pomodoros completed · Streak: ${this.plugin.stats.dailyStreak}d`;
@@ -593,10 +561,7 @@ export class FlashcardStudyView extends ItemView {
 				});
 				cramBtn.addEventListener("click", () => {
 					this.studyMode = "cram";
-					const modeSelect = this.rootContainerEl?.querySelector(
-						".pomo-fc-mode-select"
-					) as HTMLSelectElement | null;
-					if (modeSelect) modeSelect.value = "cram";
+					if (this.modeSelectEl) this.modeSelectEl.value = "cram";
 					this.rebuildQueue();
 					this.renderCardStage();
 				});
@@ -718,10 +683,9 @@ export class FlashcardStudyView extends ItemView {
 			const revealFooter = cardEl.createDiv({ cls: "pomo-fc-card-footer" });
 			const showAnswerBtn = revealFooter.createEl("button", {
 				cls: "pomo-fc-btn pomo-fc-btn-primary pomo-fc-show-answer-btn",
-				text: Platform.isMobile
-					? "Show answer (tap)"
-					: "Show answer (space)",
+				text: "Show answer",
 			});
+			if (!Platform.isMobile) keycap(showAnswerBtn, "Space");
 			showAnswerBtn.addEventListener("click", () => {
 				if (this.plugin.settings.enableHaptics) {
 					PomodoroTimer.triggerHaptic(10);
@@ -786,7 +750,7 @@ export class FlashcardStudyView extends ItemView {
 				const bottomRow = btn.createDiv({ cls: "pomo-fc-rate-label-row" });
 				bottomRow.createSpan({ cls: "pomo-fc-rate-label", text: r.label });
 				if (!Platform.isMobile) {
-					bottomRow.createSpan({ cls: "pomo-fc-rate-key", text: `[${r.key}]` });
+					keycap(bottomRow, r.key, "pomo-fc-rate-key");
 				}
 
 				btn.addEventListener("click", () => {
