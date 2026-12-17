@@ -201,7 +201,7 @@ export class FlashcardStudyView extends ItemView {
 		const phaseRow = timeInfo.createDiv({ cls: "pomo-fc-phase-row" });
 		this.timerPhaseBadgeEl = phaseRow.createSpan({
 			cls: "pomo-fc-phase-badge",
-			text: "Focus Session",
+			text: "Focus session",
 		});
 		this.timerDotsEl = phaseRow.createSpan({ cls: "pomo-fc-dots" });
 
@@ -255,8 +255,8 @@ export class FlashcardStudyView extends ItemView {
 		this.phasePillEls.clear();
 		const phases: { id: PomodoroPhase; label: string }[] = [
 			{ id: "work", label: "Focus" },
-			{ id: "short-break", label: "Short Break" },
-			{ id: "long-break", label: "Long Break" },
+			{ id: "short-break", label: "Short break" },
+			{ id: "long-break", label: "Long break" },
 		];
 		for (const p of phases) {
 			const pill = phasePills.createEl("button", {

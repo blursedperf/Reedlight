@@ -156,11 +156,11 @@ export class PomodoroTimer {
 	public static getPhaseLabel(phase: PomodoroPhase): string {
 		switch (phase) {
 			case "work":
-				return "Focus Session";
+				return "Focus session";
 			case "short-break":
-				return "Short Break";
+				return "Short break";
 			case "long-break":
-				return "Long Break";
+				return "Long break";
 		}
 	}
 
