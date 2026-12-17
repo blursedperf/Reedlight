@@ -101,7 +101,7 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 	min-height: var(--prop-row);
 	border-top: var(--border-width) solid var(--rl-hairline);
 }
-.cm-properties .metadata-property-key { min-width: 8em; }
+.metadata-property-key { min-width: 8em; }
 .metadata-property:hover { background: var(--table-hover); }
 .metadata-property-key {
 	display: flex; align-items: center; min-width: 6em; padding: 0 var(--space-2);
@@ -117,16 +117,21 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 }
 /* In the editor (properties-editor.ts): each entry is its own bordered row; inputs stay seamless until focused. Cells
    keep a little room round their fields, so a focused field's ring is drawn whole, inside the row and the box. */
-.cm-properties .metadata-property-key, .cm-properties .metadata-property-value { gap: 2px; padding: 2px var(--space-1); }
+.metadata-property-key, .metadata-property-value { gap: 2px; padding: 2px var(--space-1); }
+/* Reading view: the name and value sit where the editor's fields put their text. */
+.markdown-rendered .metadata-property-name { min-width: 0; padding: 0 var(--space-1); overflow: hidden; text-overflow: ellipsis; }
+.markdown-rendered .metadata-property-value > :is(.metadata-chips, input[type="checkbox"]) { margin-left: var(--space-1); }
+.markdown-rendered .metadata-property-value:not(:has(> *)) { padding-left: calc(var(--space-1) * 2); }
 .cm-properties .metadata-property-key input, .cm-properties .metadata-property-value input:not([type="checkbox"]) {
 	width: 100%; min-width: 0; height: calc(var(--prop-row) - 4px); padding: 0 var(--space-1); border: none; border-radius: var(--radius-s);
 	background: transparent; box-shadow: none; font: inherit; color: inherit; text-align: left;
 }
-/* The kind of value (text, list, number, checkbox, date): its icon before the name; a click changes it. */
-.cm-properties .metadata-property-type {
+/* The kind of value (text, list, number, checkbox, date): its icon before the name; in the editor a click changes it. */
+.metadata-property-type {
 	flex-shrink: 0; width: 18px; height: 18px; min-width: 18px; min-height: 18px; padding: 0; border-radius: var(--radius-s); color: var(--text-faint);
 }
-.cm-properties .metadata-property-type .svg-icon { width: 12px; height: 12px; }
+.markdown-rendered .metadata-property-type { display: inline-flex; align-items: center; justify-content: center; }
+.metadata-property-type .svg-icon { width: 12px; height: 12px; }
 .cm-properties .metadata-property-type:hover, .cm-properties .metadata-property-type:focus-visible { color: var(--rl-blue-text); background: rgba(var(--rl-blue-rgb), 0.12); }
 /* Reached with ← from the name: the same ring as a name or value, on the icon alone. */
 .cm-properties .metadata-property-type:focus-visible { outline: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--table-accent) 70%, transparent); }

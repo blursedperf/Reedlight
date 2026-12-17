@@ -6,7 +6,7 @@ import { setextMinPlugin } from './setext';
 import type { App } from './app';
 import { Component } from './component';
 import { TFile } from './files';
-import { formatPropertyDate, parseFrontMatter, parseMetadata, propertyType, splitFrontMatter } from './metadata';
+import { PROPERTY_TYPES, formatPropertyDate, parseFrontMatter, parseMetadata, propertyType, splitFrontMatter } from './metadata';
 import { isImage } from './attachments';
 import { createPlayer, isMedia, timeFromSubpath } from './media';
 import { codeBlockProcessor, embedCreator } from './code-blocks';
@@ -197,7 +197,11 @@ export class MarkdownRenderer {
 			});
 			for (const [k, v] of entries) {
 				const row = rows.createDiv({ cls: 'metadata-property' });
-				row.createDiv({ cls: 'metadata-property-key', text: k, attr: { title: k } });
+				// As in the editor: the kind's icon, then the name.
+				const kind = PROPERTY_TYPES.find((t) => t.type === propertyType(v))!;
+				const keyCell = row.createDiv({ cls: 'metadata-property-key', attr: { title: k } });
+				setIcon(keyCell.createSpan({ cls: 'metadata-property-type', attr: { 'aria-label': kind.name } }), kind.icon);
+				keyCell.createSpan({ cls: 'metadata-property-name', text: k });
 				const val = row.createDiv({ cls: 'metadata-property-value' });
 				if (Array.isArray(v)) {
 					const chips = val.createDiv({ cls: 'metadata-chips' });

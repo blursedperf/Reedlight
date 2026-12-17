@@ -45,6 +45,15 @@ export function splitFrontMatter(text: string): { yaml: string | null; body: str
 /** The kind of value a property holds, which decides its field: a list, a checkbox, a number, a date or text. */
 export type PropertyType = 'list' | 'checkbox' | 'number' | 'date' | 'text';
 
+/** The kinds of value, in the order the type menu offers them, with their icons. */
+export const PROPERTY_TYPES: { type: PropertyType; name: string; icon: string }[] = [
+	{ type: 'text', name: 'Text', icon: 'text' },
+	{ type: 'list', name: 'List', icon: 'list' },
+	{ type: 'number', name: 'Number', icon: 'binary' },
+	{ type: 'checkbox', name: 'Checkbox', icon: 'square-check' },
+	{ type: 'date', name: 'Date', icon: 'calendar' },
+];
+
 export function propertyType(v: unknown): PropertyType {
 	if (Array.isArray(v)) return 'list';
 	if (typeof v === 'boolean') return 'checkbox';

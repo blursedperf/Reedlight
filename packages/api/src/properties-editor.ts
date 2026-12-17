@@ -16,7 +16,7 @@ import { type Document, isMap, isScalar, parseDocument } from 'yaml';
 import { setIcon } from './icons';
 import { InputSuggest } from './input-suggest';
 import { Menu } from './ui';
-import { type PropertyType, formatPropertyDate, parseFrontMatter, propertyType, splitFrontMatter } from './metadata';
+import { PROPERTY_TYPES, type PropertyType, formatPropertyDate, parseFrontMatter, propertyType, splitFrontMatter } from './metadata';
 
 /** Where suggestions come from: the trove's notes. */
 export interface PropertySource {
@@ -72,15 +72,6 @@ export type PropertyEdit =
 function emptyValue(type: PropertyType): unknown {
 	return type === 'list' ? [] : type === 'checkbox' ? false : null;
 }
-
-/** The kinds of value, in the order the type menu offers them, with their icons. */
-export const PROPERTY_TYPES: { type: PropertyType; name: string; icon: string }[] = [
-	{ type: 'text', name: 'Text', icon: 'text' },
-	{ type: 'list', name: 'List', icon: 'list' },
-	{ type: 'number', name: 'Number', icon: 'binary' },
-	{ type: 'checkbox', name: 'Checkbox', icon: 'square-check' },
-	{ type: 'date', name: 'Date', icon: 'calendar' },
-];
 
 /** `value` as a value of kind `to`, keeping what it can: "a, b" becomes a list of two, a list becomes "a, b". */
 export function convertValue(value: unknown, to: PropertyType): unknown {

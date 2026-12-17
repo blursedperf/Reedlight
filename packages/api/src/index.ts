@@ -66,7 +66,8 @@ export { App, Commands, PluginManager, DEFAULT_CONFIG, formatHotkey, type AppCon
 export { SettingsModal } from './settings-modal';
 export { getHost, isConflict, type FormFactor, type HostBridge, type HostFs, type HostStat, type HostEntry, type HostFsEvent, type HostConflict, type HostRefreshResult, type NewTroveLayout, type HostPluginInfo, type PluginManifestData } from './host';
 export { baseExtensions, reedlightHighlight, linkAt } from './cm-setup';
-export { addProperty, editFrontmatter, PROPERTY_TYPES } from './properties-editor';
+export { addProperty, editFrontmatter } from './properties-editor';
+export { PROPERTY_TYPES } from './metadata';
 export { InputSuggest } from './input-suggest';
 export { HOVER_DELAY, HOVER_DELAY_RANGE, HoverPreview, type HoverMode } from './hover-preview';
 export { Spellchecker, SPELL_LANGUAGES, spellRefresh } from './spellcheck';
