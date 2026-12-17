@@ -6,8 +6,8 @@
  */
 import type { EditorView } from '@codemirror/view';
 import {
-	type App, type Editor, MarkdownView, Modal, Notice, Plugin, SuggestModal, TFile,
-	type WorkspaceLeaf, exportedNotice, normalizePath, setIcon,
+	type App, type Editor, MarkdownView, Notice, Plugin, SuggestModal, TFile,
+	type WorkspaceLeaf, ask, exportedNotice, normalizePath, setIcon,
 } from '@reedlight/api';
 import { withTableOfAuthorities } from './bluebook/authorities';
 import { suggestNext } from './bluebook/citation';
@@ -50,26 +50,6 @@ class IssueModal extends SuggestModal<Issue> {
 
 	onChooseSuggestion(item: Issue): void {
 		this.onJump(item);
-	}
-}
-
-class OverwriteModal extends Modal {
-	constructor(app: App, private fileName: string, private onChoice: (action: 'replace' | 'new') => void) {
-		super(app);
-	}
-
-	override onOpen(): void {
-		this.setTitle('Word file was edited outside Reedlight');
-		this.contentEl.createEl('p', {
-			text: `“${this.fileName}” has changed since Reedlight last exported it. Save as a new file to keep those edits, or replace it?`,
-		});
-		const row = this.contentEl.createDiv({ cls: 'modal-button-container' });
-		const saveNew = row.createEl('button', { cls: 'mod-cta', text: 'Save as new file' });
-		saveNew.addEventListener('click', () => { this.close(); this.onChoice('new'); });
-		const replace = row.createEl('button', { cls: 'mod-warning', text: 'Replace' });
-		replace.addEventListener('click', () => { this.close(); this.onChoice('replace'); });
-		const cancel = row.createEl('button', { text: 'Cancel' });
-		cancel.addEventListener('click', () => this.close());
 	}
 }
 
@@ -569,12 +549,15 @@ export default class BluebookPlugin extends Plugin {
 			const stat = await this.app.vault.adapter.stat(defaultPath);
 			if (stat && (stat.mtime !== prev.mtime || stat.size !== prev.size)) {
 				return new Promise((resolve) => {
-					new OverwriteModal(this.app, `${file.basename}.docx`, (choice) => {
-						void (async () => {
-							const target = choice === 'new' ? await this.uniqueExportPath(dir, file.basename, 'docx') : defaultPath;
-							resolve(await writeOut(target));
-						})();
-					}).open();
+					ask(this.app, {
+						title: 'Word file was edited outside Reedlight',
+						message: `“${file.basename}.docx” has changed since Reedlight last exported it. Save as a new file to keep those edits, or replace it?`,
+						choices: [
+							{ text: 'Replace', danger: true, run: async () => resolve(await writeOut(defaultPath)) },
+							{ text: 'Save as new file', run: async () => resolve(await writeOut(await this.uniqueExportPath(dir, file.basename, 'docx'))) },
+						],
+						onCancel: () => resolve(null),
+					});
 				});
 			}
 		}

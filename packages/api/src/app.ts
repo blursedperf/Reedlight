@@ -15,6 +15,7 @@ import { Positions } from './positions';
 import type { TFile } from './files';
 import { SettingsModal } from './settings-modal';
 import { Modal, Notice, topModal } from './ui';
+import { addChoices, ask } from './confirm';
 import { Platform } from './util';
 import { Vault } from './vault';
 import { EXAMPLE_MARKER_FILE, fillExampleDates, fillExamplePath, hasExampleDates, hasExamplePathDates } from './example-dates';
@@ -170,7 +171,7 @@ export class Commands {
 		const go = () => this.runNow(cmd, ctx);
 		if (cmd.confirm) {
 			const question = typeof cmd.confirm === 'function' ? cmd.confirm(ctx) : typeof cmd.confirm === 'string' ? cmd.confirm : `${cmd.name}?`;
-			new ConfirmCommandModal(this.app, cmd.name, question, go, cmd.confirmAction ?? 'Continue', cmd.danger === true).open();
+			ask(this.app, { title: cmd.name, message: question, choices: { text: cmd.confirmAction ?? 'Continue', danger: cmd.danger === true, run: go } });
 			return true;
 		}
 		go();
@@ -256,23 +257,6 @@ export class Commands {
 	}
 }
 
-/** Asks before a command with `confirm` runs. */
-class ConfirmCommandModal extends Modal {
-	constructor(app: App, title: string, private question: string, private onYes: () => void, private action = 'Continue', private danger = false) {
-		super(app);
-		this.setTitle(title);
-	}
-	override onOpen(): void {
-		this.contentEl.createEl('p', { text: this.question });
-		const row = this.contentEl.createDiv({ cls: 'modal-button-container' });
-		const no = row.createEl('button', { text: 'Cancel' });
-		no.addEventListener('click', () => this.close());
-		const yes = row.createEl('button', { cls: this.danger ? 'mod-warning' : 'mod-cta', text: this.action });
-		yes.addEventListener('click', () => { this.close(); this.onYes(); });
-		window.setTimeout(() => yes.focus(), 0);
-	}
-}
-
 /**
  * Asked when a trove that is not trusted on this device turns on plugins kept in it: they are programs from whoever
  * made the trove. "Keep them off" (the default) runs nothing and asks again the next time the trove is opened.
@@ -291,11 +275,7 @@ class TrovePluginsModal extends Modal {
 		const list = this.contentEl.createEl('ul');
 		for (const n of names) list.createEl('li', { text: n });
 		this.contentEl.createEl('p', { text: 'A plugin is a program: it can read and change every note in this trove. Turn them on only if you made this trove or trust whoever gave it to you. Reedlight\'s own plugins are not affected.' });
-		const row = this.contentEl.createDiv({ cls: 'modal-button-container' });
-		const no = row.createEl('button', { text: 'Keep them off' });
-		no.addEventListener('click', () => this.close());
-		const yes = row.createEl('button', { cls: 'mod-warning', text: 'Trust this trove and turn them on' });
-		yes.addEventListener('click', () => { this.close(); void pm.trustAndEnableWaiting(); });
+		const no = addChoices(this, [{ text: 'Trust this trove and turn them on', danger: true, run: () => pm.trustAndEnableWaiting() }], 'Keep them off');
 		window.setTimeout(() => no.focus(), 0);
 	}
 	override onClose(): void {

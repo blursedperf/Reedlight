@@ -102,7 +102,9 @@ export class Modal {
 		window.addEventListener('keydown', this._keyHandler, true);
 		this.onOpen();
 		if (!this.modalEl.contains(document.activeElement)) {
-			const focusable = this.modalEl.querySelector<HTMLElement>('input, textarea, select, button.mod-cta, button');
+			// In order: a field to fill in, the main button, any button; never the close button (Enter would cancel).
+			const c = this.contentEl;
+			const focusable = c.querySelector<HTMLElement>('input, textarea, select') ?? c.querySelector<HTMLElement>('button.mod-cta') ?? c.querySelector<HTMLElement>('button');
 			(focusable ?? this.modalEl).focus();
 		}
 	}

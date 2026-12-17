@@ -1,4 +1,4 @@
-import { type App, type Editor, MarkdownView, exportedNotice, formatHotkey, type Menu, Modal, Notice, Platform, Plugin, Setting, SuggestModal, type TAbstractFile, TFile, type WorkspaceLeaf, normalizePath, setIcon } from '@reedlight/api';
+import { type App, type Editor, MarkdownView, ask, exportedNotice, formatHotkey, type Menu, Modal, Notice, Platform, Plugin, Setting, SuggestModal, type TAbstractFile, TFile, type WorkspaceLeaf, normalizePath, setIcon } from '@reedlight/api';
 import type { EditorView } from '@codemirror/view';
 import { type DocumentAnalysis, analyseDocument, applyFixes } from './aglc/document';
 import { suggestNext } from './aglc/citation';
@@ -98,28 +98,6 @@ class DeletedModal extends SuggestModal<Entry> {
 
 	onChooseSuggestion(e: Entry): void {
 		this.onChoose(e);
-	}
-}
-
-/** Asks before an action that replaces text. */
-class ConfirmModal extends Modal {
-	constructor(app: App, title: string, private message: string, private action: string, private onConfirm: () => void) {
-		super(app);
-		this.setTitle(title);
-	}
-
-	onOpen() {
-		this.contentEl.createEl('p', { text: this.message });
-		new Setting(this.contentEl)
-			.addButton((b) => b.setButtonText('Cancel').onClick(() => this.close()))
-			.addButton((b) => b.setButtonText(this.action).setCta().onClick(() => {
-				this.close();
-				this.onConfirm();
-			}));
-	}
-
-	onClose() {
-		this.contentEl.empty();
 	}
 }
 
@@ -475,13 +453,11 @@ export default class Aglc4Plugin extends Plugin {
 					apply();
 					return;
 				}
-				new ConfirmModal(
-					this.app,
-					'Replace the bibliography?',
-					'This note already has a bibliography. Replace it with one listing the sources cited in the footnotes? Entries you added or edited by hand will be lost (Undo restores them).',
-					'Replace',
-					apply,
-				).open();
+				ask(this.app, {
+					title: 'Replace the bibliography?',
+					message: 'This note already has a bibliography. Replace it with one listing the sources cited in the footnotes? Entries you added or edited by hand will be lost (Undo restores them).',
+					choices: { text: 'Replace', danger: true, run: apply },
+				});
 			},
 		});
 		this.addCommand({
@@ -1092,18 +1068,17 @@ export default class Aglc4Plugin extends Plugin {
 			return (cache?.footnotes?.length ?? 0) > 0 && cache?.frontmatter?.[ON_PROPERTY] === undefined && !this.enabledFor(f);
 		});
 		if (notes.length === 0) return;
-		new ConfirmModal(
-			this.app,
-			'Mark your existing assignments?',
-			`${notes.length} ${notes.length === 1 ? 'note has' : 'notes have'} footnotes and would now be off. Mark ${notes.length === 1 ? 'it' : 'them'} as assignment notes (property "aglc" ticked) so AGLC4 stays on? You can turn any note off later with "Turn AGLC4 off for this note".`,
-			'Mark them',
-			() => {
-				void (async () => {
+		ask(this.app, {
+			title: 'Mark your existing assignments?',
+			message: `${notes.length} ${notes.length === 1 ? 'note has' : 'notes have'} footnotes and would now be off. Mark ${notes.length === 1 ? 'it' : 'them'} as assignment notes (property “aglc” ticked) so AGLC4 stays on? You can turn any note off later with “Turn AGLC4 off for this note”.`,
+			choices: {
+				text: 'Mark them',
+				run: async () => {
 					for (const f of notes) await this.app.fileManager.processFrontMatter(f, (fm: Record<string, unknown>) => { fm[ON_PROPERTY] = true; });
 					new Notice(`Marked ${notes.length} ${notes.length === 1 ? 'note' : 'notes'} as assignment notes.`);
-				})();
+				},
 			},
-		).open();
+		});
 	}
 
 	/** Create the example essay (never replacing a note) and open it. */

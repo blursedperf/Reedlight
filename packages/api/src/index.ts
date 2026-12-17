@@ -42,6 +42,7 @@ export {
 	ButtonComponent, ExtraButtonComponent, ToggleComponent, TextComponent, SearchComponent, TextAreaComponent, SliderComponent, DropdownComponent, ColorComponent,
 	type FuzzyMatch, type Instruction, type SettingDefinitionItem, type SettingDefinition, type SettingDefinitionGroup, type SettingDefinitionControl,
 } from './ui';
+export { AskModal, ask, addChoices, type AskOptions, type Choice } from './confirm';
 export { Plugin, commandLabel, type Command, type CommandContext, type Hotkey, type Modifier, type PluginManifest } from './plugin';
 export { type KeyContext, hotkeyString, eventString, isRecordableHotkey, parseHotkey, physicalKey, reservedFor, defaultJettyKey, defaultJettyModeKey } from './keymap';
 export { parsePrefix, isPluginPrefix, caseNameAt, inFootnote, contextPlank, groupResults, mergeResults, consolidateNoteHits, clampHeight, JETTY_PREFIXES, type ConsolidatedNoteHit, type ConsolidateNoteInput } from './jetty-logic';

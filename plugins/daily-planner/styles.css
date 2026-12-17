@@ -1404,13 +1404,6 @@ body.is-touch .dp-week-note-btn {
    8. Quick-add modal
    -------------------------------------------------------------------------- */
 
-.daily-planner-modal-actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: var(--space-2);
-	margin-top: var(--space-4);
-}
-
 /* --------------------------------------------------------------------------
    9. Narrow panes, compact mobile & touch screens
    -------------------------------------------------------------------------- */

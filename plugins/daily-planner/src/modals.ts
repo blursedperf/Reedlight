@@ -111,7 +111,7 @@ export class QuickAddModal extends Modal {
 
 		syncModeUI();
 
-		const actions = contentEl.createDiv({ cls: 'daily-planner-modal-actions' });
+		const actions = contentEl.createDiv({ cls: 'modal-button-container' });
 		const cancelBtn = actions.createEl('button', { text: 'Cancel', attr: { type: 'button' } });
 		cancelBtn.addEventListener('click', () => this.close());
 		const saveBtn = actions.createEl('button', { cls: 'mod-cta', text: 'Add', attr: { type: 'button' } });

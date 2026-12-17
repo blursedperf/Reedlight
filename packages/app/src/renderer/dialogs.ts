@@ -1,5 +1,5 @@
 /** Small dialogs and helpers for naming, renaming and confirming (once part of the file explorer). */
-import { type App, type OpenWhere, Modal, Notice, Setting, TFile, type TAbstractFile, type TFolder, splitFrontMatter, updateFrontMatter } from '@reedlight/api';
+import { type App, AskModal, type OpenWhere, Modal, Notice, Setting, TFile, type TAbstractFile, type TFolder, splitFrontMatter, updateFrontMatter } from '@reedlight/api';
 import { allTemplates, fillTemplate } from './templates';
 
 /** Ask for a name. */
@@ -27,18 +27,11 @@ export class NameModal extends Modal {
 	override onClose(): void { this.contentEl.empty(); }
 }
 
-export class ConfirmModal extends Modal {
-	constructor(app: ConstructorParameters<typeof Modal>[0], title: string, private message: string, private action: string, private onConfirm: () => void) {
-		super(app);
-		this.setTitle(title);
+/** Asks before deleting or replacing something (the shared dialog: red, and Enter cancels). */
+export class ConfirmModal extends AskModal {
+	constructor(app: ConstructorParameters<typeof Modal>[0], title: string, message: string, action: string, onConfirm: () => void) {
+		super(app, { title, message, choices: { text: action, danger: true, run: onConfirm } });
 	}
-	override onOpen(): void {
-		this.contentEl.createEl('p', { text: this.message });
-		new Setting(this.contentEl)
-			.addButton((b) => b.setButtonText('Cancel').onClick(() => this.close()))
-			.addButton((b) => b.setButtonText(this.action).setWarning().onClick(() => { this.close(); this.onConfirm(); }));
-	}
-	override onClose(): void { this.contentEl.empty(); }
 }
 
 /** A free path for a new file or folder named `base` in `folder`. */
