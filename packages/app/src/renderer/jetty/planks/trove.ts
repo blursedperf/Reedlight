@@ -233,7 +233,8 @@ export function trovePlank(app: App, jetty: Jetty): JettyPlank {
 			const folders = app.vault.getAllFolders().length;
 			const head = el.createDiv({ cls: 'jetty-selected' });
 			head.createSpan({ cls: 'jetty-selected-name', text: app.vault.getName() });
-			head.createSpan({ cls: 'jetty-option-detail', text: `${notes} notes · ${folders} folders · search index ${app.search.isReady ? `ready (${app.search.index.size} notes, in memory only)` : 'building…'}` });
+			const count = (n: number, one: string) => `${n.toLocaleString()} ${n === 1 ? one : `${one}s`}`;
+			head.createSpan({ cls: 'jetty-option-detail', text: `${count(notes, 'note')} · ${count(folders, 'folder')}${app.search.isReady ? '' : ' · Indexing…'}` });
 
 			// Versions from other devices the sync service kept apart (a host that lists them: iOS): first, until settled.
 			if (conflicts.list.length) {
