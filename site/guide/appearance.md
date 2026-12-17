@@ -10,12 +10,12 @@ is under **Appearance**.
 Twenty colour palettes, one chosen for dark mode and one for light, and **Mode** picks light, dark, or whatever your
 computer uses.
 
-- **Dark**: Crisp Dark (the default: luminous aqua-teal on deep slate), Doom One, Doom Vibrant, Dracula, Tokyo Night,
-  Gruvbox, Cyberpunk, Retro Terminal, Suit and Tie, Chambers Dark, Reedlight Night (deep blue water, daylight-blue
-  accents, and a Jetty of brown timber with gold for what the trove holds).
-- **Light**: Crisp Light (the default: pure white editor beside a deep slate-teal sidebar and vivid teal accents),
-  Reedlight Day (the app's own story: very light, crisp blue notes, deeper blue bars and accents, and a Jetty of brown
-  timber with gold accents), Doom One Light, Nord Light, Gruvbox Light, Solarized Light, Tomorrow Day, Suit and Tie Light, Chambers Light.
+- **Dark**: Reedlight Night (the default: deep blue water, daylight-blue accents, and a Jetty of brown timber with
+  gold for what the trove holds), Crisp Dark (luminous aqua-teal on deep slate), Doom One, Doom Vibrant, Dracula, Tokyo Night,
+  Gruvbox, Cyberpunk, Retro Terminal, Suit and Tie, Chambers Dark.
+- **Light**: Reedlight Day (the default, the app's own story: very light, crisp blue notes, deeper blue bars and
+  accents, and a Jetty of brown timber with gold accents), Crisp Light (pure white editor beside a deep slate-teal
+  sidebar and vivid teal accents), Doom One Light, Nord Light, Gruvbox Light, Solarized Light, Tomorrow Day, Suit and Tie Light, Chambers Light.
 
 <div class="shots">
 

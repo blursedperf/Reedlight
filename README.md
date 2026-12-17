@@ -30,7 +30,7 @@ A quiet, keyboard-first Markdown notes app that runs **entirely offline**: notes
 `.md` files in a folder of your own (a **trove**), and the app cannot reach the network. Every request is blocked
 by the app itself, whatever a plugin tries. Free for macOS, Windows and Linux.
 
-![Reedlight: Markdown notes in live preview with tiling panes](test/visual/linux/01-main-crisp-light.png)
+![Reedlight: Markdown notes in live preview with tiling panes](test/visual/linux/01-main-light.png)
 
 I'm always on my laptop, where sidebars take up too much room, and I wanted a keyboard-first notes app
 that lets me barely take my hands off the keyboard while creating and placing notes, editing and searching.

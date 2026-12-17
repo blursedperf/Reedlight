@@ -7,7 +7,8 @@
   blocks are solid (the hour lines no longer show through them) and an hour's label gives way to the time-now label.
 - **New palettes, Reedlight Day and Reedlight Night.** The app's own story: very light, crisp blue notes by day and deep
   blue water by night, blue bars and accents, and a Jetty, sidebars and dialogs of brown timber, with gold for what the
-  trove holds; the Jetty button is timber too. Choose them in Settings → Appearance (Light palette, Dark palette).
+  trove holds; the Jetty button is timber too. They are the default; Crisp Light and Crisp Dark are still in Settings →
+  Appearance (Light palette, Dark palette).
 - **Crisp's bars have a hint of teal.** The tab strips, the top bar and the bottom bar of Crisp Light and Crisp Dark take a hint of
   teal in place of plain grey, as far from the page as before, so text on them reads as well.
 - **For themes:** a palette can bring its own colours for the Jetty and dialogs (`chrome` beside `vars`, with an

@@ -32,9 +32,9 @@ export async function runShots(app: App): Promise<void> {
 	// Light mode throughout (these pictures are also the website's), except the dark palettes, shown in dark mode.
 	await app.setConfig('theme', 'light');
 	(app as unknown as { jettyUI: { dismissHint(): void } }).jettyUI.dismissHint();
-	await shot('01-main-crisp-light');
+	await shot('01-main-light');
 	await app.setConfig('theme', 'dark');
-	await shot('01-main-crisp-dark');
+	await shot('01-main-dark');
 	// An AGLC4 problem's explanation, in dark mode: a short note with one mistaken citation, at its top, in a tab of
 	// its own (closed and deleted afterwards, so the screens that follow are as they were).
 	const before = workspace.activeLeaf;
@@ -54,17 +54,17 @@ export async function runShots(app: App): Promise<void> {
 	if (before) workspace.setActiveLeaf(before, { focus: true });
 	await app.vault.delete(tipNote);
 	await until(() => !document.querySelector('.aglc-tooltip'), 1500);
-	for (const p of ['doom-one', 'dracula', 'tokyo-night', 'gruvbox', 'retro-terminal', 'cyberpunk']) {
+	for (const p of ['crisp-dark', 'doom-one', 'dracula', 'tokyo-night', 'gruvbox', 'retro-terminal', 'cyberpunk']) {
 		await app.setConfig('darkPalette', p.replace(/^doom-/, ''));
 		await shot(`02-palette-${p}`);
 	}
-	await app.setConfig('darkPalette', 'crisp-dark');
+	await app.setConfig('darkPalette', 'reedlight-night');
 	await app.setConfig('theme', 'light');
 	for (const p of ['crisp-light', 'solarized-light', 'nord-light', 'gruvbox-light']) {
 		await app.setConfig('lightPalette', p);
 		await shot(`03-palette-${p}`);
 	}
-	await app.setConfig('lightPalette', 'crisp-light');
+	await app.setConfig('lightPalette', 'reedlight-day');
 	for (const d of ['compact', 'spacious'] as const) {
 		await app.setConfig('density', d);
 		await shot(`04-density-${d}`);

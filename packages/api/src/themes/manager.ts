@@ -160,8 +160,8 @@ export class CustomCss extends Events {
 		body.toggleClass('theme-dark', dark);
 		body.toggleClass('theme-light', !dark);
 
-		const darkP = this.getPalette(String(c.darkPalette)) ?? this.getPalette('crisp-dark')!;
-		const lightP = this.getPalette(String(c.lightPalette)) ?? this.getPalette('crisp-light')!;
+		const darkP = this.getPalette(String(c.darkPalette)) ?? this.getPalette('reedlight-night')!;
+		const lightP = this.getPalette(String(c.lightPalette)) ?? this.getPalette('reedlight-day')!;
 		const accent = c.accentColor ? accentVars(String(c.accentColor)) : null;
 		// Each mode's tokens, with the accent and the shared surfaces, then nudged where a pairing would fall short of WCAG AA.
 		const finish = (vars: Record<string, string>) => finishPalette({ ...vars, ...(accent ?? {}) });

@@ -27,14 +27,14 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		await app.setConfig('darkPalette', 'dracula');
 		const bg = cssVar('--rl-bg');
 		const primary = cssVar('--background-primary');
-		await app.setConfig('darkPalette', 'crisp-dark');
+		await app.setConfig('darkPalette', 'reedlight-night');
 		return (bg === '#282a36' && primary === '#282a36') || `${bg} ${primary}`;
 	});
 	await check('light mode uses the light palette', async () => {
 		await app.setConfig('theme', 'light');
 		await app.setConfig('lightPalette', 'solarized-light');
 		const ok = document.body.hasClass('theme-light') && cssVar('--rl-bg') === '#fdf6e3';
-		await app.setConfig('lightPalette', 'crisp-light');
+		await app.setConfig('lightPalette', 'reedlight-day');
 		await app.setConfig('theme', 'dark');
 		return ok || cssVar('--rl-bg');
 	});

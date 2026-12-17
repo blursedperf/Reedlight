@@ -85,7 +85,7 @@ own templates (plus a built-in calculator like `/15% of 80`).
 - **Footnote** with `/footnote`, or enable the optional AGLC4 / Bluebook plugin for legal citation checking.
 - **Tag** with `#tag`, and add properties (tags, due date, category …) at the top of the note.
 
-![An essay in live preview, with its properties at the top and the printed pages beside it](/screenshots/01-main-crisp-light.png){.shot}
+![An essay in live preview, with its properties at the top and the printed pages beside it](/screenshots/01-main-light.png){.shot}
 
 ## 4. Arrange your screen
 

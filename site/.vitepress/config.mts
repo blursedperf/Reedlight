@@ -22,7 +22,7 @@ export default defineConfig({
 		['link', { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png` }],
 		['meta', { property: 'og:title', content: 'Reedlight — a quiet, offline place to keep your notes' }],
 		['meta', { property: 'og:description', content: 'Plain Markdown in a folder of your own, the Jetty one key away, tiling panes, local encryption and optional plugins for tasks, flashcards, outlines and citations. Nothing goes online.' }],
-		['meta', { property: 'og:image', content: `https://${owner}.github.io${base}screenshots/01-main-crisp-light.png` }],
+		['meta', { property: 'og:image', content: `https://${owner}.github.io${base}screenshots/01-main-light.png` }],
 	],
 	vite: {
 		define: { __VERSION__: JSON.stringify(version), __REPO__: JSON.stringify(repo) },
