@@ -478,10 +478,12 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		await vault.adapter.write('.reedlight/planks.json', JSON.stringify(generic));
 		await app.setConfig('jetty', false);
 		await app.setConfig('jetty', true);
-		await until(() => app.jetty.orderedPlanks()[0]?.id === 'core:trove', 2000);
-		const own = () => app.jetty.orderedPlanks().filter((p) => !p.source?.startsWith('plugin:'));
+		// Trove was first before as well: wait for the whole order, or the check can run before the layout loads.
 		const want = generic.order.filter((id) => app.jetty.planks.has(id));
-		const tabs = app.jetty.orderedPlanks().slice(0, want.length).map((p) => p.id).join(',');
+		const firstTabs = () => app.jetty.orderedPlanks().slice(0, want.length).map((p) => p.id).join(',');
+		await until(() => firstTabs() === want.join(','), 3000);
+		const own = () => app.jetty.orderedPlanks().filter((p) => !p.source?.startsWith('plugin:'));
+		const tabs = firstTabs();
 		if (tabs !== want.join(',')) problems.push(`generic tabs: ${tabs}, not ${want.join(',')}`);
 		if (!want.includes('tasks:tasks') || !want.includes('database:properties')) problems.push(`Tasks or Properties not on: ${want.join(',')}`);
 		const shownHidden = generic.hidden.filter((id) => app.jetty.orderedPlanks().some((p) => p.id === id));
