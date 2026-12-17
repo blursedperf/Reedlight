@@ -63,11 +63,12 @@ to it, and `@` in the Jetty searches authorities.
 ## Page preview and exporting
 
 **Show or hide AGLC4 page preview** (⌥⌘P; Win+Alt+P on Windows, Super+Alt+P on Linux; or **Preview** in the bottom bar) shows the note as it will print: A4 pages, AGLC4 headings, each footnote at the foot of its
-page. From the note's menu (or the Jetty's actions):
+page. From an AGLC4 note's menu (or the Jetty's actions):
 
 - **Export to Word with AGLC4 footnotes**: a `.docx` with real Word footnotes, AGLC4 headings and a bibliography on
   a new page, ready to hand in.
-- **Export to HTML** or **PDF**, with the same footnotes and bibliography.
+- **Export to HTML with AGLC4 footnotes** or **Export to PDF with AGLC4 footnotes**, with the same footnotes and
+  bibliography. In an AGLC4 note this PDF export takes the place of Reedlight's own, so the menu has one.
 
 Word documents can be **imported** too, footnotes and all.
 

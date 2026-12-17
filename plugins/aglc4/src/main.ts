@@ -232,6 +232,12 @@ export default class Aglc4Plugin extends Plugin {
 		// The footnote pane serves one note: it closes when that note is closed or another opens in its place.
 		this.registerEvent(this.app.workspace.on('layout-change', () => { this.checkFootnotePane(); this.updatePreviewButton(); }));
 		this.registerEvent(this.app.workspace.on('file-open', () => this.checkFootnotePane()));
+		this.registerPdfExport((file) => this.enabledFor(file));
+		this.registerEvent(this.app.workspace.on('editor-menu', (menu: Menu, _editor: unknown, view: { file?: TFile | null }) => {
+			const file = view?.file ?? null;
+			if (!this.isMarkdown(file) || !this.enabledFor(file)) return;
+			menu.addItem((item) => item.setTitle('Export to PDF with AGLC4 footnotes').setIcon('file-down').onClick(() => { void this.exportFile(file, 'pdf'); }));
+		}));
 		this.registerEvent(this.app.workspace.on('file-menu', (menu: Menu, file: TAbstractFile) => {
 			if (file instanceof TFile && file.extension === 'docx') {
 				menu.addItem((item) => item.setTitle('Import as note with AGLC4 footnotes').setIcon('file-input').onClick(() => {
@@ -241,6 +247,8 @@ export default class Aglc4Plugin extends Plugin {
 			}
 			if (!this.isMarkdown(file)) return;
 			menu.addItem((item) => item.setTitle('Version history').setIcon('history').onClick(() => { void this.openHistory(file); }));
+			// The exports are for notes AGLC4 is on for; there its PDF export stands in for Reedlight's own.
+			if (!this.enabledFor(file)) return;
 			menu.addItem((item) => item.setTitle('Export to Word with AGLC4 footnotes').setIcon('file-output').onClick(() => { void this.exportFile(file, 'docx'); }));
 			menu.addItem((item) => item.setTitle('Export to HTML with AGLC4 footnotes').setIcon('file-code').onClick(() => { void this.exportFile(file, 'html'); }));
 			menu.addItem((item) => item.setTitle('Export to PDF with AGLC4 footnotes').setIcon('file-down').onClick(() => { void this.exportFile(file, 'pdf'); }));

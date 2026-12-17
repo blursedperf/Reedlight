@@ -8,6 +8,7 @@ import type { PluginManifestData } from './host';
 import { registerPostProcessor, type MarkdownPostProcessor } from './markdown-render';
 import { type CodeBlockProcessor, type EmbedCreator, addCodeBlockProcessor, addEmbedCreator, codeBlockWidgets } from './code-blocks';
 import { type WordCountFilter, addWordCountFilter } from './word-count';
+import { type PdfExportClaim, addPdfExportClaim } from './pdf-export';
 import { type BuiltinTemplate, addBuiltinTemplate } from './builtin-templates';
 import type { MarkdownView } from './markdown-view';
 import type { PluginSettingTab } from './ui';
@@ -222,6 +223,14 @@ export abstract class Plugin extends Component {
 		const remove = addWordCountFilter(filter);
 		this.register(() => { remove(); this.app.workspace.trigger('word-count-change'); });
 		this.app.workspace.trigger('word-count-change');
+	}
+
+	/**
+	 * Say which notes this plugin exports to PDF itself: for them the file menu and the editor's menu show only
+	 * the plugin's PDF export, not Reedlight's own "Export to PDF" as well.
+	 */
+	registerPdfExport(claim: PdfExportClaim): void {
+		this.register(addPdfExportClaim(claim));
 	}
 
 	/**

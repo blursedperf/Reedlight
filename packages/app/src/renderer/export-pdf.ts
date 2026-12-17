@@ -5,7 +5,7 @@
  *
  * Plugins print their own page with `exportHtmlToPdf` (AGLC4 Citations does, for its footnotes).
  */
-import { type App, Component, MarkdownRenderer, type Menu, Modal, Notice, Setting, TAbstractFile, TFile, exportedNotice } from '@reedlight/api';
+import { type App, Component, MarkdownRenderer, type Menu, Modal, Notice, Setting, TAbstractFile, TFile, exportedNotice, pdfExportClaimed } from '@reedlight/api';
 
 /** The page's look: A4 by default, black on white, the text font chosen in Settings if it is on this computer. */
 function printCss(app: App): string {
@@ -169,7 +169,7 @@ export async function exportNoteToPdf(app: App, file: TFile): Promise<TFile | nu
 	return out;
 }
 
-/** The command, and "Export to PDF" in the file menu and the editor's right-click menu. */
+/** The command, and "Export to PDF" in the file menu and the editor's right-click menu (unless a plugin exports the note itself). */
 export function registerExportPdf(app: App, add: (c: Parameters<App['commands']['addCommand']>[0]) => unknown): void {
 	const isNote = (f: unknown): f is TFile => f instanceof TFile && f.extension === 'md';
 	add({
@@ -178,12 +178,12 @@ export function registerExportPdf(app: App, add: (c: Parameters<App['commands'][
 		run: (ctx) => { const f = ctx.args.file instanceof TFile ? ctx.args.file : ctx.file; if (isNote(f)) void exportNoteToPdf(app, f); },
 	});
 	app.workspace.on('file-menu', (menu: Menu, file: TAbstractFile) => {
-		if (!isNote(file) || !app.host.app.printToPdf) return;
+		if (!isNote(file) || !app.host.app.printToPdf || pdfExportClaimed(file)) return;
 		menu.addItem((i) => i.setTitle('Export to PDF').setIcon('file-down').onClick(() => { void exportNoteToPdf(app, file); }));
 	});
 	app.workspace.on('editor-menu', (menu: Menu, _editor: unknown, view: { file?: TFile | null }) => {
 		const file = view?.file;
-		if (!isNote(file) || !app.host.app.printToPdf) return;
+		if (!isNote(file) || !app.host.app.printToPdf || pdfExportClaimed(file)) return;
 		menu.addItem((i) => i.setTitle('Export to PDF').setIcon('file-down').onClick(() => { void exportNoteToPdf(app, file); }));
 	});
 }

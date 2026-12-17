@@ -164,7 +164,7 @@ export async function commandChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
-	await check('Export to PDF: a note (with its picture) printed to a PDF beside it, from the menus; AGLC4 with its footnotes', async () => {
+	await check('Export to PDF: a note (with its picture) printed to a PDF beside it, from the menus; AGLC4 with its footnotes, its menus offering only its own', async () => {
 		if (!app.host.app.printToPdf) return { skip: 'the host does not print to PDF' };
 		const problems: string[] = [];
 		// Two colours, 8×8: WebKit draws a one-colour picture as a filled box, not a picture.
@@ -174,7 +174,9 @@ export async function commandChecks(app: App, check: CheckFn): Promise<void> {
 		g.fillStyle = '#a00'; g.fillRect(0, 0, 8, 8); g.fillStyle = '#00a'; g.fillRect(0, 0, 4, 4);
 		const pngBytes = Uint8Array.from(atob(canvas.toDataURL('image/png').split(',')[1]!), (c) => c.charCodeAt(0));
 		const png = await vault.createBinary('PDF smoke/dot.png', pngBytes.buffer);
-		const note = await vault.create('PDF smoke/PDF smoke.md', '---\ncourse: Torts\n---\n\n# Duty of care\n\nSome **bold** text and a [[Welcome]] link.\n\n![[dot.png]]\n\n- [x] done\n- [ ] to do\n\n| a | b |\n| --- | --- |\n| 1 | 2 |\n');
+		// AGLC4 is off for this note, so its menus offer Reedlight's own export.
+		const note = await vault.create('PDF smoke/PDF smoke.md', '---\ncourse: Torts\naglc: false\n---\n\n# Duty of care\n\nSome **bold** text and a [[Welcome]] link.\n\n![[dot.png]]\n\n- [x] done\n- [ ] to do\n\n| a | b |\n| --- | --- |\n| 1 | 2 |\n');
+		await until(() => app.metadataCache.getFileCache(note)?.frontmatter?.aglc === false, 3000);
 		const leaf = workspace.getLeaf(false);
 		await leaf.openFile(note);
 		const view = leaf.view as MarkdownView;
@@ -183,7 +185,7 @@ export async function commandChecks(app: App, check: CheckFn): Promise<void> {
 		const r = leaf.tabHeaderEl.getBoundingClientRect();
 		leaf.tabHeaderEl.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 5, clientY: r.top + 5 }));
 		if (!titles().includes('Export to PDF')) problems.push(`tab menu: ${titles().join('|')}`);
-		if (!titles().includes('Export to PDF with AGLC4 footnotes')) problems.push('no AGLC4 PDF export in the tab menu');
+		if (titles().includes('Export to PDF with AGLC4 footnotes')) problems.push('AGLC4 exports offered in a note it is off for');
 		document.querySelectorAll('.menu').forEach((m) => m.remove());
 		const c = view.editor.cm.coordsAtPos(view.editor.cm.state.doc.length - 2);
 		if (c) view.editor.cm.contentDOM.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: c.left, clientY: c.top + 2 }));
@@ -228,7 +230,22 @@ export async function commandChecks(app: App, check: CheckFn): Promise<void> {
 			if (String.fromCharCode(...bytes.slice(0, 5)) !== '%PDF-') problems.push('AGLC4 export is not a PDF');
 		}
 		document.querySelectorAll('.menu, .modal-container').forEach((m) => m.remove());
+		// In an AGLC4 note, each menu has one PDF export: AGLC4's.
+		const essay = await vault.create('PDF smoke/AGLC4 essay.md', '---\naglc: true\n---\n\nA sentence.[^1]\n\n[^1]: A footnote.\n');
+		await until(() => app.metadataCache.getFileCache(essay)?.frontmatter?.aglc === true, 3000);
+		await leaf.openFile(essay);
+		const pdfs = () => titles().filter((t) => /PDF/.test(t));
+		const er = leaf.tabHeaderEl.getBoundingClientRect();
+		leaf.tabHeaderEl.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: er.left + 5, clientY: er.top + 5 }));
+		if (pdfs().join('|') !== 'Export to PDF with AGLC4 footnotes') problems.push(`AGLC4 tab menu: ${pdfs().join('|')}`);
+		document.querySelectorAll('.menu').forEach((m) => m.remove());
+		const ev = leaf.view as MarkdownView;
+		const ec = ev.editor.cm.coordsAtPos(ev.editor.cm.state.doc.line(5).from + 2);
+		if (ec) ev.editor.cm.contentDOM.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: ec.left, clientY: ec.top + 2 }));
+		if (pdfs().join('|') !== 'Export to PDF with AGLC4 footnotes') problems.push(`AGLC4 editor menu: ${pdfs().join('|')}`);
+		document.querySelectorAll('.menu').forEach((m) => m.remove());
 		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		await vault.delete(essay);
 		for (const p of ['PDF smoke/PDF smoke.pdf', 'PDF smoke/PDF smoke 2.pdf']) { const f = vault.getFileByPath(p); if (f) await vault.delete(f); }
 		await vault.delete(note);
 		await vault.delete(png);
