@@ -1,9 +1,8 @@
 import type { App } from './app';
-import { formatHotkey } from './keymap';
-import { Platform } from './util';
 import { Component } from './component';
 import { TFile } from './files';
 import { setIcon } from './icons';
+import { keycap } from './keycap';
 import type { Menu } from './ui';
 import type { WorkspaceLeaf } from './workspace-leaf';
 
@@ -185,7 +184,8 @@ export class EmptyView extends ItemView {
 			// The command's own hotkey (as changed in Settings › Hotkeys, and named for this system).
 			const cmd = this.app.commands.findCommand(command);
 			const key = cmd ? this.app.commands.hotkeysFor(cmd)[0] : undefined;
-			const a = actions.createDiv({ cls: 'empty-state-action', text: key ? `${label} (${formatHotkey(key, Platform)})` : label, attr: { role: 'button', tabindex: '0' } });
+			const a = actions.createDiv({ cls: 'empty-state-action', text: label, attr: { role: 'button', tabindex: '0' } });
+			if (key) keycap(a, key);
 			a.addEventListener('click', () => this.app.commands.executeCommandById(command));
 			a.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.app.commands.executeCommandById(command); } });
 		};

@@ -120,7 +120,7 @@ export async function previewChecks(app: App, check: CheckFn): Promise<void> {
 		cm.focus();
 		cm.dispatch({ selection: { anchor: cm.state.doc.length } });
 		await sleep(50);
-		const titles = () => [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].map((i) => i.textContent ?? '');
+		const titles = () => [...document.querySelectorAll<HTMLElement>('.menu .menu-item-title')].map((i) => i.textContent ?? '');
 		const close = async () => { document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); document.querySelectorAll('.menu').forEach((m) => m.remove()); await sleep(30); };
 		const problems: string[] = [];
 		const link = document.querySelector<HTMLElement>('.cm-lp-wikilink');
@@ -139,12 +139,12 @@ export async function previewChecks(app: App, check: CheckFn): Promise<void> {
 		cm.contentDOM.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: c.left, clientY: (c.top + c.bottom) / 2 }));
 		const t = titles();
 		for (const want of ['Bold', 'Italics', 'Highlight', 'Make a link', 'Cut', 'Copy']) if (!t.includes(want)) problems.push(`selection menu lacks ${want}: ${t.join('|')}`);
-		[...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent === 'Bold')?.click();
+		[...document.querySelectorAll<HTMLElement>('.menu .menu-item-title')].find((i) => i.textContent === 'Bold')?.click();
 		await sleep(50);
 		if (cm.state.doc.line(3).text !== 'Format **these words** please.') problems.push(`bold: ${cm.state.doc.line(3).text}`);
 		await close();
 		cm.contentDOM.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: c.left, clientY: (c.top + c.bottom) / 2 }));
-		[...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent === 'Undo')?.click();
+		[...document.querySelectorAll<HTMLElement>('.menu .menu-item-title')].find((i) => i.textContent === 'Undo')?.click();
 		await sleep(50);
 		if (cm.state.doc.line(3).text !== 'Format these words please.') problems.push(`undo: ${cm.state.doc.line(3).text}`);
 		await close();
@@ -173,9 +173,9 @@ export async function previewChecks(app: App, check: CheckFn): Promise<void> {
 			const wrap = document.querySelector<HTMLElement>('.cm-media-embed')!;
 			const r = wrap.getBoundingClientRect();
 			wrap.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 5, clientY: r.top + 5 }));
-			const t = [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].map((i) => i.textContent ?? '');
+			const t = [...document.querySelectorAll<HTMLElement>('.menu .menu-item-title')].map((i) => i.textContent ?? '');
 			for (const want of ['Open link', 'Rename file…', 'Show the embed\'s text', 'Remove embed']) if (!t.includes(want)) problems.push(`embed menu lacks ${want}: ${t.join('|')}`);
-			[...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent === 'Remove embed')?.click();
+			[...document.querySelectorAll<HTMLElement>('.menu .menu-item-title')].find((i) => i.textContent === 'Remove embed')?.click();
 			await sleep(50);
 			if (cm.state.doc.toString() !== 'Before\n\nAfter\n') problems.push(`removed: ${JSON.stringify(cm.state.doc.toString())}`);
 			document.querySelectorAll('.menu').forEach((m) => m.remove());

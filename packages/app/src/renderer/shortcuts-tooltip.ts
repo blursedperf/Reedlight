@@ -84,7 +84,7 @@ export class ShortcutsTooltip {
 			for (const item of g.items) {
 				const row = sec.createDiv({ cls: 'shortcuts-tooltip-row' });
 				row.createSpan({ cls: 'shortcuts-tooltip-label', text: item.label });
-				row.createEl('kbd', { cls: 'shortcuts-tooltip-key', text: item.keys });
+				row.createEl('kbd', { cls: 'shortcuts-tooltip-key keycap', text: item.keys });
 			}
 		}
 

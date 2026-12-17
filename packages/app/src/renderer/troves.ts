@@ -6,7 +6,7 @@
  * Templates: "Save this trove's planks as a template…" keeps its Jetty planks (`.reedlight/planks.json`) by name in the
  * app's settings; creating a trove then offers them after Legal and Generic.
  */
-import { type App, type HostBridge, Notice, type SearchResult, formatHotkey, setIcon } from '@reedlight/api';
+import { type App, type HostBridge, Notice, type SearchResult, setIcon, setTooltip } from '@reedlight/api';
 import type { Jetty } from './jetty/jetty';
 import { ConfirmModal, NameModal } from './dialogs';
 import { type TroveTemplate, MAX_TEMPLATES, describeTemplate, parsePlanksConfig, parseTemplates, templateFolders, withTemplate } from './jetty/planks-model';
@@ -303,10 +303,8 @@ export function registerTroves(app: App): void {
 	el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void showSwitcher(app); } });
 
 	// Settings, beside the trove's name: a gear that opens them (as Mod+, does).
-	const cmd = app.commands.findCommand('app:open-settings');
-	const key = cmd ? app.commands.hotkeysFor(cmd)[0] : undefined;
-	const label = key ? `Settings (${formatHotkey(key)})` : 'Settings';
-	const gear = createDiv({ cls: 'status-bar-item mod-clickable mod-settings', attr: { 'aria-label': label, title: label, role: 'button', tabindex: '0' } });
+	const gear = createDiv({ cls: 'status-bar-item mod-clickable mod-settings', attr: { role: 'button', tabindex: '0' } });
+	setTooltip(gear, 'Settings', { hotkey: app.commands.hotkeyFor('app:open-settings') });
 	el.after(gear);
 	setIcon(gear.createSpan({ cls: 'status-bar-item-icon' }), 'settings');
 	const open = () => app.setting.open();

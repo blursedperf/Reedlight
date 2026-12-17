@@ -587,7 +587,7 @@ export class Workspace extends Events {
 		if (leaf) this.setActiveLeaf(leaf, { focus: false });
 		const menu = new Menu();
 		const cmd = (title: string, icon: string, id: string, args: Record<string, unknown> = {}) =>
-			menu.addItem((i) => i.setTitle(title).setIcon(icon).onClick(() => { this.app.commands.executeCommandById(id, args); }));
+			menu.addItem((i) => i.setTitle(title).setIcon(icon).setHotkey(this.app.commands.hotkeyFor(id)).onClick(() => { this.app.commands.executeCommandById(id, args); }));
 		menu.addItem((i) => i.setTitle('New tab').setIcon('plus').onClick(() => { const l = this.createLeafInTabs(tabs); this.setActiveLeaf(l, { focus: true }); }));
 		if (this.closedTabs.length) cmd('Reopen closed tab', 'rotate-ccw', 'app:reopen-closed-tab');
 		menu.addSeparator();

@@ -211,31 +211,32 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 		if (link) { this.addLinkItems(menu, link); menu.addSeparator(); }
 		const sel = cm.state.selection.main;
 		const run = (id: string) => () => { cm.focus(); this.app.commands.executeCommandById(id); };
+		const key = (id: string) => this.app.commands.hotkeyFor(id);
 		if (!sel.empty) {
-			menu.addItem((i) => i.setTitle('Bold').setIcon('bold').setSection('format').onClick(run('editor:toggle-bold')));
-			menu.addItem((i) => i.setTitle('Italics').setIcon('italic').setSection('format').onClick(run('editor:toggle-italics')));
-			menu.addItem((i) => i.setTitle('Highlight').setIcon('highlighter').setSection('format').onClick(run('editor:toggle-highlight')));
-			menu.addItem((i) => i.setTitle('Strikethrough').setIcon('strikethrough').setSection('format').onClick(run('editor:toggle-strikethrough')));
-			menu.addItem((i) => i.setTitle('Inline code').setIcon('code').setSection('format').onClick(run('editor:toggle-code')));
-			menu.addItem((i) => i.setTitle('Make a link').setIcon('link').setSection('format').onClick(run('editor:insert-wikilink')));
+			menu.addItem((i) => i.setTitle('Bold').setIcon('bold').setSection('format').setHotkey(key('editor:toggle-bold')).onClick(run('editor:toggle-bold')));
+			menu.addItem((i) => i.setTitle('Italics').setIcon('italic').setSection('format').setHotkey(key('editor:toggle-italics')).onClick(run('editor:toggle-italics')));
+			menu.addItem((i) => i.setTitle('Highlight').setIcon('highlighter').setSection('format').setHotkey(key('editor:toggle-highlight')).onClick(run('editor:toggle-highlight')));
+			menu.addItem((i) => i.setTitle('Strikethrough').setIcon('strikethrough').setSection('format').setHotkey(key('editor:toggle-strikethrough')).onClick(run('editor:toggle-strikethrough')));
+			menu.addItem((i) => i.setTitle('Inline code').setIcon('code').setSection('format').setHotkey(key('editor:toggle-code')).onClick(run('editor:toggle-code')));
+			menu.addItem((i) => i.setTitle('Make a link').setIcon('link').setSection('format').setHotkey(key('editor:insert-wikilink')).onClick(run('editor:insert-wikilink')));
 			menu.addSeparator();
 		} else if (!link) {
-			menu.addItem((i) => i.setTitle('Insert link').setIcon('link').onClick(run('editor:insert-wikilink')));
+			menu.addItem((i) => i.setTitle('Insert link').setIcon('link').setHotkey(key('editor:insert-wikilink')).onClick(run('editor:insert-wikilink')));
 			menu.addSeparator();
 		}
 		const clip = this.app.host.clipboard;
-		menu.addItem((i) => i.setTitle('Undo').setIcon('undo-2').onClick(() => { undo(cm); cm.focus(); }));
-		menu.addItem((i) => i.setTitle('Redo').setIcon('redo-2').onClick(() => { redo(cm); cm.focus(); }));
+		menu.addItem((i) => i.setTitle('Undo').setHotkey('Mod+Z').setIcon('undo-2').onClick(() => { undo(cm); cm.focus(); }));
+		menu.addItem((i) => i.setTitle('Redo').setHotkey('Mod+Shift+Z').setIcon('redo-2').onClick(() => { redo(cm); cm.focus(); }));
 		menu.addSeparator();
-		menu.addItem((i) => i.setTitle('Cut').setIcon('scissors').setDisabled(sel.empty).onClick(() => {
+		menu.addItem((i) => i.setTitle('Cut').setHotkey('Mod+X').setIcon('scissors').setDisabled(sel.empty).onClick(() => {
 			clip.writeText(cm.state.sliceDoc(sel.from, sel.to));
 			cm.dispatch({ changes: { from: sel.from, to: sel.to }, userEvent: 'delete.cut' });
 		}));
-		menu.addItem((i) => i.setTitle('Copy').setIcon('copy').setDisabled(sel.empty).onClick(() => clip.writeText(cm.state.sliceDoc(sel.from, sel.to))));
-		menu.addItem((i) => i.setTitle('Paste').setIcon('clipboard').onClick(() => {
+		menu.addItem((i) => i.setTitle('Copy').setHotkey('Mod+C').setIcon('copy').setDisabled(sel.empty).onClick(() => clip.writeText(cm.state.sliceDoc(sel.from, sel.to))));
+		menu.addItem((i) => i.setTitle('Paste').setHotkey('Mod+V').setIcon('clipboard').onClick(() => {
 			void clip.readText().then((t) => { if (t) cm.dispatch(cm.state.replaceSelection(t)); });
 		}));
-		menu.addItem((i) => i.setTitle('Select all').setIcon('text-select').onClick(() => cm.dispatch({ selection: { anchor: 0, head: cm.state.doc.length } })));
+		menu.addItem((i) => i.setTitle('Select all').setHotkey('Mod+A').setIcon('text-select').onClick(() => cm.dispatch({ selection: { anchor: 0, head: cm.state.doc.length } })));
 		menu.addSeparator();
 		this.app.workspace.trigger('editor-menu', menu, this.editor, this);
 		menu.showAtMouseEvent(e);
@@ -250,9 +251,9 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 		const clip = this.app.host.clipboard;
 		const menu = new Menu();
 		const some = (one: string, many: string, n: number) => (n > 1 ? many : one);
-		menu.addItem((i) => i.setTitle('Cut').setIcon('scissors').onClick(() => { clip.writeText(cells.text()); cells.clear(); }));
-		menu.addItem((i) => i.setTitle('Copy').setIcon('copy').onClick(() => clip.writeText(cells.text())));
-		menu.addItem((i) => i.setTitle('Paste').setIcon('clipboard').onClick(() => { void clip.readText().then((t) => { if (t) cells.paste(t); }); }));
+		menu.addItem((i) => i.setTitle('Cut').setHotkey('Mod+X').setIcon('scissors').onClick(() => { clip.writeText(cells.text()); cells.clear(); }));
+		menu.addItem((i) => i.setTitle('Copy').setHotkey('Mod+C').setIcon('copy').onClick(() => clip.writeText(cells.text())));
+		menu.addItem((i) => i.setTitle('Paste').setHotkey('Mod+V').setIcon('clipboard').onClick(() => { void clip.readText().then((t) => { if (t) cells.paste(t); }); }));
 		menu.addItem((i) => i.setTitle(cells.block ? 'Clear cells' : 'Clear cell').setIcon('eraser').onClick(() => cells.clear()));
 		menu.addSeparator();
 		menu.addItem((i) => i.setTitle('Add a row above').setIcon('arrow-up').setDisabled(cells.header).onClick(() => cells.addRow(false)));
@@ -280,8 +281,8 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 		menu.addSeparator();
 		menu.addItem((i) => i.setTitle('Select the whole table').setIcon('table').onClick(() => cells.selectTable()));
 		menu.addItem((i) => i.setTitle('Delete table').setIcon('trash-2').setWarning(true).onClick(() => cells.deleteTable()));
-		menu.addItem((i) => i.setTitle('Undo').setIcon('undo-2').onClick(() => undo(cm)));
-		menu.addItem((i) => i.setTitle('Redo').setIcon('redo-2').onClick(() => redo(cm)));
+		menu.addItem((i) => i.setTitle('Undo').setHotkey('Mod+Z').setIcon('undo-2').onClick(() => undo(cm)));
+		menu.addItem((i) => i.setTitle('Redo').setHotkey('Mod+Shift+Z').setIcon('redo-2').onClick(() => redo(cm)));
 		menu.showAtMouseEvent(e);
 	}
 

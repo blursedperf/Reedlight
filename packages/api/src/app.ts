@@ -60,6 +60,12 @@ export class Commands {
 		return this.customKeys[cmd.id] ?? this.appKeys[cmd.id] ?? cmd.hotkeys ?? [];
 	}
 
+	/** A command's first hotkey, for showing beside it (a menu item, a tooltip), or null when it has none. */
+	hotkeyFor(id: string): Hotkey | null {
+		const cmd = this.commands[id];
+		return cmd ? this.hotkeysFor(cmd)[0] ?? null : null;
+	}
+
 	/** Whether the hotkeys were changed for every trove. */
 	isAppCustomised(id: string): boolean {
 		return id in this.appKeys;

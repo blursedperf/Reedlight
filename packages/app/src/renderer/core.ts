@@ -7,7 +7,7 @@ import type { EditorView } from '@codemirror/view';
 import { Vim } from '@replit/codemirror-vim';
 import {
 	type App, type AppConfig, type Command, type CommandContext, fontStack, TAbstractFile, WorkspaceLeaf, FuzzySuggestModal, type FuzzyMatch, MarkdownView, Notice, type Palette, Setting, SettingTab,
-	TFile, TFolder, canShare, shareFile, formatHotkey, getIconPacks, defaultJettyKey, physicalKey, setIcon, type Hotkey, type Modifier, Platform, Modal, SPELL_LANGUAGES, type Menu, type TableOp, tableHere, tableOp, wrapActiveTableCell, addProperty, HoverPreview, HOVER_DELAY, HOVER_DELAY_RANGE,
+	TFile, TFolder, canShare, shareFile, formatHotkey, installTooltips, getIconPacks, defaultJettyKey, physicalKey, setIcon, type Hotkey, type Modifier, Platform, Modal, SPELL_LANGUAGES, type Menu, type TableOp, tableHere, tableOp, wrapActiveTableCell, addProperty, HoverPreview, HOVER_DELAY, HOVER_DELAY_RANGE,
 	commandLabel, isRecordableHotkey, countWords, countableText, paletteAbout,
 } from '@reedlight/api';
 import { registerJetty } from './jetty';
@@ -446,7 +446,7 @@ class HotkeysTab extends SettingTab {
 		const clashes = keys.flatMap((k) => cmds.conflicts(k, cmd.id).map((c) => `${formatHotkey(k)} also runs “${c.name}”`));
 		row.setDesc(clashes.length ? clashes.join('; ') : 'Opens and closes the Jetty, in every trove.');
 		if (clashes.length) row.descEl.addClass('mod-warning');
-		for (const k of keys) row.controlEl.createSpan({ cls: 'hotkey-pill', text: formatHotkey(k) });
+		for (const k of keys) row.controlEl.createSpan({ cls: 'hotkey-pill keycap', text: formatHotkey(k) });
 		if (keys.length === 0) row.controlEl.createSpan({ cls: 'hotkey-none', text: 'No key' });
 		if (cmds.isAppCustomised(cmd.id) || cmds.isCustomised(cmd.id)) {
 			row.addExtraButton((b) => b.setIcon('rotate-ccw').setTooltip(`Back to ${formatHotkey(defaultJettyKey(Platform))}`).onClick(async () => {
@@ -485,7 +485,7 @@ class HotkeysTab extends SettingTab {
 			});
 			if (clashes.length) row.setDesc(clashes.join('; ')).descEl.addClass('mod-warning');
 			for (const [i, k] of keys.entries()) {
-				const pill = row.controlEl.createSpan({ cls: 'hotkey-pill', text: formatHotkey(k) });
+				const pill = row.controlEl.createSpan({ cls: 'hotkey-pill keycap', text: formatHotkey(k) });
 				const x = pill.createSpan({ cls: 'hotkey-pill-remove', attr: { 'aria-label': 'Remove', role: 'button', tabindex: '0' } });
 				setIcon(x, 'x');
 				const remove = async () => { await cmds.setHotkeys(cmd.id, keys.filter((_, j) => j !== i)); this.renderList(list); };
@@ -660,6 +660,8 @@ export function registerCore(app: App): { reveal(): void } {
 	Vim.defineEx('xit', 'x', () => { const v = vimView(); void v?.save().then(() => v.leaf.detach()); });
 	modeBadge(app);
 	wordCount(app);
+	// Reedlight's own tooltips, in place of the system's, for icon buttons and anything with a title.
+	installTooltips();
 
 	const add = (c: Command) => app.commands.addCommand(c);
 	const activeMarkdown = () => workspace.getActiveViewOfType(MarkdownView);

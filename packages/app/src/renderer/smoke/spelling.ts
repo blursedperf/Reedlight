@@ -87,7 +87,7 @@ export async function spellingChecks(app: App, check: CheckFn): Promise<void> {
 		const second = [...document.querySelectorAll('.cm-misspelled')].find((e) => e.textContent === 'mispelled');
 		if (!second) return `fixed=${fixed}; second mark missing`;
 		rightClick(second);
-		[...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent?.startsWith('Add “mispelled”'))?.click();
+		[...document.querySelectorAll<HTMLElement>('.menu .menu-item-title')].find((i) => i.textContent?.startsWith('Add “mispelled”'))?.click();
 		await sleep(150);
 		const gone = ![...document.querySelectorAll('.cm-misspelled')].some((e) => e.textContent === 'mispelled');
 		const saved = (await vault.adapter.read('.reedlight/dictionary.txt').catch(() => '')).includes('mispelled');
@@ -109,10 +109,10 @@ export async function spellingChecks(app: App, check: CheckFn): Promise<void> {
 		press(cm.contentDOM, { key: 'F10', shiftKey: true });
 		await sleep(60);
 		const menu = document.querySelector('.menu');
-		const items = [...menu?.querySelectorAll<HTMLElement>('.menu-item') ?? []].map((i) => i.textContent);
+		const items = [...menu?.querySelectorAll<HTMLElement>('.menu-item-title') ?? []].map((i) => i.textContent);
 		if (!items.includes('word')) problems.push(`no fix for the word at the cursor: ${items.join('|')}`);
 		const on = document.activeElement as HTMLElement | null;
-		if (!on?.matches('.menu-item') || on.textContent !== items[0]) problems.push(`the keyboard is on ${on?.className}, not the menu's first item`);
+		if (!on?.matches('.menu-item') || on.querySelector('.menu-item-title')?.textContent !== items[0]) problems.push(`the keyboard is on ${on?.className}, not the menu's first item`);
 		// ↓ to the fix wanted, and Enter.
 		for (let i = 0; i < 12 && (document.activeElement as HTMLElement | null)?.textContent !== 'word'; i++) { press(document.activeElement, { key: 'ArrowDown' }); await sleep(10); }
 		press(document.activeElement, { key: 'Enter' });
@@ -123,7 +123,7 @@ export async function spellingChecks(app: App, check: CheckFn): Promise<void> {
 		tab.focus();
 		press(tab, { key: 'ContextMenu' });
 		await sleep(60);
-		const tabItems = [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].map((i) => i.textContent ?? '');
+		const tabItems = [...document.querySelectorAll<HTMLElement>('.menu .menu-item-title')].map((i) => i.textContent ?? '');
 		if (!tabItems.some((t) => /close/i.test(t))) problems.push(`menu key on a tab: ${tabItems.join('|')}`);
 		press(document.activeElement, { key: 'Escape' });
 		await sleep(60);

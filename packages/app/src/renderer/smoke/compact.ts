@@ -76,7 +76,7 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 			if (title) {
 				const tr = title.getBoundingClientRect();
 				title.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: tr.left + 5, clientY: tr.top + 5 }));
-				const items = [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].map((i) => i.textContent ?? '');
+				const items = [...document.querySelectorAll<HTMLElement>('.menu .menu-item-title')].map((i) => i.textContent ?? '');
 				if (!items.some((t) => /^Close/.test(t))) problems.push(`the header title's menu: ${items.join('|')}`);
 				window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
 				document.querySelectorAll('.menu').forEach((m) => m.remove());

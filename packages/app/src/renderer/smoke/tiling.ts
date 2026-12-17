@@ -189,8 +189,8 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		for (const f of files.slice(1)) await workspace.getLeaf('tab').openFile(f);
 		await sleep(100);
 		const tabs = workspace.rootTabs()[0]!;
-		const titles = () => [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].map((i) => i.textContent ?? '');
-		const click = async (title: string) => { [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent === title)?.click(); await sleep(120); };
+		const titles = () => [...document.querySelectorAll<HTMLElement>('.menu .menu-item-title')].map((i) => i.textContent ?? '');
+		const click = async (title: string) => { [...document.querySelectorAll<HTMLElement>('.menu .menu-item-title')].find((i) => i.textContent === title)?.click(); await sleep(120); };
 		const rightClick = (el: HTMLElement) => { const r = el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 5, clientY: r.top + 5 })); };
 		const n = tabs.children.length;
 		// The first tab: close those to its right, after duplicating it and pinning the copy (pinned tabs stay).

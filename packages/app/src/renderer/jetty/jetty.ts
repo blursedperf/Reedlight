@@ -92,7 +92,7 @@ export class Jetty {
 		setIcon(this.handleIconEl, 'chevron-down');
 		handleBtn.createSpan({ text: 'Jetty' });
 		// Its key beside the word, so it is learnt by looking (the label already says it to a screen reader).
-		const handleKeyEl = handleBtn.createEl('kbd', { cls: 'jetty-handle-key', attr: { 'aria-hidden': 'true' } });
+		const handleKeyEl = handleBtn.createEl('kbd', { cls: 'jetty-handle-key keycap', attr: { 'aria-hidden': 'true' } });
 		const syncHandleTitle = () => {
 			const k = this.shortcutText();
 			handleBtn.title = k ? `Open or close the Jetty (${k})` : 'Open or close the Jetty';
@@ -1004,7 +1004,7 @@ export class Jetty {
 		const text = opt.createDiv({ cls: 'jetty-option-text' });
 		text.createDiv({ cls: 'jetty-option-title', text: title });
 		if (detail) appendMarked(text.createDiv({ cls: 'jetty-option-detail' }), detail, ranges ?? []);
-		if (hint) opt.createEl('kbd', { cls: 'jetty-option-hint', text: hint });
+		if (hint) opt.createEl('kbd', { cls: 'jetty-option-hint keycap', text: hint });
 		opt.addEventListener('mousemove', (e) => { if (pointerMoved(e) && this.selected !== i) this.select(i, false); });
 		opt.addEventListener('click', (e) => { this.select(i); this.choose(this.whereFor(e)); });
 		// Right-click: a result's actions as a menu (not in a list of actions, which is already one).

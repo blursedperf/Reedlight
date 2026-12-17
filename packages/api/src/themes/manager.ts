@@ -68,7 +68,7 @@ export function accentVars(hex: string): Record<string, string> | null {
  * (menus, suggestion lists, notices, hover previews, editor tooltips such as citation problems, hints). The app's
  * stylesheet lists the same ones (jetty.css, tokens.css); a unit test keeps them in step.
  */
-export const CHROME_SURFACES = ['.jetty', '.jetty-sidebar-rail', '.jetty-pinned-sidebar', '.modal', '.menu', '.suggestion-container', '.notice', '.hover-popover', '.cm-tooltip', '.jetty-hint', '.shortcuts-tooltip'] as const;
+export const CHROME_SURFACES = ['.jetty', '.jetty-sidebar-rail', '.jetty-pinned-sidebar', '.modal', '.menu', '.suggestion-container', '.notice', '.hover-popover', '.cm-tooltip', '.jetty-hint', '.shortcuts-tooltip', '.tooltip'] as const;
 /** Light mode's dark Jetty and floating surfaces (the app's stylesheet gives them their own dark tokens), unless they take the theme's colours. */
 const DARK_CHROME = `body.theme-light:not(.light-chrome) :is(${CHROME_SURFACES.join(', ')})`;
 /** In dark mode, where a dark palette's own chrome (Reedlight Night's timber) goes. */

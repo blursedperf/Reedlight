@@ -28,7 +28,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 	await studyCitationAndPlannerChecks(app, check);
 	await check('jetty: right-click a row or a result for its actions', async () => {
 		const problems: string[] = [];
-		const menuTitles = () => [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].map((i) => i.textContent ?? '');
+		const menuTitles = () => [...document.querySelectorAll<HTMLElement>('.menu .menu-item-title')].map((i) => i.textContent ?? '');
 		const closeMenu = async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await sleep(30); document.querySelectorAll('.menu').forEach((m) => m.remove()); };
 		ui()?.open({ query: 'Welcome' });
 		await sleep(200);
@@ -53,7 +53,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 10, clientY: r.top + 5 }));
 			const t = menuTitles();
 			if (!t.includes('Open to the right')) problems.push(`row menu: ${t.join('|')}`);
-			[...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent === 'Open')?.click();
+			[...document.querySelectorAll<HTMLElement>('.menu .menu-item-title')].find((i) => i.textContent === 'Open')?.click();
 			await sleep(150);
 			if (workspace.getActiveFile()?.path !== row.dataset.path) problems.push(`Open from the menu opened ${workspace.getActiveFile()?.path}`);
 			await closeMenu();

@@ -219,7 +219,7 @@ body.theme-dark, body.theme-light {
    (scripts/css-lint.mjs). Worked out again on each surface with colours of its own (the Jetty, dialogs, popups):
    a tint mixed on body would keep the page's accent there. */
 body.theme-dark, body.theme-light,
-.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip {
+.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip {
 	--rl-blue-wash: rgba(var(--rl-blue-rgb), 0.12);        /* a chosen chip, a time block, the current day */
 	--rl-blue-wash-strong: rgba(var(--rl-blue-rgb), 0.2);  /* the same, pointed at or pressed */
 	--rl-blue-line: rgba(var(--rl-blue-rgb), 0.35);        /* the edge of something chosen */

@@ -179,7 +179,7 @@ export async function commandChecks(app: App, check: CheckFn): Promise<void> {
 		await leaf.openFile(note);
 		const view = leaf.view as MarkdownView;
 		// The menus offer it: the tab's, the editor's, the Jetty's note actions.
-		const titles = () => [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].map((i) => i.textContent ?? '');
+		const titles = () => [...document.querySelectorAll<HTMLElement>('.menu .menu-item-title')].map((i) => i.textContent ?? '');
 		const r = leaf.tabHeaderEl.getBoundingClientRect();
 		leaf.tabHeaderEl.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 5, clientY: r.top + 5 }));
 		if (!titles().includes('Export to PDF')) problems.push(`tab menu: ${titles().join('|')}`);
@@ -189,7 +189,7 @@ export async function commandChecks(app: App, check: CheckFn): Promise<void> {
 		if (c) view.editor.cm.contentDOM.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: c.left, clientY: c.top + 2 }));
 		if (!titles().includes('Export to PDF')) problems.push(`editor menu: ${titles().join('|')}`);
 		// Exporting from the editor's menu writes "PDF smoke.pdf" beside the note.
-		[...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent === 'Export to PDF')?.click();
+		[...document.querySelectorAll<HTMLElement>('.menu .menu-item-title')].find((i) => i.textContent === 'Export to PDF')?.click();
 		const pdfPath = 'PDF smoke/PDF smoke.pdf';
 		if (!(await until(() => !!vault.getFileByPath(pdfPath), 15000))) problems.push('no PDF written');
 		else {

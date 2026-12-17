@@ -227,4 +227,27 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		return (hasCompact && compactPad === '4px' && hasSpacious && spaciousPad === '12px')
 			|| `compact=${compactPad}(${hasCompact}) spacious=${spaciousPad}(${hasSpacious})`;
 	});
+
+	await check("tooltips: an icon button shows Reedlight's own, in the Jetty's colours, with its key; never the system's", async () => {
+		const point = (el: Element) => el.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+		const gear = document.querySelector<HTMLElement>('.status-bar-item.mod-settings');
+		if (!gear) return 'no settings gear';
+		point(gear);
+		await sleep(650);
+		const tip = document.querySelector<HTMLElement>('.tooltip');
+		const text = tip?.querySelector('.tooltip-text')?.textContent;
+		const key = tip?.querySelector('.keycap')?.textContent;
+		const titled = !!gear.getAttribute('title');
+		// A title set the old way is taken over the first time the pointer comes to it.
+		const back = document.querySelector<HTMLElement>('.view-header .view-action');
+		back?.setAttribute('title', 'Back');
+		if (back) point(back);
+		await sleep(650);
+		const second = document.querySelector('.tooltip .tooltip-text')?.textContent;
+		const backTitled = back?.hasAttribute('title');
+		document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+		const gone = !document.querySelector('.tooltip');
+		return (text === 'Settings' && !!key && !titled && second === 'Back' && !backTitled && gone)
+			|| `text=${text} key=${key} titled=${titled} second=${second} backTitled=${backTitled} gone=${gone}`;
+	});
 }

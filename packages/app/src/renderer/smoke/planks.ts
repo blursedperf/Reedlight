@@ -571,12 +571,12 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		// Context menu: right-aligning column 0 updates alignment visibly in Live Preview right away.
 		cellAt(0, 0)?.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 10, clientY: 10, button: 2 }));
 		await sleep(50);
-		[...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent === 'Align right')?.click();
+		[...document.querySelectorAll<HTMLElement>('.menu .menu-item-title')].find((i) => i.textContent === 'Align right')?.click();
 		await sleep(80);
 		if (cellAt(0, 0)?.style.textAlign !== 'right') problems.push(`align menu did not redraw: ${cellAt(0, 0)?.style.textAlign}`);
 		cellAt(0, 0)?.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 10, clientY: 10, button: 2 }));
 		await sleep(50);
-		[...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent === 'Align left')?.click();
+		[...document.querySelectorAll<HTMLElement>('.menu .menu-item-title')].find((i) => i.textContent === 'Align left')?.click();
 		await sleep(60);
 		// Shift+Enter inserts <br> in Markdown; formatting shortcut wraps selection in cell.
 		focusIn(cellAt(0, 0)); await sleep(40);
@@ -680,7 +680,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		mouse('mousedown', cellAt(0, 0), { button: 2, buttons: 2 });
 		cellAt(0, 0)?.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 10, clientY: 10, button: 2 }));
 		await sleep(50);
-		[...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent === 'Select the whole table')?.click();
+		[...document.querySelectorAll<HTMLElement>('.menu .menu-item-title')].find((i) => i.textContent === 'Select the whole table')?.click();
 		await sleep(30);
 		key('Backspace');
 		await sleep(80);

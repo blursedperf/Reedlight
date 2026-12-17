@@ -117,7 +117,7 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		const kind = async (k: string, to: string) => {
 			row(k)?.querySelector<HTMLElement>('.metadata-property-type')?.click();
 			await sleep(80);
-			const item = [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent === to);
+			const item = [...document.querySelectorAll<HTMLElement>('.menu .menu-item-title')].find((i) => i.textContent === to);
 			if (!item) { problems.push(`no "${to}" in the kind menu`); document.querySelector('.menu')?.remove(); return; }
 			item.click();
 			await sleep(120);

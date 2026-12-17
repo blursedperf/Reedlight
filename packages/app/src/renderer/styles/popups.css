@@ -94,6 +94,10 @@ input.prompt-input:focus { box-shadow: none; }
 	cursor: var(--cursor);
 }
 .menu-item-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The key for an item, at its right: muted until the item is pointed at. */
+.menu-item-hotkey { margin-left: var(--space-4); color: var(--text-muted); background: transparent; border-color: var(--rl-hairline); box-shadow: none; }
+.menu-item:is(:hover, :focus, :focus-visible) .menu-item-hotkey { color: var(--rl-blue-text); background: var(--rl-blue-wash); border-color: var(--rl-blue-line); }
+.is-compact .menu-item-hotkey { display: none; }
 .menu-item.is-label { cursor: default; pointer-events: none; font-size: var(--text-xs); font-weight: var(--font-semibold); color: var(--text-faint); }
 .menu.mod-no-icon .menu-item-icon { display: none; }
 .menu-item:hover, .menu-item:focus-visible, .menu-item:focus {
@@ -143,6 +147,15 @@ input.prompt-input:focus { box-shadow: none; }
 .menu-item.is-warning .menu-item-icon { color: inherit; }
 .menu-item-icon .svg-icon { width: var(--icon-md); height: var(--icon-md); }
 .menu-separator { height: 1px; margin: var(--space-1) var(--space-2); background: var(--rl-border-subtle); }
+
+/* Reedlight's tooltip (tooltip.ts): a control's name, and its key, in the Jetty's colours. */
+.tooltip {
+	position: fixed; z-index: 300; display: flex; align-items: center; gap: var(--space-2); max-width: 320px;
+	padding: var(--space-1) var(--space-2); font-family: var(--font-chrome); font-size: var(--text-xs); line-height: 1.4; color: var(--text-normal);
+	background: var(--rl-bg-alt); border: var(--border-width) solid var(--rl-line); border-radius: var(--radius-m); box-shadow: var(--rl-shadow-sm);
+	pointer-events: none; white-space: normal;
+}
+@media (prefers-reduced-motion: no-preference) { .tooltip { animation: fade-in 90ms ease-out; } }
 
 /* Notices sit at the bottom right, above the modeline, clear of toolbars. */
 .notice-container { position: fixed; right: var(--space-3); bottom: calc(var(--status-bar-effective) + var(--space-3)); z-index: 200; display: flex; flex-direction: column-reverse; align-items: flex-end; gap: var(--space-2); pointer-events: none; }

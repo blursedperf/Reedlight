@@ -1,5 +1,6 @@
 import type { App } from './app';
 import { Component } from './component';
+import { type KeyLike, keycap } from './keycap';
 import { setIcon } from './icons';
 import { fuzzyScore, pointerMoved } from './util';
 
@@ -349,6 +350,12 @@ export class MenuItem {
 		return this;
 	}
 	setWarning(warning: boolean): this { this.dom.toggleClass('is-warning', warning); return this; }
+	/** The key that does the same, shown as a keycap at the item's right (a Hotkey, or a string such as "Mod+Z"); null for none. */
+	setHotkey(keys: KeyLike | null): this {
+		this.dom.querySelector('.menu-item-hotkey')?.remove();
+		if (keys) keycap(this.dom, keys, 'menu-item-hotkey');
+		return this;
+	}
 	setSection(section: string): this { this.section = section; return this; }
 	onClick(cb: (evt: MouseEvent | KeyboardEvent) => unknown): this { this.handler = cb; return this; }
 }
