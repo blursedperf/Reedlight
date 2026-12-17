@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.4.0
 
 - **The Trove plank is your notes and files.** Pinned and recent notes, then every file and folder. The trove's name at
   the top (and at the bottom left of the window) opens the **trove menu**: switch trove, a new trove, the trove folder,

@@ -77,7 +77,7 @@ export { VIDEO_EXTENSIONS, AUDIO_EXTENSIONS, mediaKind, isMedia, parseTimestamp,
 export { IMAGE_EXTENSIONS, isImage, attachmentFolder, availablePath, saveAttachment, attachFiles, embedMarkdown } from './attachments';
 
 /** This API's version. */
-export const apiVersion = '2.3.0';
+export const apiVersion = '2.4.0';
 export { type Table, type Align, parseTable, formatTable, addRow, addColumn, deleteRow, deleteColumn, moveRow, moveColumn, duplicateRow, sortByColumn, tableAt, allTables } from './tables';
 export { type TableCells, tableCellsAt, wrapActiveTableCell } from './tables-editor';
 export { type TableOp, tableOp, tableHere } from './tables-ops';
