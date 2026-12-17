@@ -27,6 +27,9 @@ const CONTROL = 'button, [role="button"], [role="tab"], [role="radio"], .clickab
 
 /** The text a tooltip would show for an element, or null for none. */
 function tipFor(el: HTMLElement): string | null {
+	// A button showing its label needs no tooltip, unless there is a key to show (a toolbar button with its label hidden when narrow).
+	const shown = el.querySelector<HTMLElement>(':scope > .toolbar-button-label');
+	if (shown && shown.offsetWidth > 0 && !el.dataset.tooltipKey) return null;
 	if (el.dataset.tooltip) return el.dataset.tooltip;
 	const title = el.getAttribute('title');
 	if (title) {

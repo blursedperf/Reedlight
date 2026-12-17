@@ -1,14 +1,10 @@
 /* ------------------------------------------------------------------ embeds */
 .cm-image-embed { padding: var(--space-2) 0; }
 .cm-image-embed img, .markdown-rendered img.image-embed { display: block; max-width: 100%; max-height: 70vh; border-radius: var(--radius-s); }
-/* PDFs in a tab (pdf/view.ts): a toolbar, then pages on a scrolling backdrop. */
+/* PDFs in a tab (pdf/view.ts): pages on a scrolling backdrop, under the toolbar on the header line. */
 .pdf-view { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
-.pdf-toolbar { display: flex; align-items: center; gap: var(--space-1); min-height: var(--subheader-band); padding: var(--space-1) var(--space-2); border-bottom: var(--border-width) solid var(--rl-hairline); font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-muted); white-space: nowrap; overflow-x: auto; scrollbar-width: none; container-type: inline-size; }
-.pdf-toolbar::-webkit-scrollbar { display: none; }
-.is-touch .pdf-toolbar .clickable-icon, .is-touch .pdf-find .clickable-icon { min-width: 36px; min-height: 36px; }
-/* In a narrow pane the page count and zoom percentage give way; the page box and buttons stay. */
-@container (max-width: 360px) { .pdf-page-count, .pdf-zoom { display: none; } }
-.pdf-toolbar-spacer { flex: 1; }
+/* The toolbar is the shared one, on the header line; in a narrow pane the page count and zoom percentage give way. */
+@container view-toolbar (max-width: 360px) { .pdf-page-count, .pdf-zoom { display: none; } }
 .pdf-page-input { width: 4.5em; text-align: center; font-variant-numeric: tabular-nums; }
 .pdf-zoom { min-width: 3.5em; text-align: center; font-variant-numeric: tabular-nums; }
 .pdf-find { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); background: var(--rl-base0); border-bottom: var(--border-width) solid var(--rl-hairline); }

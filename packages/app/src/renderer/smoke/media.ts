@@ -1,5 +1,5 @@
 /** Smoke checks: attachments and embeds: pictures, files, recordings and PDFs. */
-import { type App, MarkdownView } from '@reedlight/api';
+import { type App, MarkdownView, Segments } from '@reedlight/api';
 import { type CheckFn, silentWav, sleep, tinyPdf, until } from './harness';
 
 /** Attachments and embeds: pictures, files, recordings and PDFs. */
@@ -188,6 +188,13 @@ export async function mediaChecks(app: App, check: CheckFn): Promise<void> {
 		if (doc.label(2) !== '12') problems.push(`page 2 is labelled ${doc.label(2)}`);
 		// Beside the note; on a narrow window (one pane at a time) a tab of its own, the note still open in another.
 		if ((leaf.parent === noteLeaf.parent && !workspace.singlePane) || leaf === noteLeaf || (noteLeaf.view as MarkdownView).file !== note) problems.push('the PDF did not open beside the note');
+		// Its toolbar is the shared one, on the header line under the tab: no title repeating the tab, no second row.
+		const header = leaf.view.containerEl.querySelector('.view-header');
+		const bar = header?.querySelector('.view-toolbar.pdf-toolbar');
+		if (!bar || !header?.classList.contains('has-toolbar') || getComputedStyle(header.querySelector('.view-header-title')!).display !== 'none') problems.push('the PDF toolbar is not on the header line');
+		if (view.contentEl.querySelector('.view-toolbar, .pdf-toolbar')) problems.push('the PDF has a second toolbar row');
+		const unnamed = [...bar?.querySelectorAll('button') ?? []].filter((b) => !b.getAttribute('aria-label'));
+		if (unnamed.length) problems.push(`${unnamed.length} toolbar buttons have no name`);
 		const textLayer = () => view.contentEl.querySelector<HTMLElement>('.pdf-page[data-page="2"] .textLayer');
 		if (!(await until(() => (textLayer()?.textContent ?? '').includes('duty of care'), 8000))) problems.push(`no text layer: ${textLayer()?.textContent}`);
 		// The page is drawn: some pixels of its canvas are dark (the text).
@@ -269,6 +276,30 @@ export async function mediaChecks(app: App, check: CheckFn): Promise<void> {
 		await vault.delete(pdf);
 		return problems.length === 0 || problems.join('; ');
 	});
+	await check('segments: one choice of several; ← → and Home/End choose and move, one Tab stop on the chosen one', async () => {
+		const host = document.body.createDiv();
+		const chosen: string[] = [];
+		const seg = new Segments(host, { label: 'View', value: 'week', options: [{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }], onChange: (v) => { chosen.push(v); } });
+		const button = (v: string) => host.querySelector<HTMLElement>(`.segment[data-value="${v}"]`)!;
+		const key = (el: HTMLElement, k: string) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+		const stops = () => [...host.querySelectorAll<HTMLElement>('.segment')].filter((b) => b.tabIndex === 0).map((b) => b.dataset.value).join();
+		const first = stops();
+		key(button('week'), 'ArrowRight');
+		const right = seg.value;
+		const focused = document.activeElement === button('month');
+		key(button('month'), 'ArrowRight');
+		const wrapped = seg.value;
+		key(button('day'), 'End');
+		button('day').click();
+		const checked = button('day').getAttribute('aria-checked');
+		seg.setValue('week');
+		const quiet = chosen.length;
+		const last = stops();
+		host.remove();
+		return (first === 'week' && right === 'month' && focused && wrapped === 'day' && checked === 'true' && chosen.join() === 'month,day,month,day' && quiet === 4 && last === 'week')
+			|| `first=${first} right=${right} focused=${focused} wrapped=${wrapped} checked=${checked} chosen=${chosen.join()} quiet=${quiet} last=${last}`;
+	});
+
 	await check('PDFs in a note: ![[x.pdf#page=2]] shows its pages from page 2, in live preview and reading view; a click on a page opens it there beside the note', async () => {
 		const problems: string[] = [];
 		const pdf = await vault.createBinary('Embedded v Case.pdf', tinyPdf(['Page one of the judgment', 'The duty of care is owed to the neighbour', 'Page three'], 11));

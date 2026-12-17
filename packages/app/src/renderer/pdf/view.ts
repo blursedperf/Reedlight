@@ -5,7 +5,7 @@
  *
  * pdf.js lives in its own module (engine.ts), loaded the first time a PDF opens.
  */
-import { type App, FileView, MarkdownView, Menu, Notice, Platform, formatHotkey, type TFile, type ViewStateResult, type WorkspaceLeaf, setIcon } from '@reedlight/api';
+import { type App, FileView, MarkdownView, Menu, Notice, Platform, formatHotkey, type TFile, Toolbar, type ViewStateResult, type WorkspaceLeaf, setIcon } from '@reedlight/api';
 import type * as Engine from './engine';
 import { cleanSelection, pageFromSubpath, paragraphFromSelection } from './text';
 
@@ -42,13 +42,11 @@ export class PdfView extends FileView {
 	constructor(leaf: WorkspaceLeaf) {
 		super(leaf);
 		this.contentEl.addClass('pdf-view');
-		this.toolbarEl = this.contentEl.createDiv({ cls: 'pdf-toolbar' });
-		const button = (icon: string, title: string, run: () => void) => {
-			const b = this.toolbarEl.createEl('button', { cls: 'clickable-icon', attr: { type: 'button', 'aria-label': title, title } });
-			setIcon(b, icon);
-			b.addEventListener('click', run);
-			return b;
-		};
+		// On the line under the tabs (the shared toolbar): pages at the left, finding and zoom at the right.
+		const bar = this.addToolbar('PDF');
+		this.toolbarEl = bar.el;
+		this.toolbarEl.addClass('pdf-toolbar');
+		const button = (icon: string, label: string, run: () => void) => bar.addButton({ icon, label, iconOnly: true, onClick: run });
 		button('chevron-up', 'Previous page', () => this.goTo((this.handle?.page ?? 1) - 1));
 		button('chevron-down', 'Next page', () => this.goTo((this.handle?.page ?? 1) + 1));
 		this.pageInput = this.toolbarEl.createEl('input', { cls: 'pdf-page-input', attr: { type: 'text', 'aria-label': 'Page', inputmode: 'numeric' } });
@@ -58,12 +56,12 @@ export class PdfView extends FileView {
 			this.goToLabel(this.pageInput.value);
 		});
 		this.pageInput.addEventListener('blur', () => this.showPage());
-		this.countEl = this.toolbarEl.createSpan({ cls: 'pdf-page-count' });
-		this.toolbarEl.createDiv({ cls: 'pdf-toolbar-spacer' });
+		this.countEl = bar.addText('', 'pdf-page-count');
+		bar.addSpacer();
 		button('search', 'Find in PDF', () => this.openFind());
 		this.invertBtn = button('contrast', 'Invert page colours for dark reading', () => this.toggleInvert());
 		button('zoom-out', 'Zoom out', () => this.zoom(-1));
-		this.zoomEl = this.toolbarEl.createSpan({ cls: 'pdf-zoom' });
+		this.zoomEl = bar.addText('', 'pdf-zoom');
 		button('zoom-in', 'Zoom in', () => this.zoom(1));
 		button('move-horizontal', 'Fit the width', () => this.handle?.setScale('fit'));
 
@@ -325,8 +323,7 @@ export class PdfView extends FileView {
 
 	private applyInvert(on = !!this.app.config.pdfDarkPages): void {
 		this.bodyEl.toggleClass('is-inverted', on);
-		this.invertBtn.toggleClass('is-active', on);
-		this.invertBtn.setAttr('aria-pressed', String(on));
+		Toolbar.setPressed(this.invertBtn, on);
 	}
 
 	openFind(): void {

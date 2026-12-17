@@ -47,6 +47,7 @@ export { AskModal, ask, addChoices, type AskOptions, type Choice } from './confi
 export { Plugin, commandLabel, type Command, type CommandContext, type Hotkey, type Modifier, type PluginManifest } from './plugin';
 export { type KeyLike, keyText, keycap } from './keycap';
 export { installTooltips, setTooltip } from './tooltip';
+export { Toolbar, Segments, type ToolbarButtonOptions, type SegmentOption, type SegmentsOptions } from './toolbar';
 export { type KeyContext, hotkeyString, eventString, isRecordableHotkey, parseHotkey, physicalKey, reservedFor, defaultJettyKey, defaultJettyModeKey } from './keymap';
 export { parsePrefix, isPluginPrefix, caseNameAt, inFootnote, contextPlank, groupResults, mergeResults, consolidateNoteHits, clampHeight, JETTY_PREFIXES, type ConsolidatedNoteHit, type ConsolidateNoteInput } from './jetty-logic';
 export { SearchIndex, tokenize, parseTextQuery, type TextQuery, type TextHit, type NameHit, type HeadingHit, type RankContext, type IndexedHeading } from './search-index';

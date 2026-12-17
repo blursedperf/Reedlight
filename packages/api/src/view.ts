@@ -3,6 +3,7 @@ import { Component } from './component';
 import { TFile } from './files';
 import { setIcon } from './icons';
 import { keycap } from './keycap';
+import { Toolbar } from './toolbar';
 import type { Menu } from './ui';
 import type { WorkspaceLeaf } from './workspace-leaf';
 
@@ -71,6 +72,17 @@ export abstract class ItemView extends View {
 		this._titleEl = this._headerEl.createDiv({ cls: 'view-header-title' });
 		this._actionsEl = this._headerEl.createDiv({ cls: 'view-actions' });
 		this.contentEl = this.containerEl.createDiv({ cls: 'view-content' });
+	}
+
+	/** The view's toolbar, on the line under the tabs in place of a title (made the first time it is asked for). */
+	toolbar: Toolbar | null = null;
+	addToolbar(label = this.getDisplayText()): Toolbar {
+		if (!this.toolbar) {
+			this.toolbar = new Toolbar(null, label);
+			this._headerEl.addClass('has-toolbar');
+			this._headerEl.insertBefore(this.toolbar.el, this._actionsEl);
+		}
+		return this.toolbar;
 	}
 
 	addAction(icon: string, title: string, callback: (evt: MouseEvent) => unknown): HTMLElement {
