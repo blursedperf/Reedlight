@@ -28,9 +28,13 @@
 .is-compact .jetty-handle, .is-compact .jetty-hint { display: none; }
 .is-compact .compact-jetty-button {
 	display: flex; align-items: center; justify-content: center; gap: var(--space-2); flex-shrink: 0;
-	min-height: calc(48px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); margin: 0; border: none; border-top: var(--border-width) solid var(--rl-border-subtle); border-radius: 0; box-shadow: none;
-	font-family: var(--font-chrome); font-size: var(--text-lg); color: var(--rl-blue-text); background: var(--rl-chrome);
+	min-height: calc(48px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); margin: 0; border: none; border-radius: 0; box-shadow: none;
+	/* In the palette's Jetty button colours, as the desktop's Jetty button (Reedlight's is timber): the sheet rises from it. */
+	border-top: var(--border-width) solid var(--rl-jetty-button-line, var(--rl-border-subtle));
+	font-family: var(--font-chrome); font-size: var(--text-lg);
+	color: var(--rl-jetty-button-fg, var(--rl-blue-text)); background: var(--rl-jetty-button, var(--rl-chrome));
 }
+.is-compact .compact-jetty-button:active { background: var(--rl-jetty-button-hover, var(--rl-chrome-hover)); }
 .compact-jetty-icon { display: flex; }
 .compact-jetty-grab { display: none; }
 .is-compact .jetty.is-peek, .is-compact .jetty.is-pinned, .is-compact .jetty.is-sidebar {
