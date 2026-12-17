@@ -2,8 +2,7 @@
 import { type App, MarkdownView, Platform, saveAttachment, type TFile, topModal, WorkspaceTabs } from '@reedlight/api';
 import { isExampleTrove, runExampleCheck } from '../example-check';
 import { enableSuitePlugins, sleep, until } from './harness';
-import { stashesStore } from '../stashes-store';
-import { revealInStashes } from '../jetty/planks/stashes';
+import { revealInTroveFiles } from '../jetty/planks/trove';
 import { applyKeyboard } from '../layout-mode';
 import { LongPress } from '../long-press';
 
@@ -228,14 +227,6 @@ export async function runShots(app: App): Promise<void> {
 	await app.vault.createFolder('Torts/Negligence').catch(() => undefined);
 	await app.vault.create('Torts/Negligence/Week 2 duty.md', '').catch(() => undefined);
 	await app.vault.create('Torts/Negligence/Week 10 breach.md', '').catch(() => undefined);
-	(app.workspace as unknown as { getActiveFile(): unknown });
-	dp.showPlank('core:stashes');
-	await sleep(150);
-	[...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((r) => r.textContent?.startsWith('Torts'))?.click();
-	await sleep(100);
-	[...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((r) => r.textContent?.startsWith('Negligence'))?.click();
-	await sleep(150);
-	await shot('31-jetty-stashes');
 	dp.showPlank('core:trove');
 	await sleep(150);
 	await shot('32-jetty-trove');
@@ -272,7 +263,7 @@ export async function runShots(app: App): Promise<void> {
 	jetty.open({ query: '?' });
 	await shot('35-jetty-cheat-sheet');
 	jetty.close(true);
-	// Locking: the Security settings page, Stashes with a locked note, and the unlock dialog.
+	// Locking: the Security settings page, Trove with a locked note, and the unlock dialog.
 	// Live preview: only what the cursor touches shows its Markdown; lists laid out as in reading view.
 	{
 		const note = await app.vault.create('Lists and formatting.md', [
@@ -510,14 +501,13 @@ export async function runShots(app: App): Promise<void> {
 	const matter = await app.vault.create('Torts/Negligence/Client matter.md', '# Client matter\n\nPrivate.\n');
 	await app.lock.lockNote(matter);
 	await app.lock.lock();
-	// Stashes lists marked folders: mark the stash and topic the locked note is in.
-	await stashesStore(app).replace({ Torts: 'stash', 'Torts/Negligence': 'topic' });
-	revealInStashes('Torts/Negligence');
+	// Trove › Files, opened to the folder the locked note is in.
+	revealInTroveFiles('Torts/Negligence');
 	document.querySelectorAll('.notice').forEach((n) => n.detach());
-	jetty.open({ plank: 'core:stashes' });
+	jetty.open({ plank: 'core:trove' });
 	await sleep(150);
 	[...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((r) => r.textContent?.startsWith('Client matter'))?.scrollIntoView({ block: 'center' });
-	await shot('37-stashes-locked-note');
+	await shot('37-trove-locked-note');
 	jetty.close(true);
 	void app.lock.requestUnlock();
 	await sleep(150);
@@ -552,10 +542,10 @@ async function runPhoneShots(app: App): Promise<void> {
 	await sleep(250);
 	(document.activeElement as HTMLElement | null)?.blur();
 	await shot('02-phone-jetty');
-	jetty.open({ plank: 'core:stashes' });
+	jetty.open({ plank: 'core:trove' });
 	await sleep(250);
 	(document.activeElement as HTMLElement | null)?.blur();
-	await shot('03-phone-jetty-stashes');
+	await shot('03-phone-jetty-trove');
 	jetty.close(true);
 	// Writing: the keyboard's room at the foot, the toolbar on it.
 	const view = workspace.getActiveViewOfType(MarkdownView);
@@ -592,7 +582,7 @@ async function runPhoneShots(app: App): Promise<void> {
 
 /**
  * The App Store's screenshots (iPhone and iPad, npm run shots:store -w @reedlight/ios): a small law trove (Torts as a
- * stash, a case brief, an outline with flashcards, the AGLC4 example essay) shown at its best, in light mode. Each
+ * folder, a case brief, an outline with flashcards, the AGLC4 example essay) shown at its best, in light mode. Each
  * screen is taken at the store's sizes by the native test; nothing here is compared with references.
  */
 async function runStoreShots(app: App): Promise<void> {
@@ -605,9 +595,8 @@ async function runStoreShots(app: App): Promise<void> {
 	await app.setConfig('theme', 'light');
 	jetty.dismissHint();
 
-	// A stash, a topic, a case brief and an outline with flashcards.
+	// Folders, a case brief and an outline with flashcards.
 	for (const f of ['Torts', 'Torts/Negligence']) if (!vault.getFolderByPath(f)) await vault.createFolder(f);
-	await stashesStore(app).replace({ Torts: 'stash', 'Torts/Negligence': 'topic' });
 	const brief = await vault.create('Torts/Negligence/Donoghue v Stevenson.md', [
 		'---', 'type: case-brief', 'court: House of Lords', 'year: 1932', 'tags:', '  - negligence', '  - duty-of-care', '---',
 		'## Facts', '', 'Mrs Donoghue drank ginger beer, bought for her by a friend, from an opaque bottle. The decomposed remains of a snail were in it, and she fell ill.', '',
@@ -637,11 +626,12 @@ async function runStoreShots(app: App): Promise<void> {
 	await sleep(400);
 	blur();
 	await shot('01-store-case-brief');
-	// 2. The Jetty: stashes and topics, and their notes.
-	jetty.open({ plank: 'core:stashes' });
+	// 2. The Jetty: the trove's notes and folders.
+	revealInTroveFiles('Torts/Negligence');
+	jetty.open({ plank: 'core:trove' });
 	await sleep(400);
 	blur();
-	await shot('02-store-stashes');
+	await shot('02-store-trove');
 	jetty.close(true);
 	// 3. Citations: the essay's authorities.
 	if (essay) await workspace.getLeaf(false).openFile(essay);

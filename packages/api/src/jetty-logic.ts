@@ -52,7 +52,7 @@ export function contextPlank(line: string, ch: number): { plank: 'authorities'; 
 }
 
 /** Group heading order for the unprefixed search. Other types follow, alphabetically. */
-const TYPE_ORDER = ['In the Jetty', 'In Stashes', 'Prefixes', 'Recently used', 'Notes', 'Folders', 'Headings', 'Authorities', 'In notes', 'Commands', 'Tags', 'Settings', 'Search', 'Jetty', 'Edit', 'View', 'Layout', 'Trove', 'App', 'Shortcuts', 'New note'];
+const TYPE_ORDER = ['In the Jetty', 'In Trove', 'Prefixes', 'Recently used', 'Notes', 'Folders', 'Headings', 'Authorities', 'In notes', 'Commands', 'Tags', 'Settings', 'Search', 'Jetty', 'Edit', 'View', 'Layout', 'Trove', 'App', 'Shortcuts', 'New note'];
 
 /**
  * Results grouped by type, best first within a group, groups in a fixed order; `perGroup` limits each

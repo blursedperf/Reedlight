@@ -14,7 +14,7 @@ describe('trove layouts', () => {
 	it('Generic: Trove, Daily, Tasks, Properties and Layout, the rest hidden; it reads back as written', () => {
 		const g = genericPlanks();
 		expect(g.order).toEqual(['core:trove', 'daily-planner:daily', 'tasks:tasks', 'database:properties', 'core:layout']);
-		expect(g.hidden.sort()).toEqual(['core:authorities', 'core:cite', 'core:outline', 'core:stashes']);
+		expect(g.hidden.sort()).toEqual(['core:authorities', 'core:cite', 'core:outline']);
 		expect(parsePlanksConfig(JSON.stringify(g))).toEqual(g);
 	});
 	it('an order chosen by hand is kept', () => {
@@ -46,7 +46,7 @@ const week: PlanksConfig = {
 		{ id: 'all', title: 'Everything', elements: [{ type: 'files', folder: '' }, { type: 'files', folder: 'Torts/Cases' }] },
 	],
 	order: ['custom:week', 'core:outline'],
-	hidden: ['core:cite', 'core:stashes'],
+	hidden: ['core:cite', 'core:authorities'],
 };
 
 describe('the welcome note', () => {

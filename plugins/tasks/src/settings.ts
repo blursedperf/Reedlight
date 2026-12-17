@@ -47,7 +47,7 @@ export const SORT_OPTIONS: Record<SortMode, string> = {
 export const GROUP_OPTIONS: Record<GroupMode, string> = {
 	when: "Due date",
 	priority: "Priority",
-	folder: "Stash / folder",
+	folder: "Folder",
 	note: "Note",
 	tag: "Tag",
 	none: "No grouping",

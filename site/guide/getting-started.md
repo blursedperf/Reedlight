@@ -18,11 +18,11 @@ or sync however you like. The first time Reedlight opens, it asks for one:
 - **Create a new trove**: make an empty folder, starting with the planks you choose, and a *Welcome* note on how to use Reedlight, open and ready to read:
   - **Generic** *(default)*: Trove, Daily, Tasks, Properties and Layout, with the Tasks, Daily Planner and Database
     plugins on; any other plank can be shown or built later.
-  - **Legal**: Trove, Authorities, Outline, Stashes, Cite and Layout, an optional preset for law notes and legal citations.
+  - **Legal**: Trove, Authorities, Outline, Cite and Layout, an optional preset for law notes and legal citations.
 - **Try the example trove**: a term of study notes with a working example of every part of Reedlight (a recording, a reading, tasks, flashcards, databases, and a law section with AGLC4 citations), copied into *Reedlight example* in your Documents. Its *Start here* note is a tour.
 
 You can have as many troves as you like, one per subject or one for everything. **⇧⌘O** switches between
-them, as does the trove's name at the bottom left.
+them; the trove's name at the bottom left opens the trove menu, which can too.
 
 ::: warning Storing your trove in iCloud Drive?
 Set your trove folder to **Keep Downloaded** on **every device** — right-click the folder in Finder on macOS, or
@@ -68,7 +68,7 @@ Start with one of these to search for one kind of thing:
 ### Planks
 
 Under the search box are the **planks**: by default **Trove**, **Daily**, **Tasks**, **Properties** and **Layout** —
-plus any other built-in planks (such as Outline or Stashes), custom planks you build, or plugin planks (Study) you turn
+plus any other built-in planks (such as Outline or Cite), custom planks you build, or plugin planks (Study) you turn
 on. **⌘1** to **⌘9** jump to one, or press **←** and **→** with nothing typed. **↑ ↓** and
 **Enter** work in a plank as they do in the results.
 

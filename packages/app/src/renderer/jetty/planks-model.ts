@@ -11,7 +11,7 @@
  *           { "type": "section", "plank": "core:outline" }
  *         ] }
  *     ],
- *     "order": ["core:stashes", "custom:my-week", "core:outline"],
+ *     "order": ["core:outline", "custom:my-week", "core:cite"],
  *     "hidden": ["core:cite"]
  *   }
  *
@@ -166,7 +166,7 @@ export function genericPlanks(): PlanksConfig {
 	return {
 		planks: [],
 		order: ['core:trove', 'daily-planner:daily', 'tasks:tasks', 'database:properties', 'core:layout'],
-		hidden: ['core:authorities', 'core:outline', 'core:stashes', 'core:cite'],
+		hidden: ['core:authorities', 'core:outline', 'core:cite'],
 	};
 }
 

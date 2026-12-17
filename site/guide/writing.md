@@ -102,7 +102,7 @@ The book icon at the top of a note switches to **reading view**. To share or han
 
 - **Export to PDF**: the note on A4 pages as it reads, saved beside it. In the note's menu and the Jetty's actions.
 - **Optional citation exports**: in a note the [AGLC4](./aglc4) or [Bluebook](./bluebook) plugin is on for, export to Word (with real footnotes), HTML or PDF with footnotes and a bibliography; there the plugin's PDF export takes the place of Reedlight's own.
-- The Trove plank can export a note to Markdown or HTML with comments, properties or names you list removed.
+- **Export as Markdown or HTML…** (in the note's menu) saves a copy into *Exports/*, with comments, properties or names you list removed.
 
 ## Vim
 

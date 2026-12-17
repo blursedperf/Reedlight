@@ -70,7 +70,6 @@ export class JettySidebars {
 		on(app.jetty, app.jetty.on('changed', () => this.renderAll()));
 		on(app.jetty, app.jetty.on('refresh-plank', (id: string) => this.refreshPlankId(id)));
 		on(app.workspace, app.workspace.on('active-leaf-change', () => this.scheduleRefresh(20)));
-		on(app.workspace, app.workspace.on('stashes-changed', () => this.scheduleRefresh(20)));
 		on(app.workspace, app.workspace.on('editor-change', () => this.scheduleEditRefresh()));
 		for (const ev of ['create', 'delete', 'rename'] as const) {
 			on(app.vault, app.vault.on(ev, () => this.scheduleRefresh(120)));

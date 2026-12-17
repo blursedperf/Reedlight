@@ -1,81 +1,16 @@
 /**
- * Trove (Mod+1, the first plank in every layout): the trove itself: what is in it, its lock status (locking comes in its own phase),
- * exporting a note with a confirmation step and redaction, and the trove-wide tools.
+ * Trove (Mod+1, the first plank in every layout): the trove's files. Its name at the top opens the trove menu
+ * (troves.ts); then versions from other devices to settle, pinned and recent notes, and every file and folder.
  */
-import { type App, type JettyPlank, MarkdownRenderer, Component, Modal, Notice, Setting, TFile, TFolder, formatHotkey, isMedia, exportedNotice } from '@reedlight/api';
+import { type App, type JettyPlank, Notice, TFile, TFolder, isMedia, setIcon } from '@reedlight/api';
 import type { ActionItem, Jetty } from '../jetty';
 import { archiveRoot, noteActions, pluginFileActions } from '../actions';
 import { NameModal, NewNoteModal, notePlaces, placeName } from '../../dialogs';
 import { openFileIn } from '../providers';
-import { stashesStore } from '../../stashes-store';
-import { byName, stashTagActions } from './stashes';
-import { row, section } from './common';
+import { showTroveMenu } from '../../troves';
+import { byName, row, section } from './common';
 import { draggablePath, dropIntoFolder } from '../drag';
 import { CompareModal, conflictsStore, savedWhen } from '../../conflicts';
-
-export interface RedactOptions { comments: boolean; frontmatter: boolean; words: string[] }
-
-/** Apply the export's redaction: drop comments and frontmatter, black out listed words or phrases. */
-export function redact(text: string, o: RedactOptions): string {
-	let out = text;
-	if (o.frontmatter) out = out.replace(/^---\n[\s\S]*?\n---\n?/, '');
-	if (o.comments) out = out.replace(/%%[\s\S]*?(?:%%|$)/g, '').replace(/<!--[\s\S]*?-->/g, '');
-	for (const w of o.words.map((x) => x.trim()).filter(Boolean)) {
-		const re = new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
-		out = out.replace(re, (m) => '█'.repeat(Math.max(3, m.length)));
-	}
-	return out;
-}
-
-/** Export one note as Markdown or HTML into Exports/, after showing exactly what will happen. */
-class ExportModal extends Modal {
-	private format: 'md' | 'html' = 'md';
-	private opts: RedactOptions = { comments: true, frontmatter: false, words: [] };
-
-	constructor(app: App, private file: TFile) {
-		super(app);
-		this.setTitle(`Export “${file.basename}”`);
-	}
-
-	private get target(): string { return `Exports/${this.file.basename}.${this.format}`; }
-
-	override onOpen(): void {
-		const { contentEl } = this;
-		const where = contentEl.createEl('p', { cls: 'setting-item-description' });
-		const say = () => where.setText(`Writes ${this.target} in this trove${this.app.vault.getFileByPath(this.target) ? ', replacing the earlier export' : ''}. Nothing leaves this computer.`);
-		say();
-		if (this.app.isEncrypted(this.file)) contentEl.createEl('p', { cls: 'lock-error', text: 'This note is locked. The export will not be encrypted: anyone who can open it can read it.' });
-		new Setting(contentEl).setName('Format').addDropdown((d) => d.addOption('md', 'Markdown').addOption('html', 'HTML').setValue(this.format).onChange((v) => { this.format = v as 'md' | 'html'; say(); }));
-		new Setting(contentEl).setName('Remove comments').setDesc('%% comments %% and HTML comments.').addToggle((t) => t.setValue(this.opts.comments).onChange((v) => { this.opts.comments = v; }));
-		new Setting(contentEl).setName('Remove properties').setDesc('The frontmatter at the top.').addToggle((t) => t.setValue(this.opts.frontmatter).onChange((v) => { this.opts.frontmatter = v; }));
-		new Setting(contentEl).setName('Redact').setDesc('Names or phrases to black out, one per line (not case-sensitive).')
-			.addTextArea((t) => t.setPlaceholder('Client name\nAddress').onChange((v) => { this.opts.words = v.split('\n'); }));
-		const buttons = contentEl.createDiv({ cls: 'modal-button-container' });
-		buttons.createEl('button', { text: 'Cancel' }).addEventListener('click', () => this.close());
-		const go = buttons.createEl('button', { cls: 'mod-cta', text: 'Export' });
-		go.addEventListener('click', () => { void this.run(); });
-	}
-
-	private async run(): Promise<void> {
-		const text = redact(await this.app.vault.read(this.file), this.opts);
-		let data = text;
-		if (this.format === 'html') {
-			const el = createDiv();
-			const c = new Component();
-			c.load();
-			await MarkdownRenderer.render(this.app, text, el, this.file.path, c);
-			c.unload();
-			const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]!);
-			data = `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>${esc(this.file.basename)}</title></head><body>\n${el.innerHTML}\n</body></html>\n`;
-		}
-		if (!this.app.vault.getFolderByPath('Exports')) await this.app.vault.createFolder('Exports');
-		const existing = this.app.vault.getFileByPath(this.target);
-		if (existing) await this.app.vault.modify(existing, data);
-		else await this.app.vault.create(this.target, data);
-		this.close();
-		exportedNotice(this.app, this.target, `Exported to ${this.target}.`);
-	}
-}
 
 /** An icon for a file by its kind: note, PDF, recording, picture, other. */
 function fileIcon(f: TFile): string {
@@ -98,15 +33,13 @@ let pendingFilesReveal: string | null = null;
 export function revealInTroveFiles(path: string): void { pendingFilesReveal = path; }
 
 /**
- * The trove's files and folders as they are on disk (the Files section of Trove): everything, not only
- * the stashes. Folders first, A–Z; Enter opens a file or opens and closes a folder; → for actions, including
- * marking a folder as a stash or topic. N and F on a row make a new note or folder there (in a folder
+ * The trove's files and folders as they are on disk (the Files section of Trove). Folders first, A–Z; Enter opens a
+ * file or opens and closes a folder; → for actions. N and F on a row make a new note or folder there (in a folder
  * row's folder, beside a file); hints beside the section's heading show those keys and, clicked, make one where the
  * highlight is (the top of the tree when nothing is highlighted).
  */
 export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set<string>, root: TFolder = app.vault.getRoot(), showKeys = true): void {
 	parent.addClass('jetty-tree');
-	const store = stashesStore(app);
 	/** New note in `folder`: the name first (the same dialog as Ctrl+N, with the place chosen). */
 	const newNote = (folder: TFolder) => {
 		jetty.close();
@@ -179,13 +112,13 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 		const files = folder.children.filter((c): c is TFile => c instanceof TFile).sort(byName);
 		for (const f of folders) {
 			const expanded = open.has(f.path);
-			const kind = store.kind(f.path);
 			const r = row(parent, jetty, f.name, () => { if (expanded) open.delete(f.path); else open.add(f.path); void jetty.refreshPlank(); }, {
-				icon: expanded ? 'chevron-down' : 'chevron-right', level, cls: 'jetty-folder', badge: `${kind ? `${kind} · ` : ''}${countFiles(f)}`,
+				icon: expanded ? 'chevron-down' : 'chevron-right', level, cls: 'jetty-folder', badge: `${app.lock.isFolderLocked(f) ? 'locked · ' : ''}${countFiles(f)}`,
 				actions: () => [
 					{ title: 'New note here (N)', icon: 'square-pen', run: () => newNote(f) },
 					{ title: 'New folder here (F)', icon: 'folder-plus', run: () => newFolder(f) },
-					...stashTagActions(app, f), ...common(f),
+					...[cmd('app:lock-folder', 'Lock folder', { folder: f }), cmd('app:remove-folder-lock', 'Remove folder lock', { folder: f })].filter((a): a is ActionItem => !!a),
+					...common(f),
 				],
 			});
 			r.setAttribute('aria-expanded', String(expanded));
@@ -211,6 +144,7 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 				actions: () => (f.extension === 'md' ? (locked ? [] : noteActions(app, jetty, f)) : common(f)),
 			});
 			r.dataset.path = f.path;
+			if (locked) { r.addClass('is-locked'); r.setAttribute('aria-description', 'Locked: Enter asks for the passphrase'); }
 			if (app.workspace.getActiveFile()?.path === f.path) r.addClass('is-focus');
 			draggablePath(r, f.path);
 			keys(r, folder);
@@ -223,18 +157,40 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 export function trovePlank(app: App, jetty: Jetty): JettyPlank {
 	const filesOpen = new Set<string>();
 	let followed: string | null = null;
-	const keyFor = (id: string) => { const c = app.commands.findCommand(id); const k = c ? app.commands.hotkeysFor(c)[0] : undefined; return k ? formatHotkey(k) : undefined; };
 	const conflicts = conflictsStore(app);
 	conflicts.on('change', () => { if (jetty.isOpen) void jetty.refreshPlank(); });
+
+	/** A note in Pinned or Recent, with its folder beside it. */
+	const noteRow = (parent: HTMLElement, f: TFile) => {
+		const r = row(parent, jetty, f.basename, (where) => {
+			if (where === 'insert') {
+				jetty.insertText(`[[${app.metadataCache.fileToLinktext(f, app.workspace.getActiveFile()?.path ?? '')}]]`);
+				return;
+			}
+			jetty.close();
+			void openFileIn(app, f, where);
+		}, { icon: app.isEncrypted(f) ? 'lock-open' : 'file-text', detail: f.parent && !f.parent.isRoot() ? placeName(f.parent) : undefined, actions: () => noteActions(app, jetty, f) });
+		r.dataset.path = f.path;
+		if (app.workspace.getActiveFile()?.path === f.path) r.addClass('is-focus');
+		draggablePath(r, f.path);
+	};
+
 	return {
 		id: 'core:trove', title: 'Trove', icon: 'house', order: 0, source: 'core',
 		render: (el) => {
 			const notes = app.vault.getMarkdownFiles().length;
 			const folders = app.vault.getAllFolders().length;
-			const head = el.createDiv({ cls: 'jetty-selected' });
-			head.createSpan({ cls: 'jetty-selected-name', text: app.vault.getName() });
 			const count = (n: number, one: string) => `${n.toLocaleString()} ${n === 1 ? one : `${one}s`}`;
-			head.createSpan({ cls: 'jetty-option-detail', text: `${count(notes, 'note')} · ${count(folders, 'folder')}${app.search.isReady ? '' : ' · Indexing…'}` });
+			// The trove itself: Enter or a click opens the trove menu (switch, its folder, locking, planks, settings).
+			const head = row(el, jetty, app.vault.getName(), () => {
+				const r = head.getBoundingClientRect();
+				showTroveMenu(app, { x: r.left, y: r.bottom }, () => jetty.close());
+			}, {
+				icon: 'house', cls: 'jetty-trove-name', label: `${app.vault.getName()}: the trove menu`,
+				detail: `${count(notes, 'note')} · ${count(folders, 'folder')}${app.search.isReady ? '' : ' · Indexing…'}`,
+			});
+			head.setAttribute('aria-haspopup', 'menu');
+			setIcon(head.createSpan({ cls: 'jetty-trove-menu-icon' }), 'chevron-down');
 
 			// Versions from other devices the sync service kept apart (a host that lists them: iOS): first, until settled.
 			if (conflicts.list.length) {
@@ -255,6 +211,18 @@ export function trovePlank(app: App, jetty: Jetty): JettyPlank {
 				}
 			}
 
+			// Pinned notes, then the few opened last (locked notes are left out of both).
+			const pinned = (app.config.pinnedNotes ?? []).map((p) => app.vault.getFileByPath(p)).filter((f): f is TFile => !!f && !app.isLocked(f));
+			if (pinned.length) {
+				const sec = section(el, 'Pinned', pinned.length);
+				for (const f of pinned) noteRow(sec, f);
+			}
+			const recent = app.search.usage.recent('note', 12).map((p) => app.vault.getFileByPath(p)).filter((f): f is TFile => !!f && !app.isLocked(f) && !pinned.includes(f)).slice(0, 5);
+			if (recent.length) {
+				const sec = section(el, 'Recent', recent.length);
+				for (const f of recent) noteRow(sec, f);
+			}
+
 			// Files: everything in the trove, opened the way to the open note (once per note).
 			const current = app.workspace.getActiveFile();
 			if (current && current.path !== followed) {
@@ -268,41 +236,6 @@ export function trovePlank(app: App, jetty: Jetty): JettyPlank {
 				pendingFilesReveal = null;
 			}
 			filesTree(app, jetty, section(el, 'Files', app.vault.getFiles().length), filesOpen);
-
-			const lock = section(el, 'Lock');
-			const l = app.lock;
-			const run = (id: string) => () => { jetty.close(); app.commands.executeCommandById(id); };
-			if (!l.isSetUp) {
-				row(lock, jetty, 'Set up locking…', run('app:lock-setup'), { icon: 'shield', tip: 'Encrypt chosen notes and folders, opened with a passphrase' });
-			} else {
-				const what = `${l.sealedNotes.length} locked note${l.sealedNotes.length === 1 ? '' : 's'} · ${l.lockedFolders.length} locked folder${l.lockedFolders.length === 1 ? '' : 's'}`;
-				if (l.isUnlocked) row(lock, jetty, 'Unlocked · Lock now', run('app:lock-now'), { icon: 'lock-open', tip: what, badge: keyFor('app:lock-now') });
-				else row(lock, jetty, 'Locked · Unlock…', run('app:unlock'), { icon: 'lock', tip: what });
-				row(lock, jetty, 'Change passphrase…', run('app:change-passphrase'), { icon: 'key-round' });
-			}
-			const f0 = app.workspace.getActiveFile();
-			if (f0 && f0.extension === 'md') {
-				if (app.isEncrypted(f0)) row(lock, jetty, `Remove lock from “${f0.basename}”…`, () => { jetty.close(); app.commands.executeCommandById('app:remove-note-lock', { file: f0 }); }, { icon: 'lock-open' });
-				else row(lock, jetty, `Lock “${f0.basename}”`, () => { jetty.close(); app.commands.executeCommandById('app:lock-note', { file: f0 }); }, { icon: 'lock' });
-			}
-
-			const file = app.workspace.getActiveFile();
-			const tools = section(el, 'This trove');
-			if (file && file.extension === 'md' && !app.isLocked(file)) {
-				row(tools, jetty, `Export “${file.basename}”…`, () => { jetty.close(); new ExportModal(app, file).open(); }, { icon: 'file-output', tip: 'Markdown or HTML, with redaction; asks first' });
-			}
-			const cmd = (id: string, label: string, tip?: string) => {
-				const c = app.commands.findCommand(id);
-				if (c && app.commands.isAvailable(c)) row(tools, jetty, label, () => { jetty.close(); app.commands.executeCommand(c); }, { icon: c.icon ?? 'terminal', tip });
-			};
-			cmd('aglc-citations:show-version-history', 'Version history of this note');
-			cmd('aglc-citations:restore-deleted-note', 'Restore a deleted note');
-			cmd('app:show-in-folder', 'Show this note in the file manager');
-			row(tools, jetty, 'Open the trove folder', () => { void app.host.app.showItemInFolder(''); }, { icon: 'folder-open' });
-			cmd('app:switch-trove', 'Switch trove…', 'Recent troves, another folder, or the example');
-			if (app.host.platform === 'win32') cmd('app:refresh-trove', 'Refresh and nudge sync', 'Wake iCloud Drive and rescan files on disk');
-			cmd('app:arrange-planks', 'Arrange and customise the Jetty\'s planks…', 'Hide, reorder, or build your own from commands, file trees and note lists');
-			cmd('app:open-settings', 'Settings');
 		},
 	};
 }

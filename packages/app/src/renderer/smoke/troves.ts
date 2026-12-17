@@ -41,7 +41,7 @@ export async function troveChecks(app: App, check: CheckFn): Promise<void> {
 		if (handleKey() !== modP) problems.push(`after reset the handle says ${handleKey()}`);
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('switch trove: the name in the status bar opens recent troves and the ways to open one', async () => {
+	await check('switch trove: the name in the status bar opens the trove menu, above it; Switch trove lists recent troves and the ways to open one', async () => {
 		const bar = document.querySelector<HTMLElement>('.status-bar .mod-trove');
 		if (!bar) return 'no trove in the status bar';
 		if (!bar.textContent?.includes(app.host.vault!.name)) return `status bar says ${bar.textContent}`;
@@ -55,6 +55,15 @@ export async function troveChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(80);
 		if (!opened) return 'the gear did not open settings';
 		bar.click();
+		await sleep(80);
+		const menu = document.querySelector<HTMLElement>('.menu');
+		const items = [...document.querySelectorAll<HTMLElement>('.menu .menu-item')];
+		const itemTitles = items.map((i) => i.querySelector('.menu-item-title')?.textContent ?? '');
+		const menuMissing = ['Switch trove…', 'New trove…', 'Open the trove folder', 'Arrange planks…', 'Settings'].filter((w) => !itemTitles.includes(w));
+		if (!menu || menuMissing.length) { document.querySelectorAll('.menu').forEach((m) => m.remove()); return `the trove menu lacks ${menuMissing.join(', ')}`; }
+		if (menu.getBoundingClientRect().bottom > bar.getBoundingClientRect().top + 1) { document.querySelectorAll('.menu').forEach((m) => m.remove()); return 'the trove menu covers the status bar'; }
+		items[itemTitles.indexOf('Switch trove…')]!.click();
+		document.querySelectorAll('.menu').forEach((m) => m.remove());
 		const text = () => document.querySelector('.jetty')?.textContent ?? '';
 		const shown = await until(() => app.jettyOpen && text().includes('Open example trove'), 3000);
 		const want = ['Switch trove', 'This trove', 'Open folder as trove', 'New trove', 'Open example trove', 'Refresh trove'];

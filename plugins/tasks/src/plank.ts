@@ -73,8 +73,8 @@ function render(plugin: TasksPlugin, state: PlankState, el: HTMLElement, ui: Jet
 	const folders = [...new Set(all.map((t) => (t.path.includes("/") ? t.path.slice(0, t.path.indexOf("/")) : "")).filter(Boolean))].sort();
 	if (folders.length) {
 		if (state.folder && !folders.includes(state.folder)) state.folder = "";
-		ui.row(bar, `Stash: ${state.folder || "All"}`, () => ui.showActions("Filter tasks by stash", [
-			{ title: "All stashes", icon: !state.folder ? "check" : undefined, run: () => { state.folder = ""; state.expanded.clear(); redraw(); } },
+		ui.row(bar, `Folder: ${state.folder || "All"}`, () => ui.showActions("Filter tasks by folder", [
+			{ title: "All folders", icon: !state.folder ? "check" : undefined, run: () => { state.folder = ""; state.expanded.clear(); redraw(); } },
 			...folders.map((f) => ({ title: f, icon: state.folder === f ? "check" : undefined, run: () => { state.folder = f; state.expanded.clear(); redraw(); } })),
 		]), { cls: `jetty-chip${state.folder ? " is-active" : ""}` });
 	}

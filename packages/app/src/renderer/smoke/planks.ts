@@ -1,14 +1,13 @@
 /**
  * Smoke checks: the Jetty's planks, from the keyboard (docs/jetty/PLAN.md, Phase 4).
  */
-import { type App, MarkdownView, Platform, topModal, type WorkspaceLeaf } from '@reedlight/api';
+import { type App, MarkdownView, Menu, Platform, topModal, type WorkspaceLeaf } from '@reedlight/api';
 import { type CheckFn, press, pressJettyKey, sleep, splitCells, until } from './harness';
-import { stashesStore } from '../stashes-store';
 import { genericPlanks } from '../jetty/planks-model';
 import { openFileIn } from '../jetty/providers';
 import { focusRow, jettyKit, type JettyUI, rowName, rowsText, titles, type } from './jetty-kit';
 
-/** The planks (Phase 4 of docs/jetty/PLAN.md): authorities, outline, cite, stashes, trove files, custom planks, drag and drop, and the fixes that followed. */
+/** The planks (Phase 4 of docs/jetty/PLAN.md): authorities, outline, cite, trove files, custom planks, drag and drop, and the fixes that followed. */
 export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 	const { vault, workspace, commands } = app;
 	const { ui, focusEditorOrBody } = jettyKit(app);
@@ -122,7 +121,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		ed.focus();
 		const fill = async () => {
 			pressJettyKey();
-			press('5', { mod: true });
+			press('4', { mod: true });
 			await sleep(80);
 			focusRow('Case (reported)');
 			press('Enter');
@@ -147,7 +146,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 
 	await check('cite: reports, web pages and treaties are listed; a treaty goes in as a footnote, then Ibid with an article', async () => {
 		pressJettyKey();
-		press('5', { mod: true });
+		press('4', { mod: true });
 		await sleep(80);
 		const kinds = [...document.querySelectorAll('.jetty-plank .jetty-item')].map((r) => r.textContent ?? '');
 		const listed = ['Government report', 'Productivity Commission report', 'Law reform commission', 'Web page', 'Treaty'].every((k) => kinds.some((t) => t.includes(k)));
@@ -160,7 +159,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 			ed.dispatch({ selection: { anchor: at() } });
 			ed.focus();
 			pressJettyKey();
-			press('5', { mod: true });
+			press('4', { mod: true });
 			await sleep(80);
 			focusRow('Treaty');
 			press('Enter');
@@ -199,7 +198,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		const ed = workspace.getActiveViewOfType(MarkdownView)!.editor.cm;
 		const before = ed.state.doc.toString();
 		pressJettyKey();
-		press('5', { mod: true });
+		press('4', { mod: true });
 		await sleep(80);
 		focusRow('Legislation');
 		press('Enter');
@@ -220,47 +219,41 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
-	await check('stashes: only marked folders; existing ones marked in one go; Trove › Files lists everything and marks', async () => {
+	await check('trove: files only (pinned, recent, every file); its name opens the trove menu; folders lock from Files', async () => {
 		const problems: string[] = [];
-		const store = stashesStore(app);
-		await until(() => store.loaded, 3000);
 		pressJettyKey();
-		press('4', { mod: true });
-		await sleep(120);
-		if (rowsText().includes('Folder')) problems.push('an unmarked folder is in Stashes');
-		const offer = rowsText().find((t) => t.startsWith('Mark my folders'));
-		if (!offer) problems.push(`no offer to mark folders: ${rowsText().join(' | ')}`);
-		else { focusRow(offer); press('Enter'); await sleep(200); }
-		if (store.kind('Folder') !== 'stash') problems.push(`Folder is ${store.kind('Folder')}`);
-		if (store.kind('attachments')) problems.push('the attachments folder was marked');
-		if (!rowsText().includes('Folder')) problems.push('Folder not in Stashes after marking');
-		const saved = await vault.adapter.read('.reedlight/stashes.json').catch(() => '');
-		if (!saved.includes('"Folder": "stash"')) problems.push(`stashes.json: ${saved}`);
-		// Trove › Files: everything, attachments and other files too; a folder marked there joins Stashes.
 		press('1', { mod: true });
 		await sleep(120);
+		const sections = [...document.querySelectorAll('.jetty-plank .jetty-section-title')].map((e) => e.firstChild?.textContent ?? '');
+		for (const gone of ['Lock', 'This trove']) if (sections.includes(gone)) problems.push(`a "${gone}" section is still there`);
+		if (!sections.includes('Files')) problems.push(`sections: ${sections.join(' | ')}`);
+		if (!sections.includes('Recent')) problems.push(`no Recent section: ${sections.join(' | ')}`);
+		if (rowsText().some((t) => /^(Set up locking|Switch trove|Settings)/.test(t))) problems.push('trove tools are still rows in the plank');
+		// Everything, attachments and other files too.
 		const files = rowsText();
 		if (!files.includes('attachments') || !files.includes('Welcome') || !files.includes('Folder')) problems.push(`Files: ${files.slice(0, 12).join(' | ')}`);
 		focusRow('attachments'); press('Enter'); await sleep(120);
 		if (!rowsText().some((t) => t.endsWith('.pdf'))) problems.push('a PDF is not listed in Files');
-		await vault.createFolder('Scratch');
-		await sleep(150);
-		focusRow('Scratch');
+		// The trove's name: Enter opens the trove menu.
+		const head = document.querySelector<HTMLElement>('.jetty-plank .jetty-trove-name');
+		if (!head) problems.push('no trove name at the top');
+		else {
+			head.focus();
+			press('Enter');
+			await sleep(100);
+			const items = [...document.querySelectorAll('.menu .menu-item-title')].map((t) => t.textContent ?? '');
+			for (const want of ['Switch trove…', 'New trove…', 'Open the trove folder', 'Arrange planks…', 'Settings']) if (!items.includes(want)) problems.push(`the trove menu has no "${want}" (${items.join(', ')})`);
+			if (!items.some((t) => /^(Set up locking…|Lock now|Unlock…)$/.test(t))) problems.push('the trove menu has nothing for locking');
+			window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+			await sleep(30);
+			document.querySelectorAll('.menu').forEach((m) => m.remove());
+		}
+		// A folder's actions in Files include locking it (once locking is set up).
+		focusRow('Folder');
 		press('ArrowRight');
 		await sleep(60);
-		const acts = titles();
-		const mark = acts.findIndex((t) => t.startsWith('Mark as topic'));
-		if (mark < 0) problems.push(`no mark action: ${acts.slice(0, 6).join(' | ')}`);
-		else { for (let i = 0; i < mark; i++) press('ArrowDown'); press('Enter'); await sleep(200); }
-		if (store.kind('Scratch') !== 'topic') problems.push(`Scratch is ${store.kind('Scratch')}`);
-		// Tags follow a renamed folder, and leave with a deleted one.
-		await vault.rename(vault.getFolderByPath('Scratch')!, 'Scratch two');
-		await sleep(150);
-		if (store.kind('Scratch two') !== 'topic' || store.kind('Scratch')) problems.push(`after rename: ${JSON.stringify(store.tags)}`);
-		await vault.delete(vault.getFolderByPath('Scratch two')!, true);
-		await sleep(150);
-		if (store.kind('Scratch two')) problems.push('tag left after delete');
-		press('Escape'); press('Escape');
+		if (app.lock.isSetUp && !titles().includes('Lock folder')) problems.push(`no Lock folder in a folder's actions: ${titles().join(' | ')}`);
+		press('Escape'); press('Escape'); press('Escape');
 		return problems.length === 0 || problems.join('; ');
 	});
 	await check('trove files: N and F make a note or folder where you are; hints beside the heading make them where the highlight is', async () => {
@@ -455,12 +448,12 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		const first = app.jetty.orderedPlanks()[0]!.id;
 		await drag(tabEl('core:layout'), tabEl(first));
 		if (app.jetty.orderedPlanks()[0]?.id !== 'core:layout') problems.push(`tab order: ${app.jetty.orderedPlanks().map((p) => p.id).join(',')}`);
-		// The Arrange list: Trove dragged onto Stashes.
+		// The Arrange list: Trove dragged onto Outline.
 		commands.executeCommandById('app:arrange-planks');
 		await sleep(150);
-		const stashesAt = app.jetty.allPlanks().findIndex((p) => p.id === 'core:stashes');
-		await drag(optEl('Trove'), optEl('Stashes'));
-		if (app.jetty.allPlanks().findIndex((p) => p.id === 'core:trove') !== stashesAt) problems.push(`arranged: ${app.jetty.allPlanks().map((p) => p.id).join(',')}`);
+		const outlineAt = app.jetty.allPlanks().findIndex((p) => p.id === 'core:outline');
+		await drag(optEl('Trove'), optEl('Outline'));
+		if (app.jetty.allPlanks().findIndex((p) => p.id === 'core:trove') !== outlineAt) problems.push(`arranged: ${app.jetty.allPlanks().map((p) => p.id).join(',')}`);
 		// A plank's elements: the second dragged onto the first.
 		await vault.adapter.write('.reedlight/planks.json', JSON.stringify({ planks: [{ id: 'drag-test', title: 'Drag test', elements: [{ type: 'commands', commands: [] }, { type: 'files', folder: '' }] }] }));
 		await app.setConfig('jetty', false);
@@ -493,7 +486,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		await app.setConfig('jetty', false);
 		await app.setConfig('jetty', true);
 		await sleep(150);
-		if (own().length !== 6) problems.push(`after reset: ${own().map((p) => p.id).join(',')}`);
+		if (own().length !== 5) problems.push(`after reset: ${own().map((p) => p.id).join(',')}`);
 		(app as unknown as { jettyUI?: { close(hide?: boolean): void } }).jettyUI?.close(true);
 		return problems.length === 0 || problems.join('; ');
 	});
@@ -931,12 +924,12 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(150);
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('stashes: pin, archive and folders from the keyboard', async () => {
+	await check('trove: pin, archive and folders from the keyboard', async () => {
 		const brief = vault.getFileByPath('Brief test.md')!;
 		commands.executeCommandById('app:toggle-pin-note', { file: brief });
 		await sleep(50);
 		pressJettyKey();
-		press('4', { mod: true });
+		press('1', { mod: true });
 		await sleep(100);
 		const sections = [...document.querySelectorAll('.jetty-plank .jetty-section-title')].map((e) => e.firstChild?.textContent);
 		const folder = focusRow('Folder');
@@ -952,17 +945,15 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		return (sections.includes('Pinned') && !!folder && expanded && archived && pinFollowed) || `sections=${sections.join('|')} folder=${!!folder} expanded=${expanded} archived=${archived} pin=${pinFollowed}`;
 	});
 
-	await check('trove: export asks first and redacts', async () => {
+	await check('export as Markdown or HTML: in the file menu; asks first and redacts', async () => {
 		await openEssay();
-		pressJettyKey();
-		press('1', { mod: true });
-		await sleep(80);
-		const lock = rowsText().includes('Set up locking…');
-		// A command row says what it does in a tooltip, not beside its name.
-		const exportRow = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((r) => r.textContent?.startsWith('Export'));
-		const tipped = !!exportRow?.title.includes('redaction') && !exportRow.querySelector('.jetty-option-detail');
-		focusRow(rowsText().find((t) => t.startsWith('Export')) ?? '');
-		press('Enter');
+		const essay = workspace.getActiveFile()!;
+		const menu = new Menu();
+		workspace.trigger('file-menu', menu, essay, 'smoke');
+		menu.showAtPosition({ x: 100, y: 100 });
+		const inMenu = [...document.querySelectorAll('.menu .menu-item-title')].some((t) => t.textContent === 'Export as Markdown or HTML…');
+		menu.hide();
+		commands.executeCommandById('app:export-note', { file: essay });
 		await sleep(80);
 		const modal = topModal();
 		const area = document.querySelector<HTMLTextAreaElement>('.modal textarea');
@@ -972,7 +963,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		const out = vault.getFileByPath('Exports/AGLC4 example essay.md');
 		const text = out ? await vault.read(out) : '';
 		if (out) await vault.trash(out, true);
-		return (lock && tipped && !!modal && !!out && text.includes('█') && !/Queensland/i.test(text)) || `lock=${lock} tipped=${tipped} modal=${!!modal} out=${!!out}`;
+		return (inMenu && !!modal && !!out && text.includes('█') && !/Queensland/i.test(text)) || `inMenu=${inMenu} modal=${!!modal} out=${!!out}`;
 	});
 
 	await check('layout: open panes listed; Enter moves to one', async () => {
@@ -980,7 +971,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		await workspace.duplicateLeaf(first, 'vertical');
 		await sleep(80);
 		pressJettyKey();
-		press('6', { mod: true });
+		press('5', { mod: true });
 		await sleep(80);
 		const panes = [...document.querySelectorAll('.jetty-plank .jetty-section-title')].map((e) => e.firstChild?.textContent).filter((t) => t?.startsWith('Pane')).length;
 		const rows = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-section[aria-label^="Pane"] .jetty-item')];
@@ -1027,7 +1018,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(30);
 		const acts = titles();
 		press('Escape'); press('Escape'); press('Escape');
-		return (acts.includes('Notes linking here') && acts.some((t) => /Word/.test(t ?? '')) && acts.includes('Pin to Stashes')) || acts.join('|');
+		return (acts.includes('Notes linking here') && acts.some((t) => /Word/.test(t ?? '')) && acts.includes('Pin to Trove')) || acts.join('|');
 	});
 
 	await check('jetty: creates a note that does not exist; # lists notes with a tag', async () => {
@@ -1101,7 +1092,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(200);
 		const essayEd = typeInEditor('The duty was settled.');
 		pressJettyKey();
-		press('5', { mod: true });
+		press('4', { mod: true });
 		await sleep(80);
 		focusRow('Case (reported)');
 		press('Enter');
@@ -1149,10 +1140,10 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		pressJettyKey();
 		await sleep(30);
 		const tabs = () => [...document.querySelectorAll<HTMLElement>('.jetty-tab')];
-		await click(tabs()[3]); // Stashes
-		const afterTab = jettyOpen() && !!document.querySelector('.jetty-tab.is-active')?.textContent?.includes('Stashes');
+		await click(tabs()[0]); // Trove
+		const afterTab = jettyOpen() && !!document.querySelector('.jetty-tab.is-active')?.textContent?.includes('Trove');
 		await click(tabs()[1]); // Authorities
-		await click(tabs()[3]); // Stashes again
+		await click(tabs()[0]); // Trove again
 		const afterTabs = jettyOpen();
 		const folder = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((r) => r.querySelector('.jetty-option-title')?.textContent === 'Folder');
 		await click(folder); // redraws the plank
@@ -1192,52 +1183,33 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		return (!!made && open && !untitled) || `made=${!!made} open=${open} untitled=${untitled}`;
 	});
 
-	await check('stashes: N and T on a row, "+ New note" in opened folders and "+ New topic" in stashes, A–Z with numbers in order', async () => {
+	await check('trove files: N on a row makes a note in its folder, F a folder; A–Z with numbers in order', async () => {
 		await vault.create('Torts/Week 10.md', '');
 		await vault.create('Torts/Week 2.md', '');
-		await stashesStore(app).set('Torts', 'stash');
 		pressJettyKey();
-		press('4', { mod: true });
+		press('1', { mod: true });
 		await sleep(100);
-		const noInlineHelp = !document.querySelector('.jetty-plank .jetty-help');
+		if (!rowsText().includes('Week 2')) { focusRow('Torts'); press('Enter'); await sleep(100); }
 		const rows = rowsText();
 		const order = rows.indexOf('Week 2') >= 0 && rows.indexOf('Week 2') < rows.indexOf('Week 10');
-		const plusRow = rows.includes('New note in Torts');
-		const noLabels = ![...document.querySelectorAll('.jetty-plank .jetty-folder .jetty-option-detail')].length;
-		const torts = focusRow('Torts');
-		torts?.dispatchEvent(new KeyboardEvent('keydown', { key: 't', bubbles: true, cancelable: true }));
+		focusRow('Torts')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', bubbles: true, cancelable: true }));
 		await sleep(80);
-		const topicModal = topModal();
-		const ti = document.querySelector<HTMLInputElement>('.modal input');
-		if (ti) { ti.value = 'Negligence'; ti.dispatchEvent(new Event('input')); ti.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); }
+		const folderModal = topModal();
+		const fi = document.querySelector<HTMLInputElement>('.modal input');
+		if (fi) { fi.value = 'Negligence'; fi.dispatchEvent(new Event('input')); fi.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); }
 		await sleep(200);
-		const topic = !!vault.getFolderByPath('Torts/Negligence');
+		const folder = !!vault.getFolderByPath('Torts/Negligence');
 		pressJettyKey();
-		press('4', { mod: true });
+		press('1', { mod: true });
 		await sleep(100);
 		focusRow('Negligence')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', bubbles: true, cancelable: true }));
 		await sleep(80);
 		const sel = document.querySelector<HTMLSelectElement>('.modal select')?.value;
 		topModal()?.close();
-		// An opened stash ends with "+ New topic" (a topic does not); Enter on it asks for the name and marks it.
-		pressJettyKey();
-		press('4', { mod: true });
-		await sleep(100);
-		const rows2 = rowsText();
-		// The + rows show only what they make; the folder is in their indent (and their label, for screen readers).
-		const shown = [...document.querySelectorAll('.jetty-plank .jetty-item.is-command .jetty-option-title')].map((e) => e.textContent);
-		const topicRow = rows2.includes('New topic in Torts') && !rows2.includes('New topic in Negligence') && shown.includes('New topic') && !shown.some((t) => / in /.test(t ?? ''));
-		focusRow('New topic in Torts');
-		press('Enter');
-		await sleep(80);
-		const ci = document.querySelector<HTMLInputElement>('.modal input');
-		if (ci) { ci.value = 'Causation'; ci.dispatchEvent(new Event('input')); ci.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); }
-		await sleep(200);
-		const madeTopic = !!vault.getFolderByPath('Torts/Causation') && stashesStore(app).kind('Torts/Causation') === 'topic';
-		const title = document.querySelector('.jetty-tab.is-active')?.textContent ?? '';
 		if (app.jettyOpen) (app as unknown as { jettyUI?: { close(hide?: boolean): void } }).jettyUI?.close(true);
 		await sleep(50);
-		return (noInlineHelp && order && plusRow && noLabels && !!topicModal && topic && sel === 'Torts/Negligence' && topicRow && madeTopic && title.includes('Stashes'))
-			|| `noInlineHelp=${noInlineHelp} order=${order} plus=${plusRow} noLabels=${noLabels} topicModal=${!!topicModal} topic=${topic} preselected=${sel} topicRow=${topicRow} madeTopic=${madeTopic} tab=${title}`;
+		return (order && !!folderModal && folder && sel === 'Torts/Negligence')
+			|| `order=${order} folderModal=${!!folderModal} folder=${folder} preselected=${sel}`;
 	});
+
 }

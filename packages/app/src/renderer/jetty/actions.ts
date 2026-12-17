@@ -1,5 +1,5 @@
 /**
- * Actions on notes, wherever a note appears in the Jetty (search results, Stashes, Authorities): the
+ * Actions on notes, wherever a note appears in the Jetty (search results, Trove, Authorities): the
  * file commands, pin and archive, links to and from the note, and every action plugins add to the file
  * menu (export to Word, version history …), so nothing that was a right-click away is out of reach.
  */
@@ -11,7 +11,7 @@ import { openFileIn } from './providers';
 export function registerNoteCommands(app: App): void {
 	const fileArg = (args: Record<string, unknown>) => (args.file instanceof TFile ? args.file : app.workspace.getActiveFile());
 	app.commands.addCommand({
-		id: 'app:toggle-pin-note', name: 'Pin in Stashes', icon: 'pin', section: 'Notes', aliases: ['Pin note', 'Unpin note'],
+		id: 'app:toggle-pin-note', name: 'Pin in Trove', icon: 'pin', section: 'Notes', aliases: ['Pin note', 'Unpin note'],
 		when: (ctx) => !!fileArg(ctx.args),
 		run: (ctx) => togglePin(app, fileArg(ctx.args)!),
 	});
@@ -80,7 +80,7 @@ export function noteActions(app: App, jetty: Jetty, file: TFile): ActionItem[] {
 		{ title: 'Notes linking here', icon: 'link', run: () => showLinksTo(app, jetty, file) },
 		{ title: 'Links from this note', icon: 'arrow-up-right', run: () => showLinksFrom(app, jetty, file) },
 		{ title: 'Mentions (not linked)', icon: 'text-search', run: () => showMentions(app, jetty, file) },
-		cmd('app:toggle-pin-note', isPinned(app, file) ? 'Unpin from Stashes' : 'Pin to Stashes'),
+		cmd('app:toggle-pin-note', isPinned(app, file) ? 'Unpin from Trove' : 'Pin to Trove'),
 		cmd('app:rename-file', 'Rename…'),
 		cmd('app:move-file', 'Move to…'),
 		cmd('app:copy-file'),

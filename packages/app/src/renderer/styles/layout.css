@@ -148,7 +148,7 @@ body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-con
 .mod-root .view-actions { grid-column: 3; justify-self: end; }
 .workspace-leaf.mod-active .view-header-title,
 .workspace-tabs.mod-active:not(.mod-stacked) .view-header-title { color: var(--text-muted); font-weight: var(--font-medium); }
-/* A note's header band: where it is (stash › topic), each part a way into Stashes. */
+/* A note's header band: where it is (folder › folder), each part a way into Trove › Files. */
 .view-header-title.mod-trail { font-weight: var(--font-normal); }
 .view-header-crumb { cursor: var(--cursor); border-radius: var(--radius-s); padding: 0 var(--space-1); }
 .view-header-crumb:hover { color: var(--rl-blue-text); background: var(--rl-base2); }

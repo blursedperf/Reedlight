@@ -578,7 +578,7 @@ export interface AppConfig {
 	jettyPlank: string;
 	/** The first-run hint ("Press the Jetty key for everything") was seen. */
 	jettyHintSeen: boolean;
-	/** Notes pinned in the Stashes plank (paths). */
+	/** Notes pinned at the top of the Trove plank (paths). */
 	pinnedNotes: string[];
 	/** Lock the trove after this many idle minutes (0: never). */
 	lockIdleMinutes: number;

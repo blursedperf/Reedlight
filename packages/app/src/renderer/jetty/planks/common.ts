@@ -1,5 +1,5 @@
 /** Pieces the Jetty planks share: keyboard-reachable rows, section titles, and the note being worked on. */
-import { type App, MarkdownView, type OpenWhere, Platform, type TFile, setIcon } from '@reedlight/api';
+import { type App, MarkdownView, type OpenWhere, Platform, TFile, TFolder, setIcon } from '@reedlight/api';
 import { EditorView } from '@codemirror/view';
 import type { ActionItem, Jetty } from '../jetty';
 
@@ -98,4 +98,16 @@ const TOP_MARGIN = 16;
 export function jumpTo(cm: EditorView, from: number, to = from, opts: { top?: boolean } = {}): void {
 	cm.dispatch({ selection: { anchor: from, head: to }, effects: EditorView.scrollIntoView(from, { y: opts.top ? 'start' : 'nearest', yMargin: opts.top ? TOP_MARGIN : 5 }) });
 	cm.focus();
+}
+
+/** A–Z, ignoring case, with numbers in order ("Week 2" before "Week 10"). */
+export function byName(a: { name: string }, b: { name: string }): number {
+	return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+}
+
+/** Notes in a folder and every folder inside it. */
+export function countNotes(folder: TFolder): number {
+	let n = 0;
+	for (const c of folder.children) n += c instanceof TFolder ? countNotes(c) : c instanceof TFile && c.extension === 'md' ? 1 : 0;
+	return n;
 }

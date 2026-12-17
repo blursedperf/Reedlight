@@ -18,7 +18,7 @@ import { WorkspaceTabs } from './workspace-tabs';
 
 /**
  * Where the pane layout is kept: each kind of device has its own (an iPad's panes do not fit an iPhone, nor a
- * laptop's), and settings, stashes, hotkeys and planks stay shared. A device with none yet starts from the
+ * laptop's), and settings, pinned notes, hotkeys and planks stay shared. A device with none yet starts from the
  * desktop's layout. `read` is in the order to try.
  */
 export function layoutFiles(configDir: string, formFactor: FormFactor = 'desktop'): { save: string; read: string[] } {

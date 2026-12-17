@@ -63,11 +63,10 @@ Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings i
 | **⌥Q** | Quote the selected PDF text, with its page |
 | **Enter** on a PDF's pages | Choose the first word of the page; then **⇧** arrows (**⌥⇧** by words) to choose more, arrows alone to move on, **Esc** to let go |
 
-## Stashes and files
+## Files
 
 | Keys | |
 |---|---|
-| **N** / **T** | New note / new topic (Stashes) |
 | **N** / **F** | New note / new folder (Trove › Files), where the highlight is; or click the hints by the Files heading |
 | **F2** | Rename |
 | **Delete** (⌘⌫ on a Mac) | Delete |

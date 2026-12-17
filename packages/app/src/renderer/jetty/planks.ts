@@ -11,7 +11,6 @@ import { currentNote, jumpTo } from './planks/common';
 import { trovePlank } from './planks/trove';
 import { layoutPlank } from './planks/layout';
 import { outlinePlank } from './planks/outline';
-import { stashesPlank } from './planks/stashes';
 
 export function registerCorePlanks(app: App, jetty: Jetty): () => void {
 	const store = new AuthorityStore(app);
@@ -20,7 +19,6 @@ export function registerCorePlanks(app: App, jetty: Jetty): () => void {
 		registerMentionAction(app, jetty),
 		app.jetty.addPlank(authoritiesPlank(app, jetty, store, (s) => cite.prefill(s))),
 		app.jetty.addPlank(outlinePlank(app, jetty)),
-		app.jetty.addPlank(stashesPlank(app, jetty)),
 		app.jetty.addPlank(cite),
 		app.jetty.addPlank(trovePlank(app, jetty)),
 		app.jetty.addPlank(layoutPlank(app, jetty)),

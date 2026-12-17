@@ -6,7 +6,7 @@
  * Templates: "Save this trove's planks as a template…" keeps its Jetty planks (`.reedlight/planks.json`) by name in the
  * app's settings; creating a trove then offers them after Legal and Generic.
  */
-import { type App, type HostBridge, Notice, type SearchResult, setIcon, setTooltip } from '@reedlight/api';
+import { type App, type HostBridge, Menu, Notice, type SearchResult, setIcon, setTooltip } from '@reedlight/api';
 import type { Jetty } from './jetty/jetty';
 import { ConfirmModal, NameModal } from './dialogs';
 import { type TroveTemplate, MAX_TEMPLATES, describeTemplate, parsePlanksConfig, parseTemplates, templateFolders, withTemplate } from './jetty/planks-model';
@@ -155,7 +155,7 @@ export async function switcherItems(app: App): Promise<SearchResult[]> {
 /** The two layouts a new trove can start with, in words. */
 export const LAYOUTS = [
 	{ id: 'generic' as const, title: 'Generic', icon: 'folder-tree', detail: 'Trove, Daily, Tasks, Properties and Layout (default); other planks can be shown later' },
-	{ id: 'legal' as const, title: 'Legal', icon: 'scale', detail: 'Stashes, Authorities, Outline, Cite, Trove and Layout: for law notes and legal citations' },
+	{ id: 'legal' as const, title: 'Legal', icon: 'scale', detail: 'Trove, Authorities, Outline, Cite and Layout: for law notes and legal citations' },
 ];
 
 // -------------------------------------------------------------------------------------------------
@@ -268,6 +268,34 @@ export async function showSwitcher(app: App): Promise<void> {
 	jetty.showList('Switch trove', await switcherItems(app));
 }
 
+/**
+ * The trove menu: what is done to the trove as a whole (switching, its folder, locking, its planks, settings). Opened
+ * from the trove's name in the status bar and at the top of the Trove plank; `before` runs first (the Jetty closes).
+ */
+export function showTroveMenu(app: App, at: { x: number; y: number }, before?: () => void): Menu {
+	const menu = new Menu();
+	const run = (id: string) => () => { before?.(); app.commands.executeCommandById(id); };
+	const cmd = (id: string, title: string) => {
+		const c = app.commands.findCommand(id);
+		if (c && app.commands.isAvailable(c)) menu.addItem((i) => i.setTitle(title).setIcon(c.icon ?? 'terminal').setHotkey(app.commands.hotkeyFor(id)).onClick(run(id)));
+	};
+	cmd('app:switch-trove', 'Switch trove…');
+	cmd('app:create-trove', 'New trove…');
+	menu.addItem((i) => i.setTitle('Open the trove folder').setIcon('folder-open').onClick(() => { before?.(); void app.host.app.showItemInFolder(''); }));
+	cmd('app:refresh-trove', 'Refresh trove');
+	menu.addSeparator();
+	if (app.lock.isSetUp) {
+		cmd('app:lock-now', 'Lock now');
+		cmd('app:unlock', 'Unlock…');
+		cmd('app:change-passphrase', 'Change passphrase…');
+	} else cmd('app:lock-setup', 'Set up locking…');
+	menu.addSeparator();
+	cmd('app:arrange-planks', 'Arrange planks…');
+	cmd('app:save-trove-template', 'Save planks as trove template…');
+	cmd('app:open-settings', 'Settings');
+	return menu.showAtPosition(at);
+}
+
 export function registerTroves(app: App): void {
 	const add = (c: Parameters<App['commands']['addCommand']>[0]) => app.commands.addCommand({ section: 'Trove', ...c });
 	add({
@@ -292,15 +320,22 @@ export function registerTroves(app: App): void {
 	add({ id: 'app:save-trove-template', name: "Save planks as trove template…", icon: 'layout-list', aliases: ['Trove template', 'Save layout as template'], run: () => promptSaveTemplate(app) });
 	add({ id: 'app:remove-trove-template', name: 'Remove trove template…', icon: 'trash-2', aliases: ['Delete template'], run: () => { void showRemoveTemplate(app); } });
 
-	// The trove's name at the left of the status bar, after the mode badge: click to switch.
-	const el = createDiv({ cls: 'status-bar-item mod-clickable mod-trove', attr: { 'aria-label': 'Switch trove', role: 'button', tabindex: '0' } });
+	// The trove's name at the left of the status bar, after the mode badge: the trove menu, above it.
+	const el = createDiv({ cls: 'status-bar-item mod-clickable mod-trove', attr: { role: 'button', tabindex: '0', 'aria-haspopup': 'menu' } });
+	setTooltip(el, 'Trove: switch, its folder, locking, planks');
 	const badge = app.statusBarEl.querySelector('.status-bar-badge');
 	if (badge) badge.after(el);
 	else app.statusBarEl.prepend(el);
 	setIcon(el.createSpan({ cls: 'status-bar-item-icon' }), 'house');
 	el.createSpan({ text: app.host.vault?.name ?? '' });
-	el.addEventListener('click', () => { void showSwitcher(app); });
-	el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void showSwitcher(app); } });
+	const menuAbove = () => {
+		const r = el.getBoundingClientRect();
+		const menu = showTroveMenu(app, { x: r.left, y: r.top });
+		if (!menu.dom.hasClass('mod-sheet')) menu.dom.setCssStyles({ top: `${Math.max(4, r.top - menu.dom.offsetHeight - 4)}px` });
+	};
+	el.addEventListener('click', menuAbove);
+	el.addEventListener('contextmenu', (e) => { e.preventDefault(); menuAbove(); });
+	el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); menuAbove(); } });
 
 	// Settings, beside the trove's name: a gear that opens them (as Mod+, does).
 	const gear = createDiv({ cls: 'status-bar-item mod-clickable mod-settings', attr: { role: 'button', tabindex: '0' } });

@@ -572,11 +572,11 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		if (at() !== cellOf('course', 'key')?.querySelector('input')) problems.push(`Enter on a name went to ${where()}`);
 		at()!.dispatchEvent(new FocusEvent('focus'));
 		(at() as HTMLInputElement).select();
-		document.execCommand('insertText', false, 'stash');
+		document.execCommand('insertText', false, 'module');
 		await press('Enter');
 		await sleep(60);
-		if (!view.editor.getValue().includes('stash: Torts')) problems.push(`Enter did not rename: ${JSON.stringify(view.editor.getValue())}`);
-		if (at() !== cellOf('stash', 'key')) problems.push(`renaming went to ${where()}, not back to moving on the name`);
+		if (!view.editor.getValue().includes('module: Torts')) problems.push(`Enter did not rename: ${JSON.stringify(view.editor.getValue())}`);
+		if (at() !== cellOf('module', 'key')) problems.push(`renaming went to ${where()}, not back to moving on the name`);
 		await press('Escape');
 		if (at() !== cm.contentDOM) problems.push(`Esc while moving went to ${where()}, not the text`);
 		// "+ Add property": a new property's name, then its value; Enter there goes on to the + for another.
@@ -714,13 +714,13 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		const strong = Array.from(view.contentEl.querySelectorAll<HTMLElement>('.cm-strong')).filter((e) => !e.matches('.cm-formatting') && !e.closest('.cm-lp-hidden'));
 		const colours = new Set(strong.map((e) => getComputedStyle(e).color));
 		if (strong.length < 2 || colours.size !== 1) problems.push(`bold colours: ${[...colours].join(' / ')} (${strong.length})`);
-		// V2: the header band says where the note is; clicking a part shows it in Stashes.
+		// V2: the header band says where the note is; clicking a part shows it in Trove › Files.
 		const trail = () => Array.from(leaf.view.containerEl.querySelectorAll('.view-header-crumb')).map((e) => e.textContent).join(' › ');
 		if (trail() !== 'Props smoke') problems.push(`header says "${trail()}"`);
 		leaf.view.containerEl.querySelector<HTMLElement>('.view-header-crumb')?.click();
 		await sleep(150);
-		const stashesShown = app.jettyOpen && document.querySelector('.jetty-tab[aria-selected="true"]')?.getAttribute('data-plank') === 'core:stashes';
-		if (!stashesShown) problems.push('the header did not show the folder in Stashes');
+		const troveShown = app.jettyOpen && document.querySelector('.jetty-tab[aria-selected="true"]')?.getAttribute('data-plank') === 'core:trove';
+		if (!troveShown) problems.push('the header did not show the folder in Trove');
 		(app as unknown as { jettyUI?: { close(hide?: boolean): void } }).jettyUI?.close(true);
 		// Broken YAML stays as written, so it can be fixed.
 		await leaf.openFile(broken);

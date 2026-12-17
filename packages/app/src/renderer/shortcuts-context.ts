@@ -67,16 +67,6 @@ function plankSpecificItems(plankId: string | null | undefined, isMac: boolean):
 				{ keys: `${alt}↑ ↓`, label: 'Move section up or down' },
 				{ keys: `${alt}← →`, label: 'Promote or demote heading' },
 			];
-		case 'core:stashes':
-			return [
-				{ keys: '↑ ↓', label: 'Move through stashes' },
-				{ keys: '↵', label: 'Open note or toggle folder' },
-				{ keys: 'N', label: 'New note in folder' },
-				{ keys: 'T', label: 'New topic in folder' },
-				{ keys: 'F2', label: 'Rename selected item' },
-				{ keys: del, label: 'Delete selected item' },
-				{ keys: '→', label: 'More actions' },
-			];
 		case 'core:authorities':
 			return [
 				{ keys: '↑ ↓', label: 'Move through authorities' },
@@ -91,11 +81,12 @@ function plankSpecificItems(plankId: string | null | undefined, isMac: boolean):
 			];
 		case 'core:trove':
 			return [
-				{ keys: '↑ ↓', label: 'Move through files and tools' },
-				{ keys: '↵', label: 'Open or toggle folder' },
+				{ keys: '↑ ↓', label: 'Move through notes and files' },
+				{ keys: '↵', label: 'Open note or toggle folder; the trove menu on its name' },
 				{ keys: 'N', label: 'New note here' },
 				{ keys: 'F', label: 'New folder here' },
-				{ keys: 'F2', label: 'Rename' },
+				{ keys: 'F2', label: 'Rename selected item' },
+				{ keys: del, label: 'Delete selected item' },
 				{ keys: '→', label: 'More actions' },
 			];
 		case 'core:layout':

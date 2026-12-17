@@ -1,6 +1,6 @@
-# Troves and stashes
+# Troves
 
-## Troves
+## What a trove is
 
 A **trove** is a folder of notes: ordinary `.md` files and their attachments, which any other app can open. Keep
 one for everything, or one per year or subject. Reedlight keeps its own settings for a trove in a hidden `.reedlight`
@@ -17,8 +17,8 @@ A folder of Markdown notes you already have opens as a trove as it is.
 
 **Create a new trove** asks which planks it should start with:
 
-- **Generic** *(default)*: Trove, Daily, Tasks, Properties and Layout (the Tasks, Daily Planner and Database plugins start turned on). Other built-in planks (such as Outline or Stashes) are hidden, not gone, and can be shown anytime in *Arrange the Jetty's planks*.
-- **Legal**: Trove, Authorities, Outline, Stashes, Cite and Layout — an optional preset for law notes and legal citations.
+- **Generic** *(default)*: Trove, Daily, Tasks, Properties and Layout (the Tasks, Daily Planner and Database plugins start turned on). Other built-in planks (such as Outline or Cite) are hidden, not gone, and can be shown anytime in *Arrange the Jetty's planks*.
+- **Legal**: Trove, Authorities, Outline, Cite and Layout — an optional preset for law notes and legal citations.
 - **Your own templates**: set up a trove's planks the way you like them, then run **Save this trove's planks as
   a template…**. Every new trove can then start the same way, with the folders its planks show already made.
 
@@ -29,7 +29,7 @@ folder that already has notes in it is left as it is.
 ### The example trove
 
 **Open example trove** copies a term of sample study notes into *Reedlight example* in your Documents, with a working
-example of every part of Reedlight: Biology and History stashes with topic notes, a lecture recording with timestamps, a
+example of every part of Reedlight: Biology and History folders of topic notes, a lecture recording with timestamps, a
 PDF reading with page links and quotes, and a revision outline; a reading list and assignments, each gathered in a
 database; tasks, flashcards and templates. A **Law** section has case briefs, a database of cases and an essay with
 AGLC4 citations, for Reedlight's legal tools. Its **Start here** note is a tour, and a checklist: a row for each part of
@@ -86,25 +86,19 @@ What to expect:
 
 Other sync services that keep a folder in step (Syncthing, Dropbox, OneDrive) work the same way on the Mac.
 
-## Stashes and topics
+## The Trove plank
 
-The **Stashes** plank lists the folders you mark as **stashes** and **topics**, with their notes, so readings
-folders, attachments and scratch notes stay out of the way. Mark a folder with **→** on it, here or in Trove ›
-Files. Marks follow a folder that is renamed or moved, and the folders themselves are not changed.
+The **Trove** plank (**⌘1**, the first plank in every layout) is your notes and files:
 
-![The Stashes plank: the Torts stash, its Negligence topic and their notes](/screenshots/37-stashes-locked-note.png){.shot}
+- **The trove's name** at the top, with how many notes and folders it holds. Click it, or press **Enter** on it,
+  for the **trove menu**: switch trove, a new trove, open the trove folder, refresh, locking, arranging the planks,
+  and settings. The trove's name at the bottom left of the window opens the same menu.
+- **Pinned** notes (pin one with **→** on it, or *Pin in Trove*), then the few you opened **Recent**ly.
+- **Files**: every file and folder, below.
 
-In the plank:
+![The Trove plank, opened to the folder of a locked note](/screenshots/37-trove-locked-note.png){.shot}
 
-| Keys | |
-|---|---|
-| **N** / **T** | New note / new topic in the selected stash |
-| **F2** | Rename |
-| **Delete** (⌘⌫ on a Mac) | Delete (asks first, and says how many notes a folder holds) |
-| **→** | Pin, move, archive, lock and the rest |
-
-Your pinned and recent notes are at the top. The header of each note shows its stash › topic; clicking it opens
-Stashes there.
+The header of each note shows the folders it is in; clicking one opens Trove › Files there.
 
 ## Trove › Files
 

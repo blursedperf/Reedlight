@@ -8,7 +8,7 @@ import { Jetty } from './jetty';
 import { registerCorePlanks } from './planks';
 import { registerCoreProviders } from './providers';
 import { registerNoteCommands, showLinksFrom, showLinksTo, showMentions } from './actions';
-import { revealInStashes } from './planks/stashes';
+import { revealInTroveFiles } from './planks/trove';
 import { registerCustomPlanks } from './custom-planks';
 import { JettySidebars } from './sidebars';
 import { ShortcutsTooltip } from '../shortcuts-tooltip';
@@ -68,7 +68,7 @@ export function registerJetty(app: App): { start(): void; get(): Jetty | null } 
 
 	registerNoteCommands(app);
 
-	/** The note or folder of the focused Jetty row, if any (rows in Stashes and other planks set data-path). */
+	/** The note or folder of the focused Jetty row, if any (rows in Trove and other planks set data-path). */
 	const rowTarget = () => {
 		const el = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('.jetty-plank [data-path]');
 		const path = el?.dataset.path;
@@ -96,7 +96,7 @@ export function registerJetty(app: App): { start(): void; get(): Jetty | null } 
 	add({ id: 'app:search', name: 'Search notes', icon: 'search', section: 'Search', aliases: ['Find in notes', 'Full-text search'], hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'f' }], when: () => !!jetty, run: () => open() });
 	add({ id: 'app:show-outline', name: 'Show outline', icon: 'list-tree', section: 'View', when: () => !!jetty, run: () => open({ plank: 'core:outline' }) });
 	add({ id: 'app:show-tags', name: 'Show tags', icon: 'tags', section: 'View', when: () => !!jetty, run: () => open({ query: '#' }) });
-	add({ id: 'app:reveal-file', name: 'Show in Stashes', icon: 'folders', section: 'Notes', aliases: ['Reveal current file in navigation'], when: () => !!jetty && !!note(), run: () => open({ plank: 'core:stashes' }) });
+	add({ id: 'app:reveal-file', name: 'Show in Trove', icon: 'folders', section: 'Notes', aliases: ['Reveal current file in navigation'], when: () => !!jetty && !!note(), run: () => { const f = note(); if (f) revealInTroveFiles(f.path); open({ plank: 'core:trove' }); } });
 	add({ id: 'app:show-backlinks', name: 'Show backlinks', icon: 'link', section: 'View', aliases: ['Backlinks'], when: () => !!jetty && !!note(), run: () => { const f = note(); if (f && jetty) { jetty.open(); void showLinksTo(app, jetty, f); } } });
 	add({ id: 'app:show-outgoing-links', name: 'Show outgoing links', icon: 'arrow-up-right', section: 'View', aliases: ['Outgoing links'], when: () => !!jetty && !!note(), run: () => { const f = note(); if (f && jetty) { jetty.open(); showLinksFrom(app, jetty, f); } } });
 	add({ id: 'app:show-mentions', name: 'Show mentions', icon: 'text-search', section: 'View', aliases: ['Unlinked mentions'], when: () => !!jetty && !!note(), run: () => { const f = note(); if (f && jetty) { jetty.open(); void showMentions(app, jetty, f); } } });
@@ -137,13 +137,11 @@ export function registerJetty(app: App): { start(): void; get(): Jetty | null } 
 	app.jetty.on('show-plank', (id: string) => { if (!jetty) return; jetty.showPlank(id); });
 	app.jetty.on('search', (text: string) => { jetty?.open({ query: text }); });
 	app.jetty.on('refresh-plank', (id: string) => { if (jetty?.isOpen && jetty.shownPlankId === id) void jetty.refreshPlank(); });
-	// Stash tags changed (a folder marked or unmarked): what the Jetty shows follows.
-	app.workspace.on('stashes-changed', () => { if (jetty?.isOpen) void jetty.refreshPlank(); });
-	// A stash or topic clicked in a note's header band: show it in Stashes.
+	// A folder clicked in a note's header band: show it in Trove › Files.
 	app.workspace.on('reveal-folder', (path: string) => {
 		if (!jetty) return;
-		revealInStashes(path);
-		jetty.showPlank('core:stashes');
+		revealInTroveFiles(path);
+		jetty.showPlank('core:trove');
 	});
 	// Notes and folders made, renamed, moved or deleted: what the Jetty shows follows (once things settle).
 	let pending = 0;

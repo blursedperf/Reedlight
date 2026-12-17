@@ -26,7 +26,7 @@ listed there with its reason; a new one needs a reason too.
 | Its config folder | | `.reedlight/` | | `.fen/`, `.obiterism/`, `.quire/` | 2.2, 4.6 | done |
 | The tray | Jetty | `jetty` (`Jetty`, `jetty/`, `jetty-*` CSS, `app:jetty*`) | | Docket | 4.1 | done |
 | Its sections | plank | `plank` (`JettyPlank`, `registerJettyPlank`, `planks.json`) | | panel | 4.2 | done |
-| Top folders you mark | stash | `stash` (`stashes.json`, `core:stashes`, `STASH_LABELS`) | | subject, unit | 2.2, 4.3 | done |
+| Top folders you mark | (removed 2026-12-18: folders are folders, in Trove › Files) | | | stash, topic (`stashes.json`, `core:stashes`, `STASH_LABELS`), subject, unit | 2.2, 4.3 | removed |
 | The tasks plugin | Tasks | `tasks` (`plugins/tasks`, plank `tasks:tasks`) | | Task Docket | 4.5 | done |
 | Locked notes | | `reedlight-locked`, `reedlight-encrypted v1`, AAD `reedlight-note-v1` | | `fen-locked` and the earlier formats | 2.3, 4.6 | done |
 | Linux package and command | | `reedlight` | | `fen`, `quire`, `docketeer`, `caselore`, `obiterism` | 2.6, 5.2 | done (no replaces list: uninstall `fen` by hand) |

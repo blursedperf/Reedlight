@@ -1,9 +1,9 @@
 # Locking notes
 
-Lock a note, or a whole stash or topic, and it is **encrypted on disk**. Anyone who opens the file in another app,
+Lock a note, or a whole folder, and it is **encrypted on disk**. Anyone who opens the file in another app,
 or finds it in a backup or a synced folder, sees only *This note is encrypted by Reedlight*.
 
-![A locked note in Stashes](/screenshots/37-stashes-locked-note.png){.shot}
+![A locked note in Trove › Files](/screenshots/37-trove-locked-note.png){.shot}
 
 ## Setting up
 
@@ -17,8 +17,9 @@ Run **Set up locking** (or Settings → Security) once:
 
 - **Lock** a note or folder from its actions (→ in the Jetty), or with *Lock note* / *Lock folder*. New notes made
   in a locked folder are locked too.
-- **⌘L**, or the lock in the status bar, locks everything now: open locked notes are saved and closed and nothing of
-  them stays in memory.
+- **⌘L**, or a click on the lock in the status bar, locks everything now: open locked notes are saved and closed and
+  nothing of them stays in memory. Click the lock again to unlock; right-click it to lock or unlock the open note,
+  change the passphrase, or open the locking settings.
 - Reedlight also locks after 15 idle minutes and when the computer sleeps or the screen locks (each can be turned
   off in Settings → Security), and is always locked when it starts.
 - Open a locked note to unlock: it asks for the passphrase.

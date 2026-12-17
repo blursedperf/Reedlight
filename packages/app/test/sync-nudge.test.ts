@@ -16,7 +16,7 @@ describe('soft nudge for a trove', () => {
 		writeFileSync(path.join(d, 'Welcome.md'), '# Welcome\n');
 		writeFileSync(path.join(d, 'Torts', 'Duty.md'), 'Duty of care.\n');
 		writeFileSync(path.join(d, 'Empty.md'), '');
-		writeFileSync(path.join(d, '.reedlight', 'stashes.json'), '{}');
+		writeFileSync(path.join(d, '.reedlight', 'planks.json'), '{}');
 		writeFileSync(path.join(d, '.hidden', 'ignored.md'), 'skip');
 		writeFileSync(path.join(d, 'Lecture.mp4'), Buffer.from([0, 1, 2, 3]));
 		return d;
@@ -28,7 +28,7 @@ describe('soft nudge for a trove', () => {
 		const win = await nudgeTrove(dir, { platform: 'win32', now: stamp });
 		expect(win.ok).toBe(true);
 		expect(win.nudged).toBe(true);
-		// Welcome.md, Torts/Duty.md, Empty.md, .reedlight/stashes.json (not Lecture.mp4, .hidden/ignored.md, or the marker itself)
+		// Welcome.md, Torts/Duty.md, Empty.md, .reedlight/planks.json (not Lecture.mp4, .hidden/ignored.md, or the marker itself)
 		expect(win.filesChecked).toBe(4);
 		expect(win.failed).toBe(0);
 		const marker = path.join(dir, WINDOWS_NUDGE_FILE);

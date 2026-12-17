@@ -188,7 +188,7 @@ export class NewNoteModal extends Modal {
 			t.inputEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); void submit(); } });
 			window.setTimeout(() => t.inputEl.focus(), 0);
 		});
-		new Setting(this.contentEl).setName('In').setDesc('Stash or topic (a folder in this trove).').addDropdown((d) => {
+		new Setting(this.contentEl).setName('In').setDesc('A folder in this trove.').addDropdown((d) => {
 			for (const f of this.places) d.addOption(f.path, placeName(f));
 			d.setValue(this.folder.path).onChange((v) => { this.folder = this.places.find((f) => f.path === v) ?? this.folder; });
 			d.selectEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); void submit(); } });

@@ -268,7 +268,7 @@ export function registerLocking(app: App): void {
 		return app.vault.getFiles().some((f) => f.path.startsWith(prefix) && f.extension !== 'md');
 	};
 	add({
-		id: 'app:lock-folder', name: 'Lock folder', icon: 'folder-lock', aliases: ['Lock stash', 'Lock subject', 'Lock topic'],
+		id: 'app:lock-folder', name: 'Lock folder', icon: 'folder-lock',
 		when: (ctx) => { const f = folderArg(ctx.args); return !!f && !f.isRoot() && !lock.isFolderLocked(f); },
 		confirm: (ctx) => {
 			const f = folderArg(ctx.args);

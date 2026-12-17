@@ -8,10 +8,8 @@ import {
 	commandLabel,
 } from '@reedlight/api';
 import type { Jetty } from './jetty';
-import { countNotes, revealInStashes } from './planks/stashes';
+import { countNotes } from './planks/common';
 import { revealInTroveFiles } from './planks/trove';
-import { stashesStore } from '../stashes-store';
-import { taggedParent } from '../stashes-model';
 import { createNote, notePlaces, placeName } from '../dialogs';
 
 /** The best score of `q` against any of `texts` (the first counts most); word-wise for commands and settings. */
@@ -116,7 +114,7 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 
 	// "Create note" → : the other places it could go.
 	const createElsewhere = jetty.addResultAction({
-		id: 'core:create-in', title: 'Create it in another stash or topic…', icon: 'folder-input', source: 'core',
+		id: 'core:create-in', title: 'Create it in another folder…', icon: 'folder-input', source: 'core',
 		appliesTo: (r) => r.id.startsWith('create:'),
 		run: (r) => {
 			const name = r.id.slice('create:'.length);
@@ -218,7 +216,7 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 						},
 					});
 				}
-				// Stashes and topics by name (Enter shows them in Stashes).
+				// Folders by name (Enter shows them in Trove › Files).
 				if (!only || only === 'Folders') {
 					const archive = String(app.config.archiveFolder || 'Archive');
 					const folders: SearchResult[] = [];
@@ -227,15 +225,10 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 						const s = fuzzyScore(text, folder.name);
 						if (s === null || s < 500) continue; // the name contains what was typed
 						const notes = countNotes(folder);
-						const store = stashesStore(app);
-						const inStashes = !!store.kind(folder.path) || !!taggedParent(store.tags, folder.path);
 						folders.push({
 							id: `folder:${folder.path}`, type: 'Folders', title: folder.name, icon: 'folder',
-							detail: `${folder.parent && !folder.parent.isRoot() ? `in ${placeName(folder.parent)} · ` : ''}${notes} note${notes === 1 ? '' : 's'} · Enter shows it in ${inStashes ? 'Stashes' : 'Trove › Files'}`,
-							score: s, open: () => {
-								if (inStashes) { revealInStashes(folder.path); ui.showPlank('core:stashes'); }
-								else { revealInTroveFiles(folder.path); ui.showPlank('core:trove'); }
-							},
+							detail: `${folder.parent && !folder.parent.isRoot() ? `in ${placeName(folder.parent)} · ` : ''}${notes} note${notes === 1 ? '' : 's'} · Enter shows it in Trove › Files`,
+							score: s, open: () => { revealInTroveFiles(folder.path); ui.showPlank('core:trove'); },
 						});
 					}
 					totals.Folders = folders.length;
@@ -319,15 +312,10 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 					const s = text ? best(text, [folder.name, folder.path]) : 0;
 					if (s === null) continue;
 					const notes = folder.children.filter((c) => c instanceof TFile && c.extension === 'md').length;
-					const store = stashesStore(app);
-					const inStashes = !!store.kind(folder.path) || !!taggedParent(store.tags, folder.path);
 					out.push({
 						id: folder.path, type: 'Folders', title: folder.name, detail: `${folder.path} · ${notes} note${notes === 1 ? '' : 's'}`,
 						icon: 'folder', score: s,
-						open: () => {
-							if (inStashes) { revealInStashes(folder.path); ui.showPlank('core:stashes'); }
-							else { revealInTroveFiles(folder.path); ui.showPlank('core:trove'); }
-						},
+						open: () => { revealInTroveFiles(folder.path); ui.showPlank('core:trove'); },
 					});
 				}
 				for (const [tag, n] of tagCounts()) {
@@ -359,9 +347,9 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 					['In the Jetty', `→ or ${mod}.`, 'More actions'],
 					['In the Jetty', 'Tab', 'Input, results or plank, plank tabs'],
 					['In the Jetty', 'Esc', 'Back one step, or close'],
-					['In Stashes', 'N / T', 'New note / new topic in the selected folder'],
-					['In Stashes', 'F2', 'Rename the selected note or folder'],
-					['In Stashes', Platform.isMacOS ? '⌘⌫' : 'Delete', 'Delete the selected note or folder (asks first)'],
+					['In Trove', 'N / F', 'New note / new folder in the selected folder'],
+					['In Trove', 'F2', 'Rename the selected note or folder'],
+					['In Trove', Platform.isMacOS ? '⌘⌫' : 'Delete', 'Delete the selected note or folder (asks first)'],
 					['Prefixes', '>', 'Commands'],
 					['Prefixes', '#', 'Folders and tags'],
 					['Prefixes', '/', 'Headings in this note'],

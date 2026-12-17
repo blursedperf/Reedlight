@@ -232,7 +232,7 @@ describe('the guide, from the website', () => {
 
 	it('makes links note links, pictures embeds and boxes quotes, and keeps code and pages it does not have as they are', () => {
 		const pages = new Map([
-			['/guide/troves', { note: '06 Troves and stashes', headings: new Map([['the-trove-plank', 'The **Trove** plank']]) }],
+			['/guide/troves', { note: '06 Troves', headings: new Map([['the-trove-plank', 'The **Trove** plank']]) }],
 		]);
 		const pictures = new Set<string>();
 		const page = [
@@ -257,7 +257,7 @@ describe('the guide, from the website', () => {
 			'```',
 		].join('\n');
 		expect(convertPage(page, '/guide/jetty', pages, pictures)).toBe([
-			`See [[06 Troves and stashes|troves]], [[06 Troves and stashes#The **Trove** plank|the plank]] and [downloads](${WEBSITE}/download#checking).`,
+			`See [[06 Troves|troves]], [[06 Troves#The **Trove** plank|the plank]] and [downloads](${WEBSITE}/download#checking).`,
 			'',
 			'Type `[x](./troves)` to link.',
 			'',

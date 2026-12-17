@@ -24,7 +24,7 @@ import { registerTroves } from './troves';
 import { SLASH_ITEMS, SlashSuggest } from './slash';
 import { registerTemplates, templateSlashItems } from './templates';
 import { registerExportPdf } from './export-pdf';
-import { stashesStore } from './stashes-store';
+import { registerExportNote } from './export-note';
 import { registerLocking } from './locking';
 import { NameModal, NewNoteModal, type NewNoteOptions, createNote, freePath, notePlaces, promptRename } from './dialogs';
 import { LinkSuggest } from './link-suggest';
@@ -699,7 +699,7 @@ export function registerCore(app: App): { reveal(): void } {
 		},
 	});
 	add({
-		id: 'app:new-folder', name: 'New folder', icon: 'folder-plus', section: 'Notes', aliases: ['New folder', 'New stash', 'New subject', 'New topic'],
+		id: 'app:new-folder', name: 'New folder', icon: 'folder-plus', section: 'Notes', aliases: ['New folder'],
 		run: (ctx) => {
 			const parent = ctx.args.folder instanceof TFolder ? ctx.args.folder : vault.getRoot();
 			new NameModal(app, 'New folder', 'New folder', 'Create', (name) => {
@@ -872,6 +872,7 @@ export function registerCore(app: App): { reveal(): void } {
 	});
 	registerTemplates(app, add);
 	registerExportPdf(app, add);
+	registerExportNote(app, add);
 	add({
 		id: 'editor:add-property', name: 'Add property', icon: 'list-plus', section: 'Edit', context: 'editor', aliases: ['Add file property', 'Properties'],
 		hotkeys: [{ modifiers: ['Mod'], key: ';' }],
@@ -925,7 +926,6 @@ export function registerCore(app: App): { reveal(): void } {
 	registerPdf(app);
 	registerPdfEmbeds(app);
 	registerTroves(app);
-	stashesStore(app);
 	(app as unknown as { tiling: typeof tiling }).tiling = tiling;
 	const jetty = registerJetty(app);
 	// Last: it narrows the tiling commands registered above while the window is compact.

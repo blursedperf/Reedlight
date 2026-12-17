@@ -57,7 +57,7 @@ export default defineConfig({
 				items: [
 					{ text: 'The Jetty', link: '/guide/jetty' },
 					{ text: 'Writing notes', link: '/guide/writing' },
-					{ text: 'Troves and stashes', link: '/guide/troves' },
+					{ text: 'Troves', link: '/guide/troves' },
 					{ text: 'Panes and layouts', link: '/guide/panes' },
 					{ text: 'PDFs and recordings', link: '/guide/sources' },
 					{ text: 'Locking notes', link: '/guide/locking' },

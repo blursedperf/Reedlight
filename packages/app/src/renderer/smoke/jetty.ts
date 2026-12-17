@@ -1,7 +1,6 @@
 /** Smoke checks: the Jetty, used only from the keyboard (docs/jetty/PLAN.md, Phase 2). */
 import { type App, defaultJettyKey, formatHotkey, MarkdownView, Platform } from '@reedlight/api';
 import { type CheckFn, press, pressJettyKey, sleep, until } from './harness';
-import { stashesStore } from '../stashes-store';
 import { focusRow, input, jettyKit, rowsText, titles, type } from './jetty-kit';
 import { databaseChecks } from './database';
 import { studyCitationAndPlannerChecks, tasksAndOutlineChecks } from './jetty-plugins';
@@ -43,11 +42,11 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			if (!ui()?.isOpen) problems.push('the menu closed the Jetty');
 			await closeMenu();
 		}
-		// A plank row: Stashes' note row offers opening it and its actions.
+		// A plank row: Trove's note row offers opening it and its actions.
 		app.commands.executeCommandById('app:reveal-file');
 		await sleep(200);
 		const row = document.querySelector<HTMLElement>('.jetty-plank .jetty-item[data-path$=".md"]');
-		if (!row) problems.push('no note row in Stashes');
+		if (!row) problems.push('no note row in Trove');
 		else {
 			const r = row.getBoundingClientRect();
 			row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 10, clientY: r.top + 5 }));
@@ -313,7 +312,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const tabIds = () => [...d.el.querySelectorAll<HTMLElement>('.jetty-tab')].map((t) => t.dataset.plank);
 		const orderBefore = tabIds();
 		const dragFrom = d.el.querySelector<HTMLElement>('.jetty-tab[data-plank="core:outline"]')!;
-		const dragTo = d.el.querySelector<HTMLElement>('.jetty-tab[data-plank="core:stashes"]')!;
+		const dragTo = d.el.querySelector<HTMLElement>('.jetty-tab[data-plank="core:cite"]')!;
 		const reorderDt = new DataTransfer();
 		dragFrom.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: reorderDt }));
 		const noDropzoneInSidebar = !!document.querySelector<HTMLElement>('.jetty-sidebar-dropzone.mod-right')?.hasAttribute('hidden');
@@ -322,7 +321,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		dragFrom.dispatchEvent(new DragEvent('dragend', { bubbles: true }));
 		await sleep(40);
 		const orderAfter = tabIds();
-		const sidebarReordered = orderAfter.indexOf('core:outline') === orderBefore.indexOf('core:stashes');
+		const sidebarReordered = orderAfter.indexOf('core:outline') === orderBefore.indexOf('core:cite');
 		// Restore original tab order.
 		const restoreFrom = d.el.querySelector<HTMLElement>('.jetty-tab[data-plank="core:outline"]')!;
 		const restoreTo = d.el.querySelector<HTMLElement>(`.jetty-tab[data-plank="${orderBefore[orderBefore.indexOf('core:outline') + 1]}"]`);
@@ -361,7 +360,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const rightSidebar = document.querySelector<HTMLElement>('.jetty-pinned-sidebar.mod-right');
 		const pinnedRight = !!rightSidebar && !rightSidebar.hasAttribute('hidden') && !!rightSidebar.querySelector('.jetty-pinned-tab[data-plank="core:outline"]');
 		// Verify pinned sidebar header band aligns with editor tab bar and rapid pinning does not duplicate body content.
-		sb.pin('core:stashes', 'right');
+		sb.pin('core:cite', 'right');
 		sb.pin('core:outline', 'right');
 		await sleep(80);
 		const pinnedHeadBottom = rightSidebar?.querySelector<HTMLElement>('.jetty-pinned-head')?.getBoundingClientRect().bottom ?? -3;
@@ -376,7 +375,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		d.close(true);
 		await sleep(40);
 		const restoredAtTop = !rightSidebar?.hasAttribute('hidden');
-		sb.unpin('core:stashes');
+		sb.unpin('core:cite');
 		await sleep(30);
 		// Collapse and expand the pinned sidebar.
 		rightSidebar?.querySelector<HTMLElement>('.jetty-pinned-collapse')?.click();
@@ -577,7 +576,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		for (let k = 0; k < i; k++) press('ArrowDown');
 		press('ArrowRight');
 		await sleep(30);
-		const j = titles().indexOf('Create it in another stash or topic…');
+		const j = titles().indexOf('Create it in another folder…');
 		for (let k = 0; k < j; k++) press('ArrowDown');
 		press('Enter');
 		await sleep(80);
@@ -592,7 +591,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		return (/^in /.test(where) && places.includes('Top level') && made) || `where=${where} places=${places.slice(0, 5).join('|')} made=${made}`;
 	});
 
-	await check('search: stashes and topics by name, notes once, commands grouped, no duplicate plugin commands', async () => {
+	await check('search: folders by name, notes once, commands grouped, no duplicate plugin commands', async () => {
 		await vault.createFolder('Contracts/Formation').catch(() => undefined);
 		await vault.create('Contracts/Formation/Offer and acceptance.md', 'Offer and acceptance.\n').catch(() => undefined);
 		pressJettyKey();
@@ -616,7 +615,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			|| `first=${firstGroup} counted=${counted} named=${named} inNotesDup=${inNotesDup} groups=${groups.slice(0, 6).join('|')} preview=${dupPreview} history=${dupHistory}`;
 	});
 
-	await check('keys: ↑ from the top goes back to the search; ← → switch planks; Stashes deletes and renames, and follows changes', async () => {
+	await check('keys: ↑ from the top goes back to the search; ← → switch planks; Trove deletes and renames, and follows changes', async () => {
 		const input = () => document.querySelector<HTMLInputElement>('.jetty-input')!;
 		// ↑ from the first result (keyboard in the list) and from the first plank row: back to the input.
 		pressJettyKey();
@@ -625,7 +624,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		press('ArrowUp');
 		const fromResults = document.activeElement === input();
 		await type('');
-		press('4', { mod: true }); // Stashes always has rows
+		press('1', { mod: true }); // Trove always has rows
 		await sleep(80);
 		press('ArrowDown');
 		const inRow = !!document.activeElement?.closest('.jetty-plank');
@@ -634,16 +633,14 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		// ← and → with nothing typed: previous and next plank.
 		const active = () => document.querySelector('.jetty-tab.is-active')?.textContent ?? '';
 		press('ArrowRight');
-		const next = active().includes('Cite');
-		press('ArrowLeft'); press('ArrowLeft');
-		const prev = active().includes('Outline');
-		// Stashes: Delete on a folder says what it holds; confirming deletes it; the list follows.
+		const next = active().includes('Authorities');
+		press('ArrowLeft');
+		const prev = active().includes('Trove');
+		// Trove: Delete on a folder says what it holds; confirming deletes it; the list follows.
 		await vault.createFolder('Old subject/Old topic').catch(() => undefined);
 		await vault.create('Old subject/Old topic/Old note.md', 'x').catch(() => undefined);
 		await vault.create('Old subject/Rename me.md', 'y').catch(() => undefined);
-		await stashesStore(app).set('Old subject', 'stash');
-		await stashesStore(app).set('Old subject/Old topic', 'topic');
-		press('4', { mod: true });
+		press('1', { mod: true });
 		await sleep(150);
 		const appeared = rowsText().includes('Old subject');
 		focusRow('Old subject');
@@ -679,10 +676,10 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const jettyKeys = titles().includes('Open to the right');
 		const split = [...document.querySelectorAll('.jetty-option')].some((o) => o.textContent?.includes('Split right') && /\\/.test(o.querySelector('.jetty-option-hint')?.textContent ?? ''));
 		press('Escape'); press('Escape');
-		return (groups[0] === 'In the Jetty' && groups[1] === 'In Stashes' && groups[2] === 'Prefixes' && groups.includes('Layout') && jettyKeys && split) || `groups=${groups.join('|')} keys=${jettyKeys} split=${split}`;
+		return (groups[0] === 'In the Jetty' && groups[1] === 'In Trove' && groups[2] === 'Prefixes' && groups.includes('Layout') && jettyKeys && split) || `groups=${groups.join('|')} keys=${jettyKeys} split=${split}`;
 	});
 
-	await check('security: locked notes stay out of search, authorities, links and Stashes', async () => {
+	await check('security: locked notes stay out of search, authorities and links, and show only by name in Trove', async () => {
 		const essayNote = vault.getFileByPath('AGLC4 example essay.md')!;
 		const realLocked = app.isLocked.bind(app);
 		app.isLocked = (f) => f === essayNote || realLocked(f);
@@ -699,11 +696,11 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 				press('Escape'); press('Escape');
 			}
 			pressJettyKey();
-			press('4', { mod: true });
+			press('1', { mod: true });
 			await sleep(80);
-			// Stashes lists a locked note by name only, with a lock and no actions.
+			// Trove lists a locked note by name only, with a lock and no actions.
 			const lockedRow = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((r) => r.querySelector('.jetty-option-title')?.textContent === 'AGLC4 example essay');
-			if (lockedRow && (!lockedRow.classList.contains('is-locked') || lockedRow.dataset.jettyActions !== undefined && false)) seen.push('Stashes (not marked locked)');
+			if (lockedRow && (!lockedRow.classList.contains('is-locked') || lockedRow.dataset.jettyActions !== undefined && false)) seen.push('Trove (not marked locked)');
 			press('Escape');
 			// Opening it does nothing without unlocking (locking is not set up yet here, so nothing asks).
 			await workspace.getLeaf(false).openFile(essayNote);
@@ -755,7 +752,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const coreProviders = () => [...app.jetty.providers.values()].filter((p) => !p.source?.startsWith('plugin:')).length;
 		const noProviders = coreProviders() === 0 && core() === 0;
 		await app.setConfig('jetty', true);
-		const back = !!ui() && core() === 6;
+		const back = !!ui() && core() === 5;
 		return (gone && palette && noProviders && back) || `gone=${gone} palette=${palette} providers=${coreProviders()} back=${back}`;
 	});
 }

@@ -10,7 +10,7 @@ import { noteActions } from './actions';
 import { openFileIn } from './providers';
 import { filesTree } from './planks/trove';
 import { empty, row, section } from './planks/common';
-import { byName } from './planks/stashes';
+import { byName } from './planks/common';
 import { ConfirmModal, NameModal, placeName } from '../dialogs';
 import {
 	type CustomPlank, type NoteRule, type PlankElement, type PlanksConfig, describeElement, elementHeading, moveItem, newPlankId, plankId, parsePlanksConfig,
@@ -226,7 +226,7 @@ export function registerCustomPlanks(app: App, jetty: Jetty): () => void {
 		items.push(item('add:commands', 'Add', 'Add commands…', 'terminal', 'Buttons for any command, a plugin\'s too', () => add({ type: 'commands', commands: [] }).then(() => pickCommands(pid, find(pid)!.elements.length - 1))));
 		items.push(item('add:files', 'Add', 'Add a file tree…', 'folder-tree', 'A folder and everything in it, or the whole trove', () => pickFolder('File tree of…', (folder) => add({ type: 'files', folder }).then(() => editContents(pid)), () => editContents(pid))));
 		items.push(item('add:notes', 'Add', 'Add a note list…', 'list', 'Notes in a folder, with a tag, recent, pinned, or matching words', () => pickRule((rule) => add({ type: 'notes', rule }).then(() => editContents(pid)), () => editContents(pid))));
-		items.push(item('add:section', 'Add', 'Add a built-in section…', 'panel-top', 'Stashes, Outline, Authorities, Layout …', () => pickSection((plank) => add({ type: 'section', plank }).then(() => editContents(pid)), () => editContents(pid))));
+		items.push(item('add:section', 'Add', 'Add a built-in section…', 'panel-top', 'Outline, Authorities, Layout …', () => pickSection((plank) => add({ type: 'section', plank }).then(() => editContents(pid)), () => editContents(pid))));
 		items.push(item('done', 'Add', `Show “${p.title}”`, 'arrow-right', undefined, () => jetty.showPlank(plankId(p))));
 		jetty.showList(`${p.title}: what it shows`, items, { preserve: true, onBack: () => plankMenu(plankId(p)), stay: true });
 	};
