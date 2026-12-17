@@ -374,9 +374,12 @@ export async function runShots(app: App): Promise<void> {
 		const pv = planner.view as unknown as { setDate(d: string, redraw?: boolean): void; setMode(m: string): void };
 		pv.setDate('2026-03-11', false);
 		pv.setMode('week');
-		document.querySelectorAll('.notice').forEach((n) => n.detach());
+		// Notices hidden for this screen only: later screens are taken with them as they were.
+		const notices = [...document.querySelectorAll<HTMLElement>('.notice')];
+		notices.forEach((n) => { n.style.visibility = 'hidden'; });
 		await sleep(500);
 		await shot('61-daily-planner-week');
+		notices.forEach((n) => { n.style.visibility = ''; });
 		await workspace.setMainLayout(panes);
 		await sleep(300);
 		for (const f of made) await app.vault.delete(f);
