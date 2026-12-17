@@ -39,12 +39,24 @@
   again (with a **Preview** button in the bottom bar), and the same toolbar, menus and icons.
 - **Plugins' colours follow every palette.** The built-in plugins take their colours only from Reedlight's own
   tokens, which the stylesheet check now insists on.
+- **Footnotes are numbers everywhere.** Reading view, hover previews and embeds show a raised number, not "[1]", and
+  in the editor a footnote's own line starts "1." in place of `[^1]:`, which shows only while the cursor is on it.
+- **A first heading that repeats the note's name is hidden** under the title above the text, in the editor (until the
+  cursor is on it) and in reading view; it stays in the file and in exports.
+- **Properties and tables look alike.** Reading view's properties have the editor's kind icons, name column and
+  spacing, and tables in notes have the properties box's corners.
+- **The page previews show embeds, and so do their exports.** In AGLC4 and Bluebook notes, a note or section embedded
+  on a line of its own is set in its place with its footnotes, and a picture is drawn at its size, in the preview and
+  in Word, HTML and PDF.
+- **Planks say each thing once:** no due-count badge after "9 due" in Study, and no "overdue" tag under Tasks'
+  Overdue heading.
 - **For plugins:** `ask(app, { title, message, choices, cancel?, onCancel? })` (with `AskModal` and `addChoices`) for
   confirmations; a palette's `about` line; `.empty-message` and `.empty-state-container` / `-title` / `-text` for
   empty states; `ItemView.addToolbar()` with `Toolbar` and `Segments`; `keycap()`, `keyText()`,
   `MenuItem.setHotkey()`, `setTooltip()` and `app.commands.hotkeyFor(id)`; tint tokens `--rl-blue-wash`,
   `-wash-strong`, `-line`, `-line-strong`, `--rl-red-wash`, `--rl-green-wash`, and `--rl-field`; every palette has
-  `--rl-blue-fill`; `Plugin.registerPdfExport(file => boolean)` for notes a plugin exports to PDF itself.
+  `--rl-blue-fill`; `Plugin.registerPdfExport(file => boolean)` for notes a plugin exports to PDF itself; `expandEmbeds()` and
+  `pagePicture()` for page layouts; `PROPERTY_TYPES` now lives in `metadata`.
 
 ## v2.3.0
 
