@@ -8,7 +8,7 @@ import { Vim } from '@replit/codemirror-vim';
 import {
 	type App, type AppConfig, type Command, type CommandContext, fontStack, TAbstractFile, WorkspaceLeaf, FuzzySuggestModal, type FuzzyMatch, MarkdownView, Notice, type Palette, Setting, SettingTab,
 	TFile, TFolder, canShare, shareFile, formatHotkey, getIconPacks, defaultJettyKey, physicalKey, setIcon, type Hotkey, type Modifier, Platform, Modal, SPELL_LANGUAGES, type Menu, type TableOp, tableHere, tableOp, wrapActiveTableCell, addProperty, HoverPreview, HOVER_DELAY, HOVER_DELAY_RANGE,
-	commandLabel, isRecordableHotkey, countWords, countableText,
+	commandLabel, isRecordableHotkey, countWords, countableText, paletteAbout,
 } from '@reedlight/api';
 import { registerJetty } from './jetty';
 import { WhatsNewModal } from './whats-new';
@@ -169,7 +169,7 @@ class AppearanceTab extends SettingTab {
 			const key = mode === 'dark' ? 'darkPalette' : 'lightPalette';
 			const palettes = css.getPalettes(mode);
 			const s = new Setting(el).setName(mode === 'dark' ? 'Dark palette' : 'Light palette')
-				.setDesc(mode === 'dark' ? 'Colours in dark mode. From the DoomEsque theme (after Doom Emacs themes).' : 'Colours in light mode.')
+				.setDesc(`Colours in ${mode} mode. ${paletteAbout(css.getPalette(String(c[key])))}`.trim())
 				.addDropdown((d) => {
 					for (const p of palettes) d.addOption(p.id, p.name);
 					d.setValue(String(c[key])).onChange((v) => set(key, v, true));

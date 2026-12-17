@@ -10,6 +10,8 @@ export interface Palette {
 	id: string;
 	name: string;
 	mode: 'dark' | 'light';
+	/** Where it comes from, in a line, shown under its name in Settings (built-ins' are in about.ts). */
+	about?: string;
 	/** Token name (without "--") to CSS value. */
 	vars: Record<string, string>;
 	/**

@@ -9,7 +9,7 @@ load anything from outside the app (a web font, `@import`, a remote image) is re
 | Setting | What it does |
 |---|---|
 | **Mode** | Light, dark, or follow the system. |
-| **Dark palette / Light palette** | The colours for each mode. 16 built in, from the DoomEsque theme: Crisp Dark (default), Doom One, Doom Vibrant, Dracula, Tokyo Night, Gruvbox, Cyberpunk, Retro Terminal, Suit and Tie; Crisp Light (default), Doom One Light, Nord Light, Gruvbox Light, Solarized Light, Tomorrow Day, Suit and Tie Light. |
+| **Dark palette / Light palette** | The colours for each mode, each with a line on where it comes from. Built in: Reedlight Night (default), Crisp Dark, Doom One, Doom Vibrant, Dracula, Tokyo Night, Gruvbox, Cyberpunk, Retro Terminal, Suit and Tie, Chambers Dark; Reedlight Day (default), Crisp Light, Doom One Light, Nord Light, Gruvbox Light, Solarized Light, Tomorrow Day, Suit and Tie Light, Chambers Light. |
 | **Accent colour** | Replace the palette's accent (links, the active tab, selection, buttons, the modeline bar). The reset button returns to the palette's own. |
 | **Interface / text / monospace font** | Any font installed on the computer. |
 | **Text size**, **Density** | Note text size; compact, comfortable or spacious spacing. |
@@ -78,7 +78,8 @@ file says why in Settings instead of failing silently. Fonts must be installed o
 
 ```ts
 // Add a palette while the plugin is on.
-this.registerPalette({ id: 'my-dark', name: 'My Dark', mode: 'dark', vars: { 'doom-bg': '#101010', /* … */ } });
+// `about` is the line shown under it in Settings.
+this.registerPalette({ id: 'my-dark', name: 'My Dark', mode: 'dark', about: 'After my favourite editor.', vars: { 'rl-bg': '#101010', /* … */ } });
 
 // React to appearance changes.
 this.registerEvent(this.app.customCss.on('css-change', () => this.redraw()));
