@@ -66,7 +66,7 @@ export default class BluebookPlugin extends Plugin {
 
 		this.registerView(
 			BLUEBOOK_PREVIEW_VIEW,
-			(leaf) => new BluebookPreviewView(leaf, () => this.settings, (file) => { void this.exportNoteDocx(file); }),
+			(leaf) => new BluebookPreviewView(leaf, () => this.settings),
 		);
 
 		this.statusEl = this.addStatusBarItem();

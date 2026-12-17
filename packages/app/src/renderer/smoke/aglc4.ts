@@ -307,7 +307,7 @@ export async function aglc4Checks(app: App, check: CheckFn, notices: string[]): 
 		const rows = () => [...root.querySelectorAll<HTMLElement>('.aglc-hist-row[data-version]')];
 		const save = async () => {
 			const n = rows().length;
-			root.querySelector<HTMLElement>('.aglc-hist-buttons button[aria-label="Save a version now"]')?.click();
+			root.querySelector<HTMLElement>('.aglc-hist-toolbar button[aria-label="Save now"]')?.click();
 			await until(() => rows().length > n, 4000);
 		};
 		const ed = (essay.view as MarkdownView).editor;

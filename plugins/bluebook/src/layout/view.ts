@@ -1,5 +1,5 @@
 /** Live US Letter / A4 paginated Bluebook Page Preview pane (`ItemView`). */
-import { ItemView, MarkdownView, type TFile, type WorkspaceLeaf, debounce, setIcon } from '@reedlight/api';
+import { ItemView, MarkdownView, type TFile, type WorkspaceLeaf, debounce } from '@reedlight/api';
 import { exportStyleForNote } from '../scope';
 import type { BluebookSettings } from '../settings';
 import { pageGeometry } from './metrics';
@@ -22,13 +22,12 @@ export class BluebookPreviewView extends ItemView {
 	constructor(
 		leaf: WorkspaceLeaf,
 		private getSettings: () => BluebookSettings,
-		private onExportDocx: (file: TFile) => void,
 	) {
 		super(leaf);
 	}
 
 	override getViewType(): string { return BLUEBOOK_PREVIEW_VIEW; }
-	override getDisplayText(): string { return this.activeFile ? `Bluebook preview · ${this.activeFile.basename}` : 'Bluebook page preview'; }
+	override getDisplayText(): string { return this.activeFile ? `Pages: ${this.activeFile.basename}` : 'Page preview'; }
 	override getIcon(): string { return 'book-open'; }
 
 	override async onOpen(): Promise<void> {
@@ -36,22 +35,17 @@ export class BluebookPreviewView extends ItemView {
 		root.empty();
 		root.addClass('bb-pv-root');
 
-		this.toolbarEl = root.createDiv({ cls: 'bb-pv-toolbar' });
-		this.metaEl = this.toolbarEl.createSpan({ cls: 'bb-pv-meta', text: 'Open a note to preview' });
-		const controls = this.toolbarEl.createDiv({ cls: 'bb-pv-controls' });
-
-		const addBtn = (icon: string, label: string, onClick: () => void) => {
-			const b = controls.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': label, title: label } });
-			b.type = 'button';
-			setIcon(b, icon);
-			b.addEventListener('click', onClick);
-			return b;
-		};
+		// The shared toolbar, on the line under the tab: what is shown, then zoom (as AGLC4's preview).
+		const bar = this.addToolbar('Page preview');
+		this.toolbarEl = bar.el;
+		this.toolbarEl.addClass('bb-pv-toolbar');
+		this.metaEl = bar.addText('Open a note to preview', 'bb-pv-meta');
+		bar.addSpacer();
+		const addBtn = (icon: string, label: string, onClick: () => void) => bar.addButton({ icon, label, iconOnly: true, onClick });
 		addBtn('zoom-out', 'Zoom out', () => { this.fitWidth = false; this.zoom = Math.max(0.45, +(this.zoom - 0.1).toFixed(2)); this.redraw(); });
-		addBtn('maximize-2', 'Fit page width', () => { this.fitWidth = true; this.computeFitZoom(); this.redraw(); });
 		addBtn('zoom-in', 'Zoom in', () => { this.fitWidth = false; this.zoom = Math.min(2.0, +(this.zoom + 0.1).toFixed(2)); this.redraw(); });
-		addBtn('refresh-cw', 'Refresh preview', () => { void this.refresh(); });
-		addBtn('file-down', 'Export to Word (.docx)', () => { if (this.activeFile) this.onExportDocx(this.activeFile); });
+		addBtn('maximize', 'Fit the page width', () => { this.fitWidth = true; this.computeFitZoom(); this.redraw(); });
+		addBtn('refresh-cw', 'Refresh', () => { void this.refresh(); });
 
 		this.stageEl = root.createDiv({ cls: 'bb-pv-stage' });
 		this.pagesEl = this.stageEl.createDiv({ cls: 'bb-pv-pages' });

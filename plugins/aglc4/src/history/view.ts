@@ -3,7 +3,7 @@
  * and restoring a version (into the note, undoably, or as a copy). Also the earlier copies of the note's
  * exported Word and HTML files.
  */
-import { ItemView, MarkdownView, Modal, Notice, Setting, TFile, type WorkspaceLeaf, debounce, setIcon } from '@reedlight/api';
+import { ItemView, MarkdownView, Modal, Notice, Setting, TFile, type WorkspaceLeaf, debounce } from '@reedlight/api';
 import { type DiffLine, diffLines, diffStats } from './diff';
 import type { HistoryManager } from './manager';
 import type { Version } from './store';
@@ -94,18 +94,14 @@ export class HistoryView extends ItemView {
 		const root = this.contentEl;
 		root.empty();
 		root.addClass('aglc-hist-view');
-		const bar = root.createDiv({ cls: 'aglc-hist-toolbar' });
-		this.titleEl = bar.createDiv({ cls: 'aglc-hist-title' });
-		const buttons = bar.createDiv({ cls: 'aglc-hist-buttons' });
-		const button = (icon: string, label: string, onClick: () => void) => {
-			const b = buttons.createEl('button', { cls: 'clickable-icon' });
-			setIcon(b, icon);
-			b.setAttribute('aria-label', label);
-			b.addEventListener('click', onClick);
-		};
-		button('save', 'Save a version now', () => { void this.saveNow(); });
-		button('tag', 'Name the current version', () => this.nameCurrent());
-		button('refresh-cw', 'Refresh', () => { void this.render(); });
+		// The shared toolbar, on the line under the tab (which names the note): how many versions, then the actions.
+		const bar = this.addToolbar('Version history');
+		bar.el.addClass('aglc-hist-toolbar');
+		this.titleEl = bar.addText('', 'aglc-hist-count');
+		bar.addSpacer();
+		bar.addButton({ icon: 'save', label: 'Save now', onClick: () => { void this.saveNow(); } });
+		bar.addButton({ icon: 'tag', label: 'Name this version', onClick: () => this.nameCurrent() });
+		bar.addButton({ icon: 'refresh-cw', label: 'Refresh', iconOnly: true, onClick: () => { void this.render(); } });
 		// The list is navigable from the keyboard: ↑↓ (Home, End) choose a version and show its changes,
 		// Enter goes to its actions, Esc there comes back.
 		this.listEl = root.createDiv({ cls: 'aglc-hist-list', attr: { tabindex: '0', role: 'listbox', 'aria-label': 'Versions' } });
@@ -216,7 +212,7 @@ export class HistoryView extends ItemView {
 	async render(): Promise<void> {
 		const gen = ++this.generation;
 		const file = this.file;
-		this.titleEl.setText(file ? file.basename : 'No note is open');
+		this.titleEl.setText('');
 		if (!file) {
 			this.listEl.empty();
 			this.detailEl.empty();
@@ -240,6 +236,7 @@ export class HistoryView extends ItemView {
 		// Keep the keyboard in the list when it is drawn again.
 		const hadFocus = this.listEl.contains(document.activeElement);
 		this.versions = versions;
+		this.titleEl.setText(versions.length === 1 ? '1 version' : `${versions.length} versions`);
 		this.listEl.empty();
 		this.listEl.removeAttribute('aria-activedescendant');
 		if (versions.length === 0) {

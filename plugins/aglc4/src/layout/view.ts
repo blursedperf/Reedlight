@@ -1,4 +1,4 @@
-import { ItemView, MarkdownView, type TFile, type WorkspaceLeaf, debounce, setIcon } from '@reedlight/api';
+import { ItemView, MarkdownView, type TFile, type WorkspaceLeaf, debounce } from '@reedlight/api';
 import type { ExportOptions } from '../export/docx';
 import { PAGE } from './metrics';
 import { NotLaidOutError, type PreviewLayout, blockWords, layoutNote, renderPages } from './preview';
@@ -49,18 +49,15 @@ export class PagePreviewView extends ItemView {
 		root.empty();
 		root.addClass('aglc-pv-view');
 
-		const bar = root.createDiv({ cls: 'aglc-pv-toolbar' });
-		this.infoEl = bar.createSpan({ cls: 'aglc-pv-info' });
-		const buttons = bar.createDiv({ cls: 'aglc-pv-buttons' });
-		const button = (icon: string, label: string, onClick: () => void) => {
-			const b = buttons.createEl('button', { cls: 'clickable-icon', attr: { type: 'button', title: label } });
-			setIcon(b, icon);
-			b.setAttribute('aria-label', label);
-			b.addEventListener('click', onClick);
-		};
+		// The shared toolbar, on the line under the tab: how many pages and footnotes, then zoom (as Bluebook's preview).
+		const bar = this.addToolbar('Page preview');
+		bar.el.addClass('aglc-pv-toolbar');
+		this.infoEl = bar.addText('', 'aglc-pv-info');
+		bar.addSpacer();
+		const button = (icon: string, label: string, onClick: () => void) => bar.addButton({ icon, label, iconOnly: true, onClick });
 		button('zoom-out', 'Zoom out', () => this.setZoom(this.currentScale() / 1.25));
 		button('zoom-in', 'Zoom in', () => this.setZoom(this.currentScale() * 1.25));
-		button('maximize', 'Fit width', () => this.setZoom('fit'));
+		button('maximize', 'Fit the page width', () => this.setZoom('fit'));
 		button('refresh-cw', 'Refresh', () => { void this.render(); });
 
 		const scroller = root.createDiv({ cls: 'aglc-pv-scroller' });
