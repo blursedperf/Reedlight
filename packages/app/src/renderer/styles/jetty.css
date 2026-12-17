@@ -645,7 +645,7 @@ textarea.inline-title:focus { border-bottom-color: var(--rl-blue); box-shadow: n
 .cm-table-widget table {
 	border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums;
 	font-size: var(--table-font-size, 1em); line-height: var(--table-line-height, 1.45);
-	background: var(--background-primary); border: var(--border-width) solid var(--rl-border-subtle); border-radius: 0;
+	background: var(--background-primary); border: var(--border-width) solid var(--rl-border-subtle); border-radius: var(--radius-m);
 }
 /* Cells keep a usable size when empty and are edited in place: the cell being edited is tinted (no ring), and its
    words wrap only between words; a table too wide for the pane scrolls sideways instead. */
