@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **The Trove plank is your notes and files.** Pinned and recent notes, then every file and folder. The trove's name at
+  the top (and at the bottom left of the window) opens the **trove menu**: switch trove, a new trove, the trove folder,
+  refresh, locking, arranging the planks and settings. Locking and the trove's tools are no longer rows in the plank.
+- **Stashes are gone.** Folders are folders: the Stashes plank and its stash and topic marks are removed, and Trove ›
+  Files shows every folder. A note's header opens its folders there; notes are pinned in Trove; the Tasks plank filters
+  by folder. The Legal layout is Trove, Authorities, Outline, Cite and Layout. A trove's `.reedlight/stashes.json` is
+  no longer read and can be deleted.
+- **The lock in the status bar does more.** A click locks or unlocks; a right-click locks or unlocks the open note,
+  changes the passphrase or opens the locking settings.
+- **Export as Markdown or HTML…** (with comments, properties or names you list left out) is in the note's menu and the
+  Jetty's commands, rather than in the Trove plank. A folder's actions in Trove › Files lock it.
 - **The AGLC4 and Bluebook status is only there for a note, and always there in one.** It shows while a note or its
   page preview has the focus, never another note's counts beside a planner, database or PDF, and in a note it always
   shows, with a tick when there is nothing to fix. Bluebook's is drawn like AGLC4's (icons and figures, not "2E 1W"),
