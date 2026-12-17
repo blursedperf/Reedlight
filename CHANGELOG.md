@@ -17,9 +17,23 @@
   database still says "6 notes"; the Trove plank's line is "11 notes · 4 folders" (with "Indexing…" only while it
   is); empty lists show one muted line and empty views a centred title and sentence, the same in every plugin.
 - **The Daily Planner's times are in the app's font**, and timed and untimed items in Week are one size.
+- **Menus, suggestions, notices, link previews and citation tooltips look like the Jetty.** Everything that pops up
+  over a note takes the Jetty's colours (dark, or timber in Reedlight Day), as dialogs already did; Settings ›
+  Appearance › **Jetty and popups** (was *Jetty and dialogs*) still sets them in the theme's light colours instead.
+- **Keys look the same everywhere**, and menus show them: the editor's right-click menu lists ⌘B, ⌘Z, ⌘C and the
+  rest beside each item, the tab bar's menu the keys for its commands, and Settings › Hotkeys shows keys as the Jetty does.
+- **Reedlight's own tooltips.** Pointing at an icon button, or reaching it with the keyboard, shows its name in the
+  Jetty's colours after a moment, with its key when it has one, in place of the system's plain tooltip.
+- **The PDF viewer's toolbar is on the line under its tab**, in place of a title that repeated the tab, so the pages
+  start higher.
+- **Plugins' colours follow every palette.** The built-in plugins take their colours only from Reedlight's own
+  tokens, which the stylesheet check now insists on.
 - **For plugins:** `ask(app, { title, message, choices, cancel?, onCancel? })` (with `AskModal` and `addChoices`) for
   confirmations; a palette's `about` line; `.empty-message` and `.empty-state-container` / `-title` / `-text` for
-  empty states.
+  empty states; `ItemView.addToolbar()` with `Toolbar` and `Segments`; `keycap()`, `keyText()`,
+  `MenuItem.setHotkey()`, `setTooltip()` and `app.commands.hotkeyFor(id)`; tint tokens `--rl-blue-wash`,
+  `-wash-strong`, `-line`, `-line-strong`, `--rl-red-wash`, `--rl-green-wash`, and `--rl-field`; every palette has
+  `--rl-blue-fill`.
 
 ## v2.3.0
 

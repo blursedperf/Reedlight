@@ -42,6 +42,11 @@ is kept in Reedlight's own settings on each device, never in the trove, so a tro
 - **The word count**: leave text out of the status bar's word count (`registerWordCountFilter`), as AGLC4 does with
   footnotes; trigger `word-count-change` on the workspace when what it leaves out changes.
 - Palettes, through `registerPalette`.
+- **Parts that look like the app's own**: a view's toolbar on the line under its tabs (`addToolbar` on an `ItemView`:
+  buttons with an icon and a label, text, and `Segments` for one choice of several), confirmations with `ask`,
+  keycaps (`keycap`, and `setHotkey` on a menu item) and tooltips (`setTooltip`). Colour a plugin's own parts with
+  Reedlight's `--rl-*` tokens (the [design notes](https://github.com/blursedperf/Reedlight/blob/master/docs/design/crisp.md)
+  list them), so they follow every palette.
 
 ## The rules
 
