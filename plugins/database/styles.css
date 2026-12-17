@@ -2,29 +2,25 @@
    the heading row told apart by bold alone; the toolbar's buttons take the app's quiet look. */
 .database-view { position: relative; display: flex; flex-direction: column; padding: 0; overflow: hidden; container-type: inline-size; }
 
-.database-toolbar {
-	display: flex; align-items: center; gap: var(--space-1); flex-wrap: wrap;
-	padding: var(--space-2) var(--space-4);
-	font-family: var(--font-interface); font-size: var(--text-sm);
-}
-.database-count { flex-shrink: 0; margin-left: auto; padding: 0 var(--space-1); color: var(--rl-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.database-views { display: flex; gap: 2px; margin-right: var(--space-2); }
-.database-toolbar button, .database-filters button {
+.database-count { margin-left: auto; padding: 0 var(--space-1); }
+.database-views { margin-right: var(--space-1); }
+.database-filters button {
 	display: inline-flex; align-items: center; gap: var(--space-1); height: auto; min-height: 0;
 	padding: 2px var(--space-2); border: none; border-radius: var(--radius-s); background: none; box-shadow: none;
 	font: inherit; color: var(--rl-text-muted); cursor: var(--cursor);
 }
-.database-toolbar button:hover, .database-filters button:hover { background: var(--rl-hover); color: var(--rl-fg); }
-.database-view-tab[aria-selected="true"] { color: var(--rl-blue-text); background: var(--rl-blue-wash); }
+.database-filters button:hover { background: var(--rl-hover); color: var(--rl-fg); }
 .database-tool-icon { display: flex; }
-.database-toolbar .database-view-picker { display: none; flex-shrink: 0; max-width: 12em; margin-right: var(--space-1); color: var(--rl-blue-text); background: var(--rl-blue-wash); }
+.database-toolbar .database-view-picker { display: none; max-width: 12em; gap: var(--space-1); padding: 0 var(--space-2); color: var(--rl-blue-text); background: var(--rl-blue-wash); border-color: var(--rl-blue-line); }
 .database-view-picker-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The view's name gives way first when the toolbar is short of room. */
+.view-toolbar > .database-view-picker { flex-shrink: 1; min-width: 4em; }
 .database-tool.is-on .database-tool-icon { color: var(--rl-blue-text); }
 .database-tool-badge {
 	min-width: 16px; padding: 0 var(--space-1); border-radius: 8px; font-size: var(--text-xs); line-height: 16px; text-align: center;
 	color: var(--rl-blue-text); background: var(--rl-blue-wash);
 }
-.database-tool-icon .svg-icon, .database-filter-remove .svg-icon, .database-sort .svg-icon, .database-group-chevron .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
+.database-filter-remove .svg-icon, .database-sort .svg-icon, .database-group-chevron .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 /* The filters: a row each, "Where [property] [test] [value] ×", then Add filter. */
 .database-filters {
 	display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) var(--space-4);
@@ -192,7 +188,7 @@ select.database-filter-lead { width: 4.5em; color: var(--rl-text-muted); }
 	border: var(--border-width) solid var(--rl-border-subtle); border-radius: var(--radius-m);
 	background: var(--rl-bg); font-family: var(--font-interface); font-size: var(--text-sm); line-height: 1.45;
 }
-.database-view.is-embedded .database-toolbar { padding: var(--space-1) var(--space-2); }
+.database-view.is-embedded > .database-toolbar { flex: none; padding: var(--space-1) var(--space-2); }
 .database-view.is-embedded .database-filters { padding: var(--space-1) var(--space-2); }
 .database-view.is-embedded .database-scroll { min-height: 0; padding: var(--space-2); }
 .database-view.is-embedded .database-table { border: none; }
@@ -207,14 +203,13 @@ select.database-filter-lead { width: 4.5em; color: var(--rl-text-muted); }
 /* A narrow pane: the toolbar fits one row (its buttons as icons, the views' tabs and the count still in words), and
    the names stay narrow, as below. */
 @container (max-width: 420px) {
-	.database-toolbar { flex-wrap: nowrap; padding-inline: var(--space-2); }
-	.database-toolbar .database-tool-label { display: none; }
-	.database-views { display: none; }
-	.database-toolbar .database-view-picker { display: inline-flex; }
 	.database-scroll { padding-inline: var(--space-2); }
 }
+@container view-toolbar (max-width: 420px) {
+	.database-views { display: none; }
+	.database-toolbar .database-view-picker { display: inline-flex; }
+}
 
-body.is-touch .database-toolbar button,
 body.is-touch .database-filters button,
 body.is-touch .database-filter :is(select, input) { min-height: 36px; }
 /* A column's edge for a finger: wider to catch, and its mark always shown, so it can be found. */

@@ -16,7 +16,8 @@ export class DatabaseView extends FileView {
 
 	override async onLoadFile(file: TFile): Promise<void> {
 		this.contentEl.empty();
-		this.body = this.addChild(new DatabaseBody(this.app, this.contentEl, fileSource(this.app, file)));
+		const toolbar = this.addToolbar('Database');
+		this.body = this.addChild(new DatabaseBody(this.app, this.contentEl, fileSource(this.app, file), { toolbar: toolbar.el }));
 	}
 
 	override async onUnloadFile(): Promise<void> {

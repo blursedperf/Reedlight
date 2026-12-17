@@ -4,7 +4,7 @@
  * themselves are read from the metadata cache, so the table follows them as they change.
  */
 import {
-	type App, Component, type TFolder, FuzzySuggestModal, InputSuggest, Menu, Notice, PROPERTY_TYPES, Platform, type PropertyType, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, setIcon, stringifyYaml,
+	type App, Component, type TFolder, FuzzySuggestModal, InputSuggest, Menu, Notice, PROPERTY_TYPES, Platform, type PropertyType, Segments, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, setIcon, setTooltip, stringifyYaml,
 } from '@reedlight/api';
 import {
 	type Base, type Filter, type Result, type Sort, type ViewSpec, FILE_PROPERTIES, type Group, type Layout, MIN_COLUMN_WIDTH, addSort, linesOf, withLimit, withLines, boardColumns, columnSizes, layoutOf, movedValue, withLayout, describeFilter, moveColumn, nextSort, propertyId, setColumnSize,
@@ -48,6 +48,8 @@ export interface BodyOptions {
 	viewName?: string;
 	/** Open the database in a pane (an embed's Open button). */
 	open?: () => void;
+	/** Where to draw the toolbar: a pane's toolbar on the line under its tab. Without one, it is the block's first row. */
+	toolbar?: HTMLElement;
 }
 
 /**
@@ -61,6 +63,8 @@ const MOD = Platform.isMacOS ? '⌘' : Platform.isLinux ? 'Super+' : 'Ctrl+';
 
 /** The keys of the toolbar last drawn beside an embed's show-its-text button. */
 const editKeys = new WeakMap<HTMLElement, (e: KeyboardEvent) => void>();
+/** Pane toolbars already listening for their keys. */
+const toolbarKeyed = new WeakSet<HTMLElement>();
 
 export class DatabaseBody extends Component {
 	private base: Base | null = null;
@@ -84,12 +88,29 @@ export class DatabaseBody extends Component {
 	private filtersOpen = false;
 	/** The sorts' rows shown (the Sort button pressed). */
 	private sortsOpen = false;
+	/** The keys of the toolbar drawn last, on a pane's header line. */
+	private barKeys: ((e: KeyboardEvent) => void) | null = null;
 	private readonly saveFiltersSoon = debounce(() => void this.saveFilters(), 350, true);
 
 	constructor(readonly app: App, private readonly contentEl: HTMLElement, private readonly source: BaseSource, private readonly opts: BodyOptions = {}) {
 		super();
 		contentEl.addClass('database-view');
 		if (opts.embedded) contentEl.addClass('is-embedded');
+	}
+
+	/** The elements this database is drawn in: its body, and a pane's toolbar. */
+	private parts(): HTMLElement[] {
+		return this.opts.toolbar ? [this.contentEl, this.opts.toolbar] : [this.contentEl];
+	}
+
+	/** Whether a node is part of this database: its body, or its toolbar on a pane's header line. */
+	private owns(node: Node | null): boolean {
+		return !!node && (this.contentEl.contains(node) || !!this.opts.toolbar?.contains(node));
+	}
+
+	/** An element of this database (the body first, then the toolbar), by selector. */
+	private find(selector: string): HTMLElement | null {
+		return this.contentEl.querySelector<HTMLElement>(selector) ?? this.opts.toolbar?.querySelector<HTMLElement>(selector) ?? null;
 	}
 
 	override onload(): void {
@@ -105,19 +126,19 @@ export class DatabaseBody extends Component {
 			const t = e.target as HTMLElement | null;
 			if (!t?.closest) return;
 			const own = t.closest('.database-popover, [data-focus-key="filter"], [data-focus-key="sort"]');
-			if ((own && this.contentEl.contains(own)) || t.closest('.menu, .suggestion-container, .modal-container, .modal-bg')) return;
+			if ((own && this.owns(own)) || t.closest('.menu, .suggestion-container, .modal-container, .modal-bg')) return;
 			this.closePopovers(false);
 		}, true);
 		// The keyboard gone elsewhere (Tab out, ↑ to the text) folds an open Filter or Sort drop-down, as a press outside
 		// does. Looked at once focus has landed: drawing again moves it within the drop-down, and a menu, or
 		// another window taking the focus, leaves it open.
-		this.registerDomEvent(this.contentEl, 'focusout', () => {
+		for (const where of this.parts()) this.registerDomEvent(where, 'focusout', () => {
 			if (!this.filtersOpen && !this.sortsOpen) return;
 			window.setTimeout(() => {
 				if (!this.filtersOpen && !this.sortsOpen) return;
 				const at = document.activeElement as HTMLElement | null;
 				if (!at || at === document.body || at.closest('.menu, .suggestion-container, .modal-container')) return;
-				if (this.contentEl.contains(at) && at.closest('.database-popover, [data-focus-key="filter"], [data-focus-key="sort"]')) return;
+				if (this.owns(at) && at.closest('.database-popover, [data-focus-key="filter"], [data-focus-key="sort"]')) return;
 				this.closePopovers(false);
 			}, 0);
 		});
@@ -125,12 +146,12 @@ export class DatabaseBody extends Component {
 		this.registerEvent(cache.on('deleted', () => this.redraw()));
 		this.registerEvent(this.app.vault.on('rename', () => this.redraw()));
 		// ⌘N (New note) with the focus in the database: a note for it, as New in the toolbar.
-		this.registerDomEvent(this.contentEl, 'reedlight-new-note' as keyof HTMLElementEventMap, (e) => {
+		for (const where of this.parts()) this.registerDomEvent(where, 'reedlight-new-note' as keyof HTMLElementEventMap, (e) => {
 			if (!this.base) return;
 			e.preventDefault();
 			this.newNote(this.shownColumns);
 		});
-		this.registerDomEvent(this.contentEl, 'keydown', (e) => {
+		for (const where of this.parts()) this.registerDomEvent(where, 'keydown', (e) => {
 			if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).closest('input')) {
 				e.preventDefault();
 				e.stopPropagation();
@@ -199,7 +220,7 @@ export class DatabaseBody extends Component {
 		const top = scroller?.scrollTop ?? 0;
 		const left = scroller?.scrollLeft ?? 0;
 		const active = document.activeElement as HTMLElement | null;
-		const focusKey = this.focusNext ?? (active && el.contains(active) ? active.closest<HTMLElement>('[data-focus-key]')?.dataset.focusKey : undefined);
+		const focusKey = this.focusNext ?? (active && this.owns(active) ? active.closest<HTMLElement>('[data-focus-key]')?.dataset.focusKey : undefined);
 		this.focusNext = null;
 		const caret = active instanceof HTMLInputElement && el.contains(active) && /^(text|search)$/.test(active.type) ? [active.selectionStart, active.selectionEnd] as const : null;
 		el.empty();
@@ -234,33 +255,39 @@ export class DatabaseBody extends Component {
 		scroll.scrollTop = top;
 		scroll.scrollLeft = left;
 		if (focusKey) {
-			const back = el.querySelector<HTMLElement>(`[data-focus-key="${CSS.escape(focusKey)}"]`);
+			const back = this.find(`[data-focus-key="${CSS.escape(focusKey)}"]`);
 			back?.focus();
 			if (caret && back instanceof HTMLInputElement) { try { back.setSelectionRange(caret[0], caret[1]); } catch { /* not a text field */ } }
 		}
 	}
 
 	private button(parent: HTMLElement, label: string, icon: string, tip: string, key: string, run: (b: HTMLElement) => void): HTMLElement {
-		const b = parent.createEl('button', { cls: 'database-tool', attr: { type: 'button', title: tip, 'aria-label': tip, 'data-focus-key': key } });
-		setIcon(b.createSpan({ cls: 'database-tool-icon' }), icon);
-		if (label) b.createSpan({ cls: 'database-tool-label', text: label });
+		const b = parent.createEl('button', { cls: `toolbar-button database-tool${label ? '' : ' is-icon-only'}`, attr: { type: 'button', 'data-focus-key': key } });
+		setIcon(b.createSpan({ cls: 'toolbar-button-icon database-tool-icon' }), icon);
+		if (label) b.createSpan({ cls: 'toolbar-button-label database-tool-label', text: label });
+		setTooltip(b, tip);
 		b.addEventListener('click', () => run(b));
 		return b;
 	}
 
 	private toolbar(el: HTMLElement, result: Result): void {
-		const bar = el.createDiv({ cls: 'database-toolbar', attr: { role: 'toolbar', 'aria-label': 'Database' } });
+		// A pane's toolbar is on the line under its tab (drawn again here each time); in a note, the block's first row.
+		const host = this.opts.toolbar;
+		host?.empty();
+		const bar = host ?? el.createDiv({ cls: 'view-toolbar', attr: { role: 'toolbar', 'aria-label': 'Database' } });
+		bar.addClass('database-toolbar');
 		const views = this.base!.views;
 		if (views.length > 1) {
-			const tabs = bar.createDiv({ cls: 'database-views', attr: { role: 'tablist' } });
-			views.forEach((v, i) => {
-				const t = tabs.createEl('button', { cls: 'database-view-tab', text: v.name, attr: { type: 'button', role: 'tab', 'aria-selected': String(i === this.viewIndex), 'data-focus-key': `view-${i}` } });
-				t.addEventListener('click', () => this.showView(i));
+			const seg = new Segments(bar, {
+				label: 'Database view', cls: 'database-views', value: String(this.viewIndex),
+				options: views.map((v, i) => ({ value: String(i), label: v.name })),
+				onChange: (v) => this.showView(Number(v)),
 			});
-			// In a narrow pane the tabs give way to one button with the view's name, which lists the views.
-			const pick = bar.createEl('button', { cls: 'database-view-picker', attr: { type: 'button', 'aria-label': `View: ${views[this.viewIndex]?.name ?? ''}`, 'aria-haspopup': 'menu', 'data-focus-key': 'view-picker' } });
+			seg.el.querySelectorAll<HTMLElement>('.segment').forEach((b) => { b.dataset.focusKey = `view-${b.dataset.value}`; });
+			// In a narrow pane the views give way to one button with the view's name, which lists the views.
+			const pick = bar.createEl('button', { cls: 'toolbar-button database-view-picker', attr: { type: 'button', 'aria-label': `View: ${views[this.viewIndex]?.name ?? ''}`, 'aria-haspopup': 'menu', 'data-focus-key': 'view-picker' } });
 			pick.createSpan({ cls: 'database-view-picker-name', text: views[this.viewIndex]?.name ?? '' });
-			setIcon(pick.createSpan({ cls: 'database-tool-icon' }), 'chevron-down');
+			setIcon(pick.createSpan({ cls: 'toolbar-button-icon database-tool-icon' }), 'chevron-down');
 			pick.addEventListener('click', () => {
 				const menu = new Menu();
 				views.forEach((v, i) => menu.addItem((it) => it.setTitle(v.name).setChecked(i === this.viewIndex).onClick(() => this.showView(i))));
@@ -289,7 +316,7 @@ export class DatabaseBody extends Component {
 		const limited = typeof this.view.limit === 'number' && this.view.limit > 0 && this.view.limit < result.total ? this.view.limit : null;
 		const shown = `${limited === null ? '' : `${limited.toLocaleString()} of `}${result.total === 1 ? '1 note' : `${result.total.toLocaleString()} notes`}`;
 		// The number, then its word: kept in a narrow pane too, where a bare number beside icons says nothing.
-		const count = bar.createDiv({ cls: 'database-count', attr: { 'aria-live': 'polite', title: shown } });
+		const count = bar.createDiv({ cls: 'toolbar-text database-count', attr: { 'aria-live': 'polite', 'aria-label': shown } });
 		count.createSpan({ text: limited === null ? result.total.toLocaleString() : `${limited.toLocaleString()} of ${result.total.toLocaleString()}` });
 		count.createSpan({ cls: 'database-count-word', text: result.total === 1 ? ' note' : ' notes' });
 		this.button(bar, 'New', 'plus', 'Add a note to this database: name it, then fill in its properties here', 'new-note', () => this.newNote(result.columns));
@@ -302,6 +329,8 @@ export class DatabaseBody extends Component {
 
 	/** Show the base's view `i`, with all its groups open. */
 	private showView(i: number): void {
+		// Chosen from the keyboard: it stays on the views, on the one now shown.
+		if ((document.activeElement as HTMLElement | null)?.closest('.database-views')) this.focusNext = `view-${i}`;
 		this.viewIndex = i;
 		this.collapsed.clear();
 		this.render();
@@ -330,7 +359,7 @@ export class DatabaseBody extends Component {
 		this.filtersOpen = false;
 		this.sortsOpen = false;
 		this.render();
-		if (focus) this.contentEl.querySelector<HTMLElement>(`[data-focus-key="${was}"]`)?.focus();
+		if (focus) this.find(`[data-focus-key="${was}"]`)?.focus();
 	}
 
 	/**
@@ -378,7 +407,7 @@ export class DatabaseBody extends Component {
 			const to = rows[rows.indexOf(row) + (e.key === 'ArrowUp' ? -1 : 1)];
 			e.preventDefault();
 			if (!to) {
-				if (e.key === 'ArrowUp') { this.contentEl.querySelector<HTMLElement>(`[data-focus-key="${key}"]`)?.focus(); return; }
+				if (e.key === 'ArrowUp') { this.find(`[data-focus-key="${key}"]`)?.focus(); return; }
 				// ↓ from the foot (Add filter, Then by…): done here, so folded and on into the notes.
 				this.closePopovers(false);
 				if (!this.focusContent()) this.leave(true);
@@ -394,7 +423,7 @@ export class DatabaseBody extends Component {
 	private placePopovers(): void {
 		const host = this.contentEl.getBoundingClientRect();
 		for (const pop of this.contentEl.querySelectorAll<HTMLElement>(':scope > .database-popover')) {
-			const b = this.contentEl.querySelector<HTMLElement>(`[data-focus-key="${pop.dataset.for}"]`);
+			const b = this.find(`[data-focus-key="${pop.dataset.for}"]`);
 			if (!b) continue;
 			const r = b.getBoundingClientRect();
 			pop.style.top = `${r.bottom - host.top + this.contentEl.scrollTop + 4}px`;
@@ -409,7 +438,7 @@ export class DatabaseBody extends Component {
 		this.sortsOpen = true;
 		if (this.sortsOpen && !this.view.sort?.length) { this.addSortRow(); return; }
 		this.render();
-		this.contentEl.querySelector<HTMLElement>(`[data-focus-key="${this.sortsOpen ? 'sort-0-prop' : 'sort'}"]`)?.focus();
+		this.find(`[data-focus-key="${this.sortsOpen ? 'sort-0-prop' : 'sort'}"]`)?.focus();
 	}
 
 	/** A sort after the others: the first column shown that is not sorted yet (the names last), ascending. */
@@ -421,7 +450,7 @@ export class DatabaseBody extends Component {
 		const next = cols.find((c) => !used.has(propertyId(c))) ?? FILE_PROPERTIES.find((c) => !used.has(c)) ?? 'file.name';
 		this.sortsOpen = true;
 		void this.change(withSorts(this.view, [...sorts, { property: next, direction: 'ASC' }])).then(() => {
-			this.contentEl.querySelector<HTMLElement>(`[data-focus-key="sort-${sorts.length}-prop"]`)?.focus();
+			this.find(`[data-focus-key="sort-${sorts.length}-prop"]`)?.focus();
 		});
 	}
 
@@ -441,7 +470,7 @@ export class DatabaseBody extends Component {
 		const box = this.popover(el, 'sort', 'database-sorts', 'Sorts');
 		const save = (next: Sort[], focus?: string) => {
 			if (!next.length) this.sortsOpen = false;
-			void this.change(withSorts(this.view, next)).then(() => { if (focus) this.contentEl.querySelector<HTMLElement>(`[data-focus-key="${next.length ? focus : 'sort'}"]`)?.focus(); });
+			void this.change(withSorts(this.view, next)).then(() => { if (focus) this.find(`[data-focus-key="${next.length ? focus : 'sort'}"]`)?.focus(); });
 		};
 		sorts.forEach((sort, i) => {
 			const line = box.createDiv({ cls: 'database-filter database-sort-row', attr: { 'data-index': String(i) } });
@@ -543,9 +572,10 @@ export class DatabaseBody extends Component {
 		// In a note, the button that shows the block's (or the embed's) text is the toolbar's last stop.
 		const edit = this.opts.embedded ? this.contentEl.closest('.cm-code-block-widget, .cm-media-embed')?.querySelector<HTMLElement>(':scope > .cm-embed-edit') ?? null : null;
 		const keys = (e: KeyboardEvent) => {
-			if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+			// The views' own arrows (Segments) choose a view; Tab and the other arrows reach the chosen one only.
+			if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
 			const at = e.target as HTMLElement;
-			const buttons = [...bar.querySelectorAll<HTMLElement>('button'), ...(edit ? [edit] : [])].filter((b) => b.offsetParent !== null);
+			const buttons = [...bar.querySelectorAll<HTMLElement>('button'), ...(edit ? [edit] : [])].filter((b) => b.offsetParent !== null && b.tabIndex >= 0);
 			const i = buttons.indexOf(at);
 			if (i === -1) return;
 			if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -562,7 +592,11 @@ export class DatabaseBody extends Component {
 				if (this.leave(false)) e.preventDefault();
 			}
 		};
-		bar.addEventListener('keydown', keys);
+		// A pane's toolbar outlives each drawing: one listener, calling the keys of the toolbar drawn last.
+		if (this.opts.toolbar) {
+			this.barKeys = keys;
+			if (!toolbarKeyed.has(bar)) { toolbarKeyed.add(bar); bar.addEventListener('keydown', (e) => this.barKeys?.(e)); }
+		} else bar.addEventListener('keydown', keys);
 		// The button outlives this drawing of the toolbar: its keys follow the toolbar drawn last.
 		if (edit) {
 			if (!editKeys.has(edit)) edit.addEventListener('keydown', (e) => editKeys.get(edit)?.(e));
@@ -591,7 +625,8 @@ export class DatabaseBody extends Component {
 
 	/** Up out of the notes, to the toolbar's first button. */
 	private focusToolbar(): boolean {
-		const b = [...this.contentEl.querySelectorAll<HTMLElement>('.database-toolbar button')].find((x) => x.offsetParent !== null);
+		const bar = this.opts.toolbar ?? this.contentEl.querySelector<HTMLElement>('.database-toolbar');
+		const b = [...bar?.querySelectorAll<HTMLElement>('button') ?? []].find((x) => x.offsetParent !== null && x.tabIndex >= 0);
 		b?.focus();
 		return !!b;
 	}
@@ -655,7 +690,7 @@ export class DatabaseBody extends Component {
 		this.filtersOpen = true;
 		this.sortsOpen = false;
 		this.render();
-		this.contentEl.querySelector<HTMLElement>(`[data-focus-key="filter-${rows.length - 1}-prop"]`)?.focus();
+		this.find(`[data-focus-key="filter-${rows.length - 1}-prop"]`)?.focus();
 	}
 
 	private filterEditor(el: HTMLElement): void {
@@ -695,7 +730,7 @@ export class DatabaseBody extends Component {
 				rows.splice(i, 1);
 				if (!rows.length) this.filtersOpen = false;
 				void this.saveFilters();
-				this.contentEl.querySelector<HTMLElement>(`[data-focus-key="${rows.length ? `filter-${Math.min(i, rows.length - 1)}-remove` : 'filter'}"]`)?.focus();
+				this.find(`[data-focus-key="${rows.length ? `filter-${Math.min(i, rows.length - 1)}-remove` : 'filter'}"]`)?.focus();
 			});
 		});
 		const foot = box.createDiv({ cls: 'database-filter-foot' });
@@ -704,7 +739,7 @@ export class DatabaseBody extends Component {
 		add.createSpan({ text: 'Add filter' });
 		add.addEventListener('click', () => {
 			this.addFilterRow();
-			this.contentEl.querySelector<HTMLElement>(`[data-focus-key="filter-${this.filterRows!.length - 1}-prop"]`)?.focus();
+			this.find(`[data-focus-key="filter-${this.filterRows!.length - 1}-prop"]`)?.focus();
 		});
 		if (rows.length) {
 			const clear = foot.createEl('button', { cls: 'database-filter-add', text: 'Clear all', attr: { type: 'button', 'data-focus-key': 'filter-clear' } });
@@ -1147,7 +1182,7 @@ export class DatabaseBody extends Component {
 
 	/** A cell by its key, or, when its note moved to another group, the same note's cell in the same column. */
 	private findCell(key: string, path: string, col: string): HTMLElement | null {
-		return this.contentEl.querySelector<HTMLElement>(`[data-focus-key="${CSS.escape(key)}"]`)
+		return this.find(`[data-focus-key="${CSS.escape(key)}"]`)
 			?? this.contentEl.querySelector<HTMLElement>(`tr[data-path="${CSS.escape(path)}"] td[data-col="${CSS.escape(col)}"]`);
 	}
 
@@ -1245,7 +1280,7 @@ export class DatabaseBody extends Component {
 		void this.change(withFilters(this.view, [], 'and')).then(() => {
 			// Back to the Filter button, unless the keyboard has gone on to something else since.
 			const now = document.activeElement;
-			if (!now || now === document.body || !this.contentEl.contains(now)) this.contentEl.querySelector<HTMLElement>('[data-focus-key="filter"]')?.focus();
+			if (!now || now === document.body || !this.owns(now)) this.find('[data-focus-key="filter"]')?.focus();
 		});
 	}
 
@@ -1281,7 +1316,7 @@ export class DatabaseBody extends Component {
 
 	/** Give the keyboard to a column's heading (after it moved, so a second Move left goes on from there). */
 	private focusHeading(col: string): void {
-		this.contentEl.querySelector<HTMLElement>(`[data-focus-key="col-${CSS.escape(col)}"]`)?.focus();
+		this.find(`[data-focus-key="col-${CSS.escape(col)}"]`)?.focus();
 	}
 
 	/** The column's cells, heading and all, in this table. */

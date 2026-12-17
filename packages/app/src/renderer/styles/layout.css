@@ -163,6 +163,9 @@ body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-con
    icons only when the pane is narrow. */
 .view-header.has-toolbar, .mod-root .view-header.has-toolbar { display: flex; gap: var(--space-1); padding: 0 var(--space-1); }
 .view-header.has-toolbar > .view-header-title { display: none; }
+/* A narrow pane gives the toolbar the whole line: Back and Forward give way (their keys and commands still work). */
+.view-header.has-toolbar { container: view-header / inline-size; }
+@container view-header (max-width: 400px) { .view-header-nav { display: none !important; } .view-toolbar, .view-toolbar .toolbar-group { gap: 2px; } }
 .view-toolbar {
 	--toolbar-h: calc(var(--subheader-band) - 4px);
 	container: view-toolbar / inline-size;
@@ -177,7 +180,7 @@ body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-con
 .view-toolbar :is(button, select, input) { height: var(--toolbar-h); }
 .view-toolbar select { padding-block: 0; }
 .toolbar-button { gap: var(--space-1); padding: 0 var(--space-2); font-size: var(--text-sm); }
-.toolbar-button.is-icon-only { width: var(--toolbar-h); padding: 0; }
+.toolbar-button.is-icon-only { min-width: var(--toolbar-h); padding: 0 var(--space-1); }
 .toolbar-button-icon { display: flex; color: var(--text-muted); }
 .toolbar-button:hover .toolbar-button-icon { color: var(--text-normal); }
 .toolbar-button.mod-cta .toolbar-button-icon { color: inherit; }
@@ -187,7 +190,7 @@ body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-con
 .toolbar-button.is-disabled { opacity: 0.45; cursor: default; }
 .toolbar-button.is-disabled:hover { background: var(--rl-chrome); border-color: var(--rl-line); }
 @container view-toolbar (max-width: 520px) {
-	.toolbar-button:has(.toolbar-button-icon) { width: var(--toolbar-h); padding: 0; }
+	.toolbar-button:has(.toolbar-button-icon) { min-width: var(--toolbar-h); padding: 0 var(--space-1); }
 	.toolbar-button:has(.toolbar-button-icon) .toolbar-button-label { display: none; }
 }
 .workspace-tabs:not(.mod-active) .view-toolbar,
