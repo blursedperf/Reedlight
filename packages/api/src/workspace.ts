@@ -4,6 +4,7 @@ import { Events, type EventRef } from './events';
 import { TFile, type TAbstractFile } from './files';
 import type { Editor } from './editor';
 import { MarkdownView } from './markdown-view';
+import { paneChanged } from './live-preview';
 import { AUDIO_EXTENSIONS, MediaView, VIDEO_EXTENSIONS, mediaKind, timeFromSubpath } from './media';
 import { parseLinktext } from './metadata';
 import { Menu, Notice } from './ui';
@@ -908,6 +909,8 @@ export class Workspace extends Events {
 			if (leaf.view instanceof FileView && leaf.view.file && !this.floatingLeaves.has(leaf)) this.lastFileLeaf = leaf;
 			// Let editor extensions see that their editor is now the active one (as a focus change would).
 			if (leaf.view instanceof MarkdownView) leaf.view.editor.cm.dispatch({ selection: leaf.view.editor.cm.state.selection });
+			// Every note redraws: Markdown shows at the cursor only in the pane being worked in.
+			this.iterateAllLeaves((l) => { if (l.view instanceof MarkdownView) l.view.editor.cm.dispatch({ effects: paneChanged.of(null) }); });
 			this.trigger('active-leaf-change', leaf);
 			if (leaf.view instanceof FileView) this.trigger('file-open', leaf.view.file);
 			this.requestSaveLayout();

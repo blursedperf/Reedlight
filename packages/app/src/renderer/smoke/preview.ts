@@ -53,6 +53,30 @@ export async function previewChecks(app: App, check: CheckFn): Promise<void> {
 		return ok || `formatted=${formatted} [h=${JSON.stringify(heading)} i=${JSON.stringify(inline)} l=${JSON.stringify(links)} bullets=${bullets} box=${!!box} q=${quote} hr=${rule}] ticked=${ticked} raw=${raw} [${JSON.stringify(inBold)} ${JSON.stringify(inSome)} ${JSON.stringify(headingRaw)}] opened=${opened} source=${source}`;
 	});
 
+	await check('a pane without the focus shows no Markdown at its cursor; the pane being worked in does', async () => {
+		const file = await vault.create('Idle panes.md', '# Idle heading\n\nSome words.');
+		const first = workspace.getLeaf(false);
+		await first.openFile(file);
+		workspace.setActiveLeaf(first);
+		const cm = (first.view as MarkdownView).editor.cm;
+		cm.dispatch({ selection: { anchor: 4 } });
+		await sleep(30);
+		const heading = () => cm.contentDOM.querySelector<HTMLElement>('.cm-line')?.innerText ?? '';
+		const worked = heading();
+		const other = workspace.getLeaf('split');
+		await other.openFile(file);
+		workspace.setActiveLeaf(other);
+		await sleep(50);
+		const idle = heading();
+		workspace.setActiveLeaf(first);
+		await sleep(50);
+		const back = heading();
+		other.detach();
+		await sleep(80);
+		const ok = worked === '# Idle heading' && idle === 'Idle heading' && back === '# Idle heading';
+		return ok || `worked=${JSON.stringify(worked)} idle=${JSON.stringify(idle)} back=${JSON.stringify(back)}`;
+	});
+
 	await check('live preview lists: indented by level, wrapped lines under the text, markers as written when touched', async () => {
 		const file = await vault.create('Lists smoke.md', 'Top\n\n- one, a point long enough to wrap onto a second line in the pane so that its wrapped part can be measured against the start of its text\n\t- two\n- [ ] task\n1. first\n');
 		await workspace.getLeaf(false).openFile(file);

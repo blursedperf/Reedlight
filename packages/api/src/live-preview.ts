@@ -9,10 +9,13 @@
  *
  * A footnote's reference ([^1]) shows as its number, raised, as in reading view, until the cursor touches it; footnote
  * definitions are left exactly as written (the AGLC4 plugin underlines and edits them).
+ *
+ * Only the pane being worked in shows Markdown at its cursor: a note in another pane is fully formatted, wherever
+ * its cursor was left. An editor outside the panes (a hover preview) counts as being worked in.
  */
 import { syntaxTree } from '@codemirror/language';
 import type { SyntaxNode } from '@lezer/common';
-import type { EditorState, Extension } from '@codemirror/state';
+import { type EditorState, type Extension, StateEffect } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate, WidgetType } from '@codemirror/view';
 import { isImage } from './attachments';
 import { isMedia } from './media';
@@ -152,11 +155,22 @@ function commentRanges(doc: EditorState['doc']): [number, number][] {
 	return comments;
 }
 
+/** Sent to every note's editor when the active pane changes, so each redraws as worked in or not. */
+export const paneChanged = StateEffect.define<null>();
+
+/** Whether `view` is in the pane being worked in (or in no pane at all, as a hover preview's editor is). */
+function inActivePane(view: EditorView): boolean {
+	const leaf = view.dom.closest('.workspace-leaf');
+	return !leaf || leaf.classList.contains('mod-active');
+}
+
 function build(view: EditorView, opts: LivePreviewOptions): DecorationSet {
 	const { state } = view;
 	const doc = state.doc;
-	const active = activeLines(state);
-	const ranges = state.selection.ranges;
+	const worked = inActivePane(view);
+	// In another pane nothing counts as touched by the cursor, so everything shows formatted.
+	const active = worked ? activeLines(state) : new Set<number>();
+	const ranges = worked ? state.selection.ranges : [];
 	/** Whether the cursor or a selection touches from..to (its edges included): then it shows as written. */
 	const touches = (from: number, to: number) => ranges.some((r) => r.from <= to && r.to >= from);
 	const lineActive = (pos: number) => active.has(doc.lineAt(pos).number);
@@ -379,7 +393,8 @@ export function livePreview(opts: LivePreviewOptions): Extension {
 		decorations: DecorationSet;
 		constructor(view: EditorView) { this.decorations = build(view, opts); }
 		update(u: ViewUpdate) {
-			if (u.docChanged || u.viewportChanged || u.selectionSet || syntaxTree(u.startState) !== syntaxTree(u.state)) {
+			if (u.docChanged || u.viewportChanged || u.selectionSet || syntaxTree(u.startState) !== syntaxTree(u.state)
+				|| u.transactions.some((t) => t.effects.some((e) => e.is(paneChanged)))) {
 				this.decorations = build(u.view, opts);
 			}
 		}
