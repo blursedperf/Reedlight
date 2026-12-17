@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.3.0
 
 - **New troves start with Trove, Daily, Tasks, Properties and Layout.** The Generic layout's planks, in that order,
   with the Tasks, Daily Planner and Database plugins turned on. Files and Folders is no longer one of them (the Trove
