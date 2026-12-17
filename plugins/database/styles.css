@@ -211,7 +211,6 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 	.database-toolbar .database-tool-label { display: none; }
 	.database-views { display: none; }
 	.database-toolbar .database-view-picker { display: inline-flex; }
-	.database-count-word { display: none; }
 	.database-scroll { padding-inline: var(--space-2); }
 }
 

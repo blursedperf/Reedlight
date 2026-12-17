@@ -288,7 +288,7 @@ export class DatabaseBody extends Component {
 		// With a limit below the number found: "10 of 42".
 		const limited = typeof this.view.limit === 'number' && this.view.limit > 0 && this.view.limit < result.total ? this.view.limit : null;
 		const shown = `${limited === null ? '' : `${limited.toLocaleString()} of `}${result.total === 1 ? '1 note' : `${result.total.toLocaleString()} notes`}`;
-		// The number, then its word, which a narrow pane leaves out (the tooltip still says it).
+		// The number, then its word: kept in a narrow pane too, where a bare number beside icons says nothing.
 		const count = bar.createDiv({ cls: 'database-count', attr: { 'aria-live': 'polite', title: shown } });
 		count.createSpan({ text: limited === null ? result.total.toLocaleString() : `${limited.toLocaleString()} of ${result.total.toLocaleString()}` });
 		count.createSpan({ cls: 'database-count-word', text: result.total === 1 ? ' note' : ' notes' });
