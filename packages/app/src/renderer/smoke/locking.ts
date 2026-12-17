@@ -43,6 +43,27 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 			|| `key=${recoveryKey} disabledFirst=${disabledFirst} modal=${!!topModal()} setUp=${app.lock.isSetUp}`;
 	});
 
+	await check('locking: the status bar shows the lock; a click locks, a right-click offers the rest of locking', async () => {
+		const problems: string[] = [];
+		const item = document.querySelector<HTMLElement>('.status-bar .lock-indicator');
+		if (!item || item.offsetParent === null) return 'no lock in the status bar';
+		if (!/^Unlocked/.test(item.getAttribute('aria-label') ?? '')) problems.push(`label "${item.getAttribute('aria-label')}"`);
+		item.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 600, clientY: 800 }));
+		await sleep(80);
+		const titles = [...document.querySelectorAll('.menu .menu-item-title')].map((t) => t.textContent ?? '');
+		for (const want of ['Lock now', 'Change passphrase…', 'Locking settings']) if (!titles.includes(want)) problems.push(`menu has no "${want}" (${titles.join(', ')})`);
+		window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+		await sleep(30);
+		document.querySelectorAll('.menu').forEach((m) => m.remove());
+		await sleep(40);
+		item.click();
+		await until(() => !app.lock.isUnlocked, 2000);
+		if (app.lock.isUnlocked) problems.push('a click did not lock');
+		else if (!/^Locked/.test(item.getAttribute('aria-label') ?? '')) problems.push(`locked, but labelled "${item.getAttribute('aria-label')}"`);
+		if (!app.lock.isUnlocked) await app.lock.unlock(PASS);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('locking: a locked note is encrypted on disk; while unlocked it reads, edits and saves (still encrypted)', async () => {
 		const note = await vault.create('Client matter.md', `# Client matter\n\n${SECRET}\n\nSee [[Welcome]].\n`);
 		await workspace.getLeaf(false).openFile(note);

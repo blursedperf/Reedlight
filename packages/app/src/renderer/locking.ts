@@ -4,7 +4,7 @@
  * bar, the Security settings page, and auto-locking after idle time and when the computer sleeps or its
  * screen locks. The keys and the encryption are in @reedlight/api (lock/service.ts). See docs/jetty/locking.md.
  */
-import { type App, Modal, Notice, Setting, SettingTab, Platform, TFile, TFolder, setIcon } from '@reedlight/api';
+import { type App, Menu, Modal, Notice, Setting, SettingTab, Platform, TFile, TFolder, setIcon, setTooltip } from '@reedlight/api';
 
 const MIN_PASSPHRASE = 10;
 
@@ -293,16 +293,36 @@ export function registerLocking(app: App): void {
 		},
 	});
 
-	// The status bar: the lock's state, once locking is set up; click to lock or unlock.
-	const item = app.statusBarEl.createDiv({ cls: 'status-bar-item mod-clickable lock-indicator' });
+	// The status bar: the lock's state, once locking is set up; click to lock or unlock, right-click (or the menu key)
+	// for the rest of locking.
+	const item = app.statusBarEl.createDiv({ cls: 'status-bar-item mod-clickable lock-indicator', attr: { role: 'button', tabindex: '0' } });
 	const paint = () => {
 		item.toggle(lock.isSetUp);
 		item.empty();
 		setIcon(item, lock.isUnlocked ? 'lock-open' : 'lock');
-		item.setAttribute('aria-label', lock.isUnlocked ? 'Unlocked: click to lock' : 'Locked: click to unlock');
+		setTooltip(item, lock.isUnlocked ? 'Unlocked: click to lock, right-click for more' : 'Locked: click to unlock, right-click for more',
+			lock.isUnlocked ? { hotkey: app.commands.hotkeyFor('app:lock-now') } : undefined);
 		item.toggleClass('is-unlocked', lock.isUnlocked);
 	};
-	item.addEventListener('click', () => { void (lock.isUnlocked ? lock.lock() : promptUnlock(app)); });
+	const toggle = () => { void (lock.isUnlocked ? lock.lock() : promptUnlock(app)); };
+	item.addEventListener('click', toggle);
+	item.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+	item.addEventListener('contextmenu', (e) => {
+		e.preventDefault();
+		const menu = new Menu();
+		const run = (id: string, args?: Record<string, unknown>) => () => app.commands.executeCommandById(id, args);
+		if (lock.isUnlocked) menu.addItem((i) => i.setTitle('Lock now').setIcon('lock').setHotkey(app.commands.hotkeyFor('app:lock-now')).onClick(run('app:lock-now')));
+		else menu.addItem((i) => i.setTitle('Unlock…').setIcon('lock-open').onClick(run('app:unlock')));
+		const file = app.workspace.getActiveFile();
+		if (file && file.extension === 'md' && !app.isLocked(file)) {
+			if (app.isEncrypted(file)) menu.addItem((i) => i.setTitle(`Remove lock from “${file.basename}”…`).setIcon('lock-open').onClick(run('app:remove-note-lock', { file })));
+			else menu.addItem((i) => i.setTitle(`Lock “${file.basename}”`).setIcon('lock').onClick(run('app:lock-note', { file })));
+		}
+		menu.addSeparator();
+		menu.addItem((i) => i.setTitle('Change passphrase…').setIcon('key-round').onClick(run('app:change-passphrase')));
+		menu.addItem((i) => i.setTitle('Locking settings').setIcon('settings').onClick(() => { app.setting.open(); app.setting.openTabById('security'); }));
+		menu.showAtMouseEvent(e);
+	});
 	lock.on('unlocked', paint);
 	lock.on('locked', paint);
 	paint();
