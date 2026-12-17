@@ -21,13 +21,13 @@ const PLUGIN_TOOLS: [string, string][] = [
 ];
 
 const BLUEBOOK_TOOLS: [string, string][] = [
-	['bluebook-citations:insert-footnote', 'Insert a Bluebook footnote'],
-	['bluebook-citations:toggle-mode', 'Switch Whitepages / Bluepages mode'],
-	['bluebook-citations:show-issues', 'List Bluebook citation problems'],
+	['bluebook-citations:insert-footnote', 'Insert a footnote (with suggestions as you type)'],
+	['bluebook-citations:show-issues', 'List citation problems'],
 	['bluebook-citations:fix-all', 'Fix all fixable Bluebook problems'],
-	['bluebook-citations:insert-table-of-authorities', 'Insert Table of Authorities'],
-	['bluebook-citations:page-preview', 'Bluebook page preview'],
-	['bluebook-citations:export-docx', 'Export to Word (Bluebook)'],
+	['bluebook-citations:tidy-footnotes', 'Tidy footnotes'],
+	['bluebook-citations:insert-table-of-authorities', 'Insert a table of authorities'],
+	['bluebook-citations:page-preview', 'Page preview'],
+	['bluebook-citations:toggle-mode', 'Switch between Whitepages and Bluepages'],
 ];
 
 export interface CitePlank extends JettyPlank { prefill(s: Source): void }

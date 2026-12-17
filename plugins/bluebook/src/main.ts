@@ -23,7 +23,7 @@ import { exportHtml } from './export/html';
 import { scanFootnotes, tidyFootnotes } from './footnotes';
 import { importDocx } from './import/docx';
 import { BLUEBOOK_PREVIEW_VIEW, BluebookPreviewView } from './layout/view';
-import { exportStyleForNote, noteEnabled, optionsForNote, setFrontmatterProp } from './scope';
+import { exportStyleForNote, noteEnabled, optionsForNote, propsEnabled, setFrontmatterProp } from './scope';
 import { type BluebookSettings, BluebookSettingTab, DEFAULT_SETTINGS } from './settings';
 
 class IssueModal extends SuggestModal<Issue> {
@@ -56,6 +56,7 @@ class IssueModal extends SuggestModal<Issue> {
 export default class BluebookPlugin extends Plugin {
 	settings: BluebookSettings = { ...DEFAULT_SETTINGS };
 	private statusEl: HTMLElement | null = null;
+	private previewBtn: HTMLElement | null = null;
 	private splitReturnLeaf: WeakMap<WorkspaceLeaf, WorkspaceLeaf> = new WeakMap();
 
 	override async onload(): Promise<void> {
@@ -106,36 +107,53 @@ export default class BluebookPlugin extends Plugin {
 
 		this.registerEditorSuggest(new NextElementSuggest(this.app, () => this.settings));
 
-		this.addRibbonIcon('book-open', 'Open Bluebook page preview', () => { void this.openPagePreview(); });
+		this.addRibbonIcon('files', 'Show or hide Bluebook page preview', () => { void this.togglePreview(); });
 
-		// Commands (clean `bluebook-citations:*` IDs; no conflicting default hotkeys with AGLC4)
+		// As AGLC4's: a Preview button in the bottom bar while a Bluebook note (or its preview) has the focus.
+		this.previewBtn = this.addStatusBarItem();
+		this.previewBtn.addClass('mod-clickable', 'bb-status-preview');
+		this.previewBtn.setAttribute('role', 'button');
+		this.previewBtn.setAttribute('tabindex', '0');
+		setIcon(this.previewBtn.createSpan({ cls: 'status-bar-item-icon' }), 'files');
+		this.previewBtn.createSpan({ text: 'Preview' });
+		this.previewBtn.hide();
+		this.registerDomEvent(this.previewBtn, 'click', () => { void this.togglePreview(); });
+		this.registerDomEvent(this.previewBtn, 'keydown', (e: KeyboardEvent) => {
+			if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void this.togglePreview(); }
+		});
+		this.registerEvent(this.app.workspace.on('active-leaf-change', () => this.updatePreviewButton()));
+		this.registerEvent(this.app.workspace.on('layout-change', () => this.updatePreviewButton()));
+		this.registerEvent(this.app.metadataCache.on('changed', (file) => { if (file === this.app.workspace.getActiveFile()) this.updatePreviewButton(); }));
+		this.app.workspace.onLayoutReady(() => this.updatePreviewButton());
+
+		// Commands, named as AGLC4's (with no default hotkeys, so the two never compete for one)
 		this.addCommand({
 			id: 'insert-footnote',
-			name: 'Insert Bluebook footnote',
+			name: 'Insert footnote',
 			icon: 'superscript',
 			editorCallback: (editor, view) => { void this.insertFootnote(editor, view instanceof MarkdownView ? view : null); },
 		});
 		this.addCommand({
 			id: 'cite-kind-of-source',
-			name: 'Insert Bluebook citation template…',
+			name: 'Cite a kind of source',
 			icon: 'quote',
 			editorCallback: (editor) => this.openMaterialModal(editor),
 		});
 		this.addCommand({
 			id: 'suggest-next-element',
-			name: 'Suggest next Bluebook citation element',
+			name: 'Suggest next citation element',
 			icon: 'sparkles',
 			editorCallback: (editor) => this.openNextElementModal(editor),
 		});
 		this.addCommand({
 			id: 'toggle-mode',
-			name: 'Switch Whitepages / Bluepages mode',
+			name: 'Switch between Whitepages and Bluepages',
 			icon: 'repeat',
 			callback: () => { void this.toggleMode(); },
 		});
 		this.addCommand({
 			id: 'show-issues',
-			name: 'List Bluebook citation problems',
+			name: 'List Bluebook problems',
 			icon: 'alert-triangle',
 			callback: () => this.openIssuesModal(),
 		});
@@ -147,13 +165,13 @@ export default class BluebookPlugin extends Plugin {
 		});
 		this.addCommand({
 			id: 'tidy-footnotes',
-			name: 'Tidy and renumber footnotes (Bluebook)',
+			name: 'Tidy and renumber footnotes',
 			icon: 'list-ordered',
 			editorCallback: (editor) => this.runTidyFootnotes(editor),
 		});
 		this.addCommand({
 			id: 'return-from-footnote',
-			name: 'Return from footnote to text',
+			name: 'Return to footnote reference',
 			icon: 'corner-up-left',
 			editorCallback: (editor) => {
 				const cm = (editor as unknown as { cm?: EditorView }).cm;
@@ -162,25 +180,25 @@ export default class BluebookPlugin extends Plugin {
 		});
 		this.addCommand({
 			id: 'jump-footnote',
-			name: 'Jump between footnote reference and definition',
+			name: 'Jump between footnote and reference',
 			icon: 'arrow-down-up',
 			editorCallback: (editor) => this.jumpFootnote(editor),
 		});
 		this.addCommand({
 			id: 'insert-table-of-authorities',
-			name: 'Insert or update Table of Authorities',
+			name: 'Insert table of authorities',
 			icon: 'list',
 			editorCallback: (editor) => this.runTableOfAuthorities(editor),
 		});
 		this.addCommand({
 			id: 'page-preview',
-			name: 'Open Bluebook page preview',
-			icon: 'book-open',
-			callback: () => { void this.openPagePreview(); },
+			name: 'Show or hide Bluebook page preview',
+			icon: 'files',
+			callback: () => { void this.togglePreview(); },
 		});
 		this.addCommand({
 			id: 'export-docx',
-			name: 'Export to Word (.docx) with Bluebook formatting',
+			name: 'Export to Word with Bluebook footnotes',
 			icon: 'file-down',
 			callback: () => {
 				const file = this.app.workspace.getActiveFile();
@@ -190,7 +208,7 @@ export default class BluebookPlugin extends Plugin {
 		});
 		this.addCommand({
 			id: 'export-html',
-			name: 'Export to HTML with Bluebook formatting',
+			name: 'Export to HTML with Bluebook footnotes',
 			icon: 'file-code',
 			callback: () => {
 				const file = this.app.workspace.getActiveFile();
@@ -200,7 +218,7 @@ export default class BluebookPlugin extends Plugin {
 		});
 		this.addCommand({
 			id: 'export-pdf',
-			name: 'Export to PDF with Bluebook formatting',
+			name: 'Export to PDF with Bluebook footnotes',
 			icon: 'printer',
 			callback: () => {
 				const file = this.app.workspace.getActiveFile();
@@ -210,19 +228,19 @@ export default class BluebookPlugin extends Plugin {
 		});
 		this.addCommand({
 			id: 'import-docx',
-			name: 'Import Word (.docx) file as Bluebook note',
+			name: 'Import Word document',
 			icon: 'file-up',
 			callback: () => { void this.promptImportDocx(); },
 		});
 		this.addCommand({
 			id: 'create-example-paper',
-			name: 'Create example Bluebook paper',
+			name: 'Create Bluebook example paper',
 			icon: 'file-text',
 			callback: () => { void this.createExamplePaper(); },
 		});
 		this.addCommand({
 			id: 'turn-on-for-note',
-			name: 'Enable Bluebook checking for this note',
+			name: 'Turn Bluebook on for this note',
 			editorCallback: (editor) => {
 				editor.setValue(setFrontmatterProp(editor.getValue(), 'bluebook', 'true'));
 				this.refreshEditors();
@@ -231,7 +249,7 @@ export default class BluebookPlugin extends Plugin {
 		});
 		this.addCommand({
 			id: 'turn-off-for-note',
-			name: 'Disable Bluebook checking for this note',
+			name: 'Turn Bluebook off for this note',
 			editorCallback: (editor) => {
 				editor.setValue(setFrontmatterProp(editor.getValue(), 'bluebook', 'false'));
 				this.refreshEditors();
@@ -240,16 +258,31 @@ export default class BluebookPlugin extends Plugin {
 		});
 
 		// File context menu actions
+		// A Bluebook note's exports, as AGLC4's: its PDF export stands in for Reedlight's own.
+		this.registerPdfExport((file) => this.enabledFor(file));
+		this.registerEvent(this.app.workspace.on('editor-menu', (menu, _editor, view) => {
+			const file = view?.file ?? null;
+			if (!file || !this.enabledFor(file)) return;
+			menu.addItem((item) => item.setTitle('Export to PDF with Bluebook footnotes').setIcon('file-down').onClick(() => { void this.exportNotePdf(file); }));
+		}));
 		this.registerEvent(this.app.workspace.on('file-menu', (menu, file) => {
 			if (!(file instanceof TFile)) return;
 			if (file.extension === 'md') {
-				menu.addItem((item) => item.setTitle('Export to Word (.docx) (Bluebook)').setIcon('file-down').onClick(() => { void this.exportNoteDocx(file); }));
-				menu.addItem((item) => item.setTitle('Export to HTML (Bluebook)').setIcon('file-code').onClick(() => { void this.exportNoteHtml(file); }));
-				menu.addItem((item) => item.setTitle('Export to PDF (Bluebook)').setIcon('printer').onClick(() => { void this.exportNotePdf(file); }));
+				if (!this.enabledFor(file)) return;
+				menu.addItem((item) => item.setTitle('Export to Word with Bluebook footnotes').setIcon('file-output').onClick(() => { void this.exportNoteDocx(file); }));
+				menu.addItem((item) => item.setTitle('Export to HTML with Bluebook footnotes').setIcon('file-code').onClick(() => { void this.exportNoteHtml(file); }));
+				menu.addItem((item) => item.setTitle('Export to PDF with Bluebook footnotes').setIcon('file-down').onClick(() => { void this.exportNotePdf(file); }));
 			} else if (file.extension === 'docx') {
 				menu.addItem((item) => item.setTitle('Import as note with Bluebook footnotes').setIcon('file-up').onClick(() => { void this.importDocxFile(file); }));
 			}
 		}));
+	}
+
+	/** Whether Bluebook works in `file`, from its properties in the cache (for menus, which have no editor). */
+	enabledFor(file: TFile | null): boolean {
+		if (!file || file.extension !== 'md') return false;
+		const fm = this.app.metadataCache.getFileCache(file)?.frontmatter ?? {};
+		return propsEnabled(file.path, fm as Record<string, unknown>, this.settings);
 	}
 
 	async saveSettings(): Promise<void> {
@@ -491,17 +524,30 @@ export default class BluebookPlugin extends Plugin {
 		new Notice(`Updated Table of Authorities (${count} ${count === 1 ? 'authority' : 'authorities'}).`);
 	}
 
-	async openPagePreview(): Promise<void> {
-		const existing = this.app.workspace.getLeavesOfType(BLUEBOOK_PREVIEW_VIEW)[0];
-		if (existing) {
-			this.app.workspace.revealLeaf(existing);
-			const v = existing.view;
-			if (v instanceof BluebookPreviewView) await v.refresh();
+	/** Close the page preview if it is open; otherwise open it beside the note (as AGLC4's). */
+	async togglePreview(): Promise<void> {
+		const existing = this.app.workspace.getLeavesOfType(BLUEBOOK_PREVIEW_VIEW);
+		if (existing.length > 0) {
+			for (const leaf of existing) leaf.detach();
 			return;
 		}
-		const leaf = this.app.workspace.getRightLeaf(false) ?? this.app.workspace.getLeaf('split');
-		await leaf.setViewState({ type: BLUEBOOK_PREVIEW_VIEW, active: true });
-		this.app.workspace.revealLeaf(leaf);
+		const note = this.app.workspace.getActiveViewOfType(MarkdownView)?.leaf ?? null;
+		const leaf = note ? this.app.workspace.createLeafBySplit(note, 'vertical') : this.app.workspace.getRightLeaf(false);
+		if (!leaf) return;
+		await leaf.setViewState({ type: BLUEBOOK_PREVIEW_VIEW, active: false });
+		await this.app.workspace.revealLeaf(leaf);
+	}
+
+	private updatePreviewButton(): void {
+		const btn = this.previewBtn;
+		if (!btn) return;
+		const view = this.app.workspace.activeLeaf?.view;
+		const open = this.app.workspace.getLeavesOfType(BLUEBOOK_PREVIEW_VIEW).length > 0;
+		const show = (view instanceof MarkdownView && this.enabledFor(view.file)) || (open && view instanceof BluebookPreviewView);
+		btn.toggle(show);
+		btn.toggleClass('is-active', open);
+		btn.setAttribute('aria-pressed', String(open));
+		btn.setAttribute('aria-label', `${open ? 'Hide' : 'Show'} the page preview`);
 	}
 
 	private async readNoteText(file: TFile): Promise<string> {

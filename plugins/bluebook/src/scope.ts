@@ -28,8 +28,13 @@ export function parseFrontmatterProps(doc: string): Record<string, string> {
 
 /** Whether Bluebook checking is active for a note at `path` with contents `doc`. */
 export function noteEnabled(path: string, doc: string, settings: BluebookSettings): boolean {
-	const fm = parseFrontmatterProps(doc);
-	const prop = fm['bluebook'];
+	return propsEnabled(path, parseFrontmatterProps(doc), settings);
+}
+
+/** Whether Bluebook checking is active for a note at `path` with these properties (from the note or the property cache). */
+export function propsEnabled(path: string, fm: Record<string, unknown>, settings: BluebookSettings): boolean {
+	const raw = fm['bluebook'];
+	const prop = raw === undefined || raw === null ? undefined : String(raw);
 	if (prop !== undefined) {
 		const lower = prop.toLowerCase();
 		if (lower === 'false' || lower === 'off' || lower === 'no') return false;

@@ -11,4 +11,4 @@ Reedlight has tools for law students, and this section shows them: **case briefs
 - **Create AGLC4 example essay** (in the Jetty) makes a whole essay, with its page preview and export to Word.
 - **Cite** (in the Jetty) builds a citation from a form, puts it in as a footnote, copies it formatted for Word, and lists the source in *Authorities.md* at the top of the trove.
 - `/brief` and `/irac` insert a case brief or an IRAC answer.
-- [[Equal protection memo]]: Bluebook citations in the Bluepages style, with a mistake made on purpose. **Create example Bluebook paper** (in the Jetty) makes a whole paper, with a Table of Authorities and its US Letter page preview.
+- [[Equal protection memo]]: Bluebook citations in the Bluepages style, with a mistake made on purpose. **Create Bluebook example paper** (in the Jetty) makes a whole paper, with a Table of Authorities and its US Letter page preview.
