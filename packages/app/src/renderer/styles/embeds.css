@@ -72,7 +72,7 @@
 	border: var(--border-width) solid var(--rl-line);
 	border-radius: var(--radius-l); box-shadow: var(--rl-shadow); font-family: var(--font-text); font-size: var(--text-sm); line-height: var(--line-height-normal);
 }
-.hover-popover .markdown-embed { margin: 0; padding: 0; border: none; }
+.hover-popover .markdown-embed, .hover-popover .markdown-embed .markdown-preview-view { margin: 0; padding: 0; border: none; background: transparent; }
 .hover-popover .markdown-embed-title { margin-bottom: var(--space-2); font-weight: var(--font-bold); }
 .hover-popover img { max-width: 100%; }
 .hover-popover-empty { color: var(--text-muted); }

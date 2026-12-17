@@ -189,6 +189,7 @@ describe('themes', () => {
 	});
 });
 
+import { CHROME_SURFACES } from '../src/themes/manager';
 import { CHROME_STEP, CONTRAST_PAIRS, contrastFixes, contrastRatio, finishPalette, LINE_CONTRAST, lightness, parseHex, resolveToken, surfaceVars } from '../src/themes/contrast';
 import { readFileSync } from 'node:fs';
 
@@ -229,6 +230,13 @@ describe('contrast', () => {
 			const p = BUILTIN_PALETTES.find((q) => q.id === id)!;
 			for (const [k, v] of Object.entries(surfaceVars(p.vars))) expect(block, `${mode} --${k}`).toContain(`--${k}: ${v};`);
 		}
+	});
+	it('the stylesheet colours the same surfaces as the Jetty as the palettes do', () => {
+		const styles = (f: string) => readFileSync(new URL(`../../app/src/renderer/styles/${f}`, import.meta.url), 'utf8');
+		const jetty = styles('jetty.css');
+		for (const s of CHROME_SURFACES) expect(jetty, s).toContain(`body.theme-light:not(.light-chrome) ${s}`);
+		const tints = /\n([^{}\n]*) \{\n\t--rl-blue-wash:/.exec(styles('tokens.css'))![1]!.split(', ');
+		for (const s of CHROME_SURFACES) expect(tints, s).toContain(s);
 	});
 });
 

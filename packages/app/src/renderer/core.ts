@@ -187,8 +187,8 @@ class AppearanceTab extends SettingTab {
 		new Setting(el).setName('Underline headings')
 			.setDesc('A line under first- and second-level headings, in the editor and reading view.')
 			.addToggle((t) => t.setValue(c.headingRules === true).onChange((v) => set('headingRules', v)));
-		new Setting(el).setName('Jetty and dialogs')
-			.setDesc('In light mode: dark, set apart from the note, or light, in the theme\'s colours.')
+		new Setting(el).setName('Jetty and popups')
+			.setDesc('The Jetty, dialogs, menus and everything else over a note, in light mode: dark, set apart from the note, or light, in the theme’s colours.')
 			.addDropdown((d) => d.addOption('dark', 'Dark').addOption('theme', 'Light, as the theme').setValue(c.chromeColours === 'theme' ? 'theme' : 'dark')
 				.onChange((v) => set('chromeColours', v === 'theme' ? 'theme' : 'dark')));
 

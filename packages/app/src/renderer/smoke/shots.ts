@@ -142,7 +142,7 @@ export async function runShots(app: App): Promise<void> {
 	jetty.open({ query: 'mabo' });
 	await shot('23-jetty-search');
 	jetty.close(true);
-	// Settings › Appearance › Jetty and dialogs: light, as the theme.
+	// Settings › Appearance › Jetty and popups: light, as the theme.
 	await app.setConfig('chromeColours', 'theme');
 	jetty.open({ query: 'mabo' });
 	await shot('57-jetty-light');

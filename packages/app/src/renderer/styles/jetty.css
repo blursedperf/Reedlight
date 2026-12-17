@@ -48,12 +48,20 @@
 	display: flex; flex-direction: column; height: var(--jetty-height); min-height: 0;
 	background: var(--rl-bg-alt); border-bottom: var(--border-width) solid var(--rl-line);
 }
-/* Light mode: deep dark slate-teal Jetty, sidebars & dialogs beside the bright high-contrast editor, unless Settings asks
-   for them in the theme's own light colours (body.light-chrome). */
+/* Light mode: deep dark slate-teal Jetty, sidebars, dialogs and everything floating over a note (CHROME_SURFACES in
+   themes/manager.ts) beside the bright high-contrast editor, unless Settings asks for them in the theme's own light
+   colours (body.light-chrome). */
 body.theme-light:not(.light-chrome) .jetty,
 body.theme-light:not(.light-chrome) .jetty-sidebar-rail,
 body.theme-light:not(.light-chrome) .jetty-pinned-sidebar,
-body.theme-light:not(.light-chrome) .modal {
+body.theme-light:not(.light-chrome) .modal,
+body.theme-light:not(.light-chrome) .menu,
+body.theme-light:not(.light-chrome) .suggestion-container,
+body.theme-light:not(.light-chrome) .notice,
+body.theme-light:not(.light-chrome) .hover-popover,
+body.theme-light:not(.light-chrome) .cm-tooltip,
+body.theme-light:not(.light-chrome) .jetty-hint,
+body.theme-light:not(.light-chrome) .shortcuts-tooltip {
 	color-scheme: dark;
 	--rl-bg: #102026;
 	--rl-bg-alt: #13252c;
@@ -95,6 +103,12 @@ body.theme-light:not(.light-chrome) .modal {
 	--rl-cyan-rgb: 56, 189, 248;
 	--rl-violet: #a78bfa;
 	--rl-violet-rgb: 167, 139, 250;
+	--rl-violet-text: #c4b5fd;
+	--rl-magenta-text: #f9a8d4;
+	--rl-teal-text: #5eead4;
+	/* A note shown here (a link's preview) keeps its coloured headings, in colours that read on the dark. */
+	--h1-color: var(--rl-blue-text); --h2-color: var(--rl-magenta-text); --h3-color: var(--rl-violet-text);
+	--h4-color: var(--rl-orange-text); --h5-color: var(--rl-green-text); --h6-color: var(--rl-teal-text);
 	--rl-magenta: #f472b6;
 	--rl-magenta-rgb: 244, 114, 182;
 	--rl-on-accent: #061b1e;
@@ -139,6 +153,10 @@ body.theme-light:not(.light-chrome) .modal {
 	--color-purple-rgb: var(--rl-violet-rgb); --color-pink-rgb: var(--rl-magenta-rgb);
 	--code-background: #1a3038;
 	color: var(--text-normal);
+}
+body.plain-headings.theme-light:not(.light-chrome) :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip) {
+	--h1-color: var(--rl-fg); --h2-color: var(--rl-fg); --h3-color: var(--rl-fg);
+	--h4-color: var(--rl-fg); --h5-color: var(--rl-fg); --h6-color: var(--rl-fg);
 }
 .jetty[hidden] { display: none; }
 .jetty.is-peek {

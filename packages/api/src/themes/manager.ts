@@ -63,10 +63,16 @@ export function accentVars(hex: string): Record<string, string> | null {
 	};
 }
 
-/** Light mode's dark Jetty, sidebars and dialogs (the app's stylesheet gives them their own dark tokens), unless they take the theme's colours. */
-const DARK_CHROME = 'body.theme-light:not(.light-chrome) :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal)';
+/**
+ * The surfaces in the Jetty's colours: the Jetty and its sidebars, dialogs, and everything that floats over a note
+ * (menus, suggestion lists, notices, hover previews, editor tooltips such as citation problems, hints). The app's
+ * stylesheet lists the same ones (jetty.css, tokens.css); a unit test keeps them in step.
+ */
+export const CHROME_SURFACES = ['.jetty', '.jetty-sidebar-rail', '.jetty-pinned-sidebar', '.modal', '.menu', '.suggestion-container', '.notice', '.hover-popover', '.cm-tooltip', '.jetty-hint', '.shortcuts-tooltip'] as const;
+/** Light mode's dark Jetty and floating surfaces (the app's stylesheet gives them their own dark tokens), unless they take the theme's colours. */
+const DARK_CHROME = `body.theme-light:not(.light-chrome) :is(${CHROME_SURFACES.join(', ')})`;
 /** In dark mode, where a dark palette's own chrome (Reedlight Night's timber) goes. */
-const DARK_MODE_CHROME = 'body.theme-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal)';
+const DARK_MODE_CHROME = `body.theme-dark :is(${CHROME_SURFACES.join(', ')})`;
 /** The lightest of those surfaces, which the accent must stand out on. */
 const DARK_CHROME_SURFACE: [number, number, number] = [0x13, 0x25, 0x2c];
 

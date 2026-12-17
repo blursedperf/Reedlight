@@ -24,7 +24,8 @@ computer uses.
 
 </div>
 
-In light mode, **Jetty and dialogs** chooses how the Jetty, its sidebars and dialogs such as Settings look: **Dark**
+In light mode, **Jetty and popups** chooses how the Jetty, its sidebars, dialogs such as Settings, and everything that
+pops up over a note (menus, suggestions, notices, link previews, citation problems) look: **Dark**
 (the default), set apart from the white page, or **Light, as the theme**, in the light palette's own colours.
 
 ![The Jetty in the light palette's colours](/screenshots/57-jetty-light.png){.shot}
