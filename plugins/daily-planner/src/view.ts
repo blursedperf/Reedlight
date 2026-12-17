@@ -2,7 +2,7 @@
  * Daily Planner workspace tab (ItemView): Day timeline + tasks + notes preview, Week planner grid,
  * and Month calendar overview. Every edit writes directly to plain Markdown daily notes (or source trove notes).
  */
-import { ItemView, MarkdownRenderer, Notice, Platform, type ViewStateResult, WorkspaceLeaf, setIcon } from '@reedlight/api';
+import { ItemView, MarkdownRenderer, Notice, Platform, type ViewStateResult, WorkspaceLeaf, setIcon, setTooltip } from '@reedlight/api';
 import {
 	addDays,
 	addMonths,
@@ -138,7 +138,9 @@ export class DailyPlannerView extends ItemView {
 		// The planner takes keys of its own (see keys()); shown, it has the keyboard even before anything in it does.
 		this.contentEl.tabIndex = -1;
 		this.registerDomEvent(this.contentEl, 'keydown', (e) => this.keys(e));
-		// Keep header actions minimal and non-redundant with the toolbar below.
+		// Its keys work from its toolbar too, on the line under the tab.
+		this.registerDomEvent(this.addToolbar('Daily Planner').el, 'keydown', (e) => this.keys(e));
+		// Beside the toolbar: the daily note in a pane beside, and quick add.
 		this.addAction('separator-vertical', 'Open daily note beside', () => {
 			void this.plugin.openDailyNote(this.selectedDate, 'right');
 		});
@@ -230,13 +232,14 @@ export class DailyPlannerView extends ItemView {
 		const prevScroll = root.querySelector<HTMLElement>('.dp-body')?.scrollTop ?? 0;
 		// Keep the keyboard where it was: the control with the same key in the new drawing, else the planner itself.
 		const active = document.activeElement as HTMLElement | null;
-		const had = !!active && root.contains(active);
+		const bar = this.toolbar?.el;
+		const had = !!active && (root.contains(active) || !!bar?.contains(active));
 		const keep = this.focusNext ?? (had ? active!.closest<HTMLElement>('[data-dp-key]')?.dataset.dpKey ?? null : null);
 		this.focusNext = null;
 		root.empty();
 
 		const today = isoDate();
-		this.renderToolbar(root, today);
+		this.renderToolbar(today);
 
 		const body = root.createDiv({ cls: 'dp-body' });
 		if (this.mode === 'day') this.renderDayView(body, today);
@@ -245,7 +248,8 @@ export class DailyPlannerView extends ItemView {
 
 		if (prevScroll > 0) body.scrollTop = prevScroll;
 		if (keep || had) {
-			const back = keep ? root.querySelector<HTMLElement>(`[data-dp-key="${CSS.escape(keep)}"]`) : null;
+			const sel = `[data-dp-key="${CSS.escape(keep ?? '')}"]`;
+			const back = keep ? root.querySelector<HTMLElement>(sel) ?? this.toolbar?.el.querySelector<HTMLElement>(sel) ?? null : null;
 			(back ?? root).focus({ preventScroll: !back });
 		}
 	}
@@ -281,22 +285,18 @@ export class DailyPlannerView extends ItemView {
 		}
 	}
 
-	private renderToolbar(parent: HTMLElement, today: string): void {
-		const bar = parent.createDiv({ cls: 'dp-toolbar' });
+	/** The toolbar, on the line under the tab (drawn again with the planner): where you are, then the views. */
+	private renderToolbar(today: string): void {
+		const bar = this.addToolbar('Daily Planner');
+		bar.el.empty();
+		bar.el.addClass('dp-toolbar');
+		const prev = bar.addButton({ icon: 'chevron-left', label: 'Previous', iconOnly: true, hotkey: '←', onClick: () => this.step(-1) });
+		prev.dataset.dpKey = 'prev';
+		const todayBtn = bar.addButton({ label: 'Today', hotkey: 'T', onClick: () => this.setDate(today) });
+		todayBtn.dataset.dpKey = 'today';
+		const next = bar.addButton({ icon: 'chevron-right', label: 'Next', iconOnly: true, hotkey: '→', onClick: () => this.step(1) });
+		next.dataset.dpKey = 'next';
 
-		const nav = bar.createDiv({ cls: 'dp-toolbar-nav' });
-		const prev = nav.createEl('button', { cls: 'dp-tool-btn dp-tool-icon', attr: { type: 'button', 'aria-label': 'Previous', title: 'Previous (←)', 'data-dp-key': 'prev' } });
-		setIcon(prev, 'chevron-left');
-		prev.addEventListener('click', () => this.step(-1));
-
-		const todayBtn = nav.createEl('button', { cls: 'dp-tool-btn', text: 'Today', attr: { type: 'button', title: 'Today (T)', 'data-dp-key': 'today' } });
-		todayBtn.addEventListener('click', () => this.setDate(today));
-
-		const next = nav.createEl('button', { cls: 'dp-tool-btn dp-tool-icon', attr: { type: 'button', 'aria-label': 'Next', title: 'Next (→)', 'data-dp-key': 'next' } });
-		setIcon(next, 'chevron-right');
-		next.addEventListener('click', () => this.step(1));
-
-		const titleWrap = bar.createDiv({ cls: 'dp-toolbar-title-wrap' });
 		let headingText = formatLongDate(this.selectedDate);
 		if (this.mode === 'week') {
 			const days = weekDates(this.selectedDate, this.plugin.settings.weekStart);
@@ -304,38 +304,33 @@ export class DailyPlannerView extends ItemView {
 		} else if (this.mode === 'month') {
 			headingText = formatMonthYear(this.calYear, this.calMonth);
 		}
-		titleWrap.createSpan({ cls: 'dp-toolbar-title', text: headingText });
-
+		bar.addText(headingText, 'dp-toolbar-title');
 		if (this.mode === 'day') {
 			const rel = relativeDayLabel(this.selectedDate, today);
 			if (rel === 'Today' || rel === 'Yesterday' || rel === 'Tomorrow') {
-				titleWrap.createSpan({ cls: `dp-pill${rel === 'Today' ? ' is-today' : ''}`, text: rel });
+				bar.el.createSpan({ cls: `dp-pill${rel === 'Today' ? ' is-today' : ''}`, text: rel });
 			}
 		}
+		bar.addSpacer();
 
-		const right = bar.createDiv({ cls: 'dp-toolbar-right' });
-
-		// Day / Week / Month mode tabs (matching Reedlight's quiet tab look).
-		const tabs = right.createDiv({ cls: 'dp-mode-tabs', attr: { role: 'tablist', 'aria-label': 'Planner view' } });
-		for (const [m, label] of [['day', 'Day'], ['week', 'Week'], ['month', 'Month']] as [PlannerViewMode, string][]) {
-			const tab = tabs.createEl('button', {
-				cls: 'dp-mode-tab',
-				text: label,
-				attr: { type: 'button', role: 'tab', 'aria-selected': String(this.mode === m), 'data-mode': m, 'data-dp-key': `mode-${m}`, title: `${label} (${label[0]})` },
-			});
-			tab.addEventListener('click', () => this.setMode(m));
+		const modes = bar.addSegments<PlannerViewMode>({
+			label: 'Planner view', cls: 'dp-mode-tabs', value: this.mode,
+			options: [{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }],
+			onChange: (m) => { this.focusNext = `mode-${m}`; this.setMode(m); },
+		});
+		for (const b of modes.el.querySelectorAll<HTMLElement>('.segment')) {
+			b.addClass('dp-mode-tab');
+			b.dataset.mode = b.dataset.value;
+			b.dataset.dpKey = `mode-${b.dataset.value}`;
+			setTooltip(b, b.textContent ?? '', { hotkey: (b.textContent ?? '').charAt(0) });
 		}
 
 		const existing = this.plugin.store.getDailyFile(this.selectedDate);
-		const openNoteBtn = right.createEl('button', {
-			cls: 'dp-btn dp-btn-accent',
-			attr: { type: 'button', title: existing ? 'Open daily note in a tab' : 'Create daily note' },
+		const open = bar.addButton({
+			icon: existing ? 'file-text' : 'file-plus', label: existing ? 'Open note' : 'Create note', cta: true,
+			onClick: () => { void this.plugin.openDailyNote(this.selectedDate, 'tab'); },
 		});
-		setIcon(openNoteBtn.createSpan({ cls: 'dp-btn-glyph' }), existing ? 'file-text' : 'file-plus');
-		openNoteBtn.createSpan({ cls: 'dp-btn-label', text: existing ? 'Open note' : 'Create note' });
-		openNoteBtn.addEventListener('click', () => {
-			void this.plugin.openDailyNote(this.selectedDate, 'tab');
-		});
+		open.dataset.dpKey = 'open-note';
 	}
 
 	/* ----------------------------------------------------------------------- Day view */

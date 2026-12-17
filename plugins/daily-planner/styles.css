@@ -302,34 +302,12 @@
 	font-size: var(--text-md);
 }
 
-.dp-toolbar {
-	display: flex;
-	align-items: center;
-	gap: var(--space-2);
-	flex-wrap: wrap;
-	padding: var(--space-2) var(--space-4);
-	background: var(--rl-bg);
-	font-size: var(--text-sm);
-}
-
-.dp-toolbar-nav {
-	display: flex;
-	align-items: center;
-	gap: 2px;
-}
-
-.dp-toolbar-title-wrap {
-	display: flex;
-	align-items: center;
-	gap: var(--space-2);
-	min-width: 0;
-}
-
-.dp-toolbar-title {
-	font-size: var(--text-md);
+/* The toolbar is the shared one, on the line under the tab (toolbar.ts): the date in the text's colour, and a
+   pill for today, yesterday or tomorrow. */
+.dp-toolbar .dp-toolbar-title {
+	flex-shrink: 1;
 	font-weight: var(--font-semibold);
 	color: var(--rl-fg);
-	white-space: nowrap;
 }
 
 .dp-pill {
@@ -344,77 +322,6 @@
 .dp-pill.is-today {
 	background: var(--rl-blue-wash);
 	color: var(--rl-blue-text);
-}
-
-.dp-toolbar-right {
-	display: flex;
-	align-items: center;
-	gap: var(--space-2);
-	margin-left: auto;
-}
-
-/* Quiet borderless buttons matching Database's toolbar. */
-.dp-tool-btn {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: var(--space-1);
-	height: auto;
-	min-height: 0;
-	padding: 2px var(--space-2);
-	border: none;
-	border-radius: var(--radius-s);
-	background: none;
-	box-shadow: none;
-	font: inherit;
-	font-size: var(--text-sm);
-	color: var(--rl-text-muted);
-	cursor: var(--cursor);
-	white-space: nowrap;
-}
-
-.dp-tool-btn:hover {
-	background: var(--rl-hover);
-	color: var(--rl-fg);
-}
-
-.dp-tool-icon {
-	padding: var(--space-1);
-}
-
-.dp-tool-icon .svg-icon {
-	width: 14px;
-	height: 14px;
-}
-
-.dp-mode-tabs {
-	display: flex;
-	gap: 2px;
-}
-
-.dp-mode-tab {
-	height: auto;
-	min-height: 0;
-	padding: 2px var(--space-2);
-	border: none;
-	border-radius: var(--radius-s);
-	background: none;
-	box-shadow: none;
-	font: inherit;
-	font-size: var(--text-sm);
-	color: var(--rl-text-muted);
-	cursor: var(--cursor);
-}
-
-.dp-mode-tab:hover {
-	background: var(--rl-hover);
-	color: var(--rl-fg);
-}
-
-.dp-mode-tab[aria-selected="true"] {
-	background: var(--rl-blue-wash);
-	color: var(--rl-blue-text);
-	font-weight: var(--font-medium);
 }
 
 .dp-btn {
@@ -1409,14 +1316,6 @@ body.is-touch .dp-week-note-btn {
 	.dp-day-grid {
 		grid-template-columns: minmax(0, 1fr);
 	}
-	.dp-toolbar {
-		padding: var(--space-2);
-		gap: var(--space-1);
-	}
-	.dp-toolbar-title {
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
 	.dp-body {
 		padding: var(--space-2) var(--space-2) var(--space-6);
 	}
@@ -1463,9 +1362,7 @@ body.is-touch .dp-week-note-btn {
 	padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
 }
 
-body.is-touch .dp-btn,
-body.is-touch .dp-tool-btn,
-body.is-touch .dp-mode-tab {
+body.is-touch .dp-btn {
 	min-height: 36px;
 }
 

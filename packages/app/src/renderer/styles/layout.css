@@ -205,8 +205,8 @@ body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-con
 	height: auto; gap: var(--space-1); padding: 0 var(--space-2); font-size: var(--text-sm); color: var(--text-muted);
 	background: transparent; border: var(--border-width) solid transparent; border-radius: var(--radius-s);
 }
-.segment:hover { color: var(--text-normal); background: var(--rl-chrome-hover); border-color: transparent; }
-.segment.is-active, .segment.is-active:hover {
+.segments > .segment:hover { color: var(--text-normal); background: var(--rl-chrome-hover); border-color: transparent; }
+.segments > .segment.is-active, .view-toolbar .segments > .segment.is-active {
 	color: var(--rl-blue-text); font-weight: var(--font-medium); background: var(--rl-blue-wash); border-color: var(--rl-blue-line);
 }
 .segment-icon { display: flex; }
