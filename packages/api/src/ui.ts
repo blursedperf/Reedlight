@@ -648,14 +648,21 @@ export class DropdownComponent extends ValueComponent<string> {
 
 export class ColorComponent extends ValueComponent<string> {
 	colorPickerEl: HTMLInputElement;
+	/** The swatch drawn by Reedlight: the system's own colour well differs on every platform (a ringed blob on iOS). */
+	private swatchEl: HTMLElement;
 	constructor(containerEl: HTMLElement) {
 		super();
-		this.colorPickerEl = containerEl.createEl('input', { cls: 'color-picker', attr: { type: 'color' } });
-		this.colorPickerEl.addEventListener('input', () => this.changed());
+		const wrap = containerEl.createEl('label', { cls: 'color-picker' });
+		this.swatchEl = wrap.createSpan({ cls: 'color-picker-swatch' });
+		// The real input lies over the swatch, unseen, so a click or tap still opens the system's colour picker.
+		this.colorPickerEl = wrap.createEl('input', { cls: 'color-picker-input', attr: { type: 'color' } });
+		this.colorPickerEl.addEventListener('input', () => { this.paint(); this.changed(); });
+		this.paint();
 	}
+	private paint(): void { this.swatchEl.style.background = this.colorPickerEl.value; }
 	getValue(): string { return this.colorPickerEl.value; }
-	setValue(v: string): this { if (/^#[0-9a-f]{6}$/i.test(v)) this.colorPickerEl.value = v; return this; }
-	setDisabled(d: boolean): this { this.disabled = d; this.colorPickerEl.disabled = d; return this; }
+	setValue(v: string): this { if (/^#[0-9a-f]{6}$/i.test(v)) { this.colorPickerEl.value = v; this.paint(); } return this; }
+	setDisabled(d: boolean): this { this.disabled = d; this.colorPickerEl.disabled = d; this.colorPickerEl.parentElement?.toggleClass('is-disabled', d); return this; }
 }
 
 /** One row of a settings page: a name, a description and controls. */

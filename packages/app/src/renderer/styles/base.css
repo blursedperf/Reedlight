@@ -126,9 +126,12 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .setting-unit { color: var(--text-muted); font-size: var(--text-sm); }
 .vertical-tab-content .setting-item.mod-number .setting-item-control { justify-content: flex-end; }
 .vertical-tab-content .setting-item.mod-number .setting-item-control input[type="number"] { flex: 0 0 5em; width: 5em; }
-input.color-picker { width: 44px; height: var(--control-h); padding: 2px; overflow: hidden; cursor: var(--cursor); -webkit-appearance: none; appearance: none; }
-input.color-picker::-webkit-color-swatch-wrapper { padding: 0; }
-input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
+/* A colour: Reedlight's own swatch, framed as a control, with the system's input unseen on top of it. */
+.color-picker { position: relative; display: inline-flex; box-sizing: border-box; width: 44px; height: var(--control-h); padding: 2px; border: var(--border-width) solid var(--rl-line); border-radius: var(--radius-s); background: var(--rl-chrome); cursor: var(--cursor); }
+.color-picker-swatch { flex: 1; border-radius: 2px; }
+.color-picker-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: inherit; }
+.color-picker:has(.color-picker-input:focus-visible) { outline: 2px solid rgba(var(--rl-blue-rgb), 0.55); outline-offset: 1px; }
+.color-picker.is-disabled { opacity: 0.5; cursor: default; }
 
 .clickable-icon {
 	display: inline-flex;
