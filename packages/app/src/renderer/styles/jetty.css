@@ -733,6 +733,10 @@ body.is-frameless .jetty-handle {
 body.is-frameless .jetty.is-peek { top: var(--space-8); }
 body.is-frameless.is-darwin .jetty-handle { padding-left: 80px; padding-right: 80px; }
 body.is-frameless .jetty-handle :is(button, input, a, kbd) { -webkit-app-region: no-drag; }
+/* A narrow window (the phone layout, which has no top bar) still keeps it while the title bar is hidden: an empty strip
+   that moves the window and keeps the notes clear of the window buttons. The Jetty button is at the bottom there. */
+body.is-frameless.is-compact .jetty-handle { display: flex; }
+body.is-frameless.is-compact .jetty-handle > * { visibility: hidden; }
 body.is-frameless .welcome::before { content: ""; position: fixed; inset: 0 0 auto 0; height: var(--space-8); -webkit-app-region: drag; }
 
 /* The Jetty's row sizes. Full-text matches keep the matching line under the note's name, every row of that group two lines. */

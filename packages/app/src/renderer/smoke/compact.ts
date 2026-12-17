@@ -306,6 +306,22 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('narrow window, title bar hidden (macOS): a strip at the top keeps the tabs clear of the window buttons', async () => {
+		const body = document.body;
+		const had = ['is-compact', 'is-frameless', 'is-darwin'].filter((c) => body.classList.contains(c));
+		body.classList.add('is-compact', 'is-frameless', 'is-darwin');
+		await sleep(50);
+		const handle = document.querySelector<HTMLElement>('.jetty-handle');
+		const strip = handle?.getBoundingClientRect();
+		const header = document.querySelector<HTMLElement>('.workspace-split.mod-root .view-header');
+		const top = header?.getBoundingClientRect().top ?? 0;
+		const region = handle ? getComputedStyle(handle).getPropertyValue('-webkit-app-region') : '';
+		for (const c of ['is-compact', 'is-frameless', 'is-darwin']) body.classList.toggle(c, had.includes(c));
+		if (!strip || strip.height < 20) return `no strip at the top (${strip?.height ?? 'none'} px)`;
+		if (top < strip.bottom - 1) return `a note's header starts at ${top} px, under the strip (to ${strip.bottom} px)`;
+		return region === 'drag' || `the strip does not move the window (${region})`;
+	});
+
 	await check('long-press: a held finger opens the menu a right-click opens; a moving one does not; note text keeps the system\'s hold', async () => {
 		const problems: string[] = [];
 		await keyboardAway();

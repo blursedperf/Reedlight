@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **A narrow window with the title bar hidden keeps clear of the window buttons.** At its narrowest the window shows the
+  phone layout, which has no top bar, so a note's arrows and title sat under the macOS window buttons; a strip at the top
+  now keeps them clear and moves the window.
 - **A tidier daily planner.** In **Week**, titles wrap inside their day instead of spilling over the next, the seven
   days fit the pane without scrolling sideways, and a narrow pane lists the days one under another. In **Day**, time
   blocks are solid (the hour lines no longer show through them) and an hour's label gives way to the time-now label.
