@@ -7,8 +7,8 @@
 - **The Daily Planner opens notes in a looseleaf pane of their own.** The first task or time block you click opens in
   a new looseleaf pane beside the planner; the next ones open as tabs in that pane, and a note already open there comes
   to the front, rather than each click splitting off another pane.
-- **A new Reedlight Day.** The default light palette is now a marsh: pale notes like still water, marsh-green bars
-  and tab strips, blue accents, and an older Jetty of timber weathered grey-brown, with gold. The palette it replaces
+- **A new Reedlight Day.** The default light palette is now a marsh: white notes, marsh-green tab strips and bottom
+  bar under a deeper green window header, blue accents, and an older Jetty of timber weathered grey-brown, with gold. The palette it replaces
   is kept as **Reedlight Young** (Settings › Appearance). Reedlight Night is unchanged.
 - **Every task state shows as a box in live preview and reading view.** `- [/]` (under way), `- [-]` (cancelled),
   `- [>]`, `- [<]`, `- [!]`, `- [?]`, `- [*]` and the rest were left as raw text, as only `[ ]` and `[x]` were read as
