@@ -11,7 +11,7 @@ import { isImage } from './attachments';
 import { createPlayer, isMedia, timeFromSubpath } from './media';
 import { codeBlockProcessor, embedCreator } from './code-blocks';
 import { setIcon } from './icons';
-import { isPlainTaskState, taskState } from './task-states';
+import { createTaskBox, taskState } from './task-states';
 
 export interface MarkdownPostProcessorContext {
 	sourcePath: string;
@@ -150,7 +150,7 @@ function sanitizeInto(source: Node, target: Node) {
 	}
 }
 
-/** Turn task list items "[ ] x" into checkboxes; other states ("[/]", "[-]"…) into a box with their mark. */
+/** Turn task list items "[ ] x", "[/] x" and the rest into a box with their state's mark (read-only here). */
 function taskLists(el: HTMLElement) {
 	for (const li of Array.from(el.querySelectorAll('li'))) {
 		const first = li.firstChild?.nodeType === Node.TEXT_NODE ? li.firstChild : li.firstElementChild?.tagName === 'P' ? li.firstElementChild.firstChild : null;
@@ -160,25 +160,8 @@ function taskLists(el: HTMLElement) {
 		const ch = m[1]!;
 		const state = taskState(ch);
 		first.textContent = (first.textContent ?? '').slice(m[0].length);
-		let box: HTMLElement;
-		if (isPlainTaskState(ch)) {
-			const input = document.createElement('input');
-			input.type = 'checkbox';
-			input.checked = ch !== ' ';
-			input.disabled = true;
-			box = input;
-		} else {
-			box = document.createElement('span');
-			box.setAttribute('role', 'checkbox');
-			box.setAttribute('aria-checked', state.closed ? 'true' : 'mixed');
-			box.setAttribute('aria-disabled', 'true');
-			box.setAttribute('aria-label', state.name);
-			box.title = state.name;
-			if (state.icon) setIcon(box, state.icon);
-			else if (state.text) box.createSpan({ cls: 'task-mark', text: state.text });
-		}
-		box.className = 'task-list-item-checkbox';
-		box.dataset.task = ch;
+		const box = createTaskBox(ch, 'task-list-item-checkbox');
+		box.setAttribute('aria-disabled', 'true');
 		first.parentNode?.insertBefore(box, first);
 		li.classList.add('task-list-item');
 		li.dataset.task = ch;

@@ -34,7 +34,12 @@ hr { border: none; border-top: 0.5pt solid #bbb; margin: 1.6em 0; }
 ul, ol { padding-left: 1.6em; }
 li::marker { color: #555; }
 .task-list-item { list-style: none; }
-.task-list-item-checkbox { margin: 0 6px 0 -1.4em; vertical-align: middle; }
+.task-list-item-checkbox { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 0.8em; height: 0.8em;
+	margin: 0 6px 0 -1.4em; vertical-align: middle; border: 0.75pt solid #333; border-radius: 2px; color: #333; }
+.task-list-item-checkbox .task-mark { font: 700 7pt/1 sans-serif; }
+.task-list-item-checkbox svg { width: 0.7em; height: 0.7em; stroke-width: 3; }
+.task-list-item-checkbox[data-task="/"] { background: linear-gradient(to right, #333 50%, transparent 50%); }
+.task-list-item-checkbox[data-task="x" i] svg { stroke: #333; }
 .task-list-item.is-checked { color: #666; text-decoration: line-through; }
 table { border-collapse: collapse; margin: 1em 0; }
 th, td { border: 0.5pt solid #bbb; padding: 3pt 8pt; text-align: left; vertical-align: top; }

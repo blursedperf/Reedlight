@@ -35,8 +35,8 @@ mark, and AGLC4 and Bluebook pages and exports carry the common ones (☐ ☒ �
 | `- [*]` | a star | Starred |
 | `- [i]` | i | Information |
 
-Any other single character is drawn as itself in the box. Clicking a box marks the task done, and clicking a done one
-marks it to do again.
+Any other single character is drawn as itself in the box. Clicking a box cycles the task's state: to do, done, under
+way, cancelled, and back to to do. From any other state, a click marks it done.
 
 ### Dates as you type
 

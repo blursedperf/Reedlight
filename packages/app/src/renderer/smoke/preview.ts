@@ -19,7 +19,7 @@ export async function previewChecks(app: App, check: CheckFn): Promise<void> {
 		const inline = lineText(3);
 		const links = lineText(5);
 		const bullets = document.querySelectorAll('.cm-lp-bullet').length;
-		const box = document.querySelector<HTMLInputElement>('.cm-lp-task');
+		const box = document.querySelector<HTMLElement>('.cm-lp-task');
 		const quote = document.querySelector<HTMLElement>('.cm-line.cm-lp-quote')?.innerText;
 		const rule = !!document.querySelector('.cm-lp-hr');
 		const formatted = heading === 'Heading' && inline === 'Some bold and em and code and hi.' && links === 'A link and home.' && bullets === 1 && !!box && quote === 'quote' && rule;
@@ -67,17 +67,31 @@ export async function previewChecks(app: App, check: CheckFn): Promise<void> {
 		if (view.contentEl.querySelector('.cm-line')?.closest('.cm-content')?.textContent?.includes('[/]')) problems.push('"[/]" still shows as text');
 		const cancelled = [...view.contentEl.querySelectorAll<HTMLElement>('.cm-lp-task-done')].map((e) => e.textContent?.trim()).join('|');
 		if (cancelled !== 'done|cancelled') problems.push(`struck through: ${cancelled}`);
-		const box = view.contentEl.querySelector<HTMLElement>('span.cm-lp-task[data-task="/"]');
-		const r = box?.getBoundingClientRect();
-		const plain = view.contentEl.querySelector<HTMLElement>('input.cm-lp-task')?.getBoundingClientRect();
-		if (!r || !plain || Math.abs(r.height - plain.height) > 1.5 || Math.abs(r.width - plain.width) > 1.5) problems.push(`box size ${r?.width}×${r?.height} beside a checkbox's ${plain?.width}×${plain?.height}`);
-		box?.click();
+		// Every box is the same size and sits at the same height in its line, whatever its state.
+		const place = () => [...view.contentEl.querySelectorAll<HTMLElement>('.cm-lp-task')].map((b) => {
+			const r = b.getBoundingClientRect();
+			const line = b.closest('.cm-line')!.getBoundingClientRect();
+			return `${r.width.toFixed(1)}×${r.height.toFixed(1)}@${(r.top - line.top).toFixed(1)}`;
+		});
+		if (new Set(place()).size !== 1) problems.push(`boxes differ: ${place().join(', ')}`);
+		// A click cycles the state: to do, done, under way, cancelled, to do; and the box stays put.
+		const at = () => view.contentEl.querySelectorAll<HTMLElement>('.cm-lp-task')[0]!;
+		const where = () => { const r = at().getBoundingClientRect(); return `${r.left.toFixed(1)},${r.top.toFixed(1)}`; };
+		const first = where();
+		const seen: string[] = [];
+		for (let i = 0; i < 4; i++) {
+			at().click();
+			await sleep(40);
+			seen.push(cm.state.doc.line(3).text.slice(0, 5));
+			if (where() !== first) problems.push(`the box moved from ${first} to ${where()} at "${seen.at(-1)}"`);
+		}
+		if (seen.join(' | ') !== '- [x] | - [/] | - [-] | - [ ]') problems.push(`clicks made: ${seen.join(' | ')}`);
+		at().click();
 		await sleep(40);
-		if (cm.state.doc.line(5).text !== '- [x] under way') problems.push(`a click on "[/]" made "${cm.state.doc.line(5).text}"`);
 		await view.setMode('preview');
 		await sleep(150);
 		const reading = states(view.containerEl, '.markdown-rendered .task-list-item-checkbox');
-		if (reading !== ' xx->!q') problems.push(`reading view boxes: "${reading}"`);
+		if (reading !== 'xx/->!q') problems.push(`reading view boxes: "${reading}"`);
 		if (!view.containerEl.querySelector('.markdown-rendered .task-list-item.is-cancelled')) problems.push('no cancelled item in reading view');
 		// Every task's text starts in line with a plain task's, in reading view as in live preview.
 		const textLeft = (li: Element | null | undefined) => {
@@ -146,7 +160,7 @@ export async function previewChecks(app: App, check: CheckFn): Promise<void> {
 			if (rects[0] && Math.abs(rects[0].left - lineLeft) > 2) problems.push(`text at ${rects[0].left}, wrap at ${lineLeft}`);
 		} else problems.push('no text node');
 		if (one.querySelector('.cm-lp-bullet')?.textContent !== '•' || two.querySelector('.cm-lp-bullet')?.textContent !== '◦') problems.push('bullets by level');
-		if (!lineEl(5).querySelector('.cm-lp-task-slot input')) problems.push('task box');
+		if (!lineEl(5).querySelector('.cm-lp-task-slot .cm-lp-task')) problems.push('task box');
 		if (lineEl(6).querySelector('.cm-lp-list-number')?.textContent !== '1. ') problems.push('number');
 		cm.dispatch({ selection: { anchor: cm.state.doc.line(3).from } });
 		await sleep(50);

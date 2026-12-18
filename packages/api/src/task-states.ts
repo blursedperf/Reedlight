@@ -4,6 +4,7 @@
  * with a mark of their own. A character not listed here is drawn as itself in the box.
  */
 import type { BlockContext, LeafBlock, LeafBlockParser, MarkdownConfig } from '@lezer/markdown';
+import { setIcon } from './icons';
 
 export interface TaskState {
 	/** What it means, for the box's tooltip and screen readers. */
@@ -19,8 +20,8 @@ export interface TaskState {
 
 const STATES: Record<string, TaskState> = {
 	' ': { name: 'To do' },
-	x: { name: 'Done', closed: true },
-	X: { name: 'Done', closed: true },
+	x: { name: 'Done', icon: 'check', closed: true },
+	X: { name: 'Done', icon: 'check', closed: true },
 	'/': { name: 'Under way' },
 	'-': { name: 'Cancelled', icon: 'minus', closed: true, cancelled: true },
 	'>': { name: 'Moved on', icon: 'arrow-right' },
@@ -36,14 +37,31 @@ export function taskState(ch: string): TaskState {
 	return STATES[ch] ?? { name: `Marked “${ch}”`, text: ch };
 }
 
-/** "[ ]" and "[x]" are drawn as plain checkboxes; every other state as a box with its mark. */
-export function isPlainTaskState(ch: string): boolean {
-	return ch === ' ' || ch === 'x' || ch === 'X';
+/** What a click on a task's box cycles through: to do, done (the likeliest), under way, cancelled, and to do again. */
+export const TASK_CYCLE = [' ', 'x', '/', '-'] as const;
+
+/** The state a click on the box sets: the next in `TASK_CYCLE`; from any other state, done. */
+export function nextTaskState(ch: string): string {
+	const at = TASK_CYCLE.indexOf((ch === 'X' ? 'x' : ch) as typeof TASK_CYCLE[number]);
+	return at < 0 ? 'x' : TASK_CYCLE[(at + 1) % TASK_CYCLE.length]!;
 }
 
-/** The character a click on the box sets: done for anything open or under way, to do again from done. */
-export function toggledTaskState(ch: string): string {
-	return ch === 'x' || ch === 'X' ? ' ' : 'x';
+/**
+ * A task's box, the same element for every state, so it never moves when the state changes: a checkbox-sized square
+ * (role checkbox, named for its state) with the state's mark. `cls` is the view's class for it.
+ */
+export function createTaskBox(ch: string, cls: string): HTMLElement {
+	const state = taskState(ch);
+	const box = document.createElement('span');
+	box.className = cls;
+	box.dataset.task = ch;
+	box.setAttribute('role', 'checkbox');
+	box.setAttribute('aria-checked', ch === ' ' ? 'false' : state.closed ? 'true' : 'mixed');
+	box.setAttribute('aria-label', state.name);
+	box.title = state.name;
+	if (state.icon) setIcon(box, state.icon);
+	else if (state.text) box.createSpan({ cls: 'task-mark', text: state.text });
+	return box;
 }
 
 class AnyTask implements LeafBlockParser {

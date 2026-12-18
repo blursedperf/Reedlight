@@ -23,8 +23,7 @@ import { isMedia } from './media';
 import { type PropertySource, propertiesPreview } from './properties-editor';
 import { tablePreview } from './tables-editor';
 import { livePreviewActive } from './code-blocks';
-import { setIcon } from './icons';
-import { isPlainTaskState, taskState, toggledTaskState } from './task-states';
+import { createTaskBox, nextTaskState, taskState } from './task-states';
 
 export interface LivePreviewOptions {
 	/** Open a link clicked in the formatted text. */
@@ -116,36 +115,20 @@ class IndentWidget extends WidgetType {
 }
 
 class CheckboxWidget extends WidgetType {
-	/** `ch` is the character between the brackets: "[ ]" and "[x]" are checkboxes, others a box with their mark. */
+	/** `ch` is the character between the brackets: the box draws its state, and a click moves it to the next. */
 	constructor(readonly ch: string, readonly pos: number) { super(); }
 	override eq(o: CheckboxWidget): boolean { return o.ch === this.ch && o.pos === this.pos; }
 	toDOM(view: EditorView): HTMLElement {
 		// In the list marker's place, as a bullet is.
 		const slot = document.createElement('span');
 		slot.className = 'cm-lp-list-slot cm-lp-task-slot';
-		const state = taskState(this.ch);
-		let box: HTMLElement;
-		if (isPlainTaskState(this.ch)) {
-			const input = slot.appendChild(document.createElement('input'));
-			input.type = 'checkbox';
-			input.checked = this.ch !== ' ';
-			box = input;
-		} else {
-			box = slot.appendChild(document.createElement('span'));
-			box.setAttribute('role', 'checkbox');
-			box.setAttribute('aria-checked', state.closed ? 'true' : 'mixed');
-			box.setAttribute('aria-label', state.name);
-			box.title = state.name;
-			if (state.icon) setIcon(box, state.icon);
-			else if (state.text) box.createSpan({ cls: 'task-mark', text: state.text });
-		}
-		box.className = 'cm-lp-task';
-		box.dataset.task = this.ch;
+		const box = slot.appendChild(createTaskBox(this.ch, 'cm-lp-task'));
+		box.title = `${taskState(this.ch).name}: click for ${taskState(nextTaskState(this.ch)).name.toLowerCase()}`;
 		box.addEventListener('mousedown', (e) => e.preventDefault());
 		box.addEventListener('click', (e) => {
 			e.preventDefault();
 			// The marker is "[c]" at pos: change the middle character.
-			view.dispatch({ changes: { from: this.pos + 1, to: this.pos + 2, insert: toggledTaskState(this.ch) }, userEvent: 'input.toggle' });
+			view.dispatch({ changes: { from: this.pos + 1, to: this.pos + 2, insert: nextTaskState(this.ch) }, userEvent: 'input.toggle' });
 		});
 		return slot;
 	}
