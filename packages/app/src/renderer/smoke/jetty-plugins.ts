@@ -413,6 +413,24 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 			await until(() => (document.querySelector('.dp-tasks-card')?.textContent ?? '').includes('Carry-over smoke task'), 3000);
 			if (!(document.querySelector('.dp-tasks-card')?.textContent ?? '').includes('Carry-over smoke task')) problems.push('carry-over task missing');
 
+			// 4a. The pointer on a task lights its row once, quietly: no box around the text inside it, the text's colour kept.
+			const hoverLink = [...document.querySelectorAll<HTMLElement>('.dp-tasks-card .dp-task-link')].find((l) => l.textContent?.startsWith('Smoke daily task'));
+			if (hoverLink && app.host.app.pointerAt) {
+				const colour = getComputedStyle(hoverLink).color;
+				const r = hoverLink.getBoundingClientRect();
+				await app.host.app.pointerAt(r.left + 4, r.top + r.height / 2);
+				await sleep(60);
+				const row = hoverLink.closest<HTMLElement>('.dp-task-row')!;
+				const clear = (c: string) => c === 'rgba(0, 0, 0, 0)' || c === 'transparent';
+				if (!hoverLink.matches(':hover')) problems.push('the pointer did not reach the task');
+				else {
+					if (!clear(getComputedStyle(hoverLink).backgroundColor)) problems.push(`a hovered task's text has a box of its own (${getComputedStyle(hoverLink).backgroundColor})`);
+					if (getComputedStyle(hoverLink).color !== colour) problems.push(`a hovered task's text changes colour (${colour} → ${getComputedStyle(hoverLink).color})`);
+					if (clear(getComputedStyle(row).backgroundColor)) problems.push('a hovered task\'s row does not light up');
+				}
+				await app.host.app.pointerAt(1, 1);
+			}
+
 			// 4b. Clicking a task opens its note with the cursor at the end of the task's text, not before its "- [ ]".
 			const plannerLeaf = app.workspace.getLeavesOfType('daily-planner-view')[0];
 			const taskLink = [...document.querySelectorAll<HTMLElement>('.dp-tasks-card .dp-task-link')].find((l) => l.textContent?.startsWith('Smoke daily task'));

@@ -815,8 +815,12 @@
 	word-break: break-word;
 }
 
-.dp-task-link:hover {
-	color: var(--rl-blue-text);
+/* The row shows the hover, once: the text is not a second box inside it (base.css's button:hover would draw one),
+   and keeps its colour. */
+.dp-view .dp-task-link:hover,
+.dp-view .dp-task-link:active {
+	background: none;
+	border-color: transparent;
 }
 
 .dp-task-row.is-done .dp-task-link {
@@ -1034,6 +1038,10 @@ body.is-touch .dp-week-note-btn {
 	padding: var(--space-1);
 	border-radius: var(--radius-s);
 	font-size: var(--text-sm);
+}
+
+.dp-week-task:hover {
+	background: var(--rl-hover);
 }
 
 .dp-week-block {
