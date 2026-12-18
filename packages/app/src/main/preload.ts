@@ -53,6 +53,7 @@ const bridge = {
 		frameless: info.frameless,
 		launch: info.launch ?? undefined,
 		setTitleBarColors: (color: string, symbol: string) => call('app:titleBarColors', { color, symbol }),
+		onFullScreen: (cb: (on: boolean) => void) => { ipcRenderer.on('app:full-screen', (_e, on: boolean) => cb(on)); },
 		relaunch: () => call('app:relaunch'),
 		capture: (name: string) => call<string | null>('smoke:capture', name),
 		pointerAt: (x: number, y: number) => call<void>('smoke:pointer', x, y),

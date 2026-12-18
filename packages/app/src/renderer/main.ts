@@ -123,6 +123,7 @@ async function welcome() {
 function frameless(host: ReturnType<typeof getHost>, app?: App): void {
 	if (!host.app.frameless) return;
 	document.body.addClass('is-frameless');
+	host.app.onFullScreen?.((on) => document.body.toggleClass('is-full-screen', on));
 	const color = () => {
 		const s = getComputedStyle(document.body);
 		const bg = s.getPropertyValue('--rl-base0').trim() || '#0e1116';

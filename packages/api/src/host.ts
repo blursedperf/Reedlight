@@ -164,6 +164,8 @@ export interface HostBridge {
 		frameless?: boolean;
 		/** Colour the window buttons drawn over the top bar (Windows and Linux). */
 		setTitleBarColors?(color: string, symbol: string): Promise<void>;
+		/** Called when the window enters or leaves full screen (the window buttons hide there), and once at the start. */
+		onFullScreen?(cb: (on: boolean) => void): void;
 		/** Restart Reedlight. */
 		relaunch?(): Promise<void>;
 		/**

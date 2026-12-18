@@ -8,6 +8,7 @@
   a new looseleaf pane beside the planner; the next ones open as tabs in that pane, and a note already open there comes
   to the front, rather than each click splitting off another pane.
 - **Pointing at a tab shows a rounded shape just inside it**, the size of the open tab's frame less a little and with the tabs' own corners, rather than shading the whole tab, in every palette.
+- **The Mac's window buttons sit on a pill** of the Jetty button's colours (walnut in Reedlight Day), so the green one stands clear of a green top bar. It goes in full screen, where the buttons hide.
 - **A new tab is ready to choose from.** Its choices (New note, Go to file, Open the Jetty, Close) are a row on the line under the tabs, and the keyboard is on the first when the tab opens: ← → move between them, Enter runs one, ↑ goes to the tab.
 - **The new tab button (+) looks like a tab**: the same height, corners, divider and hover shape as a tab that is not shown.
 - **The open tab flows into its note**: its bottom corners curve outward with the same radius as its top ones.
