@@ -1,7 +1,7 @@
 /**
  * Bluebook Citations (21st ed.) built-in plugin for Reedlight.
  * Supports both Whitepages (law review / academic) and Bluepages (practitioner briefs & memos),
- * live citation checking & auto-fixing, next-element suggestions, Table of Authorities,
+ * live citation checking & auto-fixing, Table of Authorities,
  * US Letter / A4 paginated preview, Word (.docx) / HTML / PDF export, and Word (.docx) import.
  */
 import type { EditorView } from '@codemirror/view';
@@ -10,13 +10,10 @@ import {
 	type WorkspaceLeaf, ask, expandEmbeds, exportedNotice, normalizePath, pagePicture, setIcon,
 } from '@reedlight/api';
 import { withTableOfAuthorities } from './bluebook/authorities';
-import { suggestNext } from './bluebook/citation';
 import { analyseDocument, fixAll } from './bluebook/document';
 import type { Issue } from './bluebook/types';
 import { footnoteAt, referenceFor } from './editor/context';
 import { bluebookExtension, refreshBluebook } from './editor/extension';
-import { insertTemplate, placeholderExtension } from './editor/snippet';
-import { MaterialModal, NextElementModal, NextElementSuggest } from './editor/suggest';
 import { EXAMPLE_PAPER, EXAMPLE_PAPER_NAME } from './example';
 import { exportDocx } from './export/docx';
 import { exportHtml } from './export/html';
@@ -83,12 +80,11 @@ export default class BluebookPlugin extends Plugin {
 				this.openIssuesModal();
 			}
 		});
-		this.renderStatus([], null, true, this.settings.mode);
+		this.renderStatus([], true, this.settings.mode);
 		this.registerEvent(this.app.workspace.on('active-leaf-change', () => this.updateStatusVisibility()));
 		this.app.workspace.onLayoutReady(() => this.updateStatusVisibility());
 
 		this.registerEditorExtension([
-			placeholderExtension(),
 			bluebookExtension({
 				getSettings: () => this.settings,
 				onIgnoreRule: (rule) => {
@@ -97,16 +93,14 @@ export default class BluebookPlugin extends Plugin {
 						void this.saveSettings();
 					}
 				},
-				onAnalysis: (path, issues, nextHint, enabled, mode) => {
+				onAnalysis: (path, issues, enabled, mode) => {
 					// Only the note being worked in: another pane's note must not take over the status bar.
 					if (path !== this.app.workspace.getActiveFile()?.path) return;
-					this.renderStatus(issues, nextHint, enabled, mode);
+					this.renderStatus(issues, enabled, mode);
 				},
 				onReturnFromFootnote: (view) => this.returnFromFootnote(view),
 			}),
 		]);
-
-		this.registerEditorSuggest(new NextElementSuggest(this.app, () => this.settings));
 
 		this.addRibbonIcon('files', 'Show or hide Bluebook page preview', () => { void this.togglePreview(); });
 
@@ -127,24 +121,13 @@ export default class BluebookPlugin extends Plugin {
 		this.registerEvent(this.app.metadataCache.on('changed', (file) => { if (file === this.app.workspace.getActiveFile()) this.updatePreviewButton(); }));
 		this.app.workspace.onLayoutReady(() => this.updatePreviewButton());
 
-		// Commands, named as AGLC4's (with no default hotkeys, so the two never compete for one)
+		// Commands, named as AGLC4's. Footnotes are added from the Cite plank (Insert footnote); this one is empty, for
+		// a footnote you write yourself.
 		this.addCommand({
-			id: 'insert-footnote',
-			name: 'Insert footnote',
+			id: 'insert-blank-footnote',
+			name: 'Insert blank footnote',
 			icon: 'superscript',
 			editorCallback: (editor, view) => { void this.insertFootnote(editor, view instanceof MarkdownView ? view : null); },
-		});
-		this.addCommand({
-			id: 'cite-kind-of-source',
-			name: 'Cite a kind of source',
-			icon: 'quote',
-			editorCallback: (editor) => this.openMaterialModal(editor),
-		});
-		this.addCommand({
-			id: 'suggest-next-element',
-			name: 'Suggest next citation element',
-			icon: 'sparkles',
-			editorCallback: (editor) => this.openNextElementModal(editor),
 		});
 		this.addCommand({
 			id: 'toggle-mode',
@@ -316,7 +299,7 @@ export default class BluebookPlugin extends Plugin {
 	}
 
 	/** Drawn as AGLC4's is: the name, then a tick or an icon and figure for errors and warnings. */
-	private renderStatus(issues: Issue[], nextHint: string | null, enabled: boolean, mode: 'whitepages' | 'bluepages'): void {
+	private renderStatus(issues: Issue[], enabled: boolean, mode: 'whitepages' | 'bluepages'): void {
 		const el = this.statusEl;
 		if (!el) return;
 		el.empty();
@@ -338,7 +321,6 @@ export default class BluebookPlugin extends Plugin {
 		if (errors + warnings === 0) part('check', '', 'bb-status-ok');
 		if (errors > 0) part('circle-x', String(errors), 'bb-status-err');
 		if (warnings > 0) part('triangle-alert', String(warnings), 'bb-status-warn');
-		if (nextHint) part(null, `next: ${nextHint}`, 'bb-status-hint');
 		el.setAttribute('aria-label', errors + warnings > 0
 			? `Show Bluebook problems in this note: ${errors} ${errors === 1 ? 'error' : 'errors'}, ${warnings} ${warnings === 1 ? 'warning' : 'warnings'}`
 			: 'Show Bluebook problems in this note');
@@ -445,28 +427,6 @@ export default class BluebookPlugin extends Plugin {
 		if (!ref) return;
 		const def = scan.defs.find((d) => d.label === ref.label);
 		if (def) editor.setCursor(editor.offsetToPos(def.bodyTo));
-	}
-
-	private openMaterialModal(editor: Editor): void {
-		const opts = optionsForNote(editor.getValue(), this.settings);
-		new MaterialModal(this.app, opts, (tpl) => {
-			const cm = (editor as unknown as { cm?: EditorView }).cm;
-			if (cm) insertTemplate(cm, tpl);
-			else editor.replaceSelection(tpl.replace(/\$\{([^}]+)\}/g, '$1'));
-		}).open();
-	}
-
-	private openNextElementModal(editor: Editor): void {
-		const doc = editor.getValue();
-		const offset = editor.posToOffset(editor.getCursor());
-		const fn = footnoteAt(doc, offset);
-		const opts = optionsForNote(doc, this.settings);
-		const items = suggestNext(fn ? fn.before : '', opts);
-		new NextElementModal(this.app, items, (s) => {
-			const cm = (editor as unknown as { cm?: EditorView }).cm;
-			if (cm) insertTemplate(cm, s.insert);
-			else editor.replaceSelection(s.insert.replace(/\$\{([^}]+)\}/g, '$1'));
-		}).open();
 	}
 
 	private openIssuesModal(): void {

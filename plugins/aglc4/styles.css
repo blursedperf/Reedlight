@@ -28,160 +28,7 @@
 	background-size: 4px 3px;
 }
 
-/* Next required element, shown faintly after the cursor */
-.aglc-hint {
-	color: var(--rl-text-faint);
-	font-style: italic;
-	font-size: 0.9em;
-	margin-left: 0.25em;
-	pointer-events: none;
-	user-select: none;
-}
-
-/* Paragraph guide, shown above the paragraph being written; never part of the note */
-.aglc-guide {
-	margin: 0.4em 0 0.3em;
-	padding: 0.35em 0.7em;
-	border-left: 2px solid var(--rl-blue);
-	color: var(--rl-text-faint);
-	font-size: var(--font-ui-small);
-	line-height: 1.4;
-	user-select: none;
-	cursor: default;
-}
-
-.aglc-guide-head {
-	display: flex;
-	align-items: baseline;
-	gap: 0.6em;
-}
-
-.aglc-guide-aim {
-	color: var(--rl-text-muted);
-	font-weight: var(--font-semibold);
-}
-
-.aglc-guide-nav {
-	margin-left: auto;
-	white-space: nowrap;
-}
-
-.aglc-guide-btn {
-	display: inline-block;
-	padding: 0 0.35em;
-	border-radius: var(--radius-s);
-	color: var(--rl-text-faint);
-	cursor: pointer;
-}
-
-.aglc-guide-btn:hover {
-	color: var(--rl-blue-text);
-	background-color: var(--rl-hover);
-}
-
-.aglc-guide-count {
-	font-size: 0.9em;
-	color: var(--rl-text-faint);
-	margin: 0 0.2em;
-}
-
-.aglc-guide-other {
-	margin-left: 0.3em;
-}
-
-.aglc-guide-sentences li:not(.is-current) .aglc-guide-sentence {
-	cursor: pointer;
-}
-
-.aglc-guide-sentences li:not(.is-current) .aglc-guide-sentence:hover {
-	color: var(--rl-text-muted);
-}
-
-.aglc-guide .is-alternative .aglc-guide-sentence {
-	color: var(--rl-blue-text);
-}
-
-.aglc-guide-more {
-	margin: 0.2em 0 0 1.6em;
-	color: var(--rl-text-muted);
-}
-
-.aglc-guide-sentences {
-	margin: 0.2em 0 0;
-	padding-left: 1.6em;
-}
-
-.aglc-guide-sentences li {
-	margin: 0.05em 0;
-}
-
-.aglc-guide-sentences li.is-current {
-	color: var(--rl-fg);
-}
-
-.aglc-guide-sentences li.is-current::marker {
-	color: var(--rl-blue-text);
-}
-
-.aglc-guide-role {
-	font-style: italic;
-}
-
-/* AGLC4 heading numbers, shown before headings in the editor */
-.aglc-heading-num {
-	color: var(--rl-text-faint);
-	font-weight: normal;
-	font-style: normal;
-	margin-right: 0.6em;
-	user-select: none;
-}
-
-/* Hover explanation (rendered inside CodeMirror's .cm-tooltip card). */
-.aglc-tooltip {
-	max-width: 420px;
-	padding: var(--space-2) var(--space-3);
-	font-size: var(--text-sm);
-}
-
-.aglc-tooltip-item + .aglc-tooltip-item {
-	margin-top: var(--size-4-2);
-	padding-top: var(--size-4-2);
-	border-top: 1px solid var(--rl-border-subtle);
-}
-
-.aglc-tooltip-head {
-	display: flex;
-	justify-content: space-between;
-	gap: var(--size-4-2);
-	margin-bottom: var(--size-2-1);
-}
-
-.aglc-tooltip-severity {
-	font-weight: var(--font-semibold);
-}
-
-.aglc-tooltip-error .aglc-tooltip-severity { color: var(--rl-red-text); }
-.aglc-tooltip-warning .aglc-tooltip-severity { color: var(--rl-orange-text); }
-.aglc-tooltip-info .aglc-tooltip-severity { color: var(--rl-blue-text); }
-
-.aglc-tooltip-ref {
-	color: var(--rl-text-muted);
-}
-
-.aglc-tooltip-actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--size-4-1);
-	margin-top: var(--size-4-2);
-}
-
-.aglc-tooltip-actions button {
-	font-size: var(--font-ui-smaller);
-	padding: var(--size-2-1) var(--size-4-2);
-	height: auto;
-}
-
-/* Suggestion lists */
+/* List rows (problems, versions, prompt sets) */
 .aglc-suggestion-top {
 	display: flex;
 	align-items: baseline;
@@ -190,20 +37,6 @@
 
 .aglc-suggestion-label {
 	font-weight: var(--font-medium);
-}
-
-.aglc-suggestion-required {
-	font-size: var(--font-ui-smaller);
-	color: var(--rl-on-accent);
-	background: var(--rl-blue-fill);
-	border-radius: var(--radius-s);
-	padding: 0 var(--size-2-2);
-}
-
-.aglc-suggestion-source {
-	font-size: var(--font-ui-smaller);
-	color: var(--rl-text-muted);
-	margin-left: auto;
 }
 
 .aglc-suggestion-hint {
@@ -220,7 +53,6 @@
 .aglc-status-error-count { color: var(--rl-red-text); }
 .aglc-status-warning-count { color: var(--rl-orange-text); }
 .aglc-status-clean { color: var(--rl-green-text); }
-.aglc-status-next { color: var(--rl-text-muted); }
 /* The Preview button: pressed while the page preview is open. */
 .status-bar-item.aglc-status-preview.is-active { color: var(--rl-blue-text); }
 
@@ -482,20 +314,6 @@ body.is-touch .aglc-hist-row { min-height: 40px; }
 
 .aglc-status.aglc-status-off {
 	color: var(--rl-text-faint);
-}
-
-/* Placeholders of an inserted citation, until filled in (Tab moves to the next) */
-.aglc-placeholder {
-	border-bottom: 1px dotted var(--rl-text-faint);
-	background-color: var(--rl-hover);
-	border-radius: 2px;
-}
-
-/* The example of a kind of source in "Cite a kind of source" */
-.aglc-suggestion-example {
-	color: var(--rl-text-faint);
-	font-size: var(--font-ui-smaller);
-	margin-top: 0.1em;
 }
 
 /* Keyboard: the list is focusable; the chosen version shows the focus ring while the list has the keyboard. */

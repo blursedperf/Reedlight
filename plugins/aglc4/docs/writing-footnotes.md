@@ -11,20 +11,28 @@ The High Court rejected terra nullius.[^1] It was applied again later.[^2]
 
 ## Inserting a footnote
 
-Press **Super+Alt+F** (⌥⌘F on a Mac), or run **Insert footnote**, with the cursor where the footnote belongs. The plugin:
+Press **Super+Alt+F** (⌥⌘F on a Mac), or run **Insert footnote**, with the cursor where the footnote belongs. The
+Jetty opens on its **Cite** plank, at the kinds of source: a reported case, a case by its medium neutral citation,
+legislation, a journal article, a book, a government, Productivity Commission or law reform report, a web page or a
+treaty. Choose one, fill in its fields and press **Enter**: the citation goes in as a footnote at the cursor, in its
+AGLC4 form. The plank works out whether it should be the full citation, *Ibid* or a later reference with "(n X)" from
+the footnotes already in the note, and shows you which before it goes in. The source is listed in the trove's
+*Authorities*, and the citation is copied too, ready to paste into a word processor.
 
-- puts the footnote number after any punctuation at the cursor, as AGLC4 requires (r 1.1.2): `held.[^3]`, not `held[^3].`;
-- adds the footnote at the bottom of the note, in reading order, and renumbers the footnotes;
-- takes you to the new footnote so you can write it, without losing your place in the text.
+For any other source, or a footnote that is not a citation, choose **Write it yourself** at the end of the list. The
+plugin then adds an empty footnote and takes you to it:
 
-Where you write the footnote depends on **Write new footnotes in** ([settings](settings.md)):
+- the footnote number goes after any punctuation at the cursor, as AGLC4 requires (r 1.1.2): `held.[^3]`, not `held[^3].`;
+- the footnote goes at the bottom of the note, in reading order, and the footnotes are renumbered;
+- you write it without losing your place in the text.
 
-- **A pane below the note** (the default on desktop). A strip opens under the note, about a quarter of its height, showing the same note at the new footnote, with the cursor in it. The text you were writing stays where it was in the main pane. The pane is reused for later footnotes. Both panes show the same note, so underlines, hints and suggestions work in the pane too. While it is open, moving the cursor onto a footnote number in the text shows that footnote in the pane. It closes by itself when the note closes or another note opens in its place, and **Close footnote pane** closes it at any time.
+Where you write it depends on **Write new footnotes in** ([settings](settings.md)):
+
+- **A pane below the note** (the default on desktop). A strip opens under the note, about a quarter of its height, showing the same note at the new footnote, with the cursor in it. The text you were writing stays where it was in the main pane. The pane is reused for later footnotes. Both panes show the same note, so underlines work in the pane too. While it is open, moving the cursor onto a footnote number in the text shows that footnote in the pane. It closes by itself when the note closes or another note opens in its place, and **Close footnote pane** closes it at any time.
 - **The note.** The cursor jumps to the new footnote at the bottom of the note. This is always used on phones.
 
-**Insert footnote** is the command you will use most, so it has a key of its own: **Super+Alt+F** (⌥⌘F on a Mac). Change it in **Settings → Hotkeys**.
-
-**Insert footnote** also opens the list of kinds of source (a case, an Act, a government or Productivity Commission report, a journal article …). Choose one, and its AGLC4 form is put in the new footnote, with Tab between its placeholders ([citing a kind of source](next-element.md#citing-a-kind-of-source)). Press Escape to leave the footnote empty and write it yourself. Turn this off with **Choose a kind of source for new footnotes**; **Cite a kind of source** does the same at any time.
+**Insert blank footnote** does the same from the Jetty's commands, and a footnote you type yourself (`[^4]`) is just
+as good: the plugin checks every footnote however it was made.
 
 ## Going back to the text
 

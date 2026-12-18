@@ -6,10 +6,8 @@ import type Aglc4Plugin from './main';
 export interface Aglc4Settings {
 	underline: boolean;
 	showInfo: boolean;
-	ghostHint: boolean;
 	paragraphPrompts: boolean;
 	promptDetail: 'full' | 'current';
-	autoSuggest: boolean;
 	statusBar: boolean;
 	tidyOnLeave: boolean;
 	renumber: boolean;
@@ -28,7 +26,6 @@ export interface Aglc4Settings {
 	headingScheme: HeadingScheme;
 	aglcTopLevel: TopLevel;
 	footnoteEditing: 'pane' | 'note';
-	chooseKindOnInsert: boolean;
 	returnOnFinish: boolean;
 	closeFootnotePane: boolean;
 	keepFootnotesTogether: boolean;
@@ -45,10 +42,8 @@ export interface Aglc4Settings {
 export const DEFAULT_SETTINGS: Aglc4Settings = {
 	underline: true,
 	showInfo: true,
-	ghostHint: true,
 	paragraphPrompts: true,
 	promptDetail: 'full',
-	autoSuggest: true,
 	statusBar: true,
 	tidyOnLeave: true,
 	renumber: true,
@@ -67,7 +62,6 @@ export const DEFAULT_SETTINGS: Aglc4Settings = {
 	headingScheme: 'aglc',
 	aglcTopLevel: 'auto',
 	footnoteEditing: 'pane',
-	chooseKindOnInsert: true,
 	returnOnFinish: true,
 	closeFootnotePane: true,
 	keepFootnotesTogether: true,
@@ -122,11 +116,9 @@ export const GROUPS: Group[] = [
 		],
 	},
 	{
-		heading: 'Next element',
+		heading: 'Status bar',
 		items: [
-			{ name: 'Inline hint', desc: 'Show the next required element of the citation you are typing, faintly after the cursor.', control: { type: 'toggle', key: 'ghostHint' } },
-			{ name: 'Suggest as you type', desc: 'Open the list of next elements after a space, comma, bracket or closing italics in a footnote. The “Suggest next citation element” command opens it at any time.', control: { type: 'toggle', key: 'autoSuggest' } },
-			{ name: 'Status bar', desc: 'Show the number of problems in the note and the next element of the citation at the cursor.', control: { type: 'toggle', key: 'statusBar' } },
+			{ name: 'Status bar', desc: 'Show the number of problems in the note.', control: { type: 'toggle', key: 'statusBar' } },
 		],
 	},
 	{
@@ -140,7 +132,6 @@ export const GROUPS: Group[] = [
 		heading: 'Footnotes',
 		items: [
 			{ name: 'Write new footnotes in', desc: 'Where “Insert footnote” puts you to write the footnote. A pane below the note shows the same note at its footnotes, so the text you are writing stays where it is. On phones footnotes are always written in the note.', control: { type: 'dropdown', key: 'footnoteEditing', options: { pane: 'A pane below the note', note: 'The note (jump to the bottom)' } } },
-			{ name: 'Choose a kind of source for new footnotes', desc: 'When “Insert footnote” adds a footnote, open the list of kinds of source (case, Act, government or inquiry report, journal article …) and insert the AGLC4 form of the one you choose, with Tab between its placeholders. Press Escape to leave the footnote empty.', control: { type: 'toggle', key: 'chooseKindOnInsert' } },
 			{ name: 'Return after a footnote', desc: 'Press Enter after a footnote\'s closing full stop, or Escape anywhere in a footnote, to go back to its reference in the text.', control: { type: 'toggle', key: 'returnOnFinish' } },
 			{ name: 'Close the footnote pane when done', desc: 'When you press Enter after a footnote\'s closing full stop in the footnote pane, or Escape in a footnote with nothing written in it, close the pane as you return to the text. The next “Insert footnote” opens it again. Escape in a footnote you have written in returns without closing it.', control: { type: 'toggle', key: 'closeFootnotePane' } },
 			{ name: 'Keep footnotes at the bottom', desc: 'When you leave a note, move every footnote definition to the bottom of the note in reading order. Text is otherwise untouched.', control: { type: 'toggle', key: 'tidyOnLeave' } },

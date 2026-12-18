@@ -22,35 +22,6 @@ export function footnoteAt(doc: string, pos: number): FootnoteCursor | null {
 	return null;
 }
 
-export interface ExpandedSnippet {
-	text: string;
-	/** Placeholder ranges relative to the start of `text`. */
-	stops: { from: number; to: number }[];
-}
-
-/** Expand `${Placeholder}` markers into plain text and track each placeholder's selection range. */
-export function expandSnippet(template: string): ExpandedSnippet {
-	let text = '';
-	const stops: { from: number; to: number }[] = [];
-	let i = 0;
-	while (i < template.length) {
-		if (template[i] === '$' && template[i + 1] === '{') {
-			const end = template.indexOf('}', i + 2);
-			if (end > i + 2) {
-				const label = template.slice(i + 2, end);
-				const from = text.length;
-				text += label;
-				stops.push({ from, to: text.length });
-				i = end + 1;
-				continue;
-			}
-		}
-		text += template[i]!;
-		i++;
-	}
-	return { text, stops };
-}
-
 /**
  * Guard against stale hover tooltips: only return a CM6 change spec if the document still matches
  * the snapshot from which the fix was computed (at least on the target range).

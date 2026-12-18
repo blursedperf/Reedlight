@@ -268,7 +268,7 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 			await sleep(50);
 			if (!bar?.offsetParent) problems.push('the toolbar does not show with the keyboard up');
 			if (document.querySelector<HTMLElement>('.status-bar')?.offsetParent) problems.push('the status bar shows under the toolbar');
-			for (const label of ['Footnote', 'Cite a kind of source']) if (!button(label)?.offsetParent) problems.push(`no ${label} button with AGLC4 on`);
+			if (!button('Footnote')?.offsetParent) problems.push('no Footnote button');
 			press('Bold'); await sleep(30);
 			if (v.editor.getValue() !== '**Duty** of care') problems.push(`bold: ${JSON.stringify(v.editor.getValue())}`);
 			press('Make or tick task'); await sleep(30);

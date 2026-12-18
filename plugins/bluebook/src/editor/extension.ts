@@ -1,7 +1,6 @@
 /**
  * CodeMirror 6 editor extensions for Bluebook Citations:
  * - Issue underlines (`bb-error`, `bb-warning`, `bb-info`)
- * - Inline next-element ghost hints (`‹Pinpoint›`)
  * - Faint Bluebook outline heading numbers (`I.`, `A.`, `1.`, `a.`)
  * - Hover tooltip with Bluebook rule reference, one-click Fix (stale-safe), and Ignore rule
  * - Enter / Escape shortcut to return from a finished footnote to its reference in the text.
@@ -9,7 +8,6 @@
 import { type Extension, StateEffect } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate, WidgetType, closeHoverTooltips, hoverTooltip, keymap } from '@codemirror/view';
 import { editorInfoField } from '@reedlight/api';
-import { nextRequired } from '../bluebook/citation';
 import { analyseDocument } from '../bluebook/document';
 import type { Issue } from '../bluebook/types';
 import { numberHeadings } from '../layout/headings';
@@ -18,17 +16,6 @@ import type { BluebookSettings } from '../settings';
 import { fixChange, footnoteAt, referenceFor } from './context';
 
 export const refreshBluebook = StateEffect.define<null>();
-
-class GhostHintWidget extends WidgetType {
-	constructor(readonly label: string) { super(); }
-	override eq(other: WidgetType): boolean { return other instanceof GhostHintWidget && other.label === this.label; }
-	toDOM(): HTMLElement {
-		const span = document.createElement('span');
-		span.className = 'bb-ghost-hint';
-		span.textContent = ` ‹${this.label}›`;
-		return span;
-	}
-}
 
 class HeadingNumWidget extends WidgetType {
 	constructor(readonly num: string) { super(); }
@@ -44,7 +31,7 @@ class HeadingNumWidget extends WidgetType {
 export interface BluebookEditorCallbacks {
 	getSettings: () => BluebookSettings;
 	onIgnoreRule: (rule: string) => void;
-	onAnalysis: (filePath: string, issues: Issue[], nextHint: string | null, enabled: boolean, mode: 'whitepages' | 'bluepages') => void;
+	onAnalysis: (filePath: string, issues: Issue[], enabled: boolean, mode: 'whitepages' | 'bluepages') => void;
 	onReturnFromFootnote: (view: EditorView) => boolean;
 }
 
@@ -79,7 +66,7 @@ export function bluebookExtension(cb: BluebookEditorCallbacks): Extension {
 			if (!enabled) {
 				cache.set(view, { doc, issues: [] });
 				this.decorations = Decoration.none;
-				cb.onAnalysis(path, [], null, false, opts.mode);
+				cb.onAnalysis(path, [], false, opts.mode);
 				return;
 			}
 
@@ -97,12 +84,6 @@ export function bluebookExtension(cb: BluebookEditorCallbacks): Extension {
 					const mark = iss.severity === 'error' ? errorMark : iss.severity === 'warning' ? warningMark : infoMark;
 					ranges.push({ from: iss.from, to: iss.to, deco: mark });
 				}
-			}
-
-			const fn = footnoteAt(doc, cursor);
-			const hint = fn ? nextRequired(fn.before, opts) : null;
-			if (settings.showHints && fn && hint) {
-				ranges.push({ from: cursor, to: cursor, deco: Decoration.widget({ widget: new GhostHintWidget(hint), side: 1 }) });
 			}
 
 			if (settings.showHeadingNumbers && settings.headingStyle === 'bluebook') {
@@ -129,7 +110,7 @@ export function bluebookExtension(cb: BluebookEditorCallbacks): Extension {
 
 			ranges.sort((a, b) => a.from - b.from || a.to - b.to);
 			this.decorations = Decoration.set(ranges.map((r) => r.deco.range(r.from, r.to)), true);
-			cb.onAnalysis(path, issues, hint, true, opts.mode);
+			cb.onAnalysis(path, issues, true, opts.mode);
 		}
 	}, { decorations: (v) => v.decorations });
 

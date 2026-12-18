@@ -7,7 +7,7 @@ If it saves you some footnote pain, **[buy me a coffee](https://buymeacoffee.com
 Write footnoted legal work in Reedlight to the *Australian Guide to Legal Citation* (4th ed). The plugin:
 
 - **underlines incorrect or incomplete citations** as you write, explains the AGLC4 rule on hover and offers a one-click fix;
-- **inserts the AGLC4 form of any kind of source** you choose, from cases and Acts to government, law reform and Productivity Commission reports (interim, draft and final), with Tab between the parts to fill in, and **suggests the next required element** of the citation you are typing;
+- **writes the footnote for you** from Reedlight's Cite plank (**Insert footnote**, ⌥⌘F): choose a case, an Act, an article, a book, a government, law reform or Productivity Commission report, a web page or a treaty, fill in its fields, and it goes in in its AGLC4 form, as the full citation, *Ibid* or a later reference with "(n X)";
 - **keeps footnotes at the bottom of the note**, in reading order and renumbered, and keeps `(n X)` cross-references pointing at the right footnote;
 - **exports to Word with real footnotes** at the bottom of each page, with AGLC4 headings and a bibliography, and shows the pages in a **page preview** first;
 - **imports Word documents** with their footnotes;
@@ -22,7 +22,7 @@ Write footnoted legal work in Reedlight to the *Australian Guide to Legal Citati
 The full guide is in [`docs/`](docs/README.md). Start with [Getting started](docs/getting-started.md), or jump to:
 
 - [Workflows](docs/workflows.md): writing an assignment, importing a Word draft, submitting
-- [Paragraph prompts](docs/paragraph-prompts.md) · [Writing footnotes](docs/writing-footnotes.md) · [Next element](docs/next-element.md) · [Checking citations](docs/checking.md) · [Rules reference](docs/rules.md)
+- [Paragraph prompts](docs/paragraph-prompts.md) · [Writing footnotes](docs/writing-footnotes.md) · [Checking citations](docs/checking.md) · [Rules reference](docs/rules.md)
 - [Headings](docs/headings.md) · [Page preview](docs/page-preview.md) · [Exporting](docs/export.md) · [Bibliography](docs/bibliography.md) · [Importing](docs/import.md)
 - [Version history](docs/version-history.md) · [Choosing which notes it works in](docs/notes.md)
 - [Commands](docs/commands.md) · [Settings](docs/settings.md) · [Troubleshooting and FAQ](docs/troubleshooting.md)

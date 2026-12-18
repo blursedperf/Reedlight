@@ -21,10 +21,9 @@ note's properties can choose its own: `bluebook-mode: bluepages`, `bluebook-emph
 
 ## Writing a footnote
 
-**Insert footnote** adds a footnote and opens it below. As you type a citation, the plugin **suggests the
-next element** (the reporter, the pinpoint, the court and year) as a faint hint; **Suggest next citation element** asks
-for it outright. **Cite a kind of source** starts a citation from a pattern for each
-kind of source: cases, statutes, constitutions, rules, books, articles, and more.
+**Insert blank footnote** adds an empty footnote at the cursor, numbered in order, for you to write; one you type
+yourself, `[^4]`, is checked just the same. (**Insert footnote**, ⌥⌘F, opens the Jetty's Cite plank, which writes
+AGLC4 citations; its **Write it yourself** row adds a Bluebook blank footnote when AGLC4 is off.)
 
 **Return to footnote reference** goes back to your sentence, and **Jump between footnote and reference** moves
 between the two. **Tidy and renumber footnotes** puts them back in reading order and keeps *supra*

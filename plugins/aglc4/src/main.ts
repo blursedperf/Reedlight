@@ -1,15 +1,12 @@
 import { type App, type Editor, MarkdownView, ask, expandEmbeds, exportedNotice, pagePicture, formatHotkey, type Menu, Modal, Notice, Platform, Plugin, Setting, SuggestModal, type TAbstractFile, TFile, type WorkspaceLeaf, normalizePath, setIcon } from '@reedlight/api';
 import type { EditorView } from '@codemirror/view';
 import { type DocumentAnalysis, analyseDocument, applyFixes } from './aglc/document';
-import { suggestNext } from './aglc/citation';
 import { withBibliography } from './aglc/bibliography';
 import type { Issue } from './aglc/types';
 import { footnoteKeys, remapCrossReferences, scanFootnotes, tidyFootnotes, withoutFootnotes } from './footnotes';
-import { citationJoin, footnoteAt, minimalChange, referenceFor } from './editor/context';
+import { footnoteAt, minimalChange, referenceFor } from './editor/context';
 import { type AglcHost, buildExtension, refreshEffect } from './editor/extension';
 import { type GuideAction, changeGuide, guideExtension, guideShown } from './editor/guide';
-import { MaterialModal, NextElementModal, NextElementSuggest, footnoteTextBeforeCursor } from './editor/suggest';
-import { insertTemplate, placeholderExtension } from './editor/snippet';
 import { type ExportOptions, exportDocx } from './export/docx';
 import { exportHtml } from './export/html';
 import { type Pictures, pictureLine } from './export/pictures';
@@ -164,7 +161,7 @@ export default class Aglc4Plugin extends Plugin {
 		const host: AglcHost = {
 			get settings() { return getSettings(); },
 			forPath: (path) => this.forPath(path),
-			report: (analysis, next, view) => this.report(analysis, next, view),
+			report: (analysis, view) => this.report(analysis, view),
 			disableRule: (rule) => { void this.disableRule(rule); },
 			returnFromFootnote: (view, finished) => this.returnFromFootnote(view, finished),
 			vimMode: () => this.vimMode(),
@@ -172,8 +169,7 @@ export default class Aglc4Plugin extends Plugin {
 			cursorMoved: (view) => this.cursorMoved(view),
 			editFootnote: (view, offset) => this.editFootnote(view, offset),
 		};
-		this.registerEditorExtension([buildExtension(host), guideExtension(host), placeholderExtension]);
-		this.registerEditorSuggest(new NextElementSuggest(this.app, () => this.settings, (file) => this.enabledFor(file)));
+		this.registerEditorExtension([buildExtension(host), guideExtension(host)]);
 		// A note's properties decide whether the plugin works in it, and its style.
 		this.registerEvent(this.app.metadataCache.on('changed', (file, data, cache) => {
 			if (cache.frontmatter?.[CUSTOM_SET_PROPERTY] !== undefined || this.customSets.has(file.path)) this.readCustomSet(file, data, cache.frontmatter);
@@ -278,38 +274,12 @@ export default class Aglc4Plugin extends Plugin {
 	}
 
 	private addCommands() {
+		// Footnotes are added from the Cite plank (Insert footnote, ⌥⌘F); this one is empty, numbered in order and written
+		// in the footnote pane, for a footnote you write yourself (the plank's "Write it yourself").
 		this.addCommand({
-			id: 'insert-footnote',
-			name: 'Insert footnote',
-			// Super+Alt+F (⌥⌘F on macOS); Settings › Hotkeys changes it.
-			hotkeys: [{ modifiers: ['Meta', 'Alt'], key: 'f' }],
-			editorCallback: (editor) => {
-				void this.insertFootnote(editor).then((target) => {
-					if (target && this.settings.chooseKindOnInsert) this.chooseKind(target);
-				});
-			},
-		});
-		this.addCommand({
-			id: 'cite-kind-of-source',
-			name: 'Cite a kind of source',
-			editorCallback: (editor) => this.chooseKind(editor),
-		});
-		this.addCommand({
-			id: 'suggest-next-element',
-			name: 'Suggest next citation element',
-			editorCallback: (editor) => {
-				const ctx = footnoteTextBeforeCursor(editor);
-				if (!ctx) {
-					new Notice('Put the cursor at the end of the citation you are writing in a footnote.');
-					return;
-				}
-				const items = suggestNext(ctx.before);
-				if (items.length === 0) {
-					new Notice('This does not look like a citation in progress.');
-					return;
-				}
-				new NextElementModal(this.app, editor, items).open();
-			},
+			id: 'insert-blank-footnote',
+			name: 'Insert blank footnote',
+			editorCallback: (editor) => { void this.insertFootnote(editor); },
 		});
 		this.addCommand({
 			id: 'tidy-footnotes',
@@ -540,7 +510,7 @@ export default class Aglc4Plugin extends Plugin {
 
 	// -----------------------------------------------------------------------------------------------------
 
-	private report(analysis: DocumentAnalysis | null, next: string | null, view: EditorView) {
+	private report(analysis: DocumentAnalysis | null, view: EditorView) {
 		const editor = this.activeEditor();
 		if (!editor || cmOf(editor) !== view) return;
 		this.statusOff = analysis === null;
@@ -570,7 +540,6 @@ export default class Aglc4Plugin extends Plugin {
 		if (errors > 0) part('circle-x', String(errors), 'aglc-status-error-count');
 		if (warnings > 0) part('triangle-alert', String(warnings), 'aglc-status-warning-count');
 		if (errors + warnings > 0) el.setAttribute('aria-label', `Show AGLC4 problems in this note: ${errors} ${errors === 1 ? 'error' : 'errors'}, ${warnings} ${warnings === 1 ? 'warning' : 'warnings'}`);
-		if (next) part(null, `next: ${next}`, 'aglc-status-next');
 		this.statusEl.toggleClass('aglc-status-errors', errors > 0);
 	}
 
@@ -610,32 +579,6 @@ export default class Aglc4Plugin extends Plugin {
 			return;
 		}
 		new IssueModal(this.app, editor, a.issues).open();
-	}
-
-	/** Open the list of kinds of source, and cite the one chosen at the cursor in `editor`. */
-	private chooseKind(editor: Editor) {
-		new MaterialModal(this.app, (m) => { void this.citeMaterial(editor, m.template); }).open();
-	}
-
-	/**
-	 * Add a citation from `template` (with placeholders) to the footnote at the cursor, or to a new
-	 * footnote when the cursor is not in one.
-	 */
-	private async citeMaterial(editor: Editor, template: string) {
-		let target: Editor | null = editor;
-		let ctx = footnoteAt(editor.getValue(), editor.posToOffset(editor.getCursor()));
-		if (!ctx) {
-			target = await this.insertFootnote(editor);
-			if (!target) return;
-			ctx = footnoteAt(target.getValue(), target.posToOffset(target.getCursor()));
-			if (!ctx) return;
-		}
-		const cm = cmOf(target);
-		if (!cm) return;
-		const at = target.posToOffset(target.getCursor());
-		const join = citationJoin(target.getValue().slice(ctx.contentFrom, at));
-		insertTemplate(cm, at - join.replace, at, join.insert + template);
-		target.focus();
 	}
 
 	/** Insert a footnote at the cursor and go to it; returns the editor it is written in. */

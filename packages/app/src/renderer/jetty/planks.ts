@@ -22,6 +22,17 @@ export function registerCorePlanks(app: App, jetty: Jetty): () => void {
 		app.jetty.addPlank(cite),
 		app.jetty.addPlank(trovePlank(app, jetty)),
 		app.jetty.addPlank(layoutPlank(app, jetty)),
+		// The way to add a footnote: the Cite plank, at its kinds of source, for the note being written.
+		(() => {
+			app.commands.addCommand({
+				id: 'app:insert-footnote', name: 'Insert footnote', icon: 'superscript', section: 'Notes',
+				aliases: ['Cite', 'Citation', 'Footnote', 'AGLC4'],
+				// Super+Alt+F (⌥⌘F on macOS).
+				hotkeys: [{ modifiers: ['Meta', 'Alt'], key: 'f' }],
+				run: () => cite.start(),
+			});
+			return () => app.commands.removeCommand('app:insert-footnote');
+		})(),
 		app.jetty.addSearchProvider({
 			id: 'core:authorities', title: 'Authorities in this note', prefixes: ['@', ''], source: 'core',
 			search: async ({ text, prefix }) => {

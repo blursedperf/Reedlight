@@ -1,4 +1,3 @@
-import { SIGNALS, escapeRe } from '../aglc/data';
 import { type FootnoteScan, scanFootnotes } from '../footnotes';
 
 export interface FootnoteContext {
@@ -40,28 +39,6 @@ export function footnoteAt(text: string, offset: number, scan: FootnoteScan = sc
 	return null;
 }
 
-/** Split an insert template into text and the range of its first `${placeholder}`. */
-export function expandSnippet(template: string): { text: string; selFrom: number; selTo: number } {
-	let text = '';
-	let selFrom = -1;
-	let selTo = -1;
-	const re = /\$\{([^}]*)\}/g;
-	let last = 0;
-	let m: RegExpExecArray | null;
-	while ((m = re.exec(template))) {
-		text += template.slice(last, m.index);
-		if (selFrom < 0) {
-			selFrom = text.length;
-			selTo = text.length + m[1]!.length;
-		}
-		text += m[1];
-		last = m.index + m[0].length;
-	}
-	text += template.slice(last);
-	if (selFrom < 0) selFrom = selTo = text.length;
-	return { text, selFrom, selTo };
-}
-
 /** The smallest single replacement that turns `a` into `b`. */
 export function minimalChange(a: string, b: string): { from: number; to: number; insert: string } | null {
 	if (a === b) return null;
@@ -95,20 +72,4 @@ export function atFinishedFootnote(text: string, offset: number, scan: FootnoteS
 	const before = text.slice(ctx.contentFrom, offset);
 	const after = text.slice(offset, ctx.contentTo);
 	return after.trim() === '' && /[.?!]$/.test(before.trimEnd()) && before.trim().length > 1;
-}
-
-/** The text ends with an introductory signal (AGLC4 r 1.2), which the new citation follows. */
-const ENDS_WITH_SIGNAL = new RegExp(`(?:^|[.;]\\s+)(?:${SIGNALS.map(escapeRe).join('|')})$`, 'i');
-
-/**
- * What goes between the footnote text before the cursor and the citation of a new source: nothing at the
- * start of the footnote, after "; " or after a signal; a new sentence after a finished citation; otherwise
- * "; " (another source, AGLC4 r 1.1.3).
- */
-export function citationJoin(before: string): { insert: string; replace: number } {
-	const t = before.replace(/\s+$/, '');
-	const spaces = before.length - t.length;
-	if (t === '') return { insert: '', replace: 0 };
-	if (/;$/.test(t) || ENDS_WITH_SIGNAL.test(t) || /[.?!]['’"”]?$/.test(t)) return { insert: ' ', replace: spaces };
-	return { insert: '; ', replace: spaces };
 }

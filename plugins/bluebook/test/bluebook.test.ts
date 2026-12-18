@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildTableOfAuthorities, withTableOfAuthorities } from '../src/bluebook/authorities';
-import { analyseFootnote, nextRequired, suggestNext } from '../src/bluebook/citation';
+import { analyseFootnote } from '../src/bluebook/citation';
 import { shortenBluebookSpan } from '../src/bluebook/data';
 import { analyseDocument, fixAll } from '../src/bluebook/document';
 import type { BluebookOptions } from '../src/bluebook/types';
@@ -106,12 +106,6 @@ describe('Bluebook 21st ed. Whitepages & Bluepages citation rules', () => {
 		const { issues } = analyseDocument(brief, BP_ITALIC);
 		expect(issues.some((i) => i.rule === 'versus-period')).toBe(true);
 		expect(issues.some((i) => i.rule === 'bluepages-case-italic')).toBe(true);
-	});
-
-	it('suggests next Bluebook citation elements accurately', () => {
-		const s1 = suggestNext('Brown v. Bd. of Educ., 347 U.S. 483', WP);
-		expect(s1.some((s) => s.label.includes('Court Year'))).toBe(true);
-		expect(nextRequired('Brown v. Bd. of Educ., 347 U.S. 483', WP)).toContain('Court Year');
 	});
 
 	it('builds a categorised US Table of Authorities and inserts it cleanly', () => {

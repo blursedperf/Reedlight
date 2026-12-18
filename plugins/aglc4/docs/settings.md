@@ -17,11 +17,9 @@ Open **Settings → AGLC4 Citations**. Many style settings can also be set for o
 - **Show suggestions**: also mark lesser points with a dotted underline.
 - **Disabled rules**: rule identifiers to ignore, one per line. **Ignore this rule** in the hover box adds to this list. See the [rules reference](rules.md).
 
-## Next element
+## Status bar
 
-- **Inline hint**: show the next required element faintly after the cursor ([next element](next-element.md)).
-- **Suggest as you type**: open the list of next elements after a space, comma, bracket or closing italics.
-- **Status bar**: show the number of problems and the next element.
+- **Status bar**: show the number of problems in the note.
 
 ## Paragraph prompts
 
@@ -30,8 +28,7 @@ Open **Settings → AGLC4 Citations**. Many style settings can also be set for o
 
 ## Footnotes
 
-- **Write new footnotes in**: a pane below the note (default on desktop), or the note itself ([writing footnotes](writing-footnotes.md)).
-- **Choose a kind of source for new footnotes**: when **Insert footnote** adds a footnote, open the list of kinds of source and insert the form of the one you choose ([citing a kind of source](next-element.md#citing-a-kind-of-source)). On by default; Escape leaves the footnote empty.
+- **Write new footnotes in**: where a footnote you write yourself (**Write it yourself** in the Cite plank, or **Insert blank footnote**) is written: a pane below the note (default on desktop), or the note itself ([writing footnotes](writing-footnotes.md)).
 - **Return after a footnote**: Enter after the closing full stop, or Escape, returns to the reference.
 - **Close the footnote pane when done**: finishing with Enter in the pane also closes it, as does Escape in a footnote with nothing written in it.
 - **Keep footnotes at the bottom**: when you leave a note, move its footnotes to the bottom in reading order.

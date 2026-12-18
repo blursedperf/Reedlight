@@ -1,11 +1,10 @@
 /**
- * Footnote / citation-sentence segmentation, Bluebook source matching, signal handling,
- * and next-element suggestion engine (for both Whitepages and Bluepages).
+ * Footnote / citation-sentence segmentation, Bluebook source matching and signal handling
+ * (for both Whitepages and Bluepages).
  */
 import { SIGNALS, escapeRegExp } from './data';
-import { type ElementSpec, SOURCE_SPECS, type SpecMatch, matchSpec } from './grammar';
+import { SOURCE_SPECS, type SpecMatch, matchSpec } from './grammar';
 import { lintCitation } from './lint';
-import { MATERIALS } from './materials';
 import { type BluebookOptions, type Issue, shiftIssue } from './types';
 
 export interface Segment {
@@ -17,14 +16,6 @@ export interface Segment {
 	bodyFrom: number;
 	body: string;
 	finished: boolean;
-}
-
-export interface Suggestion {
-	label: string;
-	detail: string;
-	insert: string;
-	ref?: string;
-	required?: boolean;
 }
 
 const SIGNAL_RE = new RegExp(
@@ -156,50 +147,4 @@ export function analyseFootnote(text: string, opts: BluebookOptions, inProgress 
 	}
 
 	return { segments, issues };
-}
-
-/** Suggestions at the start of an empty citation or after a signal. */
-function startSuggestions(opts: BluebookOptions): Suggestion[] {
-	return MATERIALS.slice(0, 10).map((m) => ({
-		label: m.label,
-		detail: m.detail,
-		insert: m.template(opts.mode),
-		ref: m.ref,
-	}));
-}
-
-/** Suggest the next Bluebook citation element(s) given the text before the cursor inside a footnote. */
-export function suggestNext(before: string, opts: BluebookOptions): Suggestion[] {
-	const segs = splitSegments(before);
-	const current = segs[segs.length - 1];
-	if (!current || current.body.trim() === '') return startSuggestions(opts);
-
-	const ranked = rankMatches(current.body, opts);
-	const best = ranked[0];
-	if (!best) return startSuggestions(opts);
-
-	const out: Suggestion[] = [];
-	const add = (el: ElementSpec) => {
-		if (!el.insert) return;
-		out.push({
-			label: el.label,
-			detail: el.insert.replace(/\$\{([^}]+)\}/g, '$1'),
-			insert: el.insert,
-			ref: el.ref,
-			required: !el.optional,
-		});
-	};
-	for (const el of best.next) add(el);
-	if (best.complete && !before.trimEnd().endsWith('.')) {
-		out.push({ label: 'Close citation (.)', detail: 'End citation sentence with a period', insert: '.', ref: 'R 1.1' });
-		out.push({ label: 'Another authority (; )', detail: 'Append another citation in the string', insert: '; ', ref: 'R 1.4' });
-	}
-	return out;
-}
-
-/** Short label for the status bar / ghost hint showing the next expected element. */
-export function nextRequired(before: string, opts: BluebookOptions): string | null {
-	const list = suggestNext(before, opts);
-	const req = list.find((s) => s.required);
-	return req ? req.label : null;
 }

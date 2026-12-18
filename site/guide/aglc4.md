@@ -10,19 +10,20 @@ cited to AGLC4 with every kind of source, plus a part with deliberate mistakes t
 
 ## Writing a footnote
 
-Put the cursor at the end of a sentence and press **⌥⌘F** (Win+Alt+F on Windows, Super+Alt+F on Linux), or choose *Footnote* in the
-[/ menu](./writing#the-menu). The footnote opens below. Start typing a citation, such as `*Mabo v Queensland [No 2]*`
-and a space, and the plugin **suggests the next element**: the year, the report series, the page. Finish with a full
-stop and press **Enter** to go back to your sentence.
+Put the cursor at the end of a sentence and press **⌥⌘F** (Win+Alt+F on Windows, Super+Alt+F on Linux), or choose
+*Footnote* in the [/ menu](./writing#the-menu). The Jetty opens on its **Cite** plank, with the keyboard on the kinds
+of source: choose one, fill in its parts (Tab moves between them) and press **Enter**. The footnote goes in at your
+sentence, worked out as a full citation, *Ibid* or a short title with "(n X)" from the footnotes already there; the
+preview shows which before it goes in.
+
+For any other source, or a footnote that is not a citation, choose **Write it yourself** at the end of the list: an
+empty footnote opens below for you to write, and **Enter** after its closing full stop takes you back to your
+sentence. A footnote you type yourself, `[^4]`, is just as good: it is checked like the rest.
 
 Footnotes are kept in reading order at the bottom of the note and renumbered as you move text around, and `(n 3)`
 cross-references keep pointing at the right footnote.
 
 ### The Cite plank
-
-Rather fill in a form? The Jetty's **Cite** plank builds the citation for you: choose the kind of source, fill in
-the parts (Tab moves between them) and Enter inserts it as a footnote, worked out as a full citation, *Ibid* or a
-short title with "(n X)" from the footnotes already there.
 
 Each citation is also **copied, formatted**: paste it into Word, Pages or Google Docs and the case names and titles
 are in italics; paste it into a plain field and you get the words without Markdown's asterisks. **Copy** (beside

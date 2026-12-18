@@ -18,10 +18,6 @@ export interface BluebookSettings {
 	folders: string;
 	/** Underline citation issues in the editor. */
 	showUnderlines: boolean;
-	/** Show subtle inline ghost hint of next expected element while typing a footnote. */
-	showHints: boolean;
-	/** Show auto-popup next-element suggestions inside footnotes. */
-	autoSuggest: boolean;
 	/** Show faint Bluebook heading numbers (I. / A. / 1. / a.) beside Markdown headings. */
 	showHeadingNumbers: boolean;
 	/** Rule IDs ignored by the user. */
@@ -53,8 +49,6 @@ export const DEFAULT_SETTINGS: BluebookSettings = {
 	scope: 'all',
 	folders: '',
 	showUnderlines: true,
-	showHints: true,
-	autoSuggest: true,
 	showHeadingNumbers: true,
 	ignoredRules: [],
 	splitFootnotes: false,
@@ -132,8 +126,6 @@ export class BluebookSettingTab extends PluginSettingTab {
 						control: { type: 'text', key: 'folders', placeholder: 'Law Review, Briefs, Memos' },
 					},
 					{ name: 'Underline citation issues', desc: 'Highlight Bluebook errors, warnings and suggestions in the editor.', control: { type: 'toggle', key: 'showUnderlines' } },
-					{ name: 'Next-element ghost hints', desc: 'Show a subtle inline hint of the next required Bluebook element while typing.', control: { type: 'toggle', key: 'showHints' } },
-					{ name: 'Auto-popup element suggestions', desc: 'Suggest the next Bluebook citation element automatically while typing footnotes.', control: { type: 'toggle', key: 'autoSuggest' } },
 					{ name: 'Heading numbers in editor', desc: 'Display faint Bluebook outline numbers (I. / A. / 1. / a.) next to Markdown headings.', control: { type: 'toggle', key: 'showHeadingNumbers' } },
 					{ name: 'Split pane for footnotes', desc: 'Open footnotes in a horizontal split pane so your place in the body stays visible.', control: { type: 'toggle', key: 'splitFootnotes' } },
 					{ name: 'Renumber on tidy', desc: 'Renumber footnotes sequentially (1..N) and update supra/infra cross-references when tidying.', control: { type: 'toggle', key: 'renumberOnTidy' } },

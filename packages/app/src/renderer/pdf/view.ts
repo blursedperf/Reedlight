@@ -397,8 +397,8 @@ export class PdfView extends FileView {
 		const menu = new Menu();
 		if (sel) {
 			menu.addItem((i) => i.setTitle('Quote in note').setIcon('quote').onClick(() => { quoteSelection(this.app, this); }));
-			if (this.app.commands.findCommand('aglc-citations:insert-footnote')) {
-				menu.addItem((i) => i.setTitle('Quote with AGLC4 footnote').setIcon('superscript').onClick(() => { quoteSelection(this.app, this, { footnote: true }); }));
+			if (this.app.commands.findCommand('app:insert-footnote')) {
+				menu.addItem((i) => i.setTitle('Quote with footnote').setIcon('superscript').onClick(() => { quoteSelection(this.app, this, { footnote: true }); }));
 			}
 			menu.addItem((i) => i.setTitle('Copy').setIcon('copy').onClick(() => this.app.host.clipboard.writeText(sel.text)));
 		}
@@ -456,7 +456,7 @@ export function quoteSelection(app: App, view: PdfView | null = pdfWithSelection
 	new Notice(`Quoted into ${note.file.basename}.`, 1800);
 	if (opts.footnote) {
 		app.workspace.setActiveLeaf(note.leaf, { focus: true });
-		app.commands.executeCommandById('aglc-citations:insert-footnote');
+		app.commands.executeCommandById('app:insert-footnote');
 	}
 	return true;
 }

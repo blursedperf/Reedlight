@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyseFootnote, suggestNext, nextRequired } from '../src/aglc/citation';
+import { analyseFootnote } from '../src/aglc/citation';
 
 function kinds(text: string) {
 	return analyseFootnote(text).segments.map((s) => s.kind);
@@ -117,102 +117,5 @@ describe('flags incorrect and incomplete citations', () => {
 	});
 	it('double-quoted article title', () => {
 		expect(rules('Jane Smith, "The Title" (2004) 28 *Melbourne University Law Review* 1.')).toContain('title-quotes');
-	});
-});
-
-describe('suggests the next element', () => {
-	const next = (t: string) => nextRequired(t)?.label;
-	it('puts the kind of source the text fits furthest first', () => {
-		// An author and an article title: the article's year, not a cross-reference to an earlier footnote.
-		const first = suggestNext("Jane Smith, 'The Title' ").find((s) => s.replaceLength === 0)!;
-		expect([first.label, first.source]).toEqual(['Year', 'Journal article']);
-		expect(nextRequired('Jane Smith, *Principles* ')?.label).toBe('Publication details');
-	});
-	it('case', () => {
-		expect(next('*Mabo v Queensland [No 2]*')).toBe('Year');
-		expect(next('*Mabo v Queensland [No 2]* (1992)')).toBe('Law report series');
-		expect(next('*Mabo v Queensland [No 2]* (1992) 175')).toBe('Law report series');
-		expect(next('*Mabo v Queensland [No 2]* (1992) 175 CLR')).toBe('Starting page');
-		expect(next('*Love v Commonwealth* [2020] HCA')).toBe('Judgment number');
-	});
-	it('legislation', () => {
-		expect(next('*Native Title Act 1993*')).toBe('Jurisdiction');
-	});
-	it('journal', () => {
-		expect(next('Jane Smith')).toBe('Article title');
-		expect(next('Jane Smith, \'The Title\'')).toBe('Year');
-		expect(next('Jane Smith, \'The Title\' (2004) 28(1)')).toBe('Journal');
-		expect(next('Jane Smith, \'The Title\' (2004) 28(1) *Melbourne University Law Review*')).toBe('Starting page');
-	});
-	it('book', () => {
-		expect(next('Jane Smith, *Principles*')).toBe('Publication details');
-	});
-	it('offers optional elements and finishing once complete', () => {
-		const labels = suggestNext('*Mabo v Queensland [No 2]* (1992) 175 CLR 1').map((s) => s.label);
-		expect(labels).toContain('Pinpoint');
-		expect(labels).toContain('End footnote');
-	});
-	it('ibid: no required element, only its optional pinpoint and judge, and never an article title', () => {
-		const labels = (t: string) => suggestNext(t).map((s) => s.label);
-		for (const t of ['Ibid', 'Ibid ', 'See ibid']) {
-			expect([t, next(t)]).toEqual([t, undefined]);
-			expect(labels(t)).not.toContain('Article title');
-			expect(labels(t)[0]).toBe('Pinpoint');
-		}
-		expect(labels('Ibid')).toEqual(['Pinpoint', 'Judicial officer', 'End footnote', 'Another source']);
-		expect(labels('Ibid 45')).toEqual(['Judicial officer', 'End footnote', 'Another source']);
-	});
-	it('nothing once a footnote is finished with its full stop', () => {
-		for (const t of ['Ibid.', 'ibid.', 'Ibid. ', 'Ibid 45.', 'Ibid [12].', '*Mabo* (n 1) 42.', '*Mabo v Queensland [No 2]* (1992) 175 CLR 1. ']) {
-			expect([t, suggestNext(t)]).toEqual([t, []]);
-		}
-	});
-	it('still reads a name as an author when nothing identifies another kind of source', () => {
-		expect(next('Ibidem Smith')).toBe('Article title');
-	});
-	it('offers source types at the start', () => {
-		expect(suggestNext('').length).toBeGreaterThan(5);
-		expect(suggestNext('See ').map((s) => s.insert)).toContain('ibid');
-	});
-});
-
-describe('does not hint inside ordinary prose', () => {
-	it('no next element for explanatory sentences', () => {
-		expect(nextRequired('This point was not argued')).toBeNull();
-		expect(nextRequired('The court declined to consider it, ')).toBeNull();
-	});
-});
-
-describe('the next element, after a space or not', () => {
-	const labels = (before: string) => suggestNext(before).filter((s) => s.replaceLength === 0).map((s) => s.label);
-
-	it('offers the same elements with or without the space after the last one', () => {
-		for (const at of ['*Donoghue v Stevenson*', '*Donoghue v Stevenson* [1932]', '*Mabo v Queensland [No 2]* (1992)', '*Love v Commonwealth* [2020]']) {
-			expect(labels(`${at} `)).toEqual(labels(at).filter((l) => l !== 'Treaty series' && l !== 'Opened for signature'));
-		}
-	});
-
-	it('drops the typed space from what it inserts', () => {
-		const after = suggestNext('*Donoghue v Stevenson* [1932] ').find((s) => s.label === 'Law report series' && s.replaceLength === 0);
-		expect(after?.replaceLength).toBe(0);
-		expect(after?.insert.startsWith(' ')).toBe(false);
-		const pin = suggestNext('*Mabo v Queensland [No 2]* (1992) 175 CLR 1, ').find((s) => s.label === 'Pinpoint' && s.replaceLength === 0);
-		expect(pin?.insert.startsWith(',')).toBe(false);
-	});
-
-	it('after a year in square brackets: a court (medium neutral citation), a report series or a volume', () => {
-		expect(labels('*Love v Commonwealth* [2020] ')).toEqual(expect.arrayContaining(['Court identifier', 'Law report series', 'Volume']));
-	});
-
-	it('after a year in round brackets: a volume and a report series, not a court', () => {
-		const l = labels('*Mabo v Queensland [No 2]* (1992) ');
-		expect(l).toEqual(expect.arrayContaining(['Volume', 'Law report series']));
-		expect(l).not.toContain('Court identifier');
-	});
-
-	it('after a report series or a court: the next number', () => {
-		expect(labels('*Donoghue v Stevenson* [1932] AC ')).toEqual(['Starting page']);
-		expect(labels('*Love v Commonwealth* [2020] HCA ')).toEqual(['Judgment number']);
-		expect(suggestNext('*Donoghue v Stevenson* [1932] AC ').find((s) => s.replaceLength === 0)?.after).toBe('series');
 	});
 });

@@ -89,7 +89,7 @@ through them. Inside a plank, **↑ ↓** move and **Enter** acts, as with resul
 | **Flashcards** | The focus timer and your flashcard decks (optional Pomodoro Flashcards plugin). See [Study](./study). |
 | **Properties** | Every property your notes use, by kind; open one for its values, a value for its notes (Database plugin, on in new troves). See [Databases](./database#the-properties-plank). |
 | **Authorities** | Optional legal plank: cases, legislation and secondary sources cited in the note. See [AGLC4](./aglc4). |
-| **Cite** | Optional legal plank: build an AGLC4 citation from a form, insert it as a footnote and copy it formatted; each source is listed in *Authorities.md*. |
+| **Cite** | Optional legal plank, and where **Insert footnote** (⌥⌘F) goes: build an AGLC4 citation from a form, insert it as a footnote and copy it formatted; each source is listed in *Authorities.md*. |
 
 ### Your own planks
 

@@ -1,18 +1,17 @@
 /**
- * Cite (Mod+5 in the Legal layout): build a citation and insert it as a footnote at the cursor; it is copied too, formatted for
+ * Cite: the way to add a footnote (Insert footnote, ⌥⌘F, opens it). Choose the kind of source, fill in its fields,
+ * and Enter inserts the citation as a footnote at the cursor: the full citation, Ibid, or a later reference with
+ * "(n X)", worked out from the footnotes already in the note, as the preview shows. It is copied too, formatted for
  * pasting into a word processor, and the source is added to the trove's Authorities.md with the note citing it
- * (Copy does all but the insert). The form follows the style's
- * fields; the preview shows what will go in, and whether it will be the full citation, Ibid, or a later
- * reference with "(n X)", worked out from the footnotes already in the note. Enter in any field inserts;
- * Esc goes back to the list of kinds. The AGLC4 plugin's tools (problems, bibliography, page preview)
- * are listed too.
+ * (Copy does all but the insert). Esc goes back to the list of kinds. "Write it yourself" adds an empty footnote
+ * instead (the AGLC4 plugin's numbered one, in its footnote pane, when it is on), and the plugin's tools (problems,
+ * bibliography, page preview) are listed below.
  */
 import { AUTHORITIES_FILE, type App, CITATION_STYLES, type CitationStyle, type JettyPlank, Notice, type Source, type SourceKind, type TFile, addToAuthorities, citationHtml, citationText, footnoteChanges, planCitation } from '@reedlight/api';
 import type { Jetty } from '../jetty';
 import { currentNote, empty, row, section } from './common';
 
 const PLUGIN_TOOLS: [string, string][] = [
-	['aglc-citations:insert-footnote', 'Insert a footnote (with suggestions as you type)'],
 	['aglc-citations:show-issues', 'List citation problems'],
 	['aglc-citations:fix-all', 'Fix all fixable AGLC4 problems'],
 	['aglc-citations:tidy-footnotes', 'Tidy footnotes'],
@@ -21,7 +20,6 @@ const PLUGIN_TOOLS: [string, string][] = [
 ];
 
 const BLUEBOOK_TOOLS: [string, string][] = [
-	['bluebook-citations:insert-footnote', 'Insert a footnote (with suggestions as you type)'],
 	['bluebook-citations:show-issues', 'List citation problems'],
 	['bluebook-citations:fix-all', 'Fix all fixable Bluebook problems'],
 	['bluebook-citations:tidy-footnotes', 'Tidy footnotes'],
@@ -30,7 +28,11 @@ const BLUEBOOK_TOOLS: [string, string][] = [
 	['bluebook-citations:toggle-mode', 'Switch between Whitepages and Bluepages'],
 ];
 
-export interface CitePlank extends JettyPlank { prefill(s: Source): void }
+export interface CitePlank extends JettyPlank {
+	prefill(s: Source): void;
+	/** Open the plank at its kinds of source, the keyboard on the first: to add a footnote. */
+	start(): void;
+}
 
 export function citePlank(app: App, jetty: Jetty): CitePlank {
 	let kind: SourceKind | null = null;
@@ -38,10 +40,19 @@ export function citePlank(app: App, jetty: Jetty): CitePlank {
 	let pin = '';
 	/** Put the keyboard in the form on the next draw (after choosing a kind), not every time it is shown. */
 	let focusForm = false;
+	/** Put the keyboard on the first kind of source when the list is next drawn (Insert footnote). */
+	let focusKinds = false;
 	const style = (): CitationStyle => CITATION_STYLES[String(app.config.citationStyle)] ?? CITATION_STYLES.aglc4!;
 
 	const plank: CitePlank = {
 		id: 'core:cite', title: 'Cite', icon: 'quote', order: 4, source: 'core',
+		start() {
+			kind = null;
+			values = {};
+			pin = '';
+			focusKinds = true;
+			jetty.showPlank('core:cite');
+		},
 		prefill(s) {
 			kind = s.kind;
 			values = { ...s.fields };
@@ -53,8 +64,29 @@ export function citePlank(app: App, jetty: Jetty): CitePlank {
 			const st = style();
 			const note = await currentNote(app, jetty);
 			if (!kind) {
-				const sec = section(el, `New citation · ${st.name}`);
-				for (const k of st.kinds) row(sec, jetty, k.label, () => { kind = k.id; values = {}; pin = ''; focusForm = true; void jetty.refreshPlank(); }, { icon: 'plus' });
+				// What it will do: a footnote at the cursor in the note being written (or a citation to copy).
+				const sec = section(el, note?.cm ? `New footnote in ${note.file.basename} · ${st.name}` : `New citation to copy · ${st.name}`);
+				const kindRows = st.kinds.map((k) => row(sec, jetty, k.label, () => { kind = k.id; values = {}; pin = ''; focusForm = true; void jetty.refreshPlank(); }, { icon: 'plus' }));
+				if (focusKinds) { focusKinds = false; window.setTimeout(() => kindRows[0]?.focus(), 0); }
+				// Any other source, or a footnote that is not a citation: an empty footnote to write in.
+				if (note?.cm) {
+					row(sec, jetty, 'Write it yourself', () => {
+						jetty.close();
+						// A citation plugin's own (numbered, in its footnote pane) when one is on; else a plain one.
+						for (const id of ['aglc-citations:insert-blank-footnote', 'bluebook-citations:insert-blank-footnote']) {
+							if (app.commands.executeCommandById(id)) return;
+						}
+						const cm = note.cm!;
+						const text = cm.state.doc.toString();
+						const at = cm.state.selection.main.head;
+						const { label, changes } = footnoteChanges(text, at, '');
+						cm.dispatch({ changes });
+						// The cursor in the new footnote's text, at the end of the note.
+						const end = cm.state.doc.toString().lastIndexOf(`[^${label}]: `);
+						cm.dispatch({ selection: { anchor: end >= 0 ? end + `[^${label}]: `.length : at }, scrollIntoView: true });
+						cm.focus();
+					}, { icon: 'pencil', detail: 'An empty footnote, for any other source or a note of your own' });
+				}
 				const tools = PLUGIN_TOOLS.map(([id, label]) => [app.commands.findCommand(id), label] as const).filter(([c]) => c && app.commands.isAvailable(c));
 				if (tools.length) {
 					const ts = section(el, 'AGLC4 tools');

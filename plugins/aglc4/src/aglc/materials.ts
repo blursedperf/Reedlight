@@ -1,7 +1,8 @@
 /**
- * The kinds of source a footnote can cite, for "Cite a kind of source" and the list offered in an empty
- * footnote: each with its AGLC4 form as a template. `${…}` marks a placeholder to fill in; Tab moves to
- * the next. The examples are generic: they show the form, not real sources.
+ * The kinds of source AGLC4 covers, each with its form as a template (`${…}` marks what is filled in) and a correct
+ * example: the checker is tested on every one (test/materials.test.ts), and they are the list to draw on when the
+ * Cite plank, the way footnotes are added, gains a kind. The examples are generic: they show the form, not real
+ * sources.
  */
 
 export interface Material {

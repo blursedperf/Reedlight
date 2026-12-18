@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Footnotes are written in the Cite plank.** **Insert footnote** (⌥⌘F; Win+Alt+F on Windows, Super+Alt+F on
+  Linux), the / menu's *Footnote*, the iPhone keyboard bar's Footnote button and a PDF's *Quote with footnote* now
+  open the Jetty's Cite plank with the keyboard on the kinds of source: choose one, fill it in, press Enter, and the
+  footnote goes in at your sentence as the full citation, *Ibid* or a later reference with "(n X)". **Write it
+  yourself**, at the end of the list, adds an empty footnote to write in. The AGLC4 and Bluebook plugins' faint hint
+  after the cursor, the list that popped up as you typed, their list of kinds after Insert footnote and the
+  status bar's "next:" are gone, with their settings: a footnote you type yourself stays plain and is checked as
+  before. Paragraph prompts are unchanged.
+  For plugins: `app:insert-footnote` is the command to run; AGLC4's and Bluebook's `insert-footnote` are now
+  `insert-blank-footnote` (no hotkey), and `cite-kind-of-source` and `suggest-next-element` are removed.
 - **The Daily Planner's text fields are plain.** "Add a time block…", "+ Add task…" and the others are white like the
   page, with a quiet line that darkens a little when you click in, instead of a green fill and a green ring.
 - **The Daily Planner and Pomodoro Flashcards are in reach of the arrow keys, everywhere.** In the planner and the

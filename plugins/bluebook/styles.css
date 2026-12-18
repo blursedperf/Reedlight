@@ -9,22 +9,10 @@
 .bb-warning { text-decoration-color: var(--rl-orange-text); }
 .bb-info { text-decoration-color: var(--rl-blue-text); }
 
-.bb-ghost-hint {
-	color: var(--rl-text-faint);
-	font-style: italic;
-	pointer-events: none;
-	user-select: none;
-}
-
 .bb-heading-num {
 	color: var(--rl-text-faint);
 	font-weight: var(--font-normal);
 	user-select: none;
-}
-
-.bb-placeholder {
-	background: var(--rl-blue-wash);
-	border-radius: var(--radius-s, 3px);
 }
 
 /* Hover tooltip */
@@ -87,7 +75,6 @@
 .bb-status-err { color: var(--rl-red-text); }
 .bb-status-warn { color: var(--rl-orange-text); }
 .bb-status-ok { color: var(--rl-green-text); }
-.bb-status-hint { color: var(--rl-text-muted); }
 
 /* Paginated Bluebook Page Preview */
 .bb-pv-root {

@@ -6,7 +6,6 @@
 import { type Extension, Prec, StateEffect, type Text } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate, WidgetType, closeHoverTooltips, hoverTooltip, keymap } from '@codemirror/view';
 import { editorInfoField } from '@reedlight/api';
-import { nextRequired } from '../aglc/citation';
 import { type DocumentAnalysis, analyseDocument } from '../aglc/document';
 import type { Issue } from '../aglc/types';
 import { excludedRanges, footnoteKeys, relabelKeys, remapCrossReferences, renumberInPlace, scanFootnotes, type FootnoteScan, type Note } from '../footnotes';
@@ -20,7 +19,7 @@ export interface AglcHost {
 	/** Whether the plugin works in the note at `path`, and the note's settings (with its own properties). */
 	forPath(path: string | null): { enabled: boolean; settings: Aglc4Settings };
 	/** Called after each analysis of the focused editor, for the status bar; null in a note that is off. */
-	report(analysis: DocumentAnalysis | null, next: string | null, view: EditorView): void;
+	report(analysis: DocumentAnalysis | null, view: EditorView): void;
 	disableRule(rule: string): void;
 	/**
 	 * Go back from the footnote at the cursor to its reference. `finished` is true when the footnote was
@@ -39,17 +38,6 @@ export interface AglcHost {
 
 /** Dispatch to make every editor re-run the analysis (eg after settings change). */
 export const refreshEffect = StateEffect.define<null>();
-
-class HintWidget extends WidgetType {
-	constructor(readonly label: string, readonly hint: string) { super(); }
-	eq(other: HintWidget): boolean { return other.label === this.label; }
-	toDOM(): HTMLElement {
-		const el = createSpan({ cls: 'aglc-hint', text: `‹${this.label}›` });
-		el.setAttribute('aria-label', this.hint);
-		return el;
-	}
-	ignoreEvent(): boolean { return true; }
-}
 
 /** A heading's AGLC4 number, shown faintly before the heading text. */
 class HeadingNumberWidget extends WidgetType {
@@ -180,7 +168,7 @@ export function buildExtension(host: AglcHost): Extension {
 				// A note the plugin does not work in: nothing is shown.
 				this.analysis = null;
 				this.decorations = Decoration.none;
-				host.report(null, null, this.view);
+				host.report(null, this.view);
 				return;
 			}
 			const s = note.settings;
@@ -211,27 +199,13 @@ export function buildExtension(host: AglcHost): Extension {
 				}
 			}
 
-			let next: string | null = null;
-			const ctx = footnoteAt(text, cursor, analysis.scan);
-			if (ctx) {
-				const after = text.slice(cursor, ctx.contentTo);
-				if (/^\s*(?:;|$)/.test(after)) {
-					const hint = nextRequired(text.slice(ctx.contentFrom, cursor));
-					if (hint) {
-						next = hint.label;
-						if (s.ghostHint && state.selection.main.empty) {
-							ranges.push(Decoration.widget({ widget: new HintWidget(hint.label, hint.hint), side: 1 }).range(cursor));
-						}
-					}
-				}
-			}
 			if (s.headingScheme === 'aglc') {
 				for (const h of headingNumbers(text, s.aglcTopLevel)) {
 					ranges.push(Decoration.widget({ widget: new HeadingNumberWidget(h.number), side: -1 }).range(h.at));
 				}
 			}
 			this.decorations = Decoration.set(ranges, true);
-			host.report(analysis, next, this.view);
+			host.report(analysis, this.view);
 		}
 	}, { decorations: (v) => v.decorations });
 

@@ -196,8 +196,7 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 		case 'editor-citation': {
 			addGroup('Citation at cursor', [
 				cmdEntry(snap, 'app:jetty', 'Open Authorities / Cite in the Jetty'),
-				cmdEntry(snap, 'aglc-citations:insert-footnote', 'Insert AGLC4 footnote'),
-				cmdEntry(snap, 'bluebook-citations:insert-footnote', 'Insert Bluebook footnote'),
+				cmdEntry(snap, 'app:insert-footnote', 'Insert footnote (the Cite plank)'),
 				cmdEntry(snap, 'editor:toggle-italics', 'Italicise case name'),
 			]);
 			addGroup('Editor', [

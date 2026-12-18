@@ -94,20 +94,18 @@ export async function aglc4Checks(app: App, check: CheckFn, notices: string[]): 
 		await vault.delete(note);
 		return problems.length ? problems.join('; ') : true;
 	});
-	await check('AGLC4: insert footnote opens the footnote pane', async () => {
+	await check('AGLC4: Insert blank footnote opens the footnote pane, with no list of kinds over it', async () => {
 		const view = workspace.getActiveViewOfType(MarkdownView)!;
 		const ed = view.editor;
 		const line = ed.getValue().split('\n').findIndex((l) => /^[A-Z][^#\n]{40,}\.$/.test(l));
 		if (line < 0) return 'no paragraph found';
 		ed.setCursor({ line, ch: ed.getLine(line).length });
 		const leavesBefore = workspace.getLeavesOfType('markdown').length;
-		commands.executeCommandById(`${id}:insert-footnote`);
+		commands.executeCommandById(`${id}:insert-blank-footnote`);
 		const ok = await until(() => workspace.getLeavesOfType('markdown').length === leavesBefore + 1, 5000);
-		// The list of kinds of source opens for the new footnote (Choose a kind of source, on by default); Escape leaves it empty.
-		const kinds = await until(() => document.querySelectorAll('.modal-container .suggestion-item').length > 10, 3000);
-		document.querySelector<HTMLElement>('.modal-container .modal')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-		await until(() => !document.querySelector('.modal-container'), 2000);
-		return (ok && kinds) || `markdown leaves: ${workspace.getLeavesOfType('markdown').length}; kinds listed: ${kinds}`;
+		await sleep(150);
+		const popup = !!document.querySelector('.modal-container, .suggestion-container');
+		return (ok && !popup) || `markdown leaves: ${workspace.getLeavesOfType('markdown').length}; a popup: ${popup}`;
 	});
 	await check('AGLC4: importing a Word document asks whether it is an assignment, and an assignment gets every property', async () => {
 		const essay = vault.getMarkdownFiles().find((f) => f.basename === 'AGLC4 example essay');
@@ -150,16 +148,38 @@ export async function aglc4Checks(app: App, check: CheckFn, notices: string[]): 
 		const ok = inSlash && /^aglc: true/m.test(text) && /^aglc-headings: aglc /m.test(text) && /^aglc-prompts: /m.test(text) && text.includes('# Native title essay');
 		return ok || `slash=${inSlash} text=${text.slice(0, 200)}`;
 	});
-	await check('AGLC4: cite a kind of source', async () => {
-		commands.executeCommandById(`${id}:cite-kind-of-source`);
-		const ok = await until(() => document.querySelectorAll('.modal-container .suggestion-item').length > 10, 3000);
-		const input = document.querySelector<HTMLInputElement>('.modal-container .prompt-input');
-		if (input) { input.value = 'case reported'; input.dispatchEvent(new Event('input')); }
-		await sleep(100);
-		document.querySelector<HTMLElement>('.modal-container .suggestion-item.is-selected')?.click();
-		await sleep(200);
-		const text = workspace.getActiveViewOfType(MarkdownView)?.editor.getValue() ?? '';
-		return ok && /\[\^\d+\]: .*\(/.test(text) ? true : `palette: ${ok}; footnote text: ${text.split('\n').filter((l) => l.startsWith('[^')).slice(-1)[0]}`;
+	await check('AGLC4: typing a footnote by hand brings up no hint and no list', async () => {
+		const view = workspace.getActiveViewOfType(MarkdownView)!;
+		const cm = view.editor.cm;
+		const at = cm.state.doc.length;
+		cm.dispatch({ changes: { from: at, insert: '\n\n[^99]: ' }, selection: { anchor: at + 9 } });
+		for (const ch of '*Mabo v Queensland [No 2]* (1992) ') {
+			const p = cm.state.selection.main.head;
+			cm.dispatch({ changes: { from: p, insert: ch }, selection: { anchor: p + 1 }, userEvent: 'input.type' });
+		}
+		await sleep(150);
+		const hint = !!cm.contentDOM.querySelector('.aglc-hint');
+		const list = !!document.querySelector('.suggestion-container, .modal-container');
+		const next = /next:/.test(document.querySelector('.status-bar')?.textContent ?? '');
+		cm.dispatch({ changes: { from: at, to: cm.state.doc.length, insert: '' } });
+		return (!hint && !list && !next) || `inline hint ${hint}, list ${list}, status "next:" ${next}`;
+	});
+	await check('Insert footnote opens the Cite plank on the kinds of source; Write it yourself adds an empty footnote', async () => {
+		const view = workspace.getActiveViewOfType(MarkdownView)!;
+		const before = (view.editor.getValue().match(/^\[\^\d+\]:/gm) ?? []).length;
+		view.editor.focus();
+		commands.executeCommandById('app:insert-footnote');
+		await sleep(150);
+		const tab = document.querySelector('.jetty-tab.is-active')?.textContent ?? '';
+		const on = (document.activeElement as HTMLElement | null)?.textContent ?? '';
+		const titles = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].map((r) => r.textContent ?? '');
+		const yourself = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((r) => r.textContent?.includes('Write it yourself'));
+		const old = titles.some((t) => /suggestions as you type/.test(t));
+		yourself?.click();
+		await sleep(400);
+		const after = (workspace.getActiveViewOfType(MarkdownView)?.editor.getValue().match(/^\[\^\d+\]:/gm) ?? []).length;
+		return (tab.includes('Cite') && on.includes('Case (reported)') && !!yourself && !old && after === before + 1)
+			|| `tab ${tab}; keyboard on "${on}"; Write it yourself ${!!yourself}; old row ${old}; footnotes ${before} → ${after}`;
 	});
 	await check('AGLC4: the footnote pane is a strip under the note, and closes when another note opens in its place', async () => {
 		const essay = (l: WorkspaceLeaf) => (l.view as MarkdownView).file?.basename === 'AGLC4 example essay';

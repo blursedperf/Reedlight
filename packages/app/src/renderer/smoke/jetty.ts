@@ -13,10 +13,10 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 
 	await check('keys: Jetty on Super+J, Insert footnote on Super+Alt+F, neither shared; "+" shown in the empty search', () => {
 		const cmds = app.commands;
-		const fn = cmds.findCommand('aglc-citations:insert-footnote');
+		const fn = cmds.findCommand('app:insert-footnote');
 		const fnKeys = fn ? cmds.hotkeysFor(fn).map((k) => formatHotkey(k)) : [];
 		const jettyKey = formatHotkey(defaultJettyKey(Platform));
-		const clashes = [...cmds.conflicts(defaultJettyKey(Platform), 'app:jetty'), ...cmds.conflicts({ modifiers: ['Meta', 'Alt'], key: 'f' }, 'aglc-citations:insert-footnote')].map((c) => c.id);
+		const clashes = [...cmds.conflicts(defaultJettyKey(Platform), 'app:jetty'), ...cmds.conflicts({ modifiers: ['Meta', 'Alt'], key: 'f' }, 'app:insert-footnote')].map((c) => c.id);
 		const placeholder = document.querySelector<HTMLInputElement>('.jetty-input, .jetty input')?.placeholder ?? '';
 		const expectFn = Platform.isMacOS ? '⌥⌘F' : Platform.isWin ? 'Win+Alt+F' : 'Super+Alt+F';
 		return (fnKeys[0] === expectFn && (Platform.isWin || jettyKey === (Platform.isMacOS ? '⌘J' : 'Super+J')) && clashes.length === 0 && / \+ /.test(placeholder) && / ~ /.test(placeholder))

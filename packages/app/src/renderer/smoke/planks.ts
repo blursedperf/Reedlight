@@ -1144,10 +1144,11 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		if (!choose('Create note “Journey essay”')) steps.push('create essay');
 		await sleep(200);
 		const essayEd = typeInEditor('The duty was settled.');
-		pressJettyKey();
-		press('4', { mod: true });
-		await sleep(80);
-		focusRow('Case (reported)');
+		// Insert footnote (Super+Alt+F): the Cite plank, the keyboard on its first kind of source, a reported case.
+		document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', code: 'KeyF', metaKey: true, altKey: true, bubbles: true, cancelable: true }));
+		await sleep(120);
+		const onKind = (document.activeElement as HTMLElement | null)?.textContent ?? '';
+		if (!onKind.includes('Case (reported)') || !document.querySelector('.jetty-tab.is-active[data-plank="core:cite"], .jetty-tab.is-active')?.textContent?.includes('Cite')) steps.push(`Insert footnote (on "${onKind}")`);
 		press('Enter');
 		await sleep(80);
 		const set = (name: string, v: string) => { const i = document.querySelector<HTMLInputElement>(`.jetty-form [name="${name}"]`)!; i.value = v; i.dispatchEvent(new Event('input')); };
