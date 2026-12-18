@@ -79,12 +79,12 @@
 	content: ''; position: absolute; left: calc(-1 * var(--border-width)); top: var(--space-2); bottom: var(--space-2);
 	width: var(--border-width); background: var(--rl-hairline);
 }
-/* Pointing at a tab that is not shown: a pill of the chrome's own hover step inside it, clear of the strip's line (so
-   it never looks like the shown, connected tab), and the dividers either side of it give way. */
+/* Pointing at a tab that is not shown: a pill of the chrome's own hover step inside it, rounded as the tabs are, clear
+   of the strip's line (so it never looks like the shown, connected tab), and the dividers either side of it give way. */
 .workspace-tab-header:hover:not(.is-active) { color: var(--text-normal); }
 .workspace-tab-header:hover:not(.is-active)::after {
 	content: ''; position: absolute; inset: var(--space-1) 2px; z-index: 0; pointer-events: none;
-	background: var(--rl-chrome-hover); border-radius: 999px;
+	background: var(--rl-chrome-hover); border-radius: var(--radius-m);
 }
 .workspace-tab-header > * { position: relative; z-index: 1; }
 .workspace-tab-header:hover:not(.is-active)::before, .workspace-tab-header:hover:not(.is-active) + .workspace-tab-header::before { opacity: 0; }
