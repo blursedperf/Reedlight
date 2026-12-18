@@ -526,7 +526,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			input.focus();
 			input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
 			if (document.activeElement !== rows[0]) problems.push(`${p.title}: ↓ from the search went to row ${rows.indexOf(document.activeElement as HTMLElement)}`);
-			// A row's height from an ordinary row: the chips above a plank's rows (Tasks, Study) are smaller.
+			// A row's height from an ordinary row: the chips above a plank's rows (Tasks, Flashcards) are smaller.
 			const rowH = (rows.find((r) => !r.classList.contains('jetty-chip')) ?? rows[0]!).getBoundingClientRect().height;
 			const titleH = list.querySelector<HTMLElement>('.jetty-section-title')?.offsetHeight ?? 24;
 			const step = (key: 'ArrowDown' | 'ArrowUp') => {
@@ -534,17 +534,20 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 				const oldTop = old.getBoundingClientRect().top;
 				old.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
 				const el = document.activeElement as HTMLElement;
-				if (!list.contains(el) || el === old) return;
+				// Only moves within the plank (a row of chips takes one ↑, so the last ↑s may reach the search).
+				if (!list.contains(el) || el === old || !list.contains(old)) return;
 				const box = list.getBoundingClientRect();
 				const r = el.getBoundingClientRect();
 				const wrap = el.closest('.jetty-section-wrap');
 				const title = wrap?.querySelector<HTMLElement>(':scope > .jetty-section-title')?.getBoundingClientRect();
-				const where = `${p.title} › ${el.textContent?.slice(0, 18)} (${key})`;
+				const where = `${p.title} › ${old.textContent?.slice(0, 18)} to ${el.textContent?.slice(0, 18)} (${key})`;
 				if (r.top < (title ? title.bottom : box.top) - 1 || r.bottom > box.bottom + 1) problems.push(`${where} not fully in view (row ${Math.round(r.top - box.top)}–${Math.round(r.bottom - box.top)}, title bottom ${title ? Math.round(title.bottom - box.top) : '-'}, list ${Math.round(box.height)})`);
 				const moved = r.top - oldTop;
 				const settled = list.scrollTop === 0 && Math.abs(moved) <= rowH * 2;
 				if (!settled && (key === 'ArrowDown' ? moved < -1 : moved > 1)) problems.push(`${where}: the selection went back ${Math.round(moved)}px (scroll ${list.scrollTop}, top ${Math.round(r.top - box.top)})`);
-				if (Math.abs(moved) > rowH * 1.1 + titleH + 12) problems.push(`${where}: the selection moved ${Math.round(moved)}px`);
+				// From a chip, ↓ goes past the row of chips (← → go along it), so it moves the chips' height further.
+				const chipH = old.classList.contains('jetty-chip') ? old.getBoundingClientRect().height + 8 : 0;
+				if (Math.abs(moved) > rowH * 1.1 + titleH + 12 + chipH) problems.push(`${where}: the selection moved ${Math.round(moved)}px`);
 			};
 			for (let i = 0; i < rows.length - 1; i++) step('ArrowDown');
 			for (let i = 0; i < rows.length - 1; i++) step('ArrowUp');

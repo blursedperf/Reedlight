@@ -1,4 +1,5 @@
 import type { App } from './app';
+import { moveByArrows } from './arrow-keys';
 import { Component } from './component';
 import { TFile } from './files';
 import { setIcon } from './icons';
@@ -82,6 +83,14 @@ export abstract class ItemView extends View {
 			this._headerEl.insertBefore(this.toolbar.el, this._actionsEl);
 		}
 		return this.toolbar;
+	}
+
+	/**
+	 * The arrow keys between the view's controls, its toolbar's included, by where they are drawn (`moveByArrows`);
+	 * ↑ from the top row goes to the view's tab. Controls that take arrows of their own handle them first.
+	 */
+	protected useArrowKeys(): void {
+		this.registerDomEvent(this.containerEl, 'keydown', (e) => { moveByArrows(e, this.containerEl, { up: () => focusTab(this.leaf.tabHeaderEl) }); });
 	}
 
 	addAction(icon: string, title: string, callback: (evt: MouseEvent) => unknown): HTMLElement {

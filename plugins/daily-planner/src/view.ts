@@ -140,6 +140,8 @@ export class DailyPlannerView extends ItemView {
 		this.registerDomEvent(this.contentEl, 'keydown', (e) => this.keys(e));
 		// Its keys work from its toolbar too, on the line under the tab.
 		this.registerDomEvent(this.addToolbar('Daily Planner').el, 'keydown', (e) => this.keys(e));
+		// The arrows between its controls, the toolbar's too, by where they are; ↑ from the toolbar to the tab.
+		this.useArrowKeys();
 		// Beside the toolbar: the daily note in a pane beside, and quick add.
 		this.addAction('separator-vertical', 'Open daily note beside', () => {
 			void this.plugin.openDailyNote(this.selectedDate, 'right');
@@ -203,8 +205,9 @@ export class DailyPlannerView extends ItemView {
 	}
 
 	/**
-	 * Keys anywhere in the planner (not while typing in a field): ← → the previous or next day, week or month,
-	 * T today, D W M the view. The calendars and the hours take their own arrows first.
+	 * Keys anywhere in the planner (not while typing in a field): T today, D W M the view; and, while the planner
+	 * itself has the keyboard (not one of its controls), ← → the previous or next day, week or month. On a control the
+	 * arrows move between controls (`useArrowKeys`); the calendars and the hours take their own arrows first.
 	 */
 	private keys(e: KeyboardEvent): void {
 		if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -213,8 +216,9 @@ export class DailyPlannerView extends ItemView {
 		const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
 		if (e.shiftKey && key !== 't') return;
 		let run: (() => void) | null = null;
-		if (key === 'ArrowLeft') run = () => this.step(-1);
-		else if (key === 'ArrowRight') run = () => this.step(1);
+		const onPlanner = t === this.contentEl;
+		if (key === 'ArrowLeft' && onPlanner) run = () => this.step(-1);
+		else if (key === 'ArrowRight' && onPlanner) run = () => this.step(1);
 		else if (key === 't') run = () => this.setDate(isoDate());
 		else if (key === 'd') run = () => this.setMode('day');
 		else if (key === 'w') run = () => this.setMode('week');
@@ -255,7 +259,8 @@ export class DailyPlannerView extends ItemView {
 	}
 
 	/**
-	 * A calendar's days as one Tab stop: ← → a day, ↑ ↓ a week (on into the next or last month), Enter or Space
+	 * A calendar's days as one Tab stop: ← → a day (on into the next or last month), ↑ ↓ a week (past the first or last
+	 * week shown, on to the controls above or below), Enter or Space
 	 * chooses, ⌘Enter (Ctrl+Enter) or Shift+Enter opens the day's note. `prefix` names its days' keys.
 	 */
 	private calendarKeys(days: { el: HTMLElement; iso: string }[], prefix: string, moveTo: (iso: string) => void): void {
@@ -274,9 +279,10 @@ export class DailyPlannerView extends ItemView {
 				if (e.metaKey || e.ctrlKey || e.shiftKey) return;
 				const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
 				if (step === undefined) return;
+				const iso = addDays(d.iso, step);
+				if ((step === 7 || step === -7) && !days.some((x) => x.iso === iso)) return;
 				e.preventDefault();
 				e.stopPropagation();
-				const iso = addDays(d.iso, step);
 				const there = days.find((x) => x.iso === iso);
 				if (there) { for (const x of days) x.el.tabIndex = x === there ? 0 : -1; there.el.focus(); return; }
 				this.focusNext = `${prefix}:${iso}`;
@@ -435,6 +441,8 @@ export class DailyPlannerView extends ItemView {
 
 		const hourPct = 100 / totalHours;
 		const trackEls: HTMLElement[] = [];
+		// The time blocks drawn over the hours, for → from an hour.
+		const blockEls: { el: HTMLElement; startMin: number; endMin: number }[] = [];
 
 		for (let h = startHour; h < endHour; h++) {
 			const slot = timeline.createDiv({ cls: 'dp-hour-row' });
@@ -449,16 +457,22 @@ export class DailyPlannerView extends ItemView {
 				track.setAttribute('role', 'button');
 				track.setAttribute('aria-label', `Schedule at ${at}`);
 				track.dataset.dpKey = `hour-${h}`;
-				// One Tab stop for the hours: ↑ ↓ between them, Enter or Space schedules there.
+				// One Tab stop for the hours: ↑ ↓ between them (past the first or last, on to what is there), → to the hour's
+				// first time block, Enter or Space schedules there.
 				track.tabIndex = (this.pickedHour ?? startHour) === h ? 0 : -1;
 				track.addEventListener('keydown', (e) => {
 					if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
 					if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); track.click(); return; }
+					if (e.key === 'ArrowRight') {
+						const first = blockEls.find((b) => b.startMin < (h + 1) * 60 && b.endMin > h * 60);
+						if (first) { e.preventDefault(); e.stopPropagation(); first.el.focus(); }
+						return;
+					}
 					if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-					e.preventDefault();
-					e.stopPropagation();
 					const to = trackEls[trackEls.indexOf(track) + (e.key === 'ArrowUp' ? -1 : 1)];
 					if (!to) return;
+					e.preventDefault();
+					e.stopPropagation();
 					for (const x of trackEls) x.tabIndex = x === to ? 0 : -1;
 					to.focus();
 				});
@@ -504,10 +518,13 @@ export class DailyPlannerView extends ItemView {
 			el.style.height = `calc(${heightPct}% - 2px)`;
 			el.style.left = `${(col / cols) * 100}%`;
 			el.style.width = `calc(${100 / cols}% - 4px)`;
+			blockEls.push({ el, startMin: clampedStart, endMin: clampedEnd });
 
 			if (block.isTask) {
 				const cb = el.createEl('input', { cls: 'dp-checkbox', attr: { type: 'checkbox', 'aria-label': `Toggle ${plainTaskText(block.text)}` } });
 				cb.checked = closed;
+				// Not a Tab stop of its own: the block is (Space on it checks it off).
+				cb.tabIndex = -1;
 				cb.addEventListener('click', (e) => e.stopPropagation());
 				cb.addEventListener('keydown', (e) => e.stopPropagation());
 				cb.addEventListener('change', () => {
@@ -528,6 +545,16 @@ export class DailyPlannerView extends ItemView {
 			const openBlock = () => { void this.plugin.openFileAtLine(block.path, block.line, 'notes'); };
 			el.addEventListener('click', openBlock);
 			el.addEventListener('keydown', (e) => {
+				if (e.key === 'ArrowLeft' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !locked) {
+					// ← back to its hour, on the line beneath it.
+					const hour = trackEls[Math.floor(clampedStart / 60) - startHour];
+					if (hour) {
+						e.preventDefault();
+						for (const x of trackEls) x.tabIndex = x === hour ? 0 : -1;
+						hour.focus();
+					}
+					return;
+				}
 				if (e.key === 'Enter') {
 					e.preventDefault();
 					openBlock();

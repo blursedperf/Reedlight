@@ -5,6 +5,7 @@
 import { type App, MarkdownView, type TFile } from '@reedlight/api';
 import { type CheckFn, sleep, until } from './harness';
 import { input, jettyKit, titles, type } from './jetty-kit';
+import { plankStops, unreachable, viewStops } from './arrows';
 
 /** Tasks and Whole-Tree Search, in the Jetty. */
 export async function tasksAndOutlineChecks(app: App, check: CheckFn): Promise<void> {
@@ -249,6 +250,38 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 			window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
 			await sleep(30);
 			if (document.querySelector('.menu.mod-select') || select.value !== was) problems.push('Escape did not close the list unchanged');
+			// The arrows reach every control of the study view, the toolbar's too; → from Start goes to Skip; Space on a
+			// Start reached by the keyboard is Start's, not the card's (the answer stays hidden).
+			const scope = workspace.getLeavesOfType(type)[0]!.view.containerEl;
+			const stops = viewStops(scope);
+			const lost = unreachable(stops, stops[0]!);
+			if (lost.length) problems.push(`the arrows cannot reach: ${lost.slice(0, 5).join(', ')}`);
+			start.focus({ focusVisible: true } as FocusOptions);
+			start.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+			await sleep(30);
+			if (document.activeElement !== controls[1]) problems.push(`→ from Start went to ${(document.activeElement as HTMLElement | null)?.className}`);
+			start.focus({ focusVisible: true } as FocusOptions);
+			const hidden = !!root.querySelector('.pomo-fc-show-answer-btn');
+			start.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true, cancelable: true }));
+			await sleep(30);
+			if (hidden && !root.querySelector('.pomo-fc-show-answer-btn')) problems.push('Space on Start showed the answer');
+			// The Flashcards plank: every item within reach; → along its chips.
+			const jettyUI = (app as unknown as { jettyUI?: { open(o?: { plank?: string }): number; close(hide?: boolean): void } }).jettyUI;
+			jettyUI?.open({ plank: 'pomodoro-flashcards:flashcards' });
+			try {
+				await until(() => !!document.querySelector('.pomo-fc-plank [data-jetty-item]'), 2000);
+				const body = document.querySelector<HTMLElement>('.pomo-fc-plank')!;
+				const items = plankStops(body);
+				const out = items.length ? unreachable(items, items[0]!) : ['(no items)'];
+				if (out.length) problems.push(`in the Flashcards plank the arrows cannot reach: ${out.slice(0, 5).join(', ')}`);
+				const chips = [...body.querySelectorAll<HTMLElement>('.jetty-filter [data-jetty-item]')];
+				chips[0]?.focus();
+				chips[0]?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+				await sleep(60);
+				if (document.activeElement !== chips[1]) problems.push(`→ from the timer chip went to ${(document.activeElement as HTMLElement | null)?.textContent}`);
+			} finally {
+				jettyUI?.close(true);
+			}
 		} finally {
 			if (fc.pomodoro.getState().isRunning) fc.pomodoro.toggle();
 			document.querySelector('.menu.mod-select')?.remove();
@@ -452,8 +485,11 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 				document.querySelector<HTMLElement>('.dp-mini-cal-grid [tabindex="0"]')?.focus();
 				await key('ArrowRight');
 				if (at()?.dataset.dpKey !== `mini:${isoIn(1)}`) problems.push(`→ in the calendar went to ${at()?.dataset.dpKey}`);
-				for (let i = 0; i < 6; i++) await key('ArrowDown');
-				if (at()?.dataset.dpKey !== `mini:${isoIn(43)}`) problems.push(`six weeks on in the calendar went to ${at()?.dataset.dpKey}, not ${isoIn(43)}`);
+				// ↑ ↓ a week; past the first week shown, on up to the calendar's own buttons.
+				await key('ArrowDown');
+				if (at()?.closest('.dp-mini-cal-grid') && at()?.dataset.dpKey !== `mini:${isoIn(8)}`) problems.push(`↓ in the calendar went to ${at()?.dataset.dpKey}, not ${isoIn(8)}`);
+				for (let i = 0; i < 8 && at()?.closest('.dp-mini-cal-grid'); i++) await key('ArrowUp');
+				if (at()?.closest('.dp-mini-cal-grid') || at()?.tagName !== 'BUTTON') problems.push(`↑ past the first week shown went to ${at()?.className}, not the calendar's buttons`);
 				await key('w', root);
 				if (!document.querySelector('.dp-week-grid')) problems.push('W did not show the week');
 				await key('m', root);
@@ -473,6 +509,77 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 					await key('Enter');
 					const start = document.querySelector<HTMLInputElement>('.dp-block-form input[type="time"]')?.value ?? '';
 					if (!h?.startsWith('hour-') || start !== `${h.slice(5).padStart(2, '0')}:00`) problems.push(`↓ then Enter on the hours: ${h}, start ${start}`);
+				}
+
+				// The arrows reach every control, by where it is drawn, in each view (the toolbar's too); on a control ← →
+				// move to the next control, not the next day; ↓ from the planner itself goes in, ↑ from the toolbar to the tab.
+				const scope = workspace.getLeavesOfType('daily-planner-view')[0]!.view.containerEl;
+				for (const m of ['d', 'w', 'm']) {
+					root.focus();
+					await key(m, root);
+					const stops = viewStops(scope);
+					const lost = unreachable(stops, stops[0]!);
+					if (lost.length) problems.push(`in view ${m.toUpperCase()} the arrows cannot reach: ${lost.slice(0, 5).join(', ')}`);
+				}
+				await key('d', root);
+				root.focus();
+				await key('ArrowDown', root);
+				if (!root.contains(at()) || at() === root) problems.push(`↓ from the planner went to ${at()?.className}`);
+				const todayBtn = scope.querySelector<HTMLElement>('[data-dp-key="today"]')!;
+				const dayTitle = title();
+				todayBtn.focus();
+				await key('ArrowRight');
+				if (at()?.dataset.dpKey !== 'next' || title() !== dayTitle) problems.push(`→ from Today went to ${at()?.dataset.dpKey} (${title()})`);
+				await key('ArrowUp');
+				if (!at()?.classList.contains('workspace-tab-header')) problems.push(`↑ from the toolbar went to ${at()?.className}, not the tab`);
+			}
+
+			// The Daily plank, in the Jetty and pinned in a sidebar: the arrows reach every item, its calendar's buttons
+			// and days too; → goes along the chips and the days, ↓ a week; Enter on a day keeps the keyboard on it.
+			{
+				const at = () => document.activeElement as HTMLElement | null;
+				const key = async (k: string, on: Element | null = at()) => { on?.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); await sleep(120); };
+				const dayAfter = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); const n = new Date(y!, m! - 1, d! + 1); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; };
+				const plankChecks = async (where: string, body: HTMLElement) => {
+					const items = plankStops(body);
+					const lost = unreachable(items, items[0]!);
+					if (lost.length) problems.push(`${where}: the arrows cannot reach ${lost.slice(0, 5).join(', ')}`);
+					const chips = [...body.querySelectorAll<HTMLElement>('.jetty-filter [data-jetty-item]')];
+					chips[0]?.focus();
+					await key('ArrowRight');
+					if (at() !== chips[1]) problems.push(`${where}: → from the first chip went to ${at()?.textContent}`);
+					// From the chosen day to the next (when the calendar shows it: a narrow one shows a week).
+					const from = body.querySelector<HTMLElement>('.dp-mini-cal-day.is-selected');
+					const want = from ? `cal:${dayAfter(from.dataset.date!)}` : '';
+					const next = body.querySelector<HTMLElement>(`[data-jetty-key="${want}"]`);
+					if (!from) problems.push(`${where}: no chosen day in the calendar`);
+					else if (next && next.getClientRects().length) {
+						from.focus();
+						await key('ArrowRight');
+						if (at()?.dataset.jettyKey !== want) problems.push(`${where}: → in the calendar went to ${at()?.dataset.jettyKey}, not ${want}`);
+						await key('Enter');
+						await until(() => at()?.dataset.jettyKey === want && at()?.classList.contains('is-selected') === true, 2000);
+						if (at()?.dataset.jettyKey !== want || !at()?.classList.contains('is-selected')) problems.push(`${where}: Enter on a day left the keyboard on ${at()?.dataset.jettyKey ?? at()?.className}`);
+					}
+				};
+				jettyUI?.open({ plank: 'daily-planner:daily' });
+				await until(() => !!document.querySelector('.jetty-plank .dp-mini-cal'), 2000);
+				const jettyBody = document.querySelector<HTMLElement>('.dp-mini-cal')!.closest<HTMLElement>('.jetty-plank')!;
+				await plankChecks('the Daily plank', jettyBody);
+				jettyUI?.close(true);
+				await sleep(80);
+				const sb = (app as unknown as { jettySidebars?: { pin(id: string, side: 'left' | 'right'): void; unpin(id: string): void } }).jettySidebars;
+				if (sb) {
+					sb.pin('daily-planner:daily', 'right');
+					try {
+						await until(() => !!document.querySelector('.jetty-pinned-body .dp-mini-cal'), 2000);
+						const pinned = document.querySelector<HTMLElement>('.jetty-pinned-body .dp-mini-cal')?.closest<HTMLElement>('.jetty-pinned-body');
+						if (!pinned) problems.push('the Daily plank did not show pinned in a sidebar');
+						else await plankChecks('the pinned Daily plank', pinned);
+					} finally {
+						sb.unpin('daily-planner:daily');
+						await sleep(80);
+					}
 				}
 			}
 

@@ -56,13 +56,14 @@ Open the **Flashcards** plank in the Jetty (or click the timer in the status bar
 
 - **Enter** on a deck studies its due cards (or all of them, if none are due); **→** offers *Study the due* or
   *Cram all*.
-- The chips at the top start or pause the timer, skip to the next phase, or make a new card.
+- The chips at the top start or pause the timer, skip to the next phase, or make a new card: **← →** go along them.
 - **So far** shows your streak and totals.
 
 In the study view, press **Space** (or tap the card) to see the answer, then rate how well you knew it: **1** Again,
 **2** Hard, **3** Good (or Space), **4** Easy. Each button shows when you will see the card next. Cards are scheduled
 with the SM-2 algorithm: the better you know one, the longer until it comes back. **Cram** goes through every card in
-a deck, due or not.
+a deck, due or not. The arrows move between the view's buttons and drop-downs, the timer's and the toolbar's
+included; a button reached that way takes Space and Enter itself.
 
 ## The focus timer
 

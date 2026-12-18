@@ -14,6 +14,7 @@ import { noteActions } from './actions';
 import { empty, row, section } from './planks/common';
 import { DEFAULT_JETTY_SIDEBAR_WIDTH, type JettyDock, clampSidebarWidth, parseJettyDock } from './sidebars-model';
 import { appendMarked, renderTree, revealInList } from './render';
+import { findPlankFocus, plankItems, plankStep } from './plank-keys';
 
 type Zone = 'input' | 'results' | 'plank' | 'tabs';
 type Where = OpenWhere | 'insert';
@@ -868,6 +869,8 @@ export class Jetty {
 		if (!this.opened) return;
 		const rows = () => Array.from(this.plankEl.querySelectorAll<HTMLElement>('[data-jetty-item]'));
 		const now = rows().indexOf(document.activeElement as HTMLElement);
+		// An item with a key (data-jetty-key) is found again by it, wherever it is drawn.
+		const key = now >= 0 ? (document.activeElement as HTMLElement).dataset.jettyKey : undefined;
 		// Focus may have dropped to the page (a confirmation closed, its row deleted): use the last row it was on.
 		const dropped = !this.el.contains(document.activeElement) && (document.activeElement === document.body || !document.activeElement) && this.lastPlankRow >= 0;
 		const at = focusIndex ?? (now >= 0 ? now : dropped ? this.lastPlankRow : -1);
@@ -880,7 +883,7 @@ export class Jetty {
 		this.plankEl.scrollTop = scroll;
 		const list = rows();
 		if ((wasPlank || focusIndex !== undefined) && list.length) {
-			const row = list[Math.max(0, Math.min(list.length - 1, at))]!;
+			const row = (focusIndex === undefined ? findPlankFocus(this.plankEl, { key, index: at }) : null) ?? list[Math.max(0, Math.min(list.length - 1, at))]!;
 			row.focus({ preventScroll: true, focusVisible: now >= 0 ? shown : true } as FocusOptions);
 			revealInList(this.plankEl, row);
 		}
@@ -1237,13 +1240,11 @@ export class Jetty {
 					return;
 				}
 				if (zone === 'plank' || (zone === 'input' && step === 1 && !this.plankEl.hasAttribute('hidden'))) {
-					const items = Array.from(this.plankEl.querySelectorAll<HTMLElement>('[data-jetty-item]'));
-					if (!items.length) return;
+					if (!plankItems(this.plankEl).length) return;
 					handled();
-					const at = items.indexOf(document.activeElement as HTMLElement);
-					// Up from the first row goes back to the search input.
-					if (step === -1 && at <= 0) { this.focusZone('input'); return; }
-					const next = items[at === -1 ? 0 : Math.min(items.length - 1, at + step)]!;
+					// The item below or above, by where items are drawn (plank-keys.ts); up from the top row, the search input.
+					const next = plankStep(this.plankEl, zone === 'plank' ? document.activeElement as HTMLElement : null, e.key);
+					if (!next) { if (step === -1) this.focusZone('input'); return; }
 					next.focus({ preventScroll: true });
 					revealInList(this.plankEl, next);
 				}
@@ -1262,8 +1263,13 @@ export class Jetty {
 						if (slash > 0) {
 							const parentPath = path!.slice(0, slash);
 							const parentRow = Array.from(this.plankEl.querySelectorAll<HTMLElement>('[data-jetty-item][data-path]')).find((row) => row.dataset.path === parentPath);
-							if (parentRow) { handled(); parentRow.focus({ preventScroll: true }); revealInList(this.plankEl, parentRow); }
+							if (parentRow) { handled(); parentRow.focus({ preventScroll: true }); revealInList(this.plankEl, parentRow); return; }
 						}
+					}
+					// Otherwise the item beside it: along a row of chips, across a calendar's days, or into the next column.
+					if (!e.altKey && !e.shiftKey && !mod && el?.dataset.jettyItem !== undefined) {
+						const beside = plankStep(this.plankEl, el, e.key);
+						if (beside) { handled(); beside.focus({ preventScroll: true }); revealInList(this.plankEl, beside); }
 					}
 					return;
 				}

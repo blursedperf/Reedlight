@@ -7,6 +7,7 @@ import { type App, type JettyPlank, type JettyPlankUI, Menu, Notice, Platform, s
 import type { Jetty } from './jetty';
 import { revealInList } from './render';
 import { empty, row, section } from './planks/common';
+import { findPlankFocus, plankItems, plankStep, savePlankFocus } from './plank-keys';
 import {
 	type JettySidebarsConfig,
 	type SidebarSide,
@@ -422,8 +423,12 @@ export class JettySidebars {
 			console.error(`Pinned sidebar plank ${plank.id} failed`);
 		}
 		if (seq !== dom.renderSeq || dom.root.hasAttribute('hidden') || dom.root.hasClass('is-collapsed')) return;
+		// Drawn again after a change it made: the keyboard stays on the same item (by its key, else its place).
+		const kept = samePlank ? savePlankFocus(dom.body) : null;
 		dom.body.replaceChildren(...stage.childNodes);
 		dom.body.scrollTop = samePlank ? scroll : 0;
+		const back = kept ? findPlankFocus(dom.body, kept) : null;
+		if (back) { back.focus({ preventScroll: true }); revealInList(dom.body, back); }
 		requestAnimationFrame(() => this.updateScrollFade(dom.body));
 	}
 
@@ -465,12 +470,11 @@ export class JettySidebars {
 		if (active && /^(INPUT|SELECT|TEXTAREA)$/.test(active.tagName)) return;
 		const mod = Platform.isMacOS ? e.metaKey : e.ctrlKey;
 		if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.altKey && !mod) {
-			const items = Array.from(body.querySelectorAll<HTMLElement>('[data-jetty-item]'));
-			if (!items.length) return;
+			// The item below or above, by where items are drawn (plank-keys.ts); at the top or bottom it stays.
+			if (!plankItems(body).length) return;
 			e.preventDefault();
-			const at = items.indexOf(active!);
-			const step = e.key === 'ArrowDown' ? 1 : -1;
-			const next = items[at === -1 ? 0 : Math.max(0, Math.min(items.length - 1, at + step))]!;
+			const next = plankStep(body, active, e.key);
+			if (!next) return;
 			next.focus({ preventScroll: true });
 			revealInList(body, next);
 			return;
@@ -493,8 +497,13 @@ export class JettySidebars {
 			if (slash > 0) {
 				const parentPath = path!.slice(0, slash);
 				const parentRow = Array.from(body.querySelectorAll<HTMLElement>('[data-jetty-item][data-path]')).find((r) => r.dataset.path === parentPath);
-				if (parentRow) { e.preventDefault(); parentRow.focus({ preventScroll: true }); revealInList(body, parentRow); }
+				if (parentRow) { e.preventDefault(); parentRow.focus({ preventScroll: true }); revealInList(body, parentRow); return; }
 			}
+		}
+		// ← → otherwise to the item beside: along a row of chips, across a calendar's days, into the next column.
+		if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.altKey && !e.shiftKey && !mod && active?.dataset.jettyItem !== undefined) {
+			const beside = plankStep(body, active, e.key);
+			if (beside) { e.preventDefault(); beside.focus({ preventScroll: true }); revealInList(body, beside); }
 		}
 	}
 

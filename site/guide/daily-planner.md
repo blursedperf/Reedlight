@@ -41,8 +41,9 @@ The headings are yours to rename in **Settings → Daily Planner → Sections**,
 ## The Daily plank
 
 The Jetty's **Daily** plank has the day at a glance: a small calendar, the day's schedule and tasks, the tasks due
-across the trove, and your recent daily notes. ↑ ↓ moves, Enter opens, Space ticks off a task, and → shows what else
-you can do. **Add task or time block** adds one to the chosen day without opening its note.
+across the trove, and your recent daily notes. The arrows move to whatever is above, below or beside, the calendar's
+buttons and days too; Enter opens, Space ticks off a task, and → on a row shows what else you can do. It works the
+same pinned in a sidebar. **Add task or time block** adds one to the chosen day without opening its note.
 
 ## The planner
 
@@ -59,10 +60,13 @@ pane and the next click makes a new one.
 
 The hours shown, the length of a new time block and the first day of the week are in the plugin's settings.
 
-From the keyboard: **← →** go to the previous or next day, week or month, **T** to today, and **D**, **W** and **M**
-switch the view. A calendar (the small one beside the day, or Month) is one Tab stop: the arrows move a day or a
-week, on into the next month, **Enter** shows that day, and **⌘Enter** (Ctrl+Enter) opens its note. The day's hours
-are one Tab stop too: **↑ ↓** between them, and **Enter** starts a time block there.
+From the keyboard, every part of the planner is in reach of the arrows: they move to the button, task or day above,
+below or beside, the toolbar's included, and **↑** from the toolbar goes to the tab. With the planner itself chosen
+(as it is when it opens), **← →** go to the previous or next day, week or month and **↓** goes in. **T** goes to
+today, and **D**, **W** and **M** switch the view. A calendar (the small one beside the day, or Month) is one Tab
+stop: **← →** move a day, on into the next month, **↑ ↓** a week (past its first or last week, on out of it),
+**Enter** shows that day, and **⌘Enter** (Ctrl+Enter) opens its note. The day's hours are one Tab stop too: **↑ ↓**
+between them, **→** to that hour's time blocks (and **←** back), and **Enter** starts a time block there.
 
 ## Tasks from the rest of the trove
 

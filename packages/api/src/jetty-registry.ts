@@ -128,7 +128,8 @@ export interface JettyPlank {
 	/**
 	 * Fill `el` (called each time the plank is shown). `focus` is what the Jetty opened on, such as the
 	 * case name under the cursor for the Authorities plank. Items marked `data-jetty-item` can be reached
-	 * with the arrow keys.
+	 * with the arrow keys, by where they are drawn (Enter sends one `jetty-choose`); one marked `data-jetty-key` is
+	 * found again by that key when the plank is drawn again.
 	 */
 	render(el: HTMLElement, opts: { focus?: string; ui?: JettyPlankUI }): void | Promise<void>;
 	/** Called when the plank is hidden. */

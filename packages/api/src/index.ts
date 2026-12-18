@@ -50,6 +50,7 @@ export { Plugin, commandLabel, type Command, type CommandContext, type Hotkey, t
 export { type KeyLike, keyText, keycap } from './keycap';
 export { installTooltips, setTooltip } from './tooltip';
 export { themedSelects, openSelectMenu } from './select-menu';
+export { moveByArrows, nearestInDirection, type ArrowKey, type ArrowKeyOptions } from './arrow-keys';
 export { Toolbar, Segments, type ToolbarButtonOptions, type SegmentOption, type SegmentsOptions } from './toolbar';
 export { type KeyContext, hotkeyString, eventString, isRecordableHotkey, parseHotkey, physicalKey, reservedFor, defaultJettyKey, defaultJettyModeKey } from './keymap';
 export { parsePrefix, isPluginPrefix, caseNameAt, inFootnote, contextPlank, groupResults, mergeResults, consolidateNoteHits, clampHeight, JETTY_PREFIXES, type ConsolidatedNoteHit, type ConsolidateNoteInput } from './jetty-logic';

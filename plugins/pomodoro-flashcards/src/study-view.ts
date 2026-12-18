@@ -118,6 +118,10 @@ export class FlashcardStudyView extends ItemView {
 		this.registerDomEvent(this.containerEl.win, "keydown", (evt: KeyboardEvent) =>
 			this.handleKeyDown(evt)
 		);
+		// The arrows between the timer's, the card's and the toolbar's controls, by where they are; ↑ from the
+		// toolbar to the tab. Shown, the view has the keyboard, so ↓ goes in from there.
+		this.contentEl.tabIndex = -1;
+		this.useArrowKeys();
 
 		// A density (or theme) change: restyle the view. WebKit (iPhone, iPad) does not restyle an element whose own
 		// rules did not change, so the view kept the old density's spacing; hiding and showing it again makes it
@@ -129,6 +133,11 @@ export class FlashcardStudyView extends ItemView {
 			void root.offsetHeight;
 			root.style.display = "";
 		}));
+	}
+
+	/** Shown or chosen: the keyboard to the view, unless something in it has it already. */
+	override focus(): void {
+		if (!this.containerEl.contains(document.activeElement)) this.contentEl.focus({ preventScroll: true });
 	}
 
 	async onClose(): Promise<void> {
@@ -844,6 +853,12 @@ export class FlashcardStudyView extends ItemView {
 				target.tagName === "SELECT" ||
 				target.isContentEditable)
 		) {
+			return;
+		}
+		// Space and Enter on a button reached by the keyboard press that button (Start, Skip, a rating), not the card's;
+		// a button only clicked keeps them for the card, so Space still shows the answer after clicking Start.
+		const control = target?.closest<HTMLElement>("button, [role='button'], [role='radio']");
+		if ((evt.code === "Space" || evt.code === "Enter") && control?.matches(":focus-visible")) {
 			return;
 		}
 

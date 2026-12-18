@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **The Daily Planner and Pomodoro Flashcards are in reach of the arrow keys, everywhere.** In the planner and the
+  study view the arrows move to the button, task, day or drop-down above, below or beside, the toolbar's too, and ↑
+  from the toolbar goes to the tab; the planner's ← → still change the day while the planner itself is chosen. In the
+  Jetty and pinned sidebars, a plank's arrows go by where things are: ← → along a row of chips, across the Daily
+  plank's calendar (its buttons and days are now in reach), and into the column beside; ↑ ↓ down a list or a week.
+  A pinned plank keeps the keyboard where it was when it is drawn again, and Space or Enter on a study button reached
+  by the keyboard presses that button rather than showing the answer.
+  For plugins: `ItemView.useArrowKeys()` turns this on for a view (`moveByArrows` and `nearestInDirection` do it by
+  hand); in a plank, any element marked `data-jetty-item` is an item (Enter sends it `jetty-choose`), and
+  `data-jetty-key` finds it again after the plank is drawn again.
 - **A new icon: two bright green reeds on black.** On macOS, Windows, Linux, the iPhone and the website. Its source
   is a drawing, `docs/design/app-icon.svg`, so it stays sharp at every size.
 - **The website wears Reedlight Day.** A deep leaf-green top bar, a spring-green sidebar, green links and buttons, and

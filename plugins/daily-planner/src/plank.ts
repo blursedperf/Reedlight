@@ -222,6 +222,16 @@ function renderDailyPlank(
 	}
 }
 
+/**
+ * A calendar control as one of the plank's items, so the arrows reach it (by where it is drawn: along the month's
+ * buttons, across and down the days) and Enter presses it; `key` finds it again when the plank is drawn again.
+ */
+function calendarItem(btn: HTMLElement, key: string): void {
+	btn.dataset.jettyItem = '';
+	btn.dataset.jettyKey = key;
+	btn.addEventListener('jetty-choose', () => btn.click());
+}
+
 function renderMiniCalendar(
 	parent: HTMLElement,
 	plugin: DailyPlannerPlugin,
@@ -235,6 +245,7 @@ function renderMiniCalendar(
 
 	const prevBtn = head.createEl('button', { cls: 'dp-icon-btn', attr: { type: 'button', 'aria-label': 'Previous month', title: 'Previous month' } });
 	setIcon(prevBtn, 'chevron-left');
+	calendarItem(prevBtn, 'cal:prev');
 	prevBtn.addEventListener('click', () => {
 		const next = addMonths(state.viewYear, state.viewMonth, -1);
 		state.viewYear = next.year;
@@ -250,6 +261,7 @@ function renderMiniCalendar(
 		text: formatMonthYear(state.viewYear, state.viewMonth, awayFromToday),
 		attr: { type: 'button', title: 'Jump to today', 'aria-label': `${formatMonthYear(state.viewYear, state.viewMonth)}: jump to today` },
 	});
+	calendarItem(monthBtn, 'cal:month');
 	monthBtn.addEventListener('click', () => {
 		selectDate(state, today);
 		onRefresh();
@@ -257,6 +269,7 @@ function renderMiniCalendar(
 
 	const nextBtn = head.createEl('button', { cls: 'dp-icon-btn', attr: { type: 'button', 'aria-label': 'Next month', title: 'Next month' } });
 	setIcon(nextBtn, 'chevron-right');
+	calendarItem(nextBtn, 'cal:next');
 	nextBtn.addEventListener('click', () => {
 		const next = addMonths(state.viewYear, state.viewMonth, 1);
 		state.viewYear = next.year;
@@ -266,6 +279,7 @@ function renderMiniCalendar(
 
 	if (awayFromToday) {
 		const todayBtn = head.createEl('button', { cls: 'dp-mini-cal-today', text: 'Today', attr: { type: 'button' } });
+		calendarItem(todayBtn, 'cal:today');
 		todayBtn.addEventListener('click', () => {
 			selectDate(state, today);
 			onRefresh();
@@ -283,6 +297,7 @@ function renderMiniCalendar(
 		},
 	});
 	setIcon(expandBtn, state.expandNarrowCalendar ? 'chevron-up' : 'chevron-down');
+	calendarItem(expandBtn, 'cal:expand');
 	expandBtn.addEventListener('click', () => {
 		state.expandNarrowCalendar = !state.expandNarrowCalendar;
 		onRefresh();
@@ -316,6 +331,7 @@ function renderMiniCalendar(
 		if (openItems.has(cell.iso)) btn.addClass('has-tasks');
 
 		btn.createSpan({ cls: 'dp-mini-cal-num', text: String(cell.day) });
+		calendarItem(btn, `cal:${cell.iso}`);
 		if (notes.has(cell.iso) || openItems.has(cell.iso)) {
 			const dots = btn.createSpan({ cls: 'dp-mini-cal-dots' });
 			if (notes.has(cell.iso)) dots.createSpan({ cls: 'dp-dot is-note' });
