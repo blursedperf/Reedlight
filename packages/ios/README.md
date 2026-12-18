@@ -31,12 +31,12 @@ npm run shots:ios -w @reedlight/ios     # macOS: the iPhone's screenshots, compa
                                     #  Reedlight/build/shots --platform ios --update)
 ```
 
-The app icon is rendered from `docs/design/app-icon-source.jpeg`, with the desktop icon, by `scripts/app-icon.swift`:
+The app icon is rendered from `docs/design/app-icon-source.png` (drawn from `app-icon.svg`), with the desktop icon, by `scripts/app-icon.swift`:
 full-bleed and opaque here (iOS rounds the corners itself; App Store icons must have no alpha). From the repo root:
 
 ```bash
-swift scripts/app-icon.swift docs/design/app-icon-source.jpeg \
-  packages/ios/Reedlight/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png packages/app/packaging/icon.png
+swift scripts/app-icon.swift docs/design/app-icon-source.png \
+  packages/ios/Reedlight/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png packages/app/packaging/icon.png 0,0,1024
 ```
 
 Two more images come from the same source, each by its own script (the command is at the top of each):

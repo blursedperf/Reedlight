@@ -1,10 +1,10 @@
-// Renders the app icons from docs/design/app-icon-source.jpeg (glowing aqua-teal reeds and cattails rising from calm
-// marsh water on a deep nocturnal teal ground):
-//   swift scripts/app-icon.swift docs/design/app-icon-source.jpeg \
-//     packages/ios/Reedlight/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png packages/app/packaging/icon.png 191,190,640 0.45,0.85
-// The 640 px crop zooms in on the reeds and water (544 px square, centred, in the source) so they fill about 85% of the
-// tile, as Apple's own icons fill theirs; with the full source they took up half of it, and with a 770 px crop 70%,
-// and the icon looked smaller than its neighbours in the Dock and on the Home Screen. "0.45,0.85" brightens it.
+// Renders the app icons from docs/design/app-icon-source.png (two bright green reeds on black; it is
+// docs/design/app-icon.svg drawn at 1024 px, with `qlmanage -t -s 1024 -o <dir> docs/design/app-icon.svg`):
+//   swift scripts/app-icon.swift docs/design/app-icon-source.png \
+//     packages/ios/Reedlight/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png packages/app/packaging/icon.png 0,0,1024
+// The drawing already sizes the reeds for the tile (about 80% of its height), so the whole source is used. The
+// website's favicon.png (64 px) and logo.png (256 px) are the desktop icon made smaller, and apple-touch-icon.png
+// (180 px) the iOS one (`sips -z`).
 // The iOS icon is full-bleed and opaque (iOS rounds the corners; App Store icons have no alpha). The desktop icon
 // is an 896 px rounded square with a soft shadow on a 1024 px transparent canvas. An optional fourth argument
 // "x,y,size" sets the square crop of the source (top-left origin); by default the full centred square is used.

@@ -202,7 +202,7 @@ What each thing is called is in [docs/names.md](../names.md); the rename history
 
 **Icons:**
 
-- Both icons come from `docs/design/app-icon-source.jpeg` (the reeds), rendered by
+- Both icons come from `docs/design/app-icon-source.png` (the reeds), rendered by
   `scripts/app-icon.swift`: `packages/app/packaging/icon.png` (rounded, transparent corners) and the full-bleed,
   opaque 1024 px App Store icon in the Xcode asset catalogue (iOS applies its own mask).
 

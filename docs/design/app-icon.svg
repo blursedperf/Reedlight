@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+	<!-- Reedlight's icon: two bright green reeds on black. The source for every app icon and the website's
+	     (scripts/app-icon.swift, scripts/app-icon-windows.swift; the commands are at the top of each). Bold enough to
+	     read at 16 px: stems 40 px, heads 96 px across. -->
+	<rect width="1024" height="1024" fill="#000000"/>
+	<!-- Centred: the reeds span x 324 to 740 and y 50 to 888 as drawn. -->
+	<g fill="none" stroke="#3ee05f" stroke-linecap="round" transform="translate(512 512) scale(0.92) translate(-532 -469)">
+		<!-- The taller reed, leaning a little left: its stem, its seed head, and the tip above it. -->
+		<path d="M 492 868 C 488 700 470 520 418 346" stroke-width="40"/>
+		<path d="M 418 346 L 376 182" stroke-width="96"/>
+		<path d="M 364 134 L 346 72" stroke-width="22"/>
+		<!-- The shorter reed, leaning right. -->
+		<path d="M 548 868 C 556 724 586 560 642 432" stroke-width="40"/>
+		<path d="M 642 432 L 690 284" stroke-width="88"/>
+		<path d="M 704 238 L 724 182" stroke-width="22"/>
+	</g>
+</svg>

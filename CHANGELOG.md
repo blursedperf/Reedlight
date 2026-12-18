@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **A new icon: two bright green reeds on black.** On macOS, Windows, Linux, the iPhone and the website. Its source
+  is a drawing, `docs/design/app-icon.svg`, so it stays sharp at every size.
+- **The website wears Reedlight Day.** A deep leaf-green top bar, a spring-green sidebar, green links and buttons, and
+  the search button in the Jetty's walnut and gold; dark mode is Reedlight Night with the icon's green.
 - **Toolbars under the tab bar have room to breathe.** The Daily Planner's, Pomodoro Flashcards' and a new tab's
   buttons stand as far below the tab bar as the tabs stand below the top bar, and the docked Jetty's plank tabs line up
   with them.

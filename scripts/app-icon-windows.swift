@@ -1,5 +1,5 @@
-// Renders the Windows app icon from docs/design/app-icon-source.jpeg (the same reeds mark as the other icons):
-//   swift scripts/app-icon-windows.swift docs/design/app-icon-source.jpeg packages/app/packaging/icon-win.png
+// Renders the Windows app icon from docs/design/app-icon-source.png (the same reeds as the other icons):
+//   swift scripts/app-icon-windows.swift docs/design/app-icon-source.png packages/app/packaging/icon-win.png 0,0,1024
 // Windows shows icons edge to edge (taskbar, Start menu, desktop, at 16 to 256 px), so the macOS-style icon, an 896 px
 // rounded square with a margin and a shadow, looked small there. This one fills the 1024 px canvas, with small
 // rounded corners, and zooms in gently on the reeds and ripples so they still read at 16 to 32 px. An optional third
