@@ -84,7 +84,7 @@
 /* Pointing at a tab that is not shown: a pill of the chrome's own hover step inside it, rounded as the tabs are, clear
    of the strip's line (so it never looks like the shown, connected tab), and the dividers either side of it give way. */
 .workspace-tab-header:hover:not(.is-active) { color: var(--text-normal); }
-.workspace-tab-header:hover:not(.is-active)::after {
+.workspace-tab-header:hover:not(.is-active)::after, .workspace-tab-header-new-tab:hover::after {
 	/* Just inside where the shown tab's frame would be: 2px in from its top and sides, and clear of the strip's line. */
 	content: ''; position: absolute; inset: 2px 2px calc(var(--border-width) + 2px); z-index: 0; pointer-events: none;
 	background: var(--rl-chrome-hover); border-radius: var(--radius-m);
@@ -139,7 +139,19 @@ body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-con
 @keyframes tab-out { from { opacity: 1; } to { opacity: 0; min-width: 0; max-width: 0; padding-left: 0; padding-right: 0; } }
 .workspace-tab-header-inner-close-button .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .workspace-tab-header.is-pinned .workspace-tab-header-inner-close-button { color: var(--rl-blue-text); }
-.workspace-tab-header-new-tab { align-self: center; margin: 0 var(--space-1); }
+/* New tab (+): drawn as a tab that is not shown, square: the same height on the strip's line, the same divider
+   beside a tab that is not shown, and the same hover shape (above). */
+.workspace-tab-header-new-tab {
+	position: relative; align-self: flex-end; flex-shrink: 0; margin: 0 var(--space-1) 0 0; padding: 0;
+	width: calc(var(--header-band) - var(--space-1)); height: calc(var(--header-band) - var(--space-1));
+	color: var(--text-muted); background: transparent; border-radius: var(--radius-m) var(--radius-m) 0 0;
+}
+.workspace-tab-header-new-tab:hover { color: var(--text-normal); background: transparent; }
+.workspace-tab-header-container-inner:has(> .workspace-tab-header:last-child:not(.is-active)) + .workspace-tab-header-new-tab:not(:hover)::before {
+	content: ''; position: absolute; left: calc(-1 * var(--border-width)); top: var(--space-2); bottom: var(--space-2);
+	width: var(--border-width); background: var(--rl-hairline);
+}
+.workspace-tab-header-new-tab > * { position: relative; z-index: 1; }
 .workspace-tab-header-spacer { flex: 1; }
 
 .workspace-tab-container { flex: 1; position: relative; min-height: 0; }
