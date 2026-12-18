@@ -736,6 +736,15 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 			if (!(await read('2031-01-14')).includes('- [ ] Drag third')) problems.push(`across days in Month: ${JSON.stringify(await read('2031-01-14'))}`);
 			await drag(row('Drag lecture'), () => cell('2031-02-03'));
 			if (!(await read('2031-02-03')).includes('- [ ] Drag lecture')) problems.push(`into next month's days: ${JSON.stringify(await read('2031-02-03'))}`);
+			// The planner is the colour of a note's page.
+			{
+				const body = document.querySelector<HTMLElement>('.dp-body')!;
+				const probe = body.createDiv();
+				probe.style.background = 'var(--rl-bg)';
+				const page = getComputedStyle(probe).backgroundColor;
+				probe.remove();
+				if (getComputedStyle(body).backgroundColor !== page) problems.push(`the planner is ${getComputedStyle(body).backgroundColor}, not the page's ${page}`);
+			}
 		} finally {
 			workspace.detachLeavesOfType('daily-planner-view');
 			await sleep(80);

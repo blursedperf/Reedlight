@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The Daily Planner is white, as note pages are**, rather than tinted; its cards stand out by their lines.
 - **Drag tasks and time blocks in the Daily Planner.** Onto the hours in Day to schedule them, to the quarter hour
   (a faint box shows the time); into the tasks to take a block off the schedule or to put tasks in order; to another
   day in Week or Month; and to next week or another month by holding over ‹ or › until the page turns. Tasks kept in

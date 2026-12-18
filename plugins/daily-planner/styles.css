@@ -387,7 +387,8 @@
 	flex: 1;
 	overflow: auto;
 	padding: var(--setting-pad) var(--space-4) var(--space-8);
-	background: color-mix(in srgb, var(--rl-base0) 45%, var(--rl-bg));
+	/* White, as the note pages are: the cards stand out by their lines. */
+	background: var(--rl-bg);
 	scrollbar-gutter: stable;
 }
 
