@@ -141,7 +141,7 @@ describe('themes', () => {
 		expect(darkChromeAccentVars('nope')).toBeNull();
 	});
 	it('has complete palettes', () => {
-		expect(BUILTIN_PALETTES).toHaveLength(20);
+		expect(BUILTIN_PALETTES).toHaveLength(21);
 		// Optional: heading colours (without them, the accent, magenta, violet, orange, green and teal), a blue for
 		// plugins apart from the accent (without it, the accent), and a chrome colour of its own (without it, worked out), and a Jetty button's colours.
 		const tokens = (vars: Record<string, string>) => Object.keys(vars).filter((k) => !/^(?:h[1-6]-color|color-blue(?:-rgb)?|rl-chrome|rl-jetty-button(?:-fg|-line|-hover|-key|-key-rgb)?)$/.test(k)).sort();
@@ -153,7 +153,7 @@ describe('themes', () => {
 	it('a palette\'s own chrome (Reedlight\'s timber Jetty) is readable and has firm lines', async () => {
 		const { contrastRatio, parseHex } = await import('../src/themes/contrast');
 		const withChrome = BUILTIN_PALETTES.filter((p) => p.chrome);
-		expect(withChrome.map((p) => p.id)).toEqual(['reedlight-night', 'reedlight-day']);
+		expect(withChrome.map((p) => p.id)).toEqual(['reedlight-night', 'reedlight-day', 'reedlight-young']);
 		for (const p of withChrome) {
 			const c = (k: string) => parseHex(p.chrome![k]!)!;
 			const ratio = (a: string, b: string) => contrastRatio(c(a), c(b));

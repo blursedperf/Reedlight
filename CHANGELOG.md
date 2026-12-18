@@ -7,12 +7,17 @@
 - **The Daily Planner opens notes in a looseleaf pane of their own.** The first task or time block you click opens in
   a new looseleaf pane beside the planner; the next ones open as tabs in that pane, and a note already open there comes
   to the front, rather than each click splitting off another pane.
+- **A new Reedlight Day.** The default light palette is now a marsh: pale notes like still water, marsh-green bars
+  and tab strips, blue accents, and an older Jetty of timber weathered grey-brown, with gold. The palette it replaces
+  is kept as **Reedlight Young** (Settings › Appearance). Reedlight Night is unchanged.
 - **Every task state shows as a box in live preview and reading view.** `- [/]` (under way), `- [-]` (cancelled),
   `- [>]`, `- [<]`, `- [!]`, `- [?]`, `- [*]` and the rest were left as raw text, as only `[ ]` and `[x]` were read as
-  tasks. Each now has a box with its own mark (any other character is drawn as itself), cancelled tasks are struck
-  through like done ones, and a click marks any of them done. AGLC4 pages and exports show ◧ for under way and ⊟ for
+  tasks. Each now has a box with its own mark (any other character is drawn as itself), and cancelled tasks are struck
+  through like done ones. Every state uses the same box, so it no longer shifts up or down as a task is ticked.
+  **A click on a box cycles its state**: to do, done, under way, cancelled, and back to to do (any other state goes
+  to done). AGLC4 pages and exports show ◧ for under way and ⊟ for
   cancelled. In reading view, task text now lines up exactly whatever the box. The Tasks guide lists them.
-  For plugins: `taskState(ch)`, `isPlainTaskState(ch)` and `toggledTaskState(ch)` from `@reedlight/api`; the
+  For plugins: `taskState(ch)`, `nextTaskState(ch)`, `TASK_CYCLE` and `createTaskBox(ch, cls)` from `@reedlight/api`; the
   editor's Markdown parser reads any one-character state as a `Task` with a `TaskMarker`.
 
 ## v2.4.1
