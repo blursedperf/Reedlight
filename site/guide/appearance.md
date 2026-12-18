@@ -13,7 +13,7 @@ computer uses.
 - **Dark**: Reedlight Night (the default: deep blue water, daylight-blue accents, and a Jetty of brown timber with
   gold for what the trove holds), Crisp Dark (luminous aqua-teal on deep slate), Doom One, Doom Vibrant, Dracula, Tokyo Night,
   Gruvbox, Cyberpunk, Retro Terminal, Suit and Tie, Chambers Dark.
-- **Light**: Reedlight Day (the default, the app's own story: white notes, spring-green bars under a vivid leaf-green
+- **Light**: Reedlight Day (the default, the app's own story: white notes, spring-green bars under a deep leaf-green
   header, a green accent, and a Jetty of rich walnut with a sharp gold), Reedlight Young (Reedlight Day as it was until
   2.4: crisp blue notes, deeper blue bars and a Jetty of new brown timber), Crisp Light (pure white editor beside a deep slate-teal
   sidebar and vivid teal accents), Doom One Light, Nord Light, Gruvbox Light, Solarized Light, Tomorrow Day, Suit and Tie Light, Chambers Light.

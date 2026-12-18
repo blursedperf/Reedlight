@@ -921,7 +921,7 @@ export const BUILTIN_PALETTES: Palette[] = [
 		},
 	},
 	{
-		// The app's own story, the default light palette: white notes, fresh spring-green chrome under a vivid leaf-green
+		// The app's own story, the default light palette: white notes, fresh spring-green chrome under a deep leaf-green
 		// header, green for the accent, and a Jetty of rich walnut with a sharp gold.
 		id: "reedlight-day",
 		name: "Reedlight Day",
@@ -940,9 +940,10 @@ export const BUILTIN_PALETTES: Palette[] = [
 			"rl-base8": "#0a1607",
 			"rl-fg": "#10200c",
 			"rl-fg-alt": "#2a4d1f",
-			// Spring-green chrome: tab strips, the bottom bar, the settings list; the window's header a vivid leaf green.
+			// Spring-green chrome: tab strips, the bottom bar, the settings list; the window's header a deep, vivid leaf green
+			// (dark enough that the Mac's green window button stands clear of it).
 			"rl-chrome": "#a9e08a",
-			"rl-header": "#6cc24a",
+			"rl-header": "#1c7430",
 			// The note's name above its text, in a dark green.
 			"rl-title": "#1b4d22",
 			// The Jetty button in the top bar, of the Jetty's walnut, its key in gold.

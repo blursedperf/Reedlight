@@ -598,7 +598,7 @@ function createWindow() {
 		...(frameless ? {
 			titleBarStyle: 'hidden' as const,
 			...(process.platform === 'darwin'
-				? { trafficLightPosition: { x: 12, y: 10 } } // centred in the top bar, on its pill (jetty.css)
+				? { trafficLightPosition: { x: 12, y: 10 } } // centred in the 32px top bar
 				: { titleBarOverlay: { color: '#0e1116', symbolColor: '#d4dce7', height: TITLE_BAR_HEIGHT - 1 } }),
 		} : {}),
 		width: 1280,
@@ -627,11 +627,6 @@ function createWindow() {
 	// Sleep and screen lock: the renderer locks the trove (if that setting is on).
 	const systemLock = () => win?.webContents.send('app:system-lock');
 	powerMonitor.on('suspend', systemLock);
-	// Full screen hides the window buttons: the page drops what it draws behind them.
-	const fullScreen = () => win?.webContents.send('app:full-screen', win.isFullScreen());
-	win.on('enter-full-screen', fullScreen);
-	win.on('leave-full-screen', fullScreen);
-	win.webContents.on('did-finish-load', fullScreen);
 	powerMonitor.on('lock-screen', systemLock);
 	win.on('closed', () => { powerMonitor.off('suspend', systemLock); powerMonitor.off('lock-screen', systemLock); });
 	if (SMOKE) ipcMain.on('smoke:system-lock', systemLock);

@@ -754,14 +754,6 @@ body.is-frameless .jetty-handle {
 }
 body.is-frameless .jetty.is-peek { top: var(--space-8); }
 body.is-frameless.is-darwin .jetty-handle { padding-left: 80px; padding-right: 80px; }
-/* The window buttons sit on a round-ended pill of the Jetty button's own colours, so the green one stands clear of a
-   green bar: its ends share their centres with the outer buttons, 5px clear all round. Gone in full screen, where
-   the buttons hide. */
-body.is-frameless.is-darwin:not(.is-full-screen) .jetty-handle::before {
-	content: ''; position: absolute; left: 7px; top: 50%; width: 62px; height: 22px;
-	transform: translateY(-50%); pointer-events: none; border-radius: 999px;
-	background: var(--rl-jetty-button, var(--rl-bg)); border: var(--border-width) solid var(--rl-jetty-button-line, var(--rl-line));
-}
 body.is-frameless .jetty-handle :is(button, input, a, kbd) { -webkit-app-region: no-drag; }
 /* A narrow window (the phone layout, which has no top bar) still keeps it while the title bar is hidden: an empty strip
    that moves the window and keeps the notes clear of the window buttons. The Jetty button is at the bottom there. */
