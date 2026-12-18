@@ -82,7 +82,7 @@ through them. Inside a plank, **↑ ↓** move and **Enter** acts, as with resul
 
 | Plank | What it holds |
 |---|---|
-| **Trove** | Pinned and recent notes, then the whole trove as a tree of files and folders; its name opens the trove menu. See [Troves](./troves#the-trove-plank). |
+| **Trove** | Pinned notes, recent ones (folded), then the whole trove as a tree of files and folders; its name opens the trove menu. See [Troves](./troves#the-trove-plank). |
 | **Layout** | Ready-made and saved pane layouts. See [Panes](./panes). |
 | **Outline** | The note's headings. Enter jumps to one; **⌥↑ ↓** moves a section, **⌥← →** changes its level. (Hidden by default in Generic; show it anytime.) |
 | **Tasks** | Every checkbox task in the trove, by when it is due (Tasks plugin, on in new troves). See [Tasks](./tasks). |
@@ -107,5 +107,6 @@ elements into a new order instead.
 
 ## Drag and drop
 
-Drag a file or folder in a file tree onto a folder to move it there (links to it are updated). Drag a note, PDF or
+Drag a file or folder in a file tree onto a folder, or onto the files listed under an open folder, to move it there
+(links to it are updated); the folder and its list light up to show where it will go. Drag a note, PDF or
 recording from the Jetty into a note to link or embed it.

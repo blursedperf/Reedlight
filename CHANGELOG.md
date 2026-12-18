@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **The Trove plank is quicker to find your way around.** Recent notes are folded into one row (Enter or a click shows
+  them); the trove's name shows a **Menu** button, so it is clear it opens the trove menu; and folders in Files stay
+  open or closed as you left them, rather than opening to follow the note you are in (*Show in Trove* still opens the
+  way to it).
+- **Drop a file anywhere in an open folder to move it there.** Dragging a file or folder over the files listed under
+  an open folder moves it into that folder, as dropping on the folder's own row does; the folder and its list light
+  up, and only the innermost one.
+
 ## v2.4.0
 
 - **The Trove plank is your notes and files.** Pinned and recent notes, then every file and folder. The trove's name at

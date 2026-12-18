@@ -90,10 +90,12 @@ Other sync services that keep a folder in step (Syncthing, Dropbox, OneDrive) wo
 
 The **Trove** plank (**⌘1**, the first plank in every layout) is your notes and files:
 
-- **The trove's name** at the top, with how many notes and folders it holds. Click it, or press **Enter** on it,
-  for the **trove menu**: switch trove, a new trove, open the trove folder, refresh, locking, arranging the planks,
+- **The trove's name** at the top, with how many notes and folders it holds and a **Menu** button. Click it, or
+  press **Enter** on it, for the **trove menu**: switch trove, a new trove, open the trove folder, refresh, locking, arranging the planks,
   and settings. The trove's name at the bottom left of the window opens the same menu.
-- **Pinned** notes (pin one with **→** on it, or *Pin in Trove*), then the few you opened **Recent**ly.
+- **Pinned** notes (pin one with **→** on it, or *Pin in Trove*).
+- **Recent**: the few notes you opened last, folded away. Click it, or press **Enter** on it, to show them; again
+  to fold them.
 - **Files**: every file and folder, below.
 
 ![The Trove plank, opened to the folder of a locked note](/screenshots/37-trove-locked-note.png){.shot}
@@ -103,5 +105,7 @@ The header of each note shows the folders it is in; clicking one opens Trove ›
 ## Trove › Files
 
 The **Trove** plank shows every file and folder as a tree, with an icon for each kind (note, PDF, recording,
-picture). **N** and **F** make a note or folder where you are; drag a file or folder onto another folder to move it,
-and every link to it is updated.
+picture). Folders open and close only when you open or close them (click, or **Enter**), so the tree is where you
+left it each time you come back; *Show in Trove* and a note's header open the way to a note. **N** and **F** make a
+note or folder where you are. Drag a file or folder onto a folder, or anywhere on an open folder's list of files, to
+move it there, and every link to it is updated.
