@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.4.1
 
 - **The Trove plank is quicker to find your way around.** Recent notes are folded into one row (Enter or a click shows
   them); the trove's name shows a **Menu** button, so it is clear it opens the trove menu; and folders in Files stay
