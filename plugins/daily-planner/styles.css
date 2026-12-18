@@ -823,6 +823,12 @@
 	border-color: transparent;
 }
 
+/* Nor does it shrink when pressed (base.css's press): a full-width line of text scaled about its middle slid to the
+   right before its note opened. */
+.dp-view .dp-task-link:active {
+	transform: none;
+}
+
 .dp-task-row.is-done .dp-task-link {
 	text-decoration: line-through;
 	color: var(--rl-text-muted);
