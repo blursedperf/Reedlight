@@ -17,6 +17,9 @@ export class WorkspaceTabs extends WorkspaceItem {
 	contentEl: HTMLElement;
 	override parent: WorkspaceSplit | null = null;
 	private tabsObserver: ResizeObserver;
+	/** Looseleaf's sideways scrollbar, drawn over the foot of the pages and spines rather than below them. */
+	private stackBarEl!: HTMLElement;
+	private stackThumbEl!: HTMLElement;
 
 	/** Always false: there are no sidebar tab groups (kept for plugins that check). */
 	readonly sidebar = false;
@@ -62,6 +65,7 @@ export class WorkspaceTabs extends WorkspaceItem {
 		this.contentEl = this.containerEl.createDiv({ cls: 'workspace-tab-container' });
 		this.tabsObserver.observe(this.contentEl);
 		this.contentEl.addEventListener('scroll', () => this.updateStackInsets(), { passive: true });
+		this.buildStackBar();
 		// The empty part of the tab bar (a tab has a menu of its own).
 		this.headerEl.addEventListener('contextmenu', (e) => {
 			if ((e.target as HTMLElement).closest('.workspace-tab-header')) return;
@@ -174,6 +178,7 @@ export class WorkspaceTabs extends WorkspaceItem {
 	 * that is not folded (those before it are folded spines); on the right it ends where the spines folded there begin.
 	 */
 	updateStackInsets(): void {
+		this.updateStackBar();
 		const strip = this.headerEl.style;
 		if (!this.stacked || !this.children.length) {
 			strip.removeProperty('--stack-inset-start');
@@ -193,6 +198,58 @@ export class WorkspaceTabs extends WorkspaceItem {
 		const end = last < rects.length - 1 ? Math.max(0, box.right - rects[last + 1]!.left) : 0;
 		strip.setProperty('--stack-inset-start', `${Math.round(start)}px`);
 		strip.setProperty('--stack-inset-end', `${Math.round(end)}px`);
+	}
+
+	/**
+	 * The pages' own scrollbar is hidden (it took a strip off the foot of every spine); this one lies over that strip
+	 * instead: a thumb to drag, and a click beside it moves a page's width.
+	 */
+	private buildStackBar(): void {
+		this.stackBarEl = this.containerEl.createDiv({ cls: 'workspace-stack-scrollbar', attr: { 'aria-hidden': 'true' } });
+		this.stackThumbEl = this.stackBarEl.createDiv({ cls: 'workspace-stack-scrollbar-thumb' });
+		const s = this.contentEl;
+		this.stackThumbEl.addEventListener('pointerdown', (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			const thumb = this.stackThumbEl;
+			thumb.setPointerCapture(e.pointerId);
+			thumb.addClass('is-dragging');
+			const startX = e.clientX;
+			const startLeft = s.scrollLeft;
+			const track = this.stackBarEl.clientWidth - thumb.offsetWidth;
+			const range = s.scrollWidth - s.clientWidth;
+			const move = (ev: PointerEvent) => { if (track > 0) s.scrollLeft = startLeft + ((ev.clientX - startX) / track) * range; };
+			const up = () => {
+				thumb.removeClass('is-dragging');
+				thumb.removeEventListener('pointermove', move);
+				thumb.removeEventListener('pointerup', up);
+				thumb.removeEventListener('pointercancel', up);
+			};
+			thumb.addEventListener('pointermove', move);
+			thumb.addEventListener('pointerup', up);
+			thumb.addEventListener('pointercancel', up);
+		});
+		this.stackBarEl.addEventListener('pointerdown', (e) => {
+			if (e.target !== this.stackBarEl) return;
+			e.preventDefault();
+			const thumb = this.stackThumbEl.getBoundingClientRect();
+			const page = Math.max(40, s.clientWidth * 0.8);
+			s.scrollBy({ left: e.clientX < thumb.left ? -page : page, behavior: motionOK() ? 'smooth' : 'auto' });
+		});
+	}
+
+	private updateStackBar(): void {
+		const bar = this.stackBarEl;
+		if (!bar) return;
+		const s = this.contentEl;
+		const over = this.stacked && s.scrollWidth - s.clientWidth > 1;
+		bar.toggleClass('is-shown', over);
+		if (!over) return;
+		const track = bar.clientWidth;
+		const width = Math.max(32, (s.clientWidth / s.scrollWidth) * track);
+		const left = (s.scrollLeft / (s.scrollWidth - s.clientWidth)) * (track - width);
+		this.stackThumbEl.style.width = `${Math.round(width)}px`;
+		this.stackThumbEl.style.transform = `translateX(${Math.round(left)}px)`;
 	}
 
 	removeChild(leaf: WorkspaceLeaf): void {
@@ -287,6 +344,7 @@ export class WorkspaceTabs extends WorkspaceItem {
 		});
 		if (this.stacked) this.revealStacked(leaf);
 		else this.revealTab(leaf);
+		this.updateStackBar();
 		if (leaf.view) leaf.view.onResize();
 	}
 

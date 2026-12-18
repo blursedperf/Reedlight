@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Looseleaf's sideways scrollbar lies over the foot of the pages.** The spines and pages now reach the bottom of
+  the pane, with a thin scrollbar drawn over them (drag it, or click beside it to move a page), rather than a strip
+  that cut off the bottom of every spine.
+
 ## v2.5.0
 
 - **Pointing at a task in the Daily Planner is calm.** Its row lights up once, quietly; the text no longer gets a

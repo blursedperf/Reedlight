@@ -745,7 +745,20 @@ body.is-dragging-table-part, body.is-dragging-table-part * { cursor: grabbing !i
    The tab strip, when Settings keeps it (layout.css), brings a sheet forward and slides it into view (selectTab,
    revealStacked). */
 .workspace-tabs.mod-stacked { --stack-width: min(44rem, 85%); --spine-width: var(--space-8); }
-.workspace-tabs.mod-stacked .workspace-tab-container { display: flex; overflow-x: auto; overflow-y: hidden; }
+.workspace-tabs.mod-stacked .workspace-tab-container { display: flex; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.workspace-tabs.mod-stacked .workspace-tab-container::-webkit-scrollbar { display: none; }
+/* Its scrollbar, drawn over the foot of the pages and spines (WorkspaceTabs.buildStackBar) rather than taking a strip
+   below them; the thumb looks as the app's other scrollbars do. */
+.workspace-tabs.mod-stacked { position: relative; }
+.workspace-stack-scrollbar { display: none; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; z-index: 3; }
+.workspace-tabs.mod-stacked > .workspace-stack-scrollbar.is-shown { display: block; }
+.is-compact .workspace-tabs.mod-stacked > .workspace-stack-scrollbar.is-shown { display: none; }
+.workspace-stack-scrollbar-thumb {
+	position: absolute; left: 0; top: 2px; bottom: 2px; border-radius: 999px;
+	background: color-mix(in srgb, var(--rl-border-strong) 36%, transparent);
+}
+.workspace-stack-scrollbar:hover .workspace-stack-scrollbar-thumb { background: color-mix(in srgb, var(--rl-border-strong) 72%, transparent); }
+.workspace-stack-scrollbar-thumb.is-dragging { background: var(--rl-blue); }
 .workspace-tabs.mod-stacked .workspace-tab-container > .workspace-leaf {
 	display: flex; flex: 1 0 var(--stack-width); flex-direction: row; position: sticky;
 	left: calc(var(--stack-before) * var(--spine-width));

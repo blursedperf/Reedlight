@@ -854,6 +854,27 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 			const r = last.containerEl.getBoundingClientRect();
 			if (r.left < box.left - 1 || r.right > box.right + 1) problems.push(`the picked looseleaf tab is not fully shown (${Math.round(r.left - box.left)}..${Math.round(r.right - box.left)} of ${Math.round(box.width)})`);
 		}
+		// The sideways scrollbar lies over the foot of the pages: the spines reach the bottom of the pane, and the bar,
+		// shown while the pages do not fit, sits over them and follows the scroll.
+		{
+			const box = tabs.contentEl.getBoundingClientRect();
+			const spine = tabs.children[0]!.containerEl.querySelector<HTMLElement>('.workspace-leaf-spine')!.getBoundingClientRect();
+			if (Math.abs(spine.bottom - box.bottom) > 1 || tabs.contentEl.clientHeight !== tabs.contentEl.offsetHeight) problems.push(`a spine stops ${Math.round(box.bottom - spine.bottom)}px short of the pane's foot (scrollbar strip ${tabs.contentEl.offsetHeight - tabs.contentEl.clientHeight}px)`);
+			const bar = tabs.containerEl.querySelector<HTMLElement>(':scope > .workspace-stack-scrollbar');
+			const fits = tabs.contentEl.scrollWidth - tabs.contentEl.clientWidth <= 1;
+			if (!fits) {
+				const b = bar?.getBoundingClientRect();
+				if (!b || !b.height || Math.abs(b.bottom - box.bottom) > 1) problems.push(`the looseleaf scrollbar is not over the foot of the pages (${b ? Math.round(b.bottom - box.bottom) : 'none'})`);
+				const thumb = bar?.querySelector<HTMLElement>('.workspace-stack-scrollbar-thumb');
+				tabs.contentEl.scrollLeft = 0;
+				await sleep(50);
+				const x0 = thumb?.getBoundingClientRect().left ?? 0;
+				tabs.contentEl.scrollLeft = tabs.contentEl.scrollWidth;
+				await sleep(50);
+				const x1 = thumb?.getBoundingClientRect().left ?? 0;
+				if (!(x1 > x0 + 4)) problems.push(`the looseleaf scrollbar's thumb did not follow the scroll (${Math.round(x0)} → ${Math.round(x1)})`);
+			}
+		}
 		// The spines are the tabs: the tab strip is hidden while looseleaf, unless Settings keeps it.
 		if (tabs.tabsEl.getClientRects().length) problems.push('the tab strip shows while looseleaf with Tab strip in looseleaf tabs off');
 		// Kept (Settings → Tab strip in looseleaf tabs), it has a tab for each sheet: picking one there brings its sheet
