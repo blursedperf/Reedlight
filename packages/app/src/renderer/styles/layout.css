@@ -99,15 +99,16 @@
 	border-color: var(--rl-line);
 }
 /* Its feet: at each bottom corner, a curve of the same radius as its top corners, turned the other way, so the tab
-   flows into the note below. Each is a square outside the tab's frame: the strip's colour inside the curve, the
-   frame's line along it, and the note's colour outside it (over the strip's line). */
+   flows into the note below. Each is a square over the last stretch of the frame's side and just beyond it: the
+   strip's colour inside the curve, the frame's line along it (taking over from the straight side, which it covers),
+   and the note's colour outside it (over the strip's line). */
 .workspace-tab-header.is-active::before, .workspace-tab-header.is-active::after {
 	content: ''; position: absolute; bottom: 0; width: var(--radius-m); height: var(--radius-m); pointer-events: none;
 	--tab-foot: transparent calc(var(--radius-m) - var(--border-width) - 0.5px), var(--rl-line) calc(var(--radius-m) - var(--border-width)),
 		var(--rl-line) calc(var(--radius-m) - 0.5px), var(--rl-bg) var(--radius-m);
 }
-.workspace-tab-header.is-active::before { left: calc(-1 * (var(--radius-m) + var(--border-width))); background: radial-gradient(circle at 0 0, var(--tab-foot)); }
-.workspace-tab-header.is-active::after { right: calc(-1 * (var(--radius-m) + var(--border-width))); background: radial-gradient(circle at 100% 0, var(--tab-foot)); }
+.workspace-tab-header.is-active::before { left: calc(-1 * var(--radius-m)); background: radial-gradient(circle at 0 0, var(--tab-foot)); }
+.workspace-tab-header.is-active::after { right: calc(-1 * var(--radius-m)); background: radial-gradient(circle at 100% 0, var(--tab-foot)); }
 .workspace-tab-header.is-active .workspace-tab-header-inner-icon { color: var(--rl-blue-text); }
 /* The panes you are not in step back: their tabs and header line in fainter text, the shown tab's accent gone. */
 .workspace-tabs:not(.mod-active) .workspace-tab-header { color: var(--text-faint); }
