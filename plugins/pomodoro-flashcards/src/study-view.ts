@@ -18,9 +18,8 @@ import { PomodoroTimer } from "./pomodoro";
 /** Fills a button with an Obsidian icon and an optional label, so controls match the app's own. */
 function setIconLabel(el: HTMLElement, icon: string, label?: string): void {
 	el.empty();
-	el.addClass("pomo-fc-has-icon");
-	setIcon(el.createSpan({ cls: "pomo-fc-btn-icon" }), icon);
-	if (label) el.createSpan({ cls: "pomo-fc-btn-label", text: label });
+	setIcon(el.createSpan({ cls: "toolbar-button-icon" }), icon);
+	if (label) el.createSpan({ cls: "toolbar-button-label", text: label });
 }
 import { makeOfflineMarkdown } from "./offline";
 import { CreateFlashcardModal } from "./create-card-modal";
@@ -218,7 +217,7 @@ export class FlashcardStudyView extends ItemView {
 			cls: "pomo-fc-banner-controls",
 		});
 		this.timerToggleBtnEl = pomoControls.createEl("button", {
-			cls: "pomo-fc-btn pomo-fc-btn-primary",
+			cls: "pomo-fc-btn toolbar-button mod-cta",
 			text: "Start",
 		});
 		this.timerToggleBtnEl.addEventListener("click", () => {
@@ -226,7 +225,7 @@ export class FlashcardStudyView extends ItemView {
 		});
 
 		const skipBtn = pomoControls.createEl("button", {
-			cls: "pomo-fc-btn",
+			cls: "pomo-fc-btn toolbar-button",
 			attr: { title: "Skip to next Pomodoro phase", "aria-label": "Skip phase" },
 		});
 		setIconLabel(skipBtn, "skip-forward", "Skip");
@@ -235,7 +234,7 @@ export class FlashcardStudyView extends ItemView {
 		});
 
 		this.bannerToggleBtnEl = pomoControls.createEl("button", {
-			cls: "pomo-fc-btn pomo-fc-banner-toggle-btn",
+			cls: "pomo-fc-btn toolbar-button is-icon-only pomo-fc-banner-toggle-btn",
 			attr: {
 				title: "Toggle timer options and statistics",
 				"aria-label": "Toggle timer options and statistics",
@@ -440,6 +439,8 @@ export class FlashcardStudyView extends ItemView {
 			this.timerToggleBtnEl.textContent = state.isRunning ? "Pause" : "Start";
 			this.timerToggleBtnEl.toggleClass("is-running", state.isRunning);
 		}
+		// Running: the timer's box takes the highlight the planner gives today.
+		this.bannerEl?.toggleClass("is-running", state.isRunning);
 
 		if (this.timerRingCircleEl) {
 			const fraction =
@@ -504,7 +505,7 @@ export class FlashcardStudyView extends ItemView {
 
 			const btnRow = breakCard.createDiv({ cls: "pomo-fc-empty-actions" });
 			const startWorkBtn = btnRow.createEl("button", {
-				cls: "pomo-fc-btn pomo-fc-btn-primary",
+				cls: "pomo-fc-btn mod-cta",
 				text: "Start focus session now",
 			});
 			startWorkBtn.addEventListener("click", () => {
@@ -556,7 +557,7 @@ export class FlashcardStudyView extends ItemView {
 			});
 			if (totalInScope > 0 && this.studyMode === "due") {
 				const cramBtn = emptyActions.createEl("button", {
-					cls: "pomo-fc-btn pomo-fc-btn-primary",
+					cls: "pomo-fc-btn mod-cta",
 					text: `Cram all cards (${totalInScope})`,
 				});
 				cramBtn.addEventListener("click", () => {
@@ -682,7 +683,7 @@ export class FlashcardStudyView extends ItemView {
 			// Show Answer Button
 			const revealFooter = cardEl.createDiv({ cls: "pomo-fc-card-footer" });
 			const showAnswerBtn = revealFooter.createEl("button", {
-				cls: "pomo-fc-btn pomo-fc-btn-primary pomo-fc-show-answer-btn",
+				cls: "pomo-fc-btn mod-cta pomo-fc-show-answer-btn",
 				text: "Show answer",
 			});
 			if (!Platform.isMobile) keycap(showAnswerBtn, "Space");

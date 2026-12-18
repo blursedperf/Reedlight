@@ -83,6 +83,8 @@ button.mod-icon { padding: 0 var(--space-2); }
 }
 /* Beside a label (a button, the empty pane's actions): a little apart from it. */
 button > .keycap { margin-left: var(--space-2); }
+/* A key on an accent button, in the button's own colours. */
+button.mod-cta > .keycap { color: inherit; background: transparent; border-color: currentColor; box-shadow: none; opacity: 0.8; }
 
 input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="date"], input[type="time"], input:not([type]), textarea, select {
 	height: var(--control-h);

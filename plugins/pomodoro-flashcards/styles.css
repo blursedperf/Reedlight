@@ -57,16 +57,20 @@ body.is-touch {
    1. The timer
    -------------------------------------------------------------------------- */
 
+/* A box as the Daily Planner's columns are; running, it takes the highlight the planner gives today. */
 .pomo-fc-banner {
 	display: flex;
 	flex-direction: column;
 	gap: var(--pomo-gap);
 	padding: var(--pomo-pad) var(--pomo-pad-x);
-	background-color: var(--rl-bg-alt);
+	background-color: var(--rl-bg);
 	border: var(--border-width) solid var(--rl-border-subtle);
-	border-left: 4px solid var(--pomo-phase-accent);
-	border-radius: var(--radius-l);
+	border-radius: var(--radius-m);
 	box-shadow: var(--rl-shadow-sm);
+}
+.pomo-fc-banner.is-running {
+	border-color: var(--rl-blue);
+	box-shadow: var(--rl-selected-ring), var(--rl-shadow-sm);
 }
 
 .pomo-fc-banner-main-row {
@@ -155,11 +159,6 @@ body.is-touch {
 	flex-shrink: 0;
 }
 
-.pomo-fc-banner-toggle-btn {
-	padding: 0 var(--space-2);
-	color: var(--rl-text-muted);
-}
-
 .pomo-fc-banner-expandable {
 	display: flex;
 	align-items: center;
@@ -199,42 +198,8 @@ body.is-touch {
 	color: var(--rl-text-muted);
 }
 
-.pomo-fc-btn {
-	cursor: var(--cursor);
-	height: var(--control-h);
-	padding: 0 var(--space-3);
-	border-radius: var(--radius-m);
-	font-size: var(--text-md);
-	font-weight: var(--font-medium, 500);
-}
-@media (prefers-reduced-motion: no-preference) {
-	.pomo-fc-btn { transition: background-color 0.15s ease, transform 0.08s ease; }
-	.pomo-fc-btn:active { transform: scale(0.97); }
-}
-
-/* Buttons and pills with an icon line the icon up with their label. */
-.pomo-fc-has-icon {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: var(--space-2);
-}
-
-.pomo-fc-btn-icon {
-	display: inline-flex;
-	--icon-size: var(--icon-md);
-}
-
-/* button.pomo-fc-btn.pomo-fc-btn-primary (0,2,1) outranks the core button and button:hover rules */
-button.pomo-fc-btn.pomo-fc-btn-primary {
-	background-color: var(--pomo-phase-accent);
-	color: var(--rl-on-accent);
-	border-color: transparent;
-}
-
-.pomo-fc-btn-primary:hover {
-	background-color: color-mix(in srgb, var(--pomo-phase-accent) 85%, black);
-}
+/* The view's buttons are the app's (button, button.mod-cta, and the shared .toolbar-button beside the timer, as in the
+   Daily Planner): .pomo-fc-btn only places them. */
 
 /* --------------------------------------------------------------------------
    2. Deck and mode
@@ -270,9 +235,9 @@ button.pomo-fc-btn.pomo-fc-btn-primary {
 	min-height: 0;
 	display: flex;
 	flex-direction: column;
-	background-color: var(--rl-bg-alt);
+	background-color: var(--rl-bg);
 	border: var(--border-width) solid var(--rl-border-subtle);
-	border-radius: var(--radius-xl);
+	border-radius: var(--radius-m);
 	box-shadow: var(--rl-shadow-sm);
 	padding: var(--pomo-pad) var(--pomo-pad-x);
 	gap: var(--pomo-pad);
@@ -459,11 +424,12 @@ button.pomo-fc-btn.pomo-fc-btn-primary {
 	min-height: var(--pomo-big-h);
 	border-radius: var(--radius-m);
 	cursor: var(--cursor);
-	border: var(--border-width) solid var(--rl-border-subtle);
-	background: var(--rl-bg);
+	/* Filled and framed as the app's buttons are, with their hover; each keeps its coloured foot. */
+	border: var(--border-width) solid var(--rl-line);
+	background: var(--rl-chrome);
 }
 .pomo-fc-rate-btn:hover {
-	background: var(--rl-hover);
+	background: var(--rl-chrome-hover);
 	border-color: var(--rl-border-strong);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -488,14 +454,6 @@ button.pomo-fc-btn.pomo-fc-btn-primary {
 	font-weight: var(--font-semibold);
 }
 
-/* The key on a primary button: in the button's own colours. */
-.pomo-fc-btn-primary > .keycap {
-	color: inherit;
-	background: transparent;
-	border-color: currentColor;
-	box-shadow: none;
-	opacity: 0.8;
-}
 
 .pomo-fc-rate-again {
 	border-bottom: 3px solid var(--pomo-rate-again);

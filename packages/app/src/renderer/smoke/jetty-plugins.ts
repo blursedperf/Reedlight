@@ -175,6 +175,87 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 		const [a, b] = [sizes.compact!.split(' ').map(parseFloat), sizes.spacious!.split(' ').map(parseFloat)];
 		return a.every((v, i) => v < b[i]!) || `compact ${sizes.compact} (${sizes['compact-vars']}), spacious ${sizes.spacious} (${sizes['spacious-vars']})`;
 	});
+	await check('Pomodoro Flashcards: buttons and highlights as the Daily Planner has them; a drop-down opens the app\'s own list', async () => {
+		const problems: string[] = [];
+		const fc = app.plugins.getPlugin('pomodoro-flashcards') as unknown as { studyDeck(d: string, m: string): Promise<void>; pomodoro: { toggle(): void; getState(): { isRunning: boolean }; setPhase(p: string, run: boolean): void } } | null;
+		if (!fc) return 'not loaded';
+		const note = await vault.create('Smoke look deck.md', '---\ndeck: Smoke look\n---\nLook question :: look answer\n');
+		const type = 'pomodoro-flashcards-study-view';
+		try {
+			await until(async () => { await fc.studyDeck('Smoke look', 'cram'); return !!document.querySelector('.pomo-fc-view-root .pomo-fc-card'); }, 4000);
+			const root = document.querySelector<HTMLElement>('.pomo-fc-view-root')!;
+			// The timer's buttons are the shared ones (Reset's, the planner's); its main actions the theme's accent.
+			const controls = [...root.querySelectorAll<HTMLElement>('.pomo-fc-banner-controls button')];
+			if (controls.length !== 3 || !controls.every((b) => b.hasClass('toolbar-button'))) problems.push(`timer buttons: ${controls.map((b) => b.className).join(' | ')}`);
+			const heights = new Set([...controls, root.querySelector<HTMLElement>('.pomo-fc-reset-btn')!].map((b) => b.offsetHeight));
+			if (heights.size !== 1) problems.push(`timer buttons differ in height: ${[...heights].join(', ')}`);
+			const start = controls[0]!;
+			if (!start.hasClass('mod-cta')) problems.push(`Start is not an accent button: ${start.className}`);
+			const ownPrimary = root.querySelector('.pomo-fc-btn-primary, .pomo-fc-show-answer-btn:not(.mod-cta)');
+			if (ownPrimary) problems.push(`a main action is not an accent button: ${ownPrimary.className}`);
+			fc.pomodoro.setPhase('short-break', false);
+			await sleep(50);
+			const accent = getComputedStyle(document.body).getPropertyValue('--interactive-accent').trim();
+			const startBg = getComputedStyle(start).backgroundColor;
+			const probe = document.body.createDiv();
+			probe.style.color = accent;
+			const want = getComputedStyle(probe).color;
+			probe.remove();
+			if (startBg !== want) problems.push(`Start in a break is ${startBg}, not the accent ${want}`);
+			fc.pomodoro.setPhase('work', false);
+			// Boxes as the planner's: no side stripe; running, the timer's box takes today's highlight.
+			const banner = root.querySelector<HTMLElement>('.pomo-fc-banner')!;
+			const bs = getComputedStyle(banner);
+			if (bs.borderLeftWidth !== bs.borderTopWidth) problems.push(`the timer's box has a side stripe (${bs.borderLeftWidth})`);
+			fc.pomodoro.toggle();
+			await sleep(50);
+			if (!banner.hasClass('is-running') || getComputedStyle(banner).boxShadow === 'none') problems.push('running, the timer\'s box is not highlighted');
+			if (fc.pomodoro.getState().isRunning) fc.pomodoro.toggle();
+			// The deck drop-down: the app's menu under it, the chosen deck ticked and with the keyboard; a choice changes it.
+			const select = document.querySelector<HTMLSelectElement>('.pomo-fc-deck-select')!;
+			const before = select.value;
+			select.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
+			await sleep(30);
+			const menu = document.querySelector<HTMLElement>('.menu.mod-select');
+			const items = [...(menu?.querySelectorAll<HTMLElement>('.menu-item') ?? [])].map((i) => i.textContent);
+			const options = [...select.options].map((o) => o.text);
+			if (!menu) problems.push('no themed list opened');
+			else {
+				if (items.join('|') !== options.join('|')) problems.push(`list ${items.join('|')} is not the options ${options.join('|')}`);
+				const ticked = menu.querySelector('.menu-item.is-checked');
+				if (select.selectedIndex >= 0 ? document.activeElement !== ticked : document.activeElement !== menu.querySelector('.menu-item')) problems.push(`the chosen option does not have the keyboard (${document.activeElement?.className})`);
+				const r = select.getBoundingClientRect(), m = menu.getBoundingClientRect();
+				if (Math.abs(m.left - r.left) > 1 || m.top < r.bottom) problems.push('the list is not under the drop-down');
+				let changed = 0;
+				const onChange = () => { changed++; };
+				select.addEventListener('change', onChange);
+				const other = [...menu.querySelectorAll<HTMLElement>('.menu-item')].find((i) => !i.hasClass('is-checked'));
+				other?.click();
+				await sleep(30);
+				select.removeEventListener('change', onChange);
+				if (select.value === before || changed !== 1) problems.push(`choosing did not change it (value ${select.value}, ${changed} change events)`);
+				if (document.querySelector('.menu.mod-select')) problems.push('the list stayed open');
+				if (document.activeElement !== select) problems.push('the keyboard did not go back to the drop-down');
+			}
+			// From the keyboard: ↓ opens it, Escape leaves it as it was.
+			select.focus();
+			const was = select.value;
+			select.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+			await sleep(30);
+			if (!document.querySelector('.menu.mod-select')) problems.push('↓ did not open the list');
+			window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+			await sleep(30);
+			if (document.querySelector('.menu.mod-select') || select.value !== was) problems.push('Escape did not close the list unchanged');
+		} finally {
+			if (fc.pomodoro.getState().isRunning) fc.pomodoro.toggle();
+			document.querySelector('.menu.mod-select')?.remove();
+			workspace.detachLeavesOfType(type);
+			await until(() => !workspace.getLeavesOfType(type).length, 2000);
+			await sleep(80);
+			await vault.delete(note);
+		}
+		return problems.length === 0 || problems.join('; ');
+	});
 	await check('Bluebook Citations: Whitepages & Bluepages checking, page preview, Table of Authorities, and Word export', async () => {
 		const problems: string[] = [];
 		const ok = await app.plugins.enablePlugin('bluebook-citations');

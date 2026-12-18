@@ -44,7 +44,7 @@ function render(plugin: PomodoroFlashcardsPlugin, el: HTMLElement, ui: JettyPlan
 	// The timer, then what else can be done from here.
 	const bar = el.createDiv({ cls: "jetty-filter", attr: { role: "group", "aria-label": "Focus timer" } });
 	const timer = ui.row(bar, timerText(state), () => { plugin.pomodoro.toggle(); void ui.refresh(); }, {
-		cls: `jetty-chip pomo-fc-plank-timer${state.isRunning ? " is-active" : ""}`,
+		cls: "jetty-chip mod-cta pomo-fc-plank-timer",
 		icon: state.isRunning ? "pause" : "play",
 		label: state.isRunning ? "Pause the timer" : "Start the timer",
 	});

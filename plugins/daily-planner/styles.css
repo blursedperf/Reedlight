@@ -225,15 +225,6 @@
 	}
 }
 
-.jetty-item.jetty-chip.dp-chip-primary {
-	color: var(--rl-blue-text);
-	background: var(--rl-blue-wash);
-}
-
-.jetty-item.jetty-chip.dp-chip-primary .jetty-option-icon {
-	color: var(--rl-blue-text);
-}
-
 .jetty-item.jetty-chip.dp-chip-warn {
 	color: var(--rl-orange-text);
 	background: color-mix(in srgb, var(--rl-orange) 14%, transparent);

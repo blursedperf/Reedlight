@@ -77,7 +77,7 @@ function renderDailyPlank(
 	ui.row(bar, 'Open planner', () => {
 		ui.close();
 		void plugin.activatePlannerView({ date: selected });
-	}, { cls: 'jetty-chip dp-chip-primary', icon: 'calendar-days', label: 'Open Daily Planner in a tab' });
+	}, { cls: 'jetty-chip mod-cta', icon: 'calendar-days', label: 'Open Daily Planner in a tab' });
 
 	ui.row(bar, todayFile ? "Today's note" : 'Create today', (where) => {
 		ui.close();

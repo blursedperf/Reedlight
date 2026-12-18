@@ -493,6 +493,9 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 	background: var(--rl-selected);
 	box-shadow: var(--rl-selected-ring);
 }
+/* A plank's main action (Open planner, the Study timer): in the accent. */
+.jetty-item.jetty-chip.mod-cta { color: var(--rl-blue-text); background: var(--rl-blue-wash); }
+.jetty-item.jetty-chip.mod-cta .jetty-option-icon { color: var(--rl-blue-text); }
 .jetty-form { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-1) var(--tree-pad-x); }
 .jetty-form > .jetty-section-title { position: static; padding: 0; background: none; }
 /* The citation and its buttons stay in view at the plank's foot while the fields above scroll. */
