@@ -297,7 +297,13 @@ export async function runShots(app: App): Promise<void> {
 		await v.setMode('preview');
 		await shot('40-reading-view-lists');
 		await v.setMode('source');
+		const pane = leaf.parent;
 		leaf.detach();
+		await sleep(80);
+		// A new tab: its choices in a row under the tabs, the keyboard on the first.
+		pane?.containerEl.querySelector<HTMLElement>('.workspace-tab-header-new-tab')?.click();
+		await shot('62-new-tab');
+		workspace.activeLeaf?.detach();
 		await app.vault.delete(note);
 	}
 	// Properties edited in place, a hover preview, and the Tasks plank.

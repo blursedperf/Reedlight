@@ -82,7 +82,7 @@ button.mod-icon { padding: 0 var(--space-2); }
 	box-shadow: inset 0 -1px 0 var(--rl-blue-line);
 }
 /* Beside a label (a button, the empty pane's actions): a little apart from it. */
-:is(button, .empty-state-action) > .keycap { margin-left: var(--space-2); }
+button > .keycap { margin-left: var(--space-2); }
 
 input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="date"], input[type="time"], input:not([type]), textarea, select {
 	height: var(--control-h);
@@ -167,7 +167,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 @media (prefers-reduced-motion: no-preference) {
 	button, .clickable-icon, .menu-item, .suggestion-item, .jetty-option, .jetty-item, .jetty-tab, .jetty-pinned-tab, .jetty-prefix,
 	.jetty-handle-button, .status-bar-item, .view-header-crumb, .workspace-leaf-spine, .vertical-tab-nav-item,
-	.welcome-recent-item, .welcome-layout, .metadata-add-button, .open-tabs-item, .empty-state-action,
+	.welcome-recent-item, .welcome-layout, .metadata-add-button, .open-tabs-item,
 	textarea.inline-title, input, textarea, select {
 		transition: background-color 100ms ease-out, color 100ms ease-out, border-color 100ms ease-out, box-shadow 100ms ease-out, transform 80ms ease-out;
 	}

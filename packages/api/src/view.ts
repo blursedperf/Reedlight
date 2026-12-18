@@ -2,7 +2,6 @@ import type { App } from './app';
 import { Component } from './component';
 import { TFile } from './files';
 import { setIcon } from './icons';
-import { keycap } from './keycap';
 import { Toolbar } from './toolbar';
 import type { Menu } from './ui';
 import type { WorkspaceLeaf } from './workspace-leaf';
@@ -181,30 +180,59 @@ export abstract class FileView extends ItemView {
 	onRename(_file: TFile): void { this.leaf.updateHeader(); }
 }
 
-/** An empty pane: "No file is open". */
+/**
+ * An empty pane (a new tab): what to do next is a row of buttons on the line under the tabs, and the keyboard is on
+ * the first of them when the tab opens. ← → move between them, Enter or Space runs one, ↑ goes to the tab.
+ */
 export class EmptyView extends ItemView {
 	getViewType(): string { return 'empty'; }
 	getDisplayText(): string { return 'New tab'; }
 	override getIcon(): string { return 'file'; }
 
+	private buttons: HTMLButtonElement[] = [];
+
 	override async onOpen(): Promise<void> {
+		const bar = this.addToolbar('New tab');
+		const action = (label: string, icon: string, command: string) => {
+			// The command's own hotkey (as changed in Settings › Hotkeys, and named for this system), in the tooltip.
+			const cmd = this.app.commands.findCommand(command);
+			const hotkey = cmd ? this.app.commands.hotkeysFor(cmd)[0] ?? null : null;
+			const b = bar.addButton({ label, icon, hotkey, cls: 'empty-state-action', onClick: () => this.app.commands.executeCommandById(command) });
+			b.addEventListener('keydown', (e) => this.actionKeys(e, b));
+			this.buttons.push(b);
+		};
+		action('New note', 'file-plus', 'app:new-note');
+		action('Go to file', 'search', 'app:quick-switcher');
+		action('Open the Jetty', 'chevron-up', 'app:jetty');
+		action('Close', 'x', 'app:close-tab');
 		this.contentEl.addClass('empty-state');
 		const box = this.contentEl.createDiv({ cls: 'empty-state-container' });
 		box.createDiv({ cls: 'empty-state-title', text: 'No file is open' });
-		const actions = box.createDiv({ cls: 'empty-state-action-list' });
-		const action = (label: string, command: string) => {
-			// The command's own hotkey (as changed in Settings › Hotkeys, and named for this system).
-			const cmd = this.app.commands.findCommand(command);
-			const key = cmd ? this.app.commands.hotkeysFor(cmd)[0] : undefined;
-			const a = actions.createDiv({ cls: 'empty-state-action', text: label, attr: { role: 'button', tabindex: '0' } });
-			if (key) keycap(a, key);
-			a.addEventListener('click', () => this.app.commands.executeCommandById(command));
-			a.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.app.commands.executeCommandById(command); } });
-		};
-		action('New note', 'app:new-note');
-		action('Go to file', 'app:quick-switcher');
-		action('Open the Jetty', 'app:jetty');
-		action('Close', 'app:close-tab');
+	}
+
+	/** ← → between the buttons (round from the last to the first), ↑ to the tab. */
+	private actionKeys(e: KeyboardEvent, b: HTMLButtonElement): void {
+		if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+		const i = this.buttons.indexOf(b), n = this.buttons.length;
+		if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+			e.preventDefault();
+			this.buttons[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n]!.focus();
+		} else if (e.key === 'ArrowUp') {
+			if (focusTab(this.leaf.tabHeaderEl)) e.preventDefault();
+		} else if (e.key === 'ArrowDown') {
+			e.preventDefault();
+		}
+	}
+
+	/**
+	 * The keyboard to the first button (a new tab opens ready to choose), unless something outside the panes has it:
+	 * the Jetty or a dialog open over a tab that has just emptied (its note deleted) keeps the keyboard.
+	 */
+	override focus(): void {
+		const first = this.buttons[0];
+		const now = document.activeElement;
+		if (now && now !== document.body && !now.closest('.workspace-tabs')) return;
+		if (first && shown(first)) first.focus();
 	}
 }
 

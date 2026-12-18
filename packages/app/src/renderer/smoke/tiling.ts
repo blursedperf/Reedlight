@@ -315,6 +315,35 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('new tab: its choices are a row under the tabs, the keyboard on the first; ← → move round them, ↑ to the tab', async () => {
+		const problems: string[] = [];
+		await single();
+		await workspace.getLeaf(false).openFile(essay);
+		const tabs = workspace.rootTabs()[0]!;
+		tabs.headerEl.querySelector<HTMLElement>('.workspace-tab-header-new-tab')!.click();
+		await sleep(120);
+		const leaf = workspace.activeLeaf!;
+		const buttons = [...leaf.containerEl.querySelectorAll<HTMLButtonElement>('.view-header .view-toolbar button.empty-state-action')];
+		const names = buttons.map((b) => b.querySelector('.toolbar-button-label')?.textContent).join(', ');
+		if (leaf.view.getViewType() !== 'empty') problems.push(`the new tab is ${leaf.view.getViewType()}`);
+		if (names !== 'New note, Go to file, Open the Jetty, Close') problems.push(`its row is: ${names}`);
+		const tops = new Set(buttons.map((b) => Math.round(b.getBoundingClientRect().top)));
+		if (tops.size !== 1) problems.push('its choices are not in one row');
+		if (document.activeElement !== buttons[0]) problems.push(`the keyboard is on ${document.activeElement?.className}, not New note`);
+		press('ArrowRight');
+		if (document.activeElement !== buttons[1]) problems.push('→ did not move to Go to file');
+		press('ArrowLeft');
+		press('ArrowLeft');
+		if (document.activeElement !== buttons[3]) problems.push('← from the first did not go round to Close');
+		press('ArrowUp');
+		if (document.activeElement !== leaf.tabHeaderEl) problems.push('↑ did not go to the tab');
+		const count = tabs.children.length;
+		buttons[3]!.click();
+		await sleep(80);
+		if (tabs.children.length !== count - 1) problems.push('Close did not close the tab');
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('tiling commands: split left and up, swap, next pane, pane by number, turn the split, close panes and tabs, saved layouts', async () => {
 		const problems: string[] = [];
 		const run = (id: string) => { if (!app.commands.executeCommandById(id)) problems.push(`${id} did not run`); };

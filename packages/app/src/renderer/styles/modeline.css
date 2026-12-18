@@ -60,9 +60,6 @@ body.is-touch { --status-bar-effective: max(var(--status-h), 36px); }
    a sentence, then what to do). A list with nothing in it: one muted line, .empty-message (the Jetty's
    .jetty-empty and dialogs' .suggestion-empty are the same). Titles take no full stop; sentences do. */
 .empty-message { color: var(--text-muted); font-size: var(--text-sm); }
-.empty-state-action-list { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
-.empty-state-action { padding: var(--space-1) var(--space-3); border-radius: var(--radius-m); color: var(--text-accent); cursor: var(--cursor); font-size: var(--text-md); }
-.empty-state-action:hover { background: var(--rl-hover); }
 .file-info-view { display: flex; align-items: center; justify-content: center; }
 .file-info-image { max-width: 100%; max-height: 100%; object-fit: contain; padding: var(--space-4); }
 
