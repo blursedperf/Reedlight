@@ -5,6 +5,7 @@ import {
 	TAbstractFile,
 	TFile,
 	type WorkspaceLeaf,
+	type WorkspaceTabs,
 	debounce,
 } from '@reedlight/api';
 import { addDays, dateFromDailyNotePath, isoDate } from './dates';
@@ -218,14 +219,38 @@ export default class DailyPlannerPlugin extends Plugin {
 		return file;
 	}
 
-	/** Open any note at a 0-based line number, with the cursor at the end of its text. */
-	public async openFileAtLine(path: string, line: number, where: OpenWhere | 'insert' | 'tab' = 'current'): Promise<void> {
+	/** The looseleaf pane the planner opens notes in, beside it (see `notesLeaf`). */
+	private notesPane: WorkspaceTabs | null = null;
+
+	/**
+	 * Open any note at a 0-based line number, with the cursor at the end of its text. `'notes'` (the planner's own
+	 * clicks) opens it in the planner's looseleaf pane: the first time a new pane to the right, then a tab in it.
+	 */
+	public async openFileAtLine(path: string, line: number, where: OpenWhere | 'insert' | 'tab' | 'notes' = 'current'): Promise<void> {
 		const file = this.app.vault.getAbstractFileByPath(path);
 		if (!(file instanceof TFile)) return;
-		const leaf = this.leafFor(where);
+		const leaf = where === 'notes' ? this.notesLeaf(file) : this.leafFor(where);
 		// At the end of the line's text, ready to add to it (a column past the end is the end), as Tasks does.
 		await leaf.openFile(file, { eState: { line, ch: Number.MAX_SAFE_INTEGER } });
 		this.app.workspace.setActiveLeaf(leaf, { focus: true });
+	}
+
+	/**
+	 * Where the planner opens `file`: its tab in the planner's looseleaf pane if it is open there already (two tasks in
+	 * one daily note share a tab), else a new tab at the end of that pane. With no such pane (never made, or closed),
+	 * a new pane to the right, made looseleaf.
+	 */
+	private notesLeaf(file: TFile): WorkspaceLeaf {
+		const { workspace } = this.app;
+		const pane = this.notesPane;
+		if (pane && pane.children.length && workspace.rootTabs().includes(pane)) {
+			const open = pane.children.find((l) => (l.view as { file?: TFile | null } | undefined)?.file?.path === file.path);
+			return open ?? workspace.createLeafInTabs(pane, pane.children.length);
+		}
+		const leaf = workspace.getLeaf('split', 'vertical');
+		this.notesPane = leaf.parent;
+		this.notesPane?.setStacked(true);
+		return leaf;
 	}
 
 	private leafFor(where: OpenWhere | 'insert' | 'tab'): WorkspaceLeaf {

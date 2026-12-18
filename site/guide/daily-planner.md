@@ -52,6 +52,11 @@ you can do. **Add task or time block** adds one to the chosen day without openin
 - **Week**: the seven days side by side, to plan ahead.
 - **Month**: a calendar, with each day's items and how many are done.
 
+Click a task or time block to open its note, with the cursor at the end of its line. The first one opens in a new
+[looseleaf](./panes#looseleaf-tabs) pane beside the planner; each one after that opens as another tab in the same pane (a note that is
+already open there comes to the front), so the planner stays where it is while you work through the day. Close the
+pane and the next click makes a new one.
+
 The hours shown, the length of a new time block and the first day of the week are in the plugin's settings.
 
 From the keyboard: **← →** go to the previous or next day, week or month, **T** to today, and **D**, **W** and **M**

@@ -307,8 +307,23 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 				const cur = mv?.editor.getCursor();
 				const text = cur ? mv!.editor.getLine(cur.line) : '';
 				if (!cur || !text.includes('Smoke daily task') || cur.ch !== text.length) problems.push(`a task opened with the cursor at ${cur?.line}:${cur?.ch} in "${text}"`);
-				mv?.leaf.detach();
+				// It opened in a new looseleaf pane beside the planner.
+				const pane = mv?.leaf.parent;
+				if (!pane || pane === plannerLeaf?.parent || !pane.stacked) problems.push('a task did not open in a looseleaf pane of its own');
+				// A task in another note opens as a new tab in that pane; one in the same note goes to its tab.
+				const other = 'Planner pane smoke.md';
+				await vault.create(other, '# Planner pane smoke\n\n- [ ] Second note task\n');
+				const plugin = app.plugins.getPlugin('daily-planner') as unknown as { openFileAtLine(p: string, l: number, w: string): Promise<void> } | null;
+				await plugin?.openFileAtLine(other, 2, 'notes');
+				await sleep(120);
+				const second = app.workspace.getActiveViewOfType(MarkdownView);
+				if (second?.file?.path !== other || second.leaf.parent !== pane || pane?.children.length !== 2) problems.push(`a second task opened in ${second?.leaf.parent === pane ? 'the pane' : 'another pane'} (${pane?.children.length} tabs there)`);
+				taskLink.click();
+				await sleep(150);
+				if (pane?.children.length !== 2 || app.workspace.getActiveViewOfType(MarkdownView)?.leaf !== mv?.leaf) problems.push(`the first note's task made another tab (${pane?.children.length})`);
+				for (const l of [...(pane?.children ?? [])]) l.detach();
 				await sleep(80);
+				await vault.delete(vault.getFileByPath(other)!);
 				if (plannerLeaf) app.workspace.setActiveLeaf(plannerLeaf, { focus: true });
 			}
 

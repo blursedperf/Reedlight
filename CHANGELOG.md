@@ -4,6 +4,9 @@
 
 - **Clicking a task in the Daily Planner puts the cursor at the end of its text**, ready to add to it, rather than
   before its "- [ ]" (as the Tasks plank already did). Time blocks open the same way.
+- **The Daily Planner opens notes in a looseleaf pane of their own.** The first task or time block you click opens in
+  a new looseleaf pane beside the planner; the next ones open as tabs in that pane, and a note already open there comes
+  to the front, rather than each click splitting off another pane.
 
 ## v2.4.1
 

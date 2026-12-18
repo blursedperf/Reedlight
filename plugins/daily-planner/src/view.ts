@@ -525,7 +525,7 @@ export class DailyPlannerView extends ItemView {
 			}
 
 			el.title = `${block.start}–${block.end} ${plainTaskText(block.text)} · Click to open in note`;
-			const openBlock = () => { void this.plugin.openFileAtLine(block.path, block.line, 'right'); };
+			const openBlock = () => { void this.plugin.openFileAtLine(block.path, block.line, 'notes'); };
 			el.addEventListener('click', openBlock);
 			el.addEventListener('keydown', (e) => {
 				if (e.key === 'Enter') {
@@ -586,7 +586,7 @@ export class DailyPlannerView extends ItemView {
 		}
 		row.createSpan({ cls: 'dp-time-badge', text: `${block.start}–${block.end}` });
 		const btn = row.createEl('button', { cls: 'dp-task-link', text: plainTaskText(block.text), attr: { type: 'button' } });
-		btn.addEventListener('click', () => { void this.plugin.openFileAtLine(block.path, block.line, 'right'); });
+		btn.addEventListener('click', () => { void this.plugin.openFileAtLine(block.path, block.line, 'notes'); });
 	}
 
 	private renderTasksCard(parent: HTMLElement, summary: ReturnType<DailyPlannerPlugin['store']['getDaySummary']>, today: string): void {
@@ -702,7 +702,7 @@ export class DailyPlannerView extends ItemView {
 			attr: { type: 'button', title: 'Open in note' },
 		});
 		link.addEventListener('click', () => {
-			void this.plugin.openFileAtLine(task.path, task.line, 'right');
+			void this.plugin.openFileAtLine(task.path, task.line, 'notes');
 		});
 
 		const metaParts: string[] = [];
@@ -895,7 +895,7 @@ export class DailyPlannerView extends ItemView {
 				const info = item.createDiv({ cls: 'dp-week-item-body' });
 				info.createSpan({ cls: 'dp-week-time', text: b.start });
 				const btn = info.createEl('button', { cls: 'dp-task-link', text: plainTaskText(b.text), attr: { type: 'button' } });
-				btn.addEventListener('click', () => { void this.plugin.openFileAtLine(b.path, b.line, 'right'); });
+				btn.addEventListener('click', () => { void this.plugin.openFileAtLine(b.path, b.line, 'notes'); });
 			}
 
 			for (const t of [...summary.dailyTasks, ...summary.troveTasks]) {
@@ -907,7 +907,7 @@ export class DailyPlannerView extends ItemView {
 					void this.plugin.store.toggleLine(t.path, t.line, t.raw).then(() => this.plugin.refreshAll());
 				});
 				const btn = item.createEl('button', { cls: 'dp-task-link', text: plainTaskText(t.text), attr: { type: 'button' } });
-				btn.addEventListener('click', () => { void this.plugin.openFileAtLine(t.path, t.line, 'right'); });
+				btn.addEventListener('click', () => { void this.plugin.openFileAtLine(t.path, t.line, 'notes'); });
 			}
 
 			if (!summary.locked) {
