@@ -330,6 +330,11 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		const tops = new Set(buttons.map((b) => Math.round(b.getBoundingClientRect().top)));
 		if (tops.size !== 1) problems.push('its choices are not in one row');
 		if (document.activeElement !== buttons[0]) problems.push(`the keyboard is on ${document.activeElement?.className}, not New note`);
+		// Its buttons stand as far below the tab bar as the tabs stand below the top of their strip.
+		const strip = tabs.headerEl.getBoundingClientRect();
+		const below = buttons[0]!.getBoundingClientRect().top - strip.bottom;
+		const above = leaf.tabHeaderEl.getBoundingClientRect().top - strip.top;
+		if (Math.abs(below - above) > 1) problems.push(`its buttons are ${below}px below the tab bar, the tabs ${above}px below its top`);
 		press('ArrowRight');
 		if (document.activeElement !== buttons[1]) problems.push('→ did not move to Go to file');
 		press('ArrowLeft');

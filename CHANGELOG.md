@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Toolbars under the tab bar have room to breathe.** The Daily Planner's, Pomodoro Flashcards' and a new tab's
+  buttons stand as far below the tab bar as the tabs stand below the top bar, and the docked Jetty's plank tabs line up
+  with them.
 - **The Study plank is now called Flashcards**, after what it lists: your decks and what is due in each, with the
   focus timer. For plugins: its id is `pomodoro-flashcards:flashcards`.
 - **Clicking a task in the Daily Planner puts the cursor at the end of its text**, ready to add to it, rather than

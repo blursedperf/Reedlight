@@ -187,9 +187,10 @@ body.plain-headings.theme-light:not(.light-chrome) :is(.jetty, .jetty-sidebar-ra
 }
 .jetty.is-sidebar .jetty-prefix { height: calc(var(--control-h) - var(--space-1)); padding: 0 var(--space-2); font-size: var(--text-xs); }
 .jetty.is-sidebar input.jetty-input { min-width: 0; height: 100%; font-size: var(--text-md); text-overflow: ellipsis; }
-.jetty.is-sidebar .jetty-tabs { height: var(--subheader-band); flex-shrink: 0; flex-wrap: nowrap; }
+/* Level with the row under the tab bar beside it (.view-header: a band and a space-1), its tabs a space-1 below its top. */
+.jetty.is-sidebar .jetty-tabs { height: calc(var(--subheader-band) + var(--space-1)); flex-shrink: 0; flex-wrap: nowrap; }
 .jetty.is-sidebar .jetty-tabs::-webkit-scrollbar { display: none; }
-.jetty.is-sidebar .jetty-tab { flex-shrink: 0; height: calc(var(--subheader-band) - var(--space-1)); }
+.jetty.is-sidebar .jetty-tab { flex-shrink: 0; height: var(--subheader-band); }
 .jetty.is-sidebar .jetty-tab-key { display: none; }
 .jetty.is-sidebar .jetty-tab:not(.is-active):has(.jetty-tab-icon) { width: var(--control-h); padding: 0; justify-content: center; }
 .jetty.is-sidebar .jetty-tab:not(.is-active):has(.jetty-tab-icon) .jetty-tab-title { display: none; }
@@ -549,7 +550,7 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 
 /* First-run hint under the Jetty handle. */
 .jetty-hint {
-	position: absolute; top: calc(100% + var(--header-band) + var(--subheader-band) + var(--space-2)); left: 50%; translate: -50% 0; z-index: 70;
+	position: absolute; top: calc(100% + var(--header-band) + var(--subheader-band) + var(--space-1) + var(--space-2)); left: 50%; translate: -50% 0; z-index: 70;
 	display: flex; align-items: center; gap: var(--space-1); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
 	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-normal); white-space: nowrap;
 	background: color-mix(in srgb, var(--rl-bg-alt) 94%, transparent); backdrop-filter: blur(12px) saturate(1.15);

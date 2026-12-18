@@ -164,7 +164,9 @@ body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-con
 	display: flex;
 	align-items: center;
 	gap: var(--space-2);
-	height: var(--subheader-band);
+	/* A space-1 taller than the band, so its buttons (a band less 4px) stand that far below the tab bar: as far as the
+	   tabs stand below the top bar. The same in every column, so the rows still line up. */
+	height: calc(var(--subheader-band) + var(--space-1));
 	flex-shrink: 0;
 	padding: 0 var(--space-1) 0 var(--space-3);
 	background: var(--rl-bg);
