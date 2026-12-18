@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.5.0
 
 - **Pointing at a task in the Daily Planner is calm.** Its row lights up once, quietly; the text no longer gets a
   box of its own inside the row or turns blue, and clicking it no longer slides the text to the right before its
