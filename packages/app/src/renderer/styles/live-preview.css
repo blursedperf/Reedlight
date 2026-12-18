@@ -11,6 +11,7 @@
 .cm-lp-task-slot { padding-right: 0.4em; }
 input.cm-lp-task { margin: 0; vertical-align: -1px; accent-color: var(--rl-blue); cursor: var(--cursor); }
 .cm-lp-task-done { color: var(--text-muted); opacity: 0.72; text-decoration: line-through; text-decoration-color: var(--text-faint); }
+span.cm-lp-task { cursor: var(--cursor); }
 .cm-lp-hr { display: inline-block; width: 100%; height: 0; vertical-align: middle; border-top: 1px solid var(--rl-border-strong); }
 .cm-line.cm-lp-quote { border-left: 3px solid var(--rl-blue); padding-left: var(--space-3) !important; color: var(--text-muted); background: rgba(var(--rl-blue-rgb), 0.04); }
 

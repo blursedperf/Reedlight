@@ -274,6 +274,7 @@ export async function runShots(app: App): Promise<void> {
 			'\t\t- A third level',
 			'- [ ] A task still to do, also long enough to wrap onto a second line under its text rather than under its box',
 			'- [x] A task done',
+			'- [/] A task under way', '- [-] A task cancelled', '- [>] A task moved on', '- [!] An important task', '- [?] A question',
 			'', '1. A numbered point',
 			'2. Another, long enough to wrap onto a second line, to show that numbers hang in the margin like bullets do',
 			'\t1. A nested number', '',

@@ -53,6 +53,50 @@ export async function previewChecks(app: App, check: CheckFn): Promise<void> {
 		return ok || `formatted=${formatted} [h=${JSON.stringify(heading)} i=${JSON.stringify(inline)} l=${JSON.stringify(links)} bullets=${bullets} box=${!!box} q=${quote} hr=${rule}] ticked=${ticked} raw=${raw} [${JSON.stringify(inBold)} ${JSON.stringify(inSome)} ${JSON.stringify(headingRaw)}] opened=${opened} source=${source}`;
 	});
 
+	await check('task states: "[/]", "[-]", "[>]" and the rest show as boxes with their mark, in live preview and reading view', async () => {
+		const problems: string[] = [];
+		const file = await vault.create('Task states.md', '# Task states\n\n- [ ] to do\n- [x] done\n- [/] under way\n- [-] cancelled\n- [>] moved on\n- [!] important\n- [q] other\n\nEnd');
+		await workspace.getLeaf(false).openFile(file);
+		const view = workspace.getActiveViewOfType(MarkdownView)!;
+		const cm = view.editor.cm;
+		cm.dispatch({ selection: { anchor: cm.state.doc.length } });
+		await sleep(60);
+		const states = (root: HTMLElement, sel: string) => [...root.querySelectorAll<HTMLElement>(sel)].map((b) => b.dataset.task).join('');
+		const live = states(view.contentEl, '.cm-lp-task');
+		if (live !== ' x/->!q') problems.push(`live preview boxes: "${live}"`);
+		if (view.contentEl.querySelector('.cm-line')?.closest('.cm-content')?.textContent?.includes('[/]')) problems.push('"[/]" still shows as text');
+		const cancelled = [...view.contentEl.querySelectorAll<HTMLElement>('.cm-lp-task-done')].map((e) => e.textContent?.trim()).join('|');
+		if (cancelled !== 'done|cancelled') problems.push(`struck through: ${cancelled}`);
+		const box = view.contentEl.querySelector<HTMLElement>('span.cm-lp-task[data-task="/"]');
+		const r = box?.getBoundingClientRect();
+		const plain = view.contentEl.querySelector<HTMLElement>('input.cm-lp-task')?.getBoundingClientRect();
+		if (!r || !plain || Math.abs(r.height - plain.height) > 1.5 || Math.abs(r.width - plain.width) > 1.5) problems.push(`box size ${r?.width}×${r?.height} beside a checkbox's ${plain?.width}×${plain?.height}`);
+		box?.click();
+		await sleep(40);
+		if (cm.state.doc.line(5).text !== '- [x] under way') problems.push(`a click on "[/]" made "${cm.state.doc.line(5).text}"`);
+		await view.setMode('preview');
+		await sleep(150);
+		const reading = states(view.containerEl, '.markdown-rendered .task-list-item-checkbox');
+		if (reading !== ' xx->!q') problems.push(`reading view boxes: "${reading}"`);
+		if (!view.containerEl.querySelector('.markdown-rendered .task-list-item.is-cancelled')) problems.push('no cancelled item in reading view');
+		// Every task's text starts in line with a plain task's, in reading view as in live preview.
+		const textLeft = (li: Element | null | undefined) => {
+			const box = li?.querySelector('.task-list-item-checkbox');
+			const text = box?.nextSibling;
+			if (!text) return NaN;
+			const range = document.createRange();
+			range.selectNodeContents(text);
+			return range.getBoundingClientRect().left;
+		};
+		const items = [...view.containerEl.querySelectorAll('.markdown-rendered li.task-list-item')];
+		const lefts = items.map((li) => Math.round(textLeft(li) * 10) / 10);
+		if (new Set(lefts).size !== 1) problems.push(`reading view text starts: ${lefts.join(', ')}; boxes: ${items.map((li) => { const r = li.querySelector('.task-list-item-checkbox')!.getBoundingClientRect(); return `${r.left.toFixed(1)}+${r.width.toFixed(1)}`; }).join(', ')}`);
+		await view.setMode('source');
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		await sleep(60);
+		await vault.delete(file);
+		return problems.length === 0 || problems.join('; ');
+	});
 	await check('a pane without the focus shows no Markdown at its cursor; the pane being worked in does', async () => {
 		const file = await vault.create('Idle panes.md', '# Idle heading\n\nSome words.');
 		const first = workspace.getLeaf(false);

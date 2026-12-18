@@ -17,6 +17,27 @@ plugin) lists them all in one place, most urgent first.
 Due dates, times and priorities are read in either common format (the Tasks plugin's emoji, or Dataview's
 `[due:: ]` fields), so tasks written in other apps work as they are. `[x]` is done, `[-]` cancelled, `[/]` in progress.
 
+### Task states
+
+What is between the brackets is the task's state. Live preview and reading view draw each one as a box with its own
+mark, and AGLC4 and Bluebook pages and exports carry the common ones (☐ ☒ ◧ ⊟):
+
+| Write | Shows | Means |
+|---|---|---|
+| `- [ ]` | an empty box | To do |
+| `- [x]` | a ticked box, the text struck through | Done |
+| `- [/]` | a half-filled box | Under way |
+| `- [-]` | a dash, the text struck through and muted | Cancelled |
+| `- [>]` | an arrow | Moved on (to another day or note) |
+| `- [<]` | a calendar | Scheduled |
+| `- [!]` | ! in orange | Important |
+| `- [?]` | ? | A question |
+| `- [*]` | a star | Starred |
+| `- [i]` | i | Information |
+
+Any other single character is drawn as itself in the box. Clicking a box marks the task done, and clicking a done one
+marks it to do again.
+
 ### Dates as you type
 
 On a task line, type **`@`** to set a date or priority without leaving the keyboard:

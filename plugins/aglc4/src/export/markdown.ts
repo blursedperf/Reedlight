@@ -31,8 +31,8 @@ export type Block =
 	/** A paragraph; `hanging` for a bibliography entry, its lines after the first indented. */
 	| { t: 'para'; c: Inline[]; hanging?: boolean }
 	| { t: 'quote'; blocks: Block[] }
-	/** `tasks`: for each item, whether its box is ticked, or null for an item that is not a task. */
-	| { t: 'list'; ordered: boolean; start: number; items: Block[][]; tasks?: (boolean | null)[] }
+	/** `tasks`: for each item, the character between its brackets (" ", "x", "/"…), or null for an item that is not a task. */
+	| { t: 'list'; ordered: boolean; start: number; items: Block[][]; tasks?: (string | null)[] }
 	| { t: 'code'; lang: string; v: string }
 	| { t: 'hr' }
 	| { t: 'table'; header: Inline[][]; rows: Inline[][][] }
@@ -82,9 +82,12 @@ function closeBracket(s: string, open: number): number {
 	return -1;
 }
 
-/** A task's box, as Word shows it: ☐ to do, ☒ done. */
-export function taskBox(done: boolean): string {
-	return done ? '\u2612' : '\u2610';
+/** A task's box, as Word shows it: ☐ to do, ☒ done, ◧ under way ("[/]"), ⊟ cancelled ("[-]"); other states ☐. */
+export function taskBox(state: string): string {
+	if (state === 'x' || state === 'X') return '\u2612';
+	if (state === '/') return '\u25e7';
+	if (state === '-') return '\u229f';
+	return '\u2610';
 }
 
 export function parseInline(s: string): Inline[] {
@@ -359,12 +362,12 @@ function parseBlocks(lines: string[]): Block[] {
 			const ordered = /\d/.test(m[2]!);
 			const start = ordered ? parseInt(m[2]!, 10) : 1;
 			const items: Block[][] = [];
-			const tasks: (boolean | null)[] = [];
+			const tasks: (string | null)[] = [];
 			while (i < lines.length) {
 				const lm = LIST_RE.exec(lines[i]!);
 				if (!lm || indentWidth(lm[1]!) !== base || /\d/.test(lm[2]!) !== ordered) break;
-				const box = /^\[([ xX])\]\s/.exec(lm[3]!);
-				tasks.push(box ? box[1] !== ' ' : null);
+				const box = /^\[([^\]\n])\]\s/.exec(lm[3]!);
+				tasks.push(box ? box[1]! : null);
 				const itemLines = [box ? lm[3]!.slice(box[0].length) : lm[3]!];
 				i++;
 				while (i < lines.length) {

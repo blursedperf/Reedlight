@@ -9,6 +9,7 @@ import { tags as t } from '@lezer/highlight';
 import type { MarkdownConfig } from '@lezer/markdown';
 import { tableKeymap } from './tables-ops';
 import { setextMin } from './setext';
+import { anyTaskState } from './task-states';
 
 /** YAML frontmatter at the very top of a note, parsed as one block (not as a setext heading). */
 const frontmatter: MarkdownConfig = {
@@ -270,7 +271,7 @@ export function baseExtensions(opts: SetupOptions): Extension[] {
 		EditorState.allowMultipleSelections.of(true),
 		highlightSelectionMatches(),
 		search({ top: true }),
-		markdown({ base: markdownLanguage, addKeymap: true, extensions: [frontmatter, setextMin] }),
+		markdown({ base: markdownLanguage, addKeymap: true, extensions: [frontmatter, setextMin, anyTaskState] }),
 		syntaxHighlighting(reedlightHighlight),
 		EditorView.lineWrapping,
 		// The browser's spellchecker stays off: it would download dictionaries. Reedlight's own checks offline.

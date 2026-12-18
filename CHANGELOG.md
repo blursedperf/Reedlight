@@ -7,6 +7,13 @@
 - **The Daily Planner opens notes in a looseleaf pane of their own.** The first task or time block you click opens in
   a new looseleaf pane beside the planner; the next ones open as tabs in that pane, and a note already open there comes
   to the front, rather than each click splitting off another pane.
+- **Every task state shows as a box in live preview and reading view.** `- [/]` (under way), `- [-]` (cancelled),
+  `- [>]`, `- [<]`, `- [!]`, `- [?]`, `- [*]` and the rest were left as raw text, as only `[ ]` and `[x]` were read as
+  tasks. Each now has a box with its own mark (any other character is drawn as itself), cancelled tasks are struck
+  through like done ones, and a click marks any of them done. AGLC4 pages and exports show ◧ for under way and ⊟ for
+  cancelled. In reading view, task text now lines up exactly whatever the box. The Tasks guide lists them.
+  For plugins: `taskState(ch)`, `isPlainTaskState(ch)` and `toggledTaskState(ch)` from `@reedlight/api`; the
+  editor's Markdown parser reads any one-character state as a `Task` with a `TaskMarker`.
 
 ## v2.4.1
 

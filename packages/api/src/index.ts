@@ -78,6 +78,7 @@ export { IMAGE_EXTENSIONS, isImage, attachmentFolder, availablePath, saveAttachm
 
 /** This API's version. */
 export const apiVersion = '2.4.1';
+export { type TaskState, taskState, isPlainTaskState, toggledTaskState } from './task-states';
 export { type Table, type Align, parseTable, formatTable, addRow, addColumn, deleteRow, deleteColumn, moveRow, moveColumn, duplicateRow, sortByColumn, tableAt, allTables } from './tables';
 export { type TableCells, tableCellsAt, wrapActiveTableCell } from './tables-editor';
 export { type TableOp, tableOp, tableHere } from './tables-ops';

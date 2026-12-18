@@ -11,6 +11,7 @@ import { isImage } from './attachments';
 import { createPlayer, isMedia, timeFromSubpath } from './media';
 import { codeBlockProcessor, embedCreator } from './code-blocks';
 import { setIcon } from './icons';
+import { isPlainTaskState, taskState } from './task-states';
 
 export interface MarkdownPostProcessorContext {
 	sourcePath: string;
@@ -149,22 +150,40 @@ function sanitizeInto(source: Node, target: Node) {
 	}
 }
 
-/** Turn task list items "[ ] x" into checkboxes. */
+/** Turn task list items "[ ] x" into checkboxes; other states ("[/]", "[-]"…) into a box with their mark. */
 function taskLists(el: HTMLElement) {
 	for (const li of Array.from(el.querySelectorAll('li'))) {
 		const first = li.firstChild?.nodeType === Node.TEXT_NODE ? li.firstChild : li.firstElementChild?.tagName === 'P' ? li.firstElementChild.firstChild : null;
 		if (!first || first.nodeType !== Node.TEXT_NODE) continue;
-		const m = /^\[( |x|X)\]\s/.exec(first.textContent ?? '');
+		const m = /^\[([^\]\n])\](?:\s|$)/.exec(first.textContent ?? '');
 		if (!m) continue;
+		const ch = m[1]!;
+		const state = taskState(ch);
 		first.textContent = (first.textContent ?? '').slice(m[0].length);
-		const box = document.createElement('input');
-		box.type = 'checkbox';
+		let box: HTMLElement;
+		if (isPlainTaskState(ch)) {
+			const input = document.createElement('input');
+			input.type = 'checkbox';
+			input.checked = ch !== ' ';
+			input.disabled = true;
+			box = input;
+		} else {
+			box = document.createElement('span');
+			box.setAttribute('role', 'checkbox');
+			box.setAttribute('aria-checked', state.closed ? 'true' : 'mixed');
+			box.setAttribute('aria-disabled', 'true');
+			box.setAttribute('aria-label', state.name);
+			box.title = state.name;
+			if (state.icon) setIcon(box, state.icon);
+			else if (state.text) box.createSpan({ cls: 'task-mark', text: state.text });
+		}
 		box.className = 'task-list-item-checkbox';
-		box.checked = m[1] !== ' ';
-		box.disabled = true;
+		box.dataset.task = ch;
 		first.parentNode?.insertBefore(box, first);
 		li.classList.add('task-list-item');
-		if (box.checked) li.classList.add('is-checked');
+		li.dataset.task = ch;
+		if (state.closed) li.classList.add('is-checked');
+		if (state.cancelled) li.classList.add('is-cancelled');
 	}
 }
 

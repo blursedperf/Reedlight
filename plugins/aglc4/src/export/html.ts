@@ -73,7 +73,7 @@ class HtmlBuilder {
 					const start = b.ordered && b.start !== 1 ? ` start="${b.start}"` : '';
 					return `<${tag}${start}>${b.items.map((it, n) => {
 						const task = b.tasks?.[n];
-						return task == null ? `<li>${this.blocks(it, inFootnote)}</li>` : `<li class="task" style="list-style: none" data-done="${task}">${taskBox(task)} ${this.blocks(it, inFootnote)}</li>`;
+						return task == null ? `<li>${this.blocks(it, inFootnote)}</li>` : `<li class="task" style="list-style: none" data-task="${task}">${taskBox(task)} ${this.blocks(it, inFootnote)}</li>`;
 					}).join('')}</${tag}>`;
 				}
 				case 'table':

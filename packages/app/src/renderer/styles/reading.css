@@ -48,8 +48,10 @@ body.heading-rules .markdown-rendered h2 { border-bottom: 1px solid var(--rl-hai
 .markdown-rendered :is(ul, ol) { padding-left: var(--list-indent); }
 .markdown-rendered li::marker { color: var(--rl-blue-text); font-weight: var(--font-bold); }
 .markdown-rendered .task-list-item { list-style: none; }
-.markdown-rendered .task-list-item-checkbox { margin: 0 6px 0 -1.4em; vertical-align: middle; cursor: var(--cursor); }
+/* The box hangs in the indent; its margin is in the text's size (a checkbox's own is a form control's, smaller). */
+.markdown-rendered .task-list-item-checkbox { margin: 0 6px 0 -1.4em; font-size: inherit; vertical-align: middle; cursor: var(--cursor); }
 .markdown-rendered .task-list-item.is-checked { color: var(--text-muted); opacity: 0.72; text-decoration: line-through; text-decoration-color: var(--text-faint); }
+.markdown-rendered span.task-list-item-checkbox { vertical-align: -1px; cursor: default; }
 .markdown-rendered .footnotes { font-size: 0.88em; color: var(--text-muted); }
 .markdown-rendered sup a { font-size: 0.8em; }
 /* A footnote's number, as in the editor: raised, small, in the footnote colour. */
@@ -247,3 +249,21 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 
 /* A first heading that only repeats the note's name, under the title that shows it. */
 .markdown-rendered h1.is-title-heading { display: none; }
+
+/* Task states other than "[ ]" and "[x]" (task-states.ts), in live preview and reading view: a box the size of a
+   checkbox, in the accent colour, with the state's mark: half filled under way, a dash cancelled, an arrow moved on,
+   a calendar scheduled, ! important, ? a question, a star; any other character as itself. */
+span:is(.cm-lp-task, .task-list-item-checkbox) {
+	display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+	width: 13px; height: 13px; border: 1.5px solid var(--rl-blue); border-radius: 3px;
+	color: var(--rl-blue-text); text-decoration: none;
+}
+/* The mark's own size, inside: the box keeps the text's size, which its margin in reading view is measured in. */
+span:is(.cm-lp-task, .task-list-item-checkbox) > .task-mark { font: var(--font-bold) 10px/1 var(--font-interface); }
+span:is(.cm-lp-task, .task-list-item-checkbox) svg { width: 9px; height: 9px; stroke-width: 3; }
+span:is(.cm-lp-task, .task-list-item-checkbox)[data-task="/"] { background: linear-gradient(to right, var(--rl-blue) 50%, transparent 50%); }
+span:is(.cm-lp-task, .task-list-item-checkbox)[data-task="-"] { border-color: var(--text-faint); color: var(--text-muted); }
+span:is(.cm-lp-task, .task-list-item-checkbox)[data-task="!"] { border-color: var(--rl-orange); color: var(--rl-orange-text); }
+span:is(.cm-lp-task, .task-list-item-checkbox)[data-task="*"] svg { fill: currentColor; }
+/* Cancelled: struck through and muted like done, without the done look's opacity on the box. */
+.markdown-rendered .task-list-item.is-cancelled { text-decoration-color: var(--text-faint); }

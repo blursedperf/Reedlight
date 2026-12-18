@@ -23,6 +23,8 @@ import { isMedia } from './media';
 import { type PropertySource, propertiesPreview } from './properties-editor';
 import { tablePreview } from './tables-editor';
 import { livePreviewActive } from './code-blocks';
+import { setIcon } from './icons';
+import { isPlainTaskState, taskState, toggledTaskState } from './task-states';
 
 export interface LivePreviewOptions {
 	/** Open a link clicked in the formatted text. */
@@ -114,21 +116,36 @@ class IndentWidget extends WidgetType {
 }
 
 class CheckboxWidget extends WidgetType {
-	constructor(readonly checked: boolean, readonly pos: number) { super(); }
-	override eq(o: CheckboxWidget): boolean { return o.checked === this.checked && o.pos === this.pos; }
+	/** `ch` is the character between the brackets: "[ ]" and "[x]" are checkboxes, others a box with their mark. */
+	constructor(readonly ch: string, readonly pos: number) { super(); }
+	override eq(o: CheckboxWidget): boolean { return o.ch === this.ch && o.pos === this.pos; }
 	toDOM(view: EditorView): HTMLElement {
 		// In the list marker's place, as a bullet is.
 		const slot = document.createElement('span');
 		slot.className = 'cm-lp-list-slot cm-lp-task-slot';
-		const box = slot.appendChild(document.createElement('input'));
-		box.type = 'checkbox';
+		const state = taskState(this.ch);
+		let box: HTMLElement;
+		if (isPlainTaskState(this.ch)) {
+			const input = slot.appendChild(document.createElement('input'));
+			input.type = 'checkbox';
+			input.checked = this.ch !== ' ';
+			box = input;
+		} else {
+			box = slot.appendChild(document.createElement('span'));
+			box.setAttribute('role', 'checkbox');
+			box.setAttribute('aria-checked', state.closed ? 'true' : 'mixed');
+			box.setAttribute('aria-label', state.name);
+			box.title = state.name;
+			if (state.icon) setIcon(box, state.icon);
+			else if (state.text) box.createSpan({ cls: 'task-mark', text: state.text });
+		}
 		box.className = 'cm-lp-task';
-		box.checked = this.checked;
+		box.dataset.task = this.ch;
 		box.addEventListener('mousedown', (e) => e.preventDefault());
 		box.addEventListener('click', (e) => {
 			e.preventDefault();
-			// The marker is "[ ]" or "[x]" at pos: change the middle character.
-			view.dispatch({ changes: { from: this.pos + 1, to: this.pos + 2, insert: this.checked ? ' ' : 'x' }, userEvent: 'input.toggle' });
+			// The marker is "[c]" at pos: change the middle character.
+			view.dispatch({ changes: { from: this.pos + 1, to: this.pos + 2, insert: toggledTaskState(this.ch) }, userEvent: 'input.toggle' });
 		});
 		return slot;
 	}
@@ -246,10 +263,11 @@ function build(view: EditorView, opts: LivePreviewOptions): DecorationSet {
 						listItem(node.node);
 						break;
 					case 'TaskMarker': {
-						const checked = /x/i.test(doc.sliceString(node.from, node.to));
-						if (checked) add(node.to, doc.lineAt(node.to).to, Decoration.mark({ class: 'cm-lp-task-done' }));
+						const ch = doc.sliceString(node.from + 1, node.from + 2);
+						const state = taskState(ch);
+						if (state.closed) add(node.to, doc.lineAt(node.to).to, Decoration.mark({ class: state.cancelled ? 'cm-lp-task-done is-cancelled' : 'cm-lp-task-done' }));
 						if (touches(node.from, node.to)) break;
-						add(node.from, node.to, Decoration.replace({ widget: new CheckboxWidget(checked, node.from) }));
+						add(node.from, node.to, Decoration.replace({ widget: new CheckboxWidget(ch, node.from) }));
 						// The space after the box: the box fills the marker's place, as a bullet does.
 						if (doc.sliceString(node.to, node.to + 1) === ' ') add(node.to, node.to + 1, hide);
 						break;
