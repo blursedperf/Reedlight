@@ -57,7 +57,7 @@ body.is-touch {
    1. The timer
    -------------------------------------------------------------------------- */
 
-/* A box as the Daily Planner's columns are; running, it takes the highlight the planner gives today. */
+/* A box as the Daily Planner's columns are, the same whether the timer runs or not. */
 .pomo-fc-banner {
 	display: flex;
 	flex-direction: column;
@@ -67,10 +67,6 @@ body.is-touch {
 	border: var(--border-width) solid var(--rl-border-subtle);
 	border-radius: var(--radius-m);
 	box-shadow: var(--rl-shadow-sm);
-}
-.pomo-fc-banner.is-running {
-	border-color: var(--rl-blue);
-	box-shadow: var(--rl-selected-ring), var(--rl-shadow-sm);
 }
 
 .pomo-fc-banner-main-row {

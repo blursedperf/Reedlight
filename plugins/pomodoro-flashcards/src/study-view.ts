@@ -440,7 +440,6 @@ export class FlashcardStudyView extends ItemView {
 			this.timerToggleBtnEl.toggleClass("is-running", state.isRunning);
 		}
 		// Running: the timer's box takes the highlight the planner gives today.
-		this.bannerEl?.toggleClass("is-running", state.isRunning);
 
 		if (this.timerRingCircleEl) {
 			const fraction =

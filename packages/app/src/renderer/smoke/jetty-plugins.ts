@@ -203,13 +203,15 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 			probe.remove();
 			if (startBg !== want) problems.push(`Start in a break is ${startBg}, not the accent ${want}`);
 			fc.pomodoro.setPhase('work', false);
-			// Boxes as the planner's: no side stripe; running, the timer's box takes today's highlight.
+			// Boxes as the planner's: no side stripe, and no highlight when the timer starts (it looked like a glitch).
 			const banner = root.querySelector<HTMLElement>('.pomo-fc-banner')!;
 			const bs = getComputedStyle(banner);
 			if (bs.borderLeftWidth !== bs.borderTopWidth) problems.push(`the timer's box has a side stripe (${bs.borderLeftWidth})`);
+			const still = `${bs.borderTopColor} ${bs.boxShadow}`;
 			fc.pomodoro.toggle();
 			await sleep(50);
-			if (!banner.hasClass('is-running') || getComputedStyle(banner).boxShadow === 'none') problems.push('running, the timer\'s box is not highlighted');
+			const run = getComputedStyle(banner);
+			if (`${run.borderTopColor} ${run.boxShadow}` !== still) problems.push('running, the timer\'s box changes its frame');
 			if (fc.pomodoro.getState().isRunning) fc.pomodoro.toggle();
 			// The deck drop-down: the app's menu under it, the chosen deck ticked and with the keyboard; a choice changes it.
 			const select = document.querySelector<HTMLSelectElement>('.pomo-fc-deck-select')!;
