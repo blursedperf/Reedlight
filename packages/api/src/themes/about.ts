@@ -5,7 +5,7 @@ const DOOM = 'From the DoomEsque theme.';
 
 const ABOUT: Record<string, string> = {
 	'reedlight-night': 'Reedlight\'s own: deep blue water by night, with a timber Jetty.',
-	'reedlight-day': 'Reedlight\'s own: white notes in a green marsh, with an old, weathered Jetty.',
+	'reedlight-day': 'Reedlight\'s own: white notes among fresh green reeds, with an old, weathered Jetty.',
 	'reedlight-young': 'Reedlight\'s own: light blue water by day, with a new timber Jetty (Reedlight Day until 2.4).',
 	'crisp-dark': 'Reedlight\'s own: quiet greys with a hint of teal.',
 	'crisp-light': 'Reedlight\'s own: quiet greys with a hint of teal.',
