@@ -58,7 +58,7 @@ Seven optional plugins ship built in (turn on only what you want in Settings →
 | **Daily Planner** (`plugins/daily-planner`) | Daily plain-Markdown notes with a **Daily** plank in the Jetty (mini calendar, schedule, tasks, recent notes) and a **Daily Planner** workspace tab with Day timeline, Week, and Month views, trove-wide due tasks, and task carry-over |
 | **Tasks** (`plugins/tasks`) | Every checkbox task in your trove in a Tasks plank in the Jetty, grouped by when it is due |
 | **Whole-Tree Search** (`plugins/whole-tree-search`) | `~` in the Jetty finds words in structured notes and outlines, each match with the heading above it, its parents and what is nested under it |
-| **Pomodoro Flashcards** (`plugins/pomodoro-flashcards`) | Flashcards written in your notes (`Question :: Answer`, clozes, `Q:`/`A:` blocks), studied with spaced repetition beside a focus timer, with a Study plank in the Jetty |
+| **Pomodoro Flashcards** (`plugins/pomodoro-flashcards`) | Flashcards written in your notes (`Question :: Answer`, clozes, `Q:`/`A:` blocks), studied with spaced repetition beside a focus timer, with a Flashcards plank in the Jetty |
 | **Database** (`plugins/database`) | The trove's notes in a table by their properties: filter by folder or value, group by a value or folder, sort by any column; saved as `.base` files, the same as Obsidian's Bases |
 | **AGLC4 Citations** (`plugins/aglc4`) | Optional legal citations to the *Australian Guide to Legal Citation*, checked as you write; Word, HTML and PDF export with a bibliography; version history |
 | **Bluebook Citations** (`plugins/bluebook`) | Optional US *Bluebook* (21st ed.) citations (Whitepages and Bluepages): checks and fixes as you write, a Table of Authorities, a paginated US Letter preview, and Word, HTML and PDF export |
@@ -154,7 +154,7 @@ workflow publishes it to GitHub Pages on every release tag, so its download link
 | `plugins/bluebook` | Bluebook Citations |
 | `plugins/tasks` | Tasks: the Tasks plank |
 | `plugins/whole-tree-search` | Whole-Tree Search: `~` in the Jetty searches outlines |
-| `plugins/pomodoro-flashcards` | Pomodoro Flashcards: flashcards, spaced repetition, a focus timer and the Study plank |
+| `plugins/pomodoro-flashcards` | Pomodoro Flashcards: flashcards, spaced repetition, a focus timer and the Flashcards plank |
 | `plugins/database` | Database: `.base` files shown as tables of notes by their properties |
 | `packages/ios` | the iPhone and iPad app (a Swift shell around the same page), in testing |
 | `site` | the website: user guide and downloads |

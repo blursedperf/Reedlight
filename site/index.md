@@ -138,7 +138,7 @@ from commands, file trees and note lists. However you set it, it stays calm.
 ## Study from your own notes
 
 Turn on **Pomodoro Flashcards** and write `Question :: Answer`, clozes or `Q:`/`A:` blocks anywhere in your notes.
-Review them with spaced repetition beside a focus timer, and see what is due from the **Study** plank.
+Review them with spaced repetition beside a focus timer, and see what is due from the **Flashcards** plank.
 
 </div>
 <img :src="shot('48-study-view')" alt="The study view: a focus timer above a flashcard">

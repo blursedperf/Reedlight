@@ -6,4 +6,4 @@ Try locking this note: run **Set up locking** from the Jetty to choose a passwor
 
 - [ ] A task that disappears from the Tasks plank while this note is locked 📅 {{example-date:+4}}
 
-A card that leaves the Study plank while it is locked :: and comes back when it is unlocked
+A card that leaves the Flashcards plank while it is locked :: and comes back when it is unlocked

@@ -35,7 +35,7 @@ import {
 } from "./study-view";
 import { CreateFlashcardModal } from "./create-card-modal";
 import { PomodoroFlashcardsSettingTab } from "./settings";
-import { STUDY_PLANK, studyPlank } from "./plank";
+import { FLASHCARDS_PLANK, flashcardsPlank } from "./plank";
 
 /** Whether a re-parse produced the same cards (same IDs, text and position) as before. */
 function sameCards(a: Flashcard[] | undefined, b: Flashcard[]): boolean {
@@ -86,9 +86,9 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 			void this.scanVaultCards().then(() => this.refreshStudyViews());
 		}));
 
-		// The Study plank in the Jetty: the timer, decks with what is due, the streak.
-		this.registerJettyPlank(studyPlank(this));
-		this.registerEvent(this.app.on("lock-change", () => this.app.jetty.refreshPlank(`${this.manifest.id}:${STUDY_PLANK}`)));
+		// The Flashcards plank in the Jetty: the timer, decks with what is due, the streak.
+		this.registerJettyPlank(flashcardsPlank(this));
+		this.registerEvent(this.app.on("lock-change", () => this.app.jetty.refreshPlank(`${this.manifest.id}:${FLASHCARDS_PLANK}`)));
 
 		// Register Study View
 		this.registerView(
@@ -463,7 +463,7 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 	private cardsChanged(): void {
 		this.cards = [...this.cardsByPath.values()].flat();
 		this.dueCache = null;
-		this.app.jetty.refreshPlank(`${this.manifest.id}:${STUDY_PLANK}`);
+		this.app.jetty.refreshPlank(`${this.manifest.id}:${FLASHCARDS_PLANK}`);
 		this.updateStatusBar(this.pomodoro.getState());
 	}
 

@@ -189,15 +189,15 @@ export async function runShots(app: App): Promise<void> {
 	await sleep(300);
 	await shot('46-jetty-whole-tree');
 	jetty.close(true);
-	// Pomodoro Flashcards: the Study plank, then the study view on a case brief's cards.
+	// Pomodoro Flashcards: the Flashcards plank, then the study view on a case brief's cards.
 	await app.vault.create('Donoghue v Stevenson brief.md', '---\ntype: case-brief\n---\n# Donoghue v Stevenson\n\n## Facts\n\nA snail in a bottle of ginger beer.\n\n## Held\n\nFor the pursuer, by a majority.\n\n## Ratio\n\nA manufacturer owes a duty of care to the ultimate consumer.\n');
 	await app.vault.create('Torts cards.md', '---\ndeck: Torts\n---\nWhat are the elements of negligence? :: Duty, breach, damage.\n\nNegligence needs {{c1::a duty of care}}, {{c2::breach}} and {{c3::damage}}.\n');
 	const pf = app.plugins.getPlugin('pomodoro-flashcards') as unknown as { cards: unknown[]; studyDeck(d: string, m: string): Promise<void> } | null;
 	if (pf) {
 		await until(() => pf.cards.length >= 6, 4000);
-		jetty.open({ plank: 'pomodoro-flashcards:study' });
+		jetty.open({ plank: 'pomodoro-flashcards:flashcards' });
 		await sleep(250);
-		await shot('47-jetty-study');
+		await shot('47-jetty-flashcards');
 		jetty.close(true);
 		const before = app.workspace.activeLeaf;
 		await pf.studyDeck('ALL', 'due');

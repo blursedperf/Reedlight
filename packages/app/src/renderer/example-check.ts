@@ -217,10 +217,10 @@ export async function runExampleCheck(app: App): Promise<void> {
 		if (!ok) return 'fewer than 6 tasks listed';
 		return /overdue/i.test(text) ? true : 'no overdue group';
 	});
-	await check('Flashcards: the Study plank has the Reedlight tour deck', async () => {
-		jetty.open({ plank: 'pomodoro-flashcards:study' });
+	await check('Flashcards: the Flashcards plank has the Reedlight tour deck', async () => {
+		jetty.open({ plank: 'pomodoro-flashcards:flashcards' });
 		const ok = await until(() => (document.querySelector('.jetty-plank')?.textContent ?? '').includes('Reedlight tour'), 4000);
-		await shot('study-plank');
+		await shot('flashcards-plank');
 		jetty.close(true);
 		return ok ? true : 'no Reedlight tour deck';
 	});

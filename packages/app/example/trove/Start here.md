@@ -29,7 +29,7 @@ Each row is one part of Reedlight: open the note and try what it says. After an 
 | The Properties plank | The Jetty's **Properties** plank | Every property by kind, then its values, then the notes with each |
 | Tasks | [[Tasks]] | The Jetty's **Tasks** plank lists them overdue first; Space ticks one off |
 | Daily planner | The Jetty's **Daily** plank | Today's note, with its schedule and tasks; **Open daily planner** shows the day, week or month |
-| Flashcards | [[Flashcards]] | The Jetty's **Study** plank has decks due; Space shows the answer |
+| Flashcards | [[Flashcards]] | The Jetty's **Flashcards** plank has decks due; Space shows the answer |
 | Outlines | [[Biology outline]] | `~membrane` in the Jetty finds a point with its branch |
 | Recordings | [[Week 3 lecture]] | The recording plays in the note; a timestamp jumps to it; ⌥T adds one |
 | PDFs | [[Reading notes]], [[Links and embeds]] | A page link opens the reading at that page; ⌥Q quotes a selection; `![[…pdf]]` shows its pages in a note, and a click opens it there |

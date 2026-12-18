@@ -1,5 +1,5 @@
 /**
- * The Study plank in the Jetty: the focus timer (start or pause it, skip to the next phase), every deck with how
+ * The Flashcards plank in the Jetty: the focus timer (start or pause it, skip to the next phase), every deck with how
  * many cards are due, and today's streak. Enter on a deck opens the study view on its due cards (all of them when
  * none are due); → offers due cards, cram (every card) or the deck's notes. Rows move like the Jetty's own.
  */
@@ -10,12 +10,12 @@ import { PomodoroTimer } from "./pomodoro";
 import { CreateFlashcardModal } from "./create-card-modal";
 import type { Flashcard, PomodoroState } from "./types";
 
-export const STUDY_PLANK = "study";
+export const FLASHCARDS_PLANK = "flashcards";
 
-export function studyPlank(plugin: PomodoroFlashcardsPlugin): JettyPlank {
+export function flashcardsPlank(plugin: PomodoroFlashcardsPlugin): JettyPlank {
 	return {
-		id: STUDY_PLANK,
-		title: "Study",
+		id: FLASHCARDS_PLANK,
+		title: "Flashcards",
 		icon: "layers",
 		render: (el, { ui }) => {
 			if (!ui) return;

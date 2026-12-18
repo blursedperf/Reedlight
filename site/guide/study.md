@@ -50,9 +50,9 @@ deck. Renaming or moving a note keeps each card's review history.
 
 ## Studying
 
-Open the **Study** plank in the Jetty (or click the timer in the status bar):
+Open the **Flashcards** plank in the Jetty (or click the timer in the status bar):
 
-![The Study plank in the Jetty](/screenshots/47-jetty-study.png){.shot}
+![The Flashcards plank in the Jetty](/screenshots/47-jetty-flashcards.png){.shot}
 
 - **Enter** on a deck studies its due cards (or all of them, if none are due); **→** offers *Study the due* or
   *Cram all*.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The Study plank is now called Flashcards**, after what it lists: your decks and what is due in each, with the
+  focus timer. For plugins: its id is `pomodoro-flashcards:flashcards`.
 - **Clicking a task in the Daily Planner puts the cursor at the end of its text**, ready to add to it, rather than
   before its "- [ ]" (as the Tasks plank already did). Time blocks open the same way.
 - **The Daily Planner opens notes in a looseleaf pane of their own.** The first task or time block you click opens in

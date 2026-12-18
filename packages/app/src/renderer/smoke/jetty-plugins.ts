@@ -122,7 +122,7 @@ export async function tasksAndOutlineChecks(app: App, check: CheckFn): Promise<v
 export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): Promise<void> {
 	const { vault, workspace } = app;
 	const { ui } = jettyKit(app);
-	await check('Pomodoro Flashcards: a case brief makes cards; the Study plank lists decks with what is due; the status bar has icons', async () => {
+	await check('Pomodoro Flashcards: a case brief makes cards; the Flashcards plank lists decks with what is due; the status bar has icons', async () => {
 		const problems: string[] = [];
 		type Fc = { cards: { question: string; deck: string }[] };
 		const fc = app.plugins.getPlugin('pomodoro-flashcards') as unknown as Fc | null;
@@ -131,7 +131,7 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 		const deck = await vault.create('Smoke deck.md', '---\ndeck: Smoke deck\n---\nSmoke question :: smoke answer\n');
 		const qs = () => fc.cards.map((c) => c.question);
 		if (!(await until(() => qs().includes('What is the ratio of *Smoke v Brief*?') && qs().includes('Smoke question'), 4000))) problems.push(`cards: ${qs().join(' | ')}`);
-		ui()?.open({ plank: 'pomodoro-flashcards:study' });
+		ui()?.open({ plank: 'pomodoro-flashcards:flashcards' });
 		await sleep(200);
 		const rows = [...document.querySelectorAll<HTMLElement>('.pomo-fc-plank [data-jetty-item]')].map((r) => r.textContent ?? '');
 		if (!rows.some((r) => r.startsWith('Focus')) || !rows.some((r) => r.startsWith('Smoke deck') && r.includes('1 due')) || !rows.some((r) => r.startsWith('All decks'))) problems.push(`plank: ${rows.join(' | ')}`);
