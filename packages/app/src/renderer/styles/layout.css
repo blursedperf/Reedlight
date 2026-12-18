@@ -85,7 +85,8 @@
    of the strip's line (so it never looks like the shown, connected tab), and the dividers either side of it give way. */
 .workspace-tab-header:hover:not(.is-active) { color: var(--text-normal); }
 .workspace-tab-header:hover:not(.is-active)::after {
-	content: ''; position: absolute; inset: var(--space-1) 2px; z-index: 0; pointer-events: none;
+	/* Just inside where the shown tab's frame would be: 2px in from its top and sides, and clear of the strip's line. */
+	content: ''; position: absolute; inset: 2px 2px calc(var(--border-width) + 2px); z-index: 0; pointer-events: none;
 	background: var(--rl-chrome-hover); border-radius: var(--radius-m);
 }
 .workspace-tab-header > * { position: relative; z-index: 1; }
