@@ -943,6 +943,8 @@ export const BUILTIN_PALETTES: Palette[] = [
 			// Spring-green chrome: tab strips, the bottom bar, the settings list; the window's header a vivid leaf green.
 			"rl-chrome": "#a9e08a",
 			"rl-header": "#6cc24a",
+			// The note's name above its text, in a dark green.
+			"rl-title": "#1b4d22",
 			// The Jetty button in the top bar, of the Jetty's weathered timber.
 			"rl-jetty-button": "#524b44",
 			"rl-jetty-button-fg": "#f3efe9",

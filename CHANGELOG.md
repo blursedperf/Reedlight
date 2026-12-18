@@ -9,7 +9,8 @@
   to the front, rather than each click splitting off another pane.
 - **A new Reedlight Day.** The default light palette is fresh and green: white notes, spring-green tab strips and
   bottom bar under a vivid leaf-green window header, a green accent (links, headings, bullets, ticked boxes; italics
-  are teal, to stand apart from links), and an older Jetty of timber weathered grey-brown, with gold. Every pairing of text and surface in it meets the app's contrast minimums as written. The palette it replaces
+  are teal, to stand apart from links), the note's name above its text in dark green, and an older Jetty of timber
+  weathered grey-brown, with gold. Every pairing of text and surface in it meets the app's contrast minimums as written. The palette it replaces
   is kept as **Reedlight Young** (Settings › Appearance). Reedlight Night is unchanged.
 - **Every task state shows as a box in live preview and reading view.** `- [/]` (under way), `- [-]` (cancelled),
   `- [>]`, `- [<]`, `- [!]`, `- [?]`, `- [*]` and the rest were left as raw text, as only `[ ]` and `[x]` were read as

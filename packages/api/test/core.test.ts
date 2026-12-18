@@ -143,8 +143,8 @@ describe('themes', () => {
 	it('has complete palettes', () => {
 		expect(BUILTIN_PALETTES).toHaveLength(21);
 		// Optional: heading colours (without them, the accent, magenta, violet, orange, green and teal), a blue for
-		// plugins apart from the accent (without it, the accent), a chrome colour of its own (without it, worked out), a header colour (without it, the chrome), and a Jetty button's colours.
-		const tokens = (vars: Record<string, string>) => Object.keys(vars).filter((k) => !/^(?:h[1-6]-color|color-blue(?:-rgb)?|rl-chrome|rl-header|rl-jetty-button(?:-fg|-line|-hover|-key|-key-rgb)?)$/.test(k)).sort();
+		// plugins apart from the accent (without it, the accent), a chrome colour of its own (without it, worked out), a header colour (without it, the chrome), a note title colour (without it, the text's), and a Jetty button's colours.
+		const tokens = (vars: Record<string, string>) => Object.keys(vars).filter((k) => !/^(?:h[1-6]-color|color-blue(?:-rgb)?|rl-chrome|rl-header|rl-title|rl-jetty-button(?:-fg|-line|-hover|-key|-key-rgb)?)$/.test(k)).sort();
 		const keys = tokens(BUILTIN_PALETTES[0]!.vars);
 		for (const p of BUILTIN_PALETTES) expect(tokens(p.vars)).toEqual(keys);
 		expect(BUILTIN_PALETTES.filter((p) => p.mode === 'dark')).toHaveLength(11);
@@ -166,6 +166,10 @@ describe('themes', () => {
 			}
 			expect(ratio('rl-line', 'rl-bg')).toBeGreaterThanOrEqual(3);
 			expect(p.chrome!['text-normal']).toBe(p.chrome!['rl-fg']);
+		}
+		// A palette's note title colour: as readable as body text on the note.
+		for (const p of BUILTIN_PALETTES.filter((q) => q.vars['rl-title'])) {
+			expect(contrastRatio(parseHex(p.vars['rl-title']!)!, parseHex(p.vars['rl-bg']!)!), p.id).toBeGreaterThanOrEqual(7);
 		}
 		// A palette's Jetty button: its text and key readable on it.
 		for (const p of BUILTIN_PALETTES.filter((q) => q.vars['rl-jetty-button'])) {
