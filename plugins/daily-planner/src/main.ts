@@ -218,12 +218,13 @@ export default class DailyPlannerPlugin extends Plugin {
 		return file;
 	}
 
-	/** Open any note at a specific 0-based line number. */
+	/** Open any note at a 0-based line number, with the cursor at the end of its text. */
 	public async openFileAtLine(path: string, line: number, where: OpenWhere | 'insert' | 'tab' = 'current'): Promise<void> {
 		const file = this.app.vault.getAbstractFileByPath(path);
 		if (!(file instanceof TFile)) return;
 		const leaf = this.leafFor(where);
-		await leaf.openFile(file, { eState: { line } });
+		// At the end of the line's text, ready to add to it (a column past the end is the end), as Tasks does.
+		await leaf.openFile(file, { eState: { line, ch: Number.MAX_SAFE_INTEGER } });
 		this.app.workspace.setActiveLeaf(leaf, { focus: true });
 	}
 

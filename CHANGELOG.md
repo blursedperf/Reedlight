@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Clicking a task in the Daily Planner puts the cursor at the end of its text**, ready to add to it, rather than
+  before its "- [ ]" (as the Tasks plank already did). Time blocks open the same way.
+
 ## v2.4.1
 
 - **The Trove plank is quicker to find your way around.** Recent notes are folded into one row (Enter or a click shows

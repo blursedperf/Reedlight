@@ -296,6 +296,22 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 			await until(() => (document.querySelector('.dp-tasks-card')?.textContent ?? '').includes('Carry-over smoke task'), 3000);
 			if (!(document.querySelector('.dp-tasks-card')?.textContent ?? '').includes('Carry-over smoke task')) problems.push('carry-over task missing');
 
+			// 4b. Clicking a task opens its note with the cursor at the end of the task's text, not before its "- [ ]".
+			const plannerLeaf = app.workspace.getLeavesOfType('daily-planner-view')[0];
+			const taskLink = [...document.querySelectorAll<HTMLElement>('.dp-tasks-card .dp-task-link')].find((l) => l.textContent?.startsWith('Smoke daily task'));
+			if (!taskLink) problems.push('no link for the daily task');
+			else {
+				taskLink.click();
+				await until(() => app.workspace.getActiveViewOfType(MarkdownView)?.editor.getLine(app.workspace.getActiveViewOfType(MarkdownView)!.editor.getCursor().line).includes('Smoke daily task') ?? false, 2000);
+				const mv = app.workspace.getActiveViewOfType(MarkdownView);
+				const cur = mv?.editor.getCursor();
+				const text = cur ? mv!.editor.getLine(cur.line) : '';
+				if (!cur || !text.includes('Smoke daily task') || cur.ch !== text.length) problems.push(`a task opened with the cursor at ${cur?.line}:${cur?.ch} in "${text}"`);
+				mv?.leaf.detach();
+				await sleep(80);
+				if (plannerLeaf) app.workspace.setActiveLeaf(plannerLeaf, { focus: true });
+			}
+
 			// 5. Switch to Week and Month modes in the tab.
 			document.querySelector<HTMLButtonElement>('.dp-mode-tab[data-mode="week"]')?.click();
 			await until(() => !!document.querySelector('.dp-week-grid'), 2000);
