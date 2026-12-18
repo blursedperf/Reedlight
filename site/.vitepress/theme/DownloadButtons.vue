@@ -62,8 +62,8 @@ const rest = computed(() => downloads.filter((d) => !primary.value.includes(d)))
 	background: var(--vp-c-brand-3); color: var(--vp-c-white); text-decoration: none;
 	transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
 }
-.dl-button:hover { background: #00656b; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0, 116, 123, 0.25); }
-:global(.dark) .dl-button:hover { background: #0097a0; box-shadow: 0 6px 18px rgba(45, 212, 191, 0.22); }
+.dl-button:hover { background: #176326; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(28, 116, 48, 0.25); }
+:global(.dark) .dl-button:hover { background: #2b8f3f; box-shadow: 0 6px 18px rgba(74, 222, 128, 0.22); }
 .dl-label { font-weight: 600; }
 .dl-detail { font-size: 13px; opacity: 0.85; }
 .dl-more { margin-top: 16px; }
