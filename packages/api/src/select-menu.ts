@@ -74,9 +74,10 @@ export function openSelectMenu(select: HTMLSelectElement): Menu {
 	select.setAttribute('aria-expanded', 'true');
 	menu.onHide(() => select.removeAttribute('aria-expanded'));
 	menu.showAtPosition({ x: r.left, y: r.bottom + 2 });
-	// Not enough room below: above it instead.
-	const m = menu.dom.getBoundingClientRect();
-	if (!menu.dom.hasClass('mod-sheet') && m.top < r.bottom && r.top - m.height - 2 >= 4) menu.dom.style.top = `${r.top - m.height - 2}px`;
+	// Not enough room below (the menu was moved up to fit): above it instead. Measured by its place, not its box, which
+	// slides in from a little above.
+	const top = parseFloat(menu.dom.style.top), height = menu.dom.offsetHeight;
+	if (!menu.dom.hasClass('mod-sheet') && top < r.bottom && r.top - height - 2 >= 4) menu.dom.style.top = `${r.top - height - 2}px`;
 	const chosen = menu.dom.querySelector<HTMLElement>('.menu-item.is-checked') ?? menu.dom.querySelector<HTMLElement>('.menu-item:not(.is-disabled):not(.is-label)');
 	chosen?.focus();
 	chosen?.scrollIntoView({ block: 'nearest' });

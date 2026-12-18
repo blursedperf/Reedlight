@@ -224,8 +224,9 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 				if (items.join('|') !== options.join('|')) problems.push(`list ${items.join('|')} is not the options ${options.join('|')}`);
 				const ticked = menu.querySelector('.menu-item.is-checked');
 				if (select.selectedIndex >= 0 ? document.activeElement !== ticked : document.activeElement !== menu.querySelector('.menu-item')) problems.push(`the chosen option does not have the keyboard (${document.activeElement?.className})`);
-				const r = select.getBoundingClientRect(), m = menu.getBoundingClientRect();
-				if (Math.abs(m.left - r.left) > 1 || m.top < r.bottom) problems.push('the list is not under the drop-down');
+				// Its place, not its box (which slides in from a little above).
+				const r = select.getBoundingClientRect(), left = parseFloat(menu.style.left), top = parseFloat(menu.style.top);
+				if (Math.abs(left - Math.max(4, r.left)) > 1 || top < r.bottom) problems.push(`the list (${left}, ${top}) is not under the drop-down (${r.left}, ${r.bottom})`);
 				let changed = 0;
 				const onChange = () => { changed++; };
 				select.addEventListener('change', onChange);
