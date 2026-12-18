@@ -311,23 +311,45 @@ body.plain-headings.theme-light:not(.light-chrome) :is(.jetty, .jetty-sidebar-ra
 input.jetty-input { flex: 1; height: var(--header-band); padding: 0; font-family: var(--font-chrome); font-size: var(--text-lg); border: none; background: transparent; box-shadow: none; }
 input.jetty-input:focus { box-shadow: none; }
 
-/* Plank rows (at the top, docked at a side, pinned): connected tabs like the workspace's. The row is chrome with a firm
-   line along its foot; the chosen plank takes the Jetty's own colour, framed on three sides, over that line. */
+/* Plank rows (at the top, docked at a side, pinned): connected tabs, drawn as the workspace's tab bar (layout.css). The
+   row is chrome with a firm line along its foot; the chosen plank takes the Jetty's own colour, framed on three sides,
+   over that line, its foot curving out into the plank; a plank under the pointer shows a rounded shape inside it; a
+   short divider stands between planks that are not chosen. */
 .jetty-tabs, .jetty-pinned-tabs {
 	display: flex; align-items: flex-end; gap: 0; padding: var(--space-1) var(--space-2) 0; scrollbar-width: none; overflow-x: auto;
 	background: var(--rl-chrome); box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--rl-line);
 }
-.jetty-pinned-tabs { padding: var(--space-1) 0 0; box-shadow: none; }
+/* Room at the ends for the chosen tab's feet. */
+.jetty-pinned-tabs { padding: var(--space-1) calc(var(--radius-m) + var(--border-width)) 0; box-shadow: none; }
 .jetty-tabs::-webkit-scrollbar { display: none; }
 .jetty-tab, .jetty-pinned-tab {
 	position: relative; display: flex; align-items: center; gap: var(--space-1); height: var(--control-h); padding: 0 var(--space-2);
 	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-muted); background: transparent; box-shadow: none;
 	border: var(--border-width) solid transparent; border-bottom: none; border-radius: var(--radius-m) var(--radius-m) 0 0; cursor: var(--cursor);
 }
-.jetty-tab:hover:not(.is-active), .jetty-pinned-tab:hover:not(.is-active) { color: var(--text-normal); background: var(--rl-chrome-hover); }
+.jetty-tab > *, .jetty-pinned-tab > * { position: relative; z-index: 1; }
+:is(.jetty-tab, .jetty-pinned-tab):not(.is-active) + :is(.jetty-tab, .jetty-pinned-tab):not(.is-active)::before {
+	content: ''; position: absolute; left: calc(-1 * var(--border-width)); top: var(--space-2); bottom: var(--space-2);
+	width: var(--border-width); background: var(--rl-hairline);
+}
+:is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active) { color: var(--text-normal); }
+:is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active)::after {
+	content: ''; position: absolute; inset: 2px 2px calc(var(--border-width) + 2px); z-index: 0; pointer-events: none;
+	background: var(--rl-chrome-hover); border-radius: var(--radius-m);
+}
+:is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active)::before,
+:is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active) + :is(.jetty-tab, .jetty-pinned-tab)::before { opacity: 0; }
 .jetty-tab.is-active, .jetty-pinned-tab.is-active {
 	z-index: 1; color: var(--text-normal); font-weight: var(--font-medium); background: var(--rl-bg-alt); border-color: var(--rl-line);
 }
+/* Its feet: the top corners' curve turned the other way at each bottom corner (as the workspace's shown tab). */
+:is(.jetty-tab, .jetty-pinned-tab).is-active::before, :is(.jetty-tab, .jetty-pinned-tab).is-active::after {
+	content: ''; position: absolute; bottom: 0; width: var(--radius-m); height: var(--radius-m); pointer-events: none;
+	--tab-foot: transparent calc(var(--radius-m) - var(--border-width) - 0.5px), var(--rl-line) calc(var(--radius-m) - var(--border-width)),
+		var(--rl-line) calc(var(--radius-m) - 0.5px), var(--rl-bg-alt) var(--radius-m);
+}
+:is(.jetty-tab, .jetty-pinned-tab).is-active::before { left: calc(-1 * var(--radius-m)); background: radial-gradient(circle at 0 0, var(--tab-foot)); }
+:is(.jetty-tab, .jetty-pinned-tab).is-active::after { right: calc(-1 * var(--radius-m)); background: radial-gradient(circle at 100% 0, var(--tab-foot)); }
 .jetty-tab.is-active .jetty-tab-icon, .jetty-pinned-tab.is-active .jetty-tab-icon { color: var(--rl-blue-text); }
 .jetty-pinned-tab { height: calc(var(--header-band) - var(--space-1)); flex: 0 0 auto; max-width: 160px; }
 /* Searching: the results come from everywhere, not the plank, so the plank isn't shown as chosen; a short accent line
@@ -337,6 +359,7 @@ input.jetty-input:focus { box-shadow: none; }
 	box-shadow: inset 0 -2px 0 rgba(var(--rl-blue-rgb), 0.5);
 }
 .jetty-tabs.is-searching .jetty-tab.is-active .jetty-tab-icon { color: inherit; }
+.jetty-tabs.is-searching .jetty-tab.is-active::before, .jetty-tabs.is-searching .jetty-tab.is-active::after { content: none; }
 .jetty-tab-icon { display: flex; }
 .jetty-tab-icon svg { width: var(--icon-sm); height: var(--icon-sm); }
 .jetty-option-icon svg { width: var(--jetty-icon); height: var(--jetty-icon); }
