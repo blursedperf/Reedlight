@@ -332,7 +332,8 @@ input.jetty-input:focus { box-shadow: none; }
 	content: ''; position: absolute; left: calc(-1 * var(--border-width)); top: var(--space-2); bottom: var(--space-2);
 	width: var(--border-width); background: var(--rl-hairline);
 }
-:is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active) { color: var(--text-normal); }
+/* Buttons: none of the button's own hover (the whole of it shaded, a firmer frame), only the shape below. */
+:is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active) { color: var(--text-normal); background: transparent; border-color: transparent; }
 :is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active)::after {
 	content: ''; position: absolute; inset: 2px 2px calc(var(--border-width) + 2px); z-index: 0; pointer-events: none;
 	background: var(--rl-chrome-hover); border-radius: var(--radius-m);
