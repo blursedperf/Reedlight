@@ -227,7 +227,22 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		const sections = [...document.querySelectorAll('.jetty-plank .jetty-section-title')].map((e) => e.firstChild?.textContent ?? '');
 		for (const gone of ['Lock', 'This trove']) if (sections.includes(gone)) problems.push(`a "${gone}" section is still there`);
 		if (!sections.includes('Files')) problems.push(`sections: ${sections.join(' | ')}`);
-		if (!sections.includes('Recent')) problems.push(`no Recent section: ${sections.join(' | ')}`);
+		// Recent is folded: one row that shows its notes on Enter and hides them on Enter again.
+		const recent = document.querySelector<HTMLElement>('.jetty-plank .jetty-fold');
+		if (!recent || !/^Recent/.test(recent.textContent ?? '')) problems.push(`no Recent row: ${rowsText().slice(0, 6).join(' | ')}`);
+		else {
+			const notesShown = () => recent.nextElementSibling?.matches('.jetty-section[aria-label="Recent"]') ?? false;
+			if (recent.getAttribute('aria-expanded') !== 'false' || notesShown()) problems.push('Recent is open before it is asked for');
+			recent.focus(); press('Enter'); await sleep(120);
+			const open = document.querySelector<HTMLElement>('.jetty-plank .jetty-fold');
+			if (open?.getAttribute('aria-expanded') !== 'true' || !open.nextElementSibling?.querySelector('.jetty-item')) problems.push('Enter on Recent did not show its notes');
+			if (document.activeElement !== open) problems.push('the keyboard left the Recent row');
+			open?.focus(); press('Enter'); await sleep(120);
+			if (document.querySelector('.jetty-plank .jetty-fold')?.getAttribute('aria-expanded') !== 'false') problems.push('Enter again did not fold Recent');
+		}
+		// The trove's name says it opens a menu.
+		const hint = document.querySelector('.jetty-plank .jetty-trove-name .jetty-trove-menu-hint');
+		if (hint?.textContent !== 'Menu') problems.push(`the trove name shows no "Menu" (${hint?.textContent ?? 'none'})`);
 		if (rowsText().some((t) => /^(Set up locking|Switch trove|Settings)/.test(t))) problems.push('trove tools are still rows in the plank');
 		// Everything, attachments and other files too.
 		const files = rowsText();
@@ -254,6 +269,44 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(60);
 		if (app.lock.isSetUp && !titles().includes('Lock folder')) problems.push(`no Lock folder in a folder's actions: ${titles().join(' | ')}`);
 		press('Escape'); press('Escape'); press('Escape');
+		return problems.length === 0 || problems.join('; ');
+	});
+	await check('trove files: folders stay as left; a drop on a folder\'s list moves the file into it', async () => {
+		const problems: string[] = [];
+		await vault.createFolder('Drop A').catch(() => undefined);
+		await vault.create('Drop A/Inside.md', '# Inside\n').catch(() => undefined);
+		await vault.create('Dropped.md', '# Dropped\n').catch(() => undefined);
+		// Opening a note does not open its folders in the tree.
+		await app.workspace.getLeaf(false).openFile(vault.getFileByPath('Drop A/Inside.md')!);
+		await sleep(80);
+		pressJettyKey();
+		press('1', { mod: true });
+		await sleep(150);
+		const folderRow = () => document.querySelector<HTMLElement>('.jetty-plank [data-path="Drop A"]');
+		if (folderRow()?.getAttribute('aria-expanded') !== 'false') problems.push('a folder opened by itself to follow the open note');
+		folderRow()?.focus(); press('Enter'); await sleep(120);
+		const list = folderRow()?.nextElementSibling as HTMLElement | null;
+		if (!list?.matches('.jetty-tree-group')) problems.push('an open folder has no list of its own');
+		else {
+			// Drag Dropped.md over the list's file row (not the folder's row) and drop it there.
+			const inside = list.querySelector<HTMLElement>('[data-path="Drop A/Inside.md"]')!;
+			const dt = new DataTransfer();
+			dt.setData('text/x-reedlight-path', 'Dropped.md');
+			inside.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
+			if (!list.hasClass('is-drop-target') || !folderRow()!.hasClass('is-drop-target')) problems.push('dragging over the folder\'s list does not highlight it and its folder');
+			if (document.querySelector('.jetty-plank .jetty-section.is-drop-target')) problems.push('the whole Files list is highlighted too');
+			inside.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+			await sleep(250);
+			if (!vault.getFileByPath('Drop A/Dropped.md')) problems.push('the dropped note did not move into the folder');
+			if (document.querySelector('.is-drop-target')) problems.push('a highlight stayed after the drop');
+		}
+		press('Escape'); press('Escape');
+		await app.workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		await sleep(80);
+		const folder = vault.getAbstractFileByPath('Drop A');
+		if (folder) await vault.delete(folder, true);
+		const left = vault.getAbstractFileByPath('Dropped.md');
+		if (left) await vault.delete(left);
 		return problems.length === 0 || problems.join('; ');
 	});
 	await check('trove files: N and F make a note or folder where you are; hints beside the heading make them where the highlight is', async () => {

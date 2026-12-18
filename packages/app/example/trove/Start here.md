@@ -9,7 +9,7 @@ Its dates (tasks, deadlines, reviews) were set around the day you first opened i
 ## Find your way
 
 - **The Jetty** is the way into everything. Press **⌘J** (Ctrl+P on Windows, Super+J on Linux) and type a note's name, a word inside a note, or a command. `?` in the Jetty lists every shortcut.
-- **Trove** (the Jetty's first plank) shows your pinned and recent notes, then every folder and file: here, Biology, History and Law. Its name at the top opens the trove menu.
+- **Trove** (the Jetty's first plank) shows your pinned notes, your recent ones (folded: Enter shows them), then every folder and file: here, Biology, History and Law. Its name at the top opens the trove menu. Drag a note onto a folder, or onto the notes under an open folder, to move it.
 - The **Reedlight tour** folder has a note for each part of Reedlight. Biology, History, the reading list and the assignments are the notes a student would write.
 - The **Reedlight guide** folder is the whole guide from Reedlight's website, kept here so you can learn Reedlight offline: start at [[Reedlight guide]].
 

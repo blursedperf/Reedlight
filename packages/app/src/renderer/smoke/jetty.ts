@@ -45,7 +45,8 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		// A plank row: Trove's note row offers opening it and its actions.
 		app.commands.executeCommandById('app:reveal-file');
 		await sleep(200);
-		const row = document.querySelector<HTMLElement>('.jetty-plank .jetty-item[data-path$=".md"]');
+		// The open note's row, which Show in Trove has just revealed in Files.
+		const row = document.querySelector<HTMLElement>('.jetty-plank .jetty-item.is-focus[data-path$=".md"]');
 		if (!row) problems.push('no note row in Trove');
 		else {
 			const r = row.getBoundingClientRect();

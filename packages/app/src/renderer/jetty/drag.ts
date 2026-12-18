@@ -21,17 +21,25 @@ export function draggablePath(el: HTMLElement, path: string): void {
 	el.addEventListener('dragend', () => el.removeClass('is-dragging'));
 }
 
-/** Let `el` take drops of files and folders, moving them into `folder` ('' for the top of the trove). */
-export function dropIntoFolder(el: HTMLElement, app: App, folder: string): void {
+/**
+ * Let `el` take drops of files and folders, moving them into `folder` ('' for the top of the trove). Targets may sit
+ * inside one another (a folder's list inside its parent's): the innermost under the pointer takes the drop, and only it
+ * is highlighted, with `also` (the folder's own row, for its list).
+ */
+export function dropIntoFolder(el: HTMLElement, app: App, folder: string, also?: HTMLElement): void {
+	const mark = (on: boolean) => { el.toggleClass('is-drop-target', on); also?.toggleClass('is-drop-target', on); };
 	el.addEventListener('dragover', (e) => {
 		if (!e.dataTransfer?.types.includes(PATH_TYPE)) return;
 		e.preventDefault();
+		e.stopPropagation();
 		e.dataTransfer.dropEffect = 'move';
-		el.addClass('is-drop-target');
+		// An outer target highlighted a moment ago (the pointer came in from it) lets go.
+		for (const other of Array.from(document.querySelectorAll('.is-drop-target'))) if (other !== el && other !== also) other.removeClass('is-drop-target');
+		mark(true);
 	});
-	el.addEventListener('dragleave', (e) => { if (!el.contains(e.relatedTarget as Node | null)) el.removeClass('is-drop-target'); });
+	el.addEventListener('dragleave', (e) => { if (!el.contains(e.relatedTarget as Node | null)) mark(false); });
 	el.addEventListener('drop', (e) => {
-		el.removeClass('is-drop-target');
+		mark(false);
 		const path = e.dataTransfer?.getData(PATH_TYPE);
 		if (!path) return;
 		e.preventDefault();
