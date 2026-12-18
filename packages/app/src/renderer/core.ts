@@ -7,7 +7,7 @@ import type { EditorView } from '@codemirror/view';
 import { Vim } from '@replit/codemirror-vim';
 import {
 	type App, type AppConfig, type Command, type CommandContext, fontStack, TAbstractFile, WorkspaceLeaf, FuzzySuggestModal, type FuzzyMatch, MarkdownView, Notice, type Palette, Setting, SettingTab,
-	TFile, TFolder, canShare, shareFile, formatHotkey, installTooltips, getIconPacks, defaultJettyKey, physicalKey, setIcon, type Hotkey, type Modifier, Platform, Modal, SPELL_LANGUAGES, type Menu, type TableOp, tableHere, tableOp, wrapActiveTableCell, addProperty, HoverPreview, HOVER_DELAY, HOVER_DELAY_RANGE,
+	TFile, TFolder, canShare, shareFile, formatHotkey, installTooltips, themedSelects, getIconPacks, defaultJettyKey, physicalKey, setIcon, type Hotkey, type Modifier, Platform, Modal, SPELL_LANGUAGES, type Menu, type TableOp, tableHere, tableOp, wrapActiveTableCell, addProperty, HoverPreview, HOVER_DELAY, HOVER_DELAY_RANGE,
 	commandLabel, isRecordableHotkey, countWords, countableText, paletteAbout,
 } from '@reedlight/api';
 import { registerJetty } from './jetty';
@@ -662,6 +662,8 @@ export function registerCore(app: App): { reveal(): void } {
 	wordCount(app);
 	// Reedlight's own tooltips, in place of the system's, for icon buttons and anything with a title.
 	installTooltips();
+	// And its own drop-down lists, in place of the system's (macOS's grey one).
+	themedSelects();
 
 	const add = (c: Command) => app.commands.addCommand(c);
 	const activeMarkdown = () => workspace.getActiveViewOfType(MarkdownView);

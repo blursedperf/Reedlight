@@ -146,6 +146,11 @@ input.prompt-input:focus { box-shadow: none; }
 .menu-item:is(:hover, :focus, :focus-visible) .menu-item-icon { color: var(--rl-blue-text); }
 .menu-item.is-warning .menu-item-icon { color: inherit; }
 .menu-item-icon .svg-icon { width: var(--icon-md); height: var(--icon-md); }
+.menu.mod-select { min-width: 120px; max-height: min(360px, calc(100vh - var(--space-4))); }
+/* A drop-down's list (select-menu.ts): the chosen option ticked in the accent, a group's options under its name. */
+.menu.mod-select .menu-item.is-checked { font-weight: var(--font-medium); }
+.menu.mod-select .menu-item.is-checked .menu-item-icon { color: var(--rl-blue-text); }
+.menu.mod-select .menu-item.mod-grouped { padding-left: var(--space-6); }
 .menu-separator { height: 1px; margin: var(--space-1) var(--space-2); background: var(--rl-border-subtle); }
 
 /* Reedlight's tooltip (tooltip.ts): a control's name, and its key, in the Jetty's colours. */

@@ -4,7 +4,7 @@
  * themselves are read from the metadata cache, so the table follows them as they change.
  */
 import {
-	type App, Component, type TFolder, FuzzySuggestModal, InputSuggest, Menu, Notice, PROPERTY_TYPES, Platform, type PropertyType, Segments, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, setIcon, setTooltip, stringifyYaml,
+	type App, Component, type TFolder, FuzzySuggestModal, InputSuggest, Menu, Notice, openSelectMenu, PROPERTY_TYPES, Platform, type PropertyType, Segments, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, setIcon, setTooltip, stringifyYaml,
 } from '@reedlight/api';
 import {
 	type Base, type Filter, type Result, type Sort, type ViewSpec, FILE_PROPERTIES, type Group, type Layout, MIN_COLUMN_WIDTH, addSort, linesOf, withLimit, withLines, boardColumns, columnSizes, layoutOf, movedValue, withLayout, describeFilter, moveColumn, nextSort, propertyId, setColumnSize,
@@ -382,7 +382,8 @@ export class DatabaseBody extends Component {
 			const t = e.target as HTMLElement;
 			if (t instanceof HTMLSelectElement && (e.key === 'Enter' || e.key === ' ')) {
 				e.preventDefault();
-				try { t.showPicker(); } catch { /* not offered here: the arrows with Alt still choose */ }
+				// The app's own list (a touch screen keeps the system's picker, as every drop-down does there).
+				if (document.body.hasClass('is-touch')) { try { t.showPicker(); } catch { /* not offered here */ } } else openSelectMenu(t);
 				return;
 			}
 			const row = t.closest<HTMLElement>('.database-filter, .database-filter-foot');

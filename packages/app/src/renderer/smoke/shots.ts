@@ -203,6 +203,13 @@ export async function runShots(app: App): Promise<void> {
 		await pf.studyDeck('ALL', 'due');
 		await sleep(400);
 		await shot('48-study-view');
+		// A drop-down's list: the app's own menu, under it.
+		const deckSelect = document.querySelector<HTMLSelectElement>('.pomo-fc-deck-select');
+		deckSelect?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
+		await shot('63-select-menu');
+		document.querySelector<HTMLElement>('.menu.mod-select .menu-item.is-checked')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+		await sleep(50);
 		// Close it again, so the screens after this one are as they were.
 		app.workspace.detachLeavesOfType('pomodoro-flashcards-study-view');
 		await sleep(80);

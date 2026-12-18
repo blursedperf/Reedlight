@@ -8,6 +8,8 @@
   a new looseleaf pane beside the planner; the next ones open as tabs in that pane, and a note already open there comes
   to the front, rather than each click splitting off another pane.
 - **Pointing at a tab shows a rounded shape just inside it**, the size of the open tab's frame less a little and with the tabs' own corners, rather than shading the whole tab, in every palette.
+- **Drop-down lists in the app's own colours.** A drop-down (in Settings, the Study view, a database's filters, the New card dialog and everywhere else) opens its list as one of the app's menus, under it, instead of the Mac's grey one: the chosen option is ticked, ↑ ↓ move, Enter or Space chooses, Escape leaves it as it was. Touch screens keep the system's picker.
+  For plugins: nothing to change; a `<select>` opens this list by itself. `openSelectMenu(select)` opens it from code.
 - **A new tab is ready to choose from.** Its choices (New note, Go to file, Open the Jetty, Close) are a row on the line under the tabs, and the keyboard is on the first when the tab opens: ← → move between them, Enter runs one, ↑ goes to the tab.
 - **The new tab button (+) looks like a tab**: the same height, corners, divider and hover shape as a tab that is not shown.
 - **The open tab flows into its note**: its bottom corners curve outward with the same radius as its top ones.
