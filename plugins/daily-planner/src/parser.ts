@@ -488,6 +488,50 @@ export function formatTimeBlockLine(opts: { start: string; end?: string; text: s
 	return `${prefix} ${range} ${opts.text.trim()}`;
 }
 
+/** A list line's marker (with its checkbox, if any) and its text. */
+const LINE_PARTS = /^(\s*(?:[-*+]|\d+[.)])\s+(?:\[.\]\s?)?)(.*)$/;
+
+/** The text of a line without its time: a leading range or time, a ⏰ marker or a [time:: …] field. */
+function withoutTimes(body: string): string {
+	let text = body.trim();
+	const range = TIME_RANGE_LEAD.exec(text);
+	if (range) text = range[3] ?? '';
+	else {
+		const single = TIME_SINGLE_LEAD.exec(text);
+		if (single) text = single[2];
+	}
+	text = text.replace(new RegExp(`\\s*⏰\\uFE0F?\\s*${TIME_PAT}`, 'u'), '');
+	text = text.replace(/\s*[[(]\s*time\s*::\s*[^\])]*[\])]/i, '');
+	return text.trim();
+}
+
+/**
+ * The line with its time set (for dragging onto the schedule): `start` to `end` at the front, any other time removed.
+ * With `start` null, the time is taken away (dragged off the schedule), and a plain bullet becomes a task.
+ */
+export function setLineTime(raw: string, start: string | null, end?: string): string {
+	const m = LINE_PARTS.exec(raw);
+	if (!m) return raw;
+	let prefix = m[1]!;
+	const text = withoutTimes(m[2]!);
+	if (start === null) {
+		if (!/\[.\]/.test(prefix)) prefix = `${prefix.trimEnd()} [ ] `;
+		return `${prefix}${text}`;
+	}
+	const range = end && end !== start ? `${start}–${end}` : start;
+	if (!prefix.endsWith(' ')) prefix += ' ';
+	return `${prefix}${range} ${text}`;
+}
+
+/**
+ * The line with its date moved from `fromIso` to `toIso`: the due date (📅, 🗓️ or [due:: …]) or scheduled date (⏳ or
+ * [scheduled:: …]) that put it on `fromIso`. A time written with the date stays.
+ */
+export function moveLineDate(raw: string, fromIso: string, toIso: string): string {
+	const re = new RegExp(`((?:📅|🗓️|🗓|⏳)\\uFE0F?\\s*|[[(]\\s*(?:due|scheduled)\\s*::\\s*)${fromIso}`, 'u');
+	return raw.replace(re, (_w, lead: string) => `${lead}${toIso}`);
+}
+
 /** Build a clean Markdown line for a task. */
 export function formatTaskLine(text: string): string {
 	return `- [ ] ${text.trim()}`;

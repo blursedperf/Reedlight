@@ -22,10 +22,12 @@ import {
 	formatTaskLine,
 	formatTimeBlockLine,
 	insertUnderHeading,
+	moveLineDate,
 	parseDailyNote,
 	parseTroveTasks,
 	parseTimeBlockLine,
 	renderTemplate,
+	setLineTime,
 	toggleLineCheck,
 } from '../src/parser';
 
@@ -195,6 +197,29 @@ it('inserts under headings, replaces empty placeholders, toggles checkboxes, and
 	const carried = carryOverTasks(withBlock, yesterday, '## Tasks');
 	assert.strictEqual(carried.added, 1, 'skips task already present in target note');
 	assert.ok(carried.content.includes('- [ ] Revise negligence'));
+});
+
+it('sets and takes away a line\'s time, for dragging on and off the schedule', () => {
+	assert.strictEqual(setLineTime('- [ ] Read Donoghue', '09:00', '10:30'), '- [ ] 09:00–10:30 Read Donoghue');
+	assert.strictEqual(setLineTime('- [x] 09:00–10:00 Read Donoghue #law', '14:15', '15:15'), '- [x] 14:15–15:15 Read Donoghue #law');
+	assert.strictEqual(setLineTime('- [ ] 09:00 Standup', '11:00', '11:30'), '- [ ] 11:00–11:30 Standup');
+	assert.strictEqual(setLineTime('- [ ] Submit brief ⏰ 17:00', '16:00', '17:00'), '- [ ] 16:00–17:00 Submit brief');
+	assert.strictEqual(setLineTime('  - [/] 09:00-10:00 Indented', null), '  - [/] Indented');
+	assert.strictEqual(setLineTime('- 09:00–10:00 Lecture', null), '- [ ] Lecture');
+	assert.strictEqual(setLineTime('- [ ] Call [time:: 13:00] mum', '08:00', '08:30'), '- [ ] 08:00–08:30 Call mum');
+	assert.strictEqual(setLineTime('Not a list line', '08:00'), 'Not a list line');
+	// What it writes reads back as a block at the new time.
+	const b = parseTimeBlockLine(setLineTime('- [ ] Read Donoghue', '09:00', '10:30'), 'x.md', 0);
+	assert.ok(b && b.start === '09:00' && b.end === '10:30' && b.text === 'Read Donoghue');
+});
+
+it('moves a dated task\'s date, whichever way it is written', () => {
+	assert.strictEqual(moveLineDate('- [ ] File it 📅 2026-03-11', '2026-03-11', '2026-03-18'), '- [ ] File it 📅 2026-03-18');
+	assert.strictEqual(moveLineDate('- [ ] File it 📅 2026-03-11 14:00', '2026-03-11', '2026-04-01'), '- [ ] File it 📅 2026-04-01 14:00');
+	assert.strictEqual(moveLineDate('- [ ] Read ⏳ 2026-03-11 📅 2026-03-20', '2026-03-11', '2026-03-12'), '- [ ] Read ⏳ 2026-03-12 📅 2026-03-20');
+	assert.strictEqual(moveLineDate('- [ ] Read [due:: 2026-03-11]', '2026-03-11', '2026-03-12'), '- [ ] Read [due:: 2026-03-12]');
+	assert.strictEqual(moveLineDate('- [ ] Read (scheduled:: 2026-03-11)', '2026-03-11', '2026-03-12'), '- [ ] Read (scheduled:: 2026-03-12)');
+	assert.strictEqual(moveLineDate('- [ ] Mentions 2026-03-11 only in text', '2026-03-11', '2026-03-12'), '- [ ] Mentions 2026-03-11 only in text');
 });
 
 console.log(`Daily Planner tests: ${passed} passed.`);

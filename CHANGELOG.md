@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Drag tasks and time blocks in the Daily Planner.** Onto the hours in Day to schedule them, to the quarter hour
+  (a faint box shows the time); into the tasks to take a block off the schedule or to put tasks in order; to another
+  day in Week or Month; and to next week or another month by holding over ‹ or › until the page turns. Tasks kept in
+  other notes have their date changed where they are.
 - **Looseleaf's sideways scrollbar lies over the foot of the pages.** The spines and pages now reach the bottom of
   the pane, with a thin scrollbar drawn over them (drag it, or click beside it to move a page), rather than a strip
   that cut off the bottom of every spine.

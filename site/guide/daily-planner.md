@@ -60,6 +60,21 @@ pane and the next click makes a new one.
 
 The hours shown, the length of a new time block and the first day of the week are in the plugin's settings.
 
+### Dragging tasks and time blocks
+
+Drag a task or time block to plan it:
+
+- **Onto the hours** in Day, to schedule it there, to the quarter hour: a faint box shows the time it will take. A
+  task gets the usual length of a time block; a time block keeps its own.
+- **Into the tasks**, to take a time block off the schedule, or between two tasks, to put them in order.
+- **To another day** in Week or Month. A time block keeps its time.
+- **To next week, or another month**: hold it over **‹** or **›** in the toolbar and the page turns, again every moment
+  you hold it there; let go on the day. Month also takes drops on the days it shows from the months either side.
+
+It is all plain Markdown: a task moves from one daily note to the other, its time written at the front of its line
+(`- [ ] 14:00–15:00 Read the judgment`). A task kept in another note, shown because of its date, has that date
+changed where it is (`📅`, `⏳`, `[due:: …]` or `[scheduled:: …]`).
+
 From the keyboard, every part of the planner is in reach of the arrows: they move to the button, task or day above,
 below or beside, the toolbar's included, and **↑** from the toolbar goes to the tab. With the planner itself chosen
 (as it is when it opens), **← →** go to the previous or next day, week or month and **↓** goes in. **T** goes to

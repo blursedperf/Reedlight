@@ -22,6 +22,8 @@ import {
 } from './dates';
 import { type PlannerTask, type TimeBlock, plainTaskText } from './parser';
 import type DailyPlannerPlugin from './main';
+import { dragItem, dropTarget, turnPageOnHold } from './drag';
+import type { PlannerDrop, PlannerItem } from './store';
 
 export const VIEW_TYPE_DAILY_PLANNER = 'daily-planner-view';
 export type PlannerViewMode = 'day' | 'week' | 'month';
@@ -302,6 +304,9 @@ export class DailyPlannerView extends ItemView {
 		todayBtn.dataset.dpKey = 'today';
 		const next = bar.addButton({ icon: 'chevron-right', label: 'Next', iconOnly: true, hotkey: '→', onClick: () => this.step(1) });
 		next.dataset.dpKey = 'next';
+		// Holding a dragged task over Previous or Next turns the page: on to next week, or into another month.
+		turnPageOnHold(prev, 'prev', () => this.step(-1));
+		turnPageOnHold(next, 'next', () => this.step(1));
 
 		let headingText = formatLongDate(this.selectedDate);
 		if (this.mode === 'week') {
@@ -337,6 +342,25 @@ export class DailyPlannerView extends ItemView {
 			onClick: () => { void this.plugin.openDailyNote(this.selectedDate, 'tab'); },
 		});
 		open.dataset.dpKey = 'open-note';
+	}
+
+	/* ----------------------------------------------------------------------- Dragging */
+
+	/** Whether `item` can be dragged anywhere: its note is there and not locked. */
+	private movable(item: PlannerItem): boolean {
+		return this.plugin.store.canMove(item);
+	}
+
+	/** Let a task's row (and its text, where a drag usually starts) be dragged, unless its note is locked. */
+	private draggable(row: HTMLElement, text: HTMLElement, item: PlannerItem, words: string): void {
+		if (!this.movable(item)) return;
+		dragItem(row, item, plainTaskText(words));
+		text.draggable = true;
+	}
+
+	/** Move a dropped item and draw the planner again. */
+	private moveTo(item: PlannerItem, to: PlannerDrop): void {
+		void this.plugin.store.moveItem(item, to).then((moved) => { if (moved) this.plugin.refreshAll(); });
 	}
 
 	/* ----------------------------------------------------------------------- Day view */
@@ -493,6 +517,31 @@ export class DailyPlannerView extends ItemView {
 
 		// Positioned time blocks layer.
 		const layer = timeline.createDiv({ cls: 'dp-blocks-layer' });
+
+		// Dropping a task or block on the hours schedules it there, to the quarter hour, a block keeping its length; a
+		// faint box shows where it will go.
+		if (!locked) {
+			const minuteAt = (e: DragEvent, length: number): number => {
+				const r = timeline.getBoundingClientRect();
+				const at = startMin + ((e.clientY - r.top) / Math.max(1, r.height)) * totalMinutes;
+				return Math.max(startMin, Math.min(endMin - Math.min(length, totalMinutes), Math.round(at / 15) * 15));
+			};
+			const lengthOf = (item: PlannerItem) => (item.kind === 'block' ? item.block.endMin - item.block.startMin : this.plugin.settings.defaultBlockMinutes);
+			dropTarget(timeline, {
+				accepts: (item) => this.movable(item) && (item.kind === 'block' || item.task.fromDailyNote),
+				over: (e, item) => {
+					const length = lengthOf(item);
+					const at = minuteAt(e, length);
+					let ghost = layer.querySelector<HTMLElement>('.dp-drop-ghost');
+					if (!ghost) ghost = layer.createDiv({ cls: 'dp-drop-ghost' });
+					ghost.style.top = `${((at - startMin) / totalMinutes) * 100}%`;
+					ghost.style.height = `calc(${(Math.min(length, endMin - at) / totalMinutes) * 100}% - 2px)`;
+					ghost.setText(`${minutesToTime(at)}–${minutesToTime(Math.min(24 * 60 - 1, at + length))}`);
+				},
+				leave: () => layer.querySelector('.dp-drop-ghost')?.remove(),
+				drop: (e, item) => { this.moveTo(item, { date: this.selectedDate, start: minuteAt(e, lengthOf(item)) }); },
+			});
+		}
 		const visibleBlocks = blocks.filter((b) => b.endMin > startMin && b.startMin < endMin);
 		const placed = layoutBlocks(visibleBlocks);
 
@@ -516,6 +565,7 @@ export class DailyPlannerView extends ItemView {
 			});
 			el.style.top = `${topPct}%`;
 			el.style.height = `calc(${heightPct}% - 2px)`;
+			if (!locked) dragItem(el, { kind: 'block', block, date: this.selectedDate }, plainTaskText(block.text));
 			el.style.left = `${(col / cols) * 100}%`;
 			el.style.width = `calc(${100 / cols}% - 4px)`;
 			blockEls.push({ el, startMin: clampedStart, endMin: clampedEnd });
@@ -613,6 +663,7 @@ export class DailyPlannerView extends ItemView {
 		}
 		row.createSpan({ cls: 'dp-time-badge', text: `${block.start}–${block.end}` });
 		const btn = row.createEl('button', { cls: 'dp-task-link', text: plainTaskText(block.text), attr: { type: 'button' } });
+		this.draggable(row, btn, { kind: 'block', block, date: this.selectedDate }, block.text);
 		btn.addEventListener('click', () => { void this.plugin.openFileAtLine(block.path, block.line, 'notes'); });
 	}
 
@@ -673,11 +724,40 @@ export class DailyPlannerView extends ItemView {
 			});
 		}
 
-		// Daily note tasks.
+		// Daily note tasks. Dropped on the card, a task or block goes to the end of this day's tasks (a block leaving the
+		// schedule); dropped on the list, between the tasks where the line shows.
+		const date = this.selectedDate;
+		const takesTask = (item: PlannerItem) => this.movable(item) && (item.kind === 'block' || item.task.fromDailyNote || item.date !== date);
+		if (!summary.locked) {
+			dropTarget(card, {
+				accepts: takesTask,
+				drop: (_e, item) => this.moveTo(item, { date, start: item.kind === 'block' ? null : undefined }),
+			});
+		}
 		if (summary.dailyTasks.length > 0) {
 			const list = card.createDiv({ cls: 'dp-task-list' });
-			for (const task of summary.dailyTasks) {
-				this.renderTaskRow(list, task, today, false);
+			const rows = summary.dailyTasks.map((task) => this.renderTaskRow(list, task, today, false));
+			if (!summary.locked) {
+				/** Where in the list the pointer is: before which row, or after the last. */
+				const slot = (e: DragEvent): number => {
+					const i = rows.findIndex((r) => { const b = r.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; });
+					return i < 0 ? rows.length : i;
+				};
+				const clear = () => { for (const r of rows) r.removeClass('is-drop-before', 'is-drop-after'); };
+				dropTarget(list, {
+					accepts: (item) => takesTask(item) && (item.kind === 'block' || item.task.fromDailyNote),
+					over: (e) => {
+						clear();
+						const i = slot(e);
+						if (i < rows.length) rows[i]!.addClass('is-drop-before');
+						else rows[rows.length - 1]!.addClass('is-drop-after');
+					},
+					leave: clear,
+					drop: (e, item) => {
+						const before = summary.dailyTasks[slot(e)];
+						this.moveTo(item, { date, start: item.kind === 'block' ? null : undefined, before: before && before.raw !== (item.kind === 'task' ? item.task.raw : '') ? before : undefined });
+					},
+				});
 			}
 		} else if (!summary.troveTasks.length && !summary.overdueTasks.length) {
 			card.createDiv({
@@ -709,7 +789,7 @@ export class DailyPlannerView extends ItemView {
 		}
 	}
 
-	private renderTaskRow(parent: HTMLElement, task: PlannerTask, today: string, isOverdue: boolean): void {
+	private renderTaskRow(parent: HTMLElement, task: PlannerTask, today: string, isOverdue: boolean): HTMLElement {
 		const closed = task.status === 'done' || task.status === 'cancelled';
 		const row = parent.createDiv({ cls: `dp-task-row${closed ? ' is-done' : ''}${isOverdue ? ' is-overdue' : ''} is-p${task.priority}` });
 
@@ -731,6 +811,8 @@ export class DailyPlannerView extends ItemView {
 		link.addEventListener('click', () => {
 			void this.plugin.openFileAtLine(task.path, task.line, 'notes');
 		});
+		// Shown on today when overdue, it moves from its due date; otherwise from the day shown.
+		this.draggable(row, link, { kind: 'task', task, date: isOverdue && task.due ? task.due : this.selectedDate }, task.text);
 
 		const metaParts: string[] = [];
 		if (!task.fromDailyNote) metaParts.push(task.path.split('/').pop()!.replace(/\.md$/i, ''));
@@ -755,6 +837,8 @@ export class DailyPlannerView extends ItemView {
 				});
 			});
 		}
+
+		return row;
 	}
 
 	private renderNotesCard(parent: HTMLElement, summary: ReturnType<DailyPlannerPlugin['store']['getDaySummary']>): void {
@@ -908,6 +992,9 @@ export class DailyPlannerView extends ItemView {
 			setIcon(noteBtn, summary.file ? 'file-text' : 'file-plus');
 			noteBtn.addEventListener('click', () => { void this.plugin.openDailyNote(iso, 'tab'); });
 
+			// A task or block dropped on a day moves to it, keeping its time.
+			if (!summary.locked) dropTarget(col, { accepts: (item) => this.movable(item) && item.date !== iso, drop: (_e, item) => this.moveTo(item, { date: iso }) });
+
 			const list = col.createDiv({ cls: 'dp-week-items' });
 			for (const b of summary.blocks) {
 				const closed = b.status === 'done' || b.status === 'cancelled';
@@ -923,6 +1010,7 @@ export class DailyPlannerView extends ItemView {
 				info.createSpan({ cls: 'dp-week-time', text: b.start });
 				const btn = info.createEl('button', { cls: 'dp-task-link', text: plainTaskText(b.text), attr: { type: 'button' } });
 				btn.addEventListener('click', () => { void this.plugin.openFileAtLine(b.path, b.line, 'notes'); });
+				this.draggable(item, btn, { kind: 'block', block: b, date: iso }, b.text);
 			}
 
 			for (const t of [...summary.dailyTasks, ...summary.troveTasks]) {
@@ -935,6 +1023,7 @@ export class DailyPlannerView extends ItemView {
 				});
 				const btn = item.createEl('button', { cls: 'dp-task-link', text: plainTaskText(t.text), attr: { type: 'button' } });
 				btn.addEventListener('click', () => { void this.plugin.openFileAtLine(t.path, t.line, 'notes'); });
+				this.draggable(item, btn, { kind: 'task', task: t, date: iso }, t.text);
 			}
 
 			if (!summary.locked) {
@@ -1004,11 +1093,14 @@ export class DailyPlannerView extends ItemView {
 				});
 			}
 
-			const previews: { label: string; done: boolean; time?: string; isBlock: boolean }[] = [
-				...summary.blocks.map((b) => ({ label: plainTaskText(b.text), done: b.status === 'done', time: b.start, isBlock: true })),
-				...summary.dailyTasks.map((t) => ({ label: plainTaskText(t.text), done: t.status === 'done', isBlock: false })),
-				...summary.troveTasks.map((t) => ({ label: plainTaskText(t.text), done: t.status === 'done', isBlock: false })),
+			const previews: { label: string; done: boolean; time?: string; isBlock: boolean; item: PlannerItem }[] = [
+				...summary.blocks.map((b) => ({ label: plainTaskText(b.text), done: b.status === 'done', time: b.start, isBlock: true, item: { kind: 'block' as const, block: b, date: cell.iso } })),
+				...summary.dailyTasks.map((t) => ({ label: plainTaskText(t.text), done: t.status === 'done', isBlock: false, item: { kind: 'task' as const, task: t, date: cell.iso } })),
+				...summary.troveTasks.map((t) => ({ label: plainTaskText(t.text), done: t.status === 'done', isBlock: false, item: { kind: 'task' as const, task: t, date: cell.iso } })),
 			];
+			// A task or block dropped on a day moves to it, keeping its time; the days of the months either side take
+			// drops too, and holding over Previous or Next turns to another month.
+			if (!summary.locked) dropTarget(box, { accepts: (item) => this.movable(item) && item.date !== cell.iso, drop: (_e, item) => this.moveTo(item, { date: cell.iso }) });
 
 			// Compact dots shown on narrow panes (< 560px) where text previews cannot fit.
 			if (summary.file || previews.length > 0) {
@@ -1022,6 +1114,7 @@ export class DailyPlannerView extends ItemView {
 				const row = itemsEl.createDiv({ cls: `dp-month-item${p.done ? ' is-done' : ''}${p.isBlock ? ' is-block' : ''}` });
 				if (p.time) row.createSpan({ cls: 'dp-month-item-time', text: p.time });
 				row.createSpan({ cls: 'dp-month-item-text', text: p.label });
+				if (!summary.locked) dragItem(row, p.item, p.label);
 			}
 			if (previews.length > 3) {
 				itemsEl.createDiv({ cls: 'dp-month-more', text: `+${previews.length - 3} more` });

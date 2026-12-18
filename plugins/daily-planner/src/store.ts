@@ -3,7 +3,7 @@
  * Strictly respects locked notes: never reads or displays content from locked files.
  */
 import { type App, TFile, normalizePath } from '@reedlight/api';
-import { dailyNotePath, dateFromDailyNotePath, isoDate, nowTime } from './dates';
+import { dailyNotePath, dateFromDailyNotePath, isoDate, minutesToTime, nowTime } from './dates';
 import {
 	type DailyHeadings,
 	type DailyNoteData,
@@ -15,9 +15,11 @@ import {
 	formatTaskLine,
 	formatTimeBlockLine,
 	insertUnderHeading,
+	moveLineDate,
 	parseDailyNote,
 	parseTroveTasks,
 	renderTemplate,
+	setLineTime,
 	toggleLineCheck,
 } from './parser';
 import type { DailyPlannerSettings } from './settings';
@@ -33,6 +35,21 @@ export interface DaySummary {
 	notesMarkdown: string;
 	totalItems: number;
 	doneItems: number;
+}
+
+/** What is dragged in the planner: a time block or a task, and the day it was shown on. */
+export type PlannerItem = { kind: 'block'; block: TimeBlock; date: string } | { kind: 'task'; task: PlannerTask; date: string };
+
+/** Where it is dropped: a day; a time on it (minutes), or null to take its time away; the task to put it before. */
+export interface PlannerDrop {
+	date: string;
+	start?: number | null;
+	before?: PlannerTask;
+}
+
+/** The index of `raw` in `lines`, looked for first at `line` (lines move as the note is edited). */
+function findLine(lines: string[], line: number, raw: string): number {
+	return lines[line] === raw ? line : lines.indexOf(raw);
 }
 
 export class DailyPlannerStore {
@@ -392,6 +409,98 @@ export class DailyPlannerStore {
 			return lines.join(eol);
 		});
 		if (removed) await this.reindexFile(sourceFile);
+		return true;
+	}
+
+	/** Whether `item` can be moved by dragging: its note is there and not locked. */
+	canMove(item: PlannerItem): boolean {
+		const path = item.kind === 'block' ? item.block.path : item.task.path;
+		const file = this.app.vault.getAbstractFileByPath(path);
+		return file instanceof TFile && !this.app.isLocked(file);
+	}
+
+	/**
+	 * Move a dragged item: to another day, onto the schedule at a time (keeping a block's length), off the schedule
+	 * (null), or before another task. A day's own items move between daily notes, under the schedule heading when
+	 * timed and the tasks heading when not; a task kept in another note has its date changed in place. Returns whether
+	 * anything changed.
+	 */
+	async moveItem(item: PlannerItem, to: PlannerDrop): Promise<boolean> {
+		if (!this.canMove(item)) return false;
+		const s = this.getSettings();
+		const path = item.kind === 'block' ? item.block.path : item.task.path;
+		const line = item.kind === 'block' ? item.block.line : item.task.line;
+		const raw = item.kind === 'block' ? item.block.raw : item.task.raw;
+		const source = this.app.vault.getAbstractFileByPath(path) as TFile;
+
+		// A task kept in another note: only its date moves.
+		if (item.kind === 'task' && !item.task.fromDailyNote) {
+			// The date that put it on that day (an overdue task, shown on today, by its due date).
+			const t = item.task;
+			const from = t.scheduled === item.date ? t.scheduled : t.due === item.date ? t.due : (t.due ?? t.scheduled);
+			if (!from || to.date === item.date) return false;
+			let changed = false;
+			await this.app.vault.process(source, (content) => {
+				const eol = content.includes('\r\n') ? '\r\n' : '\n';
+				const lines = content.split(/\r?\n/);
+				const i = findLine(lines, line, raw);
+				if (i < 0) return content;
+				const moved = moveLineDate(lines[i]!, from, to.date);
+				if (moved === lines[i]) return content;
+				lines[i] = moved;
+				changed = true;
+				return lines.join(eol);
+			});
+			if (changed) await this.reindexFile(source);
+			return changed;
+		}
+
+		// The line as it will be: timed, untimed, or as it was.
+		let next = raw;
+		let timed = item.kind === 'block';
+		if (typeof to.start === 'number') {
+			const length = item.kind === 'block' ? item.block.endMin - item.block.startMin : s.defaultBlockMinutes;
+			const start = Math.max(0, Math.min(24 * 60 - 15, to.start));
+			next = setLineTime(raw, minutesToTime(start), minutesToTime(Math.min(24 * 60 - 1, start + Math.max(15, length))));
+			timed = true;
+		} else if (to.start === null && item.kind === 'block') {
+			next = setLineTime(raw, null);
+			timed = false;
+		}
+		const sameDay = to.date === item.date;
+		if (sameDay && next === raw && !to.before) return false;
+		const heading = timed ? s.scheduleHeading : s.tasksHeading;
+
+		const { file: target } = sameDay ? { file: source } : await this.getOrCreateDailyFile(to.date);
+		if (this.app.isLocked(target)) return false;
+		const place = (content: string): string => {
+			if (to.before && to.before.path === target.path) {
+				const eol = content.includes('\r\n') ? '\r\n' : '\n';
+				const lines = content.split(/\r?\n/);
+				const at = findLine(lines, to.before.line, to.before.raw);
+				if (at >= 0) { lines.splice(at, 0, next); return lines.join(eol); }
+			}
+			return insertUnderHeading(content, heading, [next]);
+		};
+		let removed = false;
+		const remove = (content: string): string => {
+			const eol = content.includes('\r\n') ? '\r\n' : '\n';
+			const lines = content.split(/\r?\n/);
+			const i = findLine(lines, line, raw);
+			if (i < 0) return content;
+			lines.splice(i, 1);
+			removed = true;
+			return lines.join(eol);
+		};
+		if (target === source) {
+			await this.app.vault.process(source, (content) => { const out = remove(content); return removed ? place(out) : content; });
+			if (removed) await this.reindexFile(source);
+			return removed;
+		}
+		await this.app.vault.process(target, place);
+		await this.app.vault.process(source, remove);
+		await this.reindexFile(target);
+		await this.reindexFile(source);
 		return true;
 	}
 

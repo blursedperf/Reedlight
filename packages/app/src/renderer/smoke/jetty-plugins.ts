@@ -640,4 +640,110 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 		}
 		return problems.length === 0 || problems.join('; ');
 	});
+
+	await check('Daily Planner: tasks and blocks drag onto the hours and off, between tasks, to another day, to next week and into another month', async () => {
+		const problems: string[] = [];
+		if (!(await app.plugins.enablePlugin('daily-planner'))) return 'failed to enable daily-planner';
+		const prevFile = workspace.getActiveFile();
+		// A fixed month, well away from today: a Wednesday near its end, so next week and next month are a page away.
+		const day = '2031-01-29';
+		const note = (iso: string) => `Daily/${iso}.md`;
+		const read = async (iso: string) => { const f = vault.getFileByPath(note(iso)); return f ? vault.read(f) : ''; };
+		type PlannerView = { setDate(iso: string): void; setMode(m: 'day' | 'week' | 'month'): void };
+		try {
+			if (!vault.getAbstractFileByPath('Daily')) await vault.createFolder('Daily');
+			await vault.create(note(day), '# Day\n\n## Schedule\n- [ ] 09:00–10:30 Drag lecture\n\n## Tasks\n- [ ] Drag first\n- [ ] Drag second\n- [ ] Drag third\n');
+			await sleep(450);
+			app.commands.executeCommandById('daily-planner:open-planner');
+			await until(() => workspace.getLeavesOfType('daily-planner-view').length > 0, 3000);
+			const view = workspace.getLeavesOfType('daily-planner-view')[0]!.view as unknown as PlannerView;
+			view.setMode('day');
+			view.setDate(day);
+			await until(() => !!document.querySelector('.dp-view .dp-timeline'), 3000);
+
+			/** Drag `from` and drop it on `to` (at a point, or its middle), as the browser does, with time over it first. */
+			const drag = async (from: Element | null | undefined, to: () => Element | null | undefined, at?: (r: DOMRect) => { x: number; y: number }, hold = 0) => {
+				if (!from) return false;
+				const dt = new DataTransfer();
+				const ev = (type: string, el: Element, x = 0, y = 0) => el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt, clientX: x, clientY: y }));
+				ev('dragstart', from);
+				if (hold) await sleep(hold);
+				const target = to();
+				if (!target) { ev('dragend', from); return false; }
+				const r = target.getBoundingClientRect();
+				const p = at ? at(r) : { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+				ev('dragover', target, p.x, p.y);
+				ev('drop', target, p.x, p.y);
+				ev('dragend', from);
+				await sleep(350);
+				return true;
+			};
+			const row = (text: string) => [...document.querySelectorAll<HTMLElement>('.dp-view .dp-task-row, .dp-view .dp-week-task, .dp-view .dp-week-block, .dp-view .dp-month-item')].find((r) => r.textContent?.includes(text));
+			const block = (text: string) => [...document.querySelectorAll<HTMLElement>('.dp-view .dp-block')].find((b) => b.textContent?.includes(text));
+
+			// Onto the hours: "Drag first" at 14:00, for the usual hour; the lecture to 11:15, keeping its hour and a half.
+			const s = (app.plugins.getPlugin('daily-planner') as unknown as { settings: { timelineStartHour: number; timelineEndHour: number; defaultBlockMinutes: number } }).settings;
+			const yAt = (r: DOMRect, min: number) => r.top + ((min - s.timelineStartHour * 60) / ((s.timelineEndHour - s.timelineStartHour) * 60)) * r.height + 1;
+			await drag(row('Drag first')?.querySelector('.dp-task-link'), () => document.querySelector('.dp-view .dp-timeline'), (r) => ({ x: r.left + r.width * 0.7, y: yAt(r, 14 * 60) }));
+			let text = await read(day);
+			const end = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+			if (!text.includes(`- [ ] 14:00–${end(14 * 60 + s.defaultBlockMinutes)} Drag first`) || /## Tasks[\s\S]*Drag first/.test(text)) problems.push(`onto the hours: ${JSON.stringify(text)}`);
+			await drag(block('Drag lecture'), () => document.querySelector('.dp-view .dp-timeline'), (r) => ({ x: r.left + r.width * 0.7, y: yAt(r, 11 * 60 + 15) }));
+			text = await read(day);
+			if (!text.includes('- [ ] 11:15–12:45 Drag lecture')) problems.push(`a block moved on the hours: ${JSON.stringify(text)}`);
+
+			// Off the hours, into the tasks before "Drag second": its time goes.
+			await drag(block('Drag lecture'), () => row('Drag second'), (r) => ({ x: r.left + 10, y: r.top + 2 }));
+			text = await read(day);
+			if (!/## Tasks\n- \[ \] Drag lecture\n- \[ \] Drag second/.test(text)) problems.push(`off the hours, between tasks: ${JSON.stringify(text)}`);
+			// Between tasks: "Drag third" before "Drag lecture".
+			await drag(row('Drag third'), () => row('Drag lecture'), (r) => ({ x: r.left + 10, y: r.top + 2 }));
+			text = await read(day);
+			if (!/## Tasks\n- \[ \] Drag third\n- \[ \] Drag lecture\n- \[ \] Drag second\n/.test(text)) problems.push(`reordered: ${JSON.stringify(text)}`);
+
+			// Week: to the next day, keeping a block's time.
+			view.setMode('week');
+			await until(() => document.querySelectorAll('.dp-week-col').length === 7, 3000);
+			const col = (iso: string) => document.querySelector(`.dp-week-col [aria-label="Add task for ${iso}"]`)?.closest<HTMLElement>('.dp-week-col') ?? undefined;
+			await drag(row('Drag first')?.querySelector('.dp-task-link'), () => col('2031-01-30'));
+			if (!(await read('2031-01-30')).includes('- [ ] 14:00–') || (await read(day)).includes('Drag first')) problems.push(`to the next day: ${JSON.stringify(await read('2031-01-30'))}`);
+			// To next week, holding over Next until the page turns.
+			const next = () => document.querySelector<HTMLElement>('.dp-toolbar [data-dp-key="next"]');
+			{
+				const from = row('Drag second')?.querySelector('.dp-task-link');
+				const dt = new DataTransfer();
+				from?.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: dt }));
+				next()?.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
+				await sleep(800);
+				const target = col('2031-02-05');
+				if (!target) problems.push('holding over Next did not turn to next week');
+				else {
+					target.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
+					await sleep(1000);
+					if (!col('2031-02-05')) problems.push('the week kept turning after the drag left Next');
+					col('2031-02-05')?.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+					await sleep(350);
+					if (!(await read('2031-02-05')).includes('- [ ] Drag second')) problems.push(`to next week: ${JSON.stringify(await read('2031-02-05'))}`);
+				}
+			}
+
+			// Month: across days, and into the next month through the days shown from it.
+			view.setDate(day);
+			view.setMode('month');
+			await until(() => document.querySelectorAll('.dp-month-cell').length === 42, 3000);
+			const cell = (iso: string) => document.querySelector<HTMLElement>(`.dp-month-cell[data-dp-key="month:${iso}"], .dp-month-cell [data-dp-key="month:${iso}"]`)?.closest<HTMLElement>('.dp-month-cell') ?? null;
+			await drag(row('Drag third'), () => cell('2031-01-14'));
+			if (!(await read('2031-01-14')).includes('- [ ] Drag third')) problems.push(`across days in Month: ${JSON.stringify(await read('2031-01-14'))}`);
+			await drag(row('Drag lecture'), () => cell('2031-02-03'));
+			if (!(await read('2031-02-03')).includes('- [ ] Drag lecture')) problems.push(`into next month's days: ${JSON.stringify(await read('2031-02-03'))}`);
+		} finally {
+			workspace.detachLeavesOfType('daily-planner-view');
+			await sleep(80);
+			await app.plugins.disablePlugin('daily-planner');
+			if (prevFile) await workspace.getLeaf(false).openFile(prevFile);
+			const dailyDir = vault.getAbstractFileByPath('Daily');
+			if (dailyDir) await vault.delete(dailyDir, true);
+		}
+		return problems.length === 0 || problems.join('; ');
+	});
 }
