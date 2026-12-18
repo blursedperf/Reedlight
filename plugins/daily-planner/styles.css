@@ -471,28 +471,30 @@
 	flex-shrink: 0;
 }
 
-.dp-input {
+/* Text fields as plain as the page they sit on: the note's background, a quiet line that darkens a little when pointed
+   at or typed in, and no accent or ring (the caret shows where you are typing). Inside .dp-view, so these win over the
+   app's own field rules (input[type="text"], input:focus), which are more specific than a class alone. */
+.dp-view .dp-input {
 	height: var(--control-h);
 	min-height: 0;
 	padding: 2px var(--space-2);
-	border: var(--border-width) solid var(--rl-border-subtle);
+	border: var(--border-width) solid var(--rl-line);
 	border-radius: var(--radius-s);
-	background: var(--rl-field);
+	background: var(--rl-bg);
 	box-shadow: none;
 	font: inherit;
 	font-size: var(--text-sm);
 	color: var(--rl-fg);
 }
 
-.dp-input:hover {
+.dp-view .dp-input:hover {
 	border-color: var(--rl-border-strong);
 }
 
-.dp-input:focus {
+.dp-view .dp-input:focus {
 	outline: none;
-	border-color: var(--rl-blue);
-	background: var(--rl-bg);
-	box-shadow: var(--rl-selected-ring);
+	border-color: var(--rl-border-strong);
+	box-shadow: none;
 }
 
 .dp-input-grow {

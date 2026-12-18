@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The Daily Planner's text fields are plain.** "Add a time block…", "+ Add task…" and the others are white like the
+  page, with a quiet line that darkens a little when you click in, instead of a green fill and a green ring.
 - **The Daily Planner and Pomodoro Flashcards are in reach of the arrow keys, everywhere.** In the planner and the
   study view the arrows move to the button, task, day or drop-down above, below or beside, the toolbar's too, and ↑
   from the toolbar goes to the tab; the planner's ← → still change the day while the planner itself is chosen. In the
