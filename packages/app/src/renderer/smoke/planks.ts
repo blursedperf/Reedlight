@@ -963,6 +963,10 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 			back?.focus();
 			key(back, 'ArrowUp');
 			if (document.activeElement !== spine(0)) problems.push(`↑ from Back in looseleaf went to ${at()}`);
+			key(spine(0), 'ArrowUp');
+			if (document.activeElement !== newTab) problems.push(`↑ from a spine went to ${at()}`);
+			key(newTab, 'ArrowDown');
+			if (document.activeElement !== spine(0)) problems.push(`↓ from New tab in looseleaf went to ${at()}`);
 			key(spine(0), 'ArrowDown');
 			if (!(document.activeElement as HTMLElement | null)?.closest('.view-header-nav')) problems.push(`↓ from a spine went to ${at()}`);
 			if (tabs.children.length > 1) {

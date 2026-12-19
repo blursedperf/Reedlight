@@ -4,7 +4,7 @@
 
 - **The arrows reach the tab bar's buttons.** ← → go along the tabs and on to New tab and the tab list. In looseleaf
   tabs the spines are the tabs: ↑ from a page's Back goes to its spine, ← → move along the spines and on to New tab,
-  and ↓ goes into the spine's page.
+  ↑ from any spine goes to New tab, and ↓ goes into the spine's page.
 - **The Jetty sidebar, folded away, shows its planks.** The narrow strip at the window's edge has a button for each
   plank under the expand button; click one to open the sidebar at that plank. From the keyboard, ← past the first tab
   beside it (→ for a right sidebar) goes to the strip, ↑ ↓ move along it, Enter opens a plank and → goes back.

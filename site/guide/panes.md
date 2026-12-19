@@ -30,7 +30,8 @@ To keep the tab strip above the pages as well, a tab for each, turn on **Tab str
 Settings → Files and links: click a tab there to slide its page into view.
 
 With the keyboard, the spines are looseleaf's tabs: ↑ from a page's Back button goes to its spine, ← and → move along
-the spines and on to **New tab**, ↓ goes into the spine's page, and Enter brings it forward.
+the spines and on to **New tab**, ↑ from any spine goes to **New tab** (↓ from it comes back to the page's spine),
+↓ goes into the spine's page, and Enter brings it forward.
 
 ## Layouts
 

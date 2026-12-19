@@ -79,7 +79,7 @@ export class WorkspaceLeaf extends Events {
 					return;
 				}
 				if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !this.parent) return;
-				// The spines are looseleaf's tabs: ← → along them and on to New tab, ↓ into this page, ↑ to the Jetty.
+				// The spines are looseleaf's tabs: ← → along them and on to New tab, ↓ into this page, ↑ to New tab above.
 				if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
 					e.preventDefault();
 					this.parent.stepStrip(this.spineEl!, e.key === 'ArrowRight' ? 1 : -1);
@@ -87,9 +87,7 @@ export class WorkspaceLeaf extends Events {
 					e.preventDefault();
 					this.focusFromStrip();
 				} else if (e.key === 'ArrowUp') {
-					const up = new CustomEvent('reedlight-tabs-up', { bubbles: true, cancelable: true });
-					this.spineEl!.dispatchEvent(up);
-					if (up.defaultPrevented) e.preventDefault();
+					if (this.parent.focusNewTab()) e.preventDefault();
 				}
 			});
 			// A folded spine the keyboard comes to slides into view, as a click would bring it.

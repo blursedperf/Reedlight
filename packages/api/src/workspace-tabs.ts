@@ -358,7 +358,18 @@ export class WorkspaceTabs extends WorkspaceItem {
 		return true;
 	}
 
-	/** Arrows on one of the tab bar's buttons: ← → along the bar, ↓ into the pane's tab, ↑ to what is above (the Jetty). */
+	/** The keyboard to the bar's New tab button, from a looseleaf spine below it. False when it does not show. */
+	focusNewTab(): boolean {
+		const add = this.headerEl.querySelector<HTMLElement>(':scope > .workspace-tab-header-new-tab');
+		if (!add || !add.getClientRects().length) return false;
+		add.focus();
+		return true;
+	}
+
+	/**
+	 * Arrows on one of the tab bar's buttons: ← → along the bar, ↓ to the current page's spine in looseleaf tabs (else
+	 * into the page), ↑ to what is above (the Jetty).
+	 */
 	private stripKeys(e: KeyboardEvent, button: HTMLElement): void {
 		if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
 		if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -368,7 +379,7 @@ export class WorkspaceTabs extends WorkspaceItem {
 			const leaf = this.currentTab >= 0 ? this.children[this.currentTab] : this.children[0];
 			if (!leaf) return;
 			e.preventDefault();
-			leaf.focusFromStrip();
+			if (!(this.stacked && this.focusStrip(leaf))) leaf.focusFromStrip();
 		} else if (e.key === 'ArrowUp') {
 			const up = new CustomEvent('reedlight-tabs-up', { bubbles: true, cancelable: true });
 			button.dispatchEvent(up);
