@@ -90,7 +90,7 @@ export abstract class ItemView extends View {
 	 * ↑ from the top row goes to the view's tab. Controls that take arrows of their own handle them first.
 	 */
 	protected useArrowKeys(): void {
-		this.registerDomEvent(this.containerEl, 'keydown', (e) => { moveByArrows(e, this.containerEl, { up: () => focusTab(this.leaf.tabHeaderEl) }); });
+		this.registerDomEvent(this.containerEl, 'keydown', (e) => { moveByArrows(e, this.containerEl, { up: () => focusTab(this.leaf) }); });
 	}
 
 	addAction(icon: string, title: string, callback: (evt: MouseEvent) => unknown): HTMLElement {
@@ -119,7 +119,7 @@ export abstract class ItemView extends View {
 	/** The keyboard to the header's Back button (or the tab, for a view without one). False when neither shows. */
 	focusHeader(): boolean {
 		if (this.navigation && shown(this._backEl)) { this._backEl.focus(); return true; }
-		return focusTab(this.leaf.tabHeaderEl);
+		return focusTab(this.leaf);
 	}
 
 	/** ← → between Back and Forward; ↑ to the tab; ↓ to the view (a note's title, else its text). */
@@ -129,7 +129,7 @@ export abstract class ItemView extends View {
 			e.preventDefault();
 			(b === this._backEl ? this._forwardEl : this._backEl).focus();
 		} else if (e.key === 'ArrowUp') {
-			if (focusTab(this.leaf.tabHeaderEl)) e.preventDefault();
+			if (focusTab(this.leaf)) e.preventDefault();
 		} else if (e.key === 'ArrowDown') {
 			e.preventDefault();
 			this.focusBody();
@@ -227,7 +227,7 @@ export class EmptyView extends ItemView {
 			e.preventDefault();
 			this.buttons[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n]!.focus();
 		} else if (e.key === 'ArrowUp') {
-			if (focusTab(this.leaf.tabHeaderEl)) e.preventDefault();
+			if (focusTab(this.leaf)) e.preventDefault();
 		} else if (e.key === 'ArrowDown') {
 			e.preventDefault();
 		}
@@ -272,8 +272,10 @@ function shown(el: HTMLElement | null | undefined): el is HTMLElement {
 }
 
 /** The keyboard to a tab, when its pane shows tabs. */
-function focusTab(tab: HTMLElement | null | undefined): boolean {
-	if (!shown(tab)) return false;
-	tab.focus();
+/** The keyboard up to the leaf's tab, or to its tab bar's buttons where the tabs are hidden (looseleaf). */
+function focusTab(leaf: WorkspaceLeaf): boolean {
+	if (leaf.parent) return leaf.parent.focusStrip(leaf);
+	if (!shown(leaf.tabHeaderEl)) return false;
+	leaf.tabHeaderEl.focus();
 	return true;
 }

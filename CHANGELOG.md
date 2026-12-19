@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The arrows reach the tab bar's buttons.** ← → go along the tabs and on to New tab and the tab list; with looseleaf
+  tabs, ↑ from a page's Back goes to New tab, and ← → move along the spines (↑ from one goes to New tab, ↓ into its
+  page).
 - **The Jetty sidebar, folded away, shows its planks.** The narrow strip at the window's edge has a button for each
   plank under the expand button; click one to open the sidebar at that plank.
 - **Reedlight Day's chrome is lighter**: the tab strips, the bottom bar and the settings list are a paler spring green,

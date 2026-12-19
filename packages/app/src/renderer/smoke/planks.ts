@@ -949,6 +949,30 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 				if (!first.containerEl.querySelector('.workspace-leaf-spine')) problems.push('a tab dragged into looseleaf tabs has no spine');
 			}
 		}
+		// The arrows reach the tab bar's buttons with the tabs hidden: ↑ from a page's Back to New tab, ↓ back to Back;
+		// ← → along the spines, ↑ from a spine to New tab.
+		{
+			const key = (el: Element | null, k: string) => el?.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+			const newTab = tabs.headerEl.querySelector<HTMLElement>('.workspace-tab-header-new-tab');
+			const page = tabs.children[0]!;
+			workspace.setActiveLeaf(page, { focus: false });
+			await sleep(100);
+			const back = page.view.containerEl.querySelector<HTMLElement>('.view-header-nav button');
+			back?.focus();
+			key(back, 'ArrowUp');
+			if (document.activeElement !== newTab) problems.push(`↑ from Back in looseleaf went to ${(document.activeElement as HTMLElement | null)?.className}`);
+			key(newTab, 'ArrowDown');
+			if (!(document.activeElement as HTMLElement | null)?.closest('.view-header-nav')) problems.push(`↓ from New tab went to ${(document.activeElement as HTMLElement | null)?.className}`);
+			if (tabs.children.length > 1) {
+				const spine = (i: number) => tabs.children[i]!.containerEl.querySelector<HTMLElement>('.workspace-leaf-spine')!;
+				const s0 = spine(0), s1 = spine(1);
+				s1.focus();
+				key(s1, 'ArrowLeft');
+				if (document.activeElement !== s0) problems.push('← on a spine did not go to the one before');
+				key(s0, 'ArrowUp');
+				if (document.activeElement !== newTab) problems.push('↑ from a spine did not go to New tab');
+			}
+		}
 		// A folded tab's close button closes it straight away: pressing it does not bring the tab forward first (which
 		// slid the button out from under the pointer, so the click missed it).
 		{
@@ -991,6 +1015,17 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		if (tabs.stacked || tabs.contentEl.querySelector('.workspace-leaf-spine')) problems.push('not unstacked');
 		if (tabs.children.filter((l) => l.containerEl.getClientRects().length > 0).length !== 1) problems.push('unstacked shows more than one tab');
 		if (tabs.headerEl.style.getPropertyValue('--stack-inset-start')) problems.push('the tab strip kept its looseleaf inset once unstacked');
+		// Plain tabs: → from the last tab goes on to New tab, and ← comes back.
+		{
+			const key = (el: Element | null, k: string) => el?.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+			const lastTabEl = tabs.children[tabs.children.length - 1]!.tabHeaderEl;
+			const newTab = tabs.headerEl.querySelector<HTMLElement>('.workspace-tab-header-new-tab');
+			lastTabEl.focus();
+			key(lastTabEl, 'ArrowRight');
+			if (document.activeElement !== newTab) problems.push('→ from the last tab did not go to New tab');
+			key(newTab, 'ArrowLeft');
+			if (document.activeElement !== lastTabEl) problems.push('← from New tab did not go back to the last tab');
+		}
 		// Clean up.
 		await vault.delete(a);
 		await sleep(100);

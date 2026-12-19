@@ -36,12 +36,12 @@ export class WorkspaceTabs extends WorkspaceItem {
 				this.workspace.setActiveLeaf(leaf, { focus: true });
 			};
 			add.addEventListener('click', addTab);
-			add.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); addTab(); } });
+			add.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); addTab(); } else this.stripKeys(e, add); });
 			// Shown only when the tabs do not all fit: a menu of every tab in the pane.
 			const list = this.headerEl.createDiv({ cls: 'workspace-tab-header-tab-list clickable-icon', attr: { role: 'button', tabindex: '0', 'aria-label': 'All tabs in this pane' } });
 			setIcon(list, 'chevron-down');
 			list.addEventListener('click', () => this.showTabList(list));
-			list.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.showTabList(list); } });
+			list.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.showTabList(list); } else this.stripKeys(e, list); });
 			this.headerEl.createDiv({ cls: 'workspace-tab-header-spacer' });
 		}
 		// Tabs that do not fit: the mouse wheel scrolls the strip, and its edges fade where tabs are hidden.
@@ -314,6 +314,52 @@ export class WorkspaceTabs extends WorkspaceItem {
 	}
 
 	/** The tab list button's menu: every tab in the pane, the shown one ticked. */
+	/** What the arrows stop on along the tab bar: the tabs that show, then its buttons (New tab, the tab list). */
+	private stripStops(): HTMLElement[] {
+		const shown = (el: HTMLElement) => el.isConnected && el.getClientRects().length > 0;
+		return [
+			...this.children.map((l) => l.tabHeaderEl).filter(shown),
+			...[...this.headerEl.querySelectorAll<HTMLElement>(':scope > .clickable-icon[tabindex]')].filter(shown),
+		];
+	}
+
+	/** ← → from `from` to the next stop along the tab bar (round from the last to the first). */
+	stepStrip(from: HTMLElement, dir: 1 | -1): void {
+		const stops = this.stripStops();
+		if (!stops.length) return;
+		const at = stops.indexOf(from);
+		stops[(at + dir + stops.length) % stops.length]!.focus();
+	}
+
+	/**
+	 * The keyboard to the tab bar from below: `leaf`'s tab, or, where the tabs are hidden (looseleaf without its tab
+	 * strip), the bar's first button. False when nothing there shows.
+	 */
+	focusStrip(leaf: WorkspaceLeaf): boolean {
+		const stops = this.stripStops();
+		const to = stops.includes(leaf.tabHeaderEl) ? leaf.tabHeaderEl : stops.find((el) => !this.children.some((l) => l.tabHeaderEl === el));
+		to?.focus();
+		return !!to;
+	}
+
+	/** Arrows on one of the tab bar's buttons: ← → along the bar, ↓ into the pane's tab, ↑ to what is above (the Jetty). */
+	private stripKeys(e: KeyboardEvent, button: HTMLElement): void {
+		if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+		if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+			e.preventDefault();
+			this.stepStrip(button, e.key === 'ArrowRight' ? 1 : -1);
+		} else if (e.key === 'ArrowDown') {
+			const leaf = this.currentTab >= 0 ? this.children[this.currentTab] : this.children[0];
+			if (!leaf) return;
+			e.preventDefault();
+			leaf.focusFromStrip();
+		} else if (e.key === 'ArrowUp') {
+			const up = new CustomEvent('reedlight-tabs-up', { bubbles: true, cancelable: true });
+			button.dispatchEvent(up);
+			if (up.defaultPrevented) e.preventDefault();
+		}
+	}
+
 	showTabList(anchor: HTMLElement): void {
 		const menu = new Menu();
 		for (const leaf of this.children) {

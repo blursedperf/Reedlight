@@ -27,6 +27,16 @@ export class WorkspaceLeaf extends Events {
 	 */
 	history: { back: LeafHistoryEntry[]; forward: LeafHistoryEntry[] } = { back: [], forward: [] };
 	private navigating = false;
+	/** The keyboard into this tab from the tab bar above: its header's Back button, else into the view. */
+	focusFromStrip(): void {
+		if (this.workspace.activeLeaf !== this) this.workspace.setActiveLeaf(this, { focus: false });
+		const view = this.view as ItemView | undefined;
+		const back = view?.containerEl.querySelector<HTMLElement>('.view-header-nav button');
+		if (view?.navigation && back && back.getClientRects().length) back.focus();
+		else if (view && 'focusBody' in view) view.focusBody();
+		else this.workspace.setActiveLeaf(this, { focus: true });
+	}
+
 	/** The spine a stacked tab shows its title on (see WorkspaceTabs.stacked). */
 	private spineEl: HTMLElement | null = null;
 
@@ -63,6 +73,21 @@ export class WorkspaceLeaf extends Events {
 				if (e.key === 'Enter' || e.key === ' ') {
 					e.preventDefault();
 					this.workspace.setActiveLeaf(this, { focus: true });
+					return;
+				}
+				if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !this.parent) return;
+				// ← → along the spines; ↑ to the tab bar's buttons (New tab…); ↓ into this page.
+				if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+					const spines = this.parent.children.map((l) => l.spineEl).filter((el): el is HTMLElement => !!el && el.getClientRects().length > 0);
+					const at = spines.indexOf(this.spineEl!);
+					if (at < 0 || !spines.length) return;
+					e.preventDefault();
+					spines[(at + (e.key === 'ArrowRight' ? 1 : -1) + spines.length) % spines.length]!.focus();
+				} else if (e.key === 'ArrowUp') {
+					if (this.parent.focusStrip(this)) e.preventDefault();
+				} else if (e.key === 'ArrowDown') {
+					e.preventDefault();
+					this.focusFromStrip();
 				}
 			});
 			this.containerEl.prepend(this.spineEl);
@@ -122,23 +147,16 @@ export class WorkspaceLeaf extends Events {
 				// answers for by cancelling this event).
 				if (e.key === 'ArrowDown') {
 					e.preventDefault();
-					if (this.workspace.activeLeaf !== this) this.workspace.setActiveLeaf(this, { focus: false });
-					const view = this.view as ItemView | undefined;
-					const back = view?.containerEl.querySelector<HTMLElement>('.view-header-nav button');
-					if (view?.navigation && back && back.getClientRects().length) back.focus();
-					else if (view && 'focusBody' in view) view.focusBody();
-					else this.workspace.setActiveLeaf(this, { focus: true });
+					this.focusFromStrip();
 				} else {
 					const up = new CustomEvent('reedlight-tabs-up', { bubbles: true, cancelable: true });
 					this.tabHeaderEl.dispatchEvent(up);
 					if (up.defaultPrevented) e.preventDefault();
 				}
 			} else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && this.parent) {
+				// Along the tab bar: the tabs, then its buttons (New tab, the tab list), and round again.
 				e.preventDefault();
-				const list = this.parent.children;
-				const at = list.indexOf(this);
-				const next = list[(at + (e.key === 'ArrowRight' ? 1 : -1) + list.length) % list.length];
-				next?.tabHeaderEl.focus();
+				this.parent.stepStrip(this.tabHeaderEl, e.key === 'ArrowRight' ? 1 : -1);
 			}
 		});
 		this.tabHeaderEl.addEventListener('contextmenu', (e) => {
