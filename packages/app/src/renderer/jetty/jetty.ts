@@ -7,7 +7,7 @@ import type { EditorSelection } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
 import {
 	type App, type JettyPlank, type JettyPlankUI, type OpenWhere, type SearchResult,
-	DEFAULT_CONFIG, MarkdownView, Menu, Notice, Platform, TFile, clampHeight, contextPlank, formatHotkey, groupResults, isPluginPrefix, mergeResults, parsePrefix, pointerMoved, setIcon, topModal,
+	DEFAULT_CONFIG, MarkdownView, Menu, Notice, Platform, TFile, clampHeight, contextPlank, formatHotkey, groupResults, isPluginPrefix, mergeResults, parsePrefix, pointerMoved, setIcon, setTooltip, topModal,
 } from '@reedlight/api';
 
 import { noteActions } from './actions';
@@ -41,6 +41,7 @@ export class Jetty {
 	private handleIconEl: HTMLElement;
 	private railEl: HTMLElement;
 	private railBtn: HTMLElement;
+	private railTabsEl: HTMLElement;
 	private inputEl: HTMLInputElement;
 	private prefixEl: HTMLElement;
 	private dockBtn: HTMLElement;
@@ -123,6 +124,8 @@ export class Jetty {
 		this.railBtn = railTop.createEl('button', { cls: 'clickable-icon jetty-sidebar-rail-btn', attr: { type: 'button', 'aria-label': 'Expand Jetty sidebar', title: 'Expand Jetty sidebar' } });
 		setIcon(this.railBtn, 'panel-left');
 		this.railBtn.addEventListener('click', () => this.open());
+		// Below it, a button for each plank: one opens the sidebar at its plank.
+		this.railTabsEl = this.railEl.createDiv({ cls: 'jetty-sidebar-rail-tabs', attr: { role: 'toolbar', 'aria-label': 'Planks', 'aria-orientation': 'vertical' } });
 
 		this.el = createDiv({ cls: 'jetty', attr: { role: 'dialog', 'aria-label': 'Jetty', hidden: '' } });
 		const head = this.el.createDiv({ cls: 'jetty-head' });
@@ -199,6 +202,8 @@ export class Jetty {
 					void this.update();
 				}
 				this.renderTabs();
+			} else {
+				this.syncSidebarRail();
 			}
 		});
 		this.detach.push(() => app.jetty.offref(ref));
@@ -503,6 +508,17 @@ export class Jetty {
 		const showRail = this.isSidebar && !this.opened;
 		if (showRail) this.railEl.removeAttribute('hidden');
 		else this.railEl.setAttribute('hidden', '');
+		this.railTabsEl.empty();
+		if (!showRail) return;
+		for (const p of this.app.jetty.orderedPlanks()) {
+			const b = this.railTabsEl.createEl('button', {
+				cls: `clickable-icon jetty-sidebar-rail-btn${p.id === this.plankId ? ' is-active' : ''}`,
+				attr: { type: 'button', 'aria-label': p.title, 'data-plank': p.id },
+			});
+			setTooltip(b, p.title);
+			setIcon(b, p.icon ?? 'layout-panel-left');
+			b.addEventListener('click', () => this.open({ plank: p.id }));
+		}
 	}
 
 	private showDockMenu(): void {
