@@ -949,29 +949,33 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 				if (!first.containerEl.querySelector('.workspace-leaf-spine')) problems.push('a tab dragged into looseleaf tabs has no spine');
 			}
 		}
-		// The arrows reach the tab bar's buttons with the tabs hidden: ↑ from a page's Back to New tab, ↓ back to Back;
-		// ← → along the spines, ↑ from a spine to New tab.
+		// The spines are looseleaf's tabs for the keyboard: ↑ from a page's Back to its own spine, ↓ back into the page;
+		// ← → along the spines, and on from the last to New tab (← from New tab back to the last spine).
 		{
 			const key = (el: Element | null, k: string) => el?.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+			const at = () => (document.activeElement as HTMLElement | null)?.className ?? 'nothing';
 			const newTab = tabs.headerEl.querySelector<HTMLElement>('.workspace-tab-header-new-tab');
+			const spine = (i: number) => tabs.children[i]!.containerEl.querySelector<HTMLElement>('.workspace-leaf-spine')!;
 			const page = tabs.children[0]!;
 			workspace.setActiveLeaf(page, { focus: false });
 			await sleep(100);
 			const back = page.view.containerEl.querySelector<HTMLElement>('.view-header-nav button');
 			back?.focus();
 			key(back, 'ArrowUp');
-			if (document.activeElement !== newTab) problems.push(`↑ from Back in looseleaf went to ${(document.activeElement as HTMLElement | null)?.className}`);
-			key(newTab, 'ArrowDown');
-			if (!(document.activeElement as HTMLElement | null)?.closest('.view-header-nav')) problems.push(`↓ from New tab went to ${(document.activeElement as HTMLElement | null)?.className}`);
+			if (document.activeElement !== spine(0)) problems.push(`↑ from Back in looseleaf went to ${at()}`);
+			key(spine(0), 'ArrowDown');
+			if (!(document.activeElement as HTMLElement | null)?.closest('.view-header-nav')) problems.push(`↓ from a spine went to ${at()}`);
 			if (tabs.children.length > 1) {
-				const spine = (i: number) => tabs.children[i]!.containerEl.querySelector<HTMLElement>('.workspace-leaf-spine')!;
-				const s0 = spine(0), s1 = spine(1);
-				s1.focus();
-				key(s1, 'ArrowLeft');
-				if (document.activeElement !== s0) problems.push('← on a spine did not go to the one before');
-				key(s0, 'ArrowUp');
-				if (document.activeElement !== newTab) problems.push('↑ from a spine did not go to New tab');
+				spine(1).focus();
+				key(spine(1), 'ArrowLeft');
+				if (document.activeElement !== spine(0)) problems.push('← on a spine did not go to the one before');
 			}
+			const last = spine(tabs.children.length - 1);
+			last.focus();
+			key(last, 'ArrowRight');
+			if (document.activeElement !== newTab) problems.push(`→ from the last spine went to ${at()}`);
+			key(newTab, 'ArrowLeft');
+			if (document.activeElement !== last) problems.push(`← from New tab went to ${at()}`);
 		}
 		// A folded tab's close button closes it straight away: pressing it does not bring the tab forward first (which
 		// slid the button out from under the pointer, so the click missed it).

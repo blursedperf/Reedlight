@@ -26,7 +26,8 @@ can stay beside your writing. **⌘J** takes the keyboard again.
 Pinnable sidebars and position: click the layout chooser in the Jetty bar (or **Settings → Appearance → Jetty**)
 to move the Jetty between the **top tray**, **left sidebar**, or **right sidebar** (drag the sidebar edge to resize,
 and drag plank tabs to reorder them). Folded away, the sidebar leaves a narrow strip at the window's edge with a
-button for each plank: click one to open the sidebar at that plank. When the Jetty is at the top, drag any plank tab to the left or right edge of
+button for each plank: click one to open the sidebar at that plank. From the keyboard, ← past the first tab beside it
+(→ for a right sidebar) goes to the strip; ↑ and ↓ move along it, Enter opens a plank, and → (←) goes back to your notes. When the Jetty is at the top, drag any plank tab to the left or right edge of
 the window to pin that plank as its own collapsible sidebar beside your notes.
 
 At the top, the Jetty comes down 70% of the window's height and as wide as a line of a note, centred over your work.

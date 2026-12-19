@@ -314,32 +314,48 @@ export class WorkspaceTabs extends WorkspaceItem {
 	}
 
 	/** The tab list button's menu: every tab in the pane, the shown one ticked. */
-	/** What the arrows stop on along the tab bar: the tabs that show, then its buttons (New tab, the tab list). */
+	/** A leaf's tab for the keyboard: its spine in looseleaf tabs, else its tab. */
+	private tabOf(leaf: WorkspaceLeaf): HTMLElement {
+		return (this.stacked && leaf.spine) || leaf.tabHeaderEl;
+	}
+
+	/**
+	 * What the arrows stop on along the tab bar: the tabs that show (in looseleaf, the spines, which are its tabs), then
+	 * the bar's buttons (New tab, the tab list).
+	 */
 	private stripStops(): HTMLElement[] {
 		const shown = (el: HTMLElement) => el.isConnected && el.getClientRects().length > 0;
+		const tabs = this.children.map((l) => this.tabOf(l));
 		return [
-			...this.children.map((l) => l.tabHeaderEl).filter(shown),
+			...tabs.filter(shown),
 			...[...this.headerEl.querySelectorAll<HTMLElement>(':scope > .clickable-icon[tabindex]')].filter(shown),
 		];
 	}
 
-	/** ← → from `from` to the next stop along the tab bar (round from the last to the first). */
+	/**
+	 * ← → from `from` to the next stop along the tab bar (round from the last to the first). Past either end it first
+	 * sends `reedlight-tabs-edge` (detail: the direction), so something beside the bar (the folded Jetty sidebar's
+	 * strip) can take the keyboard instead, by cancelling it.
+	 */
 	stepStrip(from: HTMLElement, dir: 1 | -1): void {
 		const stops = this.stripStops();
 		if (!stops.length) return;
 		const at = stops.indexOf(from);
-		stops[(at + dir + stops.length) % stops.length]!.focus();
+		const next = at + dir;
+		if (next < 0 || next >= stops.length) {
+			const edge = new CustomEvent('reedlight-tabs-edge', { bubbles: true, cancelable: true, detail: dir });
+			from.dispatchEvent(edge);
+			if (edge.defaultPrevented) return;
+		}
+		stops[(next + stops.length) % stops.length]!.focus();
 	}
 
-	/**
-	 * The keyboard to the tab bar from below: `leaf`'s tab, or, where the tabs are hidden (looseleaf without its tab
-	 * strip), the bar's first button. False when nothing there shows.
-	 */
+	/** The keyboard to `leaf`'s tab from below (its spine in looseleaf tabs). False when it does not show. */
 	focusStrip(leaf: WorkspaceLeaf): boolean {
-		const stops = this.stripStops();
-		const to = stops.includes(leaf.tabHeaderEl) ? leaf.tabHeaderEl : stops.find((el) => !this.children.some((l) => l.tabHeaderEl === el));
-		to?.focus();
-		return !!to;
+		const to = this.tabOf(leaf);
+		if (!this.stripStops().includes(to)) return false;
+		to.focus();
+		return true;
 	}
 
 	/** Arrows on one of the tab bar's buttons: ← → along the bar, ↓ into the pane's tab, ↑ to what is above (the Jetty). */

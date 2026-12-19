@@ -342,6 +342,28 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		// The rail holds a button for each plank; one opens the sidebar at its plank.
 		const railPlank = rail?.querySelector<HTMLElement>('.jetty-sidebar-rail-tabs [data-plank="core:outline"]');
 		const railPlanks = (rail?.querySelectorAll('.jetty-sidebar-rail-tabs [data-plank]').length ?? 0) === app.jetty.orderedPlanks().length && !!railPlank;
+		// The keyboard: ← from the tab bar beside the strip to its plank; ↑ ↓ along the strip, Home and End; → back.
+		const key = (el: Element | null | undefined, k: string) => el?.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+		let railKeys = true;
+		{
+			const railRight = rail?.getBoundingClientRect().right ?? 0;
+			const beside = app.workspace.rootTabs().find((t) => Math.abs(t.headerEl.getBoundingClientRect().left - railRight) <= 4);
+			const first = beside?.headerEl.querySelector<HTMLElement>('.workspace-tab-header, .workspace-leaf-spine, .workspace-tab-header-new-tab');
+			const firstTab = beside?.children.find((l) => l.tabHeaderEl.getClientRects().length)?.tabHeaderEl ?? first;
+			firstTab?.focus();
+			key(firstTab, 'ArrowLeft');
+			const onRail = !!rail?.contains(document.activeElement);
+			const btns = [...(rail?.querySelectorAll<HTMLElement>('.jetty-sidebar-rail-btn') ?? [])];
+			btns[0]?.focus();
+			key(btns[0], 'ArrowDown');
+			const down = document.activeElement === btns[1];
+			key(btns[1], 'End');
+			const end = document.activeElement === btns[btns.length - 1];
+			key(btns[btns.length - 1], 'ArrowRight');
+			const backOut = !rail?.contains(document.activeElement) && !!(document.activeElement as HTMLElement | null)?.closest('.workspace-tabs');
+			railKeys = onRail && down && end && backOut;
+			if (!railKeys) console.warn(`rail keys: onRail=${onRail} down=${down} end=${end} backOut=${backOut}`);
+		}
 		railPlank?.click();
 		await sleep(40);
 		const openedAtPlank = d.isOpen && !!document.querySelector('.jetty-tab.is-active[data-plank="core:outline"]');
@@ -349,7 +371,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(30);
 		rail?.querySelector<HTMLElement>('.jetty-sidebar-rail-top .jetty-sidebar-rail-btn')?.click();
 		await sleep(40);
-		const expandedFromRail = d.isOpen && !!rail?.hasAttribute('hidden') && railPlanks && openedAtPlank;
+		const expandedFromRail = d.isOpen && !!rail?.hasAttribute('hidden') && railPlanks && openedAtPlank && railKeys;
 		d.setDock('top', { announce: false });
 		d.close(true);
 		await sleep(30);
@@ -398,7 +420,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(30);
 		const unpinnedClean = !!rightSidebar?.hasAttribute('hidden');
 		return (dockedLeft && dockIconOk && sidebarBandsAligned && handleOnInnerEdge && draggedWider && noPinInSidebar && noDropzoneInSidebar && sidebarReordered && collapsedToRail && expandedFromRail && dropzoneShown && pinnedRight && pinnedBandAligned && noDupes && hiddenWhenJettySidebar && restoredAtTop && pinnedCollapsed && pinnedExpanded && unpinnedClean)
-			|| `dockedLeft=${dockedLeft} dockIconOk=${dockIconOk} sidebarBandsAligned=${sidebarBandsAligned} handleOnInnerEdge=${handleOnInnerEdge} draggedWider=${draggedWider} noPinInSidebar=${noPinInSidebar} noDropzoneInSidebar=${noDropzoneInSidebar} sidebarReordered=${sidebarReordered} collapsedToRail=${collapsedToRail} expandedFromRail=${expandedFromRail} (planks on the rail ${railPlanks}, opened at its plank ${openedAtPlank}) dropzoneShown=${dropzoneShown} pinnedRight=${pinnedRight} pinnedBandAligned=${pinnedBandAligned} noDupes=${noDupes} hiddenWhenJettySidebar=${hiddenWhenJettySidebar} restoredAtTop=${restoredAtTop} pinnedCollapsed=${pinnedCollapsed} pinnedExpanded=${pinnedExpanded} unpinnedClean=${unpinnedClean}`;
+			|| `dockedLeft=${dockedLeft} dockIconOk=${dockIconOk} sidebarBandsAligned=${sidebarBandsAligned} handleOnInnerEdge=${handleOnInnerEdge} draggedWider=${draggedWider} noPinInSidebar=${noPinInSidebar} noDropzoneInSidebar=${noDropzoneInSidebar} sidebarReordered=${sidebarReordered} collapsedToRail=${collapsedToRail} expandedFromRail=${expandedFromRail} (planks on the rail ${railPlanks}, opened at its plank ${openedAtPlank}, keys ${railKeys}) dropzoneShown=${dropzoneShown} pinnedRight=${pinnedRight} pinnedBandAligned=${pinnedBandAligned} noDupes=${noDupes} hiddenWhenJettySidebar=${hiddenWhenJettySidebar} restoredAtTop=${restoredAtTop} pinnedCollapsed=${pinnedCollapsed} pinnedExpanded=${pinnedExpanded} unpinnedClean=${unpinnedClean}`;
 	});
 
 	await check('jetty: "?" lists shortcuts; a plugin plank takes the next number', async () => {

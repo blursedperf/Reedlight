@@ -40,6 +40,9 @@ export class WorkspaceLeaf extends Events {
 	/** The spine a stacked tab shows its title on (see WorkspaceTabs.stacked). */
 	private spineEl: HTMLElement | null = null;
 
+	/** Its spine in looseleaf tabs (null otherwise): looseleaf's tab, for the keyboard. */
+	get spine(): HTMLElement | null { return this.spineEl; }
+
 	setSpine(on: boolean): void {
 		if (!on) { this.spineEl?.remove(); this.spineEl = null; return; }
 		if (!this.spineEl) {
@@ -76,20 +79,21 @@ export class WorkspaceLeaf extends Events {
 					return;
 				}
 				if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !this.parent) return;
-				// ← → along the spines; ↑ to the tab bar's buttons (New tab…); ↓ into this page.
+				// The spines are looseleaf's tabs: ← → along them and on to New tab, ↓ into this page, ↑ to the Jetty.
 				if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-					const spines = this.parent.children.map((l) => l.spineEl).filter((el): el is HTMLElement => !!el && el.getClientRects().length > 0);
-					const at = spines.indexOf(this.spineEl!);
-					if (at < 0 || !spines.length) return;
 					e.preventDefault();
-					spines[(at + (e.key === 'ArrowRight' ? 1 : -1) + spines.length) % spines.length]!.focus();
-				} else if (e.key === 'ArrowUp') {
-					if (this.parent.focusStrip(this)) e.preventDefault();
+					this.parent.stepStrip(this.spineEl!, e.key === 'ArrowRight' ? 1 : -1);
 				} else if (e.key === 'ArrowDown') {
 					e.preventDefault();
 					this.focusFromStrip();
+				} else if (e.key === 'ArrowUp') {
+					const up = new CustomEvent('reedlight-tabs-up', { bubbles: true, cancelable: true });
+					this.spineEl!.dispatchEvent(up);
+					if (up.defaultPrevented) e.preventDefault();
 				}
 			});
+			// A folded spine the keyboard comes to slides into view, as a click would bring it.
+			this.spineEl.addEventListener('focus', () => { if (this.parent?.stacked) this.parent.revealStacked(this); });
 			this.containerEl.prepend(this.spineEl);
 		}
 		this.spineEl.querySelector('.workspace-leaf-spine-title')!.setText(this.view.getDisplayText());

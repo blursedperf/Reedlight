@@ -29,6 +29,9 @@ a reading width, scrolling sideways. Tabs fold into spines with their titles at 
 To keep the tab strip above the pages as well, a tab for each, turn on **Tab strip in looseleaf tabs** in
 Settings → Files and links: click a tab there to slide its page into view.
 
+With the keyboard, the spines are looseleaf's tabs: ↑ from a page's Back button goes to its spine, ← and → move along
+the spines and on to **New tab**, ↓ goes into the spine's page, and Enter brings it forward.
+
 ## Layouts
 
 The **Layout** plank (`>layout`) has ready-made layouts and your own:

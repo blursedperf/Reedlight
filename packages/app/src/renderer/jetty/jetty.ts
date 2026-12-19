@@ -124,6 +124,19 @@ export class Jetty {
 		this.railBtn = railTop.createEl('button', { cls: 'clickable-icon jetty-sidebar-rail-btn', attr: { type: 'button', 'aria-label': 'Expand Jetty sidebar', title: 'Expand Jetty sidebar' } });
 		setIcon(this.railBtn, 'panel-left');
 		this.railBtn.addEventListener('click', () => this.open());
+		this.railEl.addEventListener('keydown', (e) => this.railKeys(e));
+		// ← (→ on the right) past the end of the tab bar beside the folded sidebar: to the strip's plank.
+		document.addEventListener('reedlight-tabs-edge', (e) => {
+			if (!this.isSidebar || this.opened || this.railEl.hasAttribute('hidden')) return;
+			const dir = (e as CustomEvent<number>).detail;
+			if ((this.dock === 'left') !== (dir < 0)) return;
+			// Only from the pane next to the strip.
+			const bar = (e.target as HTMLElement).closest('.workspace-tab-header-container');
+			const rail = this.railEl.getBoundingClientRect(), r = bar?.getBoundingClientRect();
+			if (!r || (this.dock === 'left' ? Math.abs(r.left - rail.right) > 4 : Math.abs(r.right - rail.left) > 4)) return;
+			e.preventDefault();
+			this.focusRail();
+		});
 		// Below it, a button for each plank: one opens the sidebar at its plank.
 		this.railTabsEl = this.railEl.createDiv({ cls: 'jetty-sidebar-rail-tabs', attr: { role: 'toolbar', 'aria-label': 'Planks', 'aria-orientation': 'vertical' } });
 
@@ -502,6 +515,30 @@ export class Jetty {
 		this.applySidebarWidth();
 		this.syncScrollFades();
 		this.onDockChange?.(dock);
+	}
+
+	/** The keyboard to the folded sidebar's strip: its open plank's button. */
+	private focusRail(): void {
+		(this.railEl.querySelector<HTMLElement>('.jetty-sidebar-rail-tabs .is-active') ?? this.railBtn).focus();
+	}
+
+	/** ↑ ↓ along the strip (Home, End), Enter opens; → (← on the right) back to the notes beside it. */
+	private railKeys(e: KeyboardEvent): void {
+		if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+		const btns = [...this.railEl.querySelectorAll<HTMLElement>('.jetty-sidebar-rail-btn')];
+		const at = btns.indexOf(e.target as HTMLElement);
+		if (at < 0) return;
+		const to = (i: number) => { e.preventDefault(); btns[(i + btns.length) % btns.length]!.focus(); };
+		if (e.key === 'ArrowDown') to(at + 1);
+		else if (e.key === 'ArrowUp') to(at - 1);
+		else if (e.key === 'Home') to(0);
+		else if (e.key === 'End') to(btns.length - 1);
+		else if (e.key === (this.dock === 'left' ? 'ArrowRight' : 'ArrowLeft')) {
+			const leaf = this.app.workspace.getMostRecentLeaf?.() ?? this.app.workspace.activeLeaf;
+			if (!leaf) return;
+			e.preventDefault();
+			if (!leaf.parent?.focusStrip(leaf)) this.app.workspace.setActiveLeaf(leaf, { focus: true });
+		}
 	}
 
 	private syncSidebarRail(): void {
