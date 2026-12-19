@@ -14,6 +14,19 @@ export async function aglc4Checks(app: App, check: CheckFn, notices: string[]): 
 		commands.executeCommandById(`${id}:create-example-essay`);
 		return until(() => workspace.getActiveFile()?.basename === 'AGLC4 example essay', 8000);
 	});
+	await check('AGLC4: headings are numbered in an assignment, and left bare in other notes', async () => {
+		const essay = workspace.getActiveFile();
+		await until(() => !!document.querySelector('.workspace-leaf.mod-active .aglc-heading-num'), 3000);
+		const inEssay = document.querySelectorAll('.workspace-leaf.mod-active .aglc-heading-num').length;
+		const plain = await vault.create('Plain headings.md', '# Plain headings\n\n## Schedule\n\nText.\n\n## Tasks\n\n- [ ] One\n');
+		await workspace.getLeaf(false).openFile(plain);
+		await sleep(300);
+		const inPlain = document.querySelectorAll('.workspace-leaf.mod-active :is(.aglc-heading-num, .bb-heading-num)').length;
+		if (essay) await workspace.getLeaf(false).openFile(essay);
+		await vault.delete(plain);
+		await sleep(100);
+		return (inEssay > 0 && inPlain === 0) || `numbers: ${inEssay} in the essay, ${inPlain} in a plain note`;
+	});
 	await check('AGLC4: status bar shows the problems', async () => {
 		const ok = await until(() => /^\d+$/.test(app.statusBarEl.querySelector('.aglc-status-error-count')?.textContent ?? '') && /AGLC4/.test(app.statusBarEl.textContent ?? ''), 5000);
 		return ok || app.statusBarEl.textContent || 'empty';

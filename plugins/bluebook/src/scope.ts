@@ -27,6 +27,19 @@ export function parseFrontmatterProps(doc: string): Record<string, string> {
 	return out;
 }
 
+/**
+ * Whether the note's headings are numbered in the editor (I. / A. / 1. / a.): a note marked for Bluebook ("bluebook"
+ * ticked) or one that chooses its heading style itself ("bluebook-headings"), and then only in the Bluebook style.
+ * Other notes, a daily note say, keep their headings bare, even where the plugin works in every note.
+ */
+export function headingsNumbered(doc: string, settings: BluebookSettings): boolean {
+	const fm = parseFrontmatterProps(doc);
+	const marked = /^(?:true|on|yes)$/i.test(String(fm['bluebook'] ?? ''));
+	const own = fm['bluebook-headings']?.toLowerCase();
+	if (own !== undefined) return own === 'bluebook';
+	return marked && settings.headingStyle === 'bluebook';
+}
+
 /** Whether Bluebook checking is active for a note at `path` with contents `doc`. */
 export function noteEnabled(path: string, doc: string, settings: BluebookSettings): boolean {
 	return propsEnabled(path, parseFrontmatterProps(doc), settings);

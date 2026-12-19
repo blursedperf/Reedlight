@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Headings in ordinary notes no longer have letters beside them.** AGLC4's faint I, A, 1 and Bluebook's I. A. 1.
+  show only in assignments (the note's "aglc" or "bluebook" property ticked) or notes that choose their heading style
+  themselves; a daily note's "Schedule" and "Tasks" stay bare. Export and the page preview are unchanged.
 - **The Daily Planner shows every task state.** Under way, cancelled, moved on and the rest are drawn as notes draw
   them, in the planner and the Daily plank, and a click moves a task on as it does in a note: to do, done, under way,
   cancelled, and round again.

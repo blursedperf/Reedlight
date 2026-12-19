@@ -12,7 +12,7 @@ AGLC4 sets out a hierarchy of numbered headings (r 1.12.2). The plugin uses it b
 
 ## Write plain headings
 
-Write `## Introduction`, not `## I Introduction`. The numbers are added in the Word and HTML exports and the page preview, and shown faintly in the editor, so they stay right as you add, delete and move sections.
+Write `## Introduction`, not `## I Introduction`. The numbers are added in the Word and HTML exports and the page preview, and shown faintly in the editor of an assignment note (its `aglc` property ticked, or with its own `aglc-headings`), so they stay right as you add, delete and move sections.
 
 A number typed at the start of a heading and followed by a tab, two spaces or a non-breaking space (`I  Introduction`) is removed, so it is not doubled. A single space is not enough: `## A New Approach` is a heading, not "A" and "New Approach". Headings below level five are italic and unnumbered.
 

@@ -14,7 +14,7 @@ import { PAGE_PREVIEW_VIEW, PagePreviewView } from './layout/view';
 import { importDocx } from './import/docx';
 import { assignmentTemplate, withAssignmentProperties } from './template';
 import { HistoryManager } from './history/manager';
-import { ON_PROPERTY, noteEnabled, noteSettings } from './scope';
+import { ON_PROPERTY, headingsNumbered, noteEnabled, noteSettings } from './scope';
 import { EXAMPLE_ESSAY, EXAMPLE_NAME } from './example';
 import { CUSTOM_SET_PROPERTY, PROMPTS_PROPERTY, findSet, outline, parseCustomSet, setToNote } from './prompts/engine';
 import { BUILT_IN_SETS, type PromptSet } from './prompts/sets';
@@ -995,9 +995,9 @@ export default class Aglc4Plugin extends Plugin {
 	}
 
 	/** Whether the plugin works in the note at `path`, and its settings with the note's own properties. */
-	forPath(path: string | null): { enabled: boolean; settings: Aglc4Settings } {
+	forPath(path: string | null): { enabled: boolean; settings: Aglc4Settings; numbered: boolean } {
 		const fm = this.frontmatterOf(path);
-		return { enabled: noteEnabled(this.settings, path, fm), settings: noteSettings(this.settings, fm) };
+		return { enabled: noteEnabled(this.settings, path, fm), settings: noteSettings(this.settings, fm), numbered: headingsNumbered(fm) };
 	}
 
 	enabledFor(file: TFile | null): boolean {

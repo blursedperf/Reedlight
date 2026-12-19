@@ -17,7 +17,7 @@ import { atFinishedFootnote, footnoteAt, minimalChange, referenceFor } from './c
 export interface AglcHost {
 	settings: Aglc4Settings;
 	/** Whether the plugin works in the note at `path`, and the note's settings (with its own properties). */
-	forPath(path: string | null): { enabled: boolean; settings: Aglc4Settings };
+	forPath(path: string | null): { enabled: boolean; settings: Aglc4Settings; numbered: boolean };
 	/** Called after each analysis of the focused editor, for the status bar; null in a note that is off. */
 	report(analysis: DocumentAnalysis | null, view: EditorView): void;
 	disableRule(rule: string): void;
@@ -199,7 +199,7 @@ export function buildExtension(host: AglcHost): Extension {
 				}
 			}
 
-			if (s.headingScheme === 'aglc') {
+			if (s.headingScheme === 'aglc' && note.numbered) {
 				for (const h of headingNumbers(text, s.aglcTopLevel)) {
 					ranges.push(Decoration.widget({ widget: new HeadingNumberWidget(h.number), side: -1 }).range(h.at));
 				}

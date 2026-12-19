@@ -11,7 +11,7 @@ import { editorInfoField } from '@reedlight/api';
 import { analyseDocument } from '../bluebook/document';
 import type { Issue } from '../bluebook/types';
 import { numberHeadings } from '../layout/headings';
-import { noteEnabled, optionsForNote } from '../scope';
+import { headingsNumbered, noteEnabled, optionsForNote } from '../scope';
 import type { BluebookSettings } from '../settings';
 import { fixChange, footnoteAt, referenceFor } from './context';
 
@@ -86,7 +86,7 @@ export function bluebookExtension(cb: BluebookEditorCallbacks): Extension {
 				}
 			}
 
-			if (settings.showHeadingNumbers && settings.headingStyle === 'bluebook') {
+			if (settings.showHeadingNumbers && headingsNumbered(doc, settings)) {
 				const rawHeadings: { level: number; text: string; pos: number }[] = [];
 				let inFence = false;
 				let inFrontmatter = false;

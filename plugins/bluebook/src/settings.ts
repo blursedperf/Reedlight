@@ -126,7 +126,7 @@ export class BluebookSettingTab extends PluginSettingTab {
 						control: { type: 'text', key: 'folders', placeholder: 'Law Review, Briefs, Memos' },
 					},
 					{ name: 'Underline citation issues', desc: 'Highlight Bluebook errors, warnings and suggestions in the editor.', control: { type: 'toggle', key: 'showUnderlines' } },
-					{ name: 'Heading numbers in editor', desc: 'Display faint Bluebook outline numbers (I. / A. / 1. / a.) next to Markdown headings.', control: { type: 'toggle', key: 'showHeadingNumbers' } },
+					{ name: 'Heading numbers in editor', desc: 'Display faint Bluebook outline numbers (I. / A. / 1. / a.) next to the headings of notes marked for Bluebook (or with their own “bluebook-headings”).', control: { type: 'toggle', key: 'showHeadingNumbers' } },
 					{ name: 'Split pane for footnotes', desc: 'Open footnotes in a horizontal split pane so your place in the body stays visible.', control: { type: 'toggle', key: 'splitFootnotes' } },
 					{ name: 'Renumber on tidy', desc: 'Renumber footnotes sequentially (1..N) and update supra/infra cross-references when tidying.', control: { type: 'toggle', key: 'renumberOnTidy' } },
 				],
