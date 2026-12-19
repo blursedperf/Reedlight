@@ -30,7 +30,11 @@ export async function aglc4Checks(app: App, check: CheckFn, notices: string[]): 
 		if (essay) await workspace.getLeaf(false).openFile(essay);
 		await vault.delete(plain);
 		await sleep(100);
-		return (inEssay > 0 && inPlain === 0) || `numbers: ${inEssay} in the essay (${essay?.path}; ${anywhere} in the window), ${inPlain} in a plain note`;
+		if (inEssay > 0 && inPlain === 0) return true;
+		const plugin = app.plugins.getPlugin(id) as unknown as { forPath(p: string): { enabled: boolean; numbered: boolean; settings: { headingScheme: string } } } | null;
+		const seen = essay ? plugin?.forPath(essay.path) : undefined;
+		const fm = essay ? app.metadataCache.getFileCache(essay)?.frontmatter : undefined;
+		return `numbers: ${inEssay} in the essay (${essay?.path}; ${anywhere} in the window), ${inPlain} in a plain note; the plugin sees ${JSON.stringify({ enabled: seen?.enabled, numbered: seen?.numbered, scheme: seen?.settings.headingScheme })}, properties ${JSON.stringify(fm)}`;
 	});
 	await check('AGLC4: status bar shows the problems', async () => {
 		const ok = await until(() => /^\d+$/.test(app.statusBarEl.querySelector('.aglc-status-error-count')?.textContent ?? '') && /AGLC4/.test(app.statusBarEl.textContent ?? ''), 5000);
