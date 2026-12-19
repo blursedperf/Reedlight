@@ -173,7 +173,10 @@ export default class Aglc4Plugin extends Plugin {
 		// A note's properties decide whether the plugin works in it, and its style.
 		this.registerEvent(this.app.metadataCache.on('changed', (file, data, cache) => {
 			if (cache.frontmatter?.[CUSTOM_SET_PROPERTY] !== undefined || this.customSets.has(file.path)) this.readCustomSet(file, data, cache.frontmatter);
-			if (file !== this.app.workspace.getActiveFile()) return;
+			// Any note open in an editor, not only the active one: a new note's properties can arrive just before it
+			// becomes active, and its headings would stay unnumbered until the next edit.
+			const open = this.app.workspace.getLeavesOfType('markdown').some((l) => l.view instanceof MarkdownView && l.view.file === file);
+			if (!open && file !== this.app.workspace.getActiveFile()) return;
 			this.refreshEditors();
 			for (const leaf of this.app.workspace.getLeavesOfType(PAGE_PREVIEW_VIEW)) {
 				if (leaf.view instanceof PagePreviewView) leaf.view.rerender();

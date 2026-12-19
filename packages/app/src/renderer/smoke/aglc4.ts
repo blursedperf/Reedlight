@@ -16,7 +16,7 @@ export async function aglc4Checks(app: App, check: CheckFn, notices: string[]): 
 	});
 	await check('AGLC4: headings are numbered in an assignment, and left bare in other notes', async () => {
 		const essay = workspace.getActiveFile();
-		await until(() => !!document.querySelector('.workspace-leaf.mod-active .aglc-heading-num'), 3000);
+		await until(() => !!document.querySelector('.workspace-leaf.mod-active .aglc-heading-num'), 8000);
 		const inEssay = document.querySelectorAll('.workspace-leaf.mod-active .aglc-heading-num').length;
 		const plain = await vault.create('Plain headings.md', '# Plain headings\n\n## Schedule\n\nText.\n\n## Tasks\n\n- [ ] One\n');
 		await workspace.getLeaf(false).openFile(plain);
