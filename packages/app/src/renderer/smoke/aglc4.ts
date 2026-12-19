@@ -16,16 +16,21 @@ export async function aglc4Checks(app: App, check: CheckFn, notices: string[]): 
 	});
 	await check('AGLC4: headings are numbered in an assignment, and left bare in other notes', async () => {
 		const essay = workspace.getActiveFile();
-		await until(() => !!document.querySelector('.workspace-leaf.mod-active .aglc-heading-num'), 8000);
-		const inEssay = document.querySelectorAll('.workspace-leaf.mod-active .aglc-heading-num').length;
+		// The note's own pane: the offscreen window has no focus events, so the active pane is not always the one meant.
+		const paneOf = (path: string | undefined) => workspace.getLeavesOfType('markdown').find((l) => (l.view as { file?: { path: string } | null }).file?.path === path)?.view.containerEl;
+		const numbers = (el: HTMLElement | undefined) => el?.querySelectorAll(':is(.aglc-heading-num, .bb-heading-num)').length ?? -1;
+		await until(() => numbers(paneOf(essay?.path)) > 0, 8000);
+		const inEssay = numbers(paneOf(essay?.path));
+		const anywhere = document.querySelectorAll('.aglc-heading-num').length;
 		const plain = await vault.create('Plain headings.md', '# Plain headings\n\n## Schedule\n\nText.\n\n## Tasks\n\n- [ ] One\n');
 		await workspace.getLeaf(false).openFile(plain);
+		await until(() => !!paneOf(plain.path)?.querySelector('.cm-line'), 3000);
 		await sleep(300);
-		const inPlain = document.querySelectorAll('.workspace-leaf.mod-active :is(.aglc-heading-num, .bb-heading-num)').length;
+		const inPlain = numbers(paneOf(plain.path));
 		if (essay) await workspace.getLeaf(false).openFile(essay);
 		await vault.delete(plain);
 		await sleep(100);
-		return (inEssay > 0 && inPlain === 0) || `numbers: ${inEssay} in the essay, ${inPlain} in a plain note`;
+		return (inEssay > 0 && inPlain === 0) || `numbers: ${inEssay} in the essay (${essay?.path}; ${anywhere} in the window), ${inPlain} in a plain note`;
 	});
 	await check('AGLC4: status bar shows the problems', async () => {
 		const ok = await until(() => /^\d+$/.test(app.statusBarEl.querySelector('.aglc-status-error-count')?.textContent ?? '') && /AGLC4/.test(app.statusBarEl.textContent ?? ''), 5000);
