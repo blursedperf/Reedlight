@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.7.0
 
 - **The keyboard reaches everything a click does.** The Daily Planner's drags have keys: ⌥ and the arrows move a
   time block a quarter hour (⇧ for its end) or a day, a task up and down its list or to another day, and in Week a
