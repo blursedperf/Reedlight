@@ -27,7 +27,7 @@
   "devDependencies": {
     "@types/markdown-it": "^14.2.0",
     "@types/markdown-it-footnote": "^3.0.4",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/nspell": "^2.1.6",
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
