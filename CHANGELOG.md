@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The icon's reeds are larger**, filling the tile, with heavier stems and heads: on macOS, Windows, Linux, the
+  iPhone and the website.
 - **Draw and resize time blocks in the Daily Planner.** Drag down the hours to draw a block (the form takes its times,
   ready for a title), and drag a block's top or bottom edge to change when it starts or ends, to the quarter hour.
 - **The Daily Planner is white, as note pages are**, rather than tinted; its cards stand out by their lines.

@@ -2,7 +2,7 @@
 // docs/design/app-icon.svg drawn at 1024 px, with `qlmanage -t -s 1024 -o <dir> docs/design/app-icon.svg`):
 //   swift scripts/app-icon.swift docs/design/app-icon-source.png \
 //     packages/ios/Reedlight/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png packages/app/packaging/icon.png 0,0,1024
-// The drawing already sizes the reeds for the tile (about 80% of its height), so the whole source is used. The
+// The drawing already sizes the reeds for the tile (about 90% of its height), so the whole source is used. The
 // website's favicon.png (64 px) and logo.png (256 px) are the desktop icon made smaller, and apple-touch-icon.png
 // (180 px) the iOS one (`sips -z`).
 // The iOS icon is full-bleed and opaque (iOS rounds the corners; App Store icons have no alpha). The desktop icon
