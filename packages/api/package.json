@@ -19,7 +19,7 @@
     "@lezer/highlight": "^1.2.5",
     "@lezer/markdown": "^1.8.3",
     "@replit/codemirror-vim": "^6.4.0",
-    "lucide": "^1.88.0",
+    "lucide": "^1.91.0",
     "markdown-it": "^15.0.3",
     "markdown-it-footnote": "^4.0.0",
     "nspell": "^2.1.5",
