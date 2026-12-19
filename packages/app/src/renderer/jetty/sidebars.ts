@@ -88,10 +88,10 @@ export class JettySidebars {
 			const side: SidebarSide = dir < 0 ? 'left' : 'right';
 			const dom = this.sides[side];
 			if (dom.root.hasAttribute('hidden') || !dom.root.hasClass('is-collapsed')) return;
-			const bar = (e.target as HTMLElement).closest<HTMLElement>('.workspace-tab-header-container');
+			const bar = (e.target as HTMLElement).closest<HTMLElement>('.workspace-tabs');
 			if (!bar) return;
 			const edge = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return side === 'left' ? r.left : -r.right; };
-			const bars = [...document.querySelectorAll<HTMLElement>('.workspace-tab-header-container')].filter((el) => el.getClientRects().length);
+			const bars = [...document.querySelectorAll<HTMLElement>('.workspace-tabs')].filter((el) => el.getClientRects().length);
 			if (edge(bar) > Math.min(...bars.map(edge)) + 8) return;
 			const to = dom.railTabs.querySelector<HTMLElement>('.is-active') ?? dom.rail.querySelector<HTMLElement>('button');
 			if (!to) return;

@@ -361,8 +361,29 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			const end = document.activeElement === btns[btns.length - 1];
 			key(btns[btns.length - 1], 'ArrowRight');
 			const backOut = !rail?.contains(document.activeElement) && !!(document.activeElement as HTMLElement | null)?.closest('.workspace-tabs');
-			railKeys = onRail && down && end && backOut;
-			if (!railKeys) console.warn(`rail keys: onRail=${onRail} down=${down} end=${end} backOut=${backOut}`);
+			// ↑ from a tab goes to the strip too; and in looseleaf tabs, ← past the first spine, ↑ from New tab.
+			firstTab?.focus();
+			key(firstTab, 'ArrowUp');
+			const up = !!rail?.contains(document.activeElement);
+			let looseleaf = true;
+			if (beside) {
+				beside.setStacked(true);
+				await sleep(150);
+				const spine = beside.children[0]?.containerEl.querySelector<HTMLElement>('.workspace-leaf-spine');
+				spine?.focus();
+				key(spine, 'ArrowLeft');
+				const fromSpine = !!rail?.contains(document.activeElement);
+				const newTab = beside.headerEl.querySelector<HTMLElement>('.workspace-tab-header-new-tab');
+				newTab?.focus();
+				key(newTab, 'ArrowUp');
+				const fromNewTab = !!rail?.contains(document.activeElement);
+				beside.setStacked(false);
+				await sleep(100);
+				looseleaf = !!spine && fromSpine && fromNewTab;
+				if (!looseleaf) console.warn(`rail keys in looseleaf: spine=${!!spine} fromSpine=${fromSpine} fromNewTab=${fromNewTab}`);
+			}
+			railKeys = onRail && down && end && backOut && up && looseleaf;
+			if (!railKeys) console.warn(`rail keys: onRail=${onRail} down=${down} end=${end} backOut=${backOut} up=${up} looseleaf=${looseleaf}`);
 		}
 		railPlank?.click();
 		await sleep(40);

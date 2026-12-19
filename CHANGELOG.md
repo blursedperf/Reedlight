@@ -6,8 +6,8 @@
   tabs the spines are the tabs: ↑ from a page's Back goes to its spine, ← → move along the spines and on to New tab,
   ↑ from any spine goes to New tab, and ↓ goes into the spine's page.
 - **The Jetty sidebar, folded away, shows its planks.** The narrow strip at the window's edge has a button for each
-  plank under the expand button; click one to open the sidebar at that plank. From the keyboard, ← past the first tab
-  beside it (→ for a right sidebar) goes to the strip, ↑ ↓ move along it, Enter opens a plank and → goes back.
+  plank under the expand button; click one to open the sidebar at that plank. From the keyboard, ↑ from a tab, or ← past
+  the first tab or spine beside it (→ for a right sidebar), goes to the strip, ↑ ↓ move along it, Enter opens a plank and → goes back.
 - **Reedlight Day's chrome is lighter**: the tab strips, the bottom bar and the settings list are a paler spring green,
   in the app and on the website.
 - **Headings in ordinary notes no longer have letters beside them.** AGLC4's faint I, A, 1 and Bluebook's I. A. 1.
