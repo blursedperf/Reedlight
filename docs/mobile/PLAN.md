@@ -405,7 +405,7 @@ until the owner asks for it.
       actually used, such as file timestamps and `UserDefaults`. Set tracking to none and data collected to none.
 - [ ] `ci.yml`: add a `macos` job that builds the app, runs XCTests and runs the simulator smoke test.
 - [ ] `release.yml`: add a `macos` job after `test` (not done; the owner is setting up Xcode Cloud instead, which
-      may replace this item):
+      may replace this item; its `ci_scripts/ci_post_clone.sh`, which builds the page, was added 2026-12-19):
       - it builds and signs a universal archive and uploads it to TestFlight;
       - it uses an App Store Connect API key from repository secrets;
       - document each secret in `docs/mobile/release.md`;

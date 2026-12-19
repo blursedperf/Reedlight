@@ -115,3 +115,12 @@ to package and sign without publishing: the release step runs only for a tag.
 
 Builds go to TestFlight, which only the testers you add can install (the steps only the owner can do are in
 `docs/mobile/PLAN.md` §4). The App Store version changes only when a build is submitted and passes review.
+
+**Xcode Cloud** builds with `packages/ios/Reedlight/ci_scripts/ci_post_clone.sh`, which it runs after cloning: the
+page the app serves (`Reedlight/Resources/app/`) is git-ignored, so the script installs Node 24 if need be, then builds
+the plugins and the page. Its workflow (which branch or tag starts a build, and the upload to TestFlight) is set up in
+App Store Connect, not in the repository.
+
+**From this Mac**, without Xcode Cloud: `npm run build`, then `npm run build -w @reedlight/ios`, then archive and upload
+with the Xcode account signed in (`xcodebuild archive -scheme Reedlight -destination 'generic/platform=iOS'
+-allowProvisioningUpdates`, then `xcodebuild -exportArchive` with `method` app-store-connect and `destination` upload).
