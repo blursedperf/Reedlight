@@ -127,13 +127,16 @@ export class Jetty {
 		this.railEl.addEventListener('keydown', (e) => this.railKeys(e));
 		// ← (→ on the right) past the end of the tab bar beside the folded sidebar: to the strip's plank.
 		document.addEventListener('reedlight-tabs-edge', (e) => {
-			if (!this.isSidebar || this.opened || this.railEl.hasAttribute('hidden')) return;
+			if (e.defaultPrevented || !this.isSidebar || this.opened || this.railEl.hasAttribute('hidden')) return;
 			const dir = (e as CustomEvent<number>).detail;
 			if ((this.dock === 'left') !== (dir < 0)) return;
-			// Only from the pane next to the strip.
-			const bar = (e.target as HTMLElement).closest('.workspace-tab-header-container');
-			const rail = this.railEl.getBoundingClientRect(), r = bar?.getBoundingClientRect();
-			if (!r || (this.dock === 'left' ? Math.abs(r.left - rail.right) > 4 : Math.abs(r.right - rail.left) > 4)) return;
+			// Only from a pane on the strip's side of the window (the nearest edge of every pane's tab bar).
+			const bar = (e.target as HTMLElement).closest<HTMLElement>('.workspace-tab-header-container');
+			if (!bar) return;
+			const edge = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return this.dock === 'left' ? r.left : -r.right; };
+			const bars = [...document.querySelectorAll<HTMLElement>('.workspace-tab-header-container')].filter((el) => el.getClientRects().length);
+			const nearest = Math.min(...bars.map(edge));
+			if (edge(bar) > nearest + 8) return;
 			e.preventDefault();
 			this.focusRail();
 		});

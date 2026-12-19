@@ -411,7 +411,20 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		// Collapse and expand the pinned sidebar.
 		rightSidebar?.querySelector<HTMLElement>('.jetty-pinned-collapse')?.click();
 		await sleep(30);
-		const pinnedCollapsed = !!rightSidebar?.classList.contains('is-collapsed');
+		let pinnedCollapsed = !!rightSidebar?.classList.contains('is-collapsed');
+		// The keyboard: → past the last stop of the rightmost tab bar reaches the folded strip; ← goes back.
+		{
+			const bars = [...document.querySelectorAll<HTMLElement>('.workspace-tab-header-container')].filter((el) => el.getClientRects().length);
+			const rightmost = bars.sort((x, y) => y.getBoundingClientRect().right - x.getBoundingClientRect().right)[0];
+			const stops = [...(rightmost?.querySelectorAll<HTMLElement>('.workspace-tab-header, .workspace-leaf-spine, :scope > .clickable-icon[tabindex]') ?? [])].filter((el) => el.getClientRects().length);
+			const lastStop = stops[stops.length - 1];
+			lastStop?.focus();
+			key(lastStop, 'ArrowRight');
+			const onStrip = !!rightSidebar?.querySelector('.jetty-pinned-rail')?.contains(document.activeElement);
+			key(document.activeElement, 'ArrowLeft');
+			const back = !rightSidebar?.contains(document.activeElement);
+			if (!onStrip || !back) { pinnedCollapsed = false; console.warn(`pinned strip keys: onStrip=${onStrip} back=${back} last=${lastStop?.className}`); }
+		}
 		rightSidebar?.querySelector<HTMLElement>('.jetty-pinned-rail-btn[data-plank="core:outline"]')?.click();
 		await sleep(40);
 		const pinnedExpanded = !rightSidebar?.classList.contains('is-collapsed');

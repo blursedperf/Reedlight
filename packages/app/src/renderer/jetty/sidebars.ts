@@ -80,6 +80,47 @@ export class JettySidebars {
 			if (key === 'jettySidebars' || key === 'jettyDock') this.renderAll();
 		}));
 
+		// The keyboard on a folded sidebar's strip: ← (→ on the right) past the end of the tab bar beside it reaches it;
+		// ↑ ↓ Home End move along it, Enter opens a plank, → (←) goes back to the notes.
+		const onEdge = (e: Event) => {
+			if (e.defaultPrevented || !this.allowed) return;
+			const dir = (e as CustomEvent<number>).detail;
+			const side: SidebarSide = dir < 0 ? 'left' : 'right';
+			const dom = this.sides[side];
+			if (dom.root.hasAttribute('hidden') || !dom.root.hasClass('is-collapsed')) return;
+			const bar = (e.target as HTMLElement).closest<HTMLElement>('.workspace-tab-header-container');
+			if (!bar) return;
+			const edge = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return side === 'left' ? r.left : -r.right; };
+			const bars = [...document.querySelectorAll<HTMLElement>('.workspace-tab-header-container')].filter((el) => el.getClientRects().length);
+			if (edge(bar) > Math.min(...bars.map(edge)) + 8) return;
+			const to = dom.railTabs.querySelector<HTMLElement>('.is-active') ?? dom.rail.querySelector<HTMLElement>('button');
+			if (!to) return;
+			e.preventDefault();
+			to.focus();
+		};
+		document.addEventListener('reedlight-tabs-edge', onEdge);
+		this.detach.push(() => document.removeEventListener('reedlight-tabs-edge', onEdge));
+		for (const side of ['left', 'right'] as const) {
+			const dom = this.sides[side];
+			dom.rail.addEventListener('keydown', (e) => {
+				if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+				const btns = [...dom.rail.querySelectorAll<HTMLElement>('button')];
+				const at = btns.indexOf(e.target as HTMLElement);
+				if (at < 0) return;
+				const to = (i: number) => { e.preventDefault(); btns[(i + btns.length) % btns.length]!.focus(); };
+				if (e.key === 'ArrowDown') to(at + 1);
+				else if (e.key === 'ArrowUp') to(at - 1);
+				else if (e.key === 'Home') to(0);
+				else if (e.key === 'End') to(btns.length - 1);
+				else if (e.key === (side === 'left' ? 'ArrowRight' : 'ArrowLeft')) {
+					const leaf = this.app.workspace.getMostRecentLeaf?.() ?? this.app.workspace.activeLeaf;
+					if (!leaf) return;
+					e.preventDefault();
+					if (!leaf.parent?.focusStrip(leaf)) this.app.workspace.setActiveLeaf(leaf, { focus: true });
+				}
+			});
+		}
+
 		// Clean up drop zones if a drag ends outside the window.
 		const onGlobalDragEnd = () => this.endDrag();
 		window.addEventListener('dragend', onGlobalDragEnd);
