@@ -60,6 +60,11 @@ pane and the next click makes a new one.
 
 The hours shown, the length of a new time block and the first day of the week are in the plugin's settings.
 
+### Drawing and resizing time blocks
+
+Drag down the hours in Day to draw a time block: let go, and the form above has those times, to the quarter hour;
+type its title and press Enter. Drag the top or bottom edge of a time block to make it start or end earlier or later.
+
 ### Dragging tasks and time blocks
 
 Drag a task or time block to plan it:

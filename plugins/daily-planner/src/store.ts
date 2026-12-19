@@ -504,6 +504,27 @@ export class DailyPlannerStore {
 		return true;
 	}
 
+	/** Give a time block new start and end times (minutes since midnight), as resizing it on the schedule does. */
+	async retimeBlock(block: TimeBlock, startMin: number, endMin: number): Promise<boolean> {
+		const file = this.app.vault.getAbstractFileByPath(block.path);
+		if (!(file instanceof TFile) || this.app.isLocked(file)) return false;
+		if (startMin === block.startMin && endMin === block.endMin) return false;
+		let changed = false;
+		await this.app.vault.process(file, (content) => {
+			const eol = content.includes('\r\n') ? '\r\n' : '\n';
+			const lines = content.split(/\r?\n/);
+			const i = findLine(lines, block.line, block.raw);
+			if (i < 0) return content;
+			const next = setLineTime(lines[i]!, minutesToTime(startMin), minutesToTime(Math.min(24 * 60 - 1, endMin)));
+			if (next === lines[i]) return content;
+			lines[i] = next;
+			changed = true;
+			return lines.join(eol);
+		});
+		if (changed) await this.reindexFile(file);
+		return changed;
+	}
+
 	/** Carry over unfinished tasks from the most recent earlier daily note into `targetIso`. */
 	async carryOverFromPrevious(targetIso: string): Promise<{ added: number; fromIso: string | null }> {
 		const prev = await this.findPreviousUnfinished(targetIso);

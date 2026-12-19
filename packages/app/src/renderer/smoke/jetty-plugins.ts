@@ -701,6 +701,52 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 			text = await read(day);
 			if (!/## Tasks\n- \[ \] Drag third\n- \[ \] Drag lecture\n- \[ \] Drag second\n/.test(text)) problems.push(`reordered: ${JSON.stringify(text)}`);
 
+			// Drawing on the hours: down from 13:00 to 14:30 fills the form's times; with a title, it is a block there.
+			{
+				const tl = () => document.querySelector<HTMLElement>('.dp-view .dp-timeline')!;
+				const track = (h: number) => document.querySelector<HTMLElement>(`.dp-view .dp-hour-track[data-dp-key="hour-${h}"]`);
+				const pe = (type: string, el: Element, y: number) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, button: 0, clientX: tl().getBoundingClientRect().left + 200, clientY: y }));
+				const t13 = track(13);
+				if (!t13) problems.push('no 13:00 to draw from');
+				else {
+					pe('pointerdown', t13, yAt(tl().getBoundingClientRect(), 13 * 60) + 2);
+					pe('pointermove', t13, yAt(tl().getBoundingClientRect(), 14 * 60 + 25));
+					pe('pointerup', t13, yAt(tl().getBoundingClientRect(), 14 * 60 + 25));
+					t13.click();
+					await sleep(50);
+					const start = document.querySelector<HTMLInputElement>('.dp-block-form input[aria-label="Start time"]')?.value;
+					const finish = document.querySelector<HTMLInputElement>('.dp-block-form input[aria-label="End time"]')?.value;
+					if (start !== '13:00' || finish !== '14:30') problems.push(`drawing 13:00 to 14:25 gave ${start}–${finish}`);
+					const title = document.querySelector<HTMLInputElement>('.dp-block-form .dp-input-grow')!;
+					title.value = 'Drawn block';
+					document.querySelector('.dp-block-form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+					await until(async () => (await read(day)).includes('Drawn block'), 2000);
+					if (!(await read(day)).includes('13:00–14:30 Drawn block')) problems.push(`the drawn block: ${JSON.stringify(await read(day))}`);
+				}
+				// Resizing: its bottom edge down to 15:00, its top edge up to 12:45.
+				await until(() => !!block('Drawn block'), 2000);
+				const edge = (which: string) => block('Drawn block')?.querySelector<HTMLElement>(`.dp-block-resize.is-${which}`);
+				const bottom = edge('bottom');
+				if (!bottom) problems.push('a block has no bottom edge to resize by');
+				else {
+					pe('pointerdown', bottom, bottom.getBoundingClientRect().top + 2);
+					pe('pointermove', bottom, yAt(tl().getBoundingClientRect(), 15 * 60) + 2);
+					pe('pointerup', bottom, yAt(tl().getBoundingClientRect(), 15 * 60) + 2);
+					await until(async () => (await read(day)).includes('13:00–15:00 Drawn block'), 2000);
+					if (!(await read(day)).includes('13:00–15:00 Drawn block')) problems.push(`resized at the bottom: ${JSON.stringify(await read(day))}`);
+				}
+				await until(() => !!edge('top'), 2000);
+				const top = edge('top');
+				if (top) {
+					pe('pointerdown', top, top.getBoundingClientRect().top + 2);
+					pe('pointermove', top, yAt(tl().getBoundingClientRect(), 12 * 60 + 45) + 2);
+					pe('pointerup', top, yAt(tl().getBoundingClientRect(), 12 * 60 + 45) + 2);
+					await until(async () => (await read(day)).includes('12:45–15:00 Drawn block'), 2000);
+					if (!(await read(day)).includes('12:45–15:00 Drawn block')) problems.push(`resized at the top: ${JSON.stringify(await read(day))}`);
+				}
+				if (workspace.getActiveViewOfType(MarkdownView)) problems.push('resizing a block opened its note');
+			}
+
 			// Week: to the next day, keeping a block's time.
 			view.setMode('week');
 			await until(() => document.querySelectorAll('.dp-week-col').length === 7, 3000);

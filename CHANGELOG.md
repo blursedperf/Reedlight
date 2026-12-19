@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Draw and resize time blocks in the Daily Planner.** Drag down the hours to draw a block (the form takes its times,
+  ready for a title), and drag a block's top or bottom edge to change when it starts or ends, to the quarter hour.
 - **The Daily Planner is white, as note pages are**, rather than tinted; its cards stand out by their lines.
 - **Drag tasks and time blocks in the Daily Planner.** Onto the hours in Day to schedule them, to the quarter hour
   (a faint box shows the time); into the tasks to take a block off the schedule or to put tasks in order; to another
