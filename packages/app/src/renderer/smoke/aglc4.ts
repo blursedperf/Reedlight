@@ -17,24 +17,24 @@ export async function aglc4Checks(app: App, check: CheckFn, notices: string[]): 
 	await check('AGLC4: headings are numbered in an assignment, and left bare in other notes', async () => {
 		const essay = workspace.getActiveFile();
 		// The note's own pane: the offscreen window has no focus events, so the active pane is not always the one meant.
-		const paneOf = (path: string | undefined) => workspace.getLeavesOfType('markdown').find((l) => (l.view as { file?: { path: string } | null }).file?.path === path)?.view.containerEl;
-		const numbers = (el: HTMLElement | undefined) => el?.querySelectorAll(':is(.aglc-heading-num, .bb-heading-num)').length ?? -1;
-		await until(() => numbers(paneOf(essay?.path)) > 0, 8000);
-		const inEssay = numbers(paneOf(essay?.path));
-		const anywhere = document.querySelectorAll('.aglc-heading-num').length;
-		const plain = await vault.create('Plain headings.md', '# Plain headings\n\n## Schedule\n\nText.\n\n## Tasks\n\n- [ ] One\n');
+		// The headings are at the top, as the editor draws only the lines on screen (the example essay's are lower down).
+		const paneOf = (path: string) => workspace.getLeavesOfType('markdown').find((l) => (l.view as { file?: { path: string } | null }).file?.path === path)?.view.containerEl;
+		const numbers = (path: string) => paneOf(path)?.querySelectorAll(':is(.aglc-heading-num, .bb-heading-num)').length ?? -1;
+		const body = '## Schedule\n\nText.\n\n## Tasks\n\nMore text.\n';
+		const assignment = await vault.create('Numbered headings.md', `---\naglc: true\n---\n${body}`);
+		const plain = await vault.create('Plain headings.md', body);
+		await workspace.getLeaf(false).openFile(assignment);
+		await until(() => numbers(assignment.path) > 0, 8000);
+		const inAssignment = numbers(assignment.path);
 		await workspace.getLeaf(false).openFile(plain);
 		await until(() => !!paneOf(plain.path)?.querySelector('.cm-line'), 3000);
 		await sleep(300);
-		const inPlain = numbers(paneOf(plain.path));
+		const inPlain = numbers(plain.path);
 		if (essay) await workspace.getLeaf(false).openFile(essay);
+		await vault.delete(assignment);
 		await vault.delete(plain);
 		await sleep(100);
-		if (inEssay > 0 && inPlain === 0) return true;
-		const plugin = app.plugins.getPlugin(id) as unknown as { forPath(p: string): { enabled: boolean; numbered: boolean; settings: { headingScheme: string } } } | null;
-		const seen = essay ? plugin?.forPath(essay.path) : undefined;
-		const fm = essay ? app.metadataCache.getFileCache(essay)?.frontmatter : undefined;
-		return `numbers: ${inEssay} in the essay (${essay?.path}; ${anywhere} in the window), ${inPlain} in a plain note; the plugin sees ${JSON.stringify({ enabled: seen?.enabled, numbered: seen?.numbered, scheme: seen?.settings.headingScheme })}, properties ${JSON.stringify(fm)}`;
+		return (inAssignment > 0 && inPlain === 0) || `numbers: ${inAssignment} in an assignment, ${inPlain} in a plain note`;
 	});
 	await check('AGLC4: status bar shows the problems', async () => {
 		const ok = await until(() => /^\d+$/.test(app.statusBarEl.querySelector('.aglc-status-error-count')?.textContent ?? '') && /AGLC4/.test(app.statusBarEl.textContent ?? ''), 5000);
