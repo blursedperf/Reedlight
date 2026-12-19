@@ -940,9 +940,9 @@ export const BUILTIN_PALETTES: Palette[] = [
 			"rl-base8": "#0a1607",
 			"rl-fg": "#10200c",
 			"rl-fg-alt": "#2a4d1f",
-			// Spring-green chrome: tab strips, the bottom bar, the settings list; the window's header a deep, vivid leaf green
+			// Light spring-green chrome: tab strips, the bottom bar, the settings list; the window's header a deep, vivid leaf green
 			// (dark enough that the Mac's green window button stands clear of it).
-			"rl-chrome": "#a9e08a",
+			"rl-chrome": "#c4ecae",
 			"rl-header": "#1c7430",
 			// The note's name above its text, in a dark green.
 			"rl-title": "#1b4d22",
@@ -973,7 +973,7 @@ export const BUILTIN_PALETTES: Palette[] = [
 			"rl-cyan-rgb": "11, 106, 161",
 			"rl-violet-rgb": "91, 60, 196",
 			"reedlight-teal-rgb": "14, 116, 144",
-			"rl-modeline-bg": "#a9e08a",
+			"rl-modeline-bg": "#c4ecae",
 			"rl-modeline-fg": "#10200c",
 			"rl-modeline-bar": "var(--rl-blue)",
 			"rl-modeline-badge-bg": "var(--rl-blue-fill)",

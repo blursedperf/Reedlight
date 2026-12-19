@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Reedlight Day's chrome is lighter**: the tab strips, the bottom bar and the settings list are a paler spring green,
+  in the app and on the website.
 - **Headings in ordinary notes no longer have letters beside them.** AGLC4's faint I, A, 1 and Bluebook's I. A. 1.
   show only in assignments (the note's "aglc" or "bluebook" property ticked) or notes that choose their heading style
   themselves; a daily note's "Schedule" and "Tasks" stay bare. Export and the page preview are unchanged.

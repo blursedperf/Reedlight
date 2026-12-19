@@ -102,18 +102,18 @@
 
 /* The sidebar in Reedlight Day's spring green, as the app's tab strips and settings list, with dark green text. */
 :root:not(.dark) .VPSidebar {
-	--vp-sidebar-bg-color: #a9e08a;
-	--vp-c-bg-alt: #a9e08a;
+	--vp-sidebar-bg-color: #c4ecae;
+	--vp-c-bg-alt: #c4ecae;
 	--vp-c-divider: #8ccd69;
 	--vp-c-text-1: #10200c;
 	--vp-c-text-2: #1f3a17;
 	--vp-c-text-3: #2a4d1f;
 	--vp-c-brand-1: #0f4a1c;
-	background-color: #a9e08a;
+	background-color: #c4ecae;
 	border-right: 1px solid #8ccd69;
 }
 :root:not(.dark) .VPSidebar .curtain {
-	background-color: #a9e08a;
+	background-color: #c4ecae;
 }
 :root:not(.dark) .VPSidebar .VPSidebarItem.is-active > .item > .link > .text {
 	font-weight: 600;
