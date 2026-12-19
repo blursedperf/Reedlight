@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **The icon's reeds are bolder and brighter**: heavier stems and seed heads, a little larger, in a brighter green,
+  their stems apart at the foot; on macOS, Windows, Linux, the iPhone and the website.
+
 ## v2.6.0
 
 - **The arrows reach the tab bar's buttons.** ← → go along the tabs and on to New tab and the tab list. In looseleaf
