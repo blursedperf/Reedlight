@@ -27,8 +27,8 @@ import {
 	parseTroveTasks,
 	parseTimeBlockLine,
 	renderTemplate,
+	setLineState,
 	setLineTime,
-	toggleLineCheck,
 } from '../src/parser';
 
 let passed = 0;
@@ -180,9 +180,13 @@ it('inserts under headings, replaces empty placeholders, toggles checkboxes, and
 	const withBlock = insertUnderHeading(withTask, '## Schedule', [formatTimeBlockLine({ start: '09:00', end: '10:00', text: 'Lecture' })]);
 	assert.ok(withBlock.includes('- [ ] 09:00–10:00 Lecture'));
 
-	const checked = toggleLineCheck('- [ ] Read Caparo', '2026-12-10', true);
+	const checked = setLineState('- [ ] Read Caparo', 'x', '2026-12-10', true);
 	assert.strictEqual(checked, '- [x] Read Caparo ✅ 2026-12-10');
-	assert.strictEqual(toggleLineCheck(checked, '2026-12-10', true), '- [ ] Read Caparo');
+	assert.strictEqual(setLineState(checked, '/', '2026-12-10', true), '- [/] Read Caparo', 'leaving done takes its date away');
+	assert.strictEqual(setLineState('- [/] Read Caparo', '-', '2026-12-10', true), '- [-] Read Caparo', 'cancelled is not stamped');
+	assert.strictEqual(setLineState('- [>] Read Caparo', 'x', '2026-12-10', false), '- [x] Read Caparo');
+	// A time block knows its state's character.
+	assert.strictEqual(parseTimeBlockLine('- [/] 09:00–10:00 Lecture', 'x.md', 0)?.mark, '/');
 
 	const yesterday = [
 		'## Schedule',

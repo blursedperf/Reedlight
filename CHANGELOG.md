@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The Daily Planner shows every task state.** Under way, cancelled, moved on and the rest are drawn as notes draw
+  them, in the planner and the Daily plank, and a click moves a task on as it does in a note: to do, done, under way,
+  cancelled, and round again.
 - **The icon's reeds are larger**, filling the tile, with heavier stems and heads: on macOS, Windows, Linux, the
   iPhone and the website.
 - **Draw and resize time blocks in the Daily Planner.** Drag down the hours to draw a block (the form takes its times,

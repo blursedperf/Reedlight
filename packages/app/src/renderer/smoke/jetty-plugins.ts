@@ -652,7 +652,7 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 		type PlannerView = { setDate(iso: string): void; setMode(m: 'day' | 'week' | 'month'): void };
 		try {
 			if (!vault.getAbstractFileByPath('Daily')) await vault.createFolder('Daily');
-			await vault.create(note(day), '# Day\n\n## Schedule\n- [ ] 09:00–10:30 Drag lecture\n\n## Tasks\n- [ ] Drag first\n- [ ] Drag second\n- [ ] Drag third\n');
+			await vault.create(note(day), '# Day\n\n## Schedule\n- [ ] 09:00–10:30 Drag lecture\n\n## Tasks\n- [ ] Drag first\n- [ ] Drag second\n- [ ] Drag third\n- [/] Drag state\n');
 			await sleep(450);
 			app.commands.executeCommandById('daily-planner:open-planner');
 			await until(() => workspace.getLeavesOfType('daily-planner-view').length > 0, 3000);
@@ -680,6 +680,17 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 			};
 			const row = (text: string) => [...document.querySelectorAll<HTMLElement>('.dp-view .dp-task-row, .dp-view .dp-week-task, .dp-view .dp-week-block, .dp-view .dp-month-item')].find((r) => r.textContent?.includes(text));
 			const block = (text: string) => [...document.querySelectorAll<HTMLElement>('.dp-view .dp-block')].find((b) => b.textContent?.includes(text));
+
+			// Every task state is drawn as notes draw it, and a click moves it on as notes do: under way to cancelled.
+			{
+				const box = () => row('Drag state')?.querySelector<HTMLElement>('.dp-checkbox');
+				if (box()?.dataset.task !== '/' || box()?.getAttribute('aria-checked') !== 'mixed') problems.push(`an under way task's box: ${box()?.outerHTML.slice(0, 120)}`);
+				box()?.click();
+				await until(async () => (await read(day)).includes('- [-] Drag state'), 2000);
+				if (!(await read(day)).includes('- [-] Drag state')) problems.push(`a click on under way: ${JSON.stringify(await read(day))}`);
+				await until(() => box()?.dataset.task === '-', 2000);
+				if (box()?.dataset.task !== '-' || !row('Drag state')?.classList.contains('is-done')) problems.push('a cancelled task is not drawn cancelled');
+			}
 
 			// Onto the hours: "Drag first" at 14:00, for the usual hour; the lecture to 11:15, keeping its hour and a half.
 			const s = (app.plugins.getPlugin('daily-planner') as unknown as { settings: { timelineStartHour: number; timelineEndHour: number; defaultBlockMinutes: number } }).settings;

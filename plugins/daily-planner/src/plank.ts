@@ -4,7 +4,7 @@
  * day's note, schedule blocks, tasks (from the daily note and due across the trove), and recent notes.
  * Rows use JettyPlankUI so ↑↓, Enter, Mod+Enter, Space (check off) and → (actions) work natively.
  */
-import { type JettyAction, type JettyPlank, type JettyPlankUI, Notice, type OpenWhere, setIcon } from '@reedlight/api';
+import { type JettyAction, type JettyPlank, type JettyPlankUI, Notice, type OpenWhere, createTaskBox, nextTaskState, setIcon, taskState } from '@reedlight/api';
 import {
 	addDays,
 	addMonths,
@@ -348,18 +348,22 @@ function renderMiniCalendar(
 	}
 }
 
+/**
+ * The row's icon becomes the task's box, drawn as notes draw it for every state; a click on it, or Space on the row,
+ * moves the task on to the next state as notes do.
+ */
 function attachCheckboxBehaviour(
 	row: HTMLElement,
-	closed: boolean,
+	mark: string,
 	onToggle: () => Promise<void>,
 ): void {
 	const box = row.querySelector<HTMLElement>('.jetty-option-icon');
 	if (box) {
 		box.addClass('dp-plank-box');
-		box.setAttribute('role', 'checkbox');
-		box.setAttribute('aria-checked', String(closed));
-		box.setAttribute('aria-label', closed ? 'Reopen' : 'Check off');
-		box.title = closed ? 'Reopen' : 'Check off';
+		box.empty();
+		const mk = box.appendChild(createTaskBox(mark, 'task-list-item-checkbox'));
+		const next = taskState(nextTaskState(mark)).name.toLowerCase();
+		box.title = `${mk.title}: click for ${next}`;
 		box.addEventListener('mousedown', (e) => e.preventDefault());
 		box.addEventListener('click', (e) => {
 			e.preventDefault();
@@ -389,7 +393,7 @@ function renderBlockRow(
 		void plugin.openFileAtLine(block.path, block.line, where);
 	};
 	const toggle = async () => {
-		await plugin.store.toggleLine(block.path, block.line, block.raw);
+		await plugin.store.cycleTask(block.path, block.line, block.raw);
 		plugin.refreshAll();
 		await ui.refresh();
 	};
@@ -399,13 +403,13 @@ function renderBlockRow(
 		detail: `${block.start}–${block.end}`,
 		cls: `dp-plank-row${closed ? ' is-done' : ''}`,
 		actions: () => [
-			...(block.isTask ? [{ title: closed ? 'Reopen' : 'Check off', icon: closed ? 'square' : 'check-square', run: toggle }] : []),
+			...(block.isTask ? [{ title: `Mark ${taskState(nextTaskState(block.mark)).name.toLowerCase()}`, icon: 'check-square', run: toggle }] : []),
 			{ title: 'Open in daily note', icon: 'file-text', run: () => open('current') },
 			{ title: 'Open to the right', icon: 'separator-vertical', run: () => open('right') },
 		],
 	});
 
-	if (block.isTask) attachCheckboxBehaviour(row, closed, toggle);
+	if (block.isTask) attachCheckboxBehaviour(row, block.mark, toggle);
 }
 
 function renderTaskRow(
@@ -430,7 +434,7 @@ function renderTaskRow(
 		void plugin.openFileAtLine(task.path, task.line, where);
 	};
 	const toggle = async () => {
-		await plugin.store.toggleLine(task.path, task.line, task.raw);
+		await plugin.store.cycleTask(task.path, task.line, task.raw);
 		plugin.refreshAll();
 		await ui.refresh();
 	};
@@ -442,7 +446,7 @@ function renderTaskRow(
 		badge: isOverdue ? 'overdue' : undefined,
 		cls: `dp-plank-row${closed ? ' is-done' : ''}${isOverdue ? ' is-overdue' : ''} is-p${task.priority}`,
 		actions: () => [
-			{ title: closed ? 'Reopen' : 'Check off', icon: closed ? 'square' : 'check-square', run: toggle },
+			{ title: `Mark ${taskState(nextTaskState(task.mark)).name.toLowerCase()}`, icon: 'check-square', run: toggle },
 			{ title: 'Open in note', icon: 'file-text', run: () => open('current') },
 			{ title: 'Open to the right', icon: 'separator-vertical', run: () => open('right') },
 			...(task.fromDailyNote && !closed ? [{
@@ -458,5 +462,5 @@ function renderTaskRow(
 		],
 	});
 
-	attachCheckboxBehaviour(row, closed, toggle);
+	attachCheckboxBehaviour(row, task.mark, toggle);
 }

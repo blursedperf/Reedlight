@@ -23,6 +23,8 @@ export interface TimeBlock {
 	/** Clean title with leading time range and metadata removed. */
 	text: string;
 	status: TaskStatus;
+	/** The character between its brackets (" " for a plain bullet). */
+	mark: string;
 	/** True when written as a checklist item (`- [ ] 09:00 ...`). */
 	isTask: boolean;
 	tags: string[];
@@ -269,6 +271,7 @@ export function parseTimeBlockLine(
 			end: minutesToTime(endMin),
 			text: meta.text,
 			status: isTask ? statusFor(mark) : 'open',
+			mark,
 			isTask,
 			tags: meta.tags,
 		};
@@ -292,6 +295,7 @@ export function parseTimeBlockLine(
 			end: minutesToTime(endMin),
 			text: meta.text,
 			status: isTask ? statusFor(mark) : 'open',
+			mark,
 			isTask,
 			tags: meta.tags,
 		};
@@ -313,6 +317,7 @@ export function parseTimeBlockLine(
 				end: minutesToTime(endMin),
 				text: meta.text,
 				status: isTask ? statusFor(mark) : 'open',
+				mark,
 				isTask,
 				tags: meta.tags,
 			};
@@ -465,17 +470,21 @@ export function parseDailyNote(
 
 const TASK_PREFIX = /^(\s*(?:[-*+]|\d+[.)])\s+\[)(.)(\]\s?)/;
 
-/** Toggle a checkbox line between `[ ]` and `[x]`, optionally stamping/clearing `✅ YYYY-MM-DD`. */
-export function toggleLineCheck(raw: string, today: string, stampDone: boolean): string {
+/**
+ * The line with its task state set to `ch` (the character between the brackets): done gets the date it was done when
+ * `stampDone` is on, and loses it when it is no longer done.
+ */
+export function setLineState(raw: string, ch: string, today: string, stampDone: boolean): string {
 	const m = TASK_PREFIX.exec(raw);
-	if (!m) return raw;
-	const wasDone = statusFor(m[2]) === 'done';
-	let out = raw.replace(TASK_PREFIX, (_w, a: string, _mark: string, b: string) => `${a}${wasDone ? ' ' : 'x'}${b}`);
-	if (wasDone) {
+	if (!m || m[2] === ch) return raw;
+	const wasDone = statusFor(m[2]!) === 'done';
+	const isDone = statusFor(ch) === 'done';
+	let out = raw.replace(TASK_PREFIX, (_w, a: string, _mark: string, b: string) => `${a}${ch}${b}`);
+	if (wasDone && !isDone) {
 		out = out
 			.replace(/\s*✅\uFE0F?\s*\d{4}-\d{2}-\d{2}/u, '')
 			.replace(/\s*[[(]\s*completion\s*::[^\])]*[\])]/i, '');
-	} else if (stampDone) {
+	} else if (isDone && !wasDone && stampDone) {
 		out = `${out.replace(/\s+$/, '')} ✅ ${today}`;
 	}
 	return out;

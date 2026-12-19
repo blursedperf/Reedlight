@@ -53,6 +53,10 @@ same pinned in a sidebar. **Add task or time block** adds one to the chosen day 
 - **Week**: the seven days side by side, to plan ahead.
 - **Month**: a calendar, with each day's items and how many are done.
 
+Tasks show their state as they do in a note: to do, done, under way (`[/]`), cancelled (`[-]`), moved on (`[>]`)
+and the rest. Click a task's box, or press Space on it, to move it on as a note does: to do, done, under way,
+cancelled, and round again.
+
 Click a task or time block to open its note, with the cursor at the end of its line. The first one opens in a new
 [looseleaf](./panes#looseleaf-tabs) pane beside the planner; each one after that opens as another tab in the same pane (a note that is
 already open there comes to the front), so the planner stays where it is while you work through the day. Close the

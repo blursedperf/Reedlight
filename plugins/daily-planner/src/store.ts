@@ -2,7 +2,7 @@
  * Reactive vault index and plain-Markdown mutations for Daily Planner.
  * Strictly respects locked notes: never reads or displays content from locked files.
  */
-import { type App, TFile, normalizePath } from '@reedlight/api';
+import { type App, TFile, nextTaskState, normalizePath } from '@reedlight/api';
 import { dailyNotePath, dateFromDailyNotePath, isoDate, minutesToTime, nowTime } from './dates';
 import {
 	type DailyHeadings,
@@ -19,8 +19,8 @@ import {
 	parseDailyNote,
 	parseTroveTasks,
 	renderTemplate,
+	setLineState,
 	setLineTime,
-	toggleLineCheck,
 } from './parser';
 import type { DailyPlannerSettings } from './settings';
 
@@ -365,8 +365,11 @@ export class DailyPlannerStore {
 		return file;
 	}
 
-	/** Toggle a checkbox line in any unlocked note. */
-	async toggleLine(path: string, line: number, expectedRaw: string): Promise<boolean> {
+	/**
+	 * A click on a task's box, in any unlocked note: the next state as notes have it (to do, done, under way,
+	 * cancelled, and round again; any other state goes to done).
+	 */
+	async cycleTask(path: string, line: number, expectedRaw: string): Promise<boolean> {
 		const file = this.app.vault.getAbstractFileByPath(path);
 		if (!(file instanceof TFile) || this.app.isLocked(file)) return false;
 		const today = isoDate();
@@ -380,7 +383,9 @@ export class DailyPlannerStore {
 				idx = lines.indexOf(expectedRaw);
 			}
 			if (idx < 0 || idx >= lines.length) return content;
-			const updated = toggleLineCheck(lines[idx], today, stamp);
+			const ch = /^\s*(?:[-*+]|\d+[.)])\s+\[(.)\]/.exec(lines[idx]!)?.[1];
+			if (ch === undefined) return content;
+			const updated = setLineState(lines[idx]!, nextTaskState(ch), today, stamp);
 			if (updated === lines[idx]) return content;
 			lines[idx] = updated;
 			changed = true;

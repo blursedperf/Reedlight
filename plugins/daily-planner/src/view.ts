@@ -2,7 +2,7 @@
  * Daily Planner workspace tab (ItemView): Day timeline + tasks + notes preview, Week planner grid,
  * and Month calendar overview. Every edit writes directly to plain Markdown daily notes (or source trove notes).
  */
-import { ItemView, MarkdownRenderer, Notice, Platform, type ViewStateResult, WorkspaceLeaf, setIcon, setTooltip } from '@reedlight/api';
+import { ItemView, MarkdownRenderer, Notice, Platform, type ViewStateResult, WorkspaceLeaf, createTaskBox, setIcon, setTooltip, taskState } from '@reedlight/api';
 import {
 	addDays,
 	addMonths,
@@ -344,6 +344,29 @@ export class DailyPlannerView extends ItemView {
 		open.dataset.dpKey = 'open-note';
 	}
 
+	/* ----------------------------------------------------------------------- Task boxes */
+
+	/**
+	 * A task's box, as notes draw it, for every state ([ ], [x], [/], [-], [>] and the rest); a click, or Space on it,
+	 * moves it on to the next state as notes do. `focusable` false leaves the Tab stop to what holds it (a time block).
+	 */
+	private taskBox(parent: HTMLElement, mark: string, path: string, line: number, raw: string, focusable = true): HTMLElement {
+		const box = parent.appendChild(createTaskBox(mark, 'task-list-item-checkbox dp-checkbox'));
+		box.tabIndex = focusable ? 0 : -1;
+		box.setAttribute('aria-roledescription', 'task');
+		box.title = `${taskState(mark).name}: click for the next state`;
+		const cycle = () => { void this.plugin.store.cycleTask(path, line, raw).then(() => this.plugin.refreshAll()); };
+		box.addEventListener('mousedown', (e) => e.preventDefault());
+		box.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); cycle(); });
+		box.addEventListener('keydown', (e) => {
+			if ((e.key !== ' ' && e.key !== 'Enter') || e.altKey || e.ctrlKey || e.metaKey) return;
+			e.preventDefault();
+			e.stopPropagation();
+			if (!e.repeat) cycle();
+		});
+		return box;
+	}
+
 	/* ----------------------------------------------------------------------- Dragging */
 
 	/** Whether `item` can be dragged anywhere: its note is there and not locked. */
@@ -624,15 +647,8 @@ export class DailyPlannerView extends ItemView {
 			blockEls.push({ el, startMin: clampedStart, endMin: clampedEnd });
 
 			if (block.isTask) {
-				const cb = el.createEl('input', { cls: 'dp-checkbox', attr: { type: 'checkbox', 'aria-label': `Toggle ${plainTaskText(block.text)}` } });
-				cb.checked = closed;
-				// Not a Tab stop of its own: the block is (Space on it checks it off).
-				cb.tabIndex = -1;
-				cb.addEventListener('click', (e) => e.stopPropagation());
-				cb.addEventListener('keydown', (e) => e.stopPropagation());
-				cb.addEventListener('change', () => {
-					void this.plugin.store.toggleLine(block.path, block.line, block.raw).then(() => this.plugin.refreshAll());
-				});
+				// Not a Tab stop of its own: the block is (Space on it moves it on a state).
+				this.taskBox(el, block.mark, block.path, block.line, block.raw, false);
 			}
 
 			const info = el.createDiv({ cls: 'dp-block-info' });
@@ -703,7 +719,7 @@ export class DailyPlannerView extends ItemView {
 					openBlock();
 				} else if (e.key === ' ' && block.isTask) {
 					e.preventDefault();
-					void this.plugin.store.toggleLine(block.path, block.line, block.raw).then(() => this.plugin.refreshAll());
+					void this.plugin.store.cycleTask(block.path, block.line, block.raw).then(() => this.plugin.refreshAll());
 				}
 			});
 		}
@@ -747,13 +763,7 @@ export class DailyPlannerView extends ItemView {
 	private renderCompactBlockItem(parent: HTMLElement, block: TimeBlock): void {
 		const closed = block.status === 'done' || block.status === 'cancelled';
 		const row = parent.createDiv({ cls: `dp-task-row${closed ? ' is-done' : ''}` });
-		if (block.isTask) {
-			const cb = row.createEl('input', { cls: 'dp-checkbox', attr: { type: 'checkbox' } });
-			cb.checked = closed;
-			cb.addEventListener('change', () => {
-				void this.plugin.store.toggleLine(block.path, block.line, block.raw).then(() => this.plugin.refreshAll());
-			});
-		}
+		if (block.isTask) this.taskBox(row, block.mark, block.path, block.line, block.raw);
 		row.createSpan({ cls: 'dp-time-badge', text: `${block.start}–${block.end}` });
 		const btn = row.createEl('button', { cls: 'dp-task-link', text: plainTaskText(block.text), attr: { type: 'button' } });
 		this.draggable(row, btn, { kind: 'block', block, date: this.selectedDate }, block.text);
@@ -886,14 +896,7 @@ export class DailyPlannerView extends ItemView {
 		const closed = task.status === 'done' || task.status === 'cancelled';
 		const row = parent.createDiv({ cls: `dp-task-row${closed ? ' is-done' : ''}${isOverdue ? ' is-overdue' : ''} is-p${task.priority}` });
 
-		const cb = row.createEl('input', {
-			cls: 'dp-checkbox',
-			attr: { type: 'checkbox', 'aria-label': plainTaskText(task.text) },
-		});
-		cb.checked = closed;
-		cb.addEventListener('change', () => {
-			void this.plugin.store.toggleLine(task.path, task.line, task.raw).then(() => this.plugin.refreshAll());
-		});
+		this.taskBox(row, task.mark, task.path, task.line, task.raw);
 
 		const body = row.createDiv({ cls: 'dp-task-body' });
 		const link = body.createEl('button', {
@@ -1092,13 +1095,7 @@ export class DailyPlannerView extends ItemView {
 			for (const b of summary.blocks) {
 				const closed = b.status === 'done' || b.status === 'cancelled';
 				const item = list.createDiv({ cls: `dp-week-block${closed ? ' is-done' : ''}` });
-				if (b.isTask) {
-					const cb = item.createEl('input', { cls: 'dp-checkbox', attr: { type: 'checkbox' } });
-					cb.checked = closed;
-					cb.addEventListener('change', () => {
-						void this.plugin.store.toggleLine(b.path, b.line, b.raw).then(() => this.plugin.refreshAll());
-					});
-				}
+				if (b.isTask) this.taskBox(item, b.mark, b.path, b.line, b.raw);
 				const info = item.createDiv({ cls: 'dp-week-item-body' });
 				info.createSpan({ cls: 'dp-week-time', text: b.start });
 				const btn = info.createEl('button', { cls: 'dp-task-link', text: plainTaskText(b.text), attr: { type: 'button' } });
@@ -1109,11 +1106,7 @@ export class DailyPlannerView extends ItemView {
 			for (const t of [...summary.dailyTasks, ...summary.troveTasks]) {
 				const closed = t.status === 'done' || t.status === 'cancelled';
 				const item = list.createDiv({ cls: `dp-week-task${closed ? ' is-done' : ''}` });
-				const cb = item.createEl('input', { cls: 'dp-checkbox', attr: { type: 'checkbox' } });
-				cb.checked = closed;
-				cb.addEventListener('change', () => {
-					void this.plugin.store.toggleLine(t.path, t.line, t.raw).then(() => this.plugin.refreshAll());
-				});
+				this.taskBox(item, t.mark, t.path, t.line, t.raw);
 				const btn = item.createEl('button', { cls: 'dp-task-link', text: plainTaskText(t.text), attr: { type: 'button' } });
 				btn.addEventListener('click', () => { void this.plugin.openFileAtLine(t.path, t.line, 'notes'); });
 				this.draggable(item, btn, { kind: 'task', task: t, date: iso }, t.text);
