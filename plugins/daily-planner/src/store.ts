@@ -45,6 +45,8 @@ export interface PlannerDrop {
 	date: string;
 	start?: number | null;
 	before?: PlannerTask;
+	/** After this task, in its note (the keyboard's ⌥↓ past the last but one). */
+	after?: PlannerTask;
 }
 
 /** The index of `raw` in `lines`, looked for first at `line` (lines move as the note is edited). */
@@ -473,7 +475,7 @@ export class DailyPlannerStore {
 			timed = false;
 		}
 		const sameDay = to.date === item.date;
-		if (sameDay && next === raw && !to.before) return false;
+		if (sameDay && next === raw && !to.before && !to.after) return false;
 		const heading = timed ? s.scheduleHeading : s.tasksHeading;
 
 		const { file: target } = sameDay ? { file: source } : await this.getOrCreateDailyFile(to.date);
@@ -484,6 +486,12 @@ export class DailyPlannerStore {
 				const lines = content.split(/\r?\n/);
 				const at = findLine(lines, to.before.line, to.before.raw);
 				if (at >= 0) { lines.splice(at, 0, next); return lines.join(eol); }
+			}
+			if (to.after && to.after.path === target.path) {
+				const eol = content.includes('\r\n') ? '\r\n' : '\n';
+				const lines = content.split(/\r?\n/);
+				const at = findLine(lines, to.after.line, to.after.raw);
+				if (at >= 0) { lines.splice(at + 1, 0, next); return lines.join(eol); }
 			}
 			return insertUnderHeading(content, heading, [next]);
 		};

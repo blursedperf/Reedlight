@@ -158,7 +158,7 @@ export class JettySidebars {
 		body.addEventListener('scroll', () => this.updateScrollFade(body), { passive: true });
 		const resize = root.createDiv({
 			cls: 'jetty-pinned-resize',
-			attr: { role: 'separator', 'aria-orientation': 'vertical', 'aria-label': `Resize ${side} sidebar`, 'aria-valuemin': '200', 'aria-valuemax': '560' },
+			attr: { role: 'separator', tabindex: '0', 'aria-orientation': 'vertical', 'aria-label': `Resize ${side} sidebar`, 'aria-valuemin': '200', 'aria-valuemax': '560' },
 		});
 
 		// Drop zone shown along the edge of .workspace while dragging any Jetty plank tab.
@@ -199,6 +199,16 @@ export class JettySidebars {
 		wireDropTarget(root);
 
 		resize.addEventListener('pointerdown', (e) => this.startResize(side, e));
+		// The keyboard: ← → make the sidebar narrower or wider (Shift, in bigger steps).
+		resize.addEventListener('keydown', (e) => {
+			if (e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+			e.preventDefault();
+			const grow = (e.key === 'ArrowRight') === (side === 'left');
+			const cur = this.config()[side].width;
+			const w = clampSidebarWidth(cur + (e.shiftKey ? 64 : 16) * (grow ? 1 : -1), cur);
+			this.save(setSidebarWidth(this.config(), side, w));
+			this.app.workspace.trigger('resize');
+		});
 		body.addEventListener('keydown', (e) => this.onBodyKey(body, e));
 
 		return { root, rail, railTop, railTabs, pane, head, tabs, controls, body, resize, dropzone, renderedId: null, shownPlank: null, renderSeq: 0 };

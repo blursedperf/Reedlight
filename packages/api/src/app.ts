@@ -731,6 +731,7 @@ export class App extends Events {
 		const main = containerEl.createDiv({ cls: 'app-container' });
 		this.workspace = new Workspace(this, main.createDiv());
 		this.statusBarEl = main.createDiv({ cls: 'status-bar' });
+		statusBarKeys(this.statusBarEl);
 		this.commands = new Commands(this);
 		this.plugins = new PluginManager(this);
 		this.setting = new SettingsModal(this);
@@ -1005,3 +1006,33 @@ export class App extends Events {
 		});
 	}
 }
+
+/**
+ * The keyboard in the status bar: every clickable item (`mod-clickable`, the app's or a plugin's) is a Tab stop and a
+ * button, Enter or Space clicks it (unless it answers them itself), and ← → go from one to the next.
+ */
+function statusBarKeys(bar: HTMLElement): void {
+	const mark = () => {
+		for (const item of bar.querySelectorAll<HTMLElement>('.status-bar-item.mod-clickable')) {
+			if (!item.hasAttribute('tabindex')) item.tabIndex = 0;
+			if (!item.hasAttribute('role')) item.setAttribute('role', 'button');
+		}
+	};
+	new MutationObserver(mark).observe(bar, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+	mark();
+	bar.addEventListener('keydown', (e) => {
+		if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+		const item = (e.target as HTMLElement).closest<HTMLElement>('.status-bar-item.mod-clickable');
+		if (!item || e.target !== item) return;
+		if (e.key === 'Enter' || e.key === ' ') {
+			e.preventDefault();
+			if (!e.repeat) item.click();
+		} else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+			const items = [...bar.querySelectorAll<HTMLElement>('.status-bar-item.mod-clickable')].filter((el) => el.getClientRects().length);
+			const at = items.indexOf(item);
+			const next = items[at + (e.key === 'ArrowRight' ? 1 : -1)];
+			if (next) { e.preventDefault(); next.focus(); }
+		}
+	});
+}
+

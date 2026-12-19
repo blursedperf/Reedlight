@@ -13,6 +13,8 @@
 .workspace-tabs .workspace-leaf-content { background: var(--rl-bg); }
 .workspace-leaf-resize-handle { flex: 0 0 1px; background: var(--rl-line); position: relative; z-index: 4; touch-action: none; }
 .mod-vertical > .workspace-leaf-resize-handle { cursor: col-resize; }
+/* With the keyboard on it (the arrows move it): a blue line, as when it is dragged. */
+.workspace-leaf-resize-handle:focus-visible { outline: none; background: var(--rl-blue); box-shadow: 0 0 0 1px var(--rl-blue); }
 .mod-horizontal > .workspace-leaf-resize-handle { cursor: row-resize; }
 .workspace-leaf-resize-handle::after { content: ""; position: absolute; inset: -3px; }
 .workspace-leaf-resize-handle:hover, .workspace-leaf-resize-handle.is-dragging { background: var(--rl-blue); }

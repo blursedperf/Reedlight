@@ -206,7 +206,9 @@ body.plain-headings.theme-light:not(.light-chrome) :is(.jetty, .jetty-sidebar-ra
 	content: ""; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; background: transparent;
 }
 .jetty.is-sidebar .jetty-resize:hover::after, .jetty.is-sidebar .jetty-resize.is-dragging::after,
-.jetty-pinned-resize:hover::after, .jetty-pinned-resize.is-dragging::after { background: var(--rl-blue); }
+.jetty-pinned-resize:hover::after, .jetty-pinned-resize.is-dragging::after,
+.jetty.is-sidebar .jetty-resize:focus-visible::after, .jetty-pinned-resize:focus-visible::after { background: var(--rl-blue); }
+.jetty-resize:focus-visible, .jetty-pinned-resize:focus-visible { outline: none; }
 
 /* Collapsed edge rail when the Jetty itself is docked as a left or right sidebar. */
 .jetty-sidebar-rail {
@@ -478,6 +480,7 @@ input.jetty-input:focus { box-shadow: none; }
 
 .jetty-foot { display: flex; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-1) var(--space-3); font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-faint); background: var(--rl-base0); border-top: var(--border-width) solid var(--rl-border-subtle); }
 .jetty-resize { position: absolute; left: 0; right: 0; bottom: -3px; height: 6px; cursor: row-resize; z-index: 1; touch-action: none; }
+.jetty:not(.is-sidebar) .jetty-resize:focus-visible { background: linear-gradient(var(--rl-blue), var(--rl-blue)) center / 100% 2px no-repeat; }
 body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 .jetty-tree-line mark, .jetty-option-detail mark { color: var(--rl-yellow-text, var(--rl-yellow, var(--text-normal))); background: transparent; font-weight: var(--font-bold); }
 .jetty-option.is-more .jetty-option-title { font-size: var(--text-xs); color: var(--text-muted); }

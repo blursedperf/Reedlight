@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The keyboard reaches everything a click does.** The Daily Planner's drags have keys: ⌥ and the arrows move a
+  time block a quarter hour (⇧ for its end) or a day, a task up and down its list or to another day, and in Week a
+  day or a week. Pane dividers and the Jetty's edge resize with the arrows. The status bar's buttons take the keyboard
+  (Tab, ← →, Enter). ⌥← ⌥→ move a plank's tab and a looseleaf page. **Preview the link at the cursor** shows a link's
+  preview without the mouse. A new check fails the build if a button, tab or resize edge appears that the keyboard
+  cannot reach.
 - **The icon's reeds are bolder and brighter**: heavier stems and seed heads, a little larger, in a brighter green,
   their stems apart at the foot; on macOS, Windows, Linux, the iPhone and the website.
 

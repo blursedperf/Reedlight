@@ -179,7 +179,7 @@ export class Jetty {
 		this.plankEl = body.createDiv({ cls: 'jetty-plank', attr: { role: 'tabpanel', tabindex: '-1' } });
 		this.resultsEl.addEventListener('scroll', () => this.updateScrollFade(this.resultsEl), { passive: true });
 		this.plankEl.addEventListener('scroll', () => this.updateScrollFade(this.plankEl), { passive: true });
-		this.resizeEl = this.el.createDiv({ cls: 'jetty-resize', attr: { role: 'separator', 'aria-orientation': 'horizontal', 'aria-label': 'Jetty height', 'aria-valuemin': '20', 'aria-valuemax': '80' } });
+		this.resizeEl = this.el.createDiv({ cls: 'jetty-resize', attr: { role: 'separator', tabindex: '0', 'aria-orientation': 'horizontal', 'aria-label': 'Jetty height', 'aria-valuemin': '20', 'aria-valuemax': '80' } });
 		this.liveEl = this.el.createDiv({ cls: 'sr-only', attr: { 'aria-live': 'polite', role: 'status' } });
 
 		container.prepend(this.handleEl, this.el);
@@ -212,6 +212,7 @@ export class Jetty {
 		});
 		this.el.addEventListener('focusout', () => window.setTimeout(() => this.onFocusOut(), 0));
 		this.resizeEl.addEventListener('pointerdown', (e) => this.startResize(e));
+		this.resizeEl.addEventListener('keydown', (e) => this.resizeKeys(e));
 		document.addEventListener('mousedown', this.onOutsideMouseDown, true);
 		this.detach.push(() => document.removeEventListener('mousedown', this.onOutsideMouseDown, true));
 		this.describePrefixes();
@@ -666,6 +667,30 @@ export class Jetty {
 		const r = this.prefixEl.getBoundingClientRect();
 		menu.onHide(() => { if (this.opened && !this.el.contains(document.activeElement)) this.focusZone('input'); });
 		menu.showAtPosition({ x: r.left, y: r.bottom + 2 });
+	}
+
+	/**
+	 * The keyboard on the resize edge: the arrows across it make the Jetty bigger or smaller (Shift, in bigger steps);
+	 * the height at the top, the width as a sidebar.
+	 */
+	private resizeKeys(e: KeyboardEvent): void {
+		if (e.altKey || e.ctrlKey || e.metaKey) return;
+		if (this.isSidebar) {
+			const grow = this.dock === 'left' ? 'ArrowRight' : 'ArrowLeft', shrink = this.dock === 'left' ? 'ArrowLeft' : 'ArrowRight';
+			if (e.key !== grow && e.key !== shrink) return;
+			e.preventDefault();
+			const step = (e.shiftKey ? 64 : 16) * (e.key === grow ? 1 : -1);
+			const w = clampSidebarWidth((this.el.getBoundingClientRect().width || this.app.config.jettySidebarWidth) + step, DEFAULT_JETTY_SIDEBAR_WIDTH);
+			this.applySidebarWidth(w);
+			void this.app.setConfig('jettySidebarWidth', w);
+			this.app.workspace.trigger('resize');
+			return;
+		}
+		if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+		e.preventDefault();
+		const h = clampHeight(Number(this.app.config.jettyHeight || DEFAULT_CONFIG.jettyHeight) + (e.shiftKey ? 0.1 : 0.03) * (e.key === 'ArrowDown' ? 1 : -1));
+		this.applyHeight(h);
+		void this.app.setConfig('jettyHeight', h);
 	}
 
 	private startResize(e: PointerEvent): void {
@@ -1332,6 +1357,19 @@ export class Jetty {
 					if (!e.altKey && !e.shiftKey && !mod && el?.dataset.jettyItem !== undefined) {
 						const beside = plankStep(this.plankEl, el, e.key);
 						if (beside) { handled(); beside.focus({ preventScroll: true }); revealInList(this.plankEl, beside); }
+					}
+					return;
+				}
+				if (zone === 'tabs' && e.altKey && !mod && !e.shiftKey) {
+					// ⌥← ⌥→: the plank one place along, as dragging its tab would.
+					handled();
+					const tabs = Array.from(this.tabsEl.querySelectorAll<HTMLElement>('.jetty-tab'));
+					const at = tabs.indexOf(document.activeElement as HTMLElement);
+					const beside = tabs[at + (e.key === 'ArrowRight' ? 1 : -1)];
+					const id = tabs[at]?.dataset.plank;
+					if (id && beside?.dataset.plank) {
+						this.app.workspace.trigger('jetty-move-plank', id, beside.dataset.plank);
+						window.setTimeout(() => this.tabsEl.querySelector<HTMLElement>(`.jetty-tab[data-plank="${CSS.escape(id)}"]`)?.focus(), 50);
 					}
 					return;
 				}

@@ -80,6 +80,13 @@ Drag a task or time block to plan it:
 - **To next week, or another month**: hold it over **‹** or **›** in the toolbar and the page turns, again every moment
   you hold it there; let go on the day. Month also takes drops on the days it shows from the months either side.
 
+With the keyboard, **⌥** (Alt) and the arrows move what a drag moves, and the keyboard stays on it:
+
+- On a time block in Day: **⌥↑** **⌥↓** a quarter of an hour earlier or later, **⇧⌥↑** **⇧⌥↓** its end (to make it
+  shorter or longer), **⌥←** **⌥→** to the day before or after, at the same time.
+- On a task in Day: **⌥↑** **⌥↓** up or down the list, **⌥←** **⌥→** to the day before or after.
+- In Week: **⌥←** **⌥→** a day, **⌥↑** **⌥↓** a week. (In Month, press **Enter** on a day to open it in Day.)
+
 It is all plain Markdown: a task moves from one daily note to the other, its time written at the front of its line
 (`- [ ] 14:00–15:00 Read the judgment`). A task kept in another note, shown because of its date, has that date
 changed where it is (`📅`, `⏳`, `[due:: …]` or `[scheduled:: …]`).

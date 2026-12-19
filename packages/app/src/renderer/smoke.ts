@@ -24,6 +24,7 @@ import { lockingChecks } from './smoke/locking';
 import { titleChecks } from './smoke/titles';
 import { conflictChecks } from './smoke/conflicts';
 import { compactChecks } from './smoke/compact';
+import { keyboardChecks } from './smoke/keyboard';
 export { runBench } from './smoke/bench';
 export { runShots } from './smoke/shots';
 
@@ -62,6 +63,7 @@ export async function runSmoke(app: App): Promise<void> {
 	await lockingChecks(app, check);
 	await titleChecks(app, check);
 	await conflictChecks(app, check);
+	await keyboardChecks(app, check);
 	await compactChecks(app, check);
 
 	// Offline: the page itself must not be able to reach the network.

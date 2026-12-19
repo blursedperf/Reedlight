@@ -52,13 +52,32 @@ export class WorkspaceSplit extends WorkspaceItem {
 		const total = this.children.reduce((sum, c) => sum + (c.weight > 0 ? c.weight : 0), 0) || 1;
 		this.children.forEach((child, i) => {
 			if (i > 0) {
-				const handle = this.containerEl.createDiv({ cls: 'workspace-leaf-resize-handle' });
+				const handle = this.containerEl.createDiv({ cls: 'workspace-leaf-resize-handle', attr: { role: 'separator', tabindex: '0', 'aria-orientation': this.direction === 'vertical' ? 'vertical' : 'horizontal', 'aria-label': 'Resize the panes' } });
 				const before = this.children[i - 1]!;
 				handle.addEventListener('pointerdown', (e) => this.startResize(e, handle, before, child));
+				handle.addEventListener('keydown', (e) => this.resizeKeys(e, before, child));
 			}
 			child.containerEl.setCssStyles({ flexGrow: String((child.weight > 0 ? child.weight : 0) / total || 1), flexBasis: '0' });
 			this.containerEl.appendChild(child.containerEl);
 		});
+	}
+
+	/** The keyboard on the divider: the arrows across it move it (Shift, in bigger steps), keeping each pane in sight. */
+	private resizeKeys(e: KeyboardEvent, a: WorkspaceItem, b: WorkspaceItem): void {
+		if (e.altKey || e.ctrlKey || e.metaKey) return;
+		const horizontal = this.direction === 'vertical';
+		const less = horizontal ? 'ArrowLeft' : 'ArrowUp', more = horizontal ? 'ArrowRight' : 'ArrowDown';
+		if (e.key !== less && e.key !== more) return;
+		e.preventDefault();
+		const weights = a.weight + b.weight;
+		const share = Math.max(0.08, Math.min(0.92, a.weight / weights + (e.shiftKey ? 0.15 : 0.04) * (e.key === more ? 1 : -1)));
+		a.weight = share * weights;
+		b.weight = (1 - share) * weights;
+		const all = this.children.reduce((sum, c) => sum + (c.weight > 0 ? c.weight : 0), 0) || 1;
+		a.containerEl.style.flexGrow = String(a.weight / all);
+		b.containerEl.style.flexGrow = String(b.weight / all);
+		this.workspace.trigger('resize');
+		this.workspace.onResized();
 	}
 
 	private startResize(e: PointerEvent, handle: HTMLElement, a: WorkspaceItem, b: WorkspaceItem) {

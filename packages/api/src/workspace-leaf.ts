@@ -78,6 +78,13 @@ export class WorkspaceLeaf extends Events {
 					this.workspace.setActiveLeaf(this, { focus: true });
 					return;
 				}
+				if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && this.parent) {
+					// ⌥← ⌥→: the page one place along, as dragging its spine would.
+					e.preventDefault();
+					this.parent.moveTab(this, e.key === 'ArrowLeft' ? -1 : 1);
+					window.setTimeout(() => this.spineEl?.focus(), 0);
+					return;
+				}
 				if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !this.parent) return;
 				// The spines are looseleaf's tabs: ← → along them and on to New tab, ↓ into this page, ↑ to New tab above.
 				if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {

@@ -922,7 +922,17 @@ export function registerCore(app: App): { reveal(): void } {
 	jettyBtn.addEventListener('click', () => app.commands.executeCommandById('app:jetty'));
 
 	registerLocking(app);
-	new HoverPreview(app, () => app.config.hoverPreview ?? 'mod', () => app.config.hoverDelay ?? HOVER_DELAY).install();
+	const hover = new HoverPreview(app, () => app.config.hoverPreview ?? 'mod', () => app.config.hoverDelay ?? HOVER_DELAY);
+	hover.install();
+	// The keyboard's hover: the link at the cursor, previewed beside it (Escape closes it).
+	app.commands.addCommand({
+		id: 'editor:preview-link', name: 'Preview the link at the cursor', icon: 'eye', section: 'Edit', context: 'editor', aliases: ['Hover preview', 'Peek at link'],
+		editorCheckCallback: (checking: boolean, editor: { cm: EditorView }) => {
+			if (checking) return /\[\[|\]\(/.test(editor.cm.state.doc.lineAt(editor.cm.state.selection.main.head).text);
+			if (!hover.previewAtCursor(editor.cm)) new Notice('The cursor is not in a link.');
+			return true;
+		},
+	});
 	const tiling = registerTiling(app);
 	registerMedia(app);
 	registerPdf(app);

@@ -793,6 +793,43 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 			if (!(await read('2031-01-14')).includes('- [ ] Drag third')) problems.push(`across days in Month: ${JSON.stringify(await read('2031-01-14'))}`);
 			await drag(row('Drag lecture'), () => cell('2031-02-03'));
 			if (!(await read('2031-02-03')).includes('- [ ] Drag lecture')) problems.push(`into next month's days: ${JSON.stringify(await read('2031-02-03'))}`);
+			// The keyboard's drag: ⌥ and the arrows move what a drag moves, and the keyboard stays on it.
+			{
+				const kday = '2031-03-12';
+				await vault.create(note(kday), '# Day\n\n## Schedule\n- [ ] 10:00–11:00 Key block\n\n## Tasks\n- [ ] Key one\n- [ ] Key two\n- [ ] Key three\n');
+				await sleep(450);
+				view.setMode('day');
+				view.setDate(kday);
+				await until(() => !!block('Key block'), 3000);
+				const alt = (el: Element | null | undefined, key: string, shift = false) => el?.dispatchEvent(new KeyboardEvent('keydown', { key, altKey: true, shiftKey: shift, bubbles: true, cancelable: true }));
+				const has = async (iso: string, text: string) => { await until(async () => (await read(iso)).includes(text), 2000); return (await read(iso)).includes(text); };
+				const focusedOn = (text: string) => (document.activeElement as HTMLElement | null)?.dataset.dpKey?.endsWith(`:${text}`) ?? false;
+				block('Key block')?.focus();
+				alt(block('Key block'), 'ArrowDown');
+				if (!(await has(kday, '10:15–11:15 Key block'))) problems.push(`⌥↓ on a block: ${JSON.stringify(await read(kday))}`);
+				await until(() => focusedOn('Key block'), 1500);
+				if (!focusedOn('Key block')) problems.push('the keyboard left a block it moved');
+				alt(block('Key block'), 'ArrowDown', true);
+				if (!(await has(kday, '10:15–11:30 Key block'))) problems.push(`⇧⌥↓ on a block: ${JSON.stringify(await read(kday))}`);
+				const link = (text: string) => row(text)?.querySelector<HTMLElement>('.dp-task-link');
+				link('Key one')?.focus();
+				alt(link('Key one'), 'ArrowDown');
+				if (!(await has(kday, '- [ ] Key two\n- [ ] Key one\n- [ ] Key three'))) problems.push(`⌥↓ on a task: ${JSON.stringify(await read(kday))}`);
+				await until(() => focusedOn('Key one'), 1500);
+				alt(link('Key one'), 'ArrowDown');
+				if (!(await has(kday, '- [ ] Key three\n- [ ] Key one'))) problems.push(`⌥↓ to the end of the list: ${JSON.stringify(await read(kday))}`);
+				alt(link('Key three'), 'ArrowRight');
+				if (!(await has('2031-03-13', '- [ ] Key three'))) problems.push(`⌥→ on a task in Day: ${JSON.stringify(await read('2031-03-13'))}`);
+				view.setMode('week');
+				await until(() => document.querySelectorAll('.dp-week-col').length === 7, 3000);
+				link('Key two')?.focus();
+				alt(row('Key two')?.querySelector('.dp-task-link'), 'ArrowRight');
+				if (!(await has('2031-03-13', '- [ ] Key two'))) problems.push(`⌥→ in Week: ${JSON.stringify(await read('2031-03-13'))}`);
+				await until(() => focusedOn('Key two'), 1500);
+				if (!focusedOn('Key two')) problems.push('the keyboard left a task it moved in Week');
+				alt(row('Key two')?.querySelector('.dp-task-link'), 'ArrowDown');
+				if (!(await has('2031-03-20', '- [ ] Key two'))) problems.push(`⌥↓ in Week (a week on): ${JSON.stringify(await read('2031-03-20'))}`);
+			}
 			// The planner is the colour of a note's page.
 			{
 				const body = document.querySelector<HTMLElement>('.dp-body')!;

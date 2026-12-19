@@ -374,11 +374,52 @@ export class DailyPlannerView extends ItemView {
 		return this.plugin.store.canMove(item);
 	}
 
-	/** Let a task's row (and its text, where a drag usually starts) be dragged, unless its note is locked. */
-	private draggable(row: HTMLElement, text: HTMLElement, item: PlannerItem, words: string): void {
+	/**
+	 * Let a task's row (and its text, where a drag usually starts) be dragged, unless its note is locked; and moved by
+	 * the keyboard from `text` (see keyMoves). `order` is the list it can be reordered in (Day's tasks).
+	 */
+	private draggable(row: HTMLElement, text: HTMLElement, item: PlannerItem, words: string, order?: PlannerTask[]): void {
 		if (!this.movable(item)) return;
 		dragItem(row, item, plainTaskText(words));
 		text.draggable = true;
+		this.keyMoves(row, text, item, words, order);
+	}
+
+	/**
+	 * The keyboard's drag, on an item with the keyboard on `text`: ⌥← ⌥→ a day earlier or later; ⌥↑ ⌥↓ up or down
+	 * its list (`order`, Day's tasks), else a week (Week). On the schedule a block has its own, for its times.
+	 */
+	private keyMoves(row: HTMLElement, text: HTMLElement, item: PlannerItem, words: string, order?: PlannerTask[]): void {
+		const key = itemKey(item, words);
+		text.dataset.dpKey = key;
+		row.addEventListener('keydown', (e) => {
+			if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+			const days = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+			const up = e.key === 'ArrowUp', down = e.key === 'ArrowDown';
+			if (!days && !up && !down) return;
+			e.preventDefault();
+			e.stopPropagation();
+			if (days) { this.keyMoveTo(item, { date: addDays(item.date, days) }, key); return; }
+			if (order && item.kind === 'task') {
+				const i = order.findIndex((t) => t.path === item.task.path && t.line === item.task.line);
+				const near = order[i + (up ? -1 : 1)];
+				if (i < 0 || !near) return;
+				this.keyMoveTo(item, up ? { date: item.date, before: near } : { date: item.date, after: near }, key);
+				return;
+			}
+			if (this.mode !== 'day') this.keyMoveTo(item, { date: addDays(item.date, up ? -7 : 7) }, key);
+		});
+	}
+
+	/** Move an item from the keyboard, keeping the keyboard on it where it is still shown, and saying where it went. */
+	private keyMoveTo(item: PlannerItem, to: PlannerDrop, key: string): void {
+		void this.plugin.store.moveItem(item, to).then((moved) => {
+			if (!moved) return;
+			const away = this.mode === 'day' && to.date !== this.selectedDate;
+			if (!away) this.focusNext = key;
+			else new Notice(`Moved to ${relativeDayLabel(to.date, isoDate())}.`);
+			this.plugin.refreshAll();
+		});
 	}
 
 	/** Move a dropped item and draw the planner again. */
@@ -703,6 +744,26 @@ export class DailyPlannerView extends ItemView {
 				}
 			}
 			el.addEventListener('click', () => { if (!resized) openBlock(); });
+			// The keyboard's drag and resize: ⌥↑ ⌥↓ a quarter hour earlier or later, ⇧⌥↑ ⇧⌥↓ its end, ⌥← ⌥→ a day.
+			const blockItem: PlannerItem = { kind: 'block', block, date: this.selectedDate };
+			const key = itemKey(blockItem, block.text);
+			el.dataset.dpKey = key;
+			el.addEventListener('keydown', (e) => {
+				if (!e.altKey || e.ctrlKey || e.metaKey || locked) return;
+				const step = e.key === 'ArrowUp' ? -15 : e.key === 'ArrowDown' ? 15 : 0;
+				const days = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+				if (!step && !days) return;
+				e.preventDefault();
+				e.stopImmediatePropagation();
+				if (days) { if (!e.shiftKey) this.keyMoveTo(blockItem, { date: addDays(this.selectedDate, days) }, key); return; }
+				if (e.shiftKey) {
+					const end = Math.max(block.startMin + 15, Math.min(24 * 60 - 1, block.endMin + step));
+					this.focusNext = key;
+					void this.plugin.store.retimeBlock(block, block.startMin, end).then((changed) => { if (changed) this.plugin.refreshAll(); });
+				} else {
+					this.keyMoveTo(blockItem, { date: this.selectedDate, start: block.startMin + step }, key);
+				}
+			});
 			el.addEventListener('keydown', (e) => {
 				if (e.key === 'ArrowLeft' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !locked) {
 					// ← back to its hour, on the line beneath it.
@@ -839,7 +900,7 @@ export class DailyPlannerView extends ItemView {
 		}
 		if (summary.dailyTasks.length > 0) {
 			const list = card.createDiv({ cls: 'dp-task-list' });
-			const rows = summary.dailyTasks.map((task) => this.renderTaskRow(list, task, today, false));
+			const rows = summary.dailyTasks.map((task) => this.renderTaskRow(list, task, today, false, summary.dailyTasks));
 			if (!summary.locked) {
 				/** Where in the list the pointer is: before which row, or after the last. */
 				const slot = (e: DragEvent): number => {
@@ -892,7 +953,7 @@ export class DailyPlannerView extends ItemView {
 		}
 	}
 
-	private renderTaskRow(parent: HTMLElement, task: PlannerTask, today: string, isOverdue: boolean): HTMLElement {
+	private renderTaskRow(parent: HTMLElement, task: PlannerTask, today: string, isOverdue: boolean, order?: PlannerTask[]): HTMLElement {
 		const closed = task.status === 'done' || task.status === 'cancelled';
 		const row = parent.createDiv({ cls: `dp-task-row${closed ? ' is-done' : ''}${isOverdue ? ' is-overdue' : ''} is-p${task.priority}` });
 
@@ -908,7 +969,7 @@ export class DailyPlannerView extends ItemView {
 			void this.plugin.openFileAtLine(task.path, task.line, 'notes');
 		});
 		// Shown on today when overdue, it moves from its due date; otherwise from the day shown.
-		this.draggable(row, link, { kind: 'task', task, date: isOverdue && task.due ? task.due : this.selectedDate }, task.text);
+		this.draggable(row, link, { kind: 'task', task, date: isOverdue && task.due ? task.due : this.selectedDate }, task.text, order);
 
 		const metaParts: string[] = [];
 		if (!task.fromDailyNote) metaParts.push(task.path.split('/').pop()!.replace(/\.md$/i, ''));
@@ -1197,6 +1258,7 @@ export class DailyPlannerView extends ItemView {
 
 			const itemsEl = box.createDiv({ cls: 'dp-month-items' });
 			for (const p of previews.slice(0, 3)) {
+				// A preview: the keyboard moves through the days (Enter opens one in Day, where its items move by the keys).
 				const row = itemsEl.createDiv({ cls: `dp-month-item${p.done ? ' is-done' : ''}${p.isBlock ? ' is-block' : ''}` });
 				if (p.time) row.createSpan({ cls: 'dp-month-item-time', text: p.time });
 				row.createSpan({ cls: 'dp-month-item-text', text: p.label });
@@ -1215,3 +1277,9 @@ export class DailyPlannerView extends ItemView {
 		this.calendarKeys(monthDays, 'month', (iso) => { const p = parseIsoDate(iso)!; this.calYear = p.year; this.calMonth = p.month; this.selectedDate = iso; this.render(); });
 	}
 }
+
+/** The planner's key for an item, to keep the keyboard on it when it moves. */
+function itemKey(item: PlannerItem, words: string): string {
+	return `item:${item.kind}:${plainTaskText(words)}`;
+}
+

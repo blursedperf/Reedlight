@@ -124,6 +124,27 @@ export class HoverPreview {
 		}
 	}
 
+	/**
+	 * The keyboard's way to a link's preview: the link at the cursor in `cm` (a [[wikilink]] or [text](note)), shown
+	 * beside it as hovering shows it; Escape closes it. False when the cursor is not in a link.
+	 */
+	previewAtCursor(cm: { state: { selection: { main: { head: number } }; doc: { lineAt(pos: number): { from: number; text: string } } }; domAtPos(pos: number): { node: Node } }): boolean {
+		const head = cm.state.selection.main.head;
+		const line = cm.state.doc.lineAt(head);
+		const at = head - line.from;
+		let linktext: string | null = null;
+		for (const m of line.text.matchAll(/!?\[\[([^\]|#^]+)[^\]]*\]\]|\[[^\]]*\]\(([^)\s]+)\)/g)) {
+			if (at < m.index! || at > m.index! + m[0].length) continue;
+			linktext = (m[1] ?? decodeURI(m[2] ?? '')).trim();
+		}
+		if (!linktext) return false;
+		const { node } = cm.domAtPos(head);
+		const el = node.nodeType === Node.TEXT_NODE ? node.parentElement : node as HTMLElement;
+		if (!el) return false;
+		void this.show(el, linktext, null);
+		return true;
+	}
+
 	private onKey(e: KeyboardEvent) {
 		// While editing, Escape is the note's first (a suggestion or Vim may want it): see edit().
 		if (this.editing) return;
