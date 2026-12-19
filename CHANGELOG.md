@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.6.0
 
 - **The arrows reach the tab bar's buttons.** ← → go along the tabs and on to New tab and the tab list. In looseleaf
   tabs the spines are the tabs: ↑ from a page's Back goes to its spine, ← → move along the spines and on to New tab,
