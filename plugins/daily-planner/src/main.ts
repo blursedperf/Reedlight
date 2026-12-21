@@ -110,10 +110,11 @@ export default class DailyPlannerPlugin extends Plugin {
 
 		this.addSettingTab(new DailyPlannerSettingTab(this.app, this));
 
-		// Initial vault index once the layout is ready.
+		// Initial vault index once the layout is ready, then what the settings open at the start.
 		this.app.workspace.onLayoutReady(async () => {
 			await this.store.rebuild();
 			this.refreshAll();
+			await this.openAtStart();
 		});
 
 		// Respect note locking / unlocking immediately.
@@ -207,6 +208,25 @@ export default class DailyPlannerPlugin extends Plugin {
 			view.refresh();
 		}
 		return view;
+	}
+
+	/**
+	 * What *Open when the trove opens* asks for: the planner's tab, today's note, or both (the note last, so it has
+	 * the keyboard). Each is the tab already showing it when there is one; else the note takes an empty tab, or a new
+	 * one beside what was open.
+	 */
+	public async openAtStart(): Promise<void> {
+		const what = this.settings.openAtStart;
+		if (what === 'planner' || what === 'both') await this.activatePlannerView();
+		if (what !== 'note' && what !== 'both') return;
+		const { workspace } = this.app;
+		const { file, created } = await this.store.getOrCreateDailyFile(isoDate());
+		if (created) this.refreshAll();
+		const showing = workspace.getLeavesOfType('markdown').find((l) => (l.view as { file?: TFile | null }).file === file);
+		const active = workspace.getLeaf(false);
+		const leaf = showing ?? (active.view.getViewType() === 'empty' ? active : workspace.getLeaf('tab'));
+		if (!showing) await leaf.openFile(file);
+		workspace.setActiveLeaf(leaf, { focus: true });
 	}
 
 	/** Open (creating from template if needed) the daily note for `iso`. */

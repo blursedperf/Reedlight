@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Start the day in the planner.** Daily Planner's new *Open when the trove opens* setting opens today's daily note,
+  the planner, or both, beside the tabs you had open; with both, the note has the keyboard.
 - **A pane left alone takes the whole room again.** When the panes beside it close, the pane left keeps no share
   of the old row, so the next pane made beside it gets half the window rather than most of it.
 - **No row inside a row after dropping along the window's edge.** A tab dropped along the top or side of the

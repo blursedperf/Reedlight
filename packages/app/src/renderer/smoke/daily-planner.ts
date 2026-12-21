@@ -161,4 +161,35 @@ export async function plannerChecks(app: App, check: CheckFn): Promise<void> {
 			"notes shown: A line of notes.",
 		]);
 	});
+
+	await check('Daily Planner: Open when the trove opens: the planner, today\'s note, or both, each the tab already showing it', async () => {
+		if (!(await app.plugins.enablePlugin('daily-planner'))) return 'failed to enable daily-planner';
+		const plugin = app.plugins.getPlugin('daily-planner') as unknown as { settings: { openAtStart: string }; openAtStart(): Promise<void> };
+		const today = note(isoOf(new Date()));
+		const fileOf = (v: unknown) => (v as { file?: { path: string } | null }).file?.path;
+		const count = () => `${workspace.getLeavesOfType('daily-planner-view').length} planner, ${workspace.getLeavesOfType('markdown').filter((l) => fileOf(l.view) === today).length} note`;
+		const active = () => { const v = workspace.activeLeaf?.view; return (v && fileOf(v)) ?? v?.getViewType() ?? 'none'; };
+		const seen: string[] = [];
+		try {
+			const welcome = workspace.getLeaf(false);
+			await welcome.openFile(vault.getFileByPath('Welcome.md')!);
+			workspace.setActiveLeaf(welcome, { focus: true });
+			for (const what of ['none', 'planner', 'note', 'both']) {
+				plugin.settings.openAtStart = what;
+				await plugin.openAtStart();
+				await sleep(150);
+				seen.push(`${what}: ${count()}, active ${active()}`);
+			}
+		} finally {
+			plugin.settings.openAtStart = 'none';
+			for (const l of workspace.getLeavesOfType('markdown')) if (fileOf(l.view) === today) l.detach();
+			await finish();
+		}
+		return sameSteps(seen, [
+			'none: 0 planner, 0 note, active Welcome.md',
+			'planner: 1 planner, 0 note, active daily-planner-view',
+			`note: 1 planner, 1 note, active ${today}`,
+			`both: 1 planner, 1 note, active ${today}`,
+		]);
+	});
 }

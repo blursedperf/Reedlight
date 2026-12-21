@@ -13,6 +13,10 @@ other. The planner only reads and writes those notes.
 **Open yesterday's daily note** and **Open tomorrow's daily note**, or **Open previous daily note** and
 **Open next daily note**, move between days.
 
+To start each day there, set **Open when the trove opens** (in the plugin's settings) to today's daily note, the
+planner, or both. They open beside the tabs you had open, in the tab already showing them if there is one; with
+both, the note has the keyboard.
+
 ```markdown
 ---
 date: 2026-12-11

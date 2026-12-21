@@ -2,7 +2,11 @@ import { App, PluginSettingTab, Setting } from '@reedlight/api';
 import { dailyNotePath, isoDate, type WeekStart } from './dates';
 import type DailyPlannerPlugin from './main';
 
+/** What opens when the trove opens: nothing more than was open, today's note, the planner, or both. */
+export type OpenAtStart = 'none' | 'note' | 'planner' | 'both';
+
 export interface DailyPlannerSettings {
+	openAtStart: OpenAtStart;
 	folder: string;
 	dateFormat: string;
 	templatePath: string;
@@ -19,6 +23,7 @@ export interface DailyPlannerSettings {
 }
 
 export const DEFAULT_SETTINGS: DailyPlannerSettings = {
+	openAtStart: 'none',
 	folder: 'Daily',
 	dateFormat: 'YYYY-MM-DD',
 	templatePath: '',
@@ -54,6 +59,22 @@ export class DailyPlannerSettingTab extends PluginSettingTab {
 		};
 
 		new Setting(containerEl).setName('Daily notes').setHeading();
+
+		new Setting(containerEl)
+			.setName('Open when the trove opens')
+			.setDesc("Today's daily note, the planner, or both, beside the tabs that were open. With both, the note has the keyboard.")
+			.addDropdown((d) =>
+				d
+					.addOption('none', 'Only what was open')
+					.addOption('note', "Today's daily note")
+					.addOption('planner', 'The planner')
+					.addOption('both', "Today's daily note and the planner")
+					.setValue(s.openAtStart)
+					.onChange(async (value) => {
+						s.openAtStart = value === 'note' || value === 'planner' || value === 'both' ? value : 'none';
+						await this.plugin.saveSettings(false);
+					}),
+			);
 
 		new Setting(containerEl)
 			.setName('Daily notes folder')
