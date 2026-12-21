@@ -16,6 +16,7 @@ import { propertyValues, troveRows } from './rows';
 import { sizeCell } from './columns';
 import { ChoiceModal } from './menus';
 import { linkText } from './table';
+import type { BodyContext } from './body-context';
 
 /** A filter row in the editor: a test, or a filter it cannot show as one (kept as it is). */
 interface FilterRow { c: Condition; obj?: Filter }
@@ -59,11 +60,11 @@ const editKeys = new WeakMap<HTMLElement, (e: KeyboardEvent) => void>();
 /** Pane toolbars already listening for their keys. */
 const toolbarKeyed = new WeakSet<HTMLElement>();
 
-export class DatabaseBody extends Component {
-	private base: Base | null = null;
+export class DatabaseBody extends Component implements BodyContext {
+	base: Base | null = null;
 	private readError: string | null = null;
-	private viewIndex = 0;
-	private collapsed = new Set<string>();
+	viewIndex = 0;
+	readonly collapsed = new Set<string>();
 	/** The YAML this view last wrote, so its own save is not read back as a change. */
 	private written: string | null = null;
 	/**
@@ -78,14 +79,14 @@ export class DatabaseBody extends Component {
 	/** The filters being edited, with any not finished yet (they are saved once they have a value). */
 	private filterRows: FilterRow[] | null = null;
 	/** The filters' row shown with none in it yet (the Filter button pressed). */
-	private filtersOpen = false;
+	filtersOpen = false;
 	/** The sorts' rows shown (the Sort button pressed). */
-	private sortsOpen = false;
+	sortsOpen = false;
 	/** The keys of the toolbar drawn last, on a pane's header line. */
-	private barKeys: ((e: KeyboardEvent) => void) | null = null;
-	private readonly saveFiltersSoon = debounce(() => void this.saveFilters(), 350, true);
+	barKeys: ((e: KeyboardEvent) => void) | null = null;
+	readonly saveFiltersSoon = debounce(() => void this.saveFilters(), 350, true);
 
-	constructor(readonly app: App, private readonly contentEl: HTMLElement, private readonly source: BaseSource, private readonly opts: BodyOptions = {}) {
+	constructor(readonly app: App, readonly contentEl: HTMLElement, readonly source: BaseSource, readonly opts: BodyOptions = {}) {
 		super();
 		contentEl.addClass('database-view');
 		if (opts.embedded) contentEl.addClass('is-embedded');
@@ -97,12 +98,12 @@ export class DatabaseBody extends Component {
 	}
 
 	/** Whether a node is part of this database: its body, or its toolbar on a pane's header line. */
-	private owns(node: Node | null): boolean {
+	owns(node: Node | null): boolean {
 		return !!node && (this.contentEl.contains(node) || !!this.opts.toolbar?.contains(node));
 	}
 
 	/** An element of this database (the body first, then the toolbar), by selector. */
-	private find(selector: string): HTMLElement | null {
+	find(selector: string): HTMLElement | null {
 		return this.contentEl.querySelector<HTMLElement>(selector) ?? this.opts.toolbar?.querySelector<HTMLElement>(selector) ?? null;
 	}
 
@@ -188,10 +189,10 @@ export class DatabaseBody extends Component {
 		}
 	}
 
-	private get view(): ViewSpec { return this.base!.views[this.viewIndex]!; }
+	get view(): ViewSpec { return this.base!.views[this.viewIndex]!; }
 
 	/** Change the current view and save the file. */
-	private async change(next: ViewSpec): Promise<void> {
+	async change(next: ViewSpec): Promise<void> {
 		if (!this.base) return;
 		this.base.views[this.viewIndex] = next;
 		const yaml = stringifyYaml(this.base);
@@ -206,7 +207,7 @@ export class DatabaseBody extends Component {
 	// ---------------------------------------------------------------------------------------------
 	// Drawing
 
-	private render(): void {
+	render(): void {
 		const el = this.contentEl;
 		// Keep the place: the focused control (by its role in the table) and the scroll.
 		const scroller = el.querySelector('.database-scroll');
@@ -321,7 +322,7 @@ export class DatabaseBody extends Component {
 	}
 
 	/** Show the base's view `i`, with all its groups open. */
-	private showView(i: number): void {
+	showView(i: number): void {
 		// Chosen from the keyboard: it stays on the views, on the one now shown.
 		if ((document.activeElement as HTMLElement | null)?.closest('.database-views')) this.focusNext = `view-${i}`;
 		this.viewIndex = i;
@@ -599,7 +600,7 @@ export class DatabaseBody extends Component {
 	}
 
 	/** Into the notes from above: the table's cell last used (else its first), or the board's card. False if there are none. */
-	private focusContent(): boolean {
+	focusContent(): boolean {
 		const el = this.contentEl;
 		const cell = (this.activeKey && el.querySelector<HTMLElement>(`.database-table [data-focus-key="${CSS.escape(this.activeKey)}"]`)) || el.querySelector<HTMLElement>('.database-table tbody td');
 		if (cell) { this.focusCell(cell); return true; }
@@ -618,7 +619,7 @@ export class DatabaseBody extends Component {
 	}
 
 	/** Up out of the notes, to the toolbar's first button. */
-	private focusToolbar(): boolean {
+	focusToolbar(): boolean {
 		const bar = this.opts.toolbar ?? this.contentEl.querySelector<HTMLElement>('.database-toolbar');
 		const b = [...bar?.querySelectorAll<HTMLElement>('button') ?? []].find((x) => x.offsetParent !== null && x.tabIndex >= 0);
 		b?.focus();
@@ -626,7 +627,7 @@ export class DatabaseBody extends Component {
 	}
 
 	/** Out of a database in a note, into its text above or below (`reedlight-leave`); false where there is none (a pane). */
-	private leave(down: boolean): boolean {
+	leave(down: boolean): boolean {
 		if (!this.opts.embedded) return false;
 		return !this.contentEl.dispatchEvent(new CustomEvent('reedlight-leave', { bubbles: true, cancelable: true, detail: { down } }));
 	}
@@ -636,7 +637,7 @@ export class DatabaseBody extends Component {
 	 * with the properties the filters ask for and an empty one for each column shown, left closed. Its row is then
 	 * found in the table and its first empty property opened, to fill in here.
 	 */
-	private newNote(columns: string[]): void {
+	newNote(columns: string[]): void {
 		const base = this.base!;
 		const kind = (p: string) => this.filterKind(p);
 		const conditions = [...requiredFilters(base.filters), ...requiredFilters(this.view.filters)].map((f) => parseCondition(f, kind));
@@ -899,9 +900,9 @@ export class DatabaseBody extends Component {
 	}
 
 	/** The cell Tab returns to, kept across redraws. */
-	private activeKey: string | null = null;
+	activeKey: string | null = null;
 	/** The control to focus once the view is drawn again, when it is not the one focused now (a card moved by keys). */
-	private focusNext: string | null = null;
+	focusNext: string | null = null;
 	/** The columns drawn last, for ⌘N's New. */
 	private shownColumns: string[] = [];
 
@@ -1030,7 +1031,7 @@ export class DatabaseBody extends Component {
 	/** Undo for changes made in the table (Mod+Z in the table), newest last. */
 	private undo: { path: string; key: string; had: boolean; value: unknown }[] = [];
 	/** A field open in a cell: redraws wait until it closes, so what is typed is not lost. */
-	private editing = false;
+	editing = false;
 
 	/** Edit a cell's value in a field in place: Enter or Tab keeps it (Tab moves on), Esc puts it back. */
 	private edit(td: HTMLElement, typed?: string): void {
@@ -1207,13 +1208,13 @@ export class DatabaseBody extends Component {
 		await this.write(u.path, u.key, u.had ? u.value : undefined, false);
 	}
 
-	private groupLabel(v: unknown): string {
+	groupLabel(v: unknown): string {
 		const s = text(v);
 		return /^\d{4}-\d{2}-\d{2}$/.test(s) ? formatPropertyDate(s) : linkText(s);
 	}
 
 	/** The kind of value a column holds: as chosen for the property (Properties), else as the value looks. */
-	private kindOf(pid: string, v: unknown): PropertyType {
+	kindOf(pid: string, v: unknown): PropertyType {
 		if (pid.startsWith('note.')) {
 			const chosen = this.app.metadataCache.getPropertyKind(pid.slice(5));
 			if (chosen && (chosen !== 'list' || Array.isArray(v))) return chosen;
@@ -1221,7 +1222,7 @@ export class DatabaseBody extends Component {
 		return propertyType(v);
 	}
 
-	private async openNote(path: string, newTab: boolean): Promise<void> {
+	async openNote(path: string, newTab: boolean): Promise<void> {
 		const f = this.app.vault.getFileByPath(path);
 		if (f) await this.app.workspace.getLeaf(newTab ? 'tab' : false).openFile(f);
 	}
@@ -1588,13 +1589,13 @@ export class DatabaseBody extends Component {
 	}
 
 	/** A card moved from one column to another: the note's property takes the new column's value (undo with Mod+Z). */
-	private async moveCard(path: string, key: string, from: Group, to: Group): Promise<void> {
+	async moveCard(path: string, key: string, from: Group, to: Group): Promise<void> {
 		const current = this.current(path, key);
 		const list = this.editKind(path, key, current) === 'list';
 		await this.write(path, key, movedValue(current, from.key, to.key, list));
 	}
 
-	private headingMenu(col: string, at: { x: number; y: number }): void {
+	headingMenu(col: string, at: { x: number; y: number }): void {
 		const menu = new Menu();
 		const sortBy = (direction: 'ASC' | 'DESC') => void this.change({ ...this.view, sort: [{ property: col, direction }] });
 		menu.addItem((i) => i.setTitle('Sort ascending').setIcon('arrow-up').onClick(() => sortBy('ASC')));
