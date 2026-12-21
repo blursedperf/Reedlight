@@ -5,9 +5,8 @@ import { TFile, type TAbstractFile } from './files';
 import type { Editor } from './editor';
 import { MarkdownView } from './markdown-view';
 import { paneChanged } from './live-preview';
-import { AUDIO_EXTENSIONS, MediaView, VIDEO_EXTENSIONS, mediaKind, timeFromSubpath } from './media';
-import { parseLinktext } from './metadata';
-import { Menu, Notice } from './ui';
+import { AUDIO_EXTENSIONS, MediaView, VIDEO_EXTENSIONS } from './media';
+import { Menu } from './ui';
 import { debounce } from './util';
 import { EmptyView, FileInfoView, FileView, View } from './view';
 import { type DropTarget, sameDrop, type WorkspaceItem } from './workspace-item';
@@ -15,14 +14,10 @@ import { WorkspaceLeaf } from './workspace-leaf';
 import { WorkspaceSidedock, WorkspaceSplit } from './workspace-split';
 import { WorkspaceTabs } from './workspace-tabs';
 import { getLayout, loadLayout, saveLayout, serialize } from './workspace-layout';
+import { ensureSideLeaf, getLeftLeaf, getRightLeaf, openBeside, openLinkText, showTabBarMenu } from './workspace-open';
 
 // Kept here too: app.ts, index.ts (for plugins) and a test import it from the workspace.
 export { layoutFiles } from './workspace-layout';
-
-/** Sources that open beside the note linking to them: recordings and PDFs. */
-function opensBeside(path: string): boolean {
-	return mediaKind(path) !== null || /\.pdf$/i.test(path);
-}
 
 export type ViewCreator = (leaf: WorkspaceLeaf) => View;
 
@@ -140,7 +135,7 @@ export class Workspace extends Events {
 	}
 
 	/** The tab group of the active root leaf, or the first one (created if none). */
-	private activeRootTabs(): WorkspaceTabs {
+	activeRootTabs(): WorkspaceTabs {
 		const leaf = this.getMostRecentLeaf();
 		if (leaf?.parent) return leaf.parent;
 		const first = this.rootTabs()[0];
@@ -222,37 +217,16 @@ export class Workspace extends Events {
 	 * split off to the right when there is none.
 	 */
 	getRightLeaf(_split = false): WorkspaceLeaf {
-		return this.leafBeside('right');
+		return getRightLeaf(this, _split);
 	}
 
 	/** The left sidebar's equivalent: beside the note, to the left. */
 	getLeftLeaf(_split = false): WorkspaceLeaf {
-		return this.leafBeside('left');
-	}
-
-	private leafBeside(dir: 'left' | 'right'): WorkspaceLeaf {
-		const leaf = this.activeRootLeaf() ?? this.getMostRecentLeaf();
-		if (!leaf?.parent) return this.createLeafInTabs(this.activeRootTabs());
-		if (this.singlePane) return this.createLeafBySplit(leaf, 'vertical', dir === 'left');
-		const { tree, panes } = this.layoutTree();
-		const id = [...panes].find(([, t]) => t === leaf.parent)?.[0];
-		const next = id ? neighbour(tree, id, dir) : null;
-		const tabs = next ? panes.get(next) : null;
-		if (tabs) return this.createLeafInTabs(tabs);
-		return this.createLeafBySplit(leaf, 'vertical', dir === 'left');
+		return getLeftLeaf(this, _split);
 	}
 
 	ensureSideLeaf(type: string, side: 'left' | 'right', opts: { active?: boolean; reveal?: boolean; state?: Record<string, unknown> } = {}): Promise<WorkspaceLeaf> {
-		const existing = this.getLeavesOfType(type)[0];
-		if (existing) {
-			if (opts.reveal) void this.revealLeaf(existing);
-			return Promise.resolve(existing);
-		}
-		const leaf = side === 'left' ? this.getLeftLeaf() : this.getRightLeaf();
-		return leaf.setViewState({ type, state: opts.state, active: opts.active }).then(() => {
-			if (opts.reveal) void this.revealLeaf(leaf);
-			return leaf;
-		});
+		return ensureSideLeaf(this, type, side, opts);
 	}
 
 	/** Remove a leaf from the layout, tidying empty groups and single-child splits. */
@@ -351,7 +325,8 @@ export class Workspace extends Events {
 		return { tree, panes, splitAt };
 	}
 
-	private activeRootLeaf(): WorkspaceLeaf | null {
+	/** The active pane, or the one used last (workspace-open.ts uses it too). */
+	activeRootLeaf(): WorkspaceLeaf | null {
 		const l = this.activeLeaf;
 		return l ?? this.getMostRecentLeaf();
 	}
@@ -574,31 +549,7 @@ export class Workspace extends Events {
 
 	/** The right-click menu of a pane's tab bar (its empty part): new tabs, splits and the pane itself. */
 	showTabBarMenu(tabs: WorkspaceTabs, e: MouseEvent): void {
-		e.preventDefault();
-		const leaf = tabs.activeLeaf;
-		if (leaf) this.setActiveLeaf(leaf, { focus: false });
-		const menu = new Menu();
-		const cmd = (title: string, icon: string, id: string, args: Record<string, unknown> = {}) =>
-			menu.addItem((i) => i.setTitle(title).setIcon(icon).setHotkey(this.app.commands.hotkeyFor(id)).onClick(() => { this.app.commands.executeCommandById(id, args); }));
-		menu.addItem((i) => i.setTitle('New tab').setIcon('plus').onClick(() => { const l = this.createLeafInTabs(tabs); this.setActiveLeaf(l, { focus: true }); }));
-		if (this.closedTabs.length) cmd('Reopen closed tab', 'rotate-ccw', 'app:reopen-closed-tab');
-		menu.addSeparator();
-		if (leaf) {
-			cmd('Split right', 'separator-vertical', 'app:split-right', { leaf });
-			cmd('Split down', 'separator-horizontal', 'app:split-down', { leaf });
-		}
-		menu.addItem((i) => i.setTitle(tabs.stacked ? 'Turn off looseleaf tabs' : 'Looseleaf tabs').setIcon('layers').onClick(() => tabs.setStacked(!tabs.stacked)));
-		const several = this.rootTabs().length > 1;
-		if (several) {
-			menu.addSeparator();
-			menu.addItem((i) => i.setTitle(this.zoomed ? 'Show every pane' : 'Zoom this pane').setIcon('maximize-2').onClick(() => { this.toggleZoom(); }));
-			menu.addItem((i) => i.setTitle('Equalise panes').setIcon('columns-3').onClick(() => this.equalisePanes()));
-			menu.addItem((i) => i.setTitle('Turn the split').setIcon('rotate-cw').onClick(() => { this.rotateSplit(); }));
-			menu.addItem((i) => i.setTitle('Merge all panes').setIcon('combine').onClick(() => this.mergeAllPanes()));
-			menu.addItem((i) => i.setTitle('Close other panes').setIcon('square').onClick(() => { this.closeOtherPanes(); }));
-			menu.addItem((i) => i.setTitle('Close pane').setIcon('x-square').setWarning(true).onClick(() => { this.closePane(); }));
-		}
-		menu.showAtMouseEvent(e);
+		showTabBarMenu(this, tabs, e);
 	}
 
 	// ---------------------------------------------------------------------------------------------
@@ -969,21 +920,7 @@ export class Workspace extends Events {
 
 	/** Open a [[link]] from the note at `sourcePath`, creating the note if it does not exist. */
 	async openLinkText(linktext: string, sourcePath: string, newLeaf?: boolean | PaneType, openViewState?: OpenViewState): Promise<void> {
-		const { path, subpath } = parseLinktext(linktext);
-		let file = this.app.metadataCache.getFirstLinkpathDest(path, sourcePath);
-		if (opensBeside(path)) {
-			if (file) await this.openBeside(file, subpath, newLeaf);
-			else new Notice(`“${path}” is not in this trove.`);
-			return;
-		}
-		if (!file) {
-			const folder = this.app.fileManager.getNewFileParent(sourcePath);
-			const name = path.endsWith('.md') ? path : `${path}.md`;
-			file = await this.app.vault.create(folder.isRoot() || name.includes('/') ? name : `${folder.path}/${name}`, '');
-		}
-		const leaf = this.getLeaf(newLeaf);
-		await leaf.openFile(file, openViewState);
-		if (subpath && leaf.view instanceof MarkdownView) leaf.view.scrollToSubpath(subpath);
+		await openLinkText(this, linktext, sourcePath, newLeaf, openViewState);
 	}
 
 	/**
@@ -992,41 +929,7 @@ export class Workspace extends Events {
 	 * recording, a timestamp first seeks a player already on screen, embedded in a note or in a tab.
 	 */
 	async openBeside(file: TFile, subpath = '', newLeaf?: boolean | PaneType): Promise<void> {
-		const t = mediaKind(file.name) ? timeFromSubpath(subpath) : null;
-		if (t !== null && !newLeaf) {
-			const el = this.app.media.seek(file, t);
-			if (el) {
-				// In a background tab: bring the tab forward, but leave the keyboard in the note.
-				this.iterateAllLeaves((l) => { if (l.containerEl.contains(el)) l.parent?.selectTab(l); });
-				return;
-			}
-		}
-		let open: WorkspaceLeaf | null = null;
-		if (!newLeaf) this.iterateAllLeaves((l) => { if (!open && l.view instanceof FileView && l.view.file === file && l.view.getViewType() !== 'markdown') open = l; });
-		const leaf: WorkspaceLeaf = open ?? this.besideLeaf(newLeaf);
-		if (open) {
-			if (subpath) leaf.view.setEphemeralState({ subpath });
-		} else {
-			await leaf.openFile(file, subpath ? { eState: { subpath } } : {});
-		}
-		leaf.parent?.selectTab(leaf);
-	}
-
-	/**
-	 * Where a source opened from a note goes: a new tab in the pane beside the note (the next one along, else the one
-	 * before) when there is one, so the note keeps its width and the source gets a whole pane; a new split beside the
-	 * note when it is alone; the pane in use when the active pane is not a note. An explicit `newLeaf` wins.
-	 */
-	private besideLeaf(newLeaf?: boolean | PaneType): WorkspaceLeaf {
-		if (newLeaf) return this.getLeaf(newLeaf);
-		// From a hover preview being edited: beside the pane it was opened over.
-		const from = this.activeLeaf && this.floatingLeaves.has(this.activeLeaf) ? this.getMostRecentLeaf() : this.activeLeaf;
-		if (!(from?.view instanceof MarkdownView)) return this.getLeaf(false);
-		const groups = this.rootTabs();
-		const at = from.parent ? groups.indexOf(from.parent) : -1;
-		const next = at === -1 ? null : groups[at + 1] ?? groups[at - 1] ?? null;
-		if (next && !this.singlePane) return this.createLeafInTabs(next);
-		return this.getLeaf('split');
+		await openBeside(this, file, subpath, newLeaf);
 	}
 
 	onLayoutReady(cb: () => unknown): void {
