@@ -4,7 +4,7 @@ import { linesOf, propertyId, propertyName } from './base';
 import type { BodyContext } from './body-context';
 import { isEmpty, text } from './expr';
 import { propertyValues, troveRows } from './rows';
-import { linkText } from './table';
+import { focusCell, linkText } from './table';
 
 export class CellEditor {
 	/** Undo for changes made in the table (Mod+Z in the table), newest last. */
@@ -78,8 +78,8 @@ export class CellEditor {
 			const cell = this.findCell(key2, path, td.dataset.col!);
 			if (move) {
 				const cells = cell ? [...cell.parentElement!.querySelectorAll<HTMLElement>('td')] : [];
-				this.ctx.focusCell(cells[cells.indexOf(cell!) + move] ?? cell);
-			} else this.ctx.focusCell(cell);
+				focusCell(this.ctx, cells[cells.indexOf(cell!) + move] ?? cell);
+			} else focusCell(this.ctx, cell);
 		};
 		(input as HTMLElement).addEventListener('keydown', (e) => {
 			e.stopPropagation();
@@ -149,8 +149,8 @@ export class CellEditor {
 			const cell = this.findCell(focusKey, path, col);
 			if (move && cell) {
 				const cells = [...cell.parentElement!.querySelectorAll<HTMLElement>('td')];
-				this.ctx.focusCell(cells[cells.indexOf(cell) + move] ?? cell);
-			} else this.ctx.focusCell(cell);
+				focusCell(this.ctx, cells[cells.indexOf(cell) + move] ?? cell);
+			} else focusCell(this.ctx, cell);
 		};
 		input.addEventListener('keydown', (e) => {
 			e.stopPropagation();

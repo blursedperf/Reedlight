@@ -5,7 +5,7 @@ import type { BodyContext } from './body-context';
 import { type Row, isEmpty } from './expr';
 import { propertyValues, troveRows } from './rows';
 import { groupMenu } from './menus';
-import { MAX_ROWS } from './table';
+import { MAX_ROWS, cell } from './table';
 
 /**
  * The notes as cards in a column for each value of the view's Group property, and for values the database's other
@@ -91,14 +91,14 @@ function cardFrom(_ctx: BodyContext, card: HTMLElement, key: string): HTMLElemen
 /** A note's card: its name (which opens it) and the view's other columns, as the table draws them. */
 function card(ctx: BodyContext, parent: HTMLElement, r: Row, col: Group, columns: Group[], fields: string[], key: string | null, TYPE: string): void {
 	const card = parent.createDiv({ cls: 'database-card', attr: { tabindex: '0', role: 'listitem', 'data-path': r.path, 'data-focus-key': `card:${col.label}:${r.path}`, 'data-alt-arrows': '' } });
-	ctx.cell(card.createDiv({ cls: 'database-card-title' }), r, 'file.name');
+	cell(ctx, card.createDiv({ cls: 'database-card-title' }), r, 'file.name');
 	for (const c of fields) {
 		let v: unknown;
 		try { v = valueOf(ctx.base!, r, c); } catch { v = null; }
 		if (isEmpty(v) || v === false) continue;
 		const field = card.createDiv({ cls: 'database-card-field' });
 		field.createSpan({ cls: 'database-card-label', text: propertyName(ctx.base!, c) });
-		ctx.cell(field.createDiv({ cls: 'database-card-value', attr: { 'data-col': c } }), r, c);
+		cell(ctx, field.createDiv({ cls: 'database-card-value', attr: { 'data-col': c } }), r, c);
 	}
 	const menu = (at: { x: number; y: number }) => {
 		const m = new Menu();

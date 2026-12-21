@@ -4,7 +4,6 @@
  */
 import type { App, PropertyType } from '@reedlight/api';
 import type { Base, Group, ViewSpec } from './base';
-import type { Row } from './expr';
 import type { CellEditor } from './cell-editor';
 import type { FilterEditor } from './filter-editor';
 import type { BaseSource, BodyOptions } from './view';
@@ -56,6 +55,4 @@ export interface BodyContext {
 	closePopovers(focus?: boolean): void;
 	popover(el: HTMLElement, key: string, cls: string, label: string): HTMLElement;
 	properties(): { key: string; type: PropertyType; count: number }[];
-	cell(td: HTMLElement, r: Row, col: string): void;
-	focusCell(td: HTMLElement | null | undefined): void;
 }
