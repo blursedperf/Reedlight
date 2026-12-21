@@ -1,4 +1,4 @@
-import { type Editor, MarkdownView, ask, expandEmbeds, exportedNotice, pagePicture, formatHotkey, type Menu, Notice, Platform, Plugin, type TAbstractFile, TFile, type WorkspaceLeaf, normalizePath, setIcon } from '@reedlight/api';
+import { type Editor, MarkdownView, ask, formatHotkey, type Menu, Notice, Platform, Plugin, type TAbstractFile, TFile, type WorkspaceLeaf, normalizePath, setIcon } from '@reedlight/api';
 import type { EditorView } from '@codemirror/view';
 import { type DocumentAnalysis, analyseDocument, applyFixes } from './aglc/document';
 import { withBibliography } from './aglc/bibliography';
@@ -7,9 +7,8 @@ import { footnoteKeys, remapCrossReferences, scanFootnotes, tidyFootnotes, witho
 import { footnoteAt, referenceFor } from './editor/context';
 import { type AglcHost, buildExtension, refreshEffect } from './editor/extension';
 import { type GuideAction, changeGuide, guideExtension, guideShown } from './editor/guide';
-import { type ExportOptions, exportDocx } from './export/docx';
-import { exportHtml } from './export/html';
-import { type Pictures, pictureLine } from './export/pictures';
+import type { ExportOptions } from './export/docx';
+import { type ExportFormat, exportFile, exportOptions, exportPath, forPages, freePath, recordWritten, writeExport } from './export/export-file';
 import { PAGE_PREVIEW_VIEW, PagePreviewView } from './layout/view';
 import { importWord, pickWordFile } from './import/word';
 import { togglePreview } from './layout/preview-pane';
@@ -22,7 +21,7 @@ import { BUILT_IN_SETS, type PromptSet } from './prompts/sets';
 import { PromptSetModal } from './prompts/ui';
 import { HISTORY_VIEW, HistoryView, PromptModal, formatDay, formatTime } from './history/view';
 import { type Aglc4Settings, Aglc4SettingTab, DEFAULT_SETTINGS } from './settings';
-import { ChoiceModal, DeletedModal, IssueModal } from './modals';
+import { DeletedModal, IssueModal } from './modals';
 import { cmOf, replaceText } from './notes';
 
 /** The footnote pane's share of the height it splits with its note: a strip, as in Word. */
@@ -40,8 +39,6 @@ function shrinkBelow(above: WorkspaceLeaf, below: WorkspaceLeaf, share: number):
 	b.parent?.render?.();
 }
 
-type ExportFormat = 'docx' | 'html' | 'pdf';
-const FORMAT_NAMES: Record<ExportFormat, string> = { docx: 'Word', html: 'HTML', pdf: 'PDF' };
 
 export default class Aglc4Plugin extends Plugin {
 	settings: Aglc4Settings = DEFAULT_SETTINGS;
@@ -148,7 +145,7 @@ export default class Aglc4Plugin extends Plugin {
 		this.registerEvent(this.app.workspace.on('editor-menu', (menu: Menu, _editor: unknown, view: { file?: TFile | null }) => {
 			const file = view?.file ?? null;
 			if (!this.isMarkdown(file) || !this.enabledFor(file)) return;
-			menu.addItem((item) => item.setTitle('Export to PDF with AGLC4 footnotes').setIcon('file-down').onClick(() => { void this.exportFile(file, 'pdf'); }));
+			menu.addItem((item) => item.setTitle('Export to PDF with AGLC4 footnotes').setIcon('file-down').onClick(() => { void exportFile(this, file, 'pdf'); }));
 		}));
 		this.registerEvent(this.app.workspace.on('file-menu', (menu: Menu, file: TAbstractFile) => {
 			if (file instanceof TFile && file.extension === 'docx') {
@@ -161,9 +158,9 @@ export default class Aglc4Plugin extends Plugin {
 			menu.addItem((item) => item.setTitle('Version history').setIcon('history').onClick(() => { void this.openHistory(file); }));
 			// The exports are for notes AGLC4 is on for; there its PDF export stands in for Reedlight's own.
 			if (!this.enabledFor(file)) return;
-			menu.addItem((item) => item.setTitle('Export to Word with AGLC4 footnotes').setIcon('file-output').onClick(() => { void this.exportFile(file, 'docx'); }));
-			menu.addItem((item) => item.setTitle('Export to HTML with AGLC4 footnotes').setIcon('file-code').onClick(() => { void this.exportFile(file, 'html'); }));
-			menu.addItem((item) => item.setTitle('Export to PDF with AGLC4 footnotes').setIcon('file-down').onClick(() => { void this.exportFile(file, 'pdf'); }));
+			menu.addItem((item) => item.setTitle('Export to Word with AGLC4 footnotes').setIcon('file-output').onClick(() => { void exportFile(this, file, 'docx'); }));
+			menu.addItem((item) => item.setTitle('Export to HTML with AGLC4 footnotes').setIcon('file-code').onClick(() => { void exportFile(this, file, 'html'); }));
+			menu.addItem((item) => item.setTitle('Export to PDF with AGLC4 footnotes').setIcon('file-down').onClick(() => { void exportFile(this, file, 'pdf'); }));
 		}));
 		this.registerEvent(this.app.vault.on('delete', (file) => { if (this.customSets.delete(file.path)) this.refreshEditors(); }));
 		this.registerEvent(this.app.vault.on('rename', (file, old) => {
@@ -397,7 +394,7 @@ export default class Aglc4Plugin extends Plugin {
 			checkCallback: (checking) => {
 				const file = this.app.workspace.getActiveFile();
 				if (!this.isMarkdown(file)) return false;
-				if (!checking) void this.exportFile(file, 'docx');
+				if (!checking) void exportFile(this, file, 'docx');
 				return true;
 			},
 		});
@@ -407,7 +404,7 @@ export default class Aglc4Plugin extends Plugin {
 			checkCallback: (checking) => {
 				const file = this.app.workspace.getActiveFile();
 				if (!this.isMarkdown(file)) return false;
-				if (!checking) void this.exportFile(file, 'pdf');
+				if (!checking) void exportFile(this, file, 'pdf');
 				return true;
 			},
 		});
@@ -417,7 +414,7 @@ export default class Aglc4Plugin extends Plugin {
 			checkCallback: (checking) => {
 				const file = this.app.workspace.getActiveFile();
 				if (!this.isMarkdown(file)) return false;
-				if (!checking) void this.exportFile(file, 'html');
+				if (!checking) void exportFile(this, file, 'html');
 				return true;
 			},
 		});
@@ -820,6 +817,26 @@ export default class Aglc4Plugin extends Plugin {
 	// -----------------------------------------------------------------------------------------------------
 	// Export
 
+	/** A note's export settings (export/export-file.ts). */
+	exportOptions(file: TFile): ExportOptions {
+		return exportOptions(this, file);
+	}
+
+	/** A note's text and options as the pages show them (export/export-file.ts); the page preview uses it. */
+	async forPages(file: TFile, markdown: string): Promise<{ markdown: string; options: ExportOptions }> {
+		return forPages(this, file, markdown);
+	}
+
+	/** Where a note's export is written (export/export-file.ts). */
+	exportPath(file: TFile, format: ExportFormat): string {
+		return exportPath(this, file, format);
+	}
+
+	/** Write a note's export to `path` (export/export-file.ts); the smoke checks call it here. */
+	async writeExport(file: TFile, format: ExportFormat, path: string) {
+		await writeExport(this, file, format, path);
+	}
+
 	// -----------------------------------------------------------------------------------------------------
 	// Which notes
 
@@ -971,158 +988,6 @@ export default class Aglc4Plugin extends Plugin {
 		}).open();
 	}
 
-	exportOptions(file: TFile): ExportOptions {
-		const s = this.forPath(file.path).settings;
-		return {
-			font: s.font,
-			fontSize: s.fontSize,
-			footnoteSize: s.footnoteSize,
-			lineSpacing: s.lineSpacing,
-			smartQuotes: s.smartQuotes,
-			pageNumbers: s.pageNumbers,
-			title: s.useTitle ? file.basename : undefined,
-			headingScheme: s.headingScheme,
-			aglcTopLevel: s.aglcTopLevel,
-			keepFootnotesTogether: s.keepFootnotesTogether,
-			bibliography: s.bibliography,
-		};
-	}
-
-	/**
-	 * A note's text and options as the pages show it (the preview and every export): its embedded notes set inline,
-	 * and the pictures it shows on lines of their own loaded.
-	 */
-	async forPages(file: TFile, markdown: string): Promise<{ markdown: string; options: ExportOptions }> {
-		const expanded = await expandEmbeds(this.app, markdown, file.path);
-		const pictures: Pictures = {};
-		for (const line of expanded.split('\n')) {
-			const path = pictureLine(line);
-			if (path && !(path in pictures)) {
-				const pic = await pagePicture(this.app, path);
-				if (pic) pictures[path] = pic;
-			}
-		}
-		return { markdown: expanded, options: { ...this.exportOptions(file), pictures } };
-	}
-
-	/** Where a note's export is written. */
-	exportPath(file: TFile, format: ExportFormat): string {
-		const folder = this.settings.exportFolder || file.parent?.path || '';
-		return normalizePath(`${folder}/${file.basename}.${format}`);
-	}
-
-	/** The first free path like `path` ("Essay 2.docx", "Essay 3.docx" …). */
-	private freePath(path: string): string {
-		const dot = path.lastIndexOf('.');
-		const base = path.slice(0, dot);
-		const ext = path.slice(dot);
-		let n = 2;
-		while (this.app.vault.getAbstractFileByPath(`${base} ${n}${ext}`)) n++;
-		return `${base} ${n}${ext}`;
-	}
-
-	/** True when an exported file was changed (eg edited in Word) since the plugin last wrote it. */
-	private async changedSinceExport(path: string): Promise<boolean> {
-		const stat = await this.app.vault.adapter.stat(path);
-		if (!stat) return false;
-		const written = this.history.enabled ? await this.history.getWritten(path).catch(() => null) : null;
-		return !written || written.mtime !== stat.mtime || written.size !== stat.size;
-	}
-
-	private async exportFile(file: TFile, format: ExportFormat, lockedOk = false) {
-		// A locked (encrypted) note: the export is readable by anyone, so ask first.
-		if (!lockedOk && (this.app as unknown as { isEncrypted?: (f: TFile) => boolean }).isEncrypted?.(file)) {
-			new ChoiceModal(this.app, `${file.basename} is locked`, `The ${FORMAT_NAMES[format]} file will not be encrypted: anyone who can open it can read it.`, [
-				{ label: 'Export anyway', cta: true, action: () => { void this.exportFile(file, format, true); } },
-			]).open();
-			return;
-		}
-		const folder = this.settings.exportFolder || file.parent?.path || '';
-		if (this.settings.exportFolder && !this.app.vault.getAbstractFileByPath(folder)) {
-			await this.app.vault.createFolder(folder);
-		}
-		const path = this.exportPath(file, format);
-		if (this.app.vault.getAbstractFileByPath(path) instanceof TFile && (await this.changedSinceExport(path))) {
-			const kept = this.history.enabled ? ' If you replace it, the current file is kept in the note\'s version history and can be restored.' : '';
-			new ChoiceModal(
-				this.app,
-				`${file.basename}.${format} already exists`,
-				`${path} has changed since it was last exported from this note (it may have been edited in Word), or it was not exported by this plugin.${kept}`,
-				[
-					{ label: 'Save as a new file', action: () => { void this.writeExport(file, format, this.freePath(path)); } },
-					{ label: 'Replace it', cta: true, action: () => { void this.writeExport(file, format, path); } },
-				],
-			).open();
-			return;
-		}
-		await this.writeExport(file, format, path);
-	}
-
-	private async writeExport(file: TFile, format: ExportFormat, path: string) {
-		const openEditor = (this.app.workspace as unknown as { editorForFile?: (f: TFile) => { getValue(): string } | null }).editorForFile?.(file);
-		const markdown = openEditor ? openEditor.getValue() : await this.app.vault.cachedRead(file);
-		const analysis = analyseDocument(markdown, { disabled: new Set(this.settings.disabledRules), showInfo: false });
-		const errors = analysis.issues.filter((i) => i.severity === 'error').length;
-		try {
-			let footnotes: number;
-			let warnings: string[] = [];
-			let data: string | ArrayBuffer;
-			if (format === 'docx') {
-				const pages = await this.forPages(file, markdown);
-				const r = await exportDocx(pages.markdown, pages.options);
-				footnotes = r.footnotes;
-				warnings = r.warnings;
-				data = r.data;
-			} else {
-				const pages = await this.forPages(file, markdown);
-				const r = exportHtml(pages.markdown, { ...pages.options, title: pages.options.title ?? file.basename });
-				footnotes = r.footnotes;
-				data = r.html;
-				// A PDF: the same page, printed by Reedlight (on white A4 pages; nothing is fetched).
-				if (format === 'pdf') {
-					const print = (this.app as unknown as { host?: { app?: { printToPdf?: (html: string) => Promise<ArrayBuffer> } } }).host?.app?.printToPdf;
-					if (!print) throw new Error('this version of Reedlight cannot print to PDF');
-					data = await print(r.html);
-				}
-			}
-			const existing = this.app.vault.getAbstractFileByPath(path);
-			let kept = false;
-			if (existing instanceof TFile) {
-				// Keep the file being replaced (never snapshot exports of locked notes into unencrypted history).
-				if (this.history.enabled && !this.app.isEncrypted?.(file)) {
-					const old = format === 'html' ? await this.app.vault.read(existing) : await this.app.vault.readBinary(existing);
-					if (!(await this.history.snapshot(path, old, { label: 'Before exporting again' }))) {
-						new Notice(`Export cancelled: a copy of the existing ${path} could not be kept, so it was not replaced.`);
-						return;
-					}
-					kept = true;
-				}
-				if (typeof data === 'string') await this.app.vault.modify(existing, data);
-				else await this.app.vault.modifyBinary(existing, data);
-			} else if (typeof data === 'string') {
-				await this.app.vault.create(path, data);
-			} else {
-				await this.app.vault.createBinary(path, data);
-			}
-			await this.recordWritten(path);
-			const notes = [`Exported ${path} with ${footnotes} ${footnotes === 1 ? 'footnote' : 'footnotes'}.`];
-			if (kept) notes.push('The file it replaced is kept in the note\'s version history.');
-			if (errors > 0) notes.push(`${errors} AGLC4 ${errors === 1 ? 'error was' : 'errors were'} exported as written.`);
-			notes.push(...warnings);
-			exportedNotice(this.app, path, notes.join('\n'), 8000);
-		} catch (e) {
-			console.error('AGLC4 export failed', e);
-			new Notice(`Export failed: ${e instanceof Error ? e.message : String(e)}`);
-		}
-	}
-
-	/** Remember an exported file's state, to notice if it is later changed elsewhere. */
-	private async recordWritten(path: string) {
-		if (!this.history.enabled) return;
-		const stat = await this.app.vault.adapter.stat(path);
-		if (stat) await this.history.setWritten(path, { mtime: stat.mtime, size: stat.size }).catch(() => undefined);
-	}
-
 	// -----------------------------------------------------------------------------------------------------
 	// Version history
 
@@ -1168,7 +1033,7 @@ export default class Aglc4Plugin extends Plugin {
 		} else {
 			await this.app.vault.createBinary(path, data);
 		}
-		await this.recordWritten(path);
+		await recordWritten(this, path);
 		new Notice(`Restored ${path}.`);
 	}
 
@@ -1205,7 +1070,7 @@ export default class Aglc4Plugin extends Plugin {
 					return;
 				}
 				if (typeof text !== 'string') return;
-				const path = this.app.vault.getAbstractFileByPath(e.path) ? this.freePath(e.path) : e.path;
+				const path = this.app.vault.getAbstractFileByPath(e.path) ? freePath(this, e.path) : e.path;
 				const folder = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
 				if (folder && !this.app.vault.getAbstractFileByPath(folder)) await this.app.vault.createFolder(folder);
 				await this.history.undelete(e, path);
