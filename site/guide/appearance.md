@@ -7,13 +7,13 @@ is under **Appearance**.
 
 ## Palettes
 
-Twenty colour palettes, one chosen for dark mode and one for light, and **Mode** picks light, dark, or whatever your
+Twenty-three colour palettes, one chosen for dark mode and one for light, and **Mode** picks light, dark, or whatever your
 computer uses.
 
-- **Dark**: Reedlight Night (the default: deep blue water, daylight-blue accents, and a Jetty of brown timber with
+- **Dark**: Plain Dark (the default: very dark grey with light text at high contrast and a green accent), Reedlight Night (deep blue water, daylight-blue accents, and a Jetty of brown timber with
   gold for what the trove holds), Crisp Dark (luminous aqua-teal on deep slate), Doom One, Doom Vibrant, Dracula, Tokyo Night,
   Gruvbox, Cyberpunk, Retro Terminal, Suit and Tie, Chambers Dark.
-- **Light**: Reedlight Day (the default, the app's own story: white notes, spring-green bars under a deep leaf-green
+- **Light**: Plain Light (the default: white with dark text at high contrast, very light chrome and a green accent), Reedlight Day (the app's own story: white notes, spring-green bars under a deep leaf-green
   header, a green accent, and a Jetty of rich walnut with a sharp gold), Reedlight Young (Reedlight Day as it was until
   2.4: crisp blue notes, deeper blue bars and a Jetty of new brown timber), Crisp Light (pure white editor beside a deep slate-teal
   sidebar and vivid teal accents), Doom One Light, Nord Light, Gruvbox Light, Solarized Light, Tomorrow Day, Suit and Tie Light, Chambers Light.
@@ -25,9 +25,11 @@ computer uses.
 
 </div>
 
-In light mode, **Jetty and popups** chooses how the Jetty, its sidebars, dialogs such as Settings, and everything that
-pops up over a note (menus, suggestions, notices, link previews, citation problems) look: **Dark**
-(the default), set apart from the white page, or **Light, as the theme**, in the light palette's own colours.
+**Jetty and popups in light mode** chooses how the Jetty, its sidebars, dialogs such as Settings, and everything that
+pops up over a note (menus, suggestions, notices, link previews, citation problems) look in light mode: **Light, as
+the theme** (the default), in the light palette's own colours, or **Dark**, set apart from the white page. **Jetty and
+popups in dark mode** does the same in dark mode: **Dark, as the theme** (the default), or **Light**, in the light
+palette's colours.
 
 ![The Jetty in the light palette's colours](/screenshots/57-jetty-light.png){.shot}
 

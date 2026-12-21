@@ -124,7 +124,7 @@ and sorts out versions that arrive from your other devices. Switch between trove
 
 ## Quiet, and yours
 
-Twenty-one colour palettes in light and dark, led by Reedlight Day and Reedlight Night, plus your own accent, fonts, three
+Twenty-three colour palettes in light and dark, from plain white and dark grey to Reedlight Day and Reedlight Night, plus your own accent, fonts, three
 densities and two icon sets. Tile notes into panes from the keyboard, save layouts, and build your own Jetty planks
 from commands, file trees and note lists. However you set it, it stays calm.
 

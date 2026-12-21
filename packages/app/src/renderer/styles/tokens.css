@@ -157,7 +157,10 @@ body.theme-light {
 }
 
 /* --------------------------------------------- shared variables, derived from the palette */
-body.theme-dark, body.theme-light {
+/* Also worked out again on the light Jetty and popups in dark mode (Settings), whose palette is set there: a variable
+   derived on body keeps body's dark value inside. */
+body.theme-dark, body.theme-light,
+body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
 	--background-primary: var(--rl-bg);
 	--background-primary-alt: var(--rl-bg-alt);
 	--background-secondary: var(--rl-bg-alt);
@@ -230,7 +233,8 @@ body.theme-dark, body.theme-light,
 }
 
 /* Coloured headings off (Settings → Appearance): every level in the note's text colour, over any palette's own. */
-body.plain-headings.theme-dark, body.plain-headings.theme-light {
+body.plain-headings.theme-dark, body.plain-headings.theme-light,
+body.plain-headings.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
 	--h1-color: var(--rl-fg); --h2-color: var(--rl-fg); --h3-color: var(--rl-fg);
 	--h4-color: var(--rl-fg); --h5-color: var(--rl-fg); --h6-color: var(--rl-fg);
 }

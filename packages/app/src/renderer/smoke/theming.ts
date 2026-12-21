@@ -21,20 +21,20 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		await app.setConfig('iconWeight', 'regular');
 		return (lucide === '0 0 24 24' && back === '0 0 256 256') || `${lucide} / ${back}`;
 	});
-	await check('palettes: 21 built in, switching applies', async () => {
-		if (app.customCss.getPalettes().length !== 21) return `${app.customCss.getPalettes().length} palettes`;
+	await check('palettes: 23 built in, switching applies', async () => {
+		if (app.customCss.getPalettes().length !== 23) return `${app.customCss.getPalettes().length} palettes`;
 		await app.setConfig('theme', 'dark');
 		await app.setConfig('darkPalette', 'dracula');
 		const bg = cssVar('--rl-bg');
 		const primary = cssVar('--background-primary');
-		await app.setConfig('darkPalette', 'reedlight-night');
+		await app.setConfig('darkPalette', 'plain-dark');
 		return (bg === '#282a36' && primary === '#282a36') || `${bg} ${primary}`;
 	});
 	await check('light mode uses the light palette', async () => {
 		await app.setConfig('theme', 'light');
 		await app.setConfig('lightPalette', 'solarized-light');
 		const ok = document.body.hasClass('theme-light') && cssVar('--rl-bg') === '#fdf6e3';
-		await app.setConfig('lightPalette', 'reedlight-day');
+		await app.setConfig('lightPalette', 'plain-light');
 		await app.setConfig('theme', 'dark');
 		return ok || cssVar('--rl-bg');
 	});
@@ -62,8 +62,24 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 			const ratio = (hi + 0.05) / (lo + 0.05);
 			if (ratio < 4.5) problems.push(`${cls}: text on a pointed-at control is ${ratio.toFixed(1)}:1 (${text} on ${back})`);
 		}
+		await app.setConfig('chromeColours', 'theme');
 		await app.setConfig('theme', 'dark');
 		return problems.length ? problems.join('; ') : true;
+	});
+	await check('Jetty and popups: light in light mode and dark in dark mode by default; each can be changed', async () => {
+		const surface = () => { const m = document.body.createDiv({ cls: 'modal' }); const bg = getComputedStyle(m).getPropertyValue('--rl-bg').trim(); m.remove(); return bg; };
+		const seen: string[] = [];
+		await app.setConfig('theme', 'light');
+		seen.push(surface());
+		await app.setConfig('chromeColours', 'dark');
+		seen.push(surface());
+		await app.setConfig('chromeColours', 'theme');
+		await app.setConfig('theme', 'dark');
+		seen.push(surface());
+		await app.setConfig('chromeColoursDark', 'light');
+		seen.push(surface());
+		await app.setConfig('chromeColoursDark', 'theme');
+		return seen.join(' ') === '#ffffff #102026 #121212 #ffffff' || seen.join(' ');
 	});
 	await check('accent colour override', async () => {
 		await app.setConfig('accentColor', '#ff8800');

@@ -9,7 +9,7 @@ load anything from outside the app (a web font, `@import`, a remote image) is re
 | Setting | What it does |
 |---|---|
 | **Mode** | Light, dark, or follow the system. |
-| **Dark palette / Light palette** | The colours for each mode, each with a line on where it comes from. Built in: Reedlight Night (default), Crisp Dark, Doom One, Doom Vibrant, Dracula, Tokyo Night, Gruvbox, Cyberpunk, Retro Terminal, Suit and Tie, Chambers Dark; Reedlight Day (default), Crisp Light, Doom One Light, Nord Light, Gruvbox Light, Solarized Light, Tomorrow Day, Suit and Tie Light, Chambers Light. |
+| **Dark palette / Light palette** | The colours for each mode, each with a line on where it comes from. Built in: Plain Dark (default), Reedlight Night, Crisp Dark, Doom One, Doom Vibrant, Dracula, Tokyo Night, Gruvbox, Cyberpunk, Retro Terminal, Suit and Tie, Chambers Dark; Plain Light (default), Reedlight Day, Reedlight Young, Crisp Light, Doom One Light, Nord Light, Gruvbox Light, Solarized Light, Tomorrow Day, Suit and Tie Light, Chambers Light. |
 | **Accent colour** | Replace the palette's accent (links, the active tab, selection, buttons, the modeline bar). The reset button returns to the palette's own. |
 | **Interface / text / monospace font** | Any font installed on the computer. |
 | **Text size**, **Density** | Note text size; compact, comfortable or spacious spacing. |

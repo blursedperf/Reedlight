@@ -505,8 +505,10 @@ export interface AppConfig {
 	colouredHeadings: boolean;
 	/** A rule under first- and second-level headings. */
 	headingRules: boolean;
-	/** In light mode, the Jetty, its sidebars and dialogs: 'dark' (deep slate-teal, the default) or 'theme' (light). */
+	/** In light mode, the Jetty, its sidebars and dialogs: 'theme' (light, the default) or 'dark' (deep slate-teal). */
 	chromeColours: 'dark' | 'theme';
+	/** In dark mode, the Jetty, its sidebars and dialogs: 'theme' (dark, the default) or 'light' (the light palette's colours). */
+	chromeColoursDark: 'theme' | 'light';
 	spellcheck: boolean;
 	/** Dictionary: en-AU, en-GB or en-US. */
 	spellcheckLanguage: string;
@@ -639,7 +641,8 @@ export const DEFAULT_CONFIG: AppConfig = {
 	readableLineLength: true,
 	colouredHeadings: true,
 	headingRules: false,
-	chromeColours: 'dark',
+	chromeColours: 'theme',
+	chromeColoursDark: 'theme',
 	spellcheck: true,
 	spellcheckLanguage: 'en-AU',
 	spellcheckFootnotes: false,
@@ -661,8 +664,8 @@ export const DEFAULT_CONFIG: AppConfig = {
 	textFont: '',
 	interfaceFont: '',
 	monospaceFont: '',
-	darkPalette: 'reedlight-night',
-	lightPalette: 'reedlight-day',
+	darkPalette: 'plain-dark',
+	lightPalette: 'plain-light',
 	accentColor: '',
 	iconSet: 'phosphor',
 	iconWeight: 'regular',

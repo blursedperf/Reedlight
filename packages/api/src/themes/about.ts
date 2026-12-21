@@ -4,6 +4,8 @@ import type { Palette } from './palettes';
 const DOOM = 'From the DoomEsque theme.';
 
 const ABOUT: Record<string, string> = {
+	'plain-dark': 'Reedlight\'s own, the default: very dark grey with light text at high contrast and a green accent.',
+	'plain-light': 'Reedlight\'s own, the default: white with dark text at high contrast, very light chrome and a green accent.',
 	'reedlight-night': 'Reedlight\'s own: deep blue water by night, with a timber Jetty.',
 	'reedlight-day': 'Reedlight\'s own: white notes among fresh green reeds, with a rich walnut Jetty and sharp gold.',
 	'reedlight-young': 'Reedlight\'s own: light blue water by day, with a new timber Jetty (Reedlight Day until 2.4).',

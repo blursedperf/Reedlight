@@ -141,13 +141,13 @@ describe('themes', () => {
 		expect(darkChromeAccentVars('nope')).toBeNull();
 	});
 	it('has complete palettes', () => {
-		expect(BUILTIN_PALETTES).toHaveLength(21);
+		expect(BUILTIN_PALETTES).toHaveLength(23);
 		// Optional: heading colours (without them, the accent, magenta, violet, orange, green and teal), a blue for
-		// plugins apart from the accent (without it, the accent), a chrome colour of its own (without it, worked out), a header colour (without it, the chrome), a note title colour (without it, the text's), and a Jetty button's colours.
-		const tokens = (vars: Record<string, string>) => Object.keys(vars).filter((k) => !/^(?:h[1-6]-color|color-blue(?:-rgb)?|rl-chrome|rl-header|rl-title|rl-jetty-button(?:-fg|-line|-hover|-key|-key-rgb)?)$/.test(k)).sort();
+		// plugins apart from the accent (without it, the accent), a chrome colour of its own (without it, worked out), a header colour (without it, the chrome), a note title colour (without it, the text's), and a Jetty button's colours, and bold and italic colours (without them, orange and green).
+		const tokens = (vars: Record<string, string>) => Object.keys(vars).filter((k) => !/^(?:h[1-6]-color|color-blue(?:-rgb)?|rl-chrome|rl-header|rl-title|rl-jetty-button(?:-fg|-line|-hover|-key|-key-rgb)?|rl-strong|rl-em)$/.test(k)).sort();
 		const keys = tokens(BUILTIN_PALETTES[0]!.vars);
 		for (const p of BUILTIN_PALETTES) expect(tokens(p.vars)).toEqual(keys);
-		expect(BUILTIN_PALETTES.filter((p) => p.mode === 'dark')).toHaveLength(11);
+		expect(BUILTIN_PALETTES.filter((p) => p.mode === 'dark')).toHaveLength(12);
 	});
 
 	it('a palette\'s own chrome (Reedlight\'s timber Jetty) is readable and has firm lines', async () => {
@@ -207,8 +207,8 @@ describe('contrast', () => {
 	it('every built-in palette meets every pairing once the guard is applied', () => {
 		for (const p of BUILTIN_PALETTES) expect(check(finishPalette(p.vars)), p.id).toEqual([]);
 	});
-	it('leaves the Crisp palettes as designed', () => {
-		for (const id of ['crisp-dark', 'crisp-light']) {
+	it('leaves the Crisp and Plain palettes as designed', () => {
+		for (const id of ['crisp-dark', 'crisp-light', 'plain-dark', 'plain-light']) {
 			const p = BUILTIN_PALETTES.find((q) => q.id === id)!;
 			expect(contrastFixes({ ...p.vars, ...surfaceVars(p.vars) }), id).toEqual({});
 		}
@@ -221,7 +221,9 @@ describe('contrast', () => {
 		for (const p of BUILTIN_PALETTES) {
 			const v = finishPalette(p.vars);
 			const [bg, chrome, line] = ['rl-bg', 'rl-chrome', 'rl-line'].map((t) => parseHex(resolveToken(v, t) ?? '')!);
-			expect(Math.abs(lightness(chrome!) - lightness(bg!)), p.id).toBeGreaterThanOrEqual(CHROME_STEP - 0.01);
+			// Plain Light's chrome is all but white (the owner's choice): set apart from the note by its lines.
+			if (p.id !== 'plain-light') expect(Math.abs(lightness(chrome!) - lightness(bg!)), p.id).toBeGreaterThanOrEqual(CHROME_STEP - 0.01);
+			else expect(Math.abs(lightness(chrome!) - lightness(bg!)), p.id).toBeGreaterThan(0);
 			expect(contrastRatio(line!, bg!), p.id).toBeGreaterThanOrEqual(LINE_CONTRAST - 0.01);
 			// Raised in a dark palette, set back in a light one.
 			expect(lightness(chrome!) > lightness(bg!), p.id).toBe(p.mode === 'dark');
@@ -257,6 +259,10 @@ describe('contrast', () => {
 		const styles = (f: string) => readFileSync(new URL(`../../app/src/renderer/styles/${f}`, import.meta.url), 'utf8');
 		const jetty = styles('jetty.css');
 		for (const s of CHROME_SURFACES) expect(jetty, s).toContain(`body.theme-light:not(.light-chrome) ${s}`);
+		// Dark mode's light Jetty and popups: the same surfaces, with the shared variables worked out again there.
+		const light = `body.theme-dark.light-chrome-in-dark :is(${CHROME_SURFACES.join(', ')})`;
+		expect(jetty).toContain(light);
+		expect(styles('tokens.css')).toContain(`body.theme-dark, body.theme-light,\n${light} {\n\t--background-primary: var(--rl-bg);`);
 		const tints = /\n([^{}\n]*) \{\n\t--rl-blue-wash:/.exec(styles('tokens.css'))![1]!.split(', ');
 		for (const s of CHROME_SURFACES) expect(tints, s).toContain(s);
 	});

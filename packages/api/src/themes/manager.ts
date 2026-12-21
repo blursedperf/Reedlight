@@ -73,6 +73,8 @@ export const CHROME_SURFACES = ['.jetty', '.jetty-sidebar-rail', '.jetty-pinned-
 const DARK_CHROME = `body.theme-light:not(.light-chrome) :is(${CHROME_SURFACES.join(', ')})`;
 /** In dark mode, where a dark palette's own chrome (Reedlight Night's timber) goes. */
 const DARK_MODE_CHROME = `body.theme-dark :is(${CHROME_SURFACES.join(', ')})`;
+/** In dark mode, the same surfaces in the light palette's colours, when Settings asks for them light. */
+const LIGHT_CHROME_IN_DARK = `body.theme-dark.light-chrome-in-dark :is(${CHROME_SURFACES.join(', ')})`;
 /** The lightest of those surfaces, which the accent must stand out on. */
 const DARK_CHROME_SURFACE: [number, number, number] = [0x13, 0x25, 0x2c];
 
@@ -166,8 +168,8 @@ export class CustomCss extends Events {
 		body.toggleClass('theme-dark', dark);
 		body.toggleClass('theme-light', !dark);
 
-		const darkP = this.getPalette(String(c.darkPalette)) ?? this.getPalette('reedlight-night')!;
-		const lightP = this.getPalette(String(c.lightPalette)) ?? this.getPalette('reedlight-day')!;
+		const darkP = this.getPalette(String(c.darkPalette)) ?? this.getPalette('plain-dark')!;
+		const lightP = this.getPalette(String(c.lightPalette)) ?? this.getPalette('plain-light')!;
 		const accent = c.accentColor ? accentVars(String(c.accentColor)) : null;
 		// Each mode's tokens, with the accent and the shared surfaces, then nudged where a pairing would fall short of WCAG AA.
 		const finish = (vars: Record<string, string>) => finishPalette({ ...vars, ...(accent ?? {}) });
@@ -183,7 +185,9 @@ export class CustomCss extends Events {
 		const chrome = ownChrome(lightP, resolveToken(light, 'rl-blue') ?? '');
 		const darkChrome = darkP.chrome ? ownChrome(darkP, '') : null;
 		const css = block('body.theme-dark', finish(darkP.vars)) + block('body.theme-light', light)
-			+ (Object.keys(chrome).length ? block(DARK_CHROME, chrome) : '') + (darkChrome ? block(DARK_MODE_CHROME, darkChrome) : '');
+			+ (Object.keys(chrome).length ? block(DARK_CHROME, chrome) : '') + (darkChrome ? block(DARK_MODE_CHROME, darkChrome) : '')
+			// Light Jetty and dialogs in dark mode: the light palette as it is, with its accent (tokens.css works out the rest there).
+			+ block(LIGHT_CHROME_IN_DARK, light);
 		if (!this.paletteEl) this.paletteEl = document.head.createEl('style', { attr: { id: 'reedlight-palette' } });
 		this.paletteEl.textContent = css;
 		body.dataset.paletteDark = darkP.id;
@@ -204,6 +208,7 @@ export class CustomCss extends Events {
 		body.toggleClass('heading-rules', c.headingRules === true);
 		body.toggleClass('looseleaf-tab-strip', c.looseleafTabStrip === true);
 		body.toggleClass('light-chrome', c.chromeColours === 'theme');
+		body.toggleClass('light-chrome-in-dark', c.chromeColoursDark === 'light');
 		const density = this.app.density();
 		for (const d of ['compact', 'comfortable', 'spacious']) body.toggleClass(`density-${d}`, density === d);
 		const tableDensity = c.tableDensity ?? 'compact';

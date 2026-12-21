@@ -37,9 +37,9 @@
 	display: flex; flex-direction: column; height: var(--jetty-height); min-height: 0;
 	background: var(--rl-bg-alt); border-bottom: var(--border-width) solid var(--rl-line);
 }
-/* Light mode: deep dark slate-teal Jetty, sidebars, dialogs and everything floating over a note (CHROME_SURFACES in
-   themes/manager.ts) beside the bright high-contrast editor, unless Settings asks for them in the theme's own light
-   colours (body.light-chrome). */
+/* Light mode, when Settings asks for it (the default is the theme's own light colours, body.light-chrome): deep dark
+   slate-teal Jetty, sidebars, dialogs and everything floating over a note (CHROME_SURFACES in themes/manager.ts)
+   beside the bright high-contrast editor. */
 body.theme-light:not(.light-chrome) .jetty,
 body.theme-light:not(.light-chrome) .jetty-sidebar-rail,
 body.theme-light:not(.light-chrome) .jetty-pinned-sidebar,
@@ -147,6 +147,13 @@ body.theme-light:not(.light-chrome) .tooltip {
 body.plain-headings.theme-light:not(.light-chrome) :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
 	--h1-color: var(--rl-fg); --h2-color: var(--rl-fg); --h3-color: var(--rl-fg);
 	--h4-color: var(--rl-fg); --h5-color: var(--rl-fg); --h6-color: var(--rl-fg);
+}
+/* Dark mode, when Settings asks for it: the same surfaces light, in the light palette's colours (set by
+   themes/manager.ts; tokens.css works out the shared variables there). */
+body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
+	color-scheme: light;
+	--rl-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55), 0 2px 6px -1px rgba(0, 0, 0, 0.35);
+	color: var(--text-normal);
 }
 .jetty[hidden] { display: none; }
 .jetty.is-peek {

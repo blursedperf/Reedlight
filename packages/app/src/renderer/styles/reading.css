@@ -12,8 +12,8 @@ body.heading-rules .markdown-rendered h2 { border-bottom: 1px solid var(--rl-hai
 .markdown-rendered h5 { font-size: var(--h5-size); color: var(--h5-color); }
 .markdown-rendered h6 { font-size: var(--h6-size); color: var(--h6-color); }
 .markdown-rendered :is(h1, h2, h3, h4, h5, h6) :is(strong, em) { color: inherit; }
-:is(.markdown-rendered, .cm-table-widget) strong { color: var(--rl-orange-text); }
-:is(.markdown-rendered, .cm-table-widget) em { color: var(--rl-green-text); }
+:is(.markdown-rendered, .cm-table-widget) strong { color: var(--rl-strong, var(--rl-orange-text)); }
+:is(.markdown-rendered, .cm-table-widget) em { color: var(--rl-em, var(--rl-green-text)); }
 :is(.markdown-rendered, .cm-table-widget) a { color: var(--rl-blue-text); text-decoration: underline; text-decoration-color: rgba(var(--rl-blue-rgb), 0.4); text-underline-offset: 2px; cursor: var(--cursor); }
 :is(.markdown-rendered, .cm-table-widget) a.is-unresolved { color: var(--text-muted); text-decoration-style: dashed; opacity: 0.9; }
 :is(.markdown-rendered, .cm-table-widget) a.external-link::after { content: " ↗"; font-size: 0.8em; color: var(--text-faint); }

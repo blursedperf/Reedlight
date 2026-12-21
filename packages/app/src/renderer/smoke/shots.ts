@@ -53,17 +53,17 @@ export async function runShots(app: App): Promise<void> {
 	if (before) workspace.setActiveLeaf(before, { focus: true });
 	await app.vault.delete(tipNote);
 	await until(() => !document.querySelector('.aglc-tooltip'), 1500);
-	for (const p of ['crisp-dark', 'doom-one', 'dracula', 'tokyo-night', 'gruvbox', 'retro-terminal', 'cyberpunk']) {
+	for (const p of ['reedlight-night', 'crisp-dark', 'doom-one', 'dracula', 'tokyo-night', 'gruvbox', 'retro-terminal', 'cyberpunk']) {
 		await app.setConfig('darkPalette', p.replace(/^doom-/, ''));
 		await shot(`02-palette-${p}`);
 	}
-	await app.setConfig('darkPalette', 'reedlight-night');
+	await app.setConfig('darkPalette', 'plain-dark');
 	await app.setConfig('theme', 'light');
-	for (const p of ['crisp-light', 'solarized-light', 'nord-light', 'gruvbox-light']) {
+	for (const p of ['reedlight-day', 'crisp-light', 'solarized-light', 'nord-light', 'gruvbox-light']) {
 		await app.setConfig('lightPalette', p);
 		await shot(`03-palette-${p}`);
 	}
-	await app.setConfig('lightPalette', 'reedlight-day');
+	await app.setConfig('lightPalette', 'plain-light');
 	for (const d of ['compact', 'spacious'] as const) {
 		await app.setConfig('density', d);
 		await shot(`04-density-${d}`);
@@ -141,12 +141,23 @@ export async function runShots(app: App): Promise<void> {
 	jetty.open({ query: 'mabo' });
 	await shot('23-jetty-search');
 	jetty.close(true);
-	// Settings › Appearance › Jetty and popups: light, as the theme.
-	await app.setConfig('chromeColours', 'theme');
+	// Settings › Appearance › Jetty and popups in light mode: light, as the theme (the default), then dark.
 	jetty.open({ query: 'mabo' });
 	await shot('57-jetty-light');
 	jetty.close(true);
 	await app.setConfig('chromeColours', 'dark');
+	jetty.open({ query: 'mabo' });
+	await shot('57-jetty-dark');
+	jetty.close(true);
+	await app.setConfig('chromeColours', 'theme');
+	// Jetty and popups in dark mode: light.
+	await app.setConfig('theme', 'dark');
+	await app.setConfig('chromeColoursDark', 'light');
+	jetty.open({ query: 'mabo' });
+	await shot('57-jetty-light-in-dark');
+	jetty.close(true);
+	await app.setConfig('chromeColoursDark', 'theme');
+	await app.setConfig('theme', 'light');
 	jetty.open({ query: '>split' });
 	await shot('24-jetty-commands');
 	jetty.close(true);
