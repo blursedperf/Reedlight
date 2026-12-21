@@ -1,0 +1,261 @@
+/** The main area's panes as commands: the layout tree, moving between panes and tabs, resizing, zoom, swapping, closing. */
+import { type Direction, type LayoutNode, neighbour, resizePane } from './layout-tree';
+import type { SplitDirection, Workspace } from './workspace';
+import type { WorkspaceItem } from './workspace-item';
+import type { WorkspaceLeaf } from './workspace-leaf';
+import { WorkspaceSplit } from './workspace-split';
+import { WorkspaceTabs } from './workspace-tabs';
+
+/** Remove a tab group left empty, and splits left with one child. */
+export function tidyEmpty(ws: Workspace, tabs: WorkspaceTabs): void {
+	if (tabs.children.length === 0) {
+		tabs.destroy();
+		let node: WorkspaceSplit | WorkspaceTabs = tabs;
+		let parent = node.parent;
+		while (parent && parent !== ws.rootSplit && parent.children.length === 1) {
+			node = parent;
+			parent = parent.parent;
+		}
+		parent?.removeChild(node);
+		// Collapse splits left with one child.
+		const collapse = (s: WorkspaceSplit) => {
+			for (const c of [...s.children]) if (c instanceof WorkspaceSplit) collapse(c);
+			if (s !== ws.rootSplit && s.children.length === 1 && s.parent) {
+				const only = s.children[0]!;
+				s.children = [];
+				s.parent.replaceChild(s, only);
+			}
+		};
+		collapse(ws.rootSplit);
+		if (ws.rootTabs().length === 0) {
+			const fresh = new WorkspaceTabs(ws);
+			ws.rootSplit.insertChild(0, fresh);
+			ws.createLeafInTabs(fresh);
+		}
+	}
+}
+
+/** The main area as a tree, with the tab groups and splits behind its ids and paths. */
+export function layoutTree(ws: Workspace): { tree: LayoutNode; panes: Map<string, WorkspaceTabs>; splitAt(path: number[]): WorkspaceSplit } {
+	const panes = new Map<string, WorkspaceTabs>();
+	const build = (x: WorkspaceSplit | WorkspaceTabs): LayoutNode => {
+		if (x instanceof WorkspaceTabs) {
+			let id = ws.paneIds.get(x);
+			if (!id) { id = `p${++ws.nextPaneId}`; ws.paneIds.set(x, id); }
+			panes.set(id, x);
+			return { kind: 'pane', id };
+		}
+		return { kind: 'split', dir: x.direction === 'vertical' ? 'row' : 'column', weights: x.children.map((c) => c.weight), children: x.children.map(build) };
+	};
+	const tree = build(ws.rootSplit);
+	const splitAt = (path: number[]) => {
+		let n: WorkspaceSplit | WorkspaceTabs = ws.rootSplit;
+		for (const i of path) n = (n as WorkspaceSplit).children[i]!;
+		return n as WorkspaceSplit;
+	};
+	return { tree, panes, splitAt };
+}
+
+/** Give the keyboard to the pane next to the active one. */
+export function focusPane(ws: Workspace, dir: Direction): boolean {
+	const leaf = ws.activeRootLeaf();
+	if (!leaf?.parent) return false;
+	const { tree, panes } = ws.layoutTree();
+	const id = [...panes].find(([, t]) => t === leaf.parent)?.[0];
+	const next = id ? neighbour(tree, id, dir) : null;
+	const target = next ? panes.get(next)?.activeLeaf : null;
+	if (!target) return false;
+	ws.setActiveLeaf(target, { focus: true });
+	return true;
+}
+
+/** Move a tab into the pane next to it, making a new pane there when there is none. */
+export function moveLeafToPane(ws: Workspace, leaf: WorkspaceLeaf, dir: Direction): boolean {
+	const from = leaf.parent;
+	if (!from) return false;
+	const { tree, panes } = ws.layoutTree();
+	const id = [...panes].find(([, t]) => t === from)?.[0];
+	const next = id ? neighbour(tree, id, dir) : null;
+	let target = next ? panes.get(next)! : null;
+	if (!target) {
+		if (from.children.length < 2) return false; // alone in its pane: nothing to move away from
+		target = new WorkspaceTabs(ws);
+		const split = from.parent!;
+		const direction: SplitDirection = dir === 'left' || dir === 'right' ? 'vertical' : 'horizontal';
+		const before = dir === 'left' || dir === 'up';
+		if (split.direction === direction) {
+			split.insertChild(split.children.indexOf(from) + (before ? 0 : 1), target);
+		} else {
+			const sub = new WorkspaceSplit(ws, direction);
+			split.replaceChild(from, sub);
+			sub.insertChild(0, before ? target : from);
+			sub.insertChild(1, before ? from : target);
+			from.weight = 1;
+			target.weight = 1;
+		}
+	}
+	from.removeChild(leaf);
+	target.insertChild(target.children.length, leaf);
+	tidyEmpty(ws, from);
+	ws.setActiveLeaf(leaf, { focus: true });
+	ws.onResized();
+	ws.trigger('layout-change');
+	ws.requestSaveLayout();
+	return true;
+}
+
+/** Make the active pane wider or narrower, taller or shorter, by `amount` of its split. */
+export function resizeActivePane(ws: Workspace, axis: 'width' | 'height', amount: number): boolean {
+	const leaf = ws.activeRootLeaf();
+	if (!leaf?.parent) return false;
+	const { tree, panes, splitAt } = ws.layoutTree();
+	const id = [...panes].find(([, t]) => t === leaf.parent)?.[0];
+	const r = id ? resizePane(tree, id, axis, amount) : null;
+	if (!r) return false;
+	const split = splitAt(r.path);
+	split.children.forEach((c, i) => { c.weight = r.weights[i]!; });
+	split.render();
+	ws.onResized();
+	return true;
+}
+
+/** Every pane the same size within its split. */
+export function equalisePanes(ws: Workspace): void {
+	const visit = (s: WorkspaceSplit) => {
+		for (const c of s.children) { c.weight = 1; if (c instanceof WorkspaceSplit) visit(c); }
+		s.render();
+	};
+	visit(ws.rootSplit);
+	ws.onResized();
+}
+
+/** Show only the active pane, or everything again. */
+export function toggleZoom(ws: Workspace): boolean {
+	const root = ws.rootSplit.containerEl;
+	for (const el of Array.from(root.querySelectorAll('.is-zoom-keep'))) el.removeClass('is-zoom-keep');
+	if (ws.zoomed) { root.removeClass('is-zoomed'); ws.onResized(); return false; }
+	const leaf = ws.activeRootLeaf();
+	if (!leaf?.parent) return false;
+	for (let x: WorkspaceItem | null = leaf.parent; x && x !== ws.rootSplit; x = x.parent) x.containerEl.addClass('is-zoom-keep');
+	root.addClass('is-zoomed');
+	ws.onResized();
+	return true;
+}
+
+/** Open the most recently closed note again, as a tab in the active pane. */
+export async function reopenClosed(ws: Workspace): Promise<WorkspaceLeaf | null> {
+	while (ws.closedTabs.length) {
+		const st = ws.closedTabs.pop()!;
+		const file = typeof st.state?.file === 'string' ? st.state.file : null;
+		if (file && !ws.app.vault.getAbstractFileByPath(file)) continue;
+		const leaf = ws.getLeaf('tab');
+		await leaf.setViewState({ ...st, active: true });
+		ws.setActiveLeaf(leaf, { focus: true });
+		return leaf;
+	}
+	return null;
+}
+
+/** Every main-area tab moved into one pane (the active one's). */
+export function mergeAllPanes(ws: Workspace): void {
+	const keep = ws.activeRootLeaf()?.parent ?? ws.rootTabs()[0];
+	if (!keep) return;
+	for (const tabs of ws.rootTabs()) {
+		if (tabs === keep) continue;
+		for (const leaf of [...tabs.children]) { tabs.removeChild(leaf); keep.insertChild(keep.children.length, leaf); }
+		tidyEmpty(ws, tabs);
+	}
+	if (ws.zoomed) ws.toggleZoom();
+	ws.onResized();
+	ws.trigger('layout-change');
+	ws.requestSaveLayout();
+}
+
+/** Give the keyboard to the next pane (or the previous one), going round. */
+export function cyclePane(ws: Workspace, step: 1 | -1): boolean {
+	const panes = ws.panesInOrder();
+	const at = panes.indexOf(ws.activePane()!);
+	if (panes.length < 2) return false;
+	const next = panes[(at + step + panes.length) % panes.length]!;
+	if (next.activeLeaf) ws.setActiveLeaf(next.activeLeaf, { focus: true });
+	return true;
+}
+
+/** Give the keyboard to pane `n` (from 1, in reading order). */
+export function focusPaneNumber(ws: Workspace, n: number): boolean {
+	const pane = ws.panesInOrder()[n - 1];
+	if (!pane?.activeLeaf) return false;
+	ws.setActiveLeaf(pane.activeLeaf, { focus: true });
+	return true;
+}
+
+/** Swap the active pane's tabs with those of the pane next to it; the keyboard goes with them. */
+export function swapPane(ws: Workspace, dir: Direction): boolean {
+	const from = ws.activePane();
+	if (!from) return false;
+	const { tree, panes } = ws.layoutTree();
+	const id = [...panes].find(([, t]) => t === from)?.[0];
+	const next = id ? neighbour(tree, id, dir) : null;
+	const to = next ? panes.get(next) : null;
+	if (!to) return false;
+	const active = from.activeLeaf;
+	const mine = [...from.children];
+	const theirs = [...to.children];
+	const theirActive = to.activeLeaf;
+	for (const l of mine) from.removeChild(l);
+	for (const l of theirs) to.removeChild(l);
+	theirs.forEach((l, i) => from.insertChild(i, l));
+	mine.forEach((l, i) => to.insertChild(i, l));
+	if (theirActive) from.selectTab(theirActive);
+	if (active) ws.setActiveLeaf(active, { focus: true });
+	ws.onResized();
+	ws.trigger('layout-change');
+	ws.requestSaveLayout();
+	return true;
+}
+
+/** Turn the split the active pane is in: side by side becomes one above the other, and back. */
+export function rotateSplit(ws: Workspace): boolean {
+	const split = ws.activePane()?.parent;
+	if (!split || split.children.length < 2) return false;
+	split.setDirection(split.direction === 'vertical' ? 'horizontal' : 'vertical');
+	ws.onResized();
+	ws.trigger('layout-change');
+	ws.requestSaveLayout();
+	return true;
+}
+
+/** Close every tab in the active pane (they can be reopened); the pane goes. */
+export function closePane(ws: Workspace): boolean {
+	const pane = ws.activePane();
+	if (!pane || ws.panesInOrder().length < 2) return false;
+	for (const l of [...pane.children]) l.detach();
+	return true;
+}
+
+/** Close every pane but the active one (their tabs can be reopened). */
+export function closeOtherPanes(ws: Workspace): boolean {
+	const keep = ws.activePane();
+	if (!keep) return false;
+	const others = ws.panesInOrder().filter((p) => p !== keep);
+	for (const p of others) for (const l of [...p.children]) l.detach();
+	if (ws.zoomed) ws.toggleZoom();
+	return others.length > 0;
+}
+
+/** Close every tab in a pane but `keep` (the active tab by default); pinned tabs stay. */
+export function closeOtherTabs(ws: Workspace, keep: WorkspaceLeaf | null = ws.activePane()?.activeLeaf ?? null): boolean {
+	const pane = keep?.parent;
+	if (!pane || !keep || pane.children.length < 2) return false;
+	for (const l of [...pane.children]) if (l !== keep && !l.pinned) l.detach();
+	return true;
+}
+
+/** Close the tabs after `leaf` in its pane; pinned tabs stay. */
+export function closeTabsToRight(_ws: Workspace, leaf: WorkspaceLeaf): boolean {
+	const pane = leaf.parent;
+	if (!pane) return false;
+	const after = pane.children.slice(pane.children.indexOf(leaf) + 1).filter((l) => !l.pinned);
+	for (const l of after) l.detach();
+	return after.length > 0;
+}

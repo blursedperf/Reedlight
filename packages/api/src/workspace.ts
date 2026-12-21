@@ -1,5 +1,5 @@
 import type { App } from './app';
-import { type Direction, type LayoutNode, neighbour, resizePane } from './layout-tree';
+import type { Direction, LayoutNode } from './layout-tree';
 import { Events, type EventRef } from './events';
 import { TFile, type TAbstractFile } from './files';
 import type { Editor } from './editor';
@@ -15,6 +15,7 @@ import { WorkspaceSidedock, WorkspaceSplit } from './workspace-split';
 import { WorkspaceTabs } from './workspace-tabs';
 import { getLayout, loadLayout, saveLayout, serialize } from './workspace-layout';
 import { ensureSideLeaf, getLeftLeaf, getRightLeaf, openBeside, openLinkText, showTabBarMenu } from './workspace-open';
+import { closeOtherPanes, closeOtherTabs, closePane, closeTabsToRight, cyclePane, equalisePanes, focusPane, focusPaneNumber, layoutTree, mergeAllPanes, moveLeafToPane, reopenClosed, resizeActivePane, rotateSplit, swapPane, tidyEmpty, toggleZoom } from './workspace-panes';
 
 // Kept here too: app.ts, index.ts (for plugins) and a test import it from the workspace.
 export { layoutFiles } from './workspace-layout';
@@ -256,7 +257,7 @@ export class Workspace extends Events {
 		tabs.removeChild(leaf);
 		if (this.activeLeaf === leaf) this.activeLeaf = null;
 		if (this.lastFileLeaf === leaf) this.lastFileLeaf = null;
-		this.tidyEmpty(tabs);
+		tidyEmpty(this, tabs);
 		if (!this.activeLeaf) {
 			const next = this.getMostRecentLeaf() ?? this.rootTabs()[0]?.activeLeaf ?? null;
 			if (next) this.setActiveLeaf(next, { focus: true });
@@ -269,60 +270,16 @@ export class Workspace extends Events {
 	/** Notes closed in the main area, newest last (for reopening). */
 	closedTabs: ViewState[] = [];
 
-	/** Remove a tab group left empty, and splits left with one child. */
-	private tidyEmpty(tabs: WorkspaceTabs): void {
-		if (tabs.children.length === 0) {
-			tabs.destroy();
-			let node: WorkspaceSplit | WorkspaceTabs = tabs;
-			let parent = node.parent;
-			while (parent && parent !== this.rootSplit && parent.children.length === 1) {
-				node = parent;
-				parent = parent.parent;
-			}
-			parent?.removeChild(node);
-			// Collapse splits left with one child.
-			const collapse = (s: WorkspaceSplit) => {
-				for (const c of [...s.children]) if (c instanceof WorkspaceSplit) collapse(c);
-				if (s !== this.rootSplit && s.children.length === 1 && s.parent) {
-					const only = s.children[0]!;
-					s.children = [];
-					s.parent.replaceChild(s, only);
-				}
-			};
-			collapse(this.rootSplit);
-			if (this.rootTabs().length === 0) {
-				const fresh = new WorkspaceTabs(this);
-				this.rootSplit.insertChild(0, fresh);
-				this.createLeafInTabs(fresh);
-			}
-		}
-	}
-
 	// ---------------------------------------------------------------------------------------------
 	// Tiling: the main area as a plain tree (layout-tree.ts does the geometry)
 
-	private paneIds = new WeakMap<WorkspaceTabs, string>();
-	private nextPaneId = 0;
+	/** Each pane's id in the layout tree, and the next to give (workspace-panes.ts keeps them). */
+	paneIds = new WeakMap<WorkspaceTabs, string>();
+	nextPaneId = 0;
 
 	/** The main area as a tree, with the tab groups and splits behind its ids and paths. */
 	layoutTree(): { tree: LayoutNode; panes: Map<string, WorkspaceTabs>; splitAt(path: number[]): WorkspaceSplit } {
-		const panes = new Map<string, WorkspaceTabs>();
-		const build = (x: WorkspaceSplit | WorkspaceTabs): LayoutNode => {
-			if (x instanceof WorkspaceTabs) {
-				let id = this.paneIds.get(x);
-				if (!id) { id = `p${++this.nextPaneId}`; this.paneIds.set(x, id); }
-				panes.set(id, x);
-				return { kind: 'pane', id };
-			}
-			return { kind: 'split', dir: x.direction === 'vertical' ? 'row' : 'column', weights: x.children.map((c) => c.weight), children: x.children.map(build) };
-		};
-		const tree = build(this.rootSplit);
-		const splitAt = (path: number[]) => {
-			let n: WorkspaceSplit | WorkspaceTabs = this.rootSplit;
-			for (const i of path) n = (n as WorkspaceSplit).children[i]!;
-			return n as WorkspaceSplit;
-		};
-		return { tree, panes, splitAt };
+		return layoutTree(this);
 	}
 
 	/** The active pane, or the one used last (workspace-open.ts uses it too). */
@@ -333,75 +290,22 @@ export class Workspace extends Events {
 
 	/** Give the keyboard to the pane next to the active one. */
 	focusPane(dir: Direction): boolean {
-		const leaf = this.activeRootLeaf();
-		if (!leaf?.parent) return false;
-		const { tree, panes } = this.layoutTree();
-		const id = [...panes].find(([, t]) => t === leaf.parent)?.[0];
-		const next = id ? neighbour(tree, id, dir) : null;
-		const target = next ? panes.get(next)?.activeLeaf : null;
-		if (!target) return false;
-		this.setActiveLeaf(target, { focus: true });
-		return true;
+		return focusPane(this, dir);
 	}
 
 	/** Move a tab into the pane next to it, making a new pane there when there is none. */
 	moveLeafToPane(leaf: WorkspaceLeaf, dir: Direction): boolean {
-		const from = leaf.parent;
-		if (!from) return false;
-		const { tree, panes } = this.layoutTree();
-		const id = [...panes].find(([, t]) => t === from)?.[0];
-		const next = id ? neighbour(tree, id, dir) : null;
-		let target = next ? panes.get(next)! : null;
-		if (!target) {
-			if (from.children.length < 2) return false; // alone in its pane: nothing to move away from
-			target = new WorkspaceTabs(this);
-			const split = from.parent!;
-			const direction: SplitDirection = dir === 'left' || dir === 'right' ? 'vertical' : 'horizontal';
-			const before = dir === 'left' || dir === 'up';
-			if (split.direction === direction) {
-				split.insertChild(split.children.indexOf(from) + (before ? 0 : 1), target);
-			} else {
-				const sub = new WorkspaceSplit(this, direction);
-				split.replaceChild(from, sub);
-				sub.insertChild(0, before ? target : from);
-				sub.insertChild(1, before ? from : target);
-				from.weight = 1;
-				target.weight = 1;
-			}
-		}
-		from.removeChild(leaf);
-		target.insertChild(target.children.length, leaf);
-		this.tidyEmpty(from);
-		this.setActiveLeaf(leaf, { focus: true });
-		this.onResized();
-		this.trigger('layout-change');
-		this.requestSaveLayout();
-		return true;
+		return moveLeafToPane(this, leaf, dir);
 	}
 
 	/** Make the active pane wider or narrower, taller or shorter, by `amount` of its split. */
 	resizeActivePane(axis: 'width' | 'height', amount: number): boolean {
-		const leaf = this.activeRootLeaf();
-		if (!leaf?.parent) return false;
-		const { tree, panes, splitAt } = this.layoutTree();
-		const id = [...panes].find(([, t]) => t === leaf.parent)?.[0];
-		const r = id ? resizePane(tree, id, axis, amount) : null;
-		if (!r) return false;
-		const split = splitAt(r.path);
-		split.children.forEach((c, i) => { c.weight = r.weights[i]!; });
-		split.render();
-		this.onResized();
-		return true;
+		return resizeActivePane(this, axis, amount);
 	}
 
 	/** Every pane the same size within its split. */
 	equalisePanes(): void {
-		const visit = (s: WorkspaceSplit) => {
-			for (const c of s.children) { c.weight = 1; if (c instanceof WorkspaceSplit) visit(c); }
-			s.render();
-		};
-		visit(this.rootSplit);
-		this.onResized();
+		return equalisePanes(this);
 	}
 
 	/** Whether the active pane fills the main area (zoom). */
@@ -409,48 +313,21 @@ export class Workspace extends Events {
 
 	/** Show only the active pane, or everything again. */
 	toggleZoom(): boolean {
-		const root = this.rootSplit.containerEl;
-		for (const el of Array.from(root.querySelectorAll('.is-zoom-keep'))) el.removeClass('is-zoom-keep');
-		if (this.zoomed) { root.removeClass('is-zoomed'); this.onResized(); return false; }
-		const leaf = this.activeRootLeaf();
-		if (!leaf?.parent) return false;
-		for (let x: WorkspaceItem | null = leaf.parent; x && x !== this.rootSplit; x = x.parent) x.containerEl.addClass('is-zoom-keep');
-		root.addClass('is-zoomed');
-		this.onResized();
-		return true;
+		return toggleZoom(this);
 	}
 
 	/** Open the most recently closed note again, as a tab in the active pane. */
 	async reopenClosed(): Promise<WorkspaceLeaf | null> {
-		while (this.closedTabs.length) {
-			const st = this.closedTabs.pop()!;
-			const file = typeof st.state?.file === 'string' ? st.state.file : null;
-			if (file && !this.app.vault.getAbstractFileByPath(file)) continue;
-			const leaf = this.getLeaf('tab');
-			await leaf.setViewState({ ...st, active: true });
-			this.setActiveLeaf(leaf, { focus: true });
-			return leaf;
-		}
-		return null;
+		return reopenClosed(this);
 	}
 
 	/** Every main-area tab moved into one pane (the active one's). */
 	mergeAllPanes(): void {
-		const keep = this.activeRootLeaf()?.parent ?? this.rootTabs()[0];
-		if (!keep) return;
-		for (const tabs of this.rootTabs()) {
-			if (tabs === keep) continue;
-			for (const leaf of [...tabs.children]) { tabs.removeChild(leaf); keep.insertChild(keep.children.length, leaf); }
-			this.tidyEmpty(tabs);
-		}
-		if (this.zoomed) this.toggleZoom();
-		this.onResized();
-		this.trigger('layout-change');
-		this.requestSaveLayout();
+		return mergeAllPanes(this);
 	}
 
 	/** The active pane's tab group, if it is in the main area. */
-	private activePane(): WorkspaceTabs | null {
+	activePane(): WorkspaceTabs | null {
 		const leaf = this.activeRootLeaf();
 		return leaf?.parent && !leaf.isSidebar() ? leaf.parent : null;
 	}
@@ -460,91 +337,42 @@ export class Workspace extends Events {
 
 	/** Give the keyboard to the next pane (or the previous one), going round. */
 	cyclePane(step: 1 | -1): boolean {
-		const panes = this.panesInOrder();
-		const at = panes.indexOf(this.activePane()!);
-		if (panes.length < 2) return false;
-		const next = panes[(at + step + panes.length) % panes.length]!;
-		if (next.activeLeaf) this.setActiveLeaf(next.activeLeaf, { focus: true });
-		return true;
+		return cyclePane(this, step);
 	}
 
 	/** Give the keyboard to pane `n` (from 1, in reading order). */
 	focusPaneNumber(n: number): boolean {
-		const pane = this.panesInOrder()[n - 1];
-		if (!pane?.activeLeaf) return false;
-		this.setActiveLeaf(pane.activeLeaf, { focus: true });
-		return true;
+		return focusPaneNumber(this, n);
 	}
 
 	/** Swap the active pane's tabs with those of the pane next to it; the keyboard goes with them. */
 	swapPane(dir: Direction): boolean {
-		const from = this.activePane();
-		if (!from) return false;
-		const { tree, panes } = this.layoutTree();
-		const id = [...panes].find(([, t]) => t === from)?.[0];
-		const next = id ? neighbour(tree, id, dir) : null;
-		const to = next ? panes.get(next) : null;
-		if (!to) return false;
-		const active = from.activeLeaf;
-		const mine = [...from.children];
-		const theirs = [...to.children];
-		const theirActive = to.activeLeaf;
-		for (const l of mine) from.removeChild(l);
-		for (const l of theirs) to.removeChild(l);
-		theirs.forEach((l, i) => from.insertChild(i, l));
-		mine.forEach((l, i) => to.insertChild(i, l));
-		if (theirActive) from.selectTab(theirActive);
-		if (active) this.setActiveLeaf(active, { focus: true });
-		this.onResized();
-		this.trigger('layout-change');
-		this.requestSaveLayout();
-		return true;
+		return swapPane(this, dir);
 	}
 
 	/** Turn the split the active pane is in: side by side becomes one above the other, and back. */
 	rotateSplit(): boolean {
-		const split = this.activePane()?.parent;
-		if (!split || split.children.length < 2) return false;
-		split.setDirection(split.direction === 'vertical' ? 'horizontal' : 'vertical');
-		this.onResized();
-		this.trigger('layout-change');
-		this.requestSaveLayout();
-		return true;
+		return rotateSplit(this);
 	}
 
 	/** Close every tab in the active pane (they can be reopened); the pane goes. */
 	closePane(): boolean {
-		const pane = this.activePane();
-		if (!pane || this.panesInOrder().length < 2) return false;
-		for (const l of [...pane.children]) l.detach();
-		return true;
+		return closePane(this);
 	}
 
 	/** Close every pane but the active one (their tabs can be reopened). */
 	closeOtherPanes(): boolean {
-		const keep = this.activePane();
-		if (!keep) return false;
-		const others = this.panesInOrder().filter((p) => p !== keep);
-		for (const p of others) for (const l of [...p.children]) l.detach();
-		if (this.zoomed) this.toggleZoom();
-		return others.length > 0;
+		return closeOtherPanes(this);
 	}
 
 	/** Close every tab in a pane but `keep` (the active tab by default); pinned tabs stay. */
 	closeOtherTabs(keep: WorkspaceLeaf | null = this.activePane()?.activeLeaf ?? null): boolean {
-		const pane = keep?.parent;
-		if (!pane || !keep || pane.children.length < 2) return false;
-		for (const l of [...pane.children]) if (l !== keep && !l.pinned) l.detach();
-		return true;
+		return closeOtherTabs(this, keep);
 	}
 
 	/** Close the tabs after `leaf` in its pane; pinned tabs stay. */
 	closeTabsToRight(leaf: WorkspaceLeaf): boolean {
-		const pane = leaf.parent;
-		if (!pane) return false;
-		const after = pane.children.slice(pane.children.indexOf(leaf) + 1).filter((l) => !l.pinned);
-		for (const l of after) l.detach();
-		return after.length > 0;
+		return closeTabsToRight(this, leaf);
 	}
 
 	/** The right-click menu of a pane's tab bar (its empty part): new tabs, splits and the pane itself. */
@@ -729,7 +557,7 @@ export class Workspace extends Events {
 				from.removeChild(leaf);
 				to.insertChild(Math.min(index, to.children.length), leaf);
 				to.animateIn(leaf);
-				this.tidyEmpty(from);
+				tidyEmpty(this, from);
 			}
 		} else {
 			// A new pane beside a pane, or along a whole side of the window.
@@ -766,7 +594,7 @@ export class Workspace extends Events {
 			from.removeChild(leaf);
 			fresh.insertChild(0, leaf);
 			fresh.animateIn(leaf);
-			this.tidyEmpty(from);
+			tidyEmpty(this, from);
 		}
 		this.setActiveLeaf(leaf, { focus: true });
 		this.onResized();
