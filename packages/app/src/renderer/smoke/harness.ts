@@ -23,6 +23,7 @@ export const WIDE_ONLY: [string, string][] = [
 	['AGLC4: page preview', 'the page preview needs a page\'s width beside the note'],
 	['AGLC4: the footnote pane is a strip', 'a phone writes footnotes in the note itself'],
 	['AGLC4: the footnote pane lets go', 'a phone writes footnotes in the note itself'],
+	['AGLC4: the footnote pane round trip', 'a phone writes footnotes in the note itself, and has no page preview'],
 	['AGLC4: the page preview follows', 'the page preview needs a page\'s width beside the note'],
 	['AGLC4: the page preview follows a note', 'the page preview needs a page\'s width beside the note'],
 	['AGLC4: the bottom bar', 'the page preview needs a page\'s width beside the note'],

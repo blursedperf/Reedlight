@@ -1,7 +1,7 @@
 /** Smoke checks: the AGLC4 plugin. */
 import { type App, MarkdownView, type TFile, topModal, type WorkspaceLeaf } from '@reedlight/api';
 import { EditorView } from '@codemirror/view';
-import { type CheckFn, sleep, until } from './harness';
+import { type CheckFn, sameSteps, sleep, until } from './harness';
 import { allTemplates, fillTemplate, templateSlashItems } from '../templates';
 
 /** The AGLC4 plugin. */
@@ -430,5 +430,185 @@ export async function aglc4Checks(app: App, check: CheckFn, notices: string[]): 
 		const ok = await until(() => document.querySelectorAll('.modal.mod-settings .setting-item').length > 20, 2000);
 		app.setting.close();
 		return ok;
+	});
+
+	// The three checks below record what the plugin does, step by step, as it is now (SPLIT_PLAN.md, step 0).
+	const run = async (command: string, ms = 200) => { commands.executeCommandById(`${id}:${command}`); await sleep(ms); };
+	const lastNotice = () => notices[notices.length - 1] ?? '';
+	const closeModals = async () => { for (let i = 0; i < 3 && topModal(); i++) { topModal()!.close(); await sleep(50); } };
+
+	await check('AGLC4: the footnote pane round trip: a footnote opened from the note or the preview, back to its reference, and closed', async () => {
+		const seen: string[] = [];
+		const text = '---\naglc: true\n---\nFirst claim.[^1] Second claim.[^2]\n\n[^1]: Mabo v Queensland (No 2) (1992) 175 CLR 1.\n[^2]: Ibid 15.\n';
+		const note = await vault.create('AGLC4 round trip.md', text);
+		const main = workspace.getLeaf('tab');
+		await main.openFile(note);
+		workspace.setActiveLeaf(main, { focus: true });
+		await sleep(300);
+		const ofNote = () => workspace.getLeavesOfType('markdown').filter((l) => (l.view as MarkdownView).file === note);
+		const where = () => {
+			const l = workspace.activeLeaf;
+			if (!l || !(l.view instanceof MarkdownView)) return `active ${l?.view.getViewType() ?? 'none'}`;
+			const ed = l.view.editor;
+			const at = ed.posToOffset(ed.getCursor());
+			return `${l === main ? 'main' : ofNote().includes(l) ? 'pane' : 'other'} at ${at} "${ed.getValue().slice(at, at + 8)}", ${ofNote().length} panes`;
+		};
+		const ed = (main.view as MarkdownView).editor;
+		try {
+			ed.setCursor(ed.offsetToPos(text.indexOf('[^2]') + 2));
+			await run('jump-footnote');
+			await until(() => ofNote().length === 2, 3000);
+			await sleep(150);
+			seen.push(`jump from a reference: ${where()}`);
+			await run('return-from-footnote', 250);
+			seen.push(`back to the reference: ${where()}`);
+			await run('close-footnote-pane', 250);
+			await until(() => ofNote().length === 1, 3000);
+			seen.push(`pane closed: ${where()}`);
+			// From the page preview: a click on a footnote opens it in the pane.
+			workspace.setActiveLeaf(main, { focus: true });
+			await run('page-preview', 300);
+			await until(() => !!document.querySelector('.aglc-pv-clip[data-note="1"]'), 5000);
+			document.querySelector<HTMLElement>('.aglc-pv-clip[data-note="1"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+			await until(() => ofNote().length === 2, 3000);
+			await sleep(200);
+			seen.push(`a footnote clicked in the preview: ${where()}`);
+			await run('close-footnote-pane', 250);
+			await until(() => ofNote().length === 1, 3000);
+			for (const l of workspace.getLeavesOfType('aglc4-page-preview')) l.detach();
+			await sleep(80);
+			// In the note, from a footnote's text back up to its reference, and from before any reference.
+			workspace.setActiveLeaf(main, { focus: true });
+			ed.setCursor(ed.offsetToPos(text.indexOf('[^1]:') + 8));
+			await run('jump-footnote');
+			seen.push(`jump from a footnote's text: ${where()}`);
+			ed.setCursor(ed.offsetToPos(text.indexOf('First')));
+			await run('jump-footnote');
+			seen.push(`jump before any reference: ${where()} / ${lastNotice()}`);
+		} finally {
+			for (const l of [...ofNote(), ...workspace.getLeavesOfType('aglc4-page-preview')]) l.detach();
+			await sleep(80);
+			await vault.delete(note);
+		}
+		return sameSteps(seen, [
+			"jump from a reference: pane at 118 \"\n\", 2 panes",
+			"back to the reference: main at 53 \"\n\n[^1]: \", 2 panes",
+			"pane closed: main at 53 \"\n\n[^1]: \", 1 panes",
+			"a footnote clicked in the preview: pane at 110 \"Ibid 15.\", 2 panes",
+			"jump from a footnote's text: main at 35 \" Second \", 1 panes",
+			"jump before any reference: main at 19 \"First cl\", 1 panes / No footnote here.",
+		]);
+	});
+
+	await check('AGLC4: Tidy footnotes, Insert bibliography, turning AGLC4 off and on, a named version, and an export that would replace a changed file', async () => {
+		const seen: string[] = [];
+		const note = await vault.create('AGLC4 commands.md', '---\naglc: true\n---\nA claim.[^b] Another.^[Inline note.]\n\n[^b]: Mabo v Queensland (No 2) (1992) 175 CLR 1.\n\nMore text.\n');
+		const leaf = workspace.getLeaf('tab');
+		await leaf.openFile(note);
+		workspace.setActiveLeaf(leaf, { focus: true });
+		await sleep(300);
+		const ed = (leaf.view as MarkdownView).editor;
+		const plugin = app.plugins.getPlugin(id) as unknown as { history: { versions(p: string): Promise<{ name?: string }[]> } };
+		const htmlPath = 'AGLC4 commands.html';
+		try {
+			await run('tidy-footnotes', 300);
+			seen.push(`tidied: ${JSON.stringify(ed.getValue())}`);
+			await run('insert-bibliography', 300);
+			seen.push(`bibliography: ${JSON.stringify(ed.getValue().split('More text.')[1] ?? '')}`);
+			await run('turn-off-for-note', 300);
+			seen.push(`off: ${JSON.stringify((await vault.read(note)).split('---')[1])}`);
+			await run('turn-on-for-note', 300);
+			seen.push(`on: ${JSON.stringify((await vault.read(note)).split('---')[1])}`);
+			await run('save-named-version', 150);
+			const name = document.querySelector<HTMLInputElement>('.modal input[type="text"], .modal input:not([type])');
+			if (name) {
+				name.value = 'Smoke draft';
+				name.dispatchEvent(new Event('input', { bubbles: true }));
+				name.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+			}
+			await until(async () => (await plugin.history.versions(note.path)).some((v) => v.name === 'Smoke draft'), 3000);
+			seen.push(`named version: ${(await plugin.history.versions(note.path)).some((v) => v.name === 'Smoke draft')}`);
+			await closeModals();
+			await run('export-html');
+			await until(() => !!vault.getFileByPath(htmlPath), 8000);
+			await vault.modify(vault.getFileByPath(htmlPath)!, '<p>Changed in another program</p>');
+			await sleep(100);
+			await run('export-html', 400);
+			const modal = topModal();
+			seen.push(`export over a changed file asks: ${modal?.containerEl.querySelector('.modal-title')?.textContent} / ${[...(modal?.containerEl.querySelectorAll('button') ?? [])].map((b) => b.textContent).filter(Boolean).join('|')}`);
+			[...(modal?.containerEl.querySelectorAll<HTMLElement>('button') ?? [])].find((b) => b.textContent === 'Save as a new file')?.click();
+			await until(() => !!vault.getFileByPath('AGLC4 commands 2.html'), 8000);
+			seen.push(`saved as: ${vault.getFiles().filter((f) => f.path.startsWith('AGLC4 commands') && f.extension === 'html').map((f) => f.path).sort().join('|')} / changed file kept: ${(await vault.read(vault.getFileByPath(htmlPath)!)).includes('another program')}`);
+		} finally {
+			await closeModals();
+			leaf.detach();
+			await sleep(80);
+			for (const p of [htmlPath, 'AGLC4 commands 2.html', note.path]) { const f = vault.getFileByPath(p); if (f) await vault.delete(f); }
+		}
+		return sameSteps(seen, [
+			"tidied: \"---\\naglc: true\\n---\\nA claim.[^1] Another.^[Inline note.]\\n\\nMore text.\\n\\n[^1]: Mabo v Queensland (No 2) (1992) 175 CLR 1.\\n\"",
+			"bibliography: \"\\n\\n[^1]: Mabo v Queensland (No 2) (1992) 175 CLR 1.\\n\\n# Bibliography\\n\\n## A Cases\\n\\nMabo v Queensland (No 2) (1992) 175 CLR 1\\n\"",
+			"off: \"\\naglc: false\\n\"",
+			"on: \"\\naglc: true\\n\"",
+			"named version: true",
+			"export over a changed file asks: AGLC4 commands.html already exists / Cancel|Save as a new file|Replace it",
+			"saved as: AGLC4 commands 2.html|AGLC4 commands.html / changed file kept: true",
+		]);
+	});
+
+	await check('AGLC4: version history restores a version into the open note, and brings back a deleted note', async () => {
+		const seen: string[] = [];
+		const path = 'AGLC4 restore.md';
+		const note = await vault.create(path, '---\naglc: true\n---\nVersion one.\n');
+		const leaf = workspace.getLeaf('tab');
+		await leaf.openFile(note);
+		workspace.setActiveLeaf(leaf, { focus: true });
+		await sleep(250);
+		const ed = (leaf.view as MarkdownView).editor;
+		try {
+			await run('show-version-history', 100);
+			await until(() => !!workspace.getLeavesOfType('aglc4-version-history')[0]?.view.containerEl.querySelector('.aglc-hist-list'), 3000);
+			const root = workspace.getLeavesOfType('aglc4-version-history')[0]!.view.containerEl;
+			const rows = () => [...root.querySelectorAll<HTMLElement>('.aglc-hist-row[data-version]')];
+			const save = async () => { const n = rows().length; root.querySelector<HTMLElement>('.aglc-hist-toolbar button[aria-label="Save now"]')?.click(); await until(() => rows().length > n, 4000); };
+			await save();
+			ed.setValue('---\naglc: true\n---\nVersion two.\n');
+			await sleep(100);
+			await save();
+			seen.push(`versions: ${rows().length}`);
+			rows()[rows().length - 1]!.click();
+			await until(() => [...root.querySelectorAll('button')].some((b) => b.textContent === 'Restore this version'), 3000);
+			[...root.querySelectorAll<HTMLElement>('button')].find((b) => b.textContent === 'Restore this version')?.click();
+			await until(() => ed.getValue().includes('Version one.'), 3000);
+			await sleep(200);
+			seen.push(`restored: ${JSON.stringify(ed.getValue())} / versions now ${rows().length}`);
+			// Deleted, then brought back from the history.
+			for (const l of workspace.getLeavesOfType('aglc4-version-history')) l.detach();
+			leaf.detach();
+			await sleep(100);
+			await vault.delete(note);
+			await sleep(200);
+			await run('restore-deleted-note', 400);
+			const items = [...document.querySelectorAll<HTMLElement>('.modal .suggestion-item')];
+			seen.push(`deleted notes offered: ${items.some((i) => i.textContent?.includes(path))}`);
+			items.find((i) => i.textContent?.includes(path))?.click();
+			await until(() => !!vault.getFileByPath(path), 3000);
+			await sleep(200);
+			const back = vault.getFileByPath(path);
+			seen.push(`brought back: ${back ? JSON.stringify(await vault.read(back)) : 'no'} / open: ${workspace.getActiveFile()?.path}`);
+		} finally {
+			await closeModals();
+			for (const l of workspace.getLeavesOfType('aglc4-version-history')) l.detach();
+			for (const l of workspace.getLeavesOfType('markdown')) if ((l.view as MarkdownView).file?.path === path) l.detach();
+			await sleep(80);
+			const f = vault.getFileByPath(path);
+			if (f) await vault.delete(f);
+		}
+		return sameSteps(seen, [
+			"versions: 2",
+			"restored: \"---\\naglc: true\\n---\\nVersion one.\\n\" / versions now 2",
+			"deleted notes offered: true",
+			"brought back: \"---\\naglc: true\\n---\\nVersion one.\\n\" / open: AGLC4 restore.md",
+		]);
 	});
 }
