@@ -14,7 +14,7 @@ import { type DropTarget, sameDrop, type WorkspaceItem } from './workspace-item'
 import { WorkspaceLeaf } from './workspace-leaf';
 import { WorkspaceSidedock, WorkspaceSplit } from './workspace-split';
 import { WorkspaceTabs } from './workspace-tabs';
-import { layoutFiles } from './workspace-layout';
+import { getLayout, loadLayout, saveLayout, serialize } from './workspace-layout';
 
 // Kept here too: app.ts, index.ts (for plugins) and a test import it from the workspace.
 export { layoutFiles } from './workspace-layout';
@@ -56,11 +56,12 @@ export class Workspace extends Events {
 	leftRibbon: { containerEl: HTMLElement; addRibbonItemButton: (id: string, icon: string, title: string, cb: (evt: MouseEvent) => unknown) => HTMLElement };
 	activeLeaf: WorkspaceLeaf | null = null;
 	layoutReady = false;
-	private viewCreators = new Map<string, ViewCreator>();
+	/** The view types and their creators (workspace-layout.ts reads it too). */
+	viewCreators = new Map<string, ViewCreator>();
 	private extensionsForType = new Map<string, string>();
 	private readyCallbacks: (() => unknown)[] = [];
 	private lastFileLeaf: WorkspaceLeaf | null = null;
-	readonly requestSaveLayout = debounce(() => { void this.saveLayout(); }, 1000, true);
+	readonly requestSaveLayout = debounce(() => { void saveLayout(this); }, 1000, true);
 
 	constructor(public app: App, containerEl: HTMLElement) {
 		super();
@@ -824,7 +825,7 @@ export class Workspace extends Events {
 	}
 
 	/** The main area's layout, to save under a name. */
-	getMainLayout(): unknown { return this.serialize(this.rootSplit); }
+	getMainLayout(): unknown { return serialize(this, this.rootSplit); }
 
 	/** Replace the main area with a saved layout (open notes that no longer exist are skipped). */
 	async setMainLayout(main: unknown): Promise<void> {
@@ -862,8 +863,8 @@ export class Workspace extends Events {
 	 */
 	readonly floatingLeaves = new Set<WorkspaceLeaf>();
 
-	/** The active pane as the layout saves it: while a floating pane is active, the layout's pane used last. */
-	private get layoutActiveLeaf(): WorkspaceLeaf | null {
+	/** The active pane as the layout saves it (workspace-layout.ts): while a floating pane is active, the layout's pane used last. */
+	get layoutActiveLeaf(): WorkspaceLeaf | null {
 		return this.activeLeaf && this.floatingLeaves.has(this.activeLeaf) ? this.getMostRecentLeaf() : this.activeLeaf;
 	}
 
@@ -1050,88 +1051,14 @@ export class Workspace extends Events {
 	// ---------------------------------------------------------------------------------------------
 	// Layout persistence
 
-	private serialize(x: WorkspaceItem): unknown {
-		if (x instanceof WorkspaceTabs) {
-			return { type: 'tabs', weight: x.weight, current: x.currentTab, ...(x.stacked ? { stacked: true } : {}), children: x.children.map((l) => ({ ...l.getViewState(), active: l === this.layoutActiveLeaf })) };
-		}
-		const s = x as WorkspaceSplit;
-		return { type: 'split', direction: s.direction, weight: s.weight, children: s.children.map((c) => this.serialize(c)) };
-	}
-
+	/** The layout to save (workspace-layout.ts). */
 	getLayout(): Record<string, unknown> {
-		return {
-			main: this.serialize(this.rootSplit),
-		};
+		return getLayout(this);
 	}
 
-	private async saveLayout(): Promise<void> {
-		if (!this.layoutReady) return;
-		try {
-			await this.app.vault.adapter.write(layoutFiles(this.app.vault.configDir, this.app.host.formFactor).save, JSON.stringify(this.getLayout(), null, '\t'));
-		} catch (e) {
-			console.error('Could not save the workspace layout', e);
-		}
-	}
-
-	/** Restore the saved layout; views of types no longer registered are skipped. */
+	/** Restore the saved layout (workspace-layout.ts); views of types no longer registered are skipped. */
 	async loadLayout(layout: any): Promise<void> {
-		let active: WorkspaceLeaf | null = null;
-		const fillTabs = async (tabs: WorkspaceTabs, data: any) => {
-			for (const st of (data?.children ?? []) as (ViewState & { active?: boolean })[]) {
-				if (!this.viewCreators.has(st.type) || st.type === 'empty') continue;
-				const file = typeof st.state?.file === 'string' ? st.state.file : null;
-				if (file !== null && !this.app.vault.getAbstractFileByPath(file)) continue;
-				// Locked notes stay closed at start (Reedlight starts locked; no passphrase prompt on launch).
-				const f = file !== null ? this.app.vault.getFileByPath(file) : null;
-				if (f && this.app.isLocked(f)) continue;
-				const leaf = this.createLeafInTabs(tabs, tabs.children.length);
-				try {
-					await leaf.setViewState({ type: st.type, state: st.state, pinned: st.pinned });
-				} catch (e) {
-					console.error('Could not restore a pane', e);
-				}
-				if (st.active) active = leaf;
-			}
-			const cur = tabs.children[Math.min(Number(data?.current ?? 0), tabs.children.length - 1)];
-			if (cur) tabs.selectTab(cur);
-		};
-		const build = async (data: any): Promise<WorkspaceSplit | WorkspaceTabs | null> => {
-			if (data?.type === 'tabs') {
-				const tabs = new WorkspaceTabs(this);
-				tabs.weight = Number(data.weight) || 1;
-				await fillTabs(tabs, data);
-				if (data.stacked === true) tabs.setStacked(true);
-				return tabs.children.length ? tabs : null;
-			}
-			if (data?.type === 'split') {
-				const s = new WorkspaceSplit(this, data.direction === 'horizontal' ? 'horizontal' : 'vertical');
-				s.weight = Number(data.weight) || 1;
-				for (const c of data.children ?? []) {
-					const child = await build(c);
-					if (child) s.insertChild(s.children.length, child);
-				}
-				if (s.children.length === 0) return null;
-				if (s.children.length === 1) { const only = s.children[0]!; only.weight = s.weight; return only; }
-				return s;
-			}
-			return null;
-		};
-		if (layout?.main?.type === 'split') {
-			// The main area can be a column too (after a tab was dropped at the top or bottom edge).
-			this.rootSplit.setDirection(layout.main.direction === 'horizontal' ? 'horizontal' : 'vertical');
-			for (const c of layout.main.children ?? []) {
-				const child = await build(c);
-				if (child) this.rootSplit.insertChild(this.rootSplit.children.length, child);
-			}
-		}
-		if (this.rootTabs().length === 0) {
-			const tabs = new WorkspaceTabs(this);
-			this.rootSplit.insertChild(0, tabs);
-			this.createLeafInTabs(tabs);
-		}
-		const first = active ?? this.getMostRecentLeaf() ?? this.rootTabs()[0]?.activeLeaf ?? null;
-		if (first) this.setActiveLeaf(first, { focus: true });
-		else { const l = this.rootTabs()[0]?.activeLeaf; if (l) this.setActiveLeaf(l, { focus: true }); }
+		await loadLayout(this, layout);
 	}
 
 	override on(name: 'active-leaf-change', callback: (leaf: WorkspaceLeaf | null) => unknown, ctx?: unknown): EventRef;
