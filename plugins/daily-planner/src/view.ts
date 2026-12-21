@@ -2,7 +2,7 @@
  * Daily Planner workspace tab (ItemView): Day timeline + tasks + notes preview, Week planner grid,
  * and Month calendar overview. Every edit writes directly to plain Markdown daily notes (or source trove notes).
  */
-import { ItemView, Notice, Platform, type ViewStateResult, WorkspaceLeaf, createTaskBox, setIcon, setTooltip, taskState } from '@reedlight/api';
+import { ItemView, Notice, type ViewStateResult, WorkspaceLeaf, createTaskBox, setIcon, setTooltip, taskState } from '@reedlight/api';
 import {
 	addDays,
 	addMonths,
@@ -11,13 +11,11 @@ import {
 	formatShortDate,
 	isoDate,
 	minutesToTime,
-	monthGrid,
 	nowTime,
 	parseIsoDate,
 	relativeDayLabel,
 	timeToMinutes,
 	weekDates,
-	weekdayHeaders,
 } from './dates';
 import { type PlannerTask, type TimeBlock, plainTaskText } from './parser';
 import type DailyPlannerPlugin from './main';
@@ -28,6 +26,7 @@ import type { PlannerContext } from './planner-context';
 import { drawNotesCard } from './notes-card';
 import { drawMonth } from './month-view';
 import { drawWeek } from './week-view';
+import { drawMiniCalendar } from './mini-calendar';
 import type { PlannerDrop, PlannerItem } from './store';
 
 export const VIEW_TYPE_DAILY_PLANNER = 'daily-planner-view';
@@ -213,39 +212,6 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 		}
 	}
 
-	/**
-	 * A calendar's days as one Tab stop: ← → a day (on into the next or last month), ↑ ↓ a week (past the first or last
-	 * week shown, on to the controls above or below), Enter or Space
-	 * chooses, ⌘Enter (Ctrl+Enter) or Shift+Enter opens the day's note. `prefix` names its days' keys.
-	 */
-	calendarKeys(days: { el: HTMLElement; iso: string }[], prefix: string, moveTo: (iso: string) => void): void {
-		const stop = days.find((d) => d.iso === this.selectedDate) ?? days.find((d) => d.iso === isoDate()) ?? days[0];
-		for (const d of days) {
-			d.el.dataset.dpKey = `${prefix}:${d.iso}`;
-			d.el.tabIndex = d === stop ? 0 : -1;
-			d.el.addEventListener('focus', () => { for (const x of days) x.el.tabIndex = x === d ? 0 : -1; });
-			d.el.addEventListener('keydown', (e) => {
-				if (e.altKey) return;
-				if (e.key === 'Enter' && (e.metaKey || e.ctrlKey || e.shiftKey)) {
-					e.preventDefault();
-					void this.plugin.openDailyNote(d.iso, 'tab');
-					return;
-				}
-				if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-				const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
-				if (step === undefined) return;
-				const iso = addDays(d.iso, step);
-				if ((step === 7 || step === -7) && !days.some((x) => x.iso === iso)) return;
-				e.preventDefault();
-				e.stopPropagation();
-				const there = days.find((x) => x.iso === iso);
-				if (there) { for (const x of days) x.el.tabIndex = x === there ? 0 : -1; there.el.focus(); return; }
-				this.focusNext = `${prefix}:${iso}`;
-				moveTo(iso);
-			});
-		}
-	}
-
 	/** The toolbar, on the line under the tab (drawn again with the planner): where you are, then the views. */
 	private renderToolbar(today: string): void {
 		const bar = this.addToolbar('Daily Planner');
@@ -394,7 +360,7 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 		const right = grid.createDiv({ cls: 'dp-col-side' });
 		this.renderTasksCard(right, summary, today);
 		drawNotesCard(this, right, summary, this);
-		this.renderSidebarCalendarCard(right, today);
+		drawMiniCalendar(this, right, today);
 	}
 
 	private renderScheduleCard(parent: HTMLElement, blocks: TimeBlock[], locked: boolean, today: string): void {
@@ -949,65 +915,5 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 		}
 
 		return row;
-	}
-
-	private renderSidebarCalendarCard(parent: HTMLElement, today: string): void {
-		const card = parent.createDiv({ cls: 'dp-card dp-cal-card' });
-		const head = card.createDiv({ cls: 'dp-mini-cal-head' });
-
-		const prev = head.createEl('button', { cls: 'dp-icon-btn', attr: { type: 'button', 'aria-label': 'Previous month' } });
-		setIcon(prev, 'chevron-left');
-		prev.addEventListener('click', () => {
-			const next = addMonths(this.calYear, this.calMonth, -1);
-			this.calYear = next.year;
-			this.calMonth = next.month;
-			this.render();
-		});
-
-		const monthBtn = head.createEl('button', {
-			cls: 'dp-mini-cal-title',
-			text: formatMonthYear(this.calYear, this.calMonth),
-			attr: { type: 'button', title: 'Jump to today' },
-		});
-		monthBtn.addEventListener('click', () => this.setDate(today));
-
-		const next = head.createEl('button', { cls: 'dp-icon-btn', attr: { type: 'button', 'aria-label': 'Next month' } });
-		setIcon(next, 'chevron-right');
-		next.addEventListener('click', () => {
-			const nextM = addMonths(this.calYear, this.calMonth, 1);
-			this.calYear = nextM.year;
-			this.calMonth = nextM.month;
-			this.render();
-		});
-
-		const grid = card.createDiv({ cls: 'dp-mini-cal-grid' });
-		for (const d of weekdayHeaders(this.plugin.settings.weekStart)) {
-			grid.createDiv({ cls: 'dp-mini-cal-dow', text: d.slice(0, 2) });
-		}
-		const notes = this.plugin.store.datesWithNotes();
-		const openItems = this.plugin.store.datesWithOpenItems();
-
-		const miniDays: { el: HTMLElement; iso: string }[] = [];
-		for (const cell of monthGrid(this.calYear, this.calMonth, this.plugin.settings.weekStart)) {
-			const btn = grid.createEl('button', {
-				cls: 'dp-mini-cal-day',
-				attr: { type: 'button', 'aria-label': formatLongDate(cell.iso), 'aria-pressed': String(cell.iso === this.selectedDate) },
-			});
-			if (!cell.inMonth) btn.addClass('is-outside');
-			if (cell.iso === today) btn.addClass('is-today');
-			if (cell.iso === this.selectedDate) btn.addClass('is-selected');
-			btn.createSpan({ cls: 'dp-mini-cal-num', text: String(cell.day) });
-			if (notes.has(cell.iso) || openItems.has(cell.iso)) {
-				const dots = btn.createSpan({ cls: 'dp-mini-cal-dots' });
-				if (notes.has(cell.iso)) dots.createSpan({ cls: 'dp-dot is-note' });
-				if (openItems.has(cell.iso)) dots.createSpan({ cls: 'dp-dot is-task' });
-			}
-			btn.addEventListener('click', () => this.setDate(cell.iso));
-			btn.addEventListener('dblclick', () => { void this.plugin.openDailyNote(cell.iso, 'tab'); });
-			btn.title = `${formatLongDate(cell.iso)}: Enter to show it, ${Platform.isMacOS ? '⌘' : 'Ctrl+'}Enter or a double-click to open its note`;
-			miniDays.push({ el: btn, iso: cell.iso });
-		}
-		// Moving past this month shows the next (or last) one, the day kept.
-		this.calendarKeys(miniDays, 'mini', (iso) => { const p = parseIsoDate(iso)!; this.calYear = p.year; this.calMonth = p.month; this.render(); });
 	}
 }

@@ -22,7 +22,6 @@ export interface PlannerContext {
 	render(): void;
 	setDate(iso: string, redraw?: boolean): void;
 	setMode(mode: PlannerViewMode, redraw?: boolean): void;
-	calendarKeys(days: { el: HTMLElement; iso: string }[], prefix: string, moveTo: (iso: string) => void): void;
 	// Tasks and blocks drawn as rows (these leave the tab for task-row.ts later, SPLIT_PLAN.md step 10).
 	taskBox(parent: HTMLElement, mark: string, path: string, line: number, raw: string, focusable?: boolean): HTMLElement;
 	movable(item: PlannerItem): boolean;

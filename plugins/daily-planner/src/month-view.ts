@@ -3,6 +3,7 @@ import { setIcon } from '@reedlight/api';
 import { dayOfWeek, formatLongDate, monthGrid, parseIsoDate, weekdayHeaders } from './dates';
 import { dragItem, dropTarget } from './drag';
 import { plainTaskText } from './parser';
+import { calendarKeys } from './mini-calendar';
 import type { PlannerContext } from './planner-context';
 import type { PlannerItem } from './store';
 
@@ -89,5 +90,5 @@ export function drawMonth(ctx: PlannerContext, parent: HTMLElement, today: strin
 			ctx.setMode('day');
 		});
 	}
-	ctx.calendarKeys(monthDays, 'month', (iso) => { const p = parseIsoDate(iso)!; ctx.calYear = p.year; ctx.calMonth = p.month; ctx.selectedDate = iso; ctx.render(); });
+	calendarKeys(ctx, monthDays, 'month', (iso) => { const p = parseIsoDate(iso)!; ctx.calYear = p.year; ctx.calMonth = p.month; ctx.selectedDate = iso; ctx.render(); });
 }
