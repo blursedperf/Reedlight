@@ -2,6 +2,7 @@
 import { PROPERTY_TYPES, debounce, setIcon } from '@reedlight/api';
 import { type Filter, describeFilter, propertyId, propertyName } from './base';
 import type { BodyContext } from './body-context';
+import { closePopovers, popover } from './popover';
 import { text } from './expr';
 import { type Condition, type FilterKind, OPS, compile, defaultOp, fileKind, filterList, filterMode, opFor, parseCondition, withFilters } from './filters';
 import { propertyValues, troveRows } from './rows';
@@ -67,7 +68,7 @@ export class FilterEditor {
 	filterEditor(el: HTMLElement): void {
 		const rows = this.rowsOfFilters();
 		if (!this.ctx.filtersOpen) return;
-		const box = this.ctx.popover(el, 'filter', 'database-filter-box', 'Filters');
+		const box = popover(this.ctx, el, 'filter', 'database-filter-box', 'Filters');
 		const mode = filterMode(this.ctx.view);
 		rows.forEach((r, i) => {
 			const line = box.createDiv({ cls: 'database-filter', attr: { 'data-index': String(i) } });
@@ -179,7 +180,7 @@ export class FilterEditor {
 
 	/** The Filter button: its drop-down shown or hidden; shown with no filter yet, with a first one to fill in. */
 	toggleFilters(): void {
-		if (this.ctx.filtersOpen) { this.ctx.closePopovers(); return; }
+		if (this.ctx.filtersOpen) { closePopovers(this.ctx); return; }
 		this.ctx.sortsOpen = false;
 		if (!this.rowsOfFilters().length) { this.addFilterRow(); return; }
 		this.ctx.filtersOpen = true;

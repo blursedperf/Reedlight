@@ -2,10 +2,11 @@
 import { PROPERTY_TYPES, setIcon } from '@reedlight/api';
 import { FILE_PROPERTIES, type Sort, propertyId, propertyName, withSorts } from './base';
 import type { BodyContext } from './body-context';
+import { closePopovers, popover } from './popover';
 
 /** The Sort button: the sorts' rows, shown or hidden; shown with none yet, with a first one to choose. */
 export function toggleSorts(ctx: BodyContext): void {
-	if (ctx.sortsOpen) { ctx.closePopovers(); return; }
+	if (ctx.sortsOpen) { closePopovers(ctx); return; }
 	ctx.filtersOpen = false;
 	ctx.sortsOpen = true;
 	if (ctx.sortsOpen && !ctx.view.sort?.length) { addSortRow(ctx); return; }
@@ -39,7 +40,7 @@ function directions(ctx: BodyContext, prop: string): [string, string] {
 export function sortEditor(ctx: BodyContext, el: HTMLElement): void {
 	if (!ctx.sortsOpen) return;
 	const sorts: Sort[] = [...(ctx.view.sort ?? [])];
-	const box = ctx.popover(el, 'sort', 'database-sorts', 'Sorts');
+	const box = popover(ctx, el, 'sort', 'database-sorts', 'Sorts');
 	const save = (next: Sort[], focus?: string) => {
 		if (!next.length) ctx.sortsOpen = false;
 		void ctx.change(withSorts(ctx.view, next)).then(() => { if (focus) ctx.find(`[data-focus-key="${next.length ? focus : 'sort'}"]`)?.focus(); });

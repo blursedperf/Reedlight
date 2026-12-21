@@ -52,7 +52,5 @@ export interface BodyContext {
 	addFilter(f: string): Promise<void>;
 	moveCard(path: string, key: string, from: Group, to: Group): Promise<void>;
 	// Parts not in files of their own yet (SPLIT_PLAN.md steps 19 to 23).
-	closePopovers(focus?: boolean): void;
-	popover(el: HTMLElement, key: string, cls: string, label: string): HTMLElement;
 	properties(): { key: string; type: PropertyType; count: number }[];
 }

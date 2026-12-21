@@ -4,7 +4,7 @@
  * themselves are read from the metadata cache, so the table follows them as they change.
  */
 import {
-	type App, Component, type TFolder, Menu, Notice, openSelectMenu, type PropertyType, Segments, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, setIcon, setTooltip, stringifyYaml,
+	type App, Component, type TFolder, Menu, Notice, type PropertyType, Segments, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, setIcon, setTooltip, stringifyYaml,
 } from '@reedlight/api';
 import {
 	type Base, type Result, type ViewSpec, type Group, linesOf, layoutOf, movedValue, propertyId,
@@ -19,6 +19,7 @@ import type { BodyContext } from './body-context';
 import { CellEditor } from './cell-editor';
 import { FilterEditor } from './filter-editor';
 import { sortEditor, toggleSorts } from './sort-editor';
+import { closePopovers, placePopovers } from './popover';
 import { board } from './board';
 
 /** Where a database's settings come from and go: its `.base` file, or a ```base block in a note. */
@@ -116,7 +117,7 @@ export class DatabaseBody extends Component implements BodyContext {
 			if (!t?.closest) return;
 			const own = t.closest('.database-popover, [data-focus-key="filter"], [data-focus-key="sort"]');
 			if ((own && this.owns(own)) || t.closest('.menu, .suggestion-container, .modal-container, .modal-bg')) return;
-			this.closePopovers(false);
+			closePopovers(this, false);
 		}, true);
 		// The keyboard gone elsewhere (Tab out, ↑ to the text) folds an open Filter or Sort drop-down, as a press outside
 		// does. Looked at once focus has landed: drawing again moves it within the drop-down, and a menu, or
@@ -128,7 +129,7 @@ export class DatabaseBody extends Component implements BodyContext {
 				const at = document.activeElement as HTMLElement | null;
 				if (!at || at === document.body || at.closest('.menu, .suggestion-container, .modal-container')) return;
 				if (this.owns(at) && at.closest('.database-popover, [data-focus-key="filter"], [data-focus-key="sort"]')) return;
-				this.closePopovers(false);
+				closePopovers(this, false);
 			}, 0);
 		});
 		this.registerEvent(cache.on('changed', () => this.redraw()));
@@ -313,7 +314,7 @@ export class DatabaseBody extends Component implements BodyContext {
 		this.toolbarKeys(bar);
 		this.filters.filterEditor(el);
 		sortEditor(this, el);
-		this.placePopovers();
+		placePopovers(this);
 	}
 
 	/** Show the base's view `i`, with all its groups open. */
@@ -323,86 +324,6 @@ export class DatabaseBody extends Component implements BodyContext {
 		this.viewIndex = i;
 		this.collapsed.clear();
 		this.render();
-	}
-
-	/** Close the Filter or Sort drop-down, and give the keyboard back to its button. */
-	closePopovers(focus = true): void {
-		const was = this.filtersOpen ? 'filter' : this.sortsOpen ? 'sort' : null;
-		if (!was) return;
-		this.filtersOpen = false;
-		this.sortsOpen = false;
-		this.render();
-		if (focus) this.find(`[data-focus-key="${was}"]`)?.focus();
-	}
-
-	/**
-	 * A drop-down under the button `key` (filter, sort). Escape closes it. Its rows are a grid: ← → move between a
-	 * row's fields (from a text field's ends), ↑ ↓ between rows (a number, a date or a field's suggestions keep
-	 * them), ↑ from the first row goes back to its button and ↓ from the foot folds it and goes on into the notes.
-	 * Enter or Space opens a choice's list.
-	 */
-	popover(el: HTMLElement, key: string, cls: string, label: string): HTMLElement {
-		const pop = el.createDiv({ cls: `database-filters database-popover ${cls}`, attr: { role: 'dialog', 'aria-label': label, 'data-for': key } });
-		pop.addEventListener('keydown', (e) => {
-			if (e.defaultPrevented) return;
-			if (e.key === 'Escape') {
-				e.preventDefault();
-				e.stopPropagation();
-				this.closePopovers();
-				return;
-			}
-			if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-			const t = e.target as HTMLElement;
-			if (t instanceof HTMLSelectElement && (e.key === 'Enter' || e.key === ' ')) {
-				e.preventDefault();
-				// The app's own list (a touch screen keeps the system's picker, as every drop-down does there).
-				if (document.body.hasClass('is-touch')) { try { t.showPicker(); } catch { /* not offered here */ } } else openSelectMenu(t);
-				return;
-			}
-			const row = t.closest<HTMLElement>('.database-filter, .database-filter-foot');
-			if (!row || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
-			const fields = (r: Element) => [...r.querySelectorAll<HTMLElement>('select, input, button')].filter((x) => !(x as HTMLButtonElement).disabled && x.offsetParent !== null);
-			const here = fields(row);
-			const i = here.indexOf(t);
-			const input = t instanceof HTMLInputElement ? t : null;
-			if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-				const left = e.key === 'ArrowLeft';
-				// A date's own parts, and a caret with text still to cross, keep the keys.
-				if (input?.type === 'date') return;
-				if (input && input.selectionStart !== null && (left ? input.selectionStart > 0 || input.selectionEnd! > 0 : input.selectionEnd! < input.value.length)) return;
-				const next = here[i + (left ? -1 : 1)];
-				e.preventDefault();
-				next?.focus();
-				return;
-			}
-			// ↑ ↓ step a number or a date, and open a field's suggestions.
-			if (input && (input.type !== 'text' || input.hasAttribute('list'))) return;
-			const rows = [...pop.querySelectorAll<HTMLElement>(':scope > .database-filter, :scope > .database-filter-foot')];
-			const to = rows[rows.indexOf(row) + (e.key === 'ArrowUp' ? -1 : 1)];
-			e.preventDefault();
-			if (!to) {
-				if (e.key === 'ArrowUp') { this.find(`[data-focus-key="${key}"]`)?.focus(); return; }
-				// ↓ from the foot (Add filter, Then by…): done here, so folded and on into the notes.
-				this.closePopovers(false);
-				if (!this.focusContent()) this.leave(true);
-				return;
-			}
-			const there = fields(to);
-			there[Math.min(Math.max(i, 0), there.length - 1)]?.focus();
-		});
-		return pop;
-	}
-
-	/** Each drop-down just under its button, inside the database's width. */
-	private placePopovers(): void {
-		const host = this.contentEl.getBoundingClientRect();
-		for (const pop of this.contentEl.querySelectorAll<HTMLElement>(':scope > .database-popover')) {
-			const b = this.find(`[data-focus-key="${pop.dataset.for}"]`);
-			if (!b) continue;
-			const r = b.getBoundingClientRect();
-			pop.style.top = `${r.bottom - host.top + this.contentEl.scrollTop + 4}px`;
-			pop.style.left = `${Math.max(8, Math.min(r.left - host.left, host.width - pop.offsetWidth - 8))}px`;
-		}
 	}
 
 	/**
