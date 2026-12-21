@@ -11,6 +11,7 @@ import {
 
 import { noteActions } from './actions';
 import { FocusMemory } from './focus-memory';
+import { buildJetty } from './build';
 import { empty, row, section } from './planks/common';
 import { DEFAULT_JETTY_SIDEBAR_WIDTH, type JettyDock, clampSidebarWidth, parseJettyDock } from './sidebars-model';
 import { appendMarked, renderTree, revealInList } from './render';
@@ -87,15 +88,26 @@ export class Jetty {
 	private detach: (() => void)[] = [];
 
 	constructor(readonly app: App) {
-		const container = document.querySelector<HTMLElement>('.app-container')!;
+		const parts = buildJetty();
+		const container = parts.containerEl;
 		this.containerEl = container;
-		this.handleEl = createDiv({ cls: 'jetty-handle' });
-		const handleBtn = this.handleEl.createEl('button', { cls: 'jetty-handle-button', attr: { type: 'button', 'data-jetty-key': 'handle' } });
-		this.handleIconEl = handleBtn.createSpan({ cls: 'jetty-handle-icon' });
-		setIcon(this.handleIconEl, 'chevron-down');
-		handleBtn.createSpan({ text: 'Jetty' });
-		// Its key beside the word, so it is learnt by looking (the label already says it to a screen reader).
-		const handleKeyEl = handleBtn.createEl('kbd', { cls: 'jetty-handle-key keycap', attr: { 'aria-hidden': 'true' } });
+		this.handleEl = parts.handleEl;
+		this.handleIconEl = parts.handleIconEl;
+		this.railEl = parts.railEl;
+		this.railBtn = parts.railBtn;
+		this.railTabsEl = parts.railTabsEl;
+		this.el = parts.el;
+		this.prefixEl = parts.prefixEl;
+		this.inputEl = parts.inputEl;
+		this.dockBtn = parts.dockBtn;
+		this.modeBtn = parts.modeBtn;
+		this.closeBtn = parts.closeBtn;
+		this.tabsEl = parts.tabsEl;
+		this.resultsEl = parts.resultsEl;
+		this.plankEl = parts.plankEl;
+		this.resizeEl = parts.resizeEl;
+		this.liveEl = parts.liveEl;
+		const { handleBtn, handleKeyEl } = parts;
 		const syncHandleTitle = () => {
 			const k = this.shortcutText();
 			handleBtn.title = k ? `Open or close the Jetty (${k})` : 'Open or close the Jetty';
@@ -125,10 +137,6 @@ export class Jetty {
 			if (handleBtn.getClientRects().length) { e.preventDefault(); handleBtn.focus(); }
 		});
 
-		this.railEl = createDiv({ cls: 'jetty-sidebar-rail', attr: { hidden: '' } });
-		const railTop = this.railEl.createDiv({ cls: 'jetty-sidebar-rail-top' });
-		this.railBtn = railTop.createEl('button', { cls: 'clickable-icon jetty-sidebar-rail-btn', attr: { type: 'button', 'aria-label': 'Expand Jetty sidebar', title: 'Expand Jetty sidebar' } });
-		setIcon(this.railBtn, 'panel-left');
 		this.railBtn.addEventListener('click', () => this.open());
 		this.railEl.addEventListener('keydown', (e) => this.railKeys(e));
 		// ← (→ on the right) past the end of the tab bar beside the folded sidebar: to the strip's plank.
@@ -147,41 +155,18 @@ export class Jetty {
 			e.preventDefault();
 			this.focusRail();
 		});
-		// Below it, a button for each plank: one opens the sidebar at its plank.
-		this.railTabsEl = this.railEl.createDiv({ cls: 'jetty-sidebar-rail-tabs', attr: { role: 'toolbar', 'aria-label': 'Planks', 'aria-orientation': 'vertical' } });
 
-		this.el = createDiv({ cls: 'jetty', attr: { role: 'dialog', 'aria-label': 'Jetty', hidden: '' } });
-		const head = this.el.createDiv({ cls: 'jetty-head' });
-		this.prefixEl = head.createEl('button', { cls: 'jetty-prefix', attr: { type: 'button', 'aria-label': 'Choose search mode', 'aria-haspopup': 'menu' } });
 		this.prefixEl.addEventListener('click', () => this.showPrefixMenu());
-		this.inputEl = head.createEl('input', {
-			cls: 'jetty-input',
-			attr: {
-				type: 'text', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'jetty-results', 'aria-autocomplete': 'list',
-				spellcheck: 'false', autocomplete: 'off',
-			},
-		});
-		const headControls = head.createDiv({ cls: 'jetty-head-controls' });
-		this.dockBtn = headControls.createEl('button', { cls: 'clickable-icon jetty-dock', attr: { type: 'button', 'aria-haspopup': 'menu' } });
 		this.dockBtn.addEventListener('click', () => this.showDockMenu());
-		this.modeBtn = headControls.createEl('button', { cls: 'clickable-icon jetty-mode', attr: { type: 'button' } });
 		this.modeBtn.addEventListener('click', () => this.toggleMode());
-		this.closeBtn = headControls.createEl('button', { cls: 'clickable-icon jetty-close', attr: { type: 'button', 'aria-label': 'Close the Jetty (Esc)' } });
-		setIcon(this.closeBtn, 'x');
 		this.closeBtn.addEventListener('click', () => this.close(true));
 
-		this.tabsEl = this.el.createDiv({ cls: 'jetty-tabs', attr: { role: 'tablist', 'aria-label': 'Planks' } });
 		this.tabsEl.addEventListener('scroll', () => this.updateTabsOverflow(), { passive: true });
 		const onResize = () => this.updateTabsOverflow();
 		window.addEventListener('resize', onResize);
 		this.detach.push(() => window.removeEventListener('resize', onResize));
-		const body = this.el.createDiv({ cls: 'jetty-body' });
-		this.resultsEl = body.createDiv({ cls: 'jetty-results', attr: { id: 'jetty-results', role: 'listbox', 'aria-label': 'Results', tabindex: '-1', hidden: '' } });
-		this.plankEl = body.createDiv({ cls: 'jetty-plank', attr: { role: 'tabpanel', tabindex: '-1' } });
 		this.resultsEl.addEventListener('scroll', () => this.updateScrollFade(this.resultsEl), { passive: true });
 		this.plankEl.addEventListener('scroll', () => this.updateScrollFade(this.plankEl), { passive: true });
-		this.resizeEl = this.el.createDiv({ cls: 'jetty-resize', attr: { role: 'separator', tabindex: '0', 'aria-orientation': 'horizontal', 'aria-label': 'Jetty height', 'aria-valuemin': '20', 'aria-valuemax': '80' } });
-		this.liveEl = this.el.createDiv({ cls: 'sr-only', attr: { 'aria-live': 'polite', role: 'status' } });
 
 		container.prepend(this.handleEl, this.el);
 		container.addClass('has-jetty');
