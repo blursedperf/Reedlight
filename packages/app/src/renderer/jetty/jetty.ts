@@ -6,14 +6,15 @@
 import type { EditorView } from '@codemirror/view';
 import {
 	type App, type JettyPlank, type JettyPlankUI, type OpenWhere, type SearchResult,
-	DEFAULT_CONFIG, MarkdownView, Menu, Notice, Platform, TFile, clampHeight, contextPlank, formatHotkey, groupResults, isPluginPrefix, mergeResults, parsePrefix, pointerMoved, setIcon, setTooltip, topModal,
+	MarkdownView, Menu, Notice, Platform, TFile, contextPlank, formatHotkey, groupResults, isPluginPrefix, mergeResults, parsePrefix, pointerMoved, setIcon, setTooltip, topModal,
 } from '@reedlight/api';
 
 import { noteActions } from './actions';
 import { FocusMemory } from './focus-memory';
 import { buildJetty } from './build';
+import { applyHeight, applySidebarWidth, resize, resizeKeys, startResize, syncScrollFades, updateScrollFade } from './sizing';
 import { empty, row, section } from './planks/common';
-import { DEFAULT_JETTY_SIDEBAR_WIDTH, type JettyDock, clampSidebarWidth, parseJettyDock } from './sidebars-model';
+import { type JettyDock, parseJettyDock } from './sidebars-model';
 import { appendMarked, renderTree, revealInList } from './render';
 import { findPlankFocus, plankItems, plankStep } from './plank-keys';
 
@@ -49,10 +50,10 @@ export class Jetty {
 	private modeBtn: HTMLElement;
 	private closeBtn: HTMLElement;
 	private tabsEl: HTMLElement;
-	private resultsEl: HTMLElement;
-	private plankEl: HTMLElement;
+	resultsEl: HTMLElement;
+	plankEl: HTMLElement;
 	private liveEl: HTMLElement;
-	private resizeEl: HTMLElement;
+	resizeEl: HTMLElement;
 
 	/** Optional callbacks used by the pinned-plank sidebars manager (sidebars.ts). */
 	onPlankRefresh: (() => void) | null = null;
@@ -165,17 +166,17 @@ export class Jetty {
 		const onResize = () => this.updateTabsOverflow();
 		window.addEventListener('resize', onResize);
 		this.detach.push(() => window.removeEventListener('resize', onResize));
-		this.resultsEl.addEventListener('scroll', () => this.updateScrollFade(this.resultsEl), { passive: true });
-		this.plankEl.addEventListener('scroll', () => this.updateScrollFade(this.plankEl), { passive: true });
+		this.resultsEl.addEventListener('scroll', () => updateScrollFade(this, this.resultsEl), { passive: true });
+		this.plankEl.addEventListener('scroll', () => updateScrollFade(this, this.plankEl), { passive: true });
 
 		container.prepend(this.handleEl, this.el);
 		container.addClass('has-jetty');
 		this.plankId = String(app.config.jettyPlank || 'core:outline');
 		this.applyMode();
 		this.applyDock();
-		this.applyHeight();
+		applyHeight(this);
 		this.applyWidth();
-		this.applySidebarWidth();
+		applySidebarWidth(this);
 
 		this.inputEl.addEventListener('input', () => {
 			if (this.allActions) {
@@ -197,8 +198,8 @@ export class Jetty {
 			if (i >= 0) this.lastPlankRow = i;
 		});
 		this.el.addEventListener('focusout', () => window.setTimeout(() => this.onFocusOut(), 0));
-		this.resizeEl.addEventListener('pointerdown', (e) => this.startResize(e));
-		this.resizeEl.addEventListener('keydown', (e) => this.resizeKeys(e));
+		this.resizeEl.addEventListener('pointerdown', (e) => startResize(this, e));
+		this.resizeEl.addEventListener('keydown', (e) => resizeKeys(this, e));
 		document.addEventListener('mousedown', this.onOutsideMouseDown, true);
 		this.detach.push(() => document.removeEventListener('mousedown', this.onOutsideMouseDown, true));
 		this.describePrefixes();
@@ -486,8 +487,8 @@ export class Jetty {
 			this.resizeEl.setAttribute('aria-valuemax', '80');
 		}
 		this.syncSidebarRail();
-		this.applySidebarWidth();
-		this.syncScrollFades();
+		applySidebarWidth(this);
+		syncScrollFades(this);
 		this.onDockChange?.(dock);
 	}
 
@@ -562,41 +563,7 @@ export class Jetty {
 	}
 
 	/** Change the height by `delta` (top tray) or width by `delta * 600` px (sidebar). */
-	resize(delta: number): void {
-		if (this.isSidebar) {
-			const w = clampSidebarWidth(Number(this.app.config.jettySidebarWidth || DEFAULT_JETTY_SIDEBAR_WIDTH) + delta * 600, DEFAULT_JETTY_SIDEBAR_WIDTH);
-			void this.app.setConfig('jettySidebarWidth', w);
-			this.applySidebarWidth(w);
-			return;
-		}
-		const h = clampHeight(Number(this.app.config.jettyHeight || DEFAULT_CONFIG.jettyHeight) + delta);
-		void this.app.setConfig('jettyHeight', h);
-		this.applyHeight(h);
-	}
-
-	private applyHeight(h = clampHeight(Number(this.app.config.jettyHeight || DEFAULT_CONFIG.jettyHeight))): void {
-		this.el.style.setProperty('--jetty-height', `${Math.round(h * 100)}vh`);
-		if (!this.isSidebar) this.resizeEl.setAttribute('aria-valuenow', String(Math.round(h * 100)));
-		this.syncScrollFades();
-	}
-
-	private applySidebarWidth(w = clampSidebarWidth(this.app.config.jettySidebarWidth, DEFAULT_JETTY_SIDEBAR_WIDTH)): void {
-		this.el.style.setProperty('--jetty-sidebar-width', `${w}px`);
-		if (this.isSidebar) this.resizeEl.setAttribute('aria-valuenow', String(w));
-		this.syncScrollFades();
-	}
-
-	private updateScrollFade(el: HTMLElement): void {
-		const more = !el.hasAttribute('hidden') && el.scrollHeight - el.scrollTop - el.clientHeight > 4;
-		el.toggleClass('has-more-below', more);
-	}
-
-	private syncScrollFades(): void {
-		requestAnimationFrame(() => {
-			this.updateScrollFade(this.resultsEl);
-			this.updateScrollFade(this.plankEl);
-		});
-	}
+	resize(delta: number): void { resize(this, delta); }
 
 	/** Open a menu of search prefixes at the prefix pill, for mouse discoverability. */
 	private showPrefixMenu(): void {
@@ -631,77 +598,6 @@ export class Jetty {
 		const r = this.prefixEl.getBoundingClientRect();
 		menu.onHide(() => { if (this.opened && !this.el.contains(document.activeElement)) this.focusZone('input'); });
 		menu.showAtPosition({ x: r.left, y: r.bottom + 2 });
-	}
-
-	/**
-	 * The keyboard on the resize edge: the arrows across it make the Jetty bigger or smaller (Shift, in bigger steps);
-	 * the height at the top, the width as a sidebar.
-	 */
-	private resizeKeys(e: KeyboardEvent): void {
-		if (e.altKey || e.ctrlKey || e.metaKey) return;
-		if (this.isSidebar) {
-			const grow = this.dock === 'left' ? 'ArrowRight' : 'ArrowLeft', shrink = this.dock === 'left' ? 'ArrowLeft' : 'ArrowRight';
-			if (e.key !== grow && e.key !== shrink) return;
-			e.preventDefault();
-			const step = (e.shiftKey ? 64 : 16) * (e.key === grow ? 1 : -1);
-			const w = clampSidebarWidth((this.el.getBoundingClientRect().width || this.app.config.jettySidebarWidth) + step, DEFAULT_JETTY_SIDEBAR_WIDTH);
-			this.applySidebarWidth(w);
-			void this.app.setConfig('jettySidebarWidth', w);
-			this.app.workspace.trigger('resize');
-			return;
-		}
-		if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-		e.preventDefault();
-		const h = clampHeight(Number(this.app.config.jettyHeight || DEFAULT_CONFIG.jettyHeight) + (e.shiftKey ? 0.1 : 0.03) * (e.key === 'ArrowDown' ? 1 : -1));
-		this.applyHeight(h);
-		void this.app.setConfig('jettyHeight', h);
-	}
-
-	private startResize(e: PointerEvent): void {
-		if (e.pointerType === 'mouse' && e.button !== 0) return;
-		e.preventDefault();
-		e.stopPropagation();
-		try { this.resizeEl.setPointerCapture(e.pointerId); } catch { /* synthetic event */ }
-		const rect = this.el.getBoundingClientRect();
-		if (this.isSidebar) {
-			const dock = this.dock;
-			let w = clampSidebarWidth(rect.width || this.app.config.jettySidebarWidth, DEFAULT_JETTY_SIDEBAR_WIDTH);
-			const move = (ev: PointerEvent) => {
-				w = clampSidebarWidth(dock === 'left' ? ev.clientX - rect.left : rect.right - ev.clientX, DEFAULT_JETTY_SIDEBAR_WIDTH);
-				this.applySidebarWidth(w);
-				this.app.workspace.trigger('resize');
-			};
-			const up = () => {
-				try { this.resizeEl.releasePointerCapture(e.pointerId); } catch { /* synthetic event */ }
-				window.removeEventListener('pointermove', move);
-				window.removeEventListener('pointerup', up);
-				window.removeEventListener('pointercancel', up);
-				this.resizeEl.removeClass('is-dragging');
-				document.body.removeClass('is-resizing');
-				void this.app.setConfig('jettySidebarWidth', w);
-				this.app.workspace.trigger('resize');
-			};
-			this.resizeEl.addClass('is-dragging');
-			document.body.addClass('is-resizing');
-			window.addEventListener('pointermove', move);
-			window.addEventListener('pointerup', up);
-			window.addEventListener('pointercancel', up);
-			return;
-		}
-		const top = rect.top;
-		let h = Number(this.app.config.jettyHeight || DEFAULT_CONFIG.jettyHeight);
-		const move = (ev: PointerEvent) => { h = clampHeight((ev.clientY - top) / window.innerHeight); this.applyHeight(h); };
-		const up = () => {
-			window.removeEventListener('pointermove', move);
-			window.removeEventListener('pointerup', up);
-			window.removeEventListener('pointercancel', up);
-			document.body.removeClass('is-resizing-jetty');
-			void this.app.setConfig('jettyHeight', h);
-		};
-		document.body.addClass('is-resizing-jetty');
-		window.addEventListener('pointermove', move);
-		window.addEventListener('pointerup', up);
-		window.addEventListener('pointercancel', up);
 	}
 
 	// -----------------------------------------------------------------------------------------------
@@ -899,10 +795,10 @@ export class Jetty {
 			};
 			return Promise.resolve(plank.render(this.plankEl, { focus: this.plankFocus, ui }))
 				.catch(() => console.error(`Jetty plank ${plank.id} failed`))
-				.finally(() => this.syncScrollFades());
+				.finally(() => syncScrollFades(this));
 		} catch {
 			console.error(`Jetty plank ${plank.id} failed`);
-			this.syncScrollFades();
+			syncScrollFades(this);
 			return Promise.resolve();
 		}
 	}
@@ -1046,7 +942,7 @@ export class Jetty {
 		if (!this.items.length) this.resultsEl.createDiv({ cls: 'jetty-empty', text: this.emptyText(prefix) });
 		this.resultsEl.scrollTop = 0;
 		this.select(0, false); // the first row is in view: no need to make the browser lay out to scroll
-		this.syncScrollFades();
+		syncScrollFades(this);
 		const n = this.items.length;
 		this.liveEl.setText(n ? `${n} result${n === 1 ? '' : 's'}` : this.emptyText(prefix));
 	}
@@ -1186,7 +1082,7 @@ export class Jetty {
 		head.createSpan({ cls: 'jetty-group-more', text: '← back' });
 		list.forEach((a, i) => this.renderOption(group, i, a.title, undefined, a.icon));
 		this.select(0);
-		this.syncScrollFades();
+		syncScrollFades(this);
 		this.liveEl.setText(`${title}: ${list.length} actions`);
 	}
 
