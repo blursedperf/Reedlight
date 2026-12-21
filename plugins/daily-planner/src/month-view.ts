@@ -5,6 +5,7 @@ import { dragItem, dropTarget } from './drag';
 import { plainTaskText } from './parser';
 import { calendarKeys } from './mini-calendar';
 import type { PlannerContext } from './planner-context';
+import { movable, moveTo } from './task-row';
 import type { PlannerItem } from './store';
 
 export function drawMonth(ctx: PlannerContext, parent: HTMLElement, today: string): void {
@@ -63,7 +64,7 @@ export function drawMonth(ctx: PlannerContext, parent: HTMLElement, today: strin
 		];
 		// A task or block dropped on a day moves to it, keeping its time; the days of the months either side take
 		// drops too, and holding over Previous or Next turns to another month.
-		if (!summary.locked) dropTarget(box, { accepts: (item) => ctx.movable(item) && item.date !== cell.iso, drop: (_e, item) => ctx.moveTo(item, { date: cell.iso }) });
+		if (!summary.locked) dropTarget(box, { accepts: (item) => movable(ctx, item) && item.date !== cell.iso, drop: (_e, item) => moveTo(ctx, item, { date: cell.iso }) });
 
 		// Compact dots shown on narrow panes (< 560px) where text previews cannot fit.
 		if (summary.file || previews.length > 0) {

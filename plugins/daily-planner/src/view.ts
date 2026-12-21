@@ -2,7 +2,7 @@
  * Daily Planner workspace tab (ItemView): Day timeline + tasks + notes preview, Week planner grid,
  * and Month calendar overview. Every edit writes directly to plain Markdown daily notes (or source trove notes).
  */
-import { ItemView, Notice, type ViewStateResult, WorkspaceLeaf, createTaskBox, setIcon, setTooltip, taskState } from '@reedlight/api';
+import { ItemView, Notice, type ViewStateResult, WorkspaceLeaf, setIcon, setTooltip } from '@reedlight/api';
 import {
 	addDays,
 	addMonths,
@@ -17,17 +17,17 @@ import {
 	timeToMinutes,
 	weekDates,
 } from './dates';
-import { type PlannerTask, type TimeBlock, plainTaskText } from './parser';
+import { type TimeBlock, plainTaskText } from './parser';
 import type DailyPlannerPlugin from './main';
 import { dragItem, dropTarget, turnPageOnHold } from './drag';
-import { itemKey } from './task-row';
+import { drawTaskRow, draggable, itemKey, keyMoveTo, movable, moveTo, taskBox } from './task-row';
 import { formatDuration, layoutBlocks } from './timeline';
 import type { PlannerContext } from './planner-context';
 import { drawNotesCard } from './notes-card';
 import { drawMonth } from './month-view';
 import { drawWeek } from './week-view';
 import { drawMiniCalendar } from './mini-calendar';
-import type { PlannerDrop, PlannerItem } from './store';
+import type { PlannerItem } from './store';
 
 export const VIEW_TYPE_DAILY_PLANNER = 'daily-planner-view';
 export type PlannerViewMode = 'day' | 'week' | 'month';
@@ -263,89 +263,6 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 		open.dataset.dpKey = 'open-note';
 	}
 
-	/* ----------------------------------------------------------------------- Task boxes */
-
-	/**
-	 * A task's box, as notes draw it, for every state ([ ], [x], [/], [-], [>] and the rest); a click, or Space on it,
-	 * moves it on to the next state as notes do. `focusable` false leaves the Tab stop to what holds it (a time block).
-	 */
-	taskBox(parent: HTMLElement, mark: string, path: string, line: number, raw: string, focusable = true): HTMLElement {
-		const box = parent.appendChild(createTaskBox(mark, 'task-list-item-checkbox dp-checkbox'));
-		box.tabIndex = focusable ? 0 : -1;
-		box.setAttribute('aria-roledescription', 'task');
-		box.title = `${taskState(mark).name}: click for the next state`;
-		const cycle = () => { void this.plugin.store.cycleTask(path, line, raw).then(() => this.plugin.refreshAll()); };
-		box.addEventListener('mousedown', (e) => e.preventDefault());
-		box.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); cycle(); });
-		box.addEventListener('keydown', (e) => {
-			if ((e.key !== ' ' && e.key !== 'Enter') || e.altKey || e.ctrlKey || e.metaKey) return;
-			e.preventDefault();
-			e.stopPropagation();
-			if (!e.repeat) cycle();
-		});
-		return box;
-	}
-
-	/* ----------------------------------------------------------------------- Dragging */
-
-	/** Whether `item` can be dragged anywhere: its note is there and not locked. */
-	movable(item: PlannerItem): boolean {
-		return this.plugin.store.canMove(item);
-	}
-
-	/**
-	 * Let a task's row (and its text, where a drag usually starts) be dragged, unless its note is locked; and moved by
-	 * the keyboard from `text` (see keyMoves). `order` is the list it can be reordered in (Day's tasks).
-	 */
-	draggable(row: HTMLElement, text: HTMLElement, item: PlannerItem, words: string, order?: PlannerTask[]): void {
-		if (!this.movable(item)) return;
-		dragItem(row, item, plainTaskText(words));
-		text.draggable = true;
-		this.keyMoves(row, text, item, words, order);
-	}
-
-	/**
-	 * The keyboard's drag, on an item with the keyboard on `text`: ⌥← ⌥→ a day earlier or later; ⌥↑ ⌥↓ up or down
-	 * its list (`order`, Day's tasks), else a week (Week). On the schedule a block has its own, for its times.
-	 */
-	private keyMoves(row: HTMLElement, text: HTMLElement, item: PlannerItem, words: string, order?: PlannerTask[]): void {
-		const key = itemKey(item, words);
-		text.dataset.dpKey = key;
-		row.addEventListener('keydown', (e) => {
-			if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-			const days = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
-			const up = e.key === 'ArrowUp', down = e.key === 'ArrowDown';
-			if (!days && !up && !down) return;
-			e.preventDefault();
-			e.stopPropagation();
-			if (days) { this.keyMoveTo(item, { date: addDays(item.date, days) }, key); return; }
-			if (order && item.kind === 'task') {
-				const i = order.findIndex((t) => t.path === item.task.path && t.line === item.task.line);
-				const near = order[i + (up ? -1 : 1)];
-				if (i < 0 || !near) return;
-				this.keyMoveTo(item, up ? { date: item.date, before: near } : { date: item.date, after: near }, key);
-				return;
-			}
-			if (this.mode !== 'day') this.keyMoveTo(item, { date: addDays(item.date, up ? -7 : 7) }, key);
-		});
-	}
-
-	/** Move an item from the keyboard, keeping the keyboard on it where it is still shown, and saying where it went. */
-	private keyMoveTo(item: PlannerItem, to: PlannerDrop, key: string): void {
-		void this.plugin.store.moveItem(item, to).then((moved) => {
-			if (!moved) return;
-			const away = this.mode === 'day' && to.date !== this.selectedDate;
-			if (!away) this.focusNext = key;
-			else new Notice(`Moved to ${relativeDayLabel(to.date, isoDate())}.`);
-			this.plugin.refreshAll();
-		});
-	}
-
-	/** Move a dropped item and draw the planner again. */
-	moveTo(item: PlannerItem, to: PlannerDrop): void {
-		void this.plugin.store.moveItem(item, to).then((moved) => { if (moved) this.plugin.refreshAll(); });
-	}
-
 	/* ----------------------------------------------------------------------- Day view */
 
 	private renderDayView(parent: HTMLElement, today: string): void {
@@ -564,7 +481,7 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 			};
 			const lengthOf = (item: PlannerItem) => (item.kind === 'block' ? item.block.endMin - item.block.startMin : this.plugin.settings.defaultBlockMinutes);
 			dropTarget(timeline, {
-				accepts: (item) => this.movable(item) && (item.kind === 'block' || item.task.fromDailyNote),
+				accepts: (item) => movable(this, item) && (item.kind === 'block' || item.task.fromDailyNote),
 				over: (e, item) => {
 					const length = lengthOf(item);
 					const at = minuteAt(e, length);
@@ -575,7 +492,7 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 					ghost.setText(`${minutesToTime(at)}–${minutesToTime(Math.min(24 * 60 - 1, at + length))}`);
 				},
 				leave: () => layer.querySelector('.dp-drop-ghost')?.remove(),
-				drop: (e, item) => { this.moveTo(item, { date: this.selectedDate, start: minuteAt(e, lengthOf(item)) }); },
+				drop: (e, item) => { moveTo(this, item, { date: this.selectedDate, start: minuteAt(e, lengthOf(item)) }); },
 			});
 		}
 		const visibleBlocks = blocks.filter((b) => b.endMin > startMin && b.startMin < endMin);
@@ -608,7 +525,7 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 
 			if (block.isTask) {
 				// Not a Tab stop of its own: the block is (Space on it moves it on a state).
-				this.taskBox(el, block.mark, block.path, block.line, block.raw, false);
+				taskBox(this, el, block.mark, block.path, block.line, block.raw, false);
 			}
 
 			const info = el.createDiv({ cls: 'dp-block-info' });
@@ -674,13 +591,13 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 				if (!step && !days) return;
 				e.preventDefault();
 				e.stopImmediatePropagation();
-				if (days) { if (!e.shiftKey) this.keyMoveTo(blockItem, { date: addDays(this.selectedDate, days) }, key); return; }
+				if (days) { if (!e.shiftKey) keyMoveTo(this, blockItem, { date: addDays(this.selectedDate, days) }, key); return; }
 				if (e.shiftKey) {
 					const end = Math.max(block.startMin + 15, Math.min(24 * 60 - 1, block.endMin + step));
 					this.focusNext = key;
 					void this.plugin.store.retimeBlock(block, block.startMin, end).then((changed) => { if (changed) this.plugin.refreshAll(); });
 				} else {
-					this.keyMoveTo(blockItem, { date: this.selectedDate, start: block.startMin + step }, key);
+					keyMoveTo(this, blockItem, { date: this.selectedDate, start: block.startMin + step }, key);
 				}
 			});
 			el.addEventListener('keydown', (e) => {
@@ -743,10 +660,10 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 	private renderCompactBlockItem(parent: HTMLElement, block: TimeBlock): void {
 		const closed = block.status === 'done' || block.status === 'cancelled';
 		const row = parent.createDiv({ cls: `dp-task-row${closed ? ' is-done' : ''}` });
-		if (block.isTask) this.taskBox(row, block.mark, block.path, block.line, block.raw);
+		if (block.isTask) taskBox(this, row, block.mark, block.path, block.line, block.raw);
 		row.createSpan({ cls: 'dp-time-badge', text: `${block.start}–${block.end}` });
 		const btn = row.createEl('button', { cls: 'dp-task-link', text: plainTaskText(block.text), attr: { type: 'button' } });
-		this.draggable(row, btn, { kind: 'block', block, date: this.selectedDate }, block.text);
+		draggable(this, row, btn, { kind: 'block', block, date: this.selectedDate }, block.text);
 		btn.addEventListener('click', () => { void this.plugin.openFileAtLine(block.path, block.line, 'notes'); });
 	}
 
@@ -810,16 +727,16 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 		// Daily note tasks. Dropped on the card, a task or block goes to the end of this day's tasks (a block leaving the
 		// schedule); dropped on the list, between the tasks where the line shows.
 		const date = this.selectedDate;
-		const takesTask = (item: PlannerItem) => this.movable(item) && (item.kind === 'block' || item.task.fromDailyNote || item.date !== date);
+		const takesTask = (item: PlannerItem) => movable(this, item) && (item.kind === 'block' || item.task.fromDailyNote || item.date !== date);
 		if (!summary.locked) {
 			dropTarget(card, {
 				accepts: takesTask,
-				drop: (_e, item) => this.moveTo(item, { date, start: item.kind === 'block' ? null : undefined }),
+				drop: (_e, item) => moveTo(this, item, { date, start: item.kind === 'block' ? null : undefined }),
 			});
 		}
 		if (summary.dailyTasks.length > 0) {
 			const list = card.createDiv({ cls: 'dp-task-list' });
-			const rows = summary.dailyTasks.map((task) => this.renderTaskRow(list, task, today, false, summary.dailyTasks));
+			const rows = summary.dailyTasks.map((task) => drawTaskRow(this, list, task, today, false, summary.dailyTasks));
 			if (!summary.locked) {
 				/** Where in the list the pointer is: before which row, or after the last. */
 				const slot = (e: DragEvent): number => {
@@ -838,7 +755,7 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 					leave: clear,
 					drop: (e, item) => {
 						const before = summary.dailyTasks[slot(e)];
-						this.moveTo(item, { date, start: item.kind === 'block' ? null : undefined, before: before && before.raw !== (item.kind === 'task' ? item.task.raw : '') ? before : undefined });
+						moveTo(this, item, { date, start: item.kind === 'block' ? null : undefined, before: before && before.raw !== (item.kind === 'task' ? item.task.raw : '') ? before : undefined });
 					},
 				});
 			}
@@ -856,7 +773,7 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 			sub.setAttribute('aria-level', '3');
 			const list = card.createDiv({ cls: 'dp-task-list' });
 			for (const task of summary.troveTasks) {
-				this.renderTaskRow(list, task, today, false);
+				drawTaskRow(this, list, task, today, false);
 			}
 		}
 
@@ -867,53 +784,8 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 			sub.setAttribute('aria-level', '3');
 			const list = card.createDiv({ cls: 'dp-task-list' });
 			for (const task of summary.overdueTasks) {
-				this.renderTaskRow(list, task, today, true);
+				drawTaskRow(this, list, task, today, true);
 			}
 		}
-	}
-
-	private renderTaskRow(parent: HTMLElement, task: PlannerTask, today: string, isOverdue: boolean, order?: PlannerTask[]): HTMLElement {
-		const closed = task.status === 'done' || task.status === 'cancelled';
-		const row = parent.createDiv({ cls: `dp-task-row${closed ? ' is-done' : ''}${isOverdue ? ' is-overdue' : ''} is-p${task.priority}` });
-
-		this.taskBox(row, task.mark, task.path, task.line, task.raw);
-
-		const body = row.createDiv({ cls: 'dp-task-body' });
-		const link = body.createEl('button', {
-			cls: 'dp-task-link',
-			text: plainTaskText(task.text),
-			attr: { type: 'button', title: 'Open in note' },
-		});
-		link.addEventListener('click', () => {
-			void this.plugin.openFileAtLine(task.path, task.line, 'notes');
-		});
-		// Shown on today when overdue, it moves from its due date; otherwise from the day shown.
-		this.draggable(row, link, { kind: 'task', task, date: isOverdue && task.due ? task.due : this.selectedDate }, task.text, order);
-
-		const metaParts: string[] = [];
-		if (!task.fromDailyNote) metaParts.push(task.path.split('/').pop()!.replace(/\.md$/i, ''));
-		if (isOverdue && task.due) metaParts.push(relativeDayLabel(task.due, today));
-		for (const tag of task.tags) metaParts.push(`#${tag}`);
-		if (metaParts.length > 0) {
-			body.createSpan({ cls: 'dp-task-meta', text: metaParts.join(' · ') });
-		}
-
-		// Quick defer-to-tomorrow button for open daily note tasks.
-		if (task.fromDailyNote && !closed) {
-			const tomorrow = addDays(this.selectedDate, 1);
-			const moveBtn = row.createEl('button', {
-				cls: 'dp-icon-btn dp-task-defer',
-				attr: { type: 'button', title: `Move to ${formatShortDate(tomorrow)}`, 'aria-label': `Move to ${formatShortDate(tomorrow)}` },
-			});
-			setIcon(moveBtn, 'arrow-right');
-			moveBtn.addEventListener('click', () => {
-				void this.plugin.store.moveDailyTaskToDate(task, tomorrow).then(() => {
-					new Notice(`Moved task to ${tomorrow}.`);
-					this.plugin.refreshAll();
-				});
-			});
-		}
-
-		return row;
 	}
 }

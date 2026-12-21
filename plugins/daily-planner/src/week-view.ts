@@ -4,6 +4,7 @@ import { dayOfWeek, formatLongDate, parseIsoDate, weekDates } from './dates';
 import { dropTarget } from './drag';
 import { plainTaskText } from './parser';
 import type { PlannerContext } from './planner-context';
+import { draggable, movable, moveTo, taskBox } from './task-row';
 
 const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -44,27 +45,27 @@ export function drawWeek(ctx: PlannerContext, parent: HTMLElement, today: string
 		noteBtn.addEventListener('click', () => { void ctx.plugin.openDailyNote(iso, 'tab'); });
 
 		// A task or block dropped on a day moves to it, keeping its time.
-		if (!summary.locked) dropTarget(col, { accepts: (item) => ctx.movable(item) && item.date !== iso, drop: (_e, item) => ctx.moveTo(item, { date: iso }) });
+		if (!summary.locked) dropTarget(col, { accepts: (item) => movable(ctx, item) && item.date !== iso, drop: (_e, item) => moveTo(ctx, item, { date: iso }) });
 
 		const list = col.createDiv({ cls: 'dp-week-items' });
 		for (const b of summary.blocks) {
 			const closed = b.status === 'done' || b.status === 'cancelled';
 			const item = list.createDiv({ cls: `dp-week-block${closed ? ' is-done' : ''}` });
-			if (b.isTask) ctx.taskBox(item, b.mark, b.path, b.line, b.raw);
+			if (b.isTask) taskBox(ctx, item, b.mark, b.path, b.line, b.raw);
 			const info = item.createDiv({ cls: 'dp-week-item-body' });
 			info.createSpan({ cls: 'dp-week-time', text: b.start });
 			const btn = info.createEl('button', { cls: 'dp-task-link', text: plainTaskText(b.text), attr: { type: 'button' } });
 			btn.addEventListener('click', () => { void ctx.plugin.openFileAtLine(b.path, b.line, 'notes'); });
-			ctx.draggable(item, btn, { kind: 'block', block: b, date: iso }, b.text);
+			draggable(ctx, item, btn, { kind: 'block', block: b, date: iso }, b.text);
 		}
 
 		for (const t of [...summary.dailyTasks, ...summary.troveTasks]) {
 			const closed = t.status === 'done' || t.status === 'cancelled';
 			const item = list.createDiv({ cls: `dp-week-task${closed ? ' is-done' : ''}` });
-			ctx.taskBox(item, t.mark, t.path, t.line, t.raw);
+			taskBox(ctx, item, t.mark, t.path, t.line, t.raw);
 			const btn = item.createEl('button', { cls: 'dp-task-link', text: plainTaskText(t.text), attr: { type: 'button' } });
 			btn.addEventListener('click', () => { void ctx.plugin.openFileAtLine(t.path, t.line, 'notes'); });
-			ctx.draggable(item, btn, { kind: 'task', task: t, date: iso }, t.text);
+			draggable(ctx, item, btn, { kind: 'task', task: t, date: iso }, t.text);
 		}
 
 		if (!summary.locked) {

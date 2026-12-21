@@ -4,8 +4,6 @@
  */
 import type { App } from '@reedlight/api';
 import type DailyPlannerPlugin from './main';
-import type { PlannerTask } from './parser';
-import type { PlannerDrop, PlannerItem } from './store';
 import type { PlannerViewMode } from './view';
 
 export interface PlannerContext {
@@ -22,9 +20,4 @@ export interface PlannerContext {
 	render(): void;
 	setDate(iso: string, redraw?: boolean): void;
 	setMode(mode: PlannerViewMode, redraw?: boolean): void;
-	// Tasks and blocks drawn as rows (these leave the tab for task-row.ts later, SPLIT_PLAN.md step 10).
-	taskBox(parent: HTMLElement, mark: string, path: string, line: number, raw: string, focusable?: boolean): HTMLElement;
-	movable(item: PlannerItem): boolean;
-	draggable(row: HTMLElement, text: HTMLElement, item: PlannerItem, words: string, order?: PlannerTask[]): void;
-	moveTo(item: PlannerItem, to: PlannerDrop): void;
 }
