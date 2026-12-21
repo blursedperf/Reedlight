@@ -25,6 +25,7 @@ import type DailyPlannerPlugin from './main';
 import { dragItem, dropTarget, turnPageOnHold } from './drag';
 import { itemKey } from './task-row';
 import { formatDuration, layoutBlocks } from './timeline';
+import type { PlannerContext } from './planner-context';
 import type { PlannerDrop, PlannerItem } from './store';
 
 export const VIEW_TYPE_DAILY_PLANNER = 'daily-planner-view';
@@ -37,12 +38,12 @@ export interface PlannerViewState {
 
 const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-export class DailyPlannerView extends ItemView {
-	private plugin: DailyPlannerPlugin;
-	private selectedDate: string = isoDate();
-	private mode: PlannerViewMode = 'day';
-	private calYear: number;
-	private calMonth: number;
+export class DailyPlannerView extends ItemView implements PlannerContext {
+	readonly plugin: DailyPlannerPlugin;
+	selectedDate: string = isoDate();
+	mode: PlannerViewMode = 'day';
+	calYear: number;
+	calMonth: number;
 	private nowTimer: number | null = null;
 
 	// Draft values for the Day schedule quick-add bar so clicking an hour pre-fills it cleanly.
@@ -183,9 +184,9 @@ export class DailyPlannerView extends ItemView {
 	}
 
 	/** The element with this key in the planner, to give the keyboard to after drawing again. */
-	private focusNext: string | null = null;
+	focusNext: string | null = null;
 
-	private render(): void {
+	render(): void {
 		const root = this.contentEl;
 		const prevScroll = root.querySelector<HTMLElement>('.dp-body')?.scrollTop ?? 0;
 		// Keep the keyboard where it was: the control with the same key in the new drawing, else the planner itself.
@@ -217,7 +218,7 @@ export class DailyPlannerView extends ItemView {
 	 * week shown, on to the controls above or below), Enter or Space
 	 * chooses, ⌘Enter (Ctrl+Enter) or Shift+Enter opens the day's note. `prefix` names its days' keys.
 	 */
-	private calendarKeys(days: { el: HTMLElement; iso: string }[], prefix: string, moveTo: (iso: string) => void): void {
+	calendarKeys(days: { el: HTMLElement; iso: string }[], prefix: string, moveTo: (iso: string) => void): void {
 		const stop = days.find((d) => d.iso === this.selectedDate) ?? days.find((d) => d.iso === isoDate()) ?? days[0];
 		for (const d of days) {
 			d.el.dataset.dpKey = `${prefix}:${d.iso}`;
@@ -302,7 +303,7 @@ export class DailyPlannerView extends ItemView {
 	 * A task's box, as notes draw it, for every state ([ ], [x], [/], [-], [>] and the rest); a click, or Space on it,
 	 * moves it on to the next state as notes do. `focusable` false leaves the Tab stop to what holds it (a time block).
 	 */
-	private taskBox(parent: HTMLElement, mark: string, path: string, line: number, raw: string, focusable = true): HTMLElement {
+	taskBox(parent: HTMLElement, mark: string, path: string, line: number, raw: string, focusable = true): HTMLElement {
 		const box = parent.appendChild(createTaskBox(mark, 'task-list-item-checkbox dp-checkbox'));
 		box.tabIndex = focusable ? 0 : -1;
 		box.setAttribute('aria-roledescription', 'task');
@@ -322,7 +323,7 @@ export class DailyPlannerView extends ItemView {
 	/* ----------------------------------------------------------------------- Dragging */
 
 	/** Whether `item` can be dragged anywhere: its note is there and not locked. */
-	private movable(item: PlannerItem): boolean {
+	movable(item: PlannerItem): boolean {
 		return this.plugin.store.canMove(item);
 	}
 
@@ -330,7 +331,7 @@ export class DailyPlannerView extends ItemView {
 	 * Let a task's row (and its text, where a drag usually starts) be dragged, unless its note is locked; and moved by
 	 * the keyboard from `text` (see keyMoves). `order` is the list it can be reordered in (Day's tasks).
 	 */
-	private draggable(row: HTMLElement, text: HTMLElement, item: PlannerItem, words: string, order?: PlannerTask[]): void {
+	draggable(row: HTMLElement, text: HTMLElement, item: PlannerItem, words: string, order?: PlannerTask[]): void {
 		if (!this.movable(item)) return;
 		dragItem(row, item, plainTaskText(words));
 		text.draggable = true;
@@ -375,7 +376,7 @@ export class DailyPlannerView extends ItemView {
 	}
 
 	/** Move a dropped item and draw the planner again. */
-	private moveTo(item: PlannerItem, to: PlannerDrop): void {
+	moveTo(item: PlannerItem, to: PlannerDrop): void {
 		void this.plugin.store.moveItem(item, to).then((moved) => { if (moved) this.plugin.refreshAll(); });
 	}
 

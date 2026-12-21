@@ -23,7 +23,7 @@ Steps go from least risky to most risky.
 5. Workspace: `layoutFiles` goes to `workspace-layout.ts`. `workspace.ts` re-exports it, because `layout-files.test.ts` imports it from `./workspace`.
 
 ## Lower-middle risk: drawing code with no state of its own
-6. Planner: add `planner-context.ts` (the `PlannerContext` interface), and have the view implement it. Types only.
+6. Planner: add `planner-context.ts` (the `PlannerContext` interface), and have the view implement it: the members it lists stop being private (the parts write `selectedDate`, `calYear`, `calMonth` and `focusNext`), and nothing else changes.
 7. Planner: `renderNotesCard` goes to `notes-card.ts`.
 8. Planner: `renderMonthView` goes to `month-view.ts`, then `renderWeekView` goes to `week-view.ts` (two commits).
 9. Planner: `renderSidebarCalendarCard` and `calendarKeys` go to `mini-calendar.ts`.
