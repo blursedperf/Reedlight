@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Docked planks' tab bar has its line again.** A plank docked at the side of the window shows the line along the
+  foot of its tabs, as the Jetty does.
+
 ## v2.8.0
 
 - **New default look: Plain Light and Plain Dark.** A white page with near-black text, and a very dark grey with
