@@ -1,5 +1,20 @@
 # Changelog
 
+## v2.8.0
+
+- **New default look: Plain Light and Plain Dark.** A white page with near-black text, and a very dark grey with
+  near-white text, both at high contrast with a green accent; bold, italic and headings stay in the text's colour.
+  Plain Light's tab strips and bars are all but white. Your palette is kept if you chose one.
+- **The Jetty and popups follow the mode.** They are light in light mode and dark in dark mode. Settings →
+  Appearance → *Jetty and popups in light mode* and *in dark mode* change either.
+- **Shortcut keys look the same everywhere**: one quiet keycap in the Jetty, menus, suggestions, prompts and on the
+  Jetty button, easy to read on a highlighted row too. The Jetty's counts and badges are clearer.
+- **Highlighted rows no longer touch.** A row's hover and selection stop a little short of its top and bottom, in the
+  Jetty, menus, suggestion lists and AGLC4's history.
+- **Headings and quotes hide their marks until the caret reaches them.** `#` and `>` now show only with the caret
+  beside them, as `**`, `*`, `~~`, `` ` ``, `==` and `[[ ]]` already did, so a heading reads as a heading while you
+  write it.
+
 ## v2.7.0
 
 - **The keyboard reaches everything a click does.** The Daily Planner's drags have keys: ⌥ and the arrows move a
