@@ -138,7 +138,7 @@ jobs:
           esac
           if [ "$RUNNER_OS" = "Linux" ]; then run="xvfb-run -a $app"; else run="$app"; fi
           # The app stops itself after 600 s here (the runners, macOS's above all, are slower than a desktop and the full
-          # run can pass the usual 180 s); this is a backstop. macOS has no timeout command: perl's alarm instead.
+          # run can pass the usual 300 s); this is a backstop. macOS has no timeout command: perl's alarm instead.
           if command -v timeout > /dev/null; then limit="timeout 720"; else limit="perl -e 'alarm shift; exec @ARGV' 720"; fi
           out=$(eval "$limit $run --smoke --smoke-limit=600" 2>&1 || true)
           echo "$out" | tail -n 60
