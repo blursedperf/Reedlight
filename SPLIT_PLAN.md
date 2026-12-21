@@ -1,5 +1,8 @@
 # Splitting the five largest files, one move at a time
 
+**Done (2026-12-22): every step below is on `next`, released in 2.8.1.** What is left is the list under *After the moves*:
+behaviour changes, each its own commit.
+
 Every step moves code into a new file or renames it, and nothing else: no merged copies, no fixes, no changed
 names that plugins, smoke checks or CSS can see. Each step is one commit and passes `npm run typecheck`,
 `npm test`, `npm run smoke` and a short pass in `npm start`. Jetty steps also run `npm run test:xcode -w @reedlight/ios`.
