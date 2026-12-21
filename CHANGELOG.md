@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **A pane left alone takes the whole room again.** When the panes beside it close, the pane left keeps no share
+  of the old row, so the next pane made beside it gets half the window rather than most of it.
+- **No row inside a row after dropping along the window's edge.** A tab dropped along the top or side of the
+  window no longer leaves a column inside a column (or a row inside a row) when the panes it wrapped fold away,
+  and with one pane open it simply turns the main area rather than wrapping the pane.
 - **A tab moved into a new pane takes half the room, as splitting does.** Moving a tab with the keys to a side
   with no pane makes one there from half the pane it left, rather than an even share of the whole row; a tab
   dropped on a pane's edge, across its split, is drawn at its proper size at once.

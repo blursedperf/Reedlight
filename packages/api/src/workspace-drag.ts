@@ -195,7 +195,9 @@ export class TabDrag {
 			const before = t.side === 'left' || t.side === 'up';
 			if (t.kind === 'window') {
 				const root = this.ws.rootSplit;
-				if (root.direction !== direction) {
+				if (root.direction !== direction && root.children.length === 1) {
+					root.setDirection(direction);
+				} else if (root.direction !== direction) {
 					// Wrap what is there, so the new pane spans the whole side.
 					const inner = new WorkspaceSplit(this.ws, root.direction);
 					for (const c of [...root.children]) { root.removeChild(c); inner.insertChild(inner.children.length, c); }

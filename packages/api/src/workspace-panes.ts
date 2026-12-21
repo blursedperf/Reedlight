@@ -17,16 +17,37 @@ export function tidyEmpty(ws: Workspace, tabs: WorkspaceTabs): void {
 			parent = parent.parent;
 		}
 		parent?.removeChild(node);
-		// Collapse splits left with one child.
+		// Collapse splits left with one child, and fold a row inside a row (or a column inside a column) into it.
 		const collapse = (s: WorkspaceSplit) => {
 			for (const c of [...s.children]) if (c instanceof WorkspaceSplit) collapse(c);
-			if (s !== ws.rootSplit && s.children.length === 1 && s.parent) {
-				const only = s.children[0]!;
+			const parent = s.parent;
+			if (s === ws.rootSplit || !parent) return;
+			let node: WorkspaceSplit | WorkspaceTabs = s;
+			if (s.children.length === 1) {
+				node = s.children[0]!;
 				s.children = [];
-				s.parent.replaceChild(s, only);
+				parent.replaceChild(s, node);
+			}
+			if (node instanceof WorkspaceSplit && node.direction === parent.direction) {
+				const at = parent.children.indexOf(node);
+				parent.removeChild(node);
+				foldInto(parent, node, at);
 			}
 		};
 		collapse(ws.rootSplit);
+		// The main area left with one child: a split there becomes the main area's own row or column, and a pane
+		// there takes the whole room again (it kept the share it had beside others).
+		const root = ws.rootSplit;
+		const only = root.children.length === 1 ? root.children[0]! : null;
+		if (only instanceof WorkspaceSplit) {
+			root.removeChild(only);
+			root.setDirection(only.direction);
+			only.weight = 1;
+			foldInto(root, only, 0);
+		} else if (only) {
+			only.weight = 1;
+			root.render();
+		}
 		if (ws.rootTabs().length === 0) {
 			const fresh = new WorkspaceTabs(ws);
 			ws.rootSplit.insertChild(0, fresh);
@@ -42,6 +63,17 @@ export interface LayoutTree {
 	/** A tab group's id in the tree (undefined when it is not in the main area). */
 	idOf(tabs: WorkspaceTabs | null | undefined): string | undefined;
 	splitAt(path: number[]): WorkspaceSplit;
+}
+
+/** Move `inner`'s children into `outer` at `at`, each keeping its share of the room `inner` had. */
+function foldInto(outer: WorkspaceSplit, inner: WorkspaceSplit, at: number): void {
+	const kids = [...inner.children];
+	const total = kids.reduce((sum, c) => sum + c.weight, 0) || 1;
+	inner.children = [];
+	kids.forEach((c, i) => {
+		c.weight = (inner.weight * c.weight) / total;
+		outer.insertChild(at + i, c);
+	});
 }
 
 /** The main area as a tree, with the tab groups and splits behind its ids and paths. */

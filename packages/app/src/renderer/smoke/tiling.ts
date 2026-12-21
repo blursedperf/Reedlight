@@ -412,11 +412,9 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		x instanceof WorkspaceTabs
 			? `[${x.children.map(letter).join(',')}]`
 			: `${x.direction === 'vertical' ? 'row' : 'col'}(${x.children.map((c) => `${Math.round(c.weight * 100) / 100}:${shape(c)}`).join(' ')})`;
-	/** One pane, its weight back to 1 (a lone pane keeps the weight it had beside others: see SPLIT_PLAN.md). */
-	const lonePane = async () => { await single(); workspace.rootTabs()[0]!.weight = 1; };
 	/** A on the left, B over C on the right; returns the three leaves. */
 	const aBesideBOverC = async (): Promise<WorkspaceLeaf[]> => {
-		await lonePane();
+		await single();
 		const a = workspace.getLeaf(false);
 		await a.openFile(noteA);
 		workspace.setActiveLeaf(a, { focus: true });
@@ -461,7 +459,7 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		};
 		const oneTabGroup = async (): Promise<WorkspaceLeaf[]> => {
 			workspace.rootSplit.setDirection('vertical');
-			await lonePane();
+			await single();
 			const out: WorkspaceLeaf[] = [];
 			for (const [i, f] of [noteA, noteB, noteC].entries()) {
 				const l = i === 0 ? workspace.getLeaf(false) : workspace.getLeaf('tab');
@@ -480,7 +478,7 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		workspace.moveLeafToPane(b!, 'left');
 		expect('B moved left (taking half the room, as splitting does)', 'row(0.5:[B] 0.5:[A,C])', b!);
 		// Dropping: along the bar, then beside a pane the same way (halves its room), then across, then along the
-		// window's top (what was there is wrapped; here it is left a column inside the column).
+		// window's top (what was there is wrapped, and the column left inside the column folds into it).
 		let a: WorkspaceLeaf | undefined;
 		[a, b, c] = await oneTabGroup();
 		const tabs = a!.parent!;
@@ -491,7 +489,15 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		workspace.dropTab(c!, { kind: 'pane', tabs: b!.parent!, side: 'down' } as Drop);
 		expect('C dropped below B', 'row(0.5:[A] 0.5:col(1:[B] 1:[C]))', c!);
 		workspace.dropTab(a!, { kind: 'window', side: 'up' } as Drop);
-		expect('A dropped along the top', 'col(1:[A] 1:col(1:[B] 1:[C]))', a!);
+		expect('A dropped along the top', 'col(1:[A] 0.5:[B] 0.5:[C])', a!);
+		// Left alone, a pane takes the whole room again; a tab dropped along the window's side beside it is not wrapped.
+		await single();
+		const lone = workspace.rootTabs()[0]!.weight;
+		if (lone !== 1) problems.push(`a pane left alone kept weight ${lone}`);
+		[a, b, c] = await oneTabGroup();
+		workspace.rootSplit.setDirection('horizontal');
+		workspace.dropTab(c!, { kind: 'window', side: 'left' } as Drop);
+		expect('C dropped along the left of one pane', 'row(1:[C] 1:[A,B])', c!);
 		workspace.rootSplit.setDirection('vertical');
 		await single();
 		return problems.length === 0 || problems.join('; ');
@@ -506,7 +512,7 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		if (!workspace.activeLeaf || letter(workspace.activeLeaf) === 'C') problems.push('no active tab after closing C');
 		b!.detach();
 		await sleep(80);
-		if (shape() !== 'row(0.5:[A])') problems.push(`B closed: ${shape()}`);
+		if (shape() !== 'row(1:[A])') problems.push(`B closed: ${shape()}`);
 		if (workspace.activeLeaf !== a) problems.push('A is not active after closing B');
 		a!.detach();
 		await sleep(80);
