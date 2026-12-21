@@ -4,6 +4,7 @@ import {
 	type Layout, FILE_PROPERTIES, columnSizes, layoutOf, linesOf, moveColumn, propertyId, propertyName, setColumnSize, valueFilter, withLayout, withLimit, withLines,
 } from './base';
 import type { BodyContext } from './body-context';
+import { focusHeading, resizeBy } from './columns';
 import { ALT } from './keys';
 import { propertyValues, troveRows } from './rows';
 
@@ -128,13 +129,13 @@ export function headingMenu(ctx: BodyContext, col: string, at: { x: number; y: n
 	const movable = propertyId(col) !== 'file.name';
 	const first = columns[0] && propertyId(columns[0]) === 'file.name' ? 1 : 0;
 	if (movable && (at2 > first || at2 < columns.length - 1)) menu.addSeparator();
-	if (movable && at2 > first) menu.addItem((i) => i.setTitle('Move left').setIcon('arrow-left').onClick(() => void ctx.change(moveColumn(ctx.view, columns, col, columns[at2 - 1]!)).then(() => ctx.focusHeading(col))));
-	if (movable && at2 !== -1 && at2 < columns.length - 1) menu.addItem((i) => i.setTitle('Move right').setIcon('arrow-right').onClick(() => void ctx.change(moveColumn(ctx.view, columns, col, columns[at2 + 2] ?? null)).then(() => ctx.focusHeading(col))));
+	if (movable && at2 > first) menu.addItem((i) => i.setTitle('Move left').setIcon('arrow-left').onClick(() => void ctx.change(moveColumn(ctx.view, columns, col, columns[at2 - 1]!)).then(() => focusHeading(ctx, col))));
+	if (movable && at2 !== -1 && at2 < columns.length - 1) menu.addItem((i) => i.setTitle('Move right').setIcon('arrow-right').onClick(() => void ctx.change(moveColumn(ctx.view, columns, col, columns[at2 + 2] ?? null)).then(() => focusHeading(ctx, col))));
 	const th = ctx.contentEl.querySelector<HTMLElement>(`.database-table thead th[data-col="${CSS.escape(col)}"]`);
 	if (th) {
 		menu.addSeparator();
-		menu.addItem((i) => i.setTitle(`Wider (${ALT}→)`).setIcon('chevrons-right').onClick(() => ctx.resizeBy(th, col, 24)));
-		menu.addItem((i) => i.setTitle(`Narrower (${ALT}←)`).setIcon('chevrons-left').onClick(() => ctx.resizeBy(th, col, -24)));
+		menu.addItem((i) => i.setTitle(`Wider (${ALT}→)`).setIcon('chevrons-right').onClick(() => resizeBy(ctx, th, col, 24)));
+		menu.addItem((i) => i.setTitle(`Narrower (${ALT}←)`).setIcon('chevrons-left').onClick(() => resizeBy(ctx, th, col, -24)));
 	}
 	if (columnSizes(ctx.view)[propertyId(col)]) menu.addItem((i) => i.setTitle('Fit the width to the values').setIcon('move-horizontal').onClick(() => void ctx.change(setColumnSize(ctx.view, col, null))));
 	if (order > 1) {

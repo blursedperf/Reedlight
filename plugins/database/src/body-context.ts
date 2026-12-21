@@ -57,7 +57,5 @@ export interface BodyContext {
 	popover(el: HTMLElement, key: string, cls: string, label: string): HTMLElement;
 	properties(): { key: string; type: PropertyType; count: number }[];
 	cell(td: HTMLElement, r: Row, col: string): void;
-	focusHeading(col: string): void;
 	focusCell(td: HTMLElement | null | undefined): void;
-	resizeBy(th: HTMLElement, col: string, by: number): void;
 }

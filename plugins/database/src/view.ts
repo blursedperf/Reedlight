@@ -7,13 +7,13 @@ import {
 	type App, Component, type TFolder, Menu, Notice, openSelectMenu, type PropertyType, Segments, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, setIcon, setTooltip, stringifyYaml,
 } from '@reedlight/api';
 import {
-	type Base, type Result, type ViewSpec, type Group, MIN_COLUMN_WIDTH, addSort, linesOf, columnSizes, layoutOf, movedValue, moveColumn, nextSort, propertyId, setColumnSize,
+	type Base, type Result, type ViewSpec, type Group, addSort, linesOf, columnSizes, layoutOf, movedValue, nextSort, propertyId,
 	propertyName, readBase, run, valueOf,
 } from './base';
 import { type Row, isEmpty, text } from './expr';
 import { filterList, newNoteDefaults, parseCondition, requiredFilters } from './filters';
 import { troveRows } from './rows';
-import { sizeCell } from './columns';
+import { columnDrag, resizeBy, resizeHandle, sizeCell } from './columns';
 import { columnMenu, groupMenu, headingMenu, layoutMenu, show } from './menus';
 import { ALT, MOD } from './keys';
 import { MAX_ROWS, linkText } from './table';
@@ -328,12 +328,6 @@ export class DatabaseBody extends Component implements BodyContext {
 		this.render();
 	}
 
-	/** A column `by` pixels wider (or narrower), saved as a drag of its edge is; the keyboard stays on its heading. */
-	resizeBy(th: HTMLElement, col: string, by: number): void {
-		const width = Math.max(MIN_COLUMN_WIDTH, Math.round(th.getBoundingClientRect().width + by));
-		void this.change(setColumnSize(this.view, col, width)).then(() => this.focusHeading(col));
-	}
-
 	/** Close the Filter or Sort drop-down, and give the keyboard back to its button. */
 	closePopovers(focus = true): void {
 		const was = this.filtersOpen ? 'filter' : this.sortsOpen ? 'sort' : null;
@@ -551,8 +545,8 @@ export class DatabaseBody extends Component implements BodyContext {
 			}
 			b.addEventListener('click', (e) => void this.change(e.shiftKey ? addSort(this.view, col) : nextSort(this.view, col)));
 			b.addEventListener('contextmenu', (e) => { e.preventDefault(); headingMenu(this, col, e); });
-			this.columnDrag(table, th, b, col, result.columns);
-			this.resizeHandle(table, th, col);
+			columnDrag(this, table, th, b, col, result.columns);
+			resizeHandle(this, table, th, col);
 			b.addEventListener('keydown', (e) => {
 				if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
 					e.preventDefault();
@@ -561,7 +555,7 @@ export class DatabaseBody extends Component implements BodyContext {
 				} else if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
 					// ⌥← ⌥→ (Alt): narrower or wider by a step, as dragging its edge would (Shift: a smaller step).
 					e.preventDefault();
-					this.resizeBy(th, col, (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 4 : 24));
+					resizeBy(this, th, col, (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 4 : 24));
 				} else if (e.key === 'ArrowUp') {
 					e.preventDefault();
 					this.focusToolbar();
@@ -775,99 +769,6 @@ export class DatabaseBody extends Component implements BodyContext {
 	/** The trove's properties, most used first, each with its kind. */
 	properties(): { key: string; type: PropertyType; count: number }[] {
 		return this.app.metadataCache.getPropertyKeys();
-	}
-
-	/** Give the keyboard to a column's heading (after it moved, so a second Move left goes on from there). */
-	focusHeading(col: string): void {
-		this.find(`[data-focus-key="col-${CSS.escape(col)}"]`)?.focus();
-	}
-
-	/** The column's cells, heading and all, in this table. */
-	private columnCells(table: HTMLElement, col: string): HTMLElement[] {
-		return [...table.querySelectorAll<HTMLElement>(`:is(th, td)[data-col="${CSS.escape(col)}"]`)];
-	}
-
-	/**
-	 * The edge at a heading's right: drag it to make the column wider or narrower (saved as the view's columnSize
-	 * when let go), double-click it to fit the column to its values again.
-	 */
-	private resizeHandle(table: HTMLElement, th: HTMLElement, col: string): void {
-		const grip = th.createSpan({ cls: 'database-resize', attr: { 'aria-hidden': 'true', title: 'Drag to resize; double-click to fit the values' } });
-		grip.addEventListener('pointerdown', (e) => {
-			if (e.button !== 0) return;
-			e.preventDefault();
-			e.stopPropagation();
-			// Moves keep coming to the edge while the button is held, wherever the pointer goes.
-			try { grip.setPointerCapture(e.pointerId); } catch { /* a pointer the page does not know (made by a script) */ }
-			const startX = e.clientX;
-			const startW = th.getBoundingClientRect().width;
-			const cells = this.columnCells(table, col);
-			let width = startW;
-			table.addClass('is-resizing');
-			const move = (ev: PointerEvent) => {
-				width = Math.max(MIN_COLUMN_WIDTH, Math.round(startW + ev.clientX - startX));
-				for (const c of cells) sizeCell(c, width);
-			};
-			const up = () => {
-				grip.removeEventListener('pointermove', move);
-				grip.removeEventListener('pointerup', up);
-				grip.removeEventListener('pointercancel', up);
-				table.removeClass('is-resizing');
-				if (Math.abs(width - startW) >= 1) void this.change(setColumnSize(this.view, col, width));
-			};
-			grip.addEventListener('pointermove', move);
-			grip.addEventListener('pointerup', up);
-			grip.addEventListener('pointercancel', up);
-		});
-		grip.addEventListener('click', (e) => e.stopPropagation());
-		grip.addEventListener('dblclick', (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-			if (columnSizes(this.view)[propertyId(col)]) void this.change(setColumnSize(this.view, col, null));
-		});
-	}
-
-	/** A heading dragged onto another moves its column there (before or after it, by which half it is over). */
-	private columnDrag(table: HTMLElement, th: HTMLElement, b: HTMLElement, col: string, columns: string[]): void {
-		const TYPE = 'application/x-reedlight-database-column';
-		const names = propertyId(col) === 'file.name';
-		if (!names) {
-			b.draggable = true;
-			b.addEventListener('dragstart', (e) => {
-				e.dataTransfer?.setData(TYPE, col);
-				if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
-				table.dataset.dragging = col;
-				th.addClass('is-dragging');
-			});
-			b.addEventListener('dragend', () => {
-				delete table.dataset.dragging;
-				th.removeClass('is-dragging');
-				table.querySelectorAll('.is-drop-before, .is-drop-after').forEach((x) => x.removeClass('is-drop-before', 'is-drop-after'));
-			});
-		}
-		const side = (e: DragEvent): 'before' | 'after' => {
-			const r = th.getBoundingClientRect();
-			return names || e.clientX > r.left + r.width / 2 ? 'after' : 'before';
-		};
-		th.addEventListener('dragover', (e) => {
-			const from = table.dataset.dragging;
-			if (!from || from === col || !e.dataTransfer?.types.includes(TYPE)) return;
-			e.preventDefault();
-			e.dataTransfer.dropEffect = 'move';
-			const s = side(e);
-			th.toggleClass('is-drop-before', s === 'before');
-			th.toggleClass('is-drop-after', s === 'after');
-		});
-		th.addEventListener('dragleave', () => th.removeClass('is-drop-before', 'is-drop-after'));
-		th.addEventListener('drop', (e) => {
-			const from = e.dataTransfer?.getData(TYPE);
-			th.removeClass('is-drop-before', 'is-drop-after');
-			if (!from || from === col) return;
-			e.preventDefault();
-			const at = columns.indexOf(col);
-			const before = side(e) === 'before' ? col : columns[at + 1] ?? null;
-			void this.change(moveColumn(this.view, columns, from, before));
-		});
 	}
 
 	// ---------------------------------------------------------------------------------------------
