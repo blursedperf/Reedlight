@@ -4,22 +4,21 @@
  * themselves are read from the metadata cache, so the table follows them as they change.
  */
 import {
-	type App, Component, type TFolder, Menu, Notice, type PropertyType, Segments, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, setIcon, setTooltip, stringifyYaml,
+	type App, Component, type TFolder, Notice, type PropertyType, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, stringifyYaml,
 } from '@reedlight/api';
 import {
-	type Base, type Result, type ViewSpec, type Group, linesOf, layoutOf, movedValue, propertyId,
-	propertyName, readBase, run,
+	type Base, type ViewSpec, type Group, linesOf, layoutOf, movedValue, propertyId,
+	readBase, run,
 } from './base';
 import { isEmpty, text } from './expr';
 import { filterList, newNoteDefaults, parseCondition, requiredFilters } from './filters';
 import { troveRows } from './rows';
-import { columnMenu, groupMenu, layoutMenu, show } from './menus';
 import { focusCell, linkText, table } from './table';
 import type { BodyContext } from './body-context';
 import { CellEditor } from './cell-editor';
 import { FilterEditor } from './filter-editor';
-import { sortEditor, toggleSorts } from './sort-editor';
-import { closePopovers, placePopovers } from './popover';
+import { closePopovers } from './popover';
+import { toolbar } from './toolbar';
 import { board } from './board';
 
 /** Where a database's settings come from and go: its `.base` file, or a ```base block in a note. */
@@ -49,12 +48,6 @@ export interface BodyOptions {
  * A database drawn into an element: the toolbar, the table, its menus and editing. The pane view, an embed and a
  * ```base block each host one, with the source it reads its settings from and saves them to.
  */
-
-/** The keys of the toolbar last drawn beside an embed's show-its-text button. */
-const editKeys = new WeakMap<HTMLElement, (e: KeyboardEvent) => void>();
-/** Pane toolbars already listening for their keys. */
-const toolbarKeyed = new WeakSet<HTMLElement>();
-
 export class DatabaseBody extends Component implements BodyContext {
 	base: Base | null = null;
 	private readError: string | null = null;
@@ -227,7 +220,7 @@ export class DatabaseBody extends Component implements BodyContext {
 		el.toggleClass('has-lines', lines !== 1);
 		el.toggleClass('has-all-lines', lines === 0);
 		el.style.setProperty('--database-lines', String(lines || 1));
-		this.toolbar(el, result);
+		toolbar(this, el, result);
 		if (result.error) el.createDiv({ cls: 'database-problem', text: `${result.error} Every note is shown until it is fixed in the file.` });
 		const scroll = el.createDiv({ cls: 'database-scroll' });
 		if (result.total === 0) {
@@ -251,72 +244,6 @@ export class DatabaseBody extends Component implements BodyContext {
 		}
 	}
 
-	private button(parent: HTMLElement, label: string, icon: string, tip: string, key: string, run: (b: HTMLElement) => void): HTMLElement {
-		const b = parent.createEl('button', { cls: `toolbar-button database-tool${label ? '' : ' is-icon-only'}`, attr: { type: 'button', 'data-focus-key': key } });
-		setIcon(b.createSpan({ cls: 'toolbar-button-icon database-tool-icon' }), icon);
-		if (label) b.createSpan({ cls: 'toolbar-button-label database-tool-label', text: label });
-		setTooltip(b, tip);
-		b.addEventListener('click', () => run(b));
-		return b;
-	}
-
-	private toolbar(el: HTMLElement, result: Result): void {
-		// A pane's toolbar is on the line under its tab (drawn again here each time); in a note, the block's first row.
-		const host = this.opts.toolbar;
-		host?.empty();
-		const bar = host ?? el.createDiv({ cls: 'view-toolbar', attr: { role: 'toolbar', 'aria-label': 'Database' } });
-		bar.addClass('database-toolbar');
-		const views = this.base!.views;
-		if (views.length > 1) {
-			const seg = new Segments(bar, {
-				label: 'Database view', cls: 'database-views', value: String(this.viewIndex),
-				options: views.map((v, i) => ({ value: String(i), label: v.name })),
-				onChange: (v) => this.showView(Number(v)),
-			});
-			seg.el.querySelectorAll<HTMLElement>('.segment').forEach((b) => { b.dataset.focusKey = `view-${b.dataset.value}`; });
-			// In a narrow pane the views give way to one button with the view's name, which lists the views.
-			const pick = bar.createEl('button', { cls: 'toolbar-button database-view-picker', attr: { type: 'button', 'aria-label': `View: ${views[this.viewIndex]?.name ?? ''}`, 'aria-haspopup': 'menu', 'data-focus-key': 'view-picker' } });
-			pick.createSpan({ cls: 'database-view-picker-name', text: views[this.viewIndex]?.name ?? '' });
-			setIcon(pick.createSpan({ cls: 'toolbar-button-icon database-tool-icon' }), 'chevron-down');
-			pick.addEventListener('click', () => {
-				const menu = new Menu();
-				views.forEach((v, i) => menu.addItem((it) => it.setTitle(v.name).setChecked(i === this.viewIndex).onClick(() => this.showView(i))));
-				show(this, menu, pick);
-			});
-		}
-		const filters = filterList(this.view);
-		const f = this.button(bar, 'Filter', 'filter', 'Show only some notes: by a property, a folder, a tag or a link', 'filter', () => this.filters.toggleFilters());
-		f.setAttribute('aria-expanded', String(this.filtersOpen));
-		// How many filters: a badge, which stays when a narrow pane shows the buttons as icons.
-		if (filters.length) { f.addClass('is-on'); f.createSpan({ cls: 'database-tool-badge', text: String(filters.length) }); }
-		const by = this.view.groupBy?.property;
-		const g = this.button(bar, by ? `Group · ${propertyName(this.base!, by)}` : 'Group', 'rows-3', by ? `Grouped by ${propertyName(this.base!, by)}: change or stop grouping` : 'Group the notes by a property’s value, or by folder', 'group', (b) => groupMenu(this, b));
-		g.toggleClass('is-on', !!by);
-		const sorts = this.view.sort ?? [];
-		const first = sorts[0];
-		const s = this.button(bar, first ? `Sort · ${propertyName(this.base!, first.property)}` : 'Sort', 'arrow-up-down',
-			sorts.length ? `Sorted by ${sorts.map((x) => propertyName(this.base!, x.property)).join(', then ')}: change the order` : 'Sort the notes by a property, then by others', 'sort', () => toggleSorts(this));
-		s.toggleClass('is-on', sorts.length > 0);
-		s.setAttribute('aria-expanded', String(this.sortsOpen));
-		if (sorts.length > 1) s.createSpan({ cls: 'database-tool-badge', text: String(sorts.length) });
-		const board = layoutOf(this.view) === 'kanban';
-		this.button(bar, board ? 'Fields' : 'Columns', 'columns-3', board ? 'Choose the properties shown on the cards' : 'Choose the properties shown as columns', 'columns', (b) => columnMenu(this, b, result.columns));
-		this.button(bar, board ? 'Kanban' : 'Table', board ? 'square-kanban' : 'table-2', 'Show the notes as a table or as cards on a kanban board; lines in a cell; how many notes', 'layout', (b) => layoutMenu(this, b, result.columns));
-		// With a limit below the number found: "10 of 42".
-		const limited = typeof this.view.limit === 'number' && this.view.limit > 0 && this.view.limit < result.total ? this.view.limit : null;
-		const shown = `${limited === null ? '' : `${limited.toLocaleString()} of `}${result.total === 1 ? '1 note' : `${result.total.toLocaleString()} notes`}`;
-		// The number, then its word: kept in a narrow pane too, where a bare number beside icons says nothing.
-		const count = bar.createDiv({ cls: 'toolbar-text database-count', attr: { 'aria-live': 'polite', 'aria-label': shown } });
-		count.createSpan({ text: limited === null ? result.total.toLocaleString() : `${limited.toLocaleString()} of ${result.total.toLocaleString()}` });
-		count.createSpan({ cls: 'database-count-word', text: result.total === 1 ? ' note' : ' notes' });
-		this.button(bar, 'New', 'plus', 'Add a note to this database: name it, then fill in its properties here', 'new-note', () => this.newNote(result.columns));
-		if (this.opts.open) this.button(bar, '', 'external-link', `Open ${this.source.name} in a pane`, 'open', () => this.opts.open!());
-		this.toolbarKeys(bar);
-		this.filters.filterEditor(el);
-		sortEditor(this, el);
-		placePopovers(this);
-	}
-
 	/** Show the base's view `i`, with all its groups open. */
 	showView(i: number): void {
 		// Chosen from the keyboard: it stays on the views, on the one now shown.
@@ -324,46 +251,6 @@ export class DatabaseBody extends Component implements BodyContext {
 		this.viewIndex = i;
 		this.collapsed.clear();
 		this.render();
-	}
-
-	/**
-	 * Keys in the toolbar: ← → between its buttons, ↓ into the table (the cell last used) or the board, when no
-	 * drop-down of the toolbar is open.
-	 */
-	private toolbarKeys(bar: HTMLElement): void {
-		// In a note, the button that shows the block's (or the embed's) text is the toolbar's last stop.
-		const edit = this.opts.embedded ? this.contentEl.closest('.cm-code-block-widget, .cm-media-embed')?.querySelector<HTMLElement>(':scope > .cm-embed-edit') ?? null : null;
-		const keys = (e: KeyboardEvent) => {
-			// The views' own arrows (Segments) choose a view; Tab and the other arrows reach the chosen one only.
-			if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
-			const at = e.target as HTMLElement;
-			const buttons = [...bar.querySelectorAll<HTMLElement>('button'), ...(edit ? [edit] : [])].filter((b) => b.offsetParent !== null && b.tabIndex >= 0);
-			const i = buttons.indexOf(at);
-			if (i === -1) return;
-			if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-				e.preventDefault();
-				buttons[(i + (e.key === 'ArrowLeft' ? buttons.length - 1 : 1)) % buttons.length]?.focus();
-			} else if (e.key === 'ArrowDown' && ((this.filtersOpen && at.dataset.focusKey === 'filter') || (this.sortsOpen && at.dataset.focusKey === 'sort'))) {
-				// From an open drop-down's button, into it.
-				e.preventDefault();
-				this.contentEl.querySelector<HTMLElement>('.database-popover :is(select, input, button)')?.focus();
-			} else if (e.key === 'ArrowDown' && !this.filtersOpen && !this.sortsOpen) {
-				e.preventDefault();
-				if (!this.focusContent()) this.leave(true);
-			} else if (e.key === 'ArrowUp' && !this.filtersOpen && !this.sortsOpen) {
-				if (this.leave(false)) e.preventDefault();
-			}
-		};
-		// A pane's toolbar outlives each drawing: one listener, calling the keys of the toolbar drawn last.
-		if (this.opts.toolbar) {
-			this.barKeys = keys;
-			if (!toolbarKeyed.has(bar)) { toolbarKeyed.add(bar); bar.addEventListener('keydown', (e) => this.barKeys?.(e)); }
-		} else bar.addEventListener('keydown', keys);
-		// The button outlives this drawing of the toolbar: its keys follow the toolbar drawn last.
-		if (edit) {
-			if (!editKeys.has(edit)) edit.addEventListener('keydown', (e) => editKeys.get(edit)?.(e));
-			editKeys.set(edit, keys);
-		}
 	}
 
 	/** Into the notes from above: the table's cell last used (else its first), or the board's card. False if there are none. */
