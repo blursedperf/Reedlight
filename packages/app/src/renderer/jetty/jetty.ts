@@ -6,12 +6,13 @@
 import type { EditorView } from '@codemirror/view';
 import {
 	type App, type JettyPlank, type JettyPlankUI, type OpenWhere, type SearchResult,
-	MarkdownView, Menu, Notice, Platform, TFile, contextPlank, formatHotkey, groupResults, isPluginPrefix, mergeResults, parsePrefix, pointerMoved, setIcon, setTooltip, topModal,
+	MarkdownView, Menu, Notice, Platform, TFile, contextPlank, formatHotkey, groupResults, isPluginPrefix, mergeResults, parsePrefix, pointerMoved, setIcon, topModal,
 } from '@reedlight/api';
 
 import { noteActions } from './actions';
 import { FocusMemory } from './focus-memory';
 import { buildJetty } from './build';
+import { applyDock, applyDockFromConfig, listenAtTabEdges, railKeys, restoreSidebarIfOpen, setDock, showDockMenu, syncSidebarRail } from './docking';
 import { renderTabs, updateTabsOverflow } from './tabs';
 import { applyHeight, applySidebarWidth, resize, resizeKeys, startResize, syncScrollFades, updateScrollFade } from './sizing';
 import { empty, row, section } from './planks/common';
@@ -40,16 +41,16 @@ export interface ActionItem { title: string; icon?: string; run: () => unknown }
 export class Jetty {
 	readonly el: HTMLElement;
 	private containerEl: HTMLElement;
-	private handleEl: HTMLElement;
-	private handleIconEl: HTMLElement;
-	private railEl: HTMLElement;
-	private railBtn: HTMLElement;
-	private railTabsEl: HTMLElement;
+	handleEl: HTMLElement;
+	handleIconEl: HTMLElement;
+	railEl: HTMLElement;
+	railBtn: HTMLElement;
+	railTabsEl: HTMLElement;
 	private inputEl: HTMLInputElement;
 	private prefixEl: HTMLElement;
-	private dockBtn: HTMLElement;
+	dockBtn: HTMLElement;
 	private modeBtn: HTMLElement;
-	private closeBtn: HTMLElement;
+	closeBtn: HTMLElement;
 	tabsEl: HTMLElement;
 	resultsEl: HTMLElement;
 	plankEl: HTMLElement;
@@ -66,7 +67,7 @@ export class Jetty {
 	/** The plank whose tab is being dragged (tabs.ts). */
 	draggingPlankId: string | null = null;
 
-	private opened = false;
+	opened = false;
 	/** Results in display order, or the actions of one result. */
 	private items: SearchResult[] = [];
 	private actions: ActionItem[] | null = null;
@@ -129,38 +130,13 @@ export class Jetty {
 			const tab = (leaf as { tabHeaderEl?: HTMLElement } | null)?.tabHeaderEl;
 			if (tab && tab.getClientRects().length) { e.preventDefault(); tab.focus(); }
 		});
-		document.addEventListener('reedlight-tabs-up', (e) => {
-			// Docked as a sidebar: ↑ goes to its strip when folded, to its search field when open.
-			if (this.isSidebar) {
-				if (!this.opened && !this.railEl.hasAttribute('hidden')) { e.preventDefault(); this.focusRail(); }
-				else if (this.opened) { e.preventDefault(); this.focusZone('input'); }
-				return;
-			}
-			if (this.opened) { e.preventDefault(); this.focusZone('input'); return; }
-			if (handleBtn.getClientRects().length) { e.preventDefault(); handleBtn.focus(); }
-		});
+		listenAtTabEdges(this, handleBtn);
 
 		this.railBtn.addEventListener('click', () => this.open());
-		this.railEl.addEventListener('keydown', (e) => this.railKeys(e));
-		// ← (→ on the right) past the end of the tab bar beside the folded sidebar: to the strip's plank.
-		document.addEventListener('reedlight-tabs-edge', (e) => {
-			if (e.defaultPrevented || !this.isSidebar || this.opened || this.railEl.hasAttribute('hidden')) return;
-			const dir = (e as CustomEvent<number>).detail;
-			if ((this.dock === 'left') !== (dir < 0)) return;
-			// Only from a pane on the strip's side of the window (the nearest edge of every pane's tab bar).
-			// The pane, not its tab bar: a looseleaf spine is in its page, outside the bar.
-			const bar = (e.target as HTMLElement).closest<HTMLElement>('.workspace-tabs');
-			if (!bar) return;
-			const edge = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return this.dock === 'left' ? r.left : -r.right; };
-			const bars = [...document.querySelectorAll<HTMLElement>('.workspace-tabs')].filter((el) => el.getClientRects().length);
-			const nearest = Math.min(...bars.map(edge));
-			if (edge(bar) > nearest + 8) return;
-			e.preventDefault();
-			this.focusRail();
-		});
+		this.railEl.addEventListener('keydown', (e) => railKeys(this, e));
 
 		this.prefixEl.addEventListener('click', () => this.showPrefixMenu());
-		this.dockBtn.addEventListener('click', () => this.showDockMenu());
+		this.dockBtn.addEventListener('click', () => showDockMenu(this));
 		this.modeBtn.addEventListener('click', () => this.toggleMode());
 		this.closeBtn.addEventListener('click', () => this.close(true));
 
@@ -175,7 +151,7 @@ export class Jetty {
 		container.addClass('has-jetty');
 		this.plankId = String(app.config.jettyPlank || 'core:outline');
 		this.applyMode();
-		this.applyDock();
+		applyDock(this);
 		applyHeight(this);
 		this.applyWidth();
 		applySidebarWidth(this);
@@ -215,7 +191,7 @@ export class Jetty {
 				}
 				renderTabs(this);
 			} else {
-				this.syncSidebarRail();
+				syncSidebarRail(this);
 			}
 		});
 		this.detach.push(() => app.jetty.offref(ref));
@@ -307,7 +283,7 @@ export class Jetty {
 		this.el.removeAttribute('hidden');
 		this.el.addClass('is-open');
 		this.handleEl.addClass('is-open');
-		this.syncSidebarRail();
+		syncSidebarRail(this);
 		if (this.isSidebar && this.app.config.jettySidebarOpen !== true) void this.app.setConfig('jettySidebarOpen', true);
 		this.inputEl.value = opts.query ?? '';
 		this.only = null;
@@ -337,7 +313,7 @@ export class Jetty {
 			this.shownPlank?.hide?.();
 			this.shownPlank = null;
 			this.hideEl();
-			this.syncSidebarRail();
+			syncSidebarRail(this);
 			if (this.isSidebar && this.app.config.jettySidebarOpen !== false) void this.app.setConfig('jettySidebarOpen', false);
 		}
 		this.focusMemory.restoreFocus();
@@ -421,140 +397,15 @@ export class Jetty {
 	applyModeFromConfig(): void { this.applyMode(); }
 
 	/** Switch where the Jetty docks: top tray, left sidebar, or right sidebar. */
-	setDock(dock: JettyDock, opts: { announce?: boolean; open?: boolean } = {}): void {
-		const prev = this.dock;
-		void this.app.setConfig('jettyDock', dock);
-		if (dock !== 'top') void this.app.setConfig('jettySidebarOpen', true);
-		this.applyDock(dock);
-		if (opts.open !== false && dock !== 'top' && !this.opened) this.open({ focus: false });
-		if (opts.announce !== false && prev !== dock) {
-			const msg = dock === 'top' ? 'Jetty docked at the top.' : `Jetty docked as a collapsible ${dock} sidebar.`;
-			new Notice(msg);
-		}
-	}
+	setDock(dock: JettyDock, opts: { announce?: boolean; open?: boolean } = {}): void { setDock(this, dock, opts); }
 
 	/** Show the dock position the settings now say. */
-	applyDockFromConfig(): void {
-		this.applyDock();
-		if (this.isSidebar && this.app.config.jettySidebarOpen !== false && !this.opened) this.open({ focus: false });
-	}
+	applyDockFromConfig(): void { applyDockFromConfig(this); }
 
 	/** Restore expanded sidebar if saved on launch (called after planks are registered). */
-	restoreSidebarIfOpen(): void {
-		if (this.isSidebar && this.app.config.jettySidebarOpen !== false && !this.opened) this.open({ focus: false });
-	}
+	restoreSidebarIfOpen(): void { restoreSidebarIfOpen(this); }
 
-	private applyDock(dock = this.dock): void {
-		const sidebar = dock !== 'top';
-		const ws = this.app.workspace.containerEl;
-		this.el.toggleClass('is-sidebar', sidebar);
-		this.el.toggleClass('is-sidebar-left', dock === 'left');
-		this.el.toggleClass('is-sidebar-right', dock === 'right');
-		this.railEl.toggleClass('mod-left', dock === 'left');
-		this.railEl.toggleClass('mod-right', dock === 'right');
-		this.handleEl.toggleClass('is-sidebar-docked', sidebar);
-		if (dock === 'left') {
-			ws.prepend(this.railEl, this.el);
-		} else if (dock === 'right') {
-			ws.append(this.el, this.railEl);
-		} else {
-			this.railEl.remove();
-			this.handleEl.after(this.el);
-		}
-		this.applyMode();
-		setIcon(this.handleIconEl, dock === 'left' ? 'panel-left' : dock === 'right' ? 'panel-right' : 'chevron-down');
-		this.dockBtn.empty();
-		setIcon(this.dockBtn, 'picture-in-picture');
-		const dockLabel = dock === 'top' ? 'Jetty position (Top tray)…' : `Jetty position (${dock === 'left' ? 'Left' : 'Right'} sidebar)…`;
-		this.dockBtn.setAttribute('aria-label', dockLabel);
-		this.dockBtn.title = dockLabel;
-		this.closeBtn.empty();
-		if (sidebar) {
-			setIcon(this.closeBtn, dock === 'left' ? 'panel-left-close' : 'panel-right-close');
-			this.closeBtn.setAttribute('aria-label', 'Collapse Jetty sidebar');
-			this.closeBtn.title = 'Collapse Jetty sidebar';
-			this.railBtn.empty();
-			setIcon(this.railBtn, dock === 'left' ? 'panel-left' : 'panel-right');
-			this.resizeEl.setAttribute('aria-orientation', 'vertical');
-			this.resizeEl.setAttribute('aria-label', 'Jetty sidebar width');
-			this.resizeEl.setAttribute('aria-valuemin', '200');
-			this.resizeEl.setAttribute('aria-valuemax', '560');
-		} else {
-			setIcon(this.closeBtn, 'x');
-			this.closeBtn.setAttribute('aria-label', 'Close the Jetty (Esc)');
-			this.closeBtn.title = 'Close the Jetty (Esc)';
-			this.resizeEl.setAttribute('aria-orientation', 'horizontal');
-			this.resizeEl.setAttribute('aria-label', 'Jetty height');
-			this.resizeEl.setAttribute('aria-valuemin', '20');
-			this.resizeEl.setAttribute('aria-valuemax', '80');
-		}
-		this.syncSidebarRail();
-		applySidebarWidth(this);
-		syncScrollFades(this);
-		this.onDockChange?.(dock);
-	}
-
-	/** The keyboard to the folded sidebar's strip: its open plank's button. */
-	private focusRail(): void {
-		(this.railEl.querySelector<HTMLElement>('.jetty-sidebar-rail-tabs .is-active') ?? this.railBtn).focus();
-	}
-
-	/** ↑ ↓ along the strip (Home, End), Enter opens; → (← on the right) back to the notes beside it. */
-	private railKeys(e: KeyboardEvent): void {
-		if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-		const btns = [...this.railEl.querySelectorAll<HTMLElement>('.jetty-sidebar-rail-btn')];
-		const at = btns.indexOf(e.target as HTMLElement);
-		if (at < 0) return;
-		const to = (i: number) => { e.preventDefault(); btns[(i + btns.length) % btns.length]!.focus(); };
-		if (e.key === 'ArrowDown') to(at + 1);
-		else if (e.key === 'ArrowUp') to(at - 1);
-		else if (e.key === 'Home') to(0);
-		else if (e.key === 'End') to(btns.length - 1);
-		else if (e.key === (this.dock === 'left' ? 'ArrowRight' : 'ArrowLeft')) {
-			const leaf = this.app.workspace.getMostRecentLeaf?.() ?? this.app.workspace.activeLeaf;
-			if (!leaf) return;
-			e.preventDefault();
-			if (!leaf.parent?.focusStrip(leaf)) this.app.workspace.setActiveLeaf(leaf, { focus: true });
-		}
-	}
-
-	private syncSidebarRail(): void {
-		const showRail = this.isSidebar && !this.opened;
-		if (showRail) this.railEl.removeAttribute('hidden');
-		else this.railEl.setAttribute('hidden', '');
-		this.railTabsEl.empty();
-		if (!showRail) return;
-		for (const p of this.app.jetty.orderedPlanks()) {
-			const b = this.railTabsEl.createEl('button', {
-				cls: `clickable-icon jetty-sidebar-rail-btn${p.id === this.plankId ? ' is-active' : ''}`,
-				attr: { type: 'button', 'aria-label': p.title, 'data-plank': p.id },
-			});
-			setTooltip(b, p.title);
-			setIcon(b, p.icon ?? 'layout-panel-left');
-			b.addEventListener('click', () => this.open({ plank: p.id }));
-		}
-	}
-
-	private showDockMenu(): void {
-		const menu = new Menu();
-		const cur = this.dock;
-		const addOpt = (dock: JettyDock, title: string, icon: string) => {
-			menu.addItem((i) => i.setTitle(cur === dock ? `${title} ✓` : title).setIcon(icon).onClick(() => this.setDock(dock)));
-		};
-		addOpt('top', 'Top tray', 'panel-top');
-		addOpt('left', 'Left sidebar', 'panel-left');
-		addOpt('right', 'Right sidebar', 'panel-right');
-		if (cur === 'top') {
-			menu.addSeparator();
-			const w = this.width;
-			menu.addItem((i) => i.setTitle(w === 'readable' ? 'Readable width ✓' : 'Readable width').setIcon('fold-horizontal').onClick(() => this.setWidth('readable')));
-			menu.addItem((i) => i.setTitle(w === 'window' ? 'Window width ✓' : 'Window width').setIcon('unfold-horizontal').onClick(() => this.setWidth('window')));
-		}
-		const r = this.dockBtn.getBoundingClientRect();
-		menu.showAtPosition({ x: r.left, y: r.bottom + 2 });
-	}
-
-	private applyMode(mode = this.mode): void {
+	applyMode(mode = this.mode): void {
 		const sidebar = this.isSidebar;
 		this.el.toggleClass('is-pinned', !sidebar && mode === 'pinned');
 		this.el.toggleClass('is-peek', !sidebar && mode === 'peek');
