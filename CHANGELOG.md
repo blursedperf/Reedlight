@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.8.1
 
 - **Docked planks' tab bar has its line again.** A plank docked at the side of the window shows the line along the
   foot of its tabs, as the Jetty does.
