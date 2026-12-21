@@ -6,11 +6,12 @@
 import type { EditorView } from '@codemirror/view';
 import {
 	type App, type JettyPlank, type JettyPlankUI, type SearchResult,
-	MarkdownView, Notice, Platform, contextPlank, formatHotkey, setIcon, topModal,
+	MarkdownView, Notice, contextPlank, formatHotkey, setIcon, topModal,
 } from '@reedlight/api';
 
 import { FocusMemory } from './focus-memory';
 import { buildJetty } from './build';
+import { type Zone, focusZone, onKey } from './keys';
 import { JettyResults } from './results';
 import { applyDock, applyDockFromConfig, listenAtTabEdges, railKeys, restoreSidebarIfOpen, setDock, showDockMenu, syncSidebarRail } from './docking';
 import { renderTabs, updateTabsOverflow } from './tabs';
@@ -18,9 +19,8 @@ import { applyHeight, applySidebarWidth, resize, resizeKeys, startResize, syncSc
 import { empty, row, section } from './planks/common';
 import { type JettyDock, parseJettyDock } from './sidebars-model';
 import { revealInList } from './render';
-import { findPlankFocus, plankItems, plankStep } from './plank-keys';
+import { findPlankFocus } from './plank-keys';
 
-type Zone = 'input' | 'results' | 'plank' | 'tabs';
 export interface ActionItem { title: string; icon?: string; run: () => unknown }
 
 export class Jetty {
@@ -148,7 +148,7 @@ export class Jetty {
 			if (!this.inputEl.value) this.only = null;
 			void this.results.update();
 		});
-		this.el.addEventListener('keydown', (e) => this.onKey(e));
+		this.el.addEventListener('keydown', (e) => onKey(this, e));
 		this.el.addEventListener('focusin', (e) => {
 			app.jettyOpen = true;
 			const rows = Array.from(this.plankEl.querySelectorAll('[data-jetty-item]'));
@@ -229,7 +229,7 @@ export class Jetty {
 	/** The Jetty key (Super+J unless changed): open (on the plank the cursor suggests), focus it when pinned/sidebar elsewhere, or close/collapse. */
 	toggle(): void {
 		if (!this.opened) this.open();
-		else if ((this.mode === 'pinned' || this.isSidebar) && !this.el.contains(document.activeElement)) this.focusZone('input');
+		else if ((this.mode === 'pinned' || this.isSidebar) && !this.el.contains(document.activeElement)) focusZone(this, 'input');
 		else this.close(true);
 	}
 
@@ -310,7 +310,7 @@ export class Jetty {
 		// Focus can drop to the page when the Jetty redraws the row that had it (clicking a plank tab or a
 		// plank row redraws them). That is not leaving: keep the keyboard in the Jetty.
 		if (!inside && this.opened && (!active || active === document.body) && !topModal() && !document.querySelector('.menu')) {
-			this.focusZone('input');
+			focusZone(this, 'input');
 			return;
 		}
 		this.app.jettyOpen = inside;
@@ -464,7 +464,7 @@ export class Jetty {
 			this.resultsEl.scrollTop = prevScroll;
 			this.results.select(Math.min(prevSelected, Math.max(0, this.results.items.length - 1)), false);
 		});
-		this.focusZone('input');
+		focusZone(this, 'input');
 	}
 
 	/** Show a list of actions (for a plank item); Esc or ← returns to the plank. */
@@ -476,7 +476,7 @@ export class Jetty {
 		this.results.actions = actions;
 		this.results.actionsOf = { id: 'jetty:plank', type: '', title };
 		this.results.renderActions();
-		this.focusZone('input');
+		focusZone(this, 'input');
 	}
 
 	renderPlank(): Promise<void> {
@@ -551,169 +551,6 @@ export class Jetty {
 	// -----------------------------------------------------------------------------------------------
 	// Keyboard
 
-	private zone(): Zone {
-		const a = document.activeElement;
-		if (a === this.inputEl) return 'input';
-		if (a && this.tabsEl.contains(a)) return 'tabs';
-		if (a && this.resultsEl.contains(a)) return 'results';
-		return 'plank';
-	}
-
-	private zones(): Zone[] {
-		const showingResults = !this.resultsEl.hasAttribute('hidden');
-		return showingResults ? ['input', 'results', 'tabs'] : ['input', 'plank', 'tabs'];
-	}
-
-	focusZone(z: Zone): void {
-		if (z === 'input') this.inputEl.focus();
-		else if (z === 'results') this.resultsEl.focus();
-		else if (z === 'tabs') this.tabsEl.querySelector<HTMLElement>('.jetty-tab.is-active')?.focus();
-		else (this.plankEl.querySelector<HTMLElement>('[data-jetty-item]') ?? this.plankEl).focus();
-	}
-
-	private onKey(e: KeyboardEvent): void {
-		if (e.isComposing) return;
-		const mod = Platform.isMacOS ? e.metaKey : e.ctrlKey;
-		const zone = this.zone();
-		const listy = zone === 'input' || zone === 'results';
-		const handled = () => { e.preventDefault(); e.stopPropagation(); };
-		switch (e.key) {
-			case 'Escape':
-				handled();
-				if (this.results.actions) this.results.leaveActions();
-				else if (zone !== 'input') this.focusZone('input');
-				else if (this.only) { this.only = null; void this.results.update(); }
-				else if (this.custom && this.inputEl.value) { this.inputEl.value = ''; void this.results.update(); }
-				else if (this.custom?.onBack) { const back = this.custom.onBack; this.custom = null; this.inputEl.value = ''; back(); }
-				else if (this.custom) { this.custom = null; this.inputEl.value = ''; void this.results.update(); }
-				else if (this.inputEl.value) { this.inputEl.value = ''; void this.results.update(); }
-				else this.close();
-				return;
-			case 'Tab': {
-				// In a plank form, Tab moves between its fields; only past the first or last does it leave.
-				if (zone === 'plank') {
-					const fields = Array.from(this.plankEl.querySelectorAll<HTMLElement>('input, select, textarea, button, [tabindex="0"]')).filter((x) => x.offsetParent !== null);
-					const at = fields.indexOf(document.activeElement as HTMLElement);
-					if (at >= 0 && fields.length > 1 && (e.shiftKey ? at > 0 : at < fields.length - 1) && document.activeElement?.closest('[data-jetty-form]')) return;
-				}
-				handled();
-				const zs = this.zones();
-				const i = zs.indexOf(zone === 'results' || zone === 'plank' ? zs[1]! : zone);
-				this.focusZone(zs[(i + (e.shiftKey ? -1 : 1) + zs.length) % zs.length]!);
-				return;
-			}
-			case 'ArrowDown':
-			case 'ArrowUp': {
-				const step = e.key === 'ArrowDown' ? 1 : -1;
-				if (zone === 'plank' && /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement as HTMLElement | null)?.tagName ?? '')) return;
-				if (zone === 'plank' && e.altKey) return; // planks use Alt+arrows (moving sections)
-				if (e.altKey && mod) return; // resize: a command
-				if (zone === 'tabs') {
-					handled();
-					if (step === -1) {
-						this.focusZone('input');
-					} else if (!this.resultsEl.hasAttribute('hidden')) {
-						this.focusZone('results');
-						this.results.select(Math.max(0, this.results.selected));
-					} else if (!this.plankEl.hasAttribute('hidden')) {
-						const first = this.plankEl.querySelector<HTMLElement>('[data-jetty-item], [data-jetty-form] input, [data-jetty-form] select, [data-jetty-form] textarea, [data-jetty-form] button');
-						if (first) {
-							first.focus({ preventScroll: true });
-							if (first.dataset.jettyItem !== undefined) revealInList(this.plankEl, first);
-						} else {
-							this.plankEl.focus();
-						}
-					}
-					return;
-				}
-				if (listy && !this.resultsEl.hasAttribute('hidden')) {
-					handled();
-					// Up from the first result goes back to the search input (no wrapping round to the bottom).
-					if (step === -1 && this.results.selected === 0) { if (zone === 'results') this.focusZone('input'); return; }
-					this.results.select(Math.min(this.results.selected + step, (this.results.actions ? this.results.actions.length : this.results.items.length) - 1));
-					return;
-				}
-				if (zone === 'plank' || (zone === 'input' && step === 1 && !this.plankEl.hasAttribute('hidden'))) {
-					if (!plankItems(this.plankEl).length) return;
-					handled();
-					// The item below or above, by where items are drawn (plank-keys.ts); up from the top row, the search input.
-					const next = plankStep(this.plankEl, zone === 'plank' ? document.activeElement as HTMLElement : null, e.key);
-					if (!next) { if (step === -1) this.focusZone('input'); return; }
-					next.focus({ preventScroll: true });
-					revealInList(this.plankEl, next);
-				}
-				return;
-			}
-			case 'ArrowRight':
-			case 'ArrowLeft':
-				if (zone === 'plank') {
-					const el = document.activeElement as HTMLElement | null;
-					if (el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
-					if (e.key === 'ArrowRight' && !e.altKey && el?.dataset.jettyActions !== undefined) { handled(); el.dispatchEvent(new CustomEvent('jetty-actions')); return; }
-					if (e.key === 'ArrowLeft' && !e.altKey && el) {
-						if (el.getAttribute('aria-expanded') === 'true') { handled(); el.click(); return; }
-						const path = el.dataset.path;
-						const slash = path ? path.lastIndexOf('/') : -1;
-						if (slash > 0) {
-							const parentPath = path!.slice(0, slash);
-							const parentRow = Array.from(this.plankEl.querySelectorAll<HTMLElement>('[data-jetty-item][data-path]')).find((row) => row.dataset.path === parentPath);
-							if (parentRow) { handled(); parentRow.focus({ preventScroll: true }); revealInList(this.plankEl, parentRow); return; }
-						}
-					}
-					// Otherwise the item beside it: along a row of chips, across a calendar's days, or into the next column.
-					if (!e.altKey && !e.shiftKey && !mod && el?.dataset.jettyItem !== undefined) {
-						const beside = plankStep(this.plankEl, el, e.key);
-						if (beside) { handled(); beside.focus({ preventScroll: true }); revealInList(this.plankEl, beside); }
-					}
-					return;
-				}
-				if (zone === 'tabs' && e.altKey && !mod && !e.shiftKey) {
-					// ⌥← ⌥→: the plank one place along, as dragging its tab would.
-					handled();
-					const tabs = Array.from(this.tabsEl.querySelectorAll<HTMLElement>('.jetty-tab'));
-					const at = tabs.indexOf(document.activeElement as HTMLElement);
-					const beside = tabs[at + (e.key === 'ArrowRight' ? 1 : -1)];
-					const id = tabs[at]?.dataset.plank;
-					if (id && beside?.dataset.plank) {
-						this.app.workspace.trigger('jetty-move-plank', id, beside.dataset.plank);
-						window.setTimeout(() => this.tabsEl.querySelector<HTMLElement>(`.jetty-tab[data-plank="${CSS.escape(id)}"]`)?.focus(), 50);
-					}
-					return;
-				}
-				if (zone === 'tabs') {
-					handled();
-					const tabs = Array.from(this.tabsEl.querySelectorAll<HTMLElement>('.jetty-tab'));
-					const at = tabs.indexOf(document.activeElement as HTMLElement);
-					const next = tabs[(at + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
-					if (next) { this.showPlank(next.dataset.plank!); this.focusZone('tabs'); }
-					return;
-				}
-				if (e.key === 'ArrowLeft' && this.results.actions && (zone !== 'input' || this.inputEl.selectionStart === 0)) { handled(); this.results.leaveActions(); return; }
-				// With nothing typed, ← and → move to the previous or next plank.
-				if (zone === 'input' && !this.inputEl.value && !this.results.actions && !this.custom && !this.plankEl.hasAttribute('hidden') && !e.shiftKey && !mod && !e.altKey) {
-					handled();
-					const planks = this.app.jetty.orderedPlanks();
-					const at = planks.findIndex((p) => p.id === this.plankId);
-					const next = planks[(at + (e.key === 'ArrowRight' ? 1 : -1) + planks.length) % planks.length];
-					if (next) this.showPlank(next.id);
-					return;
-				}
-				if (e.key === 'ArrowRight' && listy && !this.results.actions && !this.resultsEl.hasAttribute('hidden')) {
-					const atEnd = zone === 'results' || (this.inputEl.selectionStart === this.inputEl.value.length && this.inputEl.selectionEnd === this.inputEl.value.length);
-					if (atEnd && this.results.showActions()) handled();
-				}
-				return;
-			case '.':
-				if (mod && listy) { handled(); this.results.showActions(); }
-				else if (mod && zone === 'plank' && (document.activeElement as HTMLElement | null)?.dataset.jettyActions !== undefined) { handled(); document.activeElement!.dispatchEvent(new CustomEvent('jetty-actions')); }
-				return;
-			case 'Enter':
-				if (listy && !this.resultsEl.hasAttribute('hidden')) { handled(); this.results.choose(this.results.whereFor(e)); return; }
-				if (zone === 'plank' && document.activeElement instanceof HTMLElement && document.activeElement.dataset.jettyItem !== undefined) {
-					handled();
-					document.activeElement.dispatchEvent(new CustomEvent('jetty-choose', { detail: this.results.whereFor(e) }));
-				}
-				return;
-		}
-	}
+	/** Put the keyboard in a zone of the Jetty (keys.ts). */
+	focusZone(z: Zone): void { focusZone(this, z); }
 }
