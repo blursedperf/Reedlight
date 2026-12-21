@@ -1,8 +1,7 @@
-import { type Editor, MarkdownView, ask, formatHotkey, type Menu, Notice, Platform, Plugin, type TAbstractFile, TFile, type WorkspaceLeaf, setIcon } from '@reedlight/api';
+import { type Editor, MarkdownView, ask, type Menu, Notice, Platform, Plugin, type TAbstractFile, TFile, type WorkspaceLeaf } from '@reedlight/api';
 import type { EditorView } from '@codemirror/view';
-import { type DocumentAnalysis, analyseDocument, applyFixes } from './aglc/document';
+import { analyseDocument, applyFixes } from './aglc/document';
 import { withBibliography } from './aglc/bibliography';
-import type { Issue } from './aglc/types';
 import { footnoteKeys, remapCrossReferences, scanFootnotes, tidyFootnotes, withoutFootnotes } from './footnotes';
 import { footnoteAt, referenceFor } from './editor/context';
 import { type AglcHost, buildExtension, refreshEffect } from './editor/extension';
@@ -23,6 +22,8 @@ import { type Aglc4Settings, Aglc4SettingTab, DEFAULT_SETTINGS } from './setting
 import { IssueModal } from './modals';
 import { backup, openHistory, restoreDeleted, restoreExport, restoreNote } from './history/actions';
 import { cmOf, replaceText } from './notes';
+import { addStatusBar, report, updatePreviewButton, updateStatusVisibility } from './status-bar';
+import { onLeafChange } from './editor/tidy-on-leave';
 
 /** The footnote pane's share of the height it splits with its note: a strip, as in Word. */
 const FOOTNOTE_PANE_SHARE = 0.28;
@@ -42,15 +43,17 @@ function shrinkBelow(above: WorkspaceLeaf, below: WorkspaceLeaf, share: number):
 
 export default class Aglc4Plugin extends Plugin {
 	settings: Aglc4Settings = DEFAULT_SETTINGS;
-	private statusEl: HTMLElement | null = null;
-	private lastFile: TFile | null = null;
+	/** The problems count in the bottom bar (status-bar.ts). */
+	statusEl: HTMLElement | null = null;
+	/** The note last active, tidied when left (editor/tidy-on-leave.ts). */
+	lastFile: TFile | null = null;
 	/** Prompt sets defined in notes, by path. */
 	readonly prompts = new PromptLibrary(this);
 	readonly history = new HistoryManager(this.app, () => this.settings, (file) => this.settings.historyScope === 'all' || this.enabledFor(file));
 	/** True while the status bar shows that the active note is off. */
-	private statusOff = false;
+	statusOff = false;
 	/** The bottom bar's Preview button, shown while an AGLC4 note (or its page preview) has the focus. */
-	private previewBtn: HTMLElement | null = null;
+	previewBtn: HTMLElement | null = null;
 
 	async onload() {
 		await this.loadSettings();
@@ -70,7 +73,7 @@ export default class Aglc4Plugin extends Plugin {
 		const host: AglcHost = {
 			get settings() { return getSettings(); },
 			forPath: (path) => this.forPath(path),
-			report: (analysis, view) => this.report(analysis, view),
+			report: (analysis, view) => report(this, analysis, view),
 			disableRule: (rule) => { void this.disableRule(rule); },
 			returnFromFootnote: (view, finished) => this.returnFromFootnote(view, finished),
 			vimMode: () => this.vimMode(),
@@ -92,37 +95,7 @@ export default class Aglc4Plugin extends Plugin {
 			}
 		}));
 
-		this.statusEl = this.addStatusBarItem();
-		this.statusEl.addClass('aglc-status', 'mod-clickable');
-		this.statusEl.setAttribute('role', 'button');
-		this.statusEl.setAttribute('tabindex', '0');
-		this.statusEl.setAttribute('aria-label', 'Show AGLC4 problems in this note');
-		const statusClick = () => {
-			const file = this.app.workspace.getActiveFile();
-			if (this.statusOff && this.isMarkdown(file)) {
-				void this.setNoteEnabled(file, true);
-				return;
-			}
-			const editor = this.activeEditor();
-			if (editor) this.showIssues(editor);
-		};
-		this.registerDomEvent(this.statusEl, 'click', statusClick);
-		this.registerDomEvent(this.statusEl, 'keydown', (e: KeyboardEvent) => {
-			if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); statusClick(); }
-		});
-		this.updateStatusVisibility();
-
-		this.previewBtn = this.addStatusBarItem();
-		this.previewBtn.addClass('mod-clickable', 'aglc-status-preview');
-		this.previewBtn.setAttribute('role', 'button');
-		this.previewBtn.setAttribute('tabindex', '0');
-		setIcon(this.previewBtn.createSpan({ cls: 'status-bar-item-icon' }), 'files');
-		this.previewBtn.createSpan({ text: 'Preview' });
-		this.previewBtn.hide();
-		this.registerDomEvent(this.previewBtn, 'click', () => { void togglePreview(this); });
-		this.registerDomEvent(this.previewBtn, 'keydown', (e: KeyboardEvent) => {
-			if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void togglePreview(this); }
-		});
+		addStatusBar(this);
 
 		this.registerView(PAGE_PREVIEW_VIEW, (leaf) => new PagePreviewView(leaf, {
 			forPages: (file, markdown) => this.forPages(file, markdown),
@@ -135,11 +108,11 @@ export default class Aglc4Plugin extends Plugin {
 		// A template with every property the plugin reads (New note from template…, Insert template…, the / menu).
 		this.registerTemplate?.({ id: 'assignment', name: 'AGLC4 assignment', description: 'every AGLC4 property, AGLC4 headings', content: assignmentTemplate() });
 
-		this.registerEvent(this.app.workspace.on('active-leaf-change', () => { void this.onLeafChange(); this.updatePreviewButton(); this.updateStatusVisibility(); }));
+		this.registerEvent(this.app.workspace.on('active-leaf-change', () => { void onLeafChange(this); updatePreviewButton(this); updateStatusVisibility(this); }));
 		// Turning AGLC4 on or off for a note (its "aglc" property) shows or hides the Preview button.
-		this.registerEvent(this.app.metadataCache.on('changed', (file: TFile) => { if (file === this.app.workspace.getActiveFile()) this.updatePreviewButton(); }));
+		this.registerEvent(this.app.metadataCache.on('changed', (file: TFile) => { if (file === this.app.workspace.getActiveFile()) updatePreviewButton(this); }));
 		// The footnote pane serves one note: it closes when that note is closed or another opens in its place.
-		this.registerEvent(this.app.workspace.on('layout-change', () => { this.checkFootnotePane(); this.updatePreviewButton(); }));
+		this.registerEvent(this.app.workspace.on('layout-change', () => { this.checkFootnotePane(); updatePreviewButton(this); }));
 		this.registerEvent(this.app.workspace.on('file-open', () => this.checkFootnotePane()));
 		this.registerPdfExport((file) => this.enabledFor(file));
 		this.registerEvent(this.app.workspace.on('editor-menu', (menu: Menu, _editor: unknown, view: { file?: TFile | null }) => {
@@ -170,18 +143,18 @@ export default class Aglc4Plugin extends Plugin {
 			this.prompts.customSets.set(file.path, { ...set, path: file.path, sources: [file.path], description: `Custom prompt set (${file.path})` });
 		}));
 		this.app.workspace.onLayoutReady(() => {
-			this.updatePreviewButton();
-			this.updateStatusVisibility();
+			updatePreviewButton(this);
+			updateStatusVisibility(this);
 			this.lastFile = this.app.workspace.getActiveFile();
 			void this.prompts.loadCustomSets();
 		});
 	}
 
-	private isMarkdown(file: TAbstractFile | null): file is TFile {
+	isMarkdown(file: TAbstractFile | null): file is TFile {
 		return file instanceof TFile && file.extension === 'md';
 	}
 
-	private activeEditor(): Editor | null {
+	activeEditor(): Editor | null {
 		return this.app.workspace.getActiveViewOfType(MarkdownView)?.editor ?? null;
 	}
 
@@ -422,69 +395,7 @@ export default class Aglc4Plugin extends Plugin {
 
 	// -----------------------------------------------------------------------------------------------------
 
-	private report(analysis: DocumentAnalysis | null, view: EditorView) {
-		const editor = this.activeEditor();
-		if (!editor || cmOf(editor) !== view) return;
-		this.statusOff = analysis === null;
-		if (!this.statusEl || !this.settings.statusBar) return;
-		this.statusEl.toggleClass('aglc-status-off', analysis === null);
-		if (analysis === null) {
-			this.statusEl.setText('AGLC4 off');
-			this.statusEl.setAttribute('aria-label', 'AGLC4 is off for this note. Click to turn it on.');
-			this.statusEl.toggleClass('aglc-status-errors', false);
-			return;
-		}
-		this.statusEl.setAttribute('aria-label', 'Show AGLC4 problems in this note');
-		const count = (s: Issue['severity']) => analysis.issues.filter((i) => i.severity === s).length;
-		const errors = count('error');
-		const warnings = count('warning');
-		// Each reading an icon and its figure, spaced apart, as the rest of the status bar has.
-		const el = this.statusEl;
-		el.empty();
-		const part = (icon: string | null, text: string, cls = '') => {
-			const p = el.createSpan({ cls: `status-bar-part ${cls}`.trim() });
-			if (icon) setIcon(p.createSpan({ cls: 'status-bar-item-icon' }), icon);
-			p.createSpan({ text });
-		};
-		// Always shown in a note AGLC4 works in, so it does not come and go: a tick when there is nothing to fix.
-		part(null, 'AGLC4');
-		if (errors + warnings === 0) part('check', '', 'aglc-status-clean');
-		if (errors > 0) part('circle-x', String(errors), 'aglc-status-error-count');
-		if (warnings > 0) part('triangle-alert', String(warnings), 'aglc-status-warning-count');
-		if (errors + warnings > 0) el.setAttribute('aria-label', `Show AGLC4 problems in this note: ${errors} ${errors === 1 ? 'error' : 'errors'}, ${warnings} ${warnings === 1 ? 'warning' : 'warnings'}`);
-		this.statusEl.toggleClass('aglc-status-errors', errors > 0);
-	}
-
-	/**
-	 * Show the Preview button while an AGLC4 note has the focus, or its page preview does (so the button can hide
-	 * it again); mark it pressed while the preview is open.
-	 */
-	private updatePreviewButton() {
-		const btn = this.previewBtn;
-		if (!btn) return;
-		const view = this.app.workspace.activeLeaf?.view;
-		const open = this.app.workspace.getLeavesOfType(PAGE_PREVIEW_VIEW).length > 0;
-		const show = (view instanceof MarkdownView && this.enabledFor(view.file)) || (open && view instanceof PagePreviewView);
-		btn.toggle(show);
-		btn.toggleClass('is-active', open);
-		btn.setAttribute('aria-pressed', String(open));
-		const cmd = this.app.commands.findCommand(`${this.manifest.id}:page-preview`);
-		const key = cmd ? this.app.commands.hotkeysFor(cmd)[0] : undefined;
-		const label = `${open ? 'Hide' : 'Show'} the page preview${key ? ` (${formatHotkey(key)})` : ''}`;
-		btn.setAttribute('aria-label', label);
-		btn.setAttribute('title', label);
-	}
-
-	/**
-	 * Shown only while a note, or the page preview, has the focus: in a planner, database or PDF the counts would
-	 * be another note's.
-	 */
-	private updateStatusVisibility() {
-		const view = this.app.workspace.activeLeaf?.view;
-		this.statusEl?.toggle(this.settings.statusBar && (view instanceof MarkdownView || view instanceof PagePreviewView));
-	}
-
-	private showIssues(editor: Editor) {
+	showIssues(editor: Editor) {
 		const a = analyseDocument(editor.getValue(), { disabled: new Set(this.settings.disabledRules), showInfo: this.settings.showInfo });
 		if (a.issues.length === 0) {
 			new Notice(a.notes.length === 0 ? 'This note has no footnotes.' : 'No AGLC4 problems found.');
@@ -762,50 +673,6 @@ export default class Aglc4Plugin extends Plugin {
 		editor.scrollIntoView({ from: pos, to: pos }, true);
 	}
 
-	/** Tidy the note we are leaving so its footnotes sit at the bottom. */
-	private async onLeafChange() {
-		const current = this.app.workspace.getActiveFile();
-		const previous = this.lastFile;
-		this.lastFile = current;
-		if (previous && previous !== current) this.history.flush(previous);
-		if (!this.settings.tidyOnLeave || !previous || previous === current || previous.extension !== 'md') return;
-		// Notes the plugin does not work in are never changed automatically.
-		if (!this.enabledFor(previous)) return;
-		if (!this.app.vault.getAbstractFileByPath(previous.path)) return;
-		const opts = { renumber: this.settings.renumber, convertInline: this.settings.convertInline };
-		const tidy = (text: string): string => {
-			// Leave notes with a footnote in mid-edit alone.
-			if (scanFootnotes(text).notes.some((n) => n.label !== null && !n.def)) return text;
-			return tidyFootnotes(text, opts).text;
-		};
-		// If the note is still open in another pane, edit it there so unsaved typing is not lost.
-		let openEditor: Editor | null = null;
-		this.app.workspace.iterateAllLeaves((leaf) => {
-			if (!openEditor && leaf.view instanceof MarkdownView && leaf.view.file === previous) openEditor = leaf.view.editor;
-		});
-		if (openEditor) {
-			const ed: Editor = openEditor;
-			const before = ed.getValue();
-			const after = tidy(before);
-			if (after === before) return;
-			backup(this, previous, before, 'Before tidying footnotes');
-			replaceText(ed, after);
-		} else {
-			// Not open anywhere: the change cannot be undone in an editor, so it is only made once the
-			// text before it is safely in the version history (or history is off).
-			try {
-				const before = await this.app.vault.read(previous);
-				if (tidy(before) === before) return;
-				if (this.history.enabled && !(await this.history.snapshot(previous.path, before, { label: 'Before tidying footnotes' }))) return;
-				await this.app.vault.process(previous, tidy);
-			} catch (e) {
-				// Deleted as it was left (closed and deleted at once): nothing to tidy, and nothing went wrong.
-				if (!this.app.vault.getAbstractFileByPath(previous.path) || !(await this.app.vault.adapter.exists(previous.path).catch(() => true))) return;
-				throw e;
-			}
-		}
-	}
-
 	// -----------------------------------------------------------------------------------------------------
 	// Import
 
@@ -909,8 +776,8 @@ export default class Aglc4Plugin extends Plugin {
 	async saveSettings() {
 		await this.saveData(this.settings);
 		this.app.workspace.trigger('word-count-change');
-		this.updateStatusVisibility();
-		this.updatePreviewButton();
+		updateStatusVisibility(this);
+		updatePreviewButton(this);
 		this.refreshEditors();
 		for (const leaf of this.app.workspace.getLeavesOfType(PAGE_PREVIEW_VIEW)) {
 			if (leaf.view instanceof PagePreviewView) leaf.view.rerender();
