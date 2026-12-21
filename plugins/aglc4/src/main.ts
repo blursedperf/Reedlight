@@ -11,8 +11,8 @@ import { type ExportOptions, exportDocx } from './export/docx';
 import { exportHtml } from './export/html';
 import { type Pictures, pictureLine } from './export/pictures';
 import { PAGE_PREVIEW_VIEW, PagePreviewView } from './layout/view';
-import { importDocx } from './import/docx';
-import { assignmentTemplate, withAssignmentProperties } from './template';
+import { importWord, pickWordFile } from './import/word';
+import { assignmentTemplate } from './template';
 import { HistoryManager } from './history/manager';
 import { ON_PROPERTY, headingsNumbered, noteEnabled, noteSettings } from './scope';
 import { EXAMPLE_ESSAY, EXAMPLE_NAME } from './example';
@@ -371,7 +371,7 @@ export default class Aglc4Plugin extends Plugin {
 		this.addCommand({
 			id: 'import-docx',
 			name: 'Import Word document',
-			callback: () => this.pickWordFile(),
+			callback: () => pickWordFile(this),
 		});
 		this.addCommand({
 			id: 'page-preview',
@@ -811,59 +811,9 @@ export default class Aglc4Plugin extends Plugin {
 	// -----------------------------------------------------------------------------------------------------
 	// Import
 
-	private pickWordFile() {
-		const input = createEl('input', { attr: { type: 'file', accept: '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document' } });
-		input.addEventListener('change', () => {
-			const f = input.files?.[0];
-			if (!f) return;
-			const folder = this.app.workspace.getActiveFile()?.parent?.path ?? '';
-			void f.arrayBuffer().then((data) => this.importWord(new Uint8Array(data), f.name.replace(/\.docx$/i, ''), folder));
-		});
-		input.click();
-	}
-
-	/**
-	 * Import a Word document as a note. It is read first (so a file that cannot be read is said so at once), then
-	 * the question: is it an AGLC4 assignment? If so the note gets every AGLC4 property, as the AGLC4 assignment
-	 * template has them; if not, none, and it follows "Use AGLC4 in" as any note does. Cancel imports nothing.
-	 */
+	/** Import a Word document as a note (import/word.ts); the smoke checks call it here. */
 	private importWord(data: Uint8Array, name: string, folder: string) {
-		let result: ReturnType<typeof importDocx>;
-		try {
-			result = importDocx(data);
-		} catch (e) {
-			new Notice(`Import failed: ${e instanceof Error ? e.message : String(e)}`);
-			return;
-		}
-		new ChoiceModal(
-			this.app,
-			'Is this an AGLC4 assignment?',
-			`An assignment gets every AGLC4 property (headings, bibliography, font, line spacing, page numbers and the rest), set to the defaults with AGLC4 headings, ready to change for this assignment, and AGLC4 checks it whatever “Use AGLC4 in” says. ${result.footnotes} ${result.footnotes === 1 ? 'footnote' : 'footnotes'} found.`,
-			[
-				{ label: 'Not an assignment', action: () => { void this.writeImport(result, name, folder, false); } },
-				{ label: 'AGLC4 assignment', cta: true, action: () => { void this.writeImport(result, name, folder, true); } },
-			],
-		).open();
-	}
-
-	private async writeImport(result: ReturnType<typeof importDocx>, name: string, folder: string, assignment: boolean) {
-		const base = normalizePath(`${folder}/${name.replace(/[\\/:*?"<>|#^[\]]/g, ' ').trim() || 'Imported document'}`);
-		let path = `${base}.md`;
-		for (let n = 2; this.app.vault.getAbstractFileByPath(path); n++) path = `${base} ${n}.md`;
-		const markdown = assignment ? withAssignmentProperties(result.markdown) : result.markdown;
-		const file = await this.app.vault.create(path, markdown);
-		await this.app.workspace.getLeaf('tab').openFile(file);
-
-		const problems = analyseDocument(result.markdown, { disabled: new Set(this.settings.disabledRules), showInfo: false }).issues.length;
-		const lines = [`Imported ${file.basename} with ${result.footnotes} ${result.footnotes === 1 ? 'footnote' : 'footnotes'}.`];
-		if (problems > 0) lines.push(`${problems} AGLC4 ${problems === 1 ? 'problem' : 'problems'} found: run “List AGLC4 problems”.`);
-		if (result.numberedHeadings > 0) {
-			lines.push(assignment || this.settings.headingScheme === 'aglc'
-				? 'Heading numbers were removed: AGLC4 headings number them automatically.'
-				: 'Heading numbers were removed. To number headings I, A, 1, (a), (i), choose AGLC4 headings in settings.');
-		}
-		lines.push(...result.warnings);
-		new Notice(lines.join('\n'), 10000);
+		importWord(this, data, name, folder);
 	}
 
 	// -----------------------------------------------------------------------------------------------------
