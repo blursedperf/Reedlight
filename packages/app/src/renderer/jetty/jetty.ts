@@ -5,37 +5,22 @@
  */
 import type { EditorView } from '@codemirror/view';
 import {
-	type App, type JettyPlank, type JettyPlankUI, type OpenWhere, type SearchResult,
-	MarkdownView, Menu, Notice, Platform, TFile, contextPlank, formatHotkey, groupResults, isPluginPrefix, mergeResults, parsePrefix, pointerMoved, setIcon, topModal,
+	type App, type JettyPlank, type JettyPlankUI, type SearchResult,
+	MarkdownView, Notice, Platform, contextPlank, formatHotkey, setIcon, topModal,
 } from '@reedlight/api';
 
-import { noteActions } from './actions';
 import { FocusMemory } from './focus-memory';
 import { buildJetty } from './build';
+import { JettyResults } from './results';
 import { applyDock, applyDockFromConfig, listenAtTabEdges, railKeys, restoreSidebarIfOpen, setDock, showDockMenu, syncSidebarRail } from './docking';
 import { renderTabs, updateTabsOverflow } from './tabs';
 import { applyHeight, applySidebarWidth, resize, resizeKeys, startResize, syncScrollFades, updateScrollFade } from './sizing';
 import { empty, row, section } from './planks/common';
 import { type JettyDock, parseJettyDock } from './sidebars-model';
-import { appendMarked, renderTree, revealInList } from './render';
+import { revealInList } from './render';
 import { findPlankFocus, plankItems, plankStep } from './plank-keys';
 
 type Zone = 'input' | 'results' | 'plank' | 'tabs';
-type Where = OpenWhere | 'insert';
-
-/** What to say when a prefix has nothing yet. */
-const EMPTY: Record<string, string> = {
-	'': 'No matches.',
-	'>': 'No commands match.',
-	'@': 'No authorities in this note match.',
-	'#': 'No folders or tags match.',
-	'/': 'No headings in this note match.',
-	'?': 'No shortcuts match.',
-	'+': 'Type the new note\'s name, then Enter (→ to choose where it goes).',
-};
-
-const PREFIX_LABEL: Record<string, string> = { '': 'All', '>': 'Commands', '@': 'Authorities', '#': 'Folders & tags', '/': 'Headings', '?': 'Shortcuts', '+': 'New note' };
-
 export interface ActionItem { title: string; icon?: string; run: () => unknown }
 
 export class Jetty {
@@ -46,15 +31,15 @@ export class Jetty {
 	railEl: HTMLElement;
 	railBtn: HTMLElement;
 	railTabsEl: HTMLElement;
-	private inputEl: HTMLInputElement;
-	private prefixEl: HTMLElement;
+	inputEl: HTMLInputElement;
+	prefixEl: HTMLElement;
 	dockBtn: HTMLElement;
 	private modeBtn: HTMLElement;
 	closeBtn: HTMLElement;
 	tabsEl: HTMLElement;
 	resultsEl: HTMLElement;
 	plankEl: HTMLElement;
-	private liveEl: HTMLElement;
+	liveEl: HTMLElement;
 	resizeEl: HTMLElement;
 
 	/** Optional callbacks used by the pinned-plank sidebars manager (sidebars.ts). */
@@ -68,13 +53,8 @@ export class Jetty {
 	draggingPlankId: string | null = null;
 
 	opened = false;
-	/** Results in display order, or the actions of one result. */
-	private items: SearchResult[] = [];
-	private actions: ActionItem[] | null = null;
-	private allActions: ActionItem[] | null = null;
-	private savedQuery: string | null = null;
-	private actionsOf: SearchResult | null = null;
-	private selected = 0;
+	/** The search results and a result's actions, and the prefixes (results.ts). */
+	readonly results = new JettyResults(this);
 	plankId: string;
 	/** The plank on screen (not hidden behind search results), if any. */
 	get shownPlankId(): string | null { return this.plankEl.hasAttribute('hidden') ? null : this.shownPlank?.id ?? null; }
@@ -82,13 +62,13 @@ export class Jetty {
 	private shownPlank: JettyPlank | null = null;
 	/** Where the keyboard was before the Jetty took it, to go back to (focus-memory.ts). */
 	readonly focusMemory = new FocusMemory(this);
-	private seq = 0;
+	seq = 0;
 	/** "Show all" of one group. */
-	private only: string | null = null;
+	only: string | null = null;
 	/** The index of the plank row that last had the keyboard (to return to it after a dialog). */
 	private lastPlankRow = -1;
 	/** A list a plank or action asked to show ("Notes citing Mabo"); Esc returns. */
-	private custom: { title: string; items: SearchResult[]; onBack?: () => void; stay?: boolean } | null = null;
+	custom: { title: string; items: SearchResult[]; onBack?: () => void; stay?: boolean } | null = null;
 	private detach: (() => void)[] = [];
 
 	constructor(readonly app: App) {
@@ -135,7 +115,7 @@ export class Jetty {
 		this.railBtn.addEventListener('click', () => this.open());
 		this.railEl.addEventListener('keydown', (e) => railKeys(this, e));
 
-		this.prefixEl.addEventListener('click', () => this.showPrefixMenu());
+		this.prefixEl.addEventListener('click', () => this.results.showPrefixMenu());
 		this.dockBtn.addEventListener('click', () => showDockMenu(this));
 		this.modeBtn.addEventListener('click', () => this.toggleMode());
 		this.closeBtn.addEventListener('click', () => this.close(true));
@@ -157,16 +137,16 @@ export class Jetty {
 		applySidebarWidth(this);
 
 		this.inputEl.addEventListener('input', () => {
-			if (this.allActions) {
+			if (this.results.allActions) {
 				const q = this.inputEl.value.trim().toLowerCase();
-				this.actions = q ? this.allActions.filter((a) => a.title.toLowerCase().includes(q)) : this.allActions;
-				this.renderActions();
+				this.results.actions = q ? this.results.allActions.filter((a) => a.title.toLowerCase().includes(q)) : this.results.allActions;
+				this.results.renderActions();
 				return;
 			}
-			this.actions = null;
-			this.actionsOf = null;
+			this.results.actions = null;
+			this.results.actionsOf = null;
 			if (!this.inputEl.value) this.only = null;
-			void this.update();
+			void this.results.update();
 		});
 		this.el.addEventListener('keydown', (e) => this.onKey(e));
 		this.el.addEventListener('focusin', (e) => {
@@ -180,14 +160,14 @@ export class Jetty {
 		this.resizeEl.addEventListener('keydown', (e) => resizeKeys(this, e));
 		document.addEventListener('mousedown', this.onOutsideMouseDown, true);
 		this.detach.push(() => document.removeEventListener('mousedown', this.onOutsideMouseDown, true));
-		this.describePrefixes();
+		this.results.describePrefixes();
 		const ref = app.jetty.on('changed', () => {
-			this.describePrefixes();
+			this.results.describePrefixes();
 			if (this.opened) {
 				const visible = app.jetty.orderedPlanks();
-				if (visible.length && !visible.some((p) => p.id === this.plankId) && !this.inputEl.value.trim() && !this.custom && !this.actions) {
+				if (visible.length && !visible.some((p) => p.id === this.plankId) && !this.inputEl.value.trim() && !this.custom && !this.results.actions) {
 					this.plankId = visible[0]!.id;
-					void this.update();
+					void this.results.update();
 				}
 				renderTabs(this);
 			} else {
@@ -288,12 +268,12 @@ export class Jetty {
 		this.inputEl.value = opts.query ?? '';
 		this.only = null;
 		this.custom = null;
-		this.actions = null;
-		this.allActions = null;
-		this.savedQuery = null;
-		this.actionsOf = null;
+		this.results.actions = null;
+		this.results.allActions = null;
+		this.results.savedQuery = null;
+		this.results.actionsOf = null;
 		renderTabs(this);
-		void this.update();
+		void this.results.update();
 		if (opts.focus !== false) this.inputEl.focus();
 		else if (this.focusMemory.saved) {
 			// The keyboard goes; the note gets it back on closing only if it was being written in.
@@ -418,41 +398,6 @@ export class Jetty {
 	/** Change the height by `delta` (top tray) or width by `delta * 600` px (sidebar). */
 	resize(delta: number): void { resize(this, delta); }
 
-	/** Open a menu of search prefixes at the prefix pill, for mouse discoverability. */
-	private showPrefixMenu(): void {
-		const menu = new Menu();
-		const pick = (prefix: string) => () => {
-			this.only = null;
-			this.custom = null;
-			this.actions = null;
-			this.allActions = null;
-			this.savedQuery = null;
-			this.actionsOf = null;
-			this.inputEl.value = prefix;
-			void this.update();
-			this.inputEl.focus();
-		};
-		const entries: [string, string][] = [
-			['', 'All'],
-			['>', '>  Commands'],
-			['#', '#  Folders & tags'],
-			['/', '/  Headings'],
-			['@', '@  Authorities'],
-			['+', '+  New note'],
-		];
-		for (const pre of [...new Set(this.pluginPrefixes())]) {
-			const title = this.providerFor(pre)?.title ?? 'Plugin';
-			entries.push([pre, `${pre}  ${title}`]);
-		}
-		entries.push(['?', '?  Shortcuts']);
-		for (const [pre, label] of entries) {
-			menu.addItem((i) => i.setTitle(label).onClick(pick(pre)));
-		}
-		const r = this.prefixEl.getBoundingClientRect();
-		menu.onHide(() => { if (this.opened && !this.el.contains(document.activeElement)) this.focusZone('input'); });
-		menu.showAtPosition({ x: r.left, y: r.bottom + 2 });
-	}
-
 	// -----------------------------------------------------------------------------------------------
 	// Planks
 
@@ -470,13 +415,13 @@ export class Jetty {
 		this.plankFocus = focus;
 		void this.app.setConfig('jettyPlank', id);
 		this.inputEl.value = '';
-		this.actions = null;
-		this.allActions = null;
-		this.savedQuery = null;
-		this.actionsOf = null;
+		this.results.actions = null;
+		this.results.allActions = null;
+		this.results.savedQuery = null;
+		this.results.actionsOf = null;
 		this.custom = null;
 		renderTabs(this);
-		void this.update();
+		void this.results.update();
 	}
 
 	/** The editor the Jetty was opened from (or the active note's editor for pinned sidebars), if connected. */
@@ -505,19 +450,19 @@ export class Jetty {
 	showList(title: string, items: SearchResult[], opts: { preserve?: boolean; onBack?: () => void; stay?: boolean } = {}): void {
 		const keep = !!(opts.preserve && this.opened && this.custom?.title === title);
 		const prevQuery = keep ? this.inputEl.value : '';
-		const prevSelected = keep ? this.selected : 0;
+		const prevSelected = keep ? this.results.selected : 0;
 		const prevScroll = keep ? this.resultsEl.scrollTop : 0;
 		if (!this.opened) this.open();
 		this.custom = { title, items, onBack: opts.onBack, stay: opts.stay };
-		this.actions = null;
-		this.allActions = null;
-		this.savedQuery = null;
-		this.actionsOf = null;
+		this.results.actions = null;
+		this.results.allActions = null;
+		this.results.savedQuery = null;
+		this.results.actionsOf = null;
 		this.inputEl.value = prevQuery;
-		void this.update().then(() => {
+		void this.results.update().then(() => {
 			if (!keep) return;
 			this.resultsEl.scrollTop = prevScroll;
-			this.select(Math.min(prevSelected, Math.max(0, this.items.length - 1)), false);
+			this.results.select(Math.min(prevSelected, Math.max(0, this.results.items.length - 1)), false);
 		});
 		this.focusZone('input');
 	}
@@ -525,48 +470,16 @@ export class Jetty {
 	/** Show a list of actions (for a plank item); Esc or ← returns to the plank. */
 	showActionList(title: string, actions: ActionItem[]): void {
 		if (!actions.length) return;
-		this.savedQuery = this.inputEl.value;
+		this.results.savedQuery = this.inputEl.value;
 		this.inputEl.value = '';
-		this.allActions = actions;
-		this.actions = actions;
-		this.actionsOf = { id: 'jetty:plank', type: '', title };
-		this.renderActions();
+		this.results.allActions = actions;
+		this.results.actions = actions;
+		this.results.actionsOf = { id: 'jetty:plank', type: '', title };
+		this.results.renderActions();
 		this.focusZone('input');
 	}
 
-	/** The row being dragged to reorder a list, while it is. */
-	private dragged: SearchResult | null = null;
-
-	/** Let `el` (result `r`) be dragged onto rows of the same group to put the list in another order. */
-	private reorderable(el: HTMLElement, r: SearchResult): void {
-		const ro = r.reorder!;
-		el.draggable = true;
-		el.addClass('is-reorderable');
-		el.addEventListener('dragstart', (e) => {
-			this.dragged = r;
-			e.dataTransfer?.setData('text/x-reedlight-reorder', `${ro.group}:${ro.index}`);
-			if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
-			el.addClass('is-dragging');
-		});
-		el.addEventListener('dragend', () => { this.dragged = null; el.removeClass('is-dragging'); });
-		el.addEventListener('dragover', (e) => {
-			if (!this.dragged?.reorder || this.dragged.reorder.group !== ro.group || this.dragged === r) return;
-			e.preventDefault();
-			if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
-			el.addClass('is-drop-target');
-		});
-		el.addEventListener('dragleave', (e) => { if (!el.contains(e.relatedTarget as Node | null)) el.removeClass('is-drop-target'); });
-		el.addEventListener('drop', (e) => {
-			el.removeClass('is-drop-target');
-			const from = this.dragged;
-			this.dragged = null;
-			if (!from?.reorder || from.reorder.group !== ro.group || from === r) return;
-			e.preventDefault();
-			void Promise.resolve(from.reorder.move(ro.index)).catch((err: unknown) => new Notice(err instanceof Error ? err.message : String(err)));
-		});
-	}
-
-	private renderPlank(): Promise<void> {
+	renderPlank(): Promise<void> {
 		const plank = this.app.jetty.planks.get(this.plankId) ?? null;
 		if (this.shownPlank && this.shownPlank !== plank) this.shownPlank.hide?.();
 		this.shownPlank = plank;
@@ -592,9 +505,9 @@ export class Jetty {
 
 	/** Draw again what is showing (results or the plank), keeping the keyboard where it was. */
 	async refresh(): Promise<void> {
-		if (!this.opened || this.actions) return;
+		if (!this.opened || this.results.actions) return;
 		if (!this.plankEl.hasAttribute('hidden')) await this.refreshPlank();
-		else { const sel = this.selected; await this.update(); this.select(sel, false); }
+		else { const sel = this.results.selected; await this.results.update(); this.results.select(sel, false); }
 	}
 
 	/** Draw the plank again (after a change it made), keeping the keyboard on the same row. */
@@ -623,270 +536,17 @@ export class Jetty {
 		}
 	}
 
-	// -----------------------------------------------------------------------------------------------
-	// Search and results
-
 	/** Show the plank (empty input) or search the providers for the prefix. */
-	async update(): Promise<void> {
-		const q = parsePrefix(this.inputEl.value, this.pluginPrefixes());
-		this.prefixEl.setText(this.only ?? PREFIX_LABEL[q.prefix] ?? this.providerFor(q.prefix)?.title ?? '');
-		this.prefixEl.toggleClass('is-filtered', q.prefix !== '' || !!this.only);
-		// The list shows results, not the plank: its tab then marks only where clearing the search goes back to.
-		this.tabsEl.toggleClass('is-searching', !!(this.actions || this.custom || q.prefix || q.text));
-		if (this.actions) { this.renderActions(); return; }
-		if (this.custom) {
-			const words = this.inputEl.value.toLowerCase().split(/\s+/).filter(Boolean);
-			this.items = this.custom.items.filter((r) => words.every((w) => `${r.title} ${r.detail ?? ''}`.toLowerCase().includes(w)));
-			this.prefixEl.setText(this.custom.title);
-			this.prefixEl.addClass('is-filtered');
-			this.selected = 0;
-			this.renderResults([{ type: this.custom.title, items: this.items, total: this.items.length }], '');
-			return;
-		}
-		if (!q.prefix && !q.text) {
-			this.resultsEl.setAttribute('hidden', '');
-			this.plankEl.removeAttribute('hidden');
-			this.inputEl.setAttribute('aria-expanded', 'false');
-			this.inputEl.removeAttribute('aria-activedescendant');
-			this.items = [];
-			// Entering a plank (opening the Jetty, choosing a plank, clearing the search) starts at its top, not where
-			// this or another plank was left.
-			this.plankEl.scrollTop = 0;
-			await this.renderPlank();
-			return;
-		}
-		const seq = ++this.seq;
-		const providers = [...this.app.jetty.providers.values()].filter((p) => p.prefixes.includes(q.prefix));
-		const only = this.only ?? undefined;
-		const lists = await Promise.all(providers.map(async (p) => {
-			try { return await p.search({ ...q, only }); } catch { console.error(`Jetty search provider ${p.id} failed`); return []; }
-		}));
-		if (seq !== this.seq || !this.opened) return;
-		const merged = mergeResults(lists);
-		// Locked notes never reach the results, whichever provider found them.
-		let all = merged.results.filter((r) => !(r.file && this.app.isLocked(r.file)));
-		if (only) all = all.filter((r) => r.type === only);
-		const groups = groupResults(all, only || q.prefix ? 200 : 5, merged.totals);
-		// A "show all" row closes each group that has more.
-		this.items = [];
-		for (const g of groups) {
-			this.items.push(...g.items);
-			if (!only && g.total > g.items.length) {
-				const more: SearchResult = { id: `jetty:more:${g.type}`, type: g.type, title: `Show all ${g.total}`, icon: 'chevrons-down', open: () => this.showAll(g.type) };
-				g.items = [...g.items, more];
-				this.items.push(more);
-			}
-		}
-		this.selected = 0;
-		this.renderResults(groups, q.prefix);
-	}
-
-	/** The search's placeholder and label: the Jetty's prefixes, then those plugins add ("~"). */
-	private describePrefixes(): void {
-		const extra = [...new Set(this.pluginPrefixes())];
-		this.inputEl.placeholder = `Search, or type ${['>', '#', '/', '@', '+', ...extra, '?'].join(' ')}`;
-		const theirs = extra.map((p) => `, ${p} for ${(this.providerFor(p)?.title ?? 'a plugin').toLowerCase()}`).join('');
-		this.inputEl.setAttribute('aria-label', `Search notes, commands and more. Type > for commands, # for folders and tags, / for headings${theirs}, ? for shortcuts.`);
-	}
-
-	/** Prefixes plugins' search providers answer ("~"), besides the Jetty's own. */
-	private pluginPrefixes(): string[] {
-		return [...this.app.jetty.providers.values()].flatMap((p) => p.prefixes.filter(isPluginPrefix));
-	}
-
-	/** The plugin provider answering a prefix of its own, for its label and what to say with nothing found. */
-	private providerFor(prefix: string) {
-		return isPluginPrefix(prefix) ? [...this.app.jetty.providers.values()].find((p) => p.prefixes.includes(prefix)) : undefined;
-	}
-
-	private emptyText(prefix: string): string {
-		return EMPTY[prefix] ?? this.providerFor(prefix)?.empty ?? 'No matches.';
-	}
-
-	private renderResults(groups: ReturnType<typeof groupResults>, prefix: string): void {
-		this.plankEl.setAttribute('hidden', '');
-		this.resultsEl.removeAttribute('hidden');
-		this.resultsEl.empty();
-		this.resultsEl.setAttribute('aria-label', 'Results');
-		this.inputEl.setAttribute('aria-expanded', 'true');
-		let i = 0;
-		for (const g of groups) {
-			// Full-text matches keep the matching line under the note's name: two lines for every row of that group.
-			const group = this.resultsEl.createDiv({ cls: `jetty-group${g.type === 'In notes' ? ' mod-two-line' : ''}`, attr: { role: 'group', 'aria-label': g.type } });
-			const head = group.createDiv({ cls: 'jetty-group-title', attr: { 'aria-hidden': 'true' } });
-			head.createSpan({ text: g.type });
-			const shown = g.items.filter((r) => !r.id.startsWith('jetty:more:')).length;
-			if (g.total > shown) head.createSpan({ cls: 'jetty-group-more', text: `${shown} of ${g.total}` });
-			for (const r of g.items) {
-				const el = this.renderOption(group, i++, r.title, r.tree ? undefined : r.detail, r.icon, r.hint, r.detailRanges);
-				if (r.tip) { el.title = r.tip; el.setAttribute('aria-description', r.tip); }
-				if (r.detailRanges?.length && !r.tree) el.addClass('mod-two-line');
-				if (r.tree) renderTree(el, r.tree);
-				if (r.id.startsWith('jetty:more:')) el.addClass('is-more');
-				if (r.reorder) this.reorderable(el, r);
-			}
-		}
-		if (!this.items.length) this.resultsEl.createDiv({ cls: 'jetty-empty', text: this.emptyText(prefix) });
-		this.resultsEl.scrollTop = 0;
-		this.select(0, false); // the first row is in view: no need to make the browser lay out to scroll
-		syncScrollFades(this);
-		const n = this.items.length;
-		this.liveEl.setText(n ? `${n} result${n === 1 ? '' : 's'}` : this.emptyText(prefix));
-	}
-
-
-	private renderOption(parent: HTMLElement, i: number, title: string, detail?: string, icon?: string, hint?: string, ranges?: [number, number][]): HTMLElement {
-		const opt = parent.createDiv({ cls: 'jetty-option', attr: { role: 'option', id: `jetty-opt-${i}`, 'aria-selected': 'false' } });
-		if (icon) setIcon(opt.createSpan({ cls: 'jetty-option-icon' }), icon);
-		const text = opt.createDiv({ cls: 'jetty-option-text' });
-		text.createDiv({ cls: 'jetty-option-title', text: title });
-		if (detail) appendMarked(text.createDiv({ cls: 'jetty-option-detail' }), detail, ranges ?? []);
-		if (hint) opt.createEl('kbd', { cls: 'jetty-option-hint keycap', text: hint });
-		opt.addEventListener('mousemove', (e) => { if (pointerMoved(e) && this.selected !== i) this.select(i, false); });
-		opt.addEventListener('click', (e) => { this.select(i); this.choose(this.whereFor(e)); });
-		// Right-click: a result's actions as a menu (not in a list of actions, which is already one).
-		opt.addEventListener('contextmenu', (e) => {
-			const r = this.actions ? null : this.items[i];
-			if (!r || r.id.startsWith('jetty:more:')) { e.preventDefault(); return; }
-			this.select(i, false);
-			this.showMenu(e, this.resultActions(r));
-		});
-		return opt;
-	}
-
-	private select(i: number, scroll = true): void {
-		const count = this.actions ? this.actions.length : this.items.length;
-		if (!count) { this.inputEl.removeAttribute('aria-activedescendant'); return; }
-		const prev = this.resultsEl.querySelector<HTMLElement>('.jetty-option.is-selected');
-		this.selected = Math.max(0, Math.min(count - 1, i));
-		const next = document.getElementById(`jetty-opt-${this.selected}`);
-		if (prev && prev !== next) {
-			prev.removeClass('is-selected');
-			prev.setAttribute('aria-selected', 'false');
-		}
-		if (next && this.resultsEl.contains(next)) {
-			next.addClass('is-selected');
-			next.setAttribute('aria-selected', 'true');
-			if (scroll) revealInList(this.resultsEl, next);
-		}
-		this.inputEl.setAttribute('aria-activedescendant', `jetty-opt-${this.selected}`);
-		this.resultsEl.setAttribute('aria-activedescendant', `jetty-opt-${this.selected}`);
-	}
-
-	private whereFor(e: KeyboardEvent | MouseEvent): Where {
-		if (e.shiftKey) return 'insert';
-		if (Platform.isMacOS ? e.metaKey : e.ctrlKey) return 'right';
-		if (e.altKey) return 'below';
-		return 'current';
-	}
-
-	/** Enter (and variants) on the selected result or action. */
-	private choose(where: Where): void {
-		if (this.actions) {
-			const a = this.actions[this.selected];
-			if (!a) return;
-			this.close();
-			void Promise.resolve(a.run()).catch((e: unknown) => new Notice(e instanceof Error ? e.message : String(e)));
-			return;
-		}
-		const r = this.items[this.selected];
-		if (!r) return;
-		if (r.id.startsWith('jetty:more:')) { this.showAll(r.type); return; }
-		if (where === 'insert') {
-			const text = r.insert?.() ?? null;
-			if (!text) { new Notice(`“${r.title}” cannot be inserted as a link.`); return; }
-			this.insertText(text);
-			return;
-		}
-		if (!r.open) return;
-		if (!this.custom?.stay) this.close();
-		void Promise.resolve(r.open(where)).catch((e: unknown) => new Notice(e instanceof Error ? e.message : String(e)));
-	}
+	async update(): Promise<void> { await this.results.update(); }
 
 	/** Every result of one group. Esc returns to all groups. */
-	showAll(type: string): void {
-		this.only = type;
-		void this.update();
-		this.liveEl.setText(`All ${type}`);
-	}
-
-	/** → or Mod+.: the actions for the selected result. */
-	private showActions(): boolean {
-		const r = this.items[this.selected];
-		if (!r || this.actions || r.id.startsWith('jetty:more:')) return false;
-		const list = this.resultActions(r);
-		if (!list.length) return false;
-		this.savedQuery = this.inputEl.value;
-		this.inputEl.value = '';
-		this.allActions = list;
-		this.actions = list;
-		this.actionsOf = r;
-		this.renderActions();
-		this.focusZone('input');
-		return true;
-	}
+	showAll(type: string): void { this.results.showAll(type); }
 
 	/**
 	 * A right-click menu of `items` at the mouse: the same actions → offers. The keyboard comes back to the Jetty
 	 * when it closes.
 	 */
-	showMenu(e: MouseEvent, items: ActionItem[]): void {
-		e.preventDefault();
-		e.stopPropagation();
-		if (!items.length) return;
-		const menu = new Menu();
-		for (const a of items) menu.addItem((i) => i.setTitle(a.title).setIcon(a.icon ?? null).onClick(() => { void a.run(); }));
-		menu.onHide(() => { if (this.opened && !this.el.contains(document.activeElement)) this.focusZone(this.plankEl.hasAttribute('hidden') ? 'input' : 'plank'); });
-		menu.showAtMouseEvent(e);
-	}
-
-	/** What can be done with a result: open it here, to the right or below; a note's actions; plugins' actions. */
-	private resultActions(r: SearchResult): ActionItem[] {
-		const list: ActionItem[] = [];
-		if (r.open) {
-			list.push({ title: 'Open', icon: 'arrow-right', run: () => r.open!('current') });
-			list.push({ title: 'Open to the right', icon: 'separator-vertical', run: () => r.open!('right') });
-			list.push({ title: 'Open below', icon: 'separator-horizontal', run: () => r.open!('below') });
-		}
-		// A note: everything that can be done to it (file commands, links, plugins' file actions).
-		if (r.file instanceof TFile) list.push(...noteActions(this.app, this, r.file).filter((a) => !/^Open( to the right| below)?$/.test(a.title)));
-		const targetCm = this.targetEditor;
-		if (r.insert?.()) list.push({ title: 'Insert as a link', icon: 'link', run: () => { const cm = targetCm?.dom.isConnected ? targetCm : this.targetEditor; const t = r.insert!(); if (cm && t) { cm.dispatch(cm.state.replaceSelection(t)); cm.focus(); } } });
-		for (const a of this.app.jetty.actionsFor(r)) list.push({ title: a.title, icon: a.icon, run: () => a.run(r) });
-		return list;
-	}
-
-	private renderActions(): void {
-		const list = this.actions ?? [];
-		this.plankEl.setAttribute('hidden', '');
-		this.resultsEl.removeAttribute('hidden');
-		this.resultsEl.empty();
-		const title = `Actions for ${this.actionsOf?.title ?? ''}`;
-		this.resultsEl.setAttribute('aria-label', title);
-		const group = this.resultsEl.createDiv({ cls: 'jetty-group', attr: { role: 'group', 'aria-label': title } });
-		const head = group.createDiv({ cls: 'jetty-group-title', attr: { 'aria-hidden': 'true' } });
-		head.createSpan({ text: title });
-		head.createSpan({ cls: 'jetty-group-more', text: '← back' });
-		list.forEach((a, i) => this.renderOption(group, i, a.title, undefined, a.icon));
-		this.select(0);
-		syncScrollFades(this);
-		this.liveEl.setText(`${title}: ${list.length} actions`);
-	}
-
-	private leaveActions(): void {
-		const of = this.actionsOf;
-		const prevQuery = this.savedQuery;
-		this.actions = null;
-		this.allActions = null;
-		this.savedQuery = null;
-		this.actionsOf = null;
-		if (prevQuery !== null) this.inputEl.value = prevQuery;
-		if (of?.id === 'jetty:plank') {
-			void this.update().then(() => this.focusZone('plank'));
-			return;
-		}
-		void this.update().then(() => this.select(Math.max(0, this.items.findIndex((r) => r.id === of?.id && r.type === of?.type))));
-	}
+	showMenu(e: MouseEvent, items: ActionItem[]): void { this.results.showMenu(e, items); }
 
 	// -----------------------------------------------------------------------------------------------
 	// Keyboard
@@ -920,13 +580,13 @@ export class Jetty {
 		switch (e.key) {
 			case 'Escape':
 				handled();
-				if (this.actions) this.leaveActions();
+				if (this.results.actions) this.results.leaveActions();
 				else if (zone !== 'input') this.focusZone('input');
-				else if (this.only) { this.only = null; void this.update(); }
-				else if (this.custom && this.inputEl.value) { this.inputEl.value = ''; void this.update(); }
+				else if (this.only) { this.only = null; void this.results.update(); }
+				else if (this.custom && this.inputEl.value) { this.inputEl.value = ''; void this.results.update(); }
 				else if (this.custom?.onBack) { const back = this.custom.onBack; this.custom = null; this.inputEl.value = ''; back(); }
-				else if (this.custom) { this.custom = null; this.inputEl.value = ''; void this.update(); }
-				else if (this.inputEl.value) { this.inputEl.value = ''; void this.update(); }
+				else if (this.custom) { this.custom = null; this.inputEl.value = ''; void this.results.update(); }
+				else if (this.inputEl.value) { this.inputEl.value = ''; void this.results.update(); }
 				else this.close();
 				return;
 			case 'Tab': {
@@ -954,7 +614,7 @@ export class Jetty {
 						this.focusZone('input');
 					} else if (!this.resultsEl.hasAttribute('hidden')) {
 						this.focusZone('results');
-						this.select(Math.max(0, this.selected));
+						this.results.select(Math.max(0, this.results.selected));
 					} else if (!this.plankEl.hasAttribute('hidden')) {
 						const first = this.plankEl.querySelector<HTMLElement>('[data-jetty-item], [data-jetty-form] input, [data-jetty-form] select, [data-jetty-form] textarea, [data-jetty-form] button');
 						if (first) {
@@ -969,8 +629,8 @@ export class Jetty {
 				if (listy && !this.resultsEl.hasAttribute('hidden')) {
 					handled();
 					// Up from the first result goes back to the search input (no wrapping round to the bottom).
-					if (step === -1 && this.selected === 0) { if (zone === 'results') this.focusZone('input'); return; }
-					this.select(Math.min(this.selected + step, (this.actions ? this.actions.length : this.items.length) - 1));
+					if (step === -1 && this.results.selected === 0) { if (zone === 'results') this.focusZone('input'); return; }
+					this.results.select(Math.min(this.results.selected + step, (this.results.actions ? this.results.actions.length : this.results.items.length) - 1));
 					return;
 				}
 				if (zone === 'plank' || (zone === 'input' && step === 1 && !this.plankEl.hasAttribute('hidden'))) {
@@ -1028,9 +688,9 @@ export class Jetty {
 					if (next) { this.showPlank(next.dataset.plank!); this.focusZone('tabs'); }
 					return;
 				}
-				if (e.key === 'ArrowLeft' && this.actions && (zone !== 'input' || this.inputEl.selectionStart === 0)) { handled(); this.leaveActions(); return; }
+				if (e.key === 'ArrowLeft' && this.results.actions && (zone !== 'input' || this.inputEl.selectionStart === 0)) { handled(); this.results.leaveActions(); return; }
 				// With nothing typed, ← and → move to the previous or next plank.
-				if (zone === 'input' && !this.inputEl.value && !this.actions && !this.custom && !this.plankEl.hasAttribute('hidden') && !e.shiftKey && !mod && !e.altKey) {
+				if (zone === 'input' && !this.inputEl.value && !this.results.actions && !this.custom && !this.plankEl.hasAttribute('hidden') && !e.shiftKey && !mod && !e.altKey) {
 					handled();
 					const planks = this.app.jetty.orderedPlanks();
 					const at = planks.findIndex((p) => p.id === this.plankId);
@@ -1038,20 +698,20 @@ export class Jetty {
 					if (next) this.showPlank(next.id);
 					return;
 				}
-				if (e.key === 'ArrowRight' && listy && !this.actions && !this.resultsEl.hasAttribute('hidden')) {
+				if (e.key === 'ArrowRight' && listy && !this.results.actions && !this.resultsEl.hasAttribute('hidden')) {
 					const atEnd = zone === 'results' || (this.inputEl.selectionStart === this.inputEl.value.length && this.inputEl.selectionEnd === this.inputEl.value.length);
-					if (atEnd && this.showActions()) handled();
+					if (atEnd && this.results.showActions()) handled();
 				}
 				return;
 			case '.':
-				if (mod && listy) { handled(); this.showActions(); }
+				if (mod && listy) { handled(); this.results.showActions(); }
 				else if (mod && zone === 'plank' && (document.activeElement as HTMLElement | null)?.dataset.jettyActions !== undefined) { handled(); document.activeElement!.dispatchEvent(new CustomEvent('jetty-actions')); }
 				return;
 			case 'Enter':
-				if (listy && !this.resultsEl.hasAttribute('hidden')) { handled(); this.choose(this.whereFor(e)); return; }
+				if (listy && !this.resultsEl.hasAttribute('hidden')) { handled(); this.results.choose(this.results.whereFor(e)); return; }
 				if (zone === 'plank' && document.activeElement instanceof HTMLElement && document.activeElement.dataset.jettyItem !== undefined) {
 					handled();
-					document.activeElement.dispatchEvent(new CustomEvent('jetty-choose', { detail: this.whereFor(e) }));
+					document.activeElement.dispatchEvent(new CustomEvent('jetty-choose', { detail: this.results.whereFor(e) }));
 				}
 				return;
 		}
