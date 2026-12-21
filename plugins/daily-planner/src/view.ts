@@ -2,7 +2,7 @@
  * Daily Planner workspace tab (ItemView): Day timeline + tasks + notes preview, Week planner grid,
  * and Month calendar overview. Every edit writes directly to plain Markdown daily notes (or source trove notes).
  */
-import { ItemView, Notice, type ViewStateResult, WorkspaceLeaf, setIcon, setTooltip } from '@reedlight/api';
+import { ItemView, type ViewStateResult, WorkspaceLeaf, setIcon, setTooltip } from '@reedlight/api';
 import {
 	addDays,
 	addMonths,
@@ -20,13 +20,14 @@ import {
 import { type TimeBlock, plainTaskText } from './parser';
 import type DailyPlannerPlugin from './main';
 import { dragItem, dropTarget, turnPageOnHold } from './drag';
-import { drawTaskRow, draggable, itemKey, keyMoveTo, movable, moveTo, taskBox } from './task-row';
+import { draggable, itemKey, keyMoveTo, movable, moveTo, taskBox } from './task-row';
 import { formatDuration, layoutBlocks } from './timeline';
 import type { PlannerContext } from './planner-context';
 import { drawNotesCard } from './notes-card';
 import { drawMonth } from './month-view';
 import { drawWeek } from './week-view';
 import { drawMiniCalendar } from './mini-calendar';
+import { drawTasksCard } from './tasks-card';
 import type { PlannerItem } from './store';
 
 export const VIEW_TYPE_DAILY_PLANNER = 'daily-planner-view';
@@ -275,7 +276,7 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 
 		// Right column: Tasks, Daily Note Preview & Quick Capture, Mini Calendar.
 		const right = grid.createDiv({ cls: 'dp-col-side' });
-		this.renderTasksCard(right, summary, today);
+		drawTasksCard(this, right, summary, today);
 		drawNotesCard(this, right, summary, this);
 		drawMiniCalendar(this, right, today);
 	}
@@ -665,127 +666,5 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 		const btn = row.createEl('button', { cls: 'dp-task-link', text: plainTaskText(block.text), attr: { type: 'button' } });
 		draggable(this, row, btn, { kind: 'block', block, date: this.selectedDate }, block.text);
 		btn.addEventListener('click', () => { void this.plugin.openFileAtLine(block.path, block.line, 'notes'); });
-	}
-
-	private renderTasksCard(parent: HTMLElement, summary: ReturnType<DailyPlannerPlugin['store']['getDaySummary']>, today: string): void {
-		const card = parent.createDiv({ cls: 'dp-card dp-tasks-card' });
-		const head = card.createDiv({ cls: 'dp-card-head' });
-		const title = head.createDiv({ cls: 'dp-card-title' });
-		setIcon(title.createSpan({ cls: 'dp-card-icon' }), 'list-checks');
-		title.createSpan({ text: 'Tasks' });
-		if (summary.totalItems > 0) {
-			head.createSpan({ cls: 'dp-card-meta', text: `${summary.doneItems} / ${summary.totalItems} done` });
-		}
-
-		// Progress bar when there are checklist items.
-		if (summary.totalItems > 0) {
-			const pct = Math.round((summary.doneItems / summary.totalItems) * 100);
-			const bar = card.createDiv({ cls: 'dp-progress' });
-			const fill = bar.createDiv({ cls: `dp-progress-fill${pct === 100 ? ' is-complete' : ''}` });
-			fill.style.width = `${pct}%`;
-		}
-
-		// Carry-over banner when viewing today and previous daily note has unfinished tasks.
-		if (this.selectedDate === today && !summary.locked) {
-			const prev = this.plugin.store.previousUnfinishedInfo(today);
-			if (prev) {
-				const banner = card.createDiv({ cls: 'dp-rollover-banner' });
-				const lead = banner.createDiv({ cls: 'dp-rollover-lead' });
-				setIcon(lead.createSpan({ cls: 'dp-rollover-icon' }), 'arrow-down');
-				lead.createSpan({
-					text: `${prev.count} unfinished ${prev.count === 1 ? 'task' : 'tasks'} from ${relativeDayLabel(prev.fromIso, today).toLowerCase()}`,
-				});
-				const carryBtn = banner.createEl('button', { cls: 'dp-btn', text: 'Carry over', attr: { type: 'button' } });
-				carryBtn.addEventListener('click', () => {
-					void this.plugin.store.carryOverFromPrevious(today).then((res) => {
-						new Notice(res.added > 0 ? `Carried over ${res.added} ${res.added === 1 ? 'task' : 'tasks'}.` : 'Those tasks are already in today\'s note.');
-						this.plugin.refreshAll();
-					});
-				});
-			}
-		}
-
-		// Inline quick-add task input.
-		if (!summary.locked) {
-			const form = card.createEl('form', { cls: 'dp-inline-form' });
-			const input = form.createEl('input', {
-				cls: 'dp-input dp-input-grow',
-				attr: { type: 'text', placeholder: 'Add a task for this day…', 'aria-label': 'Add a task' },
-			});
-			const btn = form.createEl('button', { cls: 'dp-btn', text: 'Add', attr: { type: 'submit' } });
-			btn.setAttribute('aria-label', 'Add task');
-			form.addEventListener('submit', (e) => {
-				e.preventDefault();
-				const text = input.value.trim();
-				if (!text) return;
-				void this.plugin.store.addTask(this.selectedDate, text).then(() => {
-					this.plugin.refreshAll();
-				});
-			});
-		}
-
-		// Daily note tasks. Dropped on the card, a task or block goes to the end of this day's tasks (a block leaving the
-		// schedule); dropped on the list, between the tasks where the line shows.
-		const date = this.selectedDate;
-		const takesTask = (item: PlannerItem) => movable(this, item) && (item.kind === 'block' || item.task.fromDailyNote || item.date !== date);
-		if (!summary.locked) {
-			dropTarget(card, {
-				accepts: takesTask,
-				drop: (_e, item) => moveTo(this, item, { date, start: item.kind === 'block' ? null : undefined }),
-			});
-		}
-		if (summary.dailyTasks.length > 0) {
-			const list = card.createDiv({ cls: 'dp-task-list' });
-			const rows = summary.dailyTasks.map((task) => drawTaskRow(this, list, task, today, false, summary.dailyTasks));
-			if (!summary.locked) {
-				/** Where in the list the pointer is: before which row, or after the last. */
-				const slot = (e: DragEvent): number => {
-					const i = rows.findIndex((r) => { const b = r.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; });
-					return i < 0 ? rows.length : i;
-				};
-				const clear = () => { for (const r of rows) r.removeClass('is-drop-before', 'is-drop-after'); };
-				dropTarget(list, {
-					accepts: (item) => takesTask(item) && (item.kind === 'block' || item.task.fromDailyNote),
-					over: (e) => {
-						clear();
-						const i = slot(e);
-						if (i < rows.length) rows[i]!.addClass('is-drop-before');
-						else rows[rows.length - 1]!.addClass('is-drop-after');
-					},
-					leave: clear,
-					drop: (e, item) => {
-						const before = summary.dailyTasks[slot(e)];
-						moveTo(this, item, { date, start: item.kind === 'block' ? null : undefined, before: before && before.raw !== (item.kind === 'task' ? item.task.raw : '') ? before : undefined });
-					},
-				});
-			}
-		} else if (!summary.troveTasks.length && !summary.overdueTasks.length) {
-			card.createDiv({
-				cls: 'dp-empty empty-message',
-				text: summary.locked ? 'This daily note is locked.' : 'No tasks yet for this day.',
-			});
-		}
-
-		// Trove tasks due/scheduled on this day.
-		if (summary.troveTasks.length > 0) {
-			const sub = card.createDiv({ cls: 'dp-subhead', text: `From trove (${summary.troveTasks.length})` });
-			sub.setAttribute('role', 'heading');
-			sub.setAttribute('aria-level', '3');
-			const list = card.createDiv({ cls: 'dp-task-list' });
-			for (const task of summary.troveTasks) {
-				drawTaskRow(this, list, task, today, false);
-			}
-		}
-
-		// Overdue tasks from trove (shown on today).
-		if (summary.overdueTasks.length > 0) {
-			const sub = card.createDiv({ cls: 'dp-subhead is-overdue', text: `Overdue (${summary.overdueTasks.length})` });
-			sub.setAttribute('role', 'heading');
-			sub.setAttribute('aria-level', '3');
-			const list = card.createDiv({ cls: 'dp-task-list' });
-			for (const task of summary.overdueTasks) {
-				drawTaskRow(this, list, task, today, true);
-			}
-		}
 	}
 }
