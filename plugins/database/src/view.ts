@@ -20,6 +20,7 @@ import { FilterEditor } from './filter-editor';
 import { closePopovers } from './popover';
 import { toolbar } from './toolbar';
 import { board } from './board';
+import { SaveGuard } from './save-guard';
 
 /** Where a database's settings come from and go: its `.base` file, or a ```base block in a note. */
 export interface BaseSource {
@@ -53,16 +54,8 @@ export class DatabaseBody extends Component implements BodyContext {
 	private readError: string | null = null;
 	viewIndex = 0;
 	readonly collapsed = new Set<string>();
-	/** The YAML this view last wrote, so its own save is not read back as a change. */
-	private written: string | null = null;
-	/**
-	 * Saves of this view not finished yet, and the text of each recent one. The file read while a save is on its
-	 * way may still hold an earlier save of ours: that is not an edit from elsewhere, and reading it back would
-	 * undo the change just made (a filter added straight after grouping).
-	 */
-	private saving = 0;
-	private saves = 0;
-	private recentlyWritten: string[] = [];
+	/** Its own saves, told from changes made elsewhere (save-guard.ts). */
+	private readonly saveGuard = new SaveGuard();
 	/** The Filter button's rows, and the filters being edited (filter-editor.ts). */
 	readonly filters = new FilterEditor(this);
 	/** Editing the cells, and undo (cell-editor.ts). */
@@ -152,13 +145,10 @@ export class DatabaseBody extends Component implements BodyContext {
 	}
 
 	private async reload(first = false): Promise<void> {
-		const savingBefore = this.saving > 0;
-		const savesBefore = this.saves;
+		const before = this.saveGuard.beforeRead();
 		let data: string;
 		try { data = await this.source.read(); } catch (e) { data = ''; this.readError = (e as Error).message; }
-		// One of our own saves, read while another was on its way (or overtaken by one since): not a change.
-		const stale = (savingBefore || this.saving > 0 || this.saves !== savesBefore) && this.recentlyWritten.includes(data);
-		if (!first && (data === this.written || stale)) return;
+		if (!first && this.saveGuard.isOwn(data, before)) return;
 		this.parse(data);
 		if (first && this.opts.viewName && this.base) {
 			const i = this.base.views.findIndex((v) => v.name.toLowerCase() === this.opts.viewName!.toLowerCase());
@@ -185,12 +175,9 @@ export class DatabaseBody extends Component implements BodyContext {
 		if (!this.base) return;
 		this.base.views[this.viewIndex] = next;
 		const yaml = stringifyYaml(this.base);
-		this.written = yaml;
-		this.recentlyWritten = [...this.recentlyWritten.slice(-9), yaml];
+		this.saveGuard.remember(yaml);
 		this.render();
-		this.saving++;
-		this.saves++;
-		try { await this.source.write(yaml); } catch (e) { saveFailed(e); } finally { this.saving--; }
+		await this.saveGuard.save(() => this.source.write(yaml), saveFailed);
 	}
 
 	// ---------------------------------------------------------------------------------------------
