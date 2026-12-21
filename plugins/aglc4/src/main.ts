@@ -4,7 +4,7 @@ import { type DocumentAnalysis, analyseDocument, applyFixes } from './aglc/docum
 import { withBibliography } from './aglc/bibliography';
 import type { Issue } from './aglc/types';
 import { footnoteKeys, remapCrossReferences, scanFootnotes, tidyFootnotes, withoutFootnotes } from './footnotes';
-import { footnoteAt, minimalChange, referenceFor } from './editor/context';
+import { footnoteAt, referenceFor } from './editor/context';
 import { type AglcHost, buildExtension, refreshEffect } from './editor/extension';
 import { type GuideAction, changeGuide, guideExtension, guideShown } from './editor/guide';
 import { type ExportOptions, exportDocx } from './export/docx';
@@ -22,20 +22,7 @@ import { PromptSetModal } from './prompts/ui';
 import { HISTORY_VIEW, HistoryView, PromptModal, formatDay, formatTime } from './history/view';
 import { type Aglc4Settings, Aglc4SettingTab, DEFAULT_SETTINGS } from './settings';
 import { ChoiceModal, DeletedModal, IssueModal } from './modals';
-
-/** Obsidian's editor exposes its CodeMirror view as `cm`. */
-function cmOf(editor: Editor): EditorView | null {
-	const cm = (editor as unknown as { cm?: EditorView }).cm;
-	return cm ?? null;
-}
-
-/** Replace the whole editor text with `next`, touching only the part that changed. */
-function replaceText(editor: Editor, next: string): void {
-	const current = editor.getValue();
-	const change = minimalChange(current, next);
-	if (!change) return;
-	editor.replaceRange(change.insert, editor.offsetToPos(change.from), editor.offsetToPos(change.to));
-}
+import { cmOf, replaceText } from './notes';
 
 /** The footnote pane's share of the height it splits with its note: a strip, as in Word. */
 const FOOTNOTE_PANE_SHARE = 0.28;
