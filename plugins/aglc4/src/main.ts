@@ -1,4 +1,4 @@
-import { type App, type Editor, MarkdownView, ask, expandEmbeds, exportedNotice, pagePicture, formatHotkey, type Menu, Modal, Notice, Platform, Plugin, Setting, SuggestModal, type TAbstractFile, TFile, type WorkspaceLeaf, normalizePath, setIcon } from '@reedlight/api';
+import { type Editor, MarkdownView, ask, expandEmbeds, exportedNotice, pagePicture, formatHotkey, type Menu, Notice, Platform, Plugin, type TAbstractFile, TFile, type WorkspaceLeaf, normalizePath, setIcon } from '@reedlight/api';
 import type { EditorView } from '@codemirror/view';
 import { type DocumentAnalysis, analyseDocument, applyFixes } from './aglc/document';
 import { withBibliography } from './aglc/bibliography';
@@ -20,8 +20,8 @@ import { CUSTOM_SET_PROPERTY, PROMPTS_PROPERTY, findSet, outline, parseCustomSet
 import { BUILT_IN_SETS, type PromptSet } from './prompts/sets';
 import { PromptSetModal } from './prompts/ui';
 import { HISTORY_VIEW, HistoryView, PromptModal, formatDay, formatTime } from './history/view';
-import type { Entry } from './history/store';
 import { type Aglc4Settings, Aglc4SettingTab, DEFAULT_SETTINGS } from './settings';
+import { ChoiceModal, DeletedModal, IssueModal } from './modals';
 
 /** Obsidian's editor exposes its CodeMirror view as `cm`. */
 function cmOf(editor: Editor): EditorView | null {
@@ -50,82 +50,6 @@ function shrinkBelow(above: WorkspaceLeaf, below: WorkspaceLeaf, share: number):
 	a.weight = total * (1 - share);
 	b.weight = total * share;
 	b.parent?.render?.();
-}
-
-/** Offers a choice of actions. */
-class ChoiceModal extends Modal {
-	constructor(app: App, title: string, private message: string, private choices: { label: string; cta?: boolean; action: () => void }[]) {
-		super(app);
-		this.setTitle(title);
-	}
-
-	onOpen() {
-		this.contentEl.createEl('p', { text: this.message });
-		const row = new Setting(this.contentEl);
-		row.addButton((b) => b.setButtonText('Cancel').onClick(() => this.close()));
-		for (const c of this.choices) {
-			row.addButton((b) => {
-				b.setButtonText(c.label).onClick(() => { this.close(); c.action(); });
-				if (c.cta) b.setCta();
-			});
-		}
-	}
-
-	onClose() {
-		this.contentEl.empty();
-	}
-}
-
-/** Picks a deleted note to restore from the history. */
-class DeletedModal extends SuggestModal<Entry> {
-	constructor(app: App, private entries: Entry[], private onChoose: (e: Entry) => void) {
-		super(app);
-		this.setPlaceholder('Restore a deleted note');
-	}
-
-	getSuggestions(query: string): Entry[] {
-		const q = query.toLowerCase();
-		return this.entries.filter((e) => e.path.toLowerCase().includes(q));
-	}
-
-	renderSuggestion(e: Entry, el: HTMLElement): void {
-		el.createDiv({ text: e.path });
-		const last = e.versions[e.versions.length - 1]!;
-		el.createDiv({ cls: 'aglc-suggestion-hint', text: `Deleted ${formatDay(e.deleted ?? 0)}, ${formatTime(e.deleted ?? 0)} · ${e.versions.length} ${e.versions.length === 1 ? 'version' : 'versions'} · last saved ${formatDay(last.time)}, ${formatTime(last.time)}` });
-	}
-
-	onChooseSuggestion(e: Entry): void {
-		this.onChoose(e);
-	}
-}
-
-class IssueModal extends SuggestModal<Issue> {
-	constructor(app: App, private editor: Editor, private issues: Issue[]) {
-		super(app);
-		this.setPlaceholder(`${issues.length} AGLC4 ${issues.length === 1 ? 'problem' : 'problems'} in this note`);
-	}
-
-	getSuggestions(query: string): Issue[] {
-		const q = query.toLowerCase();
-		return this.issues.filter((i) => `${i.message} ${i.rule} ${i.ref ?? ''}`.toLowerCase().includes(q));
-	}
-
-	renderSuggestion(i: Issue, el: HTMLElement): void {
-		el.addClass('aglc-issue-row', `aglc-issue-row-${i.severity}`);
-		const top = el.createDiv({ cls: 'aglc-suggestion-top' });
-		const pos = this.editor.offsetToPos(i.from);
-		top.createSpan({ cls: 'aglc-suggestion-label', text: i.message });
-		el.createDiv({
-			cls: 'aglc-suggestion-hint',
-			text: `Line ${pos.line + 1} · ${this.editor.getValue().slice(i.from, Math.min(i.to, i.from + 60))}${i.ref ? ` · AGLC4 ${i.ref}` : ''}${i.fix ? ' · fixable' : ''}`,
-		});
-	}
-
-	onChooseSuggestion(i: Issue): void {
-		this.editor.setSelection(this.editor.offsetToPos(i.from), this.editor.offsetToPos(i.to));
-		this.editor.scrollIntoView({ from: this.editor.offsetToPos(i.from), to: this.editor.offsetToPos(i.to) }, true);
-		this.editor.focus();
-	}
 }
 
 type ExportFormat = 'docx' | 'html' | 'pdf';
