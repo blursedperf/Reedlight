@@ -37,10 +37,10 @@ describe('docs', () => {
 	});
 
 	it('document every command', () => {
-		const main = read('src/main.ts');
+		const commands = read('src/commands.ts');
 		const names = [
-			...[...main.matchAll(/addCommand\(\{\s*id: '[a-z-]+',\s*name: '([^']+)'/g)].map((m) => m[1]!),
-			...[...main.matchAll(/guideCommand\('[a-z-]+', '([^']+)'/g)].map((m) => m[1]!),
+			...[...commands.matchAll(/addCommand\(\{\s*id: '[a-z-]+',\s*name: '([^']+)'/g)].map((m) => m[1]!),
+			...[...commands.matchAll(/guideCommand\('[a-z-]+', '([^']+)'/g)].map((m) => m[1]!),
 		];
 		expect(names.length).toBeGreaterThan(15);
 		const page = read('docs/commands.md');
