@@ -12,6 +12,7 @@ import { exportHtml } from './export/html';
 import { type Pictures, pictureLine } from './export/pictures';
 import { PAGE_PREVIEW_VIEW, PagePreviewView } from './layout/view';
 import { importWord, pickWordFile } from './import/word';
+import { togglePreview } from './layout/preview-pane';
 import { assignmentTemplate } from './template';
 import { HistoryManager } from './history/manager';
 import { ON_PROPERTY, headingsNumbered, noteEnabled, noteSettings } from './scope';
@@ -121,9 +122,9 @@ export default class Aglc4Plugin extends Plugin {
 		setIcon(this.previewBtn.createSpan({ cls: 'status-bar-item-icon' }), 'files');
 		this.previewBtn.createSpan({ text: 'Preview' });
 		this.previewBtn.hide();
-		this.registerDomEvent(this.previewBtn, 'click', () => { void this.togglePreview(); });
+		this.registerDomEvent(this.previewBtn, 'click', () => { void togglePreview(this); });
 		this.registerDomEvent(this.previewBtn, 'keydown', (e: KeyboardEvent) => {
-			if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void this.togglePreview(); }
+			if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void togglePreview(this); }
 		});
 
 		this.registerView(PAGE_PREVIEW_VIEW, (leaf) => new PagePreviewView(leaf, {
@@ -131,7 +132,7 @@ export default class Aglc4Plugin extends Plugin {
 			enabled: (file) => this.enabledFor(file),
 			open: (file, offset, inNote) => { void this.openAt(file, offset, inNote); },
 		}));
-		this.addRibbonIcon('files', 'Show or hide AGLC4 page preview', () => { void this.togglePreview(); });
+		this.addRibbonIcon('files', 'Show or hide AGLC4 page preview', () => { void togglePreview(this); });
 
 		this.addCommands();
 		// A template with every property the plugin reads (New note from template…, Insert template…, the / menu).
@@ -379,7 +380,7 @@ export default class Aglc4Plugin extends Plugin {
 			aliases: ['Open AGLC4 page preview', 'Close AGLC4 page preview'],
 			// Super+Alt+P (⌥⌘P on macOS), beside Insert footnote's Super+Alt+F.
 			hotkeys: [{ modifiers: ['Meta', 'Alt'], key: 'p' }],
-			callback: () => { void this.togglePreview(); },
+			callback: () => { void togglePreview(this); },
 		});
 		this.addCommand({
 			id: 'close-footnote-pane',
@@ -544,10 +545,10 @@ export default class Aglc4Plugin extends Plugin {
 	// Footnote pane
 
 	/** The pane below a note where footnotes are written, and the pane of the note it serves. */
-	private footnotePane: WorkspaceLeaf | null = null;
-	private footnoteMain: WorkspaceLeaf | null = null;
+	footnotePane: WorkspaceLeaf | null = null;
+	footnoteMain: WorkspaceLeaf | null = null;
 
-	private isOpen(leaf: WorkspaceLeaf | null): leaf is WorkspaceLeaf {
+	isOpen(leaf: WorkspaceLeaf | null): leaf is WorkspaceLeaf {
 		return !!leaf && this.app.workspace.getLeavesOfType('markdown').includes(leaf);
 	}
 
@@ -663,7 +664,7 @@ export default class Aglc4Plugin extends Plugin {
 	 * The cursor moved in an editor the user is working in: show the place in the page preview, and when it is
 	 * on a footnote number in the note's main pane, show that footnote in the footnote pane.
 	 */
-	private cursorMoved(cm: EditorView) {
+	cursorMoved(cm: EditorView) {
 		if (this.cursorTimer !== null) window.clearTimeout(this.cursorTimer);
 		this.cursorTimer = window.setTimeout(() => {
 			this.cursorTimer = null;
@@ -814,36 +815,6 @@ export default class Aglc4Plugin extends Plugin {
 	/** Import a Word document as a note (import/word.ts); the smoke checks call it here. */
 	private importWord(data: Uint8Array, name: string, folder: string) {
 		importWord(this, data, name, folder);
-	}
-
-	// -----------------------------------------------------------------------------------------------------
-	// Page preview
-
-	/** Close the page preview if it is open; otherwise open it beside the note. */
-	private async togglePreview() {
-		const existing = this.app.workspace.getLeavesOfType(PAGE_PREVIEW_VIEW);
-		if (existing.length > 0) {
-			for (const leaf of existing) leaf.detach();
-			return;
-		}
-		await this.openPreview();
-	}
-
-	/**
-	 * Open the page preview in a pane of its own to the right of the note, never as a tab over another note.
-	 * From the footnote pane it goes beside the note's main pane, not beside the footnote strip.
-	 */
-	private async openPreview() {
-		const active = this.app.workspace.getActiveViewOfType(MarkdownView)?.leaf ?? null;
-		const note = active === this.footnotePane && this.isOpen(this.footnoteMain) ? this.footnoteMain : active;
-		const leaf = note ? this.app.workspace.createLeafBySplit(note, 'vertical') : this.app.workspace.getRightLeaf(false);
-		await leaf.setViewState({ type: PAGE_PREVIEW_VIEW, active: false });
-		await this.app.workspace.revealLeaf(leaf);
-		// Show the cursor's place in the pages as soon as they are drawn.
-		if (note) {
-			const cm = note.view instanceof MarkdownView ? cmOf(note.view.editor) : null;
-			if (cm) this.cursorMoved(cm);
-		}
 	}
 
 	// -----------------------------------------------------------------------------------------------------
