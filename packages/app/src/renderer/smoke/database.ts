@@ -2,7 +2,7 @@
  * Smoke checks: the Database plugin, in a tab and in notes.
  */
 import { type App, MarkdownView, Platform, type TFile, type WorkspaceLeaf } from '@reedlight/api';
-import { type CheckFn, namesCovered, sleep, until } from './harness';
+import { type CheckFn, namesCovered, sameSteps, sleep, until } from './harness';
 import { input, jettyKit } from './jetty-kit';
 
 /** Databases: tables, sorting, columns, Kanban, editing, new notes, keys, and databases in notes. */
@@ -1222,5 +1222,183 @@ export async function databaseChecks(app: App, check: CheckFn): Promise<void> {
 		const folder = vault.getAbstractFileByPath('DB open');
 		if (folder) await vault.delete(folder, true);
 		return problems.length === 0 || problems.join('; ');
+	});
+
+	// The two checks below record what the database shows and saves, step by step, as it is now (SPLIT_PLAN.md, step 0).
+	const menuTitles = () => [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].map((i) => `${i.textContent?.trim()}${i.classList.contains('is-checked') || i.querySelector('.is-checked, .menu-item-check:not(:empty)') ? '✓' : ''}`).join('|');
+	const pickMenu = async (title: string) => { [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent?.trim() === title)?.click(); await sleep(150); };
+	const focusKey = () => document.activeElement?.getAttribute('data-focus-key') ?? document.activeElement?.className ?? 'none';
+	const open = async (path: string) => {
+		const leaf = workspace.getLeaf('tab');
+		await leaf.openFile(vault.getFileByPath(path)!);
+		await sleep(250);
+		return leaf;
+	};
+
+	await check('Database: filter rows, an expression among them, are changed and removed; the views switch; a file that cannot be read says so', async () => {
+		const seen: string[] = [];
+		const made = [
+			await vault.create('DB rows/Donoghue.md', '---\nyear: 1932\n---\nText\n'),
+			await vault.create('DB rows/Caparo.md', '---\nyear: 1990\n---\nText\n'),
+			await vault.create('DB rows/Wagon Mound.md', '---\nyear: 1961\n---\nText\n'),
+		];
+		await until(() => made.every((f) => app.metadataCache.getFileCache(f)?.frontmatter), 3000);
+		// The filters the drop-down edits are the view's own (a file-wide `filters:` is not shown there).
+		const yaml = 'views:\n  - type: table\n    name: All\n    filters:\n      and:\n        - file.inFolder("DB rows")\n        - note.year >= 1950 && note.year < 2000\n    order: [file.name, note.year]\n  - type: table\n    name: Years\n    filters:\n      and:\n        - file.inFolder("DB rows")\n    order: [note.year, file.name]\n';
+		const base = await vault.create('DB rows/Rows.base', yaml);
+		const leaf = await open(base.path);
+		const el = leaf.view.containerEl;
+		// The filter drop-down may be drawn outside the view, so keys are looked for in the view first, then the page.
+		const k = (key: string) => el.querySelector<HTMLElement>(`[data-focus-key="${key}"]`) ?? document.querySelector<HTMLElement>(`[data-focus-key="${key}"]`);
+		const names = () => [...el.querySelectorAll('.database-note')].map((b) => b.textContent).join(',');
+		const heads = () => [...el.querySelectorAll('.database-heading')].map((h) => h.textContent).join(',');
+		// The first view's filters, on one line.
+		const filters = async () => /\n\s*(filters:[\s\S]*?)\n\s*order:/.exec((await vault.read(base)).split('  - type: table')[1] ?? '')?.[1]?.trim().replace(/\n\s*/g, ' ') ?? '(none)';
+		try {
+			seen.push(`opened: ${names()} / ${heads()} / ${await filters()}`);
+			k('filter')?.click();
+			await sleep(100);
+			// Each row's controls and their values.
+			const rows = () => [...document.querySelectorAll('.database-filter')].map((r) => [...r.querySelectorAll<HTMLInputElement | HTMLSelectElement>('select, input')].map((c) => `${c.dataset.focusKey}=${c.value}`).join(' ')).join(' ; ');
+			seen.push(`Filter: ${rows()} / keyboard on ${focusKey()}`);
+			const expr = document.querySelector<HTMLInputElement>('.database-filter-expr');
+			if (!expr) return `no expression row: ${rows()}`;
+			expr.value = 'note.year >= 1970 && note.year < 2000';
+			expr.dispatchEvent(new Event('input', { bubbles: true }));
+			await until(async () => (await filters()).includes('1970'), 3000);
+			await sleep(150);
+			seen.push(`expression changed: ${names()} / ${await filters()}`);
+			k('filter-1-remove')?.click();
+			await until(async () => !(await filters()).includes('note.year'), 3000);
+			await sleep(150);
+			seen.push(`second removed: ${names()} / ${await filters()} / keyboard on ${focusKey()}`);
+			k('filter-0-remove')?.click();
+			await until(async () => !(await filters()).includes('inFolder'), 3000);
+			await sleep(150);
+			seen.push(`first removed: drop-down ${document.querySelector('.database-filter-box') ? 'open' : 'closed'} / ${await filters()} / keyboard on ${focusKey()}`);
+			k('view-1')?.click();
+			await sleep(150);
+			seen.push(`second view: ${heads()}`);
+			k('view-picker')?.click();
+			await sleep(80);
+			seen.push(`view list: ${menuTitles()}`);
+			await pickMenu('All');
+			seen.push(`first view again: ${heads()}`);
+			await vault.modify(base, 'views: [\n');
+			await until(() => !!el.querySelector('.database-problem'), 3000);
+			seen.push(`unreadable: ${el.querySelector('.database-problem')?.textContent}`);
+			await vault.modify(base, yaml);
+			await until(() => !el.querySelector('.database-problem'), 3000);
+			await sleep(150);
+			seen.push(`readable again: ${names()} / ${heads()}`);
+		} finally {
+			document.querySelectorAll('.menu').forEach((m) => m.remove());
+			leaf.detach();
+			await sleep(80);
+			const folder = vault.getAbstractFileByPath('DB rows');
+			if (folder) await vault.delete(folder, true);
+		}
+		const want: string[] = [
+			"opened: Caparo,Wagon Mound / Name,year / filters: and: - file.inFolder(\"DB rows\") - note.year >= 1950 && note.year < 2000",
+			"Filter: filter-0-prop=file.folder filter-0-op=in filter-0-value=DB rows ; filter-mode=and filter-1-value=note.year >= 1950 && note.year < 2000 / keyboard on filter-0-prop",
+			"expression changed: Caparo / filters: and: - file.inFolder(\"DB rows\") - note.year >= 1970 && note.year < 2000",
+			"second removed: Caparo,Donoghue,Wagon Mound / filters: and: - file.inFolder(\"DB rows\") / keyboard on filter-0-remove",
+			"first removed: drop-down closed / (none) / keyboard on filter",
+			"second view: year,Name",
+			"view list: All|Years✓",
+			"first view again: Name,year",
+			"unreadable: This database cannot be read.Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nviews: [\n\n^\n",
+			"readable again: Caparo,Wagon Mound / Name,year",
+		];
+		return sameSteps(seen, want);
+	});
+
+	await check('Database: a heading\'s menu from the keys moves and hides its column, ↓ goes down it; lists are edited with suggestions; ticked boxes show', async () => {
+		const seen: string[] = [];
+		const one = await vault.create('DB keys/One.md', '---\ntopics: [duty]\ndone: true\n---\nText\n');
+		const two = await vault.create('DB keys/Two.md', '---\ntopics: [remoteness]\ndone: false\n---\nText\n');
+		await until(() => [one, two].every((f) => app.metadataCache.getFileCache(f)?.frontmatter), 3000);
+		const base = await vault.create('DB keys/Keys.base', 'filters:\n  and:\n    - file.inFolder("DB keys")\nviews:\n  - type: table\n    name: Keys\n    order: [file.name, note.topics, note.done]\n');
+		const leaf = await open(base.path);
+		const el = leaf.view.containerEl;
+		const order = async () => /order: \[?([^\]\n]*)/.exec(await vault.read(base))?.[1] ?? (await vault.read(base)).split('order:')[1]?.trim().replace(/\n\s*/g, ' ') ?? '';
+		const fm = async (f: TFile) => (await vault.read(f)).split('---')[1]!.trim().replace(/\n/g, ' ');
+		const cell = (note: string, col: string) => [...el.querySelectorAll<HTMLElement>(`tbody tr`)].find((tr) => tr.querySelector('.database-note')?.textContent === note)?.querySelector<HTMLElement>(`td[data-col="${col}"]`);
+		const keydown = (on: Element | null | undefined, key: string, opts: KeyboardEventInit = {}) => on?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...opts }));
+		try {
+			seen.push(`done cells: ${['One', 'Two'].map((n) => { const td = cell(n, 'note.done'); return `${n} "${td?.textContent}" ${[...(td?.querySelectorAll('*') ?? [])].map((c) => c.className).filter(Boolean).join(' ')}`; }).join(', ')}`);
+			const heading = el.querySelector<HTMLElement>('[data-focus-key="col-note.topics"]')!;
+			heading.focus();
+			keydown(heading, 'ContextMenu');
+			await sleep(80);
+			seen.push(`heading menu: ${menuTitles()}`);
+			await pickMenu('Move right');
+			await until(async () => (await order()).indexOf('note.done') < (await order()).indexOf('note.topics'), 3000);
+			await sleep(100);
+			seen.push(`moved right: ${await order()} / keyboard on ${focusKey()}`);
+			keydown(document.activeElement, 'ArrowDown');
+			seen.push(`↓ from the heading: ${(document.activeElement as HTMLElement | null)?.dataset.col ?? focusKey()}`);
+			// A list cell: Enter edits it, typing offers the trove's values, Tab keeps it and moves on.
+			const td = cell('One', 'note.topics')!;
+			td.focus();
+			keydown(td, 'Enter');
+			await sleep(80);
+			const field = el.querySelector<HTMLInputElement>('.database-chip-input')!;
+			field.value = 'rem';
+			field.dispatchEvent(new Event('input', { bubbles: true }));
+			await sleep(150);
+			seen.push(`suggested: ${[...document.querySelectorAll('.mod-property-suggest .suggestion-item')].map((s) => s.textContent).join('|')}`);
+			field.value = 'tort';
+			keydown(field, 'Tab');
+			await until(async () => (await fm(one)).includes('tort'), 3000);
+			await sleep(100);
+			seen.push(`Tab: ${await fm(one)} / keyboard on ${(document.activeElement as HTMLElement | null)?.dataset.col ?? focusKey()}`);
+			// Leaving the field keeps what was typed.
+			const td2 = cell('Two', 'note.topics')!;
+			td2.focus();
+			keydown(td2, 'Enter');
+			await sleep(80);
+			const field2 = el.querySelector<HTMLInputElement>('.database-chip-input')!;
+			field2.value = 'negligence';
+			field2.blur();
+			// The offscreen smoke window sends no focus events: the field is told it lost the keyboard.
+			field2.dispatchEvent(new FocusEvent('blur'));
+			await until(async () => (await fm(two)).includes('negligence'), 3000);
+			await sleep(100);
+			seen.push(`left the field: ${await fm(two)}`);
+			// Delete empties a list.
+			const td3 = cell('Two', 'note.topics')!;
+			td3.focus();
+			keydown(td3, 'Delete');
+			await until(async () => !(await fm(two)).includes('negligence'), 3000);
+			seen.push(`Delete: ${await fm(two)}`);
+			// Hide a column from its heading's menu.
+			await sleep(150);
+			const doneHead = el.querySelector<HTMLElement>('[data-focus-key="col-note.done"]')!;
+			doneHead.focus();
+			keydown(doneHead, 'F10', { shiftKey: true });
+			await sleep(80);
+			await pickMenu('Hide column');
+			await until(async () => !(await order()).includes('note.done'), 3000);
+			seen.push(`hidden: ${await order()}`);
+		} finally {
+			document.querySelectorAll('.menu').forEach((m) => m.remove());
+			leaf.detach();
+			await sleep(80);
+			const folder = vault.getAbstractFileByPath('DB keys');
+			if (folder) await vault.delete(folder, true);
+		}
+		const want: string[] = [
+			"done cells: One \"\" , Two \"\" ",
+			"heading menu: Sort ascending|Sort descending|Group by this|Filter by a value…|Move right|Wider (⌥→)|Narrower (⌥←)|Hide column",
+			"moved right: - file.name - note.done - note.topics / keyboard on col-note.topics",
+			"↓ from the heading: note.topics",
+			"suggested: remoteness",
+			"Tab: topics:   - duty   - tort done: true / keyboard on note.topics",
+			"left the field: topics:   - remoteness   - negligence done: false",
+			"Delete: topics: [] done: false",
+			"hidden: - file.name - note.topics",
+		];
+		return sameSteps(seen, want);
 	});
 }
