@@ -79,7 +79,7 @@ function boardProperty(ctx: BodyContext, columns: string[]): string | null {
 	const props = ctx.properties();
 	const status = props.find((p) => p.key.toLowerCase() === 'status');
 	if (status) return `note.${status.key}`;
-	const shown = columns.map(propertyId).find((c) => c.startsWith('note.') && ['text', 'list', 'checkbox'].includes(ctx.filterKind(c)));
+	const shown = columns.map(propertyId).find((c) => c.startsWith('note.') && ['text', 'list', 'checkbox'].includes(ctx.filters.filterKind(c)));
 	if (shown) return shown;
 	const any = props.find((p) => p.type === 'text' || p.type === 'list');
 	return any ? `note.${any.key}` : 'file.folder';

@@ -28,7 +28,7 @@ function addSortRow(ctx: BodyContext): void {
 
 /** Which way a sort goes, in words that suit its kind: oldest first, smallest first, A to Z. */
 function directions(ctx: BodyContext, prop: string): [string, string] {
-	const kind = ctx.filterKind(propertyId(prop));
+	const kind = ctx.filters.filterKind(propertyId(prop));
 	if (kind === 'date') return ['Oldest first', 'Newest first'];
 	if (kind === 'number') return ['Smallest first', 'Largest first'];
 	if (kind === 'checkbox') return ['Unticked first', 'Ticked first'];

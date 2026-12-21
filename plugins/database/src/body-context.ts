@@ -5,7 +5,7 @@
 import type { App, PropertyType } from '@reedlight/api';
 import type { Base, Group, ViewSpec } from './base';
 import type { Row } from './expr';
-import type { FilterKind } from './filters';
+import type { FilterEditor } from './filter-editor';
 import type { BaseSource, BodyOptions } from './view';
 
 export interface BodyContext {
@@ -20,6 +20,8 @@ export interface BodyContext {
 	/** The view shown. */
 	readonly view: ViewSpec;
 	readonly viewIndex: number;
+	/** The Filter button's rows. */
+	readonly filters: FilterEditor;
 	/** The groups folded. */
 	readonly collapsed: Set<string>;
 	/** The filters' and sorts' rows shown. */
@@ -33,7 +35,6 @@ export interface BodyContext {
 	focusNext: string | null;
 	/** A field open in a cell: redraws wait until it closes. */
 	editing: boolean;
-	saveFiltersSoon(): void;
 	render(): void;
 	change(next: ViewSpec): Promise<void>;
 	find(selector: string): HTMLElement | null;
@@ -51,7 +52,6 @@ export interface BodyContext {
 	// Parts not in files of their own yet (SPLIT_PLAN.md steps 19 to 23).
 	closePopovers(focus?: boolean): void;
 	popover(el: HTMLElement, key: string, cls: string, label: string): HTMLElement;
-	filterKind(prop: string): FilterKind;
 	properties(): { key: string; type: PropertyType; count: number }[];
 	cell(td: HTMLElement, r: Row, col: string): void;
 	focusHeading(col: string): void;

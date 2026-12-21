@@ -4,25 +4,24 @@
  * themselves are read from the metadata cache, so the table follows them as they change.
  */
 import {
-	type App, Component, type TFolder, InputSuggest, Menu, Notice, openSelectMenu, PROPERTY_TYPES, type PropertyType, Segments, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, setIcon, setTooltip, stringifyYaml,
+	type App, Component, type TFolder, InputSuggest, Menu, Notice, openSelectMenu, type PropertyType, Segments, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, setIcon, setTooltip, stringifyYaml,
 } from '@reedlight/api';
 import {
-	type Base, type Filter, type Result, type ViewSpec, type Group, MIN_COLUMN_WIDTH, addSort, linesOf, columnSizes, layoutOf, movedValue, describeFilter, moveColumn, nextSort, propertyId, setColumnSize,
+	type Base, type Result, type ViewSpec, type Group, MIN_COLUMN_WIDTH, addSort, linesOf, columnSizes, layoutOf, movedValue, moveColumn, nextSort, propertyId, setColumnSize,
 	propertyName, readBase, run, valueOf,
 } from './base';
 import { type Row, isEmpty, text } from './expr';
-import { type Condition, type FilterKind, OPS, compile, defaultOp, fileKind, filterList, filterMode, newNoteDefaults, opFor, parseCondition, requiredFilters, withFilters } from './filters';
+import { filterList, newNoteDefaults, parseCondition, requiredFilters } from './filters';
 import { propertyValues, troveRows } from './rows';
 import { sizeCell } from './columns';
 import { columnMenu, groupMenu, headingMenu, layoutMenu, show } from './menus';
 import { ALT, MOD } from './keys';
 import { MAX_ROWS, linkText } from './table';
 import type { BodyContext } from './body-context';
+import { FilterEditor } from './filter-editor';
 import { sortEditor, toggleSorts } from './sort-editor';
 import { board } from './board';
 
-/** A filter row in the editor: a test, or a filter it cannot show as one (kept as it is). */
-interface FilterRow { c: Condition; obj?: Filter }
 
 /** Where a database's settings come from and go: its `.base` file, or a ```base block in a note. */
 export interface BaseSource {
@@ -72,16 +71,15 @@ export class DatabaseBody extends Component implements BodyContext {
 	private saving = 0;
 	private saves = 0;
 	private recentlyWritten: string[] = [];
+	/** The Filter button's rows, and the filters being edited (filter-editor.ts). */
+	readonly filters = new FilterEditor(this);
 	private readonly redraw = debounce(() => { if (this.editing) this.redraw(); else this.render(); }, 150, true);
-	/** The filters being edited, with any not finished yet (they are saved once they have a value). */
-	private filterRows: FilterRow[] | null = null;
 	/** The filters' row shown with none in it yet (the Filter button pressed). */
 	filtersOpen = false;
 	/** The sorts' rows shown (the Sort button pressed). */
 	sortsOpen = false;
 	/** The keys of the toolbar drawn last, on a pane's header line. */
 	barKeys: ((e: KeyboardEvent) => void) | null = null;
-	readonly saveFiltersSoon = debounce(() => void this.saveFilters(), 350, true);
 
 	constructor(readonly app: App, readonly contentEl: HTMLElement, readonly source: BaseSource, readonly opts: BodyOptions = {}) {
 		super();
@@ -236,7 +234,7 @@ export class DatabaseBody extends Component implements BodyContext {
 			empty.createDiv({ cls: 'empty-state-text', text: filterList(this.view).length ? 'No notes match these filters.' : 'No notes yet.' });
 			if (filterList(this.view).length) {
 				const b = empty.createEl('button', { text: 'Clear filters', attr: { type: 'button', 'data-focus-key': 'clear-filters' } });
-				b.addEventListener('click', () => this.clearFilters());
+				b.addEventListener('click', () => this.filters.clearFilters());
 			}
 		} else if (layoutOf(this.view) === 'kanban') board(this, scroll, result);
 		else this.table(scroll, result);
@@ -286,7 +284,7 @@ export class DatabaseBody extends Component implements BodyContext {
 			});
 		}
 		const filters = filterList(this.view);
-		const f = this.button(bar, 'Filter', 'filter', 'Show only some notes: by a property, a folder, a tag or a link', 'filter', () => this.toggleFilters());
+		const f = this.button(bar, 'Filter', 'filter', 'Show only some notes: by a property, a folder, a tag or a link', 'filter', () => this.filters.toggleFilters());
 		f.setAttribute('aria-expanded', String(this.filtersOpen));
 		// How many filters: a badge, which stays when a narrow pane shows the buttons as icons.
 		if (filters.length) { f.addClass('is-on'); f.createSpan({ cls: 'database-tool-badge', text: String(filters.length) }); }
@@ -313,7 +311,7 @@ export class DatabaseBody extends Component implements BodyContext {
 		this.button(bar, 'New', 'plus', 'Add a note to this database: name it, then fill in its properties here', 'new-note', () => this.newNote(result.columns));
 		if (this.opts.open) this.button(bar, '', 'external-link', `Open ${this.source.name} in a pane`, 'open', () => this.opts.open!());
 		this.toolbarKeys(bar);
-		this.filterEditor(el);
+		this.filters.filterEditor(el);
 		sortEditor(this, el);
 		this.placePopovers();
 	}
@@ -325,16 +323,6 @@ export class DatabaseBody extends Component implements BodyContext {
 		this.viewIndex = i;
 		this.collapsed.clear();
 		this.render();
-	}
-
-	/** The Filter button: its drop-down shown or hidden; shown with no filter yet, with a first one to fill in. */
-	private toggleFilters(): void {
-		if (this.filtersOpen) { this.closePopovers(); return; }
-		this.sortsOpen = false;
-		if (!this.rowsOfFilters().length) { this.addFilterRow(); return; }
-		this.filtersOpen = true;
-		this.render();
-		this.contentEl.querySelector<HTMLElement>('.database-popover :is(select, input, button)')?.focus();
 	}
 
 	/** A column `by` pixels wider (or narrower), saved as a drag of its edge is; the keyboard stays on its heading. */
@@ -423,43 +411,6 @@ export class DatabaseBody extends Component implements BodyContext {
 		}
 	}
 
-	// ---------------------------------------------------------------------------------------------
-	// Filters: a row for each, "Where [property] [test] [value]", all or any of them
-
-	/** What a property holds, for its tests: a file property's own kind, else the kind chosen or seen in the trove. */
-	filterKind(prop: string): FilterKind {
-		const own = fileKind(prop);
-		if (own) return own;
-		const key = prop.replace(/^note\./, '');
-		const t = this.app.metadataCache.getPropertyKind(key) ?? this.properties().find((p) => p.key === key)?.type ?? 'text';
-		return t === 'list' || t === 'number' || t === 'date' || t === 'checkbox' ? t : 'text';
-	}
-
-	/** The rows the editor shows: those being edited while they still say what the view has, else the view's. */
-	private rowsOfFilters(): FilterRow[] {
-		const saved = filterList(this.view);
-		if (this.filterRows && JSON.stringify(this.compiledFilters(this.filterRows)) === JSON.stringify(saved)) return this.filterRows;
-		this.filterRows = saved.map((f): FilterRow => (typeof f === 'string' ? { c: parseCondition(f, (p) => this.filterKind(p)) } : { c: { prop: '', op: 'expr', value: describeFilter(this.base!, f) }, obj: f }));
-		return this.filterRows;
-	}
-
-	private compiledFilters(rows: FilterRow[]): Filter[] {
-		const out: Filter[] = [];
-		for (const r of rows) {
-			const f = r.obj ?? compile(r.c, this.filterKind(r.c.prop));
-			if (f !== null) out.push(f);
-		}
-		return out;
-	}
-
-	/** Save the finished rows, if they say something other than the view does. */
-	private async saveFilters(mode = filterMode(this.view)): Promise<void> {
-		if (!this.filterRows || !this.base) return;
-		const list = this.compiledFilters(this.filterRows);
-		if (JSON.stringify(list) === JSON.stringify(filterList(this.view)) && mode === filterMode(this.view)) { this.render(); return; }
-		await this.change(withFilters(this.view, list, mode));
-	}
-
 	/**
 	 * Keys in the toolbar: ← → between its buttons, ↓ into the table (the cell last used) or the board, when no
 	 * drop-down of the toolbar is open.
@@ -540,7 +491,7 @@ export class DatabaseBody extends Component implements BodyContext {
 	 */
 	newNote(columns: string[]): void {
 		const base = this.base!;
-		const kind = (p: string) => this.filterKind(p);
+		const kind = (p: string) => this.filters.filterKind(p);
 		const conditions = [...requiredFilters(base.filters), ...requiredFilters(this.view.filters)].map((f) => parseCondition(f, kind));
 		const { folder, properties } = newNoteDefaults(conditions, formatPropertyDate(new Date()));
 		for (const col of columns) {
@@ -573,133 +524,6 @@ export class DatabaseBody extends Component implements BodyContext {
 		if (!td) return;
 		this.focusCell(td);
 		if (empty) this.edit(td);
-	}
-
-	/** The Filter button: a new row, its property chosen first. */
-	private addFilterRow(): void {
-		const rows = this.rowsOfFilters();
-		// The first of this view's own columns that is a note's property, else the trove's most used one.
-		const shown = (this.view.order ?? []).map((c) => propertyId(String(c))).find((c) => c.startsWith('note.') && !rows.some((r) => r.c.prop === c));
-		const first = this.properties()[0]?.key;
-		const prop = shown ?? (first ? `note.${first}` : 'file.folder');
-		rows.push({ c: { prop, op: defaultOp(this.filterKind(prop)).id, value: '' } });
-		this.filtersOpen = true;
-		this.sortsOpen = false;
-		this.render();
-		this.find(`[data-focus-key="filter-${rows.length - 1}-prop"]`)?.focus();
-	}
-
-	private filterEditor(el: HTMLElement): void {
-		const rows = this.rowsOfFilters();
-		if (!this.filtersOpen) return;
-		const box = this.popover(el, 'filter', 'database-filter-box', 'Filters');
-		const mode = filterMode(this.view);
-		rows.forEach((r, i) => {
-			const line = box.createDiv({ cls: 'database-filter', attr: { 'data-index': String(i) } });
-			const kind = this.filterKind(r.c.prop);
-			if (i === 0) line.createSpan({ cls: 'database-filter-lead', text: 'Where' });
-			else if (i === 1) {
-				const join = line.createEl('select', { cls: 'database-filter-lead database-filter-mode', attr: { 'aria-label': 'Show notes that match', 'data-focus-key': 'filter-mode', title: 'All of these filters, or any one of them' } });
-				for (const [v, label] of [['and', 'and'], ['or', 'or']] as const) join.createEl('option', { text: label, value: v }).selected = v === mode;
-				join.addEventListener('change', () => void this.saveFilters(join.value === 'or' ? 'or' : 'and'));
-			} else line.createSpan({ cls: 'database-filter-lead', text: mode });
-			if (r.obj || r.c.op === 'expr') {
-				const input = line.createEl('input', { cls: 'database-filter-expr', attr: { type: 'text', spellcheck: 'false', 'aria-label': 'Filter expression', 'data-focus-key': `filter-${i}-value`, placeholder: 'note.year >= 1990' } });
-				input.value = r.c.value;
-				if (r.obj) { input.readOnly = true; input.title = 'A group of filters, kept as written in the file'; }
-				else input.addEventListener('input', () => { r.c.value = input.value; this.saveFiltersSoon(); });
-			} else {
-				this.filterProp(line, r, i);
-				const ops = line.createEl('select', { cls: 'database-filter-op', attr: { 'aria-label': 'Test', 'data-focus-key': `filter-${i}-op` } });
-				for (const o of OPS[kind]) ops.createEl('option', { text: o.label, value: o.id }).selected = o.id === r.c.op;
-				ops.addEventListener('change', () => {
-					const was = opFor(kind, r.c.op)?.value;
-					r.c.op = ops.value;
-					if (opFor(kind, r.c.op)?.value !== was) r.c.value = '';
-					void this.saveFilters();
-				});
-				this.filterValue(line, r, i, kind);
-			}
-			const x = line.createEl('button', { cls: 'database-filter-remove clickable-icon', attr: { type: 'button', 'aria-label': 'Remove this filter', title: 'Remove this filter', 'data-focus-key': `filter-${i}-remove` } });
-			setIcon(x, 'x');
-			x.addEventListener('click', () => {
-				rows.splice(i, 1);
-				if (!rows.length) this.filtersOpen = false;
-				void this.saveFilters();
-				this.find(`[data-focus-key="${rows.length ? `filter-${Math.min(i, rows.length - 1)}-remove` : 'filter'}"]`)?.focus();
-			});
-		});
-		const foot = box.createDiv({ cls: 'database-filter-foot' });
-		const add = foot.createEl('button', { cls: 'database-filter-add', attr: { type: 'button', 'data-focus-key': 'filter-add' } });
-		setIcon(add.createSpan({ cls: 'database-tool-icon' }), 'plus');
-		add.createSpan({ text: 'Add filter' });
-		add.addEventListener('click', () => {
-			this.addFilterRow();
-			this.find(`[data-focus-key="filter-${this.filterRows!.length - 1}-prop"]`)?.focus();
-		});
-		if (rows.length) {
-			const clear = foot.createEl('button', { cls: 'database-filter-add', text: 'Clear all', attr: { type: 'button', 'data-focus-key': 'filter-clear' } });
-			clear.addEventListener('click', () => this.clearFilters());
-		}
-	}
-
-	/** The property a row tests: the trove's properties by kind, then the file's own, then a written expression. */
-	private filterProp(line: HTMLElement, r: FilterRow, i: number): void {
-		const sel = line.createEl('select', { cls: 'database-filter-prop', attr: { 'aria-label': 'Property', 'data-focus-key': `filter-${i}-prop` } });
-		const props = this.properties();
-		const seen = new Set<string>();
-		for (const kind of PROPERTY_TYPES) {
-			const of = props.filter((p) => p.type === kind.type);
-			if (!of.length) continue;
-			const g = sel.createEl('optgroup', { attr: { label: kind.name } });
-			for (const p of of) { g.createEl('option', { text: p.key, value: `note.${p.key}` }); seen.add(`note.${p.key}`); }
-		}
-		// A property no note has any more (a filter written earlier) is still offered, as it is chosen.
-		if (r.c.prop.startsWith('note.') && !seen.has(r.c.prop)) sel.createEl('option', { text: r.c.prop.slice(5), value: r.c.prop });
-		const file = sel.createEl('optgroup', { attr: { label: 'File' } });
-		for (const id of ['file.name', 'file.folder', 'file.tags', 'file.links', 'file.mtime', 'file.ctime', 'file.ext', 'file.size']) file.createEl('option', { text: propertyName(this.base!, id), value: id });
-		sel.createEl('optgroup', { attr: { label: 'Other' } }).createEl('option', { text: 'Expression…', value: '' });
-		sel.value = r.c.prop;
-		sel.addEventListener('change', () => {
-			if (!sel.value) { r.c = { prop: '', op: 'expr', value: compile(r.c, this.filterKind(r.c.prop)) ?? '' }; void this.saveFilters(); return; }
-			const before = opFor(this.filterKind(r.c.prop), r.c.op)?.value;
-			const kind = this.filterKind(sel.value);
-			const same = OPS[kind].find((o) => o.id === r.c.op);
-			const op = same ?? defaultOp(kind);
-			r.c = { prop: sel.value, op: op.id, value: op.value === before ? r.c.value : '' };
-			void this.saveFilters();
-		});
-	}
-
-	/** The value a row tests against, as its test wants it: text (with the trove's values offered), a number, a date. */
-	private filterValue(line: HTMLElement, r: FilterRow, i: number, kind: FilterKind): void {
-		const want = opFor(kind, r.c.op)?.value ?? 'none';
-		if (want === 'none') return;
-		const input = line.createEl('input', { cls: 'database-filter-value', attr: { 'aria-label': 'Value', 'data-focus-key': `filter-${i}-value`, spellcheck: 'false' } });
-		input.type = want === 'date' ? 'date' : want === 'number' || want === 'days' ? 'number' : 'text';
-		if (want === 'days') { input.min = '1'; input.placeholder = '7'; }
-		input.value = r.c.value;
-		if (want === 'text') {
-			const options = this.filterSuggestions(r.c.prop, kind);
-			if (options.length) {
-				const list = line.createEl('datalist', { attr: { id: `database-filter-${Math.random().toString(36).slice(2)}` } });
-				for (const o of options.slice(0, 200)) list.createEl('option', { value: o });
-				input.setAttribute('list', list.id);
-			}
-			input.placeholder = kind === 'folder' ? 'Folder' : kind === 'tag' ? 'Tag' : kind === 'link' ? 'Note' : 'Value';
-		}
-		input.addEventListener('input', () => { r.c.value = input.value; this.saveFiltersSoon(); });
-		input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); this.saveFiltersSoon.run(); } });
-		if (want === 'days') line.createSpan({ cls: 'database-filter-unit', text: 'days' });
-	}
-
-	/** Values to offer for a text test: the property's values in the trove, the folders, the tags or the notes. */
-	private filterSuggestions(prop: string, kind: FilterKind): string[] {
-		if (kind === 'folder') return this.app.vault.getAllFolders(false).map((f) => f.path).sort((a, b) => a.localeCompare(b));
-		if (kind === 'tag') return [...new Set(troveRows(this.app).flatMap((r) => r.tags))].sort();
-		if (kind === 'link') return this.app.vault.getMarkdownFiles().map((f) => f.basename).sort();
-		if (!prop.startsWith('note.')) return [];
-		return propertyValues(troveRows(this.app), prop.slice(5)).map((v) => text(v.value)).filter(Boolean);
 	}
 
 	private table(parent: HTMLElement, result: Result): void {
@@ -1131,27 +955,14 @@ export class DatabaseBody extends Component implements BodyContext {
 	// ---------------------------------------------------------------------------------------------
 	// Menus
 
+	/** Add a filter to the view (filter-editor.ts); the database's tab and the smoke checks call it. */
+	async addFilter(f: string): Promise<void> {
+		await this.filters.addFilter(f);
+	}
+
 	/** The trove's properties, most used first, each with its kind. */
 	properties(): { key: string; type: PropertyType; count: number }[] {
 		return this.app.metadataCache.getPropertyKeys();
-	}
-
-	/** Add a filter (from a heading's "Filter by a value…", and for checks), joined as the view's others are. */
-	async addFilter(f: string): Promise<void> {
-		const list = filterList(this.view);
-		if (list.includes(f)) return;
-		this.filterRows = null;
-		await this.change(withFilters(this.view, [...list, f], filterMode(this.view)));
-	}
-
-	private clearFilters(): void {
-		this.filterRows = null;
-		this.filtersOpen = false;
-		void this.change(withFilters(this.view, [], 'and')).then(() => {
-			// Back to the Filter button, unless the keyboard has gone on to something else since.
-			const now = document.activeElement;
-			if (!now || now === document.body || !this.owns(now)) this.find('[data-focus-key="filter"]')?.focus();
-		});
 	}
 
 	/** Give the keyboard to a column's heading (after it moved, so a second Move left goes on from there). */
