@@ -4,6 +4,7 @@
  */
 import type { App, PropertyType } from '@reedlight/api';
 import type { Base, Group, ViewSpec } from './base';
+import type { Row } from './expr';
 import type { FilterKind } from './filters';
 import type { BaseSource, BodyOptions } from './view';
 
@@ -53,4 +54,6 @@ export interface BodyContext {
 	popover(el: HTMLElement, key: string, cls: string, label: string): HTMLElement;
 	filterKind(prop: string): FilterKind;
 	properties(): { key: string; type: PropertyType; count: number }[];
+	cell(td: HTMLElement, r: Row, col: string): void;
+	groupMenu(at: HTMLElement): void;
 }
