@@ -3,7 +3,6 @@
  * the keyboard. Peek overlays the editor and keeps focus until dismissed; pinned docks above the editor.
  * It replaced the sidebars in Phase 6 (docs/jetty/PLAN.md).
  */
-import type { EditorSelection } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
 import {
 	type App, type JettyPlank, type JettyPlankUI, type OpenWhere, type SearchResult,
@@ -11,6 +10,7 @@ import {
 } from '@reedlight/api';
 
 import { noteActions } from './actions';
+import { FocusMemory } from './focus-memory';
 import { empty, row, section } from './planks/common';
 import { DEFAULT_JETTY_SIDEBAR_WIDTH, type JettyDock, clampSidebarWidth, parseJettyDock } from './sidebars-model';
 import { appendMarked, renderTree, revealInList } from './render';
@@ -75,7 +75,8 @@ export class Jetty {
 	get shownPlankId(): string | null { return this.plankEl.hasAttribute('hidden') ? null : this.shownPlank?.id ?? null; }
 	private plankFocus: string | undefined;
 	private shownPlank: JettyPlank | null = null;
-	private saved: { cm: EditorView | null; selection: EditorSelection | null; el: Element | null; quiet?: boolean } | null = null;
+	/** Where the keyboard was before the Jetty took it, to go back to (focus-memory.ts). */
+	readonly focusMemory = new FocusMemory(this);
 	private seq = 0;
 	/** "Show all" of one group. */
 	private only: string | null = null;
@@ -263,7 +264,7 @@ export class Jetty {
 
 	destroy(): void {
 		if (this.opened) this.close(true);
-		this.saved = null;
+		this.focusMemory.saved = null;
 		for (const d of this.detach) d();
 		this.el.remove();
 		this.railEl.remove();
@@ -295,12 +296,12 @@ export class Jetty {
 	open(opts: { plank?: string; query?: string; focus?: boolean } = {}): number {
 		const t0 = performance.now();
 		if (!this.app.config.jettyHintSeen) this.dismissHint();
-		if (!this.opened) this.saveFocus();
+		if (!this.opened) this.focusMemory.saveFocus();
 		let plank = opts.plank;
 		this.plankFocus = undefined;
 		const visibleIds = new Set(this.app.jetty.orderedPlanks().map((p) => p.id));
-		if (!plank && this.saved?.cm) {
-			const cm = this.saved.cm;
+		if (!plank && this.focusMemory.saved?.cm) {
+			const cm = this.focusMemory.saved.cm;
 			const head = cm.state.selection.main.head;
 			const line = cm.state.doc.lineAt(head);
 			const ctx = contextPlank(line.text, head - line.from);
@@ -330,9 +331,9 @@ export class Jetty {
 		this.renderTabs();
 		void this.update();
 		if (opts.focus !== false) this.inputEl.focus();
-		else if (this.saved) {
+		else if (this.focusMemory.saved) {
 			// The keyboard goes; the note gets it back on closing only if it was being written in.
-			if (!this.saved.cm?.hasFocus) this.saved.quiet = true;
+			if (!this.focusMemory.saved.cm?.hasFocus) this.focusMemory.saved.quiet = true;
 			(document.activeElement as HTMLElement | null)?.blur();
 		}
 		this.app.jettyOpen = true;
@@ -351,31 +352,9 @@ export class Jetty {
 			this.syncSidebarRail();
 			if (this.isSidebar && this.app.config.jettySidebarOpen !== false) void this.app.setConfig('jettySidebarOpen', false);
 		}
-		this.restoreFocus();
-		if (hide) this.saved = null;
+		this.focusMemory.restoreFocus();
+		if (hide) this.focusMemory.saved = null;
 		this.app.jettyOpen = false;
-	}
-
-	private saveFocus(): void {
-		const view = this.app.workspace.getActiveViewOfType(MarkdownView);
-		const cm = view && view.getMode() === 'source' ? view.editor.cm : null;
-		this.saved = { cm, selection: cm?.state.selection ?? null, el: document.activeElement };
-	}
-
-	/** Back to exactly where the user was: the editor with the same cursor and selection, or the element. */
-	private restoreFocus(): void {
-		const s = this.saved;
-		if (!s) return;
-		// Opened without the cursor (a phone's Jetty button) while the note was only being read: focusing it would
-		// bring up the keyboard.
-		if (s.quiet) return;
-		if (s.cm?.dom.isConnected) {
-			const len = s.cm.state.doc.length;
-			if (s.selection && s.selection.ranges.every((r) => r.to <= len)) s.cm.dispatch({ selection: s.selection });
-			s.cm.focus();
-		} else if (s.el instanceof HTMLElement && s.el.isConnected && !this.el.contains(s.el)) {
-			s.el.focus();
-		}
 	}
 
 	private onFocusOut(): void {
@@ -402,7 +381,7 @@ export class Jetty {
 		this.opened = false;
 		this.shownPlank?.hide?.();
 		this.shownPlank = null;
-		this.saved = null;
+		this.focusMemory.saved = null;
 		this.hideEl();
 		this.app.jettyOpen = false;
 	}
@@ -768,7 +747,7 @@ export class Jetty {
 
 	/** The editor the Jetty was opened from (or the active note's editor for pinned sidebars), if connected. */
 	get targetEditor(): EditorView | null {
-		const cm = this.saved?.cm;
+		const cm = this.focusMemory.saved?.cm;
 		if (cm?.dom.isConnected) return cm;
 		const view = this.app.workspace.getActiveViewOfType(MarkdownView);
 		return view && view.getMode() === 'source' ? view.editor.cm : null;
