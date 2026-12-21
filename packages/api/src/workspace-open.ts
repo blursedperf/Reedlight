@@ -34,8 +34,8 @@ function leafBeside(ws: Workspace, dir: 'left' | 'right'): WorkspaceLeaf {
 	const leaf = ws.activeRootLeaf() ?? ws.getMostRecentLeaf();
 	if (!leaf?.parent) return ws.createLeafInTabs(ws.activeRootTabs());
 	if (ws.singlePane) return ws.createLeafBySplit(leaf, 'vertical', dir === 'left');
-	const { tree, panes } = ws.layoutTree();
-	const id = [...panes].find(([, t]) => t === leaf.parent)?.[0];
+	const { tree, panes, idOf } = ws.layoutTree();
+	const id = idOf(leaf.parent);
 	const next = id ? neighbour(tree, id, dir) : null;
 	const tabs = next ? panes.get(next) : null;
 	if (tabs) return ws.createLeafInTabs(tabs);

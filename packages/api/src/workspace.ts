@@ -1,5 +1,5 @@
 import type { App } from './app';
-import type { Direction, LayoutNode } from './layout-tree';
+import type { Direction } from './layout-tree';
 import { Events, type EventRef } from './events';
 import { TFile, type TAbstractFile } from './files';
 import type { Editor } from './editor';
@@ -16,7 +16,7 @@ import { WorkspaceTabs } from './workspace-tabs';
 import { getLayout, loadLayout, saveLayout, serialize } from './workspace-layout';
 import { TabDrag } from './workspace-drag';
 import { ensureSideLeaf, getLeftLeaf, getRightLeaf, openBeside, openLinkText, showTabBarMenu } from './workspace-open';
-import { closeOtherPanes, closeOtherTabs, closePane, closeTabsToRight, cyclePane, equalisePanes, focusPane, focusPaneNumber, layoutTree, mergeAllPanes, moveLeafToPane, reopenClosed, resizeActivePane, rotateSplit, swapPane, tidyEmpty, toggleZoom } from './workspace-panes';
+import { closeOtherPanes, closeOtherTabs, closePane, closeTabsToRight, cyclePane, equalisePanes, focusPane, focusPaneNumber, insertBeside, layoutTree, type LayoutTree, mergeAllPanes, moveLeafToPane, reopenClosed, resizeActivePane, rotateSplit, swapPane, tidyEmpty, toggleZoom } from './workspace-panes';
 
 // Kept here too: app.ts, index.ts (for plugins) and a test import it from the workspace.
 export { layoutFiles } from './workspace-layout';
@@ -87,6 +87,12 @@ export class Workspace extends Events {
 		this.trigger('resize');
 		this.iterateAllLeaves((l) => { if (l.containerEl.isShown()) l.onResize(); });
 		this.requestSaveLayout();
+	}
+
+	/** After panes move: their views are told of their new size, then the layout is announced and saved. */
+	layoutChanged(): void {
+		this.onResized();
+		this.trigger('layout-change');
 	}
 
 	// ---------------------------------------------------------------------------------------------
@@ -185,22 +191,10 @@ export class Workspace extends Events {
 		const tabs = leaf.parent;
 		if (!tabs) return this.getLeaf('tab');
 		if (this.singlePane) return this.createLeafInTabs(tabs, tabs.children.indexOf(leaf) + 1);
-		const split = tabs.parent!;
 		const newTabs = new WorkspaceTabs(this);
 		const fresh = new WorkspaceLeaf(this);
 		newTabs.insertChild(0, fresh);
-		if (split.direction === direction) {
-			const i = split.children.indexOf(tabs);
-			newTabs.weight = tabs.weight / 2;
-			tabs.weight /= 2;
-			split.insertChild(before ? i : i + 1, newTabs);
-		} else {
-			const sub = new WorkspaceSplit(this, direction);
-			split.replaceChild(tabs, sub);
-			tabs.weight = 1;
-			sub.insertChild(0, tabs);
-			sub.insertChild(before ? 0 : 1, newTabs);
-		}
+		insertBeside(this, tabs, newTabs, direction, before);
 		this.requestSaveLayout();
 		return fresh;
 	}
@@ -279,7 +273,7 @@ export class Workspace extends Events {
 	nextPaneId = 0;
 
 	/** The main area as a tree, with the tab groups and splits behind its ids and paths. */
-	layoutTree(): { tree: LayoutNode; panes: Map<string, WorkspaceTabs>; splitAt(path: number[]): WorkspaceSplit } {
+	layoutTree(): LayoutTree {
 		return layoutTree(this);
 	}
 

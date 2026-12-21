@@ -33,7 +33,7 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 
 	await check('tiling: resize, equalise and zoom from the keyboard; sizes are saved', async () => {
 		const leaf = workspace.activeLeaf!;
-		const share = () => { const { tree, panes: ids } = workspace.layoutTree(); const id = [...ids].find(([, t]) => t === leaf.parent)![0]; return paneRects(tree).get(id)!.w; };
+		const share = () => { const { tree, idOf } = workspace.layoutTree(); const id = idOf(leaf.parent)!; return paneRects(tree).get(id)!.w; };
 		const before = share();
 		press(Platform.isMacOS ? 'ArrowRight' : ']', Platform.isMacOS ? { mod: true, ctrl: true } : { mod: true, alt: true });
 		const wider = share() > before + 0.01;
@@ -478,7 +478,7 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		expect('C moved down', 'row(1:col(1:[A,B] 1:[C]))', c!);
 		[, b, c] = await oneTabGroup();
 		workspace.moveLeafToPane(b!, 'left');
-		expect('B moved left', 'row(1:[B] 1:[A,C])', b!);
+		expect('B moved left (taking half the room, as splitting does)', 'row(0.5:[B] 0.5:[A,C])', b!);
 		// Dropping: along the bar, then beside a pane the same way (halves its room), then across, then along the
 		// window's top (what was there is wrapped; here it is left a column inside the column).
 		let a: WorkspaceLeaf | undefined;

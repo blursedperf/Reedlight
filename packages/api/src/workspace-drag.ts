@@ -4,7 +4,7 @@ import type { SplitDirection, Workspace } from './workspace';
 import type { WorkspaceLeaf } from './workspace-leaf';
 import { WorkspaceSplit } from './workspace-split';
 import { WorkspaceTabs } from './workspace-tabs';
-import { tidyEmpty } from './workspace-panes';
+import { insertBeside, tidyEmpty } from './workspace-panes';
 import type { Direction } from './layout-tree';
 
 /** A workspace's tab dragging. The workspace keeps one and passes its drag calls on to it. */
@@ -204,20 +204,7 @@ export class TabDrag {
 				}
 				root.insertChild(before ? 0 : root.children.length, fresh);
 			} else {
-				const target = t.tabs;
-				const split = target.parent!;
-				if (split.direction === direction) {
-					// The new pane takes half the target's room, as splitting does.
-					fresh.weight = target.weight / 2;
-					target.weight /= 2;
-					split.insertChild(split.children.indexOf(target) + (before ? 0 : 1), fresh);
-				} else {
-					const sub = new WorkspaceSplit(this.ws, direction);
-					split.replaceChild(target, sub);
-					sub.insertChild(0, before ? fresh : target);
-					sub.insertChild(1, before ? target : fresh);
-					target.weight = 1;
-				}
+				insertBeside(this.ws, t.tabs, fresh, direction, before);
 			}
 			from.removeChild(leaf);
 			fresh.insertChild(0, leaf);
@@ -225,9 +212,7 @@ export class TabDrag {
 			tidyEmpty(this.ws, from);
 		}
 		this.ws.setActiveLeaf(leaf, { focus: true });
-		this.ws.onResized();
-		this.ws.trigger('layout-change');
-		this.ws.requestSaveLayout();
+		this.ws.layoutChanged();
 		return true;
 	}
 }

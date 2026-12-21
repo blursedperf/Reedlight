@@ -35,8 +35,17 @@ export function tidyEmpty(ws: Workspace, tabs: WorkspaceTabs): void {
 	}
 }
 
+/** What `layoutTree` gives: the tree, and the tab groups and splits behind its ids and paths. */
+export interface LayoutTree {
+	tree: LayoutNode;
+	panes: Map<string, WorkspaceTabs>;
+	/** A tab group's id in the tree (undefined when it is not in the main area). */
+	idOf(tabs: WorkspaceTabs | null | undefined): string | undefined;
+	splitAt(path: number[]): WorkspaceSplit;
+}
+
 /** The main area as a tree, with the tab groups and splits behind its ids and paths. */
-export function layoutTree(ws: Workspace): { tree: LayoutNode; panes: Map<string, WorkspaceTabs>; splitAt(path: number[]): WorkspaceSplit } {
+export function layoutTree(ws: Workspace): LayoutTree {
 	const panes = new Map<string, WorkspaceTabs>();
 	const build = (x: WorkspaceSplit | WorkspaceTabs): LayoutNode => {
 		if (x instanceof WorkspaceTabs) {
@@ -53,15 +62,36 @@ export function layoutTree(ws: Workspace): { tree: LayoutNode; panes: Map<string
 		for (const i of path) n = (n as WorkspaceSplit).children[i]!;
 		return n as WorkspaceSplit;
 	};
-	return { tree, panes, splitAt };
+	const idOf = (tabs: WorkspaceTabs | null | undefined) => [...panes].find(([, t]) => t === tabs)?.[0];
+	return { tree, panes, idOf, splitAt };
+}
+
+/**
+ * Put the new tab group `fresh` after `target` (before it, with `before`) along `direction`: in the target's split
+ * when that runs the same way, taking half the target's room; otherwise the two share a new split in its place.
+ */
+export function insertBeside(ws: Workspace, target: WorkspaceTabs, fresh: WorkspaceTabs, direction: SplitDirection, before: boolean): void {
+	const split = target.parent!;
+	if (split.direction === direction) {
+		fresh.weight = target.weight / 2;
+		target.weight /= 2;
+		split.insertChild(split.children.indexOf(target) + (before ? 0 : 1), fresh);
+	} else {
+		const sub = new WorkspaceSplit(ws, direction);
+		split.replaceChild(target, sub);
+		target.weight = 1;
+		fresh.weight = 1;
+		sub.insertChild(0, before ? fresh : target);
+		sub.insertChild(1, before ? target : fresh);
+	}
 }
 
 /** Give the keyboard to the pane next to the active one. */
 export function focusPane(ws: Workspace, dir: Direction): boolean {
 	const leaf = ws.activeRootLeaf();
 	if (!leaf?.parent) return false;
-	const { tree, panes } = ws.layoutTree();
-	const id = [...panes].find(([, t]) => t === leaf.parent)?.[0];
+	const { tree, panes, idOf } = ws.layoutTree();
+	const id = idOf(leaf.parent);
 	const next = id ? neighbour(tree, id, dir) : null;
 	const target = next ? panes.get(next)?.activeLeaf : null;
 	if (!target) return false;
@@ -73,34 +103,20 @@ export function focusPane(ws: Workspace, dir: Direction): boolean {
 export function moveLeafToPane(ws: Workspace, leaf: WorkspaceLeaf, dir: Direction): boolean {
 	const from = leaf.parent;
 	if (!from) return false;
-	const { tree, panes } = ws.layoutTree();
-	const id = [...panes].find(([, t]) => t === from)?.[0];
+	const { tree, panes, idOf } = ws.layoutTree();
+	const id = idOf(from);
 	const next = id ? neighbour(tree, id, dir) : null;
 	let target = next ? panes.get(next)! : null;
 	if (!target) {
 		if (from.children.length < 2) return false; // alone in its pane: nothing to move away from
 		target = new WorkspaceTabs(ws);
-		const split = from.parent!;
-		const direction: SplitDirection = dir === 'left' || dir === 'right' ? 'vertical' : 'horizontal';
-		const before = dir === 'left' || dir === 'up';
-		if (split.direction === direction) {
-			split.insertChild(split.children.indexOf(from) + (before ? 0 : 1), target);
-		} else {
-			const sub = new WorkspaceSplit(ws, direction);
-			split.replaceChild(from, sub);
-			sub.insertChild(0, before ? target : from);
-			sub.insertChild(1, before ? from : target);
-			from.weight = 1;
-			target.weight = 1;
-		}
+		insertBeside(ws, from, target, dir === 'left' || dir === 'right' ? 'vertical' : 'horizontal', dir === 'left' || dir === 'up');
 	}
 	from.removeChild(leaf);
 	target.insertChild(target.children.length, leaf);
 	tidyEmpty(ws, from);
 	ws.setActiveLeaf(leaf, { focus: true });
-	ws.onResized();
-	ws.trigger('layout-change');
-	ws.requestSaveLayout();
+	ws.layoutChanged();
 	return true;
 }
 
@@ -108,8 +124,8 @@ export function moveLeafToPane(ws: Workspace, leaf: WorkspaceLeaf, dir: Directio
 export function resizeActivePane(ws: Workspace, axis: 'width' | 'height', amount: number): boolean {
 	const leaf = ws.activeRootLeaf();
 	if (!leaf?.parent) return false;
-	const { tree, panes, splitAt } = ws.layoutTree();
-	const id = [...panes].find(([, t]) => t === leaf.parent)?.[0];
+	const { tree, idOf, splitAt } = ws.layoutTree();
+	const id = idOf(leaf.parent);
 	const r = id ? resizePane(tree, id, axis, amount) : null;
 	if (!r) return false;
 	const split = splitAt(r.path);
@@ -166,9 +182,7 @@ export function mergeAllPanes(ws: Workspace): void {
 		tidyEmpty(ws, tabs);
 	}
 	if (ws.zoomed) ws.toggleZoom();
-	ws.onResized();
-	ws.trigger('layout-change');
-	ws.requestSaveLayout();
+	ws.layoutChanged();
 }
 
 /** Give the keyboard to the next pane (or the previous one), going round. */
@@ -193,8 +207,8 @@ export function focusPaneNumber(ws: Workspace, n: number): boolean {
 export function swapPane(ws: Workspace, dir: Direction): boolean {
 	const from = ws.activePane();
 	if (!from) return false;
-	const { tree, panes } = ws.layoutTree();
-	const id = [...panes].find(([, t]) => t === from)?.[0];
+	const { tree, panes, idOf } = ws.layoutTree();
+	const id = idOf(from);
 	const next = id ? neighbour(tree, id, dir) : null;
 	const to = next ? panes.get(next) : null;
 	if (!to) return false;
@@ -208,9 +222,7 @@ export function swapPane(ws: Workspace, dir: Direction): boolean {
 	mine.forEach((l, i) => to.insertChild(i, l));
 	if (theirActive) from.selectTab(theirActive);
 	if (active) ws.setActiveLeaf(active, { focus: true });
-	ws.onResized();
-	ws.trigger('layout-change');
-	ws.requestSaveLayout();
+	ws.layoutChanged();
 	return true;
 }
 
@@ -219,9 +231,7 @@ export function rotateSplit(ws: Workspace): boolean {
 	const split = ws.activePane()?.parent;
 	if (!split || split.children.length < 2) return false;
 	split.setDirection(split.direction === 'vertical' ? 'horizontal' : 'vertical');
-	ws.onResized();
-	ws.trigger('layout-change');
-	ws.requestSaveLayout();
+	ws.layoutChanged();
 	return true;
 }
 

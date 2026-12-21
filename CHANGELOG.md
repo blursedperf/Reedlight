@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **A tab moved into a new pane takes half the room, as splitting does.** Moving a tab with the keys to a side
+  with no pane makes one there from half the pane it left, rather than an even share of the whole row; a tab
+  dropped on a pane's edge, across its split, is drawn at its proper size at once.
+
 ## v2.8.1
 
 - **Docked planks' tab bar has its line again.** A plank docked at the side of the window shows the line along the
