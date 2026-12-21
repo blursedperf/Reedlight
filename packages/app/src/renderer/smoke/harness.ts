@@ -41,6 +41,19 @@ export const WIDE_ONLY: [string, string][] = [
 
 export const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 
+/**
+ * A check that records what happens step by step (the checks written for SPLIT_PLAN.md): passes when `seen` is `want`.
+ * With `want` empty it fails with the steps as they are, to be read and pinned; otherwise it names the first step that
+ * differs (short enough for the iOS test runner, which keeps 300 characters of a failure).
+ */
+export function sameSteps(seen: string[], want: string[]): true | string {
+	if (want.length === 0) return `recorded:\n${JSON.stringify(seen, null, 1)}`;
+	const i = seen.findIndex((s, n) => s !== want[n]);
+	if (i === -1 && seen.length === want.length) return true;
+	const at = i === -1 ? Math.min(seen.length, want.length) : i;
+	return `step ${at + 1} of ${want.length} differs: got ${JSON.stringify(seen[at] ?? '(none)')}, want ${JSON.stringify(want[at] ?? '(none)')}`;
+}
+
 /** The same JSON value, whatever the order of object keys (a host may store settings in an unordered map). */
 export function sameJSON(a: unknown, b: unknown): boolean {
 	const norm = (v: unknown): unknown => Array.isArray(v) ? v.map(norm)

@@ -1,6 +1,6 @@
 /** Smoke checks: the Jetty, used only from the keyboard (docs/jetty/PLAN.md, Phase 2). */
 import { type App, defaultJettyKey, formatHotkey, MarkdownView, Platform } from '@reedlight/api';
-import { type CheckFn, press, pressJettyKey, sleep, until } from './harness';
+import { type CheckFn, press, pressJettyKey, sameSteps, sleep, until } from './harness';
 import { focusRow, input, jettyKit, rowsText, titles, type } from './jetty-kit';
 import { databaseChecks } from './database';
 import { studyCitationAndPlannerChecks, tasksAndOutlineChecks } from './jetty-plugins';
@@ -808,6 +808,170 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const reduced = [...document.styleSheets].some((sh) => { try { return [...sh.cssRules].some((r) => r instanceof CSSMediaRule && /prefers-reduced-motion/.test(r.conditionText) && /jetty/.test(r.cssText)); } catch { return false; } });
 		if (!reduced) problems.push('reduced motion');
 		return problems.length === 0 || problems.join(', ');
+	});
+
+	// What the Jetty shows, as text: results or plank, the search, the prefix, the groups, the first rows, the chosen row
+	// and where the keyboard is. The two checks below record it step by step, as it is now (SPLIT_PLAN.md, step 0).
+	const jettyShows = (withRows = true) => {
+		const results = document.querySelector<HTMLElement>('.jetty-results')!;
+		const plank = document.querySelector<HTMLElement>('.jetty-plank')!;
+		const where = !ui()?.isOpen ? 'closed' : !results.hasAttribute('hidden') ? 'results' : !plank.hasAttribute('hidden') ? 'plank' : 'nothing';
+		const listed = where === 'results';
+		const rowsShown = listed && withRows;
+		const groups = listed ? [...results.querySelectorAll('.jetty-group')].map((g) => g.getAttribute('aria-label')).slice(0, 3).join(',') : '';
+		const chosen = rowsShown ? results.querySelector('.jetty-option.is-selected .jetty-option-title')?.textContent ?? '' : '';
+		const at = document.activeElement;
+		const keys = at === input() ? 'input' : at?.closest('.jetty-plank') ? 'plank' : at?.closest('.jetty-results') ? 'results' : at?.closest('.jetty') ? 'jetty' : 'outside';
+		const rows = rowsShown ? [...results.querySelectorAll('.jetty-option-title')].map((e) => e.textContent).slice(0, 3).join('|') : '';
+		return `${where} q="${input().value}" prefix="${document.querySelector('.jetty-prefix')?.textContent ?? ''}" groups=${groups} rows=${rows} chosen=${chosen} keys=${keys}`;
+	};
+	const menuItems = () => [...document.querySelectorAll<HTMLElement>('.menu .menu-item')];
+	const pickMenu = async (title: string) => { menuItems().find((i) => i.textContent?.trim() === title)?.click(); await sleep(80); };
+	const closeMenus = async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await sleep(30); document.querySelectorAll('.menu').forEach((m) => m.remove()); };
+
+	await check('jetty: a plank, a search, a whole group, actions and lists of its own each show and go back as they did', async () => {
+		type ListUI = {
+			open(o?: { plank?: string; query?: string }): number; close(hide?: boolean): void;
+			showList(title: string, items: { id: string; type: string; title: string; open?: () => void }[]): void;
+			showActionList(title: string, actions: { title: string; run(): void }[]): void;
+		};
+		const j = ui() as unknown as ListUI;
+		const seen: string[] = [];
+		const step = async (what: string, ms = 60, withRows = true) => { await sleep(ms); seen.push(`${what}: ${jettyShows(withRows)}`); };
+		j.close(true);
+		j.open({ plank: 'core:outline' });
+		await step('plank');
+		await type('renamed');
+		await step('search');
+		press('ArrowRight');
+		await step('actions');
+		await type('right');
+		await step('actions filtered');
+		press('Escape');
+		await step('back from actions');
+		await type('e');
+		[...document.querySelectorAll<HTMLElement>('.jetty-option.is-more')][0]?.click();
+		await step('a whole group');
+		press('Escape');
+		await step('back from the group');
+		j.showList('Smoke list', [{ id: 'smoke:one', type: 'Smoke', title: 'One', open: () => undefined }, { id: 'smoke:two', type: 'Smoke', title: 'Two', open: () => undefined }]);
+		await step('a list');
+		await type('tw');
+		await step('the list searched');
+		press('Escape');
+		await step('Esc in the list');
+		j.showActionList('Smoke row', [{ title: 'First', run: () => undefined }, { title: 'Second', run: () => undefined }]);
+		await step('a row\'s actions');
+		press('Escape');
+		await step('Esc in the row\'s actions');
+		j.close(true);
+		j.open();
+		await step('opened again');
+		document.querySelector<HTMLElement>('.jetty-prefix')?.click();
+		await sleep(80);
+		seen.push(`prefix menu: ${menuItems().map((i) => i.textContent?.trim()).join('|')}`);
+		await pickMenu('>  Commands');
+		// Which commands come first depends on those run earlier in the smoke run: not recorded.
+		await step('the Commands prefix', 60, false);
+		await type('renamed');
+		press('.', { mod: true });
+		await step('Mod+. on a result');
+		press('Escape');
+		press('Escape');
+		await closeMenus();
+		j.close(true);
+		const want: string[] = [
+			"plank: plank q=\"\" prefix=\"All\" groups= rows= chosen= keys=input",
+			"search: results q=\"renamed\" prefix=\"All\" groups=Notes,Settings,New note rows=Renamed note|Welcome|Embeds chosen=Renamed note keys=input",
+			"actions: results q=\"\" prefix=\"All\" groups=Actions for Renamed note rows=Open|Open to the right|Open below chosen=Open keys=input",
+			"actions filtered: results q=\"right\" prefix=\"All\" groups=Actions for Renamed note rows=Open to the right chosen=Open to the right keys=input",
+			"back from actions: results q=\"renamed\" prefix=\"All\" groups=Notes,Settings,New note rows=Renamed note|Welcome|Embeds chosen=Renamed note keys=input",
+			"a whole group: results q=\"e\" prefix=\"Notes\" groups=Notes rows=Welcome|AGLC4 example essay|Idle panes chosen=Welcome keys=input",
+			"back from the group: results q=\"e\" prefix=\"All\" groups=Notes,Folders,Commands rows=Welcome|AGLC4 example essay|Idle panes chosen=Welcome keys=input",
+			"a list: results q=\"\" prefix=\"Smoke list\" groups=Smoke list rows=One|Two chosen=One keys=input",
+			"the list searched: results q=\"tw\" prefix=\"Smoke list\" groups=Smoke list rows=Two chosen=Two keys=input",
+			"Esc in the list: results q=\"\" prefix=\"Smoke list\" groups=Smoke list rows=One|Two chosen=One keys=input",
+			"a row's actions: results q=\"\" prefix=\"Smoke list\" groups=Actions for Smoke row rows=First|Second chosen=First keys=input",
+			"Esc in the row's actions: results q=\"\" prefix=\"Smoke list\" groups=Smoke list rows=One|Two chosen=One keys=input",
+			"opened again: plank q=\"\" prefix=\"All\" groups= rows= chosen= keys=input",
+			"prefix menu: All|>  Commands|#  Folders & tags|/  Headings|@  Authorities|+  New note|~  Whole-tree search|?  Shortcuts",
+			"the Commands prefix: results q=\">\" prefix=\"Commands\" groups=Recently used,Notes,Jetty rows= chosen= keys=input",
+			"Mod+. on a result: results q=\"\" prefix=\"All\" groups=Actions for Renamed note rows=Open|Open to the right|Open below chosen=Open keys=input",
+		];
+		return sameSteps(seen, want);
+	});
+
+	await check('jetty sidebars: docked from its menu, and a sidebar or the tray resized by the keys and by dragging', async () => {
+		type DockUI = { setDock(d: 'top' | 'left' | 'right', o?: { announce?: boolean }): void; open(o?: object): number; close(hide?: boolean): void; isOpen: boolean; el: HTMLElement };
+		const d = ui() as unknown as DockUI;
+		const seen: string[] = [];
+		const width0 = app.config.jettySidebarWidth;
+		const height0 = app.config.jettyHeight;
+		const edge = () => d.el.querySelector<HTMLElement>('.jetty-resize')!;
+		const key = (k: string, shift = false) => { edge().dispatchEvent(new KeyboardEvent('keydown', { key: k, shiftKey: shift, bubbles: true, cancelable: true })); };
+		const docked = () => `dock=${app.config.jettyDock} classes=${[...d.el.classList].filter((c) => /sidebar|pinned|peek/.test(c)).sort().join(',')} open=${d.isOpen}`;
+		const pointer = (type: string, x: number, y: number, on: EventTarget = window) => on.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 7, pointerType: 'mouse', button: 0 }));
+		try {
+			d.open();
+			await sleep(50);
+			d.el.querySelector<HTMLElement>('.jetty-dock')?.click();
+			await sleep(80);
+			seen.push(`dock menu at the top: ${menuItems().map((i) => i.textContent?.trim()).join('|')}`);
+			await pickMenu('Left sidebar');
+			seen.push(`left: ${docked()}`);
+			const w = () => Number(app.config.jettySidebarWidth);
+			let before = w();
+			key('ArrowRight');
+			seen.push(`→ on the left edge: ${w() - before}`);
+			before = w();
+			key('ArrowLeft', true);
+			seen.push(`⇧← on the left edge: ${w() - before}`);
+			d.setDock('right', { announce: false });
+			await sleep(80);
+			seen.push(`right: ${docked()}`);
+			before = w();
+			key('ArrowLeft');
+			seen.push(`← on the right edge: ${w() - before}`);
+			// A drag that the system cancels still keeps the width reached.
+			const r = d.el.getBoundingClientRect();
+			pointer('pointerdown', r.left, r.top + 50, edge());
+			pointer('pointermove', r.left - 40, r.top + 50);
+			pointer('pointercancel', r.left - 40, r.top + 50);
+			pointer('pointermove', r.left - 200, r.top + 50);
+			await sleep(30);
+			seen.push(`dragged 40px wider, then cancelled: ${Math.round(w() - r.width)}`);
+			d.el.querySelector<HTMLElement>('.jetty-dock')?.click();
+			await sleep(80);
+			seen.push(`dock menu in a sidebar: ${menuItems().map((i) => i.textContent?.trim()).join('|')}`);
+			await pickMenu('Top tray');
+			seen.push(`top: ${docked()}`);
+			// The tray's height, by dragging its edge.
+			const t = d.el.getBoundingClientRect();
+			pointer('pointerdown', t.left + 50, t.bottom, edge());
+			pointer('pointermove', t.left + 50, t.top + window.innerHeight * 0.5);
+			pointer('pointerup', t.left + 50, t.top + window.innerHeight * 0.5);
+			await sleep(30);
+			seen.push(`tray dragged to half the window: ${Math.round(Number(app.config.jettyHeight) * 100) / 100}`);
+		} finally {
+			await closeMenus();
+			d.setDock('top', { announce: false });
+			await app.setConfig('jettySidebarWidth', width0);
+			await app.setConfig('jettyHeight', height0);
+			d.close(true);
+		}
+		const want: string[] = [
+			"dock menu at the top: Top tray ✓|Left sidebar|Right sidebar|Readable width ✓|Window width",
+			"left: dock=left classes=is-sidebar,is-sidebar-left open=true",
+			"→ on the left edge: 16",
+			"⇧← on the left edge: -64",
+			"right: dock=right classes=is-sidebar,is-sidebar-right open=true",
+			"← on the right edge: 16",
+			"dragged 40px wider, then cancelled: 40",
+			"dock menu in a sidebar: Top tray|Left sidebar|Right sidebar ✓",
+			"top: dock=top classes=is-peek open=true",
+			"tray dragged to half the window: 0.5",
+		];
+		return sameSteps(seen, want);
 	});
 
 	await check('jetty: can be taken down and built again (plugins and tests)', async () => {
