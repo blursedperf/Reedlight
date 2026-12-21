@@ -1,5 +1,5 @@
 /** Smoke checks: tiling, from the keyboard only. */
-import { type App, MarkdownView, paneRects, Platform, type WorkspaceLeaf } from '@reedlight/api';
+import { type App, MarkdownView, paneRects, Platform, type WorkspaceLeaf, type WorkspaceSplit, WorkspaceTabs } from '@reedlight/api';
 import { type CheckFn, press, sleep } from './harness';
 
 /** Tiling, from the keyboard only (Phase 5). */
@@ -396,6 +396,131 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		await app.setConfig('savedLayouts', rest);
 		if (app.commands.findCommand('app:saved-layout-smoke-desk')) problems.push('a deleted layout kept its command');
 		void first;
+		await single();
+		await workspace.getLeaf(false).openFile(essay);
+		return problems.length === 0 || problems.join('; ');
+	});
+
+	// The layout as text: `row(1:[A,B] 0.5:col(…))`, each child with its weight, notes by letter (A is the essay).
+	const others = vault.getMarkdownFiles().filter((f) => f !== essay && !f.path.startsWith('Folder/')).slice(0, 2);
+	const [noteA, noteB, noteC] = [essay, others[0]!, others[1]!];
+	const letter = (l: WorkspaceLeaf) => {
+		const file = (l.view as MarkdownView).file;
+		return file === noteA ? 'A' : file === noteB ? 'B' : file === noteC ? 'C' : l.view.getViewType();
+	};
+	const shape = (x: WorkspaceSplit | WorkspaceTabs = workspace.rootSplit): string =>
+		x instanceof WorkspaceTabs
+			? `[${x.children.map(letter).join(',')}]`
+			: `${x.direction === 'vertical' ? 'row' : 'col'}(${x.children.map((c) => `${Math.round(c.weight * 100) / 100}:${shape(c)}`).join(' ')})`;
+	/** One pane, its weight back to 1 (a lone pane keeps the weight it had beside others: see SPLIT_PLAN.md). */
+	const lonePane = async () => { await single(); workspace.rootTabs()[0]!.weight = 1; };
+	/** A on the left, B over C on the right; returns the three leaves. */
+	const aBesideBOverC = async (): Promise<WorkspaceLeaf[]> => {
+		await lonePane();
+		const a = workspace.getLeaf(false);
+		await a.openFile(noteA);
+		workspace.setActiveLeaf(a, { focus: true });
+		const b = workspace.getLeaf('split', 'vertical');
+		await b.openFile(noteB);
+		workspace.setActiveLeaf(b, { focus: true });
+		const c = workspace.getLeaf('split', 'horizontal');
+		await c.openFile(noteC);
+		workspace.setActiveLeaf(c, { focus: true });
+		await sleep(120);
+		return [a, b, c];
+	};
+
+	await check('tiling: a saved layout with a split inside a split comes back as it was, sizes and active pane too', async () => {
+		const [a, , c] = await aBesideBOverC();
+		const built = shape();
+		a!.parent!.weight = 2;
+		c!.parent!.weight = 0.5;
+		const before = shape();
+		const saved = workspace.getMainLayout();
+		app.commands.executeCommandById('app:layout-single');
+		await sleep(150);
+		const one = panes() === 1;
+		await workspace.setMainLayout(saved);
+		await sleep(150);
+		const after = shape();
+		const active = workspace.activeLeaf ? letter(workspace.activeLeaf) : 'none';
+		const leaves = workspace.rootTabs().map((t) => t.activeLeaf!);
+		const [rb, rc] = [leaves[1]?.parent?.containerEl.getBoundingClientRect(), leaves[2]?.parent?.containerEl.getBoundingClientRect()];
+		const drawn = !!rb && !!rc && rc.top >= rb.bottom - 2;
+		await single();
+		const ok = built === 'row(0.5:[A] 0.5:col(1:[B] 1:[C]))' && before === 'row(2:[A] 0.5:col(1:[B] 0.5:[C]))' && one && after === before && active === 'C' && drawn;
+		return ok || `built=${built} before=${before} one=${one} after=${after} active=${active} drawn=${drawn}`;
+	});
+
+	await check('tiling: moving and dropping a tab beside a pane, with the split running the same way and across', async () => {
+		const problems: string[] = [];
+		const expect = (what: string, want: string, leaf: WorkspaceLeaf) => {
+			const got = shape();
+			if (got !== want) problems.push(`${what}: ${got}, not ${want}`);
+			if (workspace.activeLeaf !== leaf) problems.push(`${what}: the moved tab is not the active one`);
+		};
+		const oneTabGroup = async (): Promise<WorkspaceLeaf[]> => {
+			workspace.rootSplit.setDirection('vertical');
+			await lonePane();
+			const out: WorkspaceLeaf[] = [];
+			for (const [i, f] of [noteA, noteB, noteC].entries()) {
+				const l = i === 0 ? workspace.getLeaf(false) : workspace.getLeaf('tab');
+				await l.openFile(f);
+				out.push(l);
+			}
+			await sleep(100);
+			return out;
+		};
+		type Drop = Parameters<typeof workspace.dropTab>[1];
+		// Moving with the keys: across the main row makes a column in its place, along it a pane beside.
+		let [, b, c] = await oneTabGroup();
+		workspace.moveLeafToPane(c!, 'down');
+		expect('C moved down', 'row(1:col(1:[A,B] 1:[C]))', c!);
+		[, b, c] = await oneTabGroup();
+		workspace.moveLeafToPane(b!, 'left');
+		expect('B moved left', 'row(1:[B] 1:[A,C])', b!);
+		// Dropping: along the bar, then beside a pane the same way (halves its room), then across, then along the
+		// window's top (what was there is wrapped; here it is left a column inside the column).
+		let a: WorkspaceLeaf | undefined;
+		[a, b, c] = await oneTabGroup();
+		const tabs = a!.parent!;
+		workspace.dropTab(c!, { kind: 'tab', tabs, index: 0 } as Drop);
+		expect('C dropped first on the bar', 'row(1:[C,A,B])', c!);
+		workspace.dropTab(b!, { kind: 'pane', tabs, side: 'right' } as Drop);
+		expect('B dropped on the right', 'row(0.5:[C,A] 0.5:[B])', b!);
+		workspace.dropTab(c!, { kind: 'pane', tabs: b!.parent!, side: 'down' } as Drop);
+		expect('C dropped below B', 'row(0.5:[A] 0.5:col(1:[B] 1:[C]))', c!);
+		workspace.dropTab(a!, { kind: 'window', side: 'up' } as Drop);
+		expect('A dropped along the top', 'col(1:[A] 1:col(1:[B] 1:[C]))', a!);
+		workspace.rootSplit.setDirection('vertical');
+		await single();
+		return problems.length === 0 || problems.join('; ');
+	});
+
+	await check('tiling: closing tabs folds away empty panes and splits; the last one closed leaves an empty tab', async () => {
+		const problems: string[] = [];
+		const [a, b, c] = await aBesideBOverC();
+		c!.detach();
+		await sleep(80);
+		if (shape() !== 'row(0.5:[A] 0.5:[B])') problems.push(`C closed: ${shape()}`);
+		if (!workspace.activeLeaf || letter(workspace.activeLeaf) === 'C') problems.push('no active tab after closing C');
+		b!.detach();
+		await sleep(80);
+		if (shape() !== 'row(0.5:[A])') problems.push(`B closed: ${shape()}`);
+		if (workspace.activeLeaf !== a) problems.push('A is not active after closing B');
+		a!.detach();
+		await sleep(80);
+		const left = workspace.activeLeaf;
+		if (shape() !== 'row(1:[empty])' || left?.view.getViewType() !== 'empty') problems.push(`A closed: ${shape()}, active ${left?.view.getViewType()}`);
+		if (workspace.getLeaf(false) !== left) problems.push('getLeaf did not reuse the empty tab');
+		// A floating pane closed gives the active pane back.
+		await left!.openFile(noteA);
+		const floating = workspace.createFloatingLeaf();
+		await floating.openFile(noteB);
+		workspace.setActiveLeaf(floating, { focus: true });
+		floating.detach();
+		await sleep(80);
+		if (workspace.activeLeaf !== left) problems.push(`after a floating pane closed, the active tab is ${workspace.activeLeaf ? letter(workspace.activeLeaf) : 'none'}`);
 		await single();
 		await workspace.getLeaf(false).openFile(essay);
 		return problems.length === 0 || problems.join('; ');

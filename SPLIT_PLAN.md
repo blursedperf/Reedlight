@@ -59,6 +59,7 @@ Steps go from least risky to most risky.
 
 ## After the moves (behaviour changes, each its own commit, not part of this plan's steps)
 - In the workspace, the three split copies become one `insertBeside`, and the repeated pane lookups and layout-change calls become one each.
+- Found by the step 0 checks: a pane left alone keeps the weight it had beside others (0.25, say), so a pane made beside it next starts at 1 and takes four-fifths of the room; and a tab dropped along the window's top, when the main area is already a column, leaves a column inside the column. The checks record both as they are; change them with the fix.
 - In the database, the two booleans become `OpenPopover`, the three property lists become one, and the two editing `close()`s become one. The filter's hard-coded file properties are a separate commit.
 - In the Jetty, `results-model.ts` gets unit tests first and then replaces the six fields; `onKey` gets one handler per zone; the leaked listeners are fixed.
 - In the planner, `goTo` keeps the month in sync, with the Week day header check; the four task-row shapes become one.
