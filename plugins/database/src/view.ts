@@ -4,7 +4,7 @@
  * themselves are read from the metadata cache, so the table follows them as they change.
  */
 import {
-	type App, Component, type TFolder, FuzzySuggestModal, InputSuggest, Menu, Notice, openSelectMenu, PROPERTY_TYPES, Platform, type PropertyType, Segments, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, setIcon, setTooltip, stringifyYaml,
+	type App, Component, type TFolder, InputSuggest, Menu, Notice, openSelectMenu, PROPERTY_TYPES, Platform, type PropertyType, Segments, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, setIcon, setTooltip, stringifyYaml,
 } from '@reedlight/api';
 import {
 	type Base, type Filter, type Result, type Sort, type ViewSpec, FILE_PROPERTIES, type Group, type Layout, MIN_COLUMN_WIDTH, addSort, linesOf, withLimit, withLines, boardColumns, columnSizes, layoutOf, movedValue, withLayout, describeFilter, moveColumn, nextSort, propertyId, setColumnSize,
@@ -13,21 +13,14 @@ import {
 import { type Row, isEmpty, text } from './expr';
 import { type Condition, type FilterKind, OPS, compile, defaultOp, fileKind, filterList, filterMode, newNoteDefaults, opFor, parseCondition, requiredFilters, withFilters } from './filters';
 import { propertyValues, troveRows } from './rows';
+import { sizeCell } from './columns';
+import { ChoiceModal } from './menus';
+import { linkText } from './table';
 
 /** A filter row in the editor: a test, or a filter it cannot show as one (kept as it is). */
 interface FilterRow { c: Condition; obj?: Filter }
 /** Notes drawn at most in one table; more say how many are left out. */
 const MAX_ROWS = 2000;
-/** A list to choose one thing from, typed to narrow it. */
-class ChoiceModal<T> extends FuzzySuggestModal<T> {
-	constructor(app: App, placeholder: string, private items: T[], private label: (t: T) => string, private chosen: (t: T) => void) {
-		super(app);
-		this.setPlaceholder(placeholder);
-	}
-	getItems(): T[] { return this.items; }
-	getItemText(t: T): string { return this.label(t); }
-	onChooseItem(t: T): void { this.chosen(t); }
-}
 
 /** Where a database's settings come from and go: its `.base` file, or a ```base block in a note. */
 export interface BaseSource {
@@ -1639,19 +1632,7 @@ export class DatabaseBody extends Component {
 	}
 }
 
-/** A heading or cell of a column given a width by hand: that wide, its values cut short with … when they are longer. */
-function sizeCell(el: HTMLElement, width: number): void {
-	el.addClass('is-sized');
-	el.style.width = el.style.minWidth = el.style.maxWidth = `${width}px`;
-}
 /** Say why a database was not saved, rather than lose the change quietly. */
 export function saveFailed(e: unknown): void {
 	new Notice(`The database could not be saved: ${(e as Error).message}`);
-}
-
-/** "[[Torts/Duty|duty of care]]" → "duty of care"; "[[Caparo]]" → "Caparo"; other text as it is. */
-function linkText(s: string): string {
-	const m = /^\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]$/.exec(s.trim());
-	if (!m) return s;
-	return m[2] ?? m[1]!.slice(m[1]!.lastIndexOf('/') + 1);
 }

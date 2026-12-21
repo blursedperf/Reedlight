@@ -19,7 +19,7 @@ Steps go from least risky to most risky.
 1. AGLC4: `ChoiceModal`, `DeletedModal` and `IssueModal` go to `modals.ts`.
 2. AGLC4: `cmOf` and `replaceText` go to `notes.ts`.
 3. Planner: `layoutBlocks` and `formatDuration` go to `timeline.ts`; `itemKey` goes to `task-row.ts`.
-4. Database: `sizeCell` goes to `columns.ts`, and `linkText` and `ChoiceModal` go to `menus.ts`.
+4. Database: `sizeCell` goes to `columns.ts`, `ChoiceModal` to `menus.ts`, and `linkText` to `table.ts` (cells, list chips and group labels use it, not the menus).
 5. Workspace: `layoutFiles` goes to `workspace-layout.ts`. `workspace.ts` re-exports it, because `layout-files.test.ts` imports it from `./workspace`.
 
 ## Lower-middle risk: drawing code with no state of its own
