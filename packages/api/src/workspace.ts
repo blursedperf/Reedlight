@@ -9,11 +9,12 @@ import { AUDIO_EXTENSIONS, MediaView, VIDEO_EXTENSIONS } from './media';
 import { Menu } from './ui';
 import { debounce } from './util';
 import { EmptyView, FileInfoView, FileView, View } from './view';
-import { type DropTarget, sameDrop, type WorkspaceItem } from './workspace-item';
+import { type DropTarget, type WorkspaceItem } from './workspace-item';
 import { WorkspaceLeaf } from './workspace-leaf';
 import { WorkspaceSidedock, WorkspaceSplit } from './workspace-split';
 import { WorkspaceTabs } from './workspace-tabs';
 import { getLayout, loadLayout, saveLayout, serialize } from './workspace-layout';
+import { TabDrag } from './workspace-drag';
 import { ensureSideLeaf, getLeftLeaf, getRightLeaf, openBeside, openLinkText, showTabBarMenu } from './workspace-open';
 import { closeOtherPanes, closeOtherTabs, closePane, closeTabsToRight, cyclePane, equalisePanes, focusPane, focusPaneNumber, layoutTree, mergeAllPanes, moveLeafToPane, reopenClosed, resizeActivePane, rotateSplit, swapPane, tidyEmpty, toggleZoom } from './workspace-panes';
 
@@ -381,227 +382,16 @@ export class Workspace extends Events {
 	}
 
 	// ---------------------------------------------------------------------------------------------
-	// Dragging tabs
+	// Dragging tabs (workspace-drag.ts)
 
-	private dragLeaf: WorkspaceLeaf | null = null;
-	private dropTarget: DropTarget = null;
-	private overlayEl: HTMLElement | null = null;
-	private markerEl: HTMLElement | null = null;
-	private dragWired = false;
+	private readonly drag = new TabDrag(this);
 
-	startTabDrag(leaf: WorkspaceLeaf): void {
-		this.dragLeaf = leaf;
-		document.body.addClass('is-dragging-tab');
-		// Dim the tab being dragged once the browser has taken its picture to drag (not before, or that fades too).
-		requestAnimationFrame(() => {
-			if (this.dragLeaf !== leaf) return;
-			leaf.tabHeaderEl.addClass('is-dragging');
-			leaf.containerEl.querySelector('.workspace-leaf-spine')?.addClass('is-dragging');
-		});
-		if (this.dragWired) return;
-		this.dragWired = true;
-		// Capture phase: the editor must not take the drop as text.
-		this.containerEl.addEventListener('dragover', (e) => this.onTabDragOver(e), true);
-		this.containerEl.addEventListener('drop', (e) => this.onTabDrop(e), true);
-		this.containerEl.addEventListener('dragleave', (e) => { if (!this.containerEl.contains(e.relatedTarget as Node | null)) this.showDrop(null); }, true);
-	}
+	startTabDrag(leaf: WorkspaceLeaf): void { this.drag.startTabDrag(leaf); }
 
-	endTabDrag(): void {
-		this.dragLeaf?.tabHeaderEl.removeClass('is-dragging');
-		this.dragLeaf?.containerEl.querySelector('.workspace-leaf-spine')?.removeClass('is-dragging');
-		this.dragLeaf = null;
-		this.showDrop(null);
-		document.body.removeClass('is-dragging-tab');
-		// Once they have faded out, take the overlay and marker away (unless another drag has begun).
-		window.setTimeout(() => {
-			if (this.dragLeaf) return;
-			this.overlayEl?.remove();
-			this.markerEl?.remove();
-			this.overlayEl = null;
-			this.markerEl = null;
-		}, 200);
-	}
-
-	/** Where a dragged tab would go, for the pointer at (x, y). */
-	private dropAt(x: number, y: number, target: Element | null): typeof this.dropTarget {
-		const root = this.rootSplit.containerEl.getBoundingClientRect();
-		// Over a looseleaf spine the window's edge is a thin band, so a spine against it still takes a drop.
-		const edge = target?.closest('.workspace-tabs.mod-stacked .workspace-leaf-spine') ? 8 : 24;
-		if (x - root.left < edge) return { kind: 'window', side: 'left' };
-		if (root.right - x < edge) return { kind: 'window', side: 'right' };
-		if (y - root.top < edge) return { kind: 'window', side: 'up' };
-		if (root.bottom - y < edge) return { kind: 'window', side: 'down' };
-		const tabsEl = target?.closest('.workspace-tabs');
-		const tabs = this.rootTabs().find((t) => t.containerEl === tabsEl);
-		if (!tabs) return null;
-		const spine = target?.closest('.workspace-leaf-spine');
-		if (tabs.stacked && spine) {
-			// On a looseleaf spine: before its tab, or after it on the spine's right half.
-			const at = tabs.children.findIndex((l) => l.containerEl.contains(spine));
-			const r = spine.getBoundingClientRect();
-			if (at >= 0) return { kind: 'tab', tabs, index: x < r.left + r.width / 2 ? at : at + 1 };
-		}
-		if (target?.closest('.workspace-tab-header-container')) {
-			// Between tabs: before the first tab whose middle is right of the pointer.
-			const index = tabs.children.findIndex((l) => { const r = l.tabHeaderEl.getBoundingClientRect(); return x < r.left + r.width / 2; });
-			return { kind: 'tab', tabs, index: index < 0 ? tabs.children.length : index };
-		}
-		const r = tabs.contentEl.getBoundingClientRect();
-		const fx = (x - r.left) / r.width;
-		const fy = (y - r.top) / r.height;
-		const side: Direction | 'center' = fx < 0.25 ? 'left' : fx > 0.75 ? 'right' : fy < 0.25 ? 'up' : fy > 0.75 ? 'down' : 'center';
-		return { kind: 'pane', tabs, side };
-	}
-
-	private onTabDragOver(e: DragEvent): void {
-		if (!this.dragLeaf) return;
-		e.preventDefault();
-		e.stopPropagation();
-		if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
-		const t = this.dropAt(e.clientX, e.clientY, e.target as Element | null);
-		// dragover repeats while the pointer rests: only a new place moves the overlay.
-		if (!sameDrop(t, this.dropTarget)) this.showDrop(t);
-	}
-
-	/**
-	 * Show where the tab would land: a marker between tabs, or the area it would fill. The same overlay and marker
-	 * serve the whole drag, gliding from place to place and fading in and out, rather than blinking as new ones.
-	 */
-	private showDrop(t: typeof this.dropTarget): void {
-		this.dropTarget = t;
-		const host = this.containerEl.getBoundingClientRect();
-		const hide = (el: HTMLElement | null) => el?.addClass('is-hidden');
-		/** Put `el` at `r`: straight there if it was hidden (then fade in), else gliding from where it is. */
-		const place = (el: HTMLElement, r: { left: number; top: number; width: number; height: number }) => {
-			const appearing = el.hasClass('is-hidden');
-			if (appearing) el.addClass('is-fresh');
-			el.setCssStyles({ left: `${r.left - host.left}px`, top: `${r.top - host.top}px`, width: `${r.width}px`, height: `${r.height}px` });
-			if (!appearing) return;
-			void el.offsetWidth;
-			el.removeClass('is-hidden');
-			requestAnimationFrame(() => el.removeClass('is-fresh'));
-		};
-		const made = (el: HTMLElement | null, cls: string): HTMLElement => {
-			if (el?.isConnected) return el;
-			const fresh = createDiv({ cls: `${cls} is-hidden` });
-			this.containerEl.appendChild(fresh);
-			return fresh;
-		};
-		if (!t) { hide(this.overlayEl); hide(this.markerEl); return; }
-		if (t.kind === 'tab' && t.tabs.stacked) {
-			const spines = t.tabs.children.map((l) => (l.containerEl.querySelector('.workspace-leaf-spine') ?? l.containerEl).getBoundingClientRect());
-			const box = t.tabs.contentEl.getBoundingClientRect();
-			const x = t.index < spines.length ? spines[t.index]!.left : spines.length ? spines[spines.length - 1]!.right : box.left;
-			const at = Math.max(box.left + 1, Math.min(box.right - 1, x));
-			hide(this.overlayEl);
-			this.markerEl = made(this.markerEl, 'workspace-tab-drop-marker');
-			place(this.markerEl, { left: at - 1, top: box.top + 4, width: 2, height: box.height - 8 });
-			return;
-		}
-		if (t.kind === 'tab') {
-			const headers = t.tabs.children.map((l) => l.tabHeaderEl.getBoundingClientRect());
-			const bar = t.tabs.headerEl.getBoundingClientRect();
-			const strip = t.tabs.tabsEl.getBoundingClientRect();
-			const x = t.index < headers.length ? headers[t.index]!.left : headers.length ? headers[headers.length - 1]!.right : bar.left;
-			// Kept inside the strip, so it does not vanish under a faded or scrolled-off end.
-			const at = Math.max(strip.left + 1, Math.min(strip.right - 1, x));
-			hide(this.overlayEl);
-			this.markerEl = made(this.markerEl, 'workspace-tab-drop-marker');
-			place(this.markerEl, { left: at - 1, top: bar.top + 4, width: 2, height: bar.height - 8 });
-			return;
-		}
-		const box = t.kind === 'window' ? this.rootSplit.containerEl.getBoundingClientRect() : t.tabs.containerEl.getBoundingClientRect();
-		const half = (side: Direction | 'center') => {
-			switch (side) {
-				case 'left': return { left: box.left, top: box.top, width: box.width / 2, height: box.height };
-				case 'right': return { left: box.left + box.width / 2, top: box.top, width: box.width / 2, height: box.height };
-				case 'up': return { left: box.left, top: box.top, width: box.width, height: box.height / 2 };
-				case 'down': return { left: box.left, top: box.top + box.height / 2, width: box.width, height: box.height / 2 };
-				default: return { left: box.left, top: box.top, width: box.width, height: box.height };
-			}
-		};
-		// Inset a little, so its border shows clear of the pane's edges and dividers.
-		const r = half(t.side);
-		const inset = 3;
-		hide(this.markerEl);
-		this.overlayEl = made(this.overlayEl, 'workspace-drop-overlay');
-		this.overlayEl.toggleClass('mod-window', t.kind === 'window');
-		place(this.overlayEl, { left: r.left + inset, top: r.top + inset, width: Math.max(0, r.width - 2 * inset), height: Math.max(0, r.height - 2 * inset) });
-	}
-
-	private onTabDrop(e: DragEvent): void {
-		const leaf = this.dragLeaf;
-		if (!leaf) return;
-		e.preventDefault();
-		e.stopPropagation();
-		const t = this.dropAt(e.clientX, e.clientY, e.target as Element | null);
-		this.endTabDrag();
-		if (t) this.dropTab(leaf, t);
-	}
+	endTabDrag(): void { this.drag.endTabDrag(); }
 
 	/** Put a tab where it was dropped (also used by tests). */
-	dropTab(leaf: WorkspaceLeaf, t: NonNullable<typeof this.dropTarget>): boolean {
-		const from = leaf.parent;
-		if (!from) return false;
-		if (t.kind === 'tab' || (t.kind === 'pane' && t.side === 'center')) {
-			const to = t.tabs;
-			let index = t.kind === 'tab' ? t.index : to.children.length;
-			if (to === from) {
-				const at = from.children.indexOf(leaf);
-				if (index > at) index--;
-				if (index === at) return false;
-			}
-			if (to === from) {
-				to.slideTabs(() => { from.removeChild(leaf); to.insertChild(Math.min(index, to.children.length), leaf); });
-			} else {
-				from.removeChild(leaf);
-				to.insertChild(Math.min(index, to.children.length), leaf);
-				to.animateIn(leaf);
-				tidyEmpty(this, from);
-			}
-		} else {
-			// A new pane beside a pane, or along a whole side of the window.
-			if (t.kind === 'pane' && t.tabs === from && from.children.length === 1) return false;
-			const fresh = new WorkspaceTabs(this);
-			const direction: SplitDirection = t.side === 'left' || t.side === 'right' ? 'vertical' : 'horizontal';
-			const before = t.side === 'left' || t.side === 'up';
-			if (t.kind === 'window') {
-				const root = this.rootSplit;
-				if (root.direction !== direction) {
-					// Wrap what is there, so the new pane spans the whole side.
-					const inner = new WorkspaceSplit(this, root.direction);
-					for (const c of [...root.children]) { root.removeChild(c); inner.insertChild(inner.children.length, c); }
-					root.setDirection(direction);
-					root.insertChild(0, inner);
-				}
-				root.insertChild(before ? 0 : root.children.length, fresh);
-			} else {
-				const target = t.tabs;
-				const split = target.parent!;
-				if (split.direction === direction) {
-					// The new pane takes half the target's room, as splitting does.
-					fresh.weight = target.weight / 2;
-					target.weight /= 2;
-					split.insertChild(split.children.indexOf(target) + (before ? 0 : 1), fresh);
-				} else {
-					const sub = new WorkspaceSplit(this, direction);
-					split.replaceChild(target, sub);
-					sub.insertChild(0, before ? fresh : target);
-					sub.insertChild(1, before ? target : fresh);
-					target.weight = 1;
-				}
-			}
-			from.removeChild(leaf);
-			fresh.insertChild(0, leaf);
-			fresh.animateIn(leaf);
-			tidyEmpty(this, from);
-		}
-		this.setActiveLeaf(leaf, { focus: true });
-		this.onResized();
-		this.trigger('layout-change');
-		this.requestSaveLayout();
-		return true;
-	}
+	dropTab(leaf: WorkspaceLeaf, t: NonNullable<DropTarget>): boolean { return this.drag.dropTab(leaf, t); }
 
 	/** The main area's layout, to save under a name. */
 	getMainLayout(): unknown { return serialize(this, this.rootSplit); }
