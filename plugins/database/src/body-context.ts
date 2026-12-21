@@ -5,6 +5,7 @@
 import type { App, PropertyType } from '@reedlight/api';
 import type { Base, Group, ViewSpec } from './base';
 import type { Row } from './expr';
+import type { CellEditor } from './cell-editor';
 import type { FilterEditor } from './filter-editor';
 import type { BaseSource, BodyOptions } from './view';
 
@@ -22,6 +23,8 @@ export interface BodyContext {
 	readonly viewIndex: number;
 	/** The Filter button's rows. */
 	readonly filters: FilterEditor;
+	/** Editing the cells, and undo. */
+	readonly cells: CellEditor;
 	/** The groups folded. */
 	readonly collapsed: Set<string>;
 	/** The filters' and sorts' rows shown. */
@@ -55,5 +58,6 @@ export interface BodyContext {
 	properties(): { key: string; type: PropertyType; count: number }[];
 	cell(td: HTMLElement, r: Row, col: string): void;
 	focusHeading(col: string): void;
+	focusCell(td: HTMLElement | null | undefined): void;
 	resizeBy(th: HTMLElement, col: string, by: number): void;
 }

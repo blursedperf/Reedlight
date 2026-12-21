@@ -4,7 +4,7 @@
  * themselves are read from the metadata cache, so the table follows them as they change.
  */
 import {
-	type App, Component, type TFolder, InputSuggest, Menu, Notice, openSelectMenu, type PropertyType, Segments, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, setIcon, setTooltip, stringifyYaml,
+	type App, Component, type TFolder, Menu, Notice, openSelectMenu, type PropertyType, Segments, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, setIcon, setTooltip, stringifyYaml,
 } from '@reedlight/api';
 import {
 	type Base, type Result, type ViewSpec, type Group, MIN_COLUMN_WIDTH, addSort, linesOf, columnSizes, layoutOf, movedValue, moveColumn, nextSort, propertyId, setColumnSize,
@@ -12,12 +12,13 @@ import {
 } from './base';
 import { type Row, isEmpty, text } from './expr';
 import { filterList, newNoteDefaults, parseCondition, requiredFilters } from './filters';
-import { propertyValues, troveRows } from './rows';
+import { troveRows } from './rows';
 import { sizeCell } from './columns';
 import { columnMenu, groupMenu, headingMenu, layoutMenu, show } from './menus';
 import { ALT, MOD } from './keys';
 import { MAX_ROWS, linkText } from './table';
 import type { BodyContext } from './body-context';
+import { CellEditor } from './cell-editor';
 import { FilterEditor } from './filter-editor';
 import { sortEditor, toggleSorts } from './sort-editor';
 import { board } from './board';
@@ -73,6 +74,8 @@ export class DatabaseBody extends Component implements BodyContext {
 	private recentlyWritten: string[] = [];
 	/** The Filter button's rows, and the filters being edited (filter-editor.ts). */
 	readonly filters = new FilterEditor(this);
+	/** Editing the cells, and undo (cell-editor.ts). */
+	readonly cells = new CellEditor(this);
 	private readonly redraw = debounce(() => { if (this.editing) this.redraw(); else this.render(); }, 150, true);
 	/** The filters' row shown with none in it yet (the Filter button pressed). */
 	filtersOpen = false;
@@ -144,7 +147,7 @@ export class DatabaseBody extends Component implements BodyContext {
 			if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).closest('input')) {
 				e.preventDefault();
 				e.stopPropagation();
-				void this.undoLast();
+				void this.cells.undoLast();
 			}
 		});
 		this.registerEvent(this.app.vault.on('modify', (f) => {
@@ -519,11 +522,11 @@ export class DatabaseBody extends Component implements BodyContext {
 		row.scrollIntoView({ block: 'nearest' });
 		if (row.matches('.database-card')) { row.focus(); return; }
 		const cells = [...row.querySelectorAll<HTMLElement>('td[data-col^="note."]')];
-		const empty = cells.find((td) => isEmpty(this.current(file.path, propertyId(td.dataset.col!).slice(5))));
+		const empty = cells.find((td) => isEmpty(this.cells.current(file.path, propertyId(td.dataset.col!).slice(5))));
 		const td = empty ?? cells[0] ?? row.querySelector<HTMLElement>('td');
 		if (!td) return;
 		this.focusCell(td);
-		if (empty) this.edit(td);
+		if (empty) this.cells.edit(td);
 	}
 
 	private table(parent: HTMLElement, result: Result): void {
@@ -613,7 +616,7 @@ export class DatabaseBody extends Component implements BodyContext {
 			// A drag across the text to select it is not a click to edit.
 			if (!window.getSelection()?.isCollapsed) return;
 			this.rove(td);
-			this.edit(td);
+			this.cells.edit(td);
 		});
 		table.addEventListener('focusin', (e) => {
 			const td = (e.target as HTMLElement).closest<HTMLElement>('tbody td');
@@ -637,7 +640,7 @@ export class DatabaseBody extends Component implements BodyContext {
 		this.activeKey = td.dataset.focusKey ?? null;
 	}
 
-	private focusCell(td: HTMLElement | null | undefined): void {
+	focusCell(td: HTMLElement | null | undefined): void {
 		if (!td) return;
 		this.rove(td);
 		td.focus();
@@ -680,20 +683,20 @@ export class DatabaseBody extends Component implements BodyContext {
 			return;
 		}
 		if (!pid.startsWith('note.') || mod || e.altKey) return;
-		const kind = this.editKind(tr.dataset.path!, pid.slice(5));
+		const kind = this.cells.editKind(tr.dataset.path!, pid.slice(5));
 		if (kind === 'checkbox' && (e.key === ' ' || e.key === 'Enter')) {
 			e.preventDefault();
-			void this.write(tr.dataset.path!, pid.slice(5), !this.current(tr.dataset.path!, pid.slice(5)));
+			void this.cells.write(tr.dataset.path!, pid.slice(5), !this.cells.current(tr.dataset.path!, pid.slice(5)));
 		} else if (e.key === 'Enter' || e.key === 'F2') {
 			e.preventDefault();
-			this.edit(td);
+			this.cells.edit(td);
 		} else if (e.key === 'Delete' || e.key === 'Backspace') {
 			e.preventDefault();
-			void this.write(tr.dataset.path!, pid.slice(5), kind === 'list' ? [] : kind === 'checkbox' ? false : null);
+			void this.cells.write(tr.dataset.path!, pid.slice(5), kind === 'list' ? [] : kind === 'checkbox' ? false : null);
 		} else if (e.key.length === 1 && kind !== 'checkbox' && kind !== 'date') {
 			// Typing on a cell starts editing it with what was typed, as in a spreadsheet.
 			e.preventDefault();
-			this.edit(td, e.key);
+			this.cells.edit(td, e.key);
 		}
 	}
 
@@ -709,13 +712,13 @@ export class DatabaseBody extends Component implements BodyContext {
 		try { v = valueOf(this.base!, r, col); } catch { td.addClass('is-error'); td.setText('?'); return; }
 		const editable = pid.startsWith('note.');
 		if (editable) td.addClass('is-editable');
-		const kind = editable ? this.editKind(r.path, pid.slice(5), v) : isEmpty(v) ? 'text' : this.kindOf(pid, v);
+		const kind = editable ? this.cells.editKind(r.path, pid.slice(5), v) : isEmpty(v) ? 'text' : this.kindOf(pid, v);
 		td.addClass(`is-${kind}`);
 		if (kind === 'checkbox' && editable) {
 			// A real checkbox, ticked with a click (or Space on the cell).
 			const box = td.createEl('input', { type: 'checkbox', attr: { tabindex: '-1', 'aria-label': `${propertyName(this.base!, col)} for ${r.name}` } });
 			box.checked = v === true;
-			box.addEventListener('change', () => void this.write(r.path, pid.slice(5), box.checked));
+			box.addEventListener('change', () => void this.cells.write(r.path, pid.slice(5), box.checked));
 			return;
 		}
 		if (isEmpty(v)) return;
@@ -739,199 +742,8 @@ export class DatabaseBody extends Component implements BodyContext {
 	// ---------------------------------------------------------------------------------------------
 	// Editing a value
 
-	/** A note's property as it is now, from the metadata cache. */
-	private current(path: string, key: string): unknown {
-		const f = this.app.vault.getFileByPath(path);
-		return f ? this.app.metadataCache.getFileCache(f)?.frontmatter?.[key] ?? null : null;
-	}
-
-	/** The kind a property is edited as: as chosen for it, else as its value (or the trove's use of it) looks. */
-	private editKind(path: string, key: string, v: unknown = this.current(path, key)): PropertyType {
-		const chosen = this.app.metadataCache.getPropertyKind(key);
-		if (chosen) return chosen;
-		if (!isEmpty(v)) return propertyType(v);
-		return this.properties().find((p) => p.key === key)?.type ?? 'text';
-	}
-
-	/** Undo for changes made in the table (Mod+Z in the table), newest last. */
-	private undo: { path: string; key: string; had: boolean; value: unknown }[] = [];
 	/** A field open in a cell: redraws wait until it closes, so what is typed is not lost. */
 	editing = false;
-
-	/** Edit a cell's value in a field in place: Enter or Tab keeps it (Tab moves on), Esc puts it back. */
-	private edit(td: HTMLElement, typed?: string): void {
-		const tr = td.parentElement!;
-		const path = tr.dataset.path!;
-		const pid = propertyId(td.dataset.col!);
-		if (!pid.startsWith('note.')) return;
-		const key = pid.slice(5);
-		const value = this.current(path, key);
-		const kind = this.editKind(path, key, value);
-		if (kind === 'checkbox') { void this.write(path, key, value !== true); return; }
-		if (kind === 'list') { this.editList(td, path, key, value, typed); return; }
-		this.editing = true;
-		// Text shown on more than one line is edited as it is shown: wrapped, the field growing with it.
-		const wraps = kind === 'text' && linesOf(this.view) !== 1;
-		const height = td.getBoundingClientRect().height;
-		td.empty();
-		td.addClass('is-editing');
-		const label = `${propertyName(this.base!, td.dataset.col!)} for ${tr.querySelector('.database-note')?.textContent ?? path}`;
-		const input: HTMLInputElement | HTMLTextAreaElement = wraps
-			? td.createEl('textarea', { cls: 'database-input is-wrapped', attr: { 'aria-label': label, spellcheck: 'false', rows: '1' } })
-			: td.createEl('input', { cls: 'database-input', type: kind === 'number' ? 'number' : kind === 'date' ? 'date' : 'text', attr: { 'aria-label': label, spellcheck: 'false' } });
-		input.value = typed ?? (kind === 'date' ? text(value).slice(0, 10) : text(value));
-		if (input instanceof HTMLTextAreaElement) {
-			const grow = () => { input.style.height = 'auto'; input.style.height = `${Math.max(input.scrollHeight, height)}px`; };
-			// A property's value is one line: a pasted line break becomes a space.
-			input.addEventListener('input', () => {
-				if (/\n/.test(input.value)) { const at = input.selectionStart; input.value = input.value.replace(/\s*\n\s*/g, ' '); input.setSelectionRange(at, at); }
-				grow();
-			});
-			requestAnimationFrame(grow);
-			grow();
-		}
-		let closed = false;
-		const close = async (keep: boolean, move?: 1 | -1) => {
-			if (closed) return;
-			let next: unknown;
-			if (keep) {
-				const raw = input.value.trim();
-				if (kind === 'number') {
-					if (raw !== '' && !Number.isFinite(Number(raw))) { input.addClass('is-invalid'); input.title = 'Not a number'; return; }
-					next = raw === '' ? null : Number(raw);
-				} else next = raw === '' ? null : raw;
-			}
-			closed = true;
-			this.editing = false;
-			const key2 = td.dataset.focusKey!;
-			this.activeKey = key2;
-			if (keep && JSON.stringify(next) !== JSON.stringify(value ?? null)) await this.write(path, key, next);
-			this.render();
-			const cell = this.findCell(key2, path, td.dataset.col!);
-			if (move) {
-				const cells = cell ? [...cell.parentElement!.querySelectorAll<HTMLElement>('td')] : [];
-				this.focusCell(cells[cells.indexOf(cell!) + move] ?? cell);
-			} else this.focusCell(cell);
-		};
-		(input as HTMLElement).addEventListener('keydown', (e) => {
-			e.stopPropagation();
-			if (e.key === 'Enter') { e.preventDefault(); void close(true); }
-			else if (e.key === 'Escape') { e.preventDefault(); void close(false); }
-			else if (e.key === 'Tab') { e.preventDefault(); void close(true, e.shiftKey ? -1 : 1); }
-		});
-		input.addEventListener('blur', () => { if (!closed) void close(true).then(() => undefined); });
-		input.focus();
-		if (typed === undefined) input.select();
-	}
-
-	/**
-	 * Edit a list as chips, as in a note's properties: type an item and press Enter (or a comma) to add it, choose
-	 * one the trove already uses from the suggestions, Backspace in the empty field removes the last chip, × removes
-	 * any. Enter in the empty field (or Tab, or leaving it) keeps the list; Esc puts it back as it was.
-	 */
-	private editList(td: HTMLElement, path: string, key: string, value: unknown, typed?: string): void {
-		const original = (Array.isArray(value) ? value : isEmpty(value) ? [] : [value]).map(text);
-		let items = [...original];
-		this.editing = true;
-		td.empty();
-		td.addClass('is-editing', 'is-editing-list');
-		const chips = td.createDiv({ cls: 'metadata-chips database-chips-editor' });
-		const input = createEl('input', {
-			cls: 'metadata-chip-input database-chip-input',
-			type: 'text',
-			attr: { 'aria-label': `Add to ${key} for ${td.parentElement!.querySelector('.database-note')?.textContent ?? path}`, spellcheck: 'false' },
-		});
-		const draw = () => {
-			chips.querySelectorAll('.metadata-chip').forEach((c) => c.remove());
-			items.forEach((item, i) => {
-				const chip = createSpan({ cls: 'metadata-chip', text: linkText(item) });
-				chip.title = item;
-				const x = chip.createEl('button', { cls: 'metadata-chip-remove', text: '×', attr: { type: 'button', tabindex: '-1', 'aria-label': `Remove ${item}` } });
-				// Keep the focus in the field: a click on × must not end the editing.
-				x.addEventListener('mousedown', (e) => e.preventDefault());
-				x.addEventListener('click', () => { items = items.filter((_, j) => j !== i); draw(); input.focus(); });
-				chips.insertBefore(chip, input);
-			});
-			input.placeholder = items.length ? '' : 'Add…';
-		};
-		chips.appendChild(input);
-		draw();
-		const add = () => {
-			const parts = input.value.split(',').map((p) => p.trim()).filter((p) => p && !items.some((i) => i.toLowerCase() === p.toLowerCase()));
-			input.value = '';
-			if (parts.length) { items = [...items, ...parts]; draw(); }
-		};
-		const suggestions = () => {
-			const have = new Set(items.map((i) => i.toLowerCase()));
-			return propertyValues(troveRows(this.app), key).map((v) => v.label).filter((l) => !have.has(l.toLowerCase()));
-		};
-		const suggest = new InputSuggest(input, { source: suggestions, onChoose: () => { add(); suggest.refresh(); }, cls: 'mod-property-suggest', anchor: td });
-		let closed = false;
-		const close = async (keep: boolean, move?: 1 | -1) => {
-			if (closed) return;
-			closed = true;
-			if (keep) add();
-			suggest.close();
-			this.editing = false;
-			const focusKey = td.dataset.focusKey!;
-			const col = td.dataset.col!;
-			this.activeKey = focusKey;
-			if (keep && JSON.stringify(items) !== JSON.stringify(original)) await this.write(path, key, items);
-			this.render();
-			const cell = this.findCell(focusKey, path, col);
-			if (move && cell) {
-				const cells = [...cell.parentElement!.querySelectorAll<HTMLElement>('td')];
-				this.focusCell(cells[cells.indexOf(cell) + move] ?? cell);
-			} else this.focusCell(cell);
-		};
-		input.addEventListener('keydown', (e) => {
-			e.stopPropagation();
-			if (e.key === 'Enter') { e.preventDefault(); if (input.value.trim()) add(); else void close(true); }
-			else if (e.key === ',') { e.preventDefault(); add(); }
-			else if (e.key === 'Backspace' && input.value === '' && items.length) { e.preventDefault(); items = items.slice(0, -1); draw(); }
-			else if (e.key === 'Escape') { e.preventDefault(); void close(false); }
-			else if (e.key === 'Tab') { e.preventDefault(); void close(true, e.shiftKey ? -1 : 1); }
-		});
-		input.addEventListener('blur', () => {
-			// Focus stays in the cell (a chip's ×, the suggestions) or the editing ends, keeping the list.
-			setTimeout(() => { if (!closed && document.activeElement !== input) void close(true); }, 0);
-		});
-		if (typed !== undefined) input.value = typed;
-		input.focus();
-	}
-
-	/** A cell by its key, or, when its note moved to another group, the same note's cell in the same column. */
-	private findCell(key: string, path: string, col: string): HTMLElement | null {
-		return this.find(`[data-focus-key="${CSS.escape(key)}"]`)
-			?? this.contentEl.querySelector<HTMLElement>(`tr[data-path="${CSS.escape(path)}"] td[data-col="${CSS.escape(col)}"]`);
-	}
-
-	/** Set a note's property (only it: the rest of the note's YAML is kept as written), remembering it for undo. */
-	private async write(path: string, key: string, value: unknown, remember = true): Promise<void> {
-		const f = this.app.vault.getFileByPath(path);
-		if (!f) return;
-		const before = this.app.metadataCache.getFileCache(f)?.frontmatter ?? {};
-		const had = Object.prototype.hasOwnProperty.call(before, key);
-		const old = before[key];
-		try {
-			await this.app.fileManager.processFrontMatter(f, (fm: Record<string, unknown>) => {
-				if (value === undefined) delete fm[key]; else fm[key] = value;
-			});
-			if (remember) {
-				this.undo.push({ path, key, had, value: old });
-				if (this.undo.length > 100) this.undo.shift();
-			}
-		} catch (e) {
-			new Notice(`${f.basename} was not changed: ${(e as Error).message}`);
-		}
-	}
-
-	/** Put back the last change made in the table. */
-	private async undoLast(): Promise<void> {
-		const u = this.undo.pop();
-		if (!u) { new Notice('Nothing to undo in this database.'); return; }
-		await this.write(u.path, u.key, u.had ? u.value : undefined, false);
-	}
 
 	groupLabel(v: unknown): string {
 		const s = text(v);
@@ -1063,9 +875,9 @@ export class DatabaseBody extends Component implements BodyContext {
 
 	/** A card moved from one column to another: the note's property takes the new column's value (undo with Mod+Z). */
 	async moveCard(path: string, key: string, from: Group, to: Group): Promise<void> {
-		const current = this.current(path, key);
-		const list = this.editKind(path, key, current) === 'list';
-		await this.write(path, key, movedValue(current, from.key, to.key, list));
+		const current = this.cells.current(path, key);
+		const list = this.cells.editKind(path, key, current) === 'list';
+		await this.cells.write(path, key, movedValue(current, from.key, to.key, list));
 	}
 }
 
