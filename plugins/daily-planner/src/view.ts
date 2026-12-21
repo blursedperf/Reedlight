@@ -2,7 +2,7 @@
  * Daily Planner workspace tab (ItemView): Day timeline + tasks + notes preview, Week planner grid,
  * and Month calendar overview. Every edit writes directly to plain Markdown daily notes (or source trove notes).
  */
-import { ItemView, type ViewStateResult, WorkspaceLeaf, setIcon, setTooltip } from '@reedlight/api';
+import { ItemView, type ViewStateResult, WorkspaceLeaf, setTooltip } from '@reedlight/api';
 import {
 	addDays,
 	addMonths,
@@ -11,24 +11,19 @@ import {
 	formatShortDate,
 	isoDate,
 	minutesToTime,
-	nowTime,
 	parseIsoDate,
 	relativeDayLabel,
-	timeToMinutes,
 	weekDates,
 } from './dates';
-import { type TimeBlock, plainTaskText } from './parser';
 import type DailyPlannerPlugin from './main';
-import { dragItem, dropTarget, turnPageOnHold } from './drag';
-import { draggable, itemKey, keyMoveTo, movable, moveTo, taskBox } from './task-row';
-import { formatDuration, layoutBlocks } from './timeline';
+import { turnPageOnHold } from './drag';
 import type { PlannerContext } from './planner-context';
 import { drawNotesCard } from './notes-card';
 import { drawMonth } from './month-view';
 import { drawWeek } from './week-view';
 import { drawMiniCalendar } from './mini-calendar';
 import { drawTasksCard } from './tasks-card';
-import type { PlannerItem } from './store';
+import { drawScheduleCard, updateNowLine } from './schedule';
 
 export const VIEW_TYPE_DAILY_PLANNER = 'daily-planner-view';
 export type PlannerViewMode = 'day' | 'week' | 'month';
@@ -47,9 +42,9 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 	private nowTimer: number | null = null;
 
 	// Draft values for the Day schedule quick-add bar so clicking an hour pre-fills it cleanly.
-	private draftStart = '09:00';
-	private draftEnd = '10:00';
-	private pickedHour: number | null = null;
+	draftStart = '09:00';
+	draftEnd = '10:00';
+	pickedHour: number | null = null;
 
 	constructor(leaf: WorkspaceLeaf, plugin: DailyPlannerPlugin) {
 		super(leaf);
@@ -109,7 +104,7 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 		// Update the current-time indicator once a minute while the tab is open.
 		this.nowTimer = window.setInterval(() => {
 			if (this.mode === 'day' && this.selectedDate === isoDate()) {
-				this.updateNowLine();
+				updateNowLine(this);
 			}
 		}, 60_000);
 	}
@@ -272,399 +267,12 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 
 		// Left column: Schedule & Timeline.
 		const left = grid.createDiv({ cls: 'dp-col-main' });
-		this.renderScheduleCard(left, summary.blocks, summary.locked, today);
+		drawScheduleCard(this, left, summary.blocks, summary.locked, today);
 
 		// Right column: Tasks, Daily Note Preview & Quick Capture, Mini Calendar.
 		const right = grid.createDiv({ cls: 'dp-col-side' });
 		drawTasksCard(this, right, summary, today);
 		drawNotesCard(this, right, summary, this);
 		drawMiniCalendar(this, right, today);
-	}
-
-	private renderScheduleCard(parent: HTMLElement, blocks: TimeBlock[], locked: boolean, today: string): void {
-		const card = parent.createDiv({ cls: 'dp-card dp-schedule-card' });
-		const head = card.createDiv({ cls: 'dp-card-head' });
-		const title = head.createDiv({ cls: 'dp-card-title' });
-		setIcon(title.createSpan({ cls: 'dp-card-icon' }), 'clock');
-		title.createSpan({ text: 'Schedule' });
-		head.createSpan({ cls: 'dp-card-meta', text: blocks.length ? `${blocks.length} ${blocks.length === 1 ? 'block' : 'blocks'}` : 'Click an hour to block time' });
-
-		// Quick-add time block form.
-		let startInput!: HTMLInputElement;
-		let endInput!: HTMLInputElement;
-		let textInput!: HTMLInputElement;
-
-		if (!locked) {
-			const form = card.createEl('form', { cls: 'dp-block-form' });
-			const range = form.createDiv({ cls: 'dp-time-range' });
-			startInput = range.createEl('input', {
-				cls: 'dp-input dp-input-time',
-				attr: { type: 'time', value: this.draftStart, 'aria-label': 'Start time' },
-			});
-			range.createSpan({ cls: 'dp-time-sep', text: '–' });
-			endInput = range.createEl('input', {
-				cls: 'dp-input dp-input-time',
-				attr: { type: 'time', value: this.draftEnd, 'aria-label': 'End time' },
-			});
-			textInput = form.createEl('input', {
-				cls: 'dp-input dp-input-grow',
-				attr: { type: 'text', placeholder: 'Add a time block…', 'aria-label': 'Time block description' },
-			});
-			const addBtn = form.createEl('button', { cls: 'dp-btn dp-btn-accent', text: 'Add', attr: { type: 'submit' } });
-			addBtn.setAttribute('aria-label', 'Add time block');
-
-			startInput.addEventListener('change', () => {
-				this.draftStart = startInput.value || this.draftStart;
-				const m = timeToMinutes(this.draftStart);
-				if (m !== null) {
-					const endM = timeToMinutes(endInput.value);
-					if (endM === null || endM <= m) {
-						this.draftEnd = minutesToTime(m + this.plugin.settings.defaultBlockMinutes);
-						endInput.value = this.draftEnd;
-					}
-				}
-			});
-			endInput.addEventListener('change', () => {
-				if (endInput.value) this.draftEnd = endInput.value;
-			});
-
-			form.addEventListener('submit', (e) => {
-				e.preventDefault();
-				const text = textInput.value.trim();
-				if (!text) { textInput.focus(); return; }
-				const start = startInput.value || this.draftStart;
-				const end = endInput.value || this.draftEnd;
-				this.draftStart = end;
-				this.pickedHour = null;
-				const nextM = timeToMinutes(end);
-				if (nextM !== null) this.draftEnd = minutesToTime(nextM + this.plugin.settings.defaultBlockMinutes);
-				void this.plugin.store.addTimeBlock(this.selectedDate, { start, end, text, isTask: true }).then(() => {
-					this.plugin.refreshAll();
-				});
-			});
-		}
-
-		// Timeline grid — positioned in % of total minutes so it scales natively with Density tokens.
-		const startHour = Math.max(0, Math.min(22, this.plugin.settings.timelineStartHour));
-		const endHour = Math.max(startHour + 1, Math.min(24, this.plugin.settings.timelineEndHour));
-		const totalHours = endHour - startHour;
-		const startMin = startHour * 60;
-		const endMin = endHour * 60;
-		const totalMinutes = endMin - startMin;
-
-		// Blocks outside the configured timeline window appear cleanly above the grid.
-		const outOfRange = blocks.filter((b) => b.endMin <= startMin || b.startMin >= endMin);
-		if (outOfRange.length > 0) {
-			const extra = card.createDiv({ cls: 'dp-out-of-range' });
-			extra.createDiv({ cls: 'dp-out-of-range-label', text: 'Outside timeline hours' });
-			for (const b of outOfRange) this.renderCompactBlockItem(extra, b);
-		}
-
-		const timelineWrap = card.createDiv({ cls: 'dp-timeline-wrap' });
-		const timeline = timelineWrap.createDiv({ cls: 'dp-timeline' });
-		timeline.style.setProperty('--dp-hours', String(totalHours));
-
-		const hourPct = 100 / totalHours;
-		const trackEls: HTMLElement[] = [];
-		/** The minute of the day at a height on the timeline, to the quarter hour (`round` up, down or nearest). */
-		const minuteAtY = (y: number, round: (n: number) => number = Math.round): number => {
-			const r = timeline.getBoundingClientRect();
-			const at = startMin + ((y - r.top) / Math.max(1, r.height)) * totalMinutes;
-			return Math.max(startMin, Math.min(endMin, round(at / 15) * 15));
-		};
-		/** Draw a box from one time to another on the timeline (a new block being drawn), with its times. */
-		const rangeBox = (cls: string, from: number, to: number): HTMLElement => {
-			const layerEl = timeline.querySelector<HTMLElement>('.dp-blocks-layer')!;
-			const box = layerEl.querySelector<HTMLElement>(`.${cls}`) ?? layerEl.createDiv({ cls });
-			box.style.top = `${((from - startMin) / totalMinutes) * 100}%`;
-			box.style.height = `calc(${((to - from) / totalMinutes) * 100}% - 2px)`;
-			box.setText(`${minutesToTime(from)}–${minutesToTime(Math.min(24 * 60 - 1, to))}`);
-			return box;
-		};
-		// Dragging down the hours draws a new block's time: let go, and the form has those times, ready for its title.
-		let drew = false;
-		// The time blocks drawn over the hours, for → from an hour.
-		const blockEls: { el: HTMLElement; startMin: number; endMin: number }[] = [];
-
-		for (let h = startHour; h < endHour; h++) {
-			const slot = timeline.createDiv({ cls: 'dp-hour-row' });
-			slot.style.top = `${(h - startHour) * hourPct}%`;
-			slot.style.height = `${hourPct}%`;
-			slot.createSpan({ cls: 'dp-hour-label', text: `${String(h).padStart(2, '0')}:00` });
-			const track = slot.createDiv({ cls: `dp-hour-track${this.pickedHour === h ? ' is-picked' : ''}` });
-			trackEls.push(track);
-			if (!locked) {
-				const at = `${String(h).padStart(2, '0')}:00`;
-				track.title = `Click, or Enter, to schedule at ${at}`;
-				track.setAttribute('role', 'button');
-				track.setAttribute('aria-label', `Schedule at ${at}`);
-				track.dataset.dpKey = `hour-${h}`;
-				// One Tab stop for the hours: ↑ ↓ between them (past the first or last, on to what is there), → to the hour's
-				// first time block, Enter or Space schedules there.
-				track.tabIndex = (this.pickedHour ?? startHour) === h ? 0 : -1;
-				track.addEventListener('keydown', (e) => {
-					if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-					if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); track.click(); return; }
-					if (e.key === 'ArrowRight') {
-						const first = blockEls.find((b) => b.startMin < (h + 1) * 60 && b.endMin > h * 60);
-						if (first) { e.preventDefault(); e.stopPropagation(); first.el.focus(); }
-						return;
-					}
-					if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-					const to = trackEls[trackEls.indexOf(track) + (e.key === 'ArrowUp' ? -1 : 1)];
-					if (!to) return;
-					e.preventDefault();
-					e.stopPropagation();
-					for (const x of trackEls) x.tabIndex = x === to ? 0 : -1;
-					to.focus();
-				});
-				track.addEventListener('pointerdown', (down) => {
-					if (down.button !== 0) return;
-					const anchor = down.clientY;
-					let from = 0;
-					let to = 0;
-					let drawing = false;
-					const move = (e: PointerEvent) => {
-						if (!drawing && Math.abs(e.clientY - anchor) < 5) return;
-						if (!drawing) { drawing = true; try { track.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ } }
-						const a = Math.min(anchor, e.clientY);
-						const b = Math.max(anchor, e.clientY);
-						from = minuteAtY(a, Math.floor);
-						to = Math.max(from + 15, minuteAtY(b, Math.ceil));
-						rangeBox('dp-new-range', from, to);
-					};
-					const up = () => {
-						track.removeEventListener('pointermove', move);
-						track.removeEventListener('pointerup', up);
-						track.removeEventListener('pointercancel', up);
-						if (!drawing) return;
-						drew = true;
-						window.setTimeout(() => { drew = false; }, 0);
-						this.draftStart = minutesToTime(from);
-						this.draftEnd = minutesToTime(Math.min(24 * 60 - 1, to));
-						this.pickedHour = null;
-						for (const el of trackEls) el.removeClass('is-picked');
-						if (startInput) startInput.value = this.draftStart;
-						if (endInput) endInput.value = this.draftEnd;
-						textInput?.focus();
-					};
-					track.addEventListener('pointermove', move);
-					track.addEventListener('pointerup', up);
-					track.addEventListener('pointercancel', up);
-				});
-				track.addEventListener('click', () => {
-					if (drew) return;
-					timeline.querySelector('.dp-new-range')?.remove();
-					const st = `${String(h).padStart(2, '0')}:00`;
-					const en = minutesToTime(h * 60 + this.plugin.settings.defaultBlockMinutes);
-					this.draftStart = st;
-					this.draftEnd = en;
-					this.pickedHour = h;
-					for (const el of trackEls) el.removeClass('is-picked');
-					track.addClass('is-picked');
-					if (startInput) startInput.value = st;
-					if (endInput) endInput.value = en;
-					textInput?.focus();
-				});
-			}
-		}
-
-		// Positioned time blocks layer.
-		const layer = timeline.createDiv({ cls: 'dp-blocks-layer' });
-
-		// Dropping a task or block on the hours schedules it there, to the quarter hour, a block keeping its length; a
-		// faint box shows where it will go.
-		if (!locked) {
-			const minuteAt = (e: DragEvent, length: number): number => {
-				const r = timeline.getBoundingClientRect();
-				const at = startMin + ((e.clientY - r.top) / Math.max(1, r.height)) * totalMinutes;
-				return Math.max(startMin, Math.min(endMin - Math.min(length, totalMinutes), Math.round(at / 15) * 15));
-			};
-			const lengthOf = (item: PlannerItem) => (item.kind === 'block' ? item.block.endMin - item.block.startMin : this.plugin.settings.defaultBlockMinutes);
-			dropTarget(timeline, {
-				accepts: (item) => movable(this, item) && (item.kind === 'block' || item.task.fromDailyNote),
-				over: (e, item) => {
-					const length = lengthOf(item);
-					const at = minuteAt(e, length);
-					let ghost = layer.querySelector<HTMLElement>('.dp-drop-ghost');
-					if (!ghost) ghost = layer.createDiv({ cls: 'dp-drop-ghost' });
-					ghost.style.top = `${((at - startMin) / totalMinutes) * 100}%`;
-					ghost.style.height = `calc(${(Math.min(length, endMin - at) / totalMinutes) * 100}% - 2px)`;
-					ghost.setText(`${minutesToTime(at)}–${minutesToTime(Math.min(24 * 60 - 1, at + length))}`);
-				},
-				leave: () => layer.querySelector('.dp-drop-ghost')?.remove(),
-				drop: (e, item) => { moveTo(this, item, { date: this.selectedDate, start: minuteAt(e, lengthOf(item)) }); },
-			});
-		}
-		const visibleBlocks = blocks.filter((b) => b.endMin > startMin && b.startMin < endMin);
-		const placed = layoutBlocks(visibleBlocks);
-
-		for (const item of placed) {
-			const { block, col, cols } = item;
-			const clampedStart = Math.max(startMin, block.startMin);
-			const clampedEnd = Math.min(endMin, Math.max(clampedStart + 20, block.endMin));
-			const durationMin = Math.max(0, block.endMin - block.startMin);
-			const isShort = (clampedEnd - clampedStart) <= 35;
-			const topPct = ((clampedStart - startMin) / totalMinutes) * 100;
-			const heightPct = ((clampedEnd - clampedStart) / totalMinutes) * 100;
-			const closed = block.status === 'done' || block.status === 'cancelled';
-
-			const el = layer.createDiv({
-				cls: `dp-block${closed ? ' is-done' : ''}${isShort ? ' is-short' : ''}`,
-				attr: {
-					role: 'button',
-					tabindex: '0',
-					'aria-label': `${block.start}–${block.end} ${plainTaskText(block.text)}`,
-				},
-			});
-			el.style.top = `${topPct}%`;
-			el.style.height = `calc(${heightPct}% - 2px)`;
-			if (!locked) dragItem(el, { kind: 'block', block, date: this.selectedDate }, plainTaskText(block.text));
-			el.style.left = `${(col / cols) * 100}%`;
-			el.style.width = `calc(${100 / cols}% - 4px)`;
-			blockEls.push({ el, startMin: clampedStart, endMin: clampedEnd });
-
-			if (block.isTask) {
-				// Not a Tab stop of its own: the block is (Space on it moves it on a state).
-				taskBox(this, el, block.mark, block.path, block.line, block.raw, false);
-			}
-
-			const info = el.createDiv({ cls: 'dp-block-info' });
-			if (isShort) {
-				info.createSpan({ cls: 'dp-block-time', text: block.start });
-				info.createSpan({ cls: 'dp-block-title', text: plainTaskText(block.text) });
-			} else {
-				info.createSpan({ cls: 'dp-block-title', text: plainTaskText(block.text) });
-				info.createSpan({ cls: 'dp-block-time', text: `${block.start}–${block.end} · ${formatDuration(durationMin)}` });
-			}
-
-			el.title = `${block.start}–${block.end} ${plainTaskText(block.text)} · Click to open in note`;
-			const openBlock = () => { void this.plugin.openFileAtLine(block.path, block.line, 'notes'); };
-			// Its top and bottom edges resize it, to the quarter hour; the times show as it goes.
-			let resized = false;
-			if (!locked) {
-				for (const edge of ['top', 'bottom'] as const) {
-					const handle = el.createDiv({ cls: `dp-block-resize is-${edge}`, attr: { 'aria-hidden': 'true' } });
-					handle.addEventListener('pointerdown', (down) => {
-						if (down.button !== 0) return;
-						// Not a drag of the block, nor a click that opens it.
-						down.preventDefault();
-						down.stopPropagation();
-						try { handle.setPointerCapture(down.pointerId); } catch { /* not a live pointer */ }
-						el.addClass('is-resizing');
-						let s = block.startMin;
-						let en = block.endMin;
-						const timeEl = el.querySelector<HTMLElement>('.dp-block-time');
-						const move = (e: PointerEvent) => {
-							if (edge === 'top') s = Math.min(en - 15, minuteAtY(e.clientY));
-							else en = Math.max(s + 15, minuteAtY(e.clientY));
-							const top = Math.max(startMin, s);
-							const bottom = Math.min(endMin, en);
-							el.style.top = `${((top - startMin) / totalMinutes) * 100}%`;
-							el.style.height = `calc(${((bottom - top) / totalMinutes) * 100}% - 2px)`;
-							timeEl?.setText(`${minutesToTime(s)}–${minutesToTime(en)} · ${formatDuration(en - s)}`);
-						};
-						const up = () => {
-							handle.removeEventListener('pointermove', move);
-							handle.removeEventListener('pointerup', up);
-							handle.removeEventListener('pointercancel', up);
-							el.removeClass('is-resizing');
-							resized = true;
-							window.setTimeout(() => { resized = false; }, 0);
-							void this.plugin.store.retimeBlock(block, s, en).then((changed) => { if (changed) this.plugin.refreshAll(); });
-						};
-						handle.addEventListener('pointermove', move);
-						handle.addEventListener('pointerup', up);
-						handle.addEventListener('pointercancel', up);
-					});
-					handle.addEventListener('click', (e) => e.stopPropagation());
-				}
-			}
-			el.addEventListener('click', () => { if (!resized) openBlock(); });
-			// The keyboard's drag and resize: ⌥↑ ⌥↓ a quarter hour earlier or later, ⇧⌥↑ ⇧⌥↓ its end, ⌥← ⌥→ a day.
-			const blockItem: PlannerItem = { kind: 'block', block, date: this.selectedDate };
-			const key = itemKey(blockItem, block.text);
-			el.dataset.dpKey = key;
-			el.addEventListener('keydown', (e) => {
-				if (!e.altKey || e.ctrlKey || e.metaKey || locked) return;
-				const step = e.key === 'ArrowUp' ? -15 : e.key === 'ArrowDown' ? 15 : 0;
-				const days = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
-				if (!step && !days) return;
-				e.preventDefault();
-				e.stopImmediatePropagation();
-				if (days) { if (!e.shiftKey) keyMoveTo(this, blockItem, { date: addDays(this.selectedDate, days) }, key); return; }
-				if (e.shiftKey) {
-					const end = Math.max(block.startMin + 15, Math.min(24 * 60 - 1, block.endMin + step));
-					this.focusNext = key;
-					void this.plugin.store.retimeBlock(block, block.startMin, end).then((changed) => { if (changed) this.plugin.refreshAll(); });
-				} else {
-					keyMoveTo(this, blockItem, { date: this.selectedDate, start: block.startMin + step }, key);
-				}
-			});
-			el.addEventListener('keydown', (e) => {
-				if (e.key === 'ArrowLeft' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !locked) {
-					// ← back to its hour, on the line beneath it.
-					const hour = trackEls[Math.floor(clampedStart / 60) - startHour];
-					if (hour) {
-						e.preventDefault();
-						for (const x of trackEls) x.tabIndex = x === hour ? 0 : -1;
-						hour.focus();
-					}
-					return;
-				}
-				if (e.key === 'Enter') {
-					e.preventDefault();
-					openBlock();
-				} else if (e.key === ' ' && block.isTask) {
-					e.preventDefault();
-					void this.plugin.store.cycleTask(block.path, block.line, block.raw).then(() => this.plugin.refreshAll());
-				}
-			});
-		}
-
-		// Current-time hairline + gutter time pill when viewing today.
-		if (this.selectedDate === today) {
-			const nowLine = timeline.createDiv({ cls: 'dp-now-line' });
-			nowLine.createSpan({ cls: 'dp-now-label', text: nowTime() });
-			nowLine.createSpan({ cls: 'dp-now-dot' });
-			this.positionNowLine(nowLine, startHour, endHour);
-		}
-	}
-
-	private positionNowLine(lineEl: HTMLElement, startHour: number, endHour: number): void {
-		const now = new Date();
-		const mins = now.getHours() * 60 + now.getMinutes();
-		const startMin = startHour * 60;
-		const endMin = endHour * 60;
-		if (mins < startMin || mins > endMin) {
-			lineEl.style.display = 'none';
-			return;
-		}
-		lineEl.style.display = '';
-		lineEl.style.top = `${((mins - startMin) / (endMin - startMin)) * 100}%`;
-		// The hour label beside the time-now label gives way to it.
-		lineEl.parentElement?.querySelectorAll<HTMLElement>('.dp-hour-label').forEach((el, i) => {
-			el.toggleClass('is-near-now', Math.abs(mins - (startHour + i) * 60) < 15);
-		});
-		const label = lineEl.querySelector<HTMLElement>('.dp-now-label');
-		if (label) label.setText(nowTime(now));
-	}
-
-	private updateNowLine(): void {
-		const lineEl = this.contentEl.querySelector<HTMLElement>('.dp-now-line');
-		if (!lineEl) return;
-		const startHour = Math.max(0, Math.min(22, this.plugin.settings.timelineStartHour));
-		const endHour = Math.max(startHour + 1, Math.min(24, this.plugin.settings.timelineEndHour));
-		this.positionNowLine(lineEl, startHour, endHour);
-	}
-
-	private renderCompactBlockItem(parent: HTMLElement, block: TimeBlock): void {
-		const closed = block.status === 'done' || block.status === 'cancelled';
-		const row = parent.createDiv({ cls: `dp-task-row${closed ? ' is-done' : ''}` });
-		if (block.isTask) taskBox(this, row, block.mark, block.path, block.line, block.raw);
-		row.createSpan({ cls: 'dp-time-badge', text: `${block.start}–${block.end}` });
-		const btn = row.createEl('button', { cls: 'dp-task-link', text: plainTaskText(block.text), attr: { type: 'button' } });
-		draggable(this, row, btn, { kind: 'block', block, date: this.selectedDate }, block.text);
-		btn.addEventListener('click', () => { void this.plugin.openFileAtLine(block.path, block.line, 'notes'); });
 	}
 }

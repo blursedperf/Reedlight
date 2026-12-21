@@ -43,7 +43,7 @@ Steps go from least risky to most risky.
 21. Database: editing goes to the `CellEditor` class in `cell-editor.ts`. Its two `close()`s stay two.
 22. Database: `table` and `cell` go to `table.ts`; the column resize and move go to `columns.ts`.
 23. Database: `toolbar` and `toolbarKeys` go to `toolbar.ts`, and `popover` to `popover.ts`. The two booleans stay two.
-24. Planner: the Schedule card and its form go to `schedule.ts`, and the timeline to `timeline.ts`. The listener order on a block must not change.
+24. Planner: the Schedule card goes to `schedule.ts` whole (its form, its hours and the now line, with the compact block rows), so the listener order on a block cannot change. The form and the hours share their inputs inside one function, so splitting them is not a move: see *After the moves*.
 
 ## High risk: focus and timing
 25. Workspace: tab drag, its overlay and marker, and `dropTab` go to the `TabDrag` class in `workspace-drag.ts`. Its capture-phase listeners stay as they are.
@@ -63,4 +63,5 @@ Steps go from least risky to most risky.
 - In the database, the two booleans become `OpenPopover`, the three property lists become one, and the two editing `close()`s become one. The filter's hard-coded file properties are a separate commit.
 - In the Jetty, `results-model.ts` gets unit tests first and then replaces the six fields; `onKey` gets one handler per zone; the leaked listeners are fixed.
 - In the planner, `goTo` keeps the month in sync, with the Week day header check; the four task-row shapes become one.
+- In the planner, `drawScheduleCard` (about 350 lines) splits into the form and the hours, the hours filling the form's inputs through a small object rather than shared variables; then the hours join `layoutBlocks` in `timeline.ts`. Check the listener order on a block before and after.
 - In AGLC4, the editor lookups go through `workspace.editorForFile`, and the free-path and write copies become one each. Decide first whether Bluebook and obsidian-aglc4 follow the same split.
