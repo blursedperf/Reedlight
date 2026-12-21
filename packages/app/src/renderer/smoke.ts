@@ -25,6 +25,7 @@ import { titleChecks } from './smoke/titles';
 import { conflictChecks } from './smoke/conflicts';
 import { compactChecks } from './smoke/compact';
 import { keyboardChecks } from './smoke/keyboard';
+import { plannerChecks } from './smoke/daily-planner';
 export { runBench } from './smoke/bench';
 export { runShots } from './smoke/shots';
 
@@ -59,6 +60,7 @@ export async function runSmoke(app: App): Promise<void> {
 	await themingChecks(app, check);
 
 	await jettyChecks(app, check);
+	await plannerChecks(app, check);
 	await tilingChecks(app, check);
 	await lockingChecks(app, check);
 	await titleChecks(app, check);
