@@ -16,8 +16,8 @@
 .modal.mod-open-tabs .modal-content { overflow-x: hidden; }
 .open-tabs-list { min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-3); }
 .open-tabs-item { display: flex; align-items: center; gap: var(--space-1); border-radius: var(--radius-m); }
-.open-tabs-item:hover:not(.is-active) { background: var(--rl-hover); }
-.open-tabs-item.is-active { background: var(--rl-selected); box-shadow: var(--rl-selected-ring); }
+.open-tabs-item:hover:not(.is-active) { background: var(--rl-hover) padding-box; }
+.open-tabs-item.is-active { background: var(--rl-selected) padding-box; box-shadow: var(--rl-selected-ring); }
 .open-tabs-go { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-2); text-align: left; background: transparent; border: none; box-shadow: none; }
 .open-tabs-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .open-tabs-close { min-width: 44px; min-height: 44px; }

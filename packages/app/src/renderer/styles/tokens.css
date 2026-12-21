@@ -41,6 +41,7 @@ body {
 	--header-band: 34px;      /* tab strips, in every column */
 	--subheader-band: 28px;   /* the row under the tab strips, in every column */
 	--row-h: 26px;            /* tree, menu, palette, switcher rows */
+	--row-inset: 2px;         /* how far a row's highlight stops short of its top and bottom */
 	--control-h: 28px;        /* buttons, inputs, selects */
 	--status-h: 24px;
 	--setting-pad: 12px;

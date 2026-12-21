@@ -29,19 +29,8 @@
 .jetty-handle.is-open .jetty-handle-icon { transform: rotate(180deg); }
 .jetty-handle.is-sidebar-docked.is-open .jetty-handle-icon { transform: none; }
 .jetty-handle.is-sidebar-docked.is-open .jetty-handle-button { color: var(--rl-jetty-button-key, var(--rl-blue-text)); }
-.jetty kbd:not(.keycap), .jetty-pinned-sidebar kbd:not(.keycap) {
-	font-family: var(--font-monospace); font-size: var(--text-xs); padding: 0 var(--space-1); border-radius: var(--radius-s);
-	color: var(--rl-blue-text); background: var(--rl-blue-wash);
-	border: var(--border-width) solid var(--rl-blue-line);
-	box-shadow: inset 0 -1px 0 var(--rl-blue-line);
-}
-/* On a coloured Jetty button (Reedlight's timber), the key in the palette's colour for it (gold). */
-.jetty-handle-key {
-	color: var(--rl-jetty-button-key, var(--rl-blue-text));
-	background: rgba(var(--rl-jetty-button-key-rgb, var(--rl-blue-rgb)), 0.12);
-	border-color: rgba(var(--rl-jetty-button-key-rgb, var(--rl-blue-rgb)), 0.24);
-	box-shadow: inset 0 -1px 0 rgba(var(--rl-jetty-button-key-rgb, var(--rl-blue-rgb)), 0.22);
-}
+/* On a coloured Jetty button (Reedlight's timber), the key in the palette's colour for it (gold); otherwise as every key. */
+.jetty-handle-key { color: var(--rl-jetty-button-key, var(--text-muted)); border-color: var(--rl-jetty-button-key, var(--rl-line)); }
 
 .jetty {
 	--jetty-height: 35vh;
@@ -412,7 +401,7 @@ input.jetty-input:focus { box-shadow: none; }
 	background: var(--rl-bg-alt);
 	font-family: var(--font-chrome); font-size: var(--text-sm); font-weight: var(--font-semibold); color: var(--text-muted);
 }
-.jetty-group-more { font-weight: normal; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.jetty-group-more { font-weight: normal; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 /* The file tree's heading: small hints for a new note (N) and a new folder (F), made where the highlight is. */
 .jetty-tree-hints { display: flex; gap: var(--space-1); margin-left: auto; margin-right: var(--space-2); }
 .jetty-tree-hint {
@@ -438,14 +427,14 @@ input.jetty-input:focus { box-shadow: none; }
 /* The keyboard's row: the selected highlight. Pointing at a row tints it, without the edge, so it never looks like
    where ↑/↓ are; the row for where you are (the open note, the active pane) is not highlighted, only its icon. */
 .jetty-option.is-selected, .jetty-item:focus-visible {
-	background: var(--rl-selected); color: var(--text-normal); box-shadow: var(--rl-selected-ring); outline: none;
+	background: var(--rl-selected) padding-box; color: var(--text-normal); box-shadow: var(--rl-selected-ring); outline: none;
 }
 /* A row clicked with the mouse keeps the keyboard (for ↑/↓ next) but shows no selection: it was only pressed. */
 .jetty-item:focus:not(:focus-visible) { outline: none; }
 .jetty-option.is-selected .jetty-option-icon, .jetty-item:focus-visible .jetty-option-icon { color: var(--rl-blue-text); }
 .jetty-option.is-selected .jetty-option-detail, .jetty-item:focus-visible .jetty-option-detail,
 .jetty-option.is-selected .jetty-badge, .jetty-item:focus-visible .jetty-badge { color: var(--text-muted); }
-.jetty-item:hover:not(:focus-visible), .jetty-option:hover:not(.is-selected) { background: var(--rl-hover); }
+.jetty-item:hover:not(:focus-visible), .jetty-option:hover:not(.is-selected) { background: var(--rl-hover) padding-box; }
 .jetty-item:hover:not(:focus-visible) .jetty-option-icon, .jetty-option:hover:not(.is-selected) .jetty-option-icon { color: var(--rl-blue-text); }
 .jetty-option-icon { display: flex; flex-shrink: 0; color: var(--text-faint); }
 .jetty-option-text { display: flex; flex: 0 1 auto; flex-direction: row; align-items: baseline; gap: var(--space-2); min-width: 0; }
@@ -454,7 +443,7 @@ input.jetty-input:focus { box-shadow: none; }
 /* A count or state beside a row's text: a quiet pill, so it reads as apart from the words. */
 :is(.jetty-item, .jetty-option) > .jetty-badge:not(:empty) {
 	flex-shrink: 0; padding: 0 var(--space-1); border-radius: var(--radius-s); line-height: 1.5;
-	background: color-mix(in srgb, var(--rl-border-subtle) 55%, transparent); font-size: var(--text-xs); font-variant-numeric: tabular-nums;
+	background: var(--rl-base1); font-size: var(--text-xs); font-variant-numeric: tabular-nums;
 }
 .jetty-option-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .jetty-option-detail { flex: 0 1 auto; min-width: 0; font-size: var(--text-xs); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -516,7 +505,7 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 	);
 }
 .jetty-option-title.is-italic { font-style: italic; }
-.jetty-badge { flex-shrink: 0; font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.jetty-badge { flex-shrink: 0; font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .jetty-item.is-unconfirmed .jetty-badge { color: var(--rl-orange-text, var(--rl-orange, var(--text-muted))); }
 .jetty-item.is-missing { color: var(--text-muted); }
 .jetty-item.is-focus .jetty-option-icon { color: var(--rl-blue-text); }
@@ -660,7 +649,7 @@ textarea.inline-title:focus { border-bottom-color: var(--rl-blue); box-shadow: n
 /* Dragging in the Jetty (drag.ts, jetty.ts): files and folders onto folders, tabs and list rows into another order. */
 .jetty-tab[draggable="true"], .jetty-pinned-tab[draggable="true"] { -webkit-user-drag: element; }
 .jetty-item.is-dragging, .jetty-option.is-dragging, .jetty-tab.is-dragging { opacity: 0.5; }
-.jetty-item.is-drop-target, .jetty-option.is-drop-target, .jetty-tab.is-drop-target { outline: 2px solid var(--interactive-accent); outline-offset: -2px; background: var(--rl-base2); }
+.jetty-item.is-drop-target, .jetty-option.is-drop-target, .jetty-tab.is-drop-target { outline: 2px solid var(--interactive-accent); outline-offset: -2px; background: var(--rl-base2) padding-box; }
 .jetty-option.is-reorderable { cursor: grab; }
 
 /* The welcome screen's choice of planks for a new trove. */

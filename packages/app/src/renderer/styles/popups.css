@@ -55,9 +55,9 @@ input.prompt-input:focus { box-shadow: none; }
 	border-radius: var(--radius-m);
 	cursor: var(--cursor);
 }
-.suggestion-item:hover:not(.is-selected) { background: var(--rl-hover); }
+.suggestion-item:hover:not(.is-selected) { background: var(--rl-hover) padding-box; }
 .suggestion-item.is-selected {
-	background: var(--rl-selected);
+	background: var(--rl-selected) padding-box;
 	color: var(--text-normal);
 	box-shadow: var(--rl-selected-ring);
 }
@@ -70,8 +70,8 @@ input.prompt-input:focus { box-shadow: none; }
 .mod-property-suggest .suggestion { padding: 0; }
 .mod-property-suggest .suggestion-item { flex-direction: row; align-items: center; height: var(--prop-row); min-height: 0; padding: 0 var(--space-2); font-size: inherit; line-height: 1.2; border-radius: 0; }
 .mod-property-suggest .suggestion-item + .suggestion-item { border-top: var(--border-width) solid var(--rl-hairline); }
-.mod-property-suggest .suggestion-item:hover:not(.is-selected) { background: var(--table-hover); }
-.mod-property-suggest .suggestion-item.is-selected { background: color-mix(in srgb, var(--table-accent) 12%, transparent); color: var(--rl-blue-text); box-shadow: none; }
+.mod-property-suggest .suggestion-item:hover:not(.is-selected) { background: var(--table-hover) padding-box; }
+.mod-property-suggest .suggestion-item.is-selected { background: color-mix(in srgb, var(--table-accent) 12%, transparent) padding-box; color: var(--rl-blue-text); box-shadow: none; }
 .suggestion-item.mod-complex { flex-direction: row; align-items: center; gap: var(--space-2); }
 .suggestion-content { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .suggestion-prefix { color: var(--text-faint); }
@@ -79,8 +79,8 @@ input.prompt-input:focus { box-shadow: none; }
 .suggestion-note { flex-shrink: 0; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-faint); }
 .suggestion-item.is-selected .suggestion-note { color: var(--text-muted); }
 .suggestion-empty { padding: var(--space-3); font-size: var(--text-sm); color: var(--text-muted); }
-.prompt-instructions { display: flex; gap: var(--space-4); padding: var(--space-2) var(--space-3); font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-faint); background: var(--rl-base0); border-top: var(--border-width) solid var(--rl-border-subtle); }
-.prompt-instruction-command { margin-right: var(--space-1); font-weight: var(--font-semibold); color: var(--rl-blue-text); }
+.prompt-instructions { display: flex; gap: var(--space-4); padding: var(--space-2) var(--space-3); font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-muted); background: var(--rl-base0); border-top: var(--border-width) solid var(--rl-border-subtle); }
+.prompt-instruction-command { margin-right: var(--space-1); }
 
 .menu { position: fixed; z-index: 120; min-width: 220px; max-width: min(360px, calc(100vw - var(--space-4))); max-height: calc(100vh - var(--space-4)); padding: var(--space-1); font-size: var(--text-sm); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
 .menu-item {
@@ -95,13 +95,12 @@ input.prompt-input:focus { box-shadow: none; }
 }
 .menu-item-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* The key for an item, at its right: muted until the item is pointed at. */
-.menu-item-hotkey { margin-left: var(--space-4); color: var(--text-muted); background: transparent; border-color: var(--rl-hairline); box-shadow: none; }
-.menu-item:is(:hover, :focus, :focus-visible) .menu-item-hotkey { color: var(--rl-blue-text); background: var(--rl-blue-wash); border-color: var(--rl-blue-line); }
+.menu-item-hotkey { margin-left: var(--space-4); }
 .is-compact .menu-item-hotkey { display: none; }
 .menu-item.is-label { cursor: default; pointer-events: none; font-size: var(--text-xs); font-weight: var(--font-semibold); color: var(--text-faint); }
 .menu.mod-no-icon .menu-item-icon { display: none; }
 .menu-item:hover, .menu-item:focus-visible, .menu-item:focus {
-	background: var(--rl-selected);
+	background: var(--rl-selected) padding-box;
 	color: var(--text-normal);
 	box-shadow: var(--rl-selected-ring);
 	outline: none;
@@ -138,7 +137,7 @@ input.prompt-input:focus { box-shadow: none; }
 .is-touch :is(.workspace-tab-header, .view-header, .jetty-option, .jetty-item, .jetty-tabs, .jetty-head, .status-bar, .menu, .pdf-toolbar) { -webkit-user-select: none; user-select: none; }
 .menu-item.is-warning { color: var(--text-error); }
 .menu-item.is-warning:hover, .menu-item.is-warning:focus-visible, .menu-item.is-warning:focus {
-	background: var(--background-modifier-error);
+	background: var(--background-modifier-error) padding-box;
 	color: var(--text-error);
 	box-shadow: inset 0 0 0 var(--border-width) rgba(var(--rl-red-rgb), 0.34);
 }

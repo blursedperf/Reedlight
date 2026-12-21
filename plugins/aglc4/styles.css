@@ -230,11 +230,16 @@
 	cursor: var(--cursor);
 	font-size: var(--text-sm);
 }
+.aglc-hist-row {
+	/* As every list row: the highlight (padding-box, below) stops short of the row's top and bottom, so neighbours' never touch. */
+	border-block: var(--row-inset, 2px) solid transparent;
+	border-radius: var(--radius-s) / calc(var(--radius-s) + var(--row-inset, 2px));
+}
 .aglc-hist-row:hover {
-	background: var(--rl-hover);
+	background: var(--rl-hover) padding-box;
 }
 .aglc-hist-row.is-selected {
-	background: var(--rl-selected);
+	background: var(--rl-selected) padding-box;
 	box-shadow: var(--rl-selected-ring);
 }
 body.is-touch .aglc-hist-row { min-height: 40px; }

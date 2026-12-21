@@ -209,7 +209,7 @@ export abstract class SuggestModal<T> extends Modal {
 		this._instructionsEl.toggle(instructions.length > 0);
 		for (const i of instructions) {
 			const el = this._instructionsEl.createDiv({ cls: 'prompt-instruction' });
-			el.createSpan({ cls: 'prompt-instruction-command', text: i.command });
+			el.createEl('kbd', { cls: 'prompt-instruction-command keycap', text: i.command });
 			el.createSpan({ text: i.purpose });
 		}
 	}

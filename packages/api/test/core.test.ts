@@ -235,6 +235,24 @@ describe('contrast', () => {
 			for (const [k, v] of Object.entries(surfaceVars(p.vars))) expect(block, `${mode} --${k}`).toContain(`--${k}: ${v};`);
 		}
 	});
+	it('list rows paint their highlight inside the inset, so neighbours\' highlights never touch', () => {
+		const rows = /\.(?:jetty-item|jetty-option|suggestion-item|menu-item|open-tabs-item|aglc-hist-row)\b/;
+		const files = ['app/src/renderer/styles/jetty.css', 'app/src/renderer/styles/popups.css', 'app/src/renderer/styles/compact.css', '../plugins/aglc4/styles.css'];
+		const bleeding: string[] = [];
+		for (const f of files) {
+			const css = readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+			for (const m of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+				const [sel, body] = [m[1]!.trim(), m[2]!];
+				// Only rules that colour a row itself: the last part of a selector (not a badge or key inside it).
+				const subjects = sel.split(/,(?![^(]*\))/).map((part) => part.trim().split(/\s*[\s>+~]\s*(?![^(]*\))/).pop()!);
+				if (!subjects.some((x) => rows.test(x) && !/jetty-chip/.test(x))) continue;
+				for (const d of body.matchAll(/(?:^|;)\s*background:\s*([^;]+)/g)) {
+					if (!/^(?:none|transparent)$/.test(d[1]!.trim()) && !/padding-box/.test(d[1]!)) bleeding.push(`${f}: ${sel}`);
+				}
+			}
+		}
+		expect(bleeding).toEqual([]);
+	});
 	it('the stylesheet colours the same surfaces as the Jetty as the palettes do', () => {
 		const styles = (f: string) => readFileSync(new URL(`../../app/src/renderer/styles/${f}`, import.meta.url), 'utf8');
 		const jetty = styles('jetty.css');

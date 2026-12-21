@@ -87,7 +87,7 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 		head.appendChild(hints); // after the title and its count
 		const hint = (key: string, what: string, make: (f: TFolder) => void) => {
 			const b = hints.createEl('button', { cls: 'jetty-tree-hint', attr: { type: 'button', tabindex: '-1' } });
-			b.createEl('kbd', { text: key });
+			b.createEl('kbd', { cls: 'keycap', text: key });
 			b.createSpan({ text: what });
 			// Keep the keyboard on the highlighted row, so the click knows where "here" is.
 			b.addEventListener('mousedown', (e) => e.preventDefault());
