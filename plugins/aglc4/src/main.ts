@@ -8,7 +8,7 @@ import { footnoteAt, referenceFor } from './editor/context';
 import { type AglcHost, buildExtension, refreshEffect } from './editor/extension';
 import { type GuideAction, changeGuide, guideExtension, guideShown } from './editor/guide';
 import type { ExportOptions } from './export/docx';
-import { type ExportFormat, exportFile, exportOptions, exportPath, forPages, freePath, recordWritten, writeExport } from './export/export-file';
+import { type ExportFormat, exportFile, exportOptions, exportPath, forPages, writeExport } from './export/export-file';
 import { PAGE_PREVIEW_VIEW, PagePreviewView } from './layout/view';
 import { importWord, pickWordFile } from './import/word';
 import { togglePreview } from './layout/preview-pane';
@@ -19,9 +19,10 @@ import { EXAMPLE_ESSAY, EXAMPLE_NAME } from './example';
 import { CUSTOM_SET_PROPERTY, PROMPTS_PROPERTY, findSet, outline, parseCustomSet, setToNote } from './prompts/engine';
 import { BUILT_IN_SETS, type PromptSet } from './prompts/sets';
 import { PromptSetModal } from './prompts/ui';
-import { HISTORY_VIEW, HistoryView, PromptModal, formatDay, formatTime } from './history/view';
+import { HISTORY_VIEW, HistoryView, PromptModal } from './history/view';
 import { type Aglc4Settings, Aglc4SettingTab, DEFAULT_SETTINGS } from './settings';
-import { DeletedModal, IssueModal } from './modals';
+import { IssueModal } from './modals';
+import { backup, openHistory, restoreDeleted, restoreExport, restoreNote } from './history/actions';
 import { cmOf, replaceText } from './notes';
 
 /** The footnote pane's share of the height it splits with its note: a strip, as in Word. */
@@ -59,11 +60,11 @@ export default class Aglc4Plugin extends Plugin {
 		this.history.register(this);
 		this.registerView(HISTORY_VIEW, (leaf) => new HistoryView(leaf, {
 			history: this.history,
-			restore: (file, text, label) => this.restoreNote(file, text, label),
-			restoreExport: (path, data, label) => this.restoreExport(path, data, label),
+			restore: (file, text, label) => restoreNote(this, file, text, label),
+			restoreExport: (path, data, label) => restoreExport(this, path, data, label),
 			exportPaths: (file) => (['docx', 'html', 'pdf'] as const).map((f) => this.exportPath(file, f)),
 		}));
-		this.addRibbonIcon('history', 'Show version history', () => { void this.openHistory(); });
+		this.addRibbonIcon('history', 'Show version history', () => { void openHistory(this); });
 		this.addSettingTab(new Aglc4SettingTab(this.app, this));
 
 		const getSettings = () => this.settings;
@@ -155,7 +156,7 @@ export default class Aglc4Plugin extends Plugin {
 				return;
 			}
 			if (!this.isMarkdown(file)) return;
-			menu.addItem((item) => item.setTitle('Version history').setIcon('history').onClick(() => { void this.openHistory(file); }));
+			menu.addItem((item) => item.setTitle('Version history').setIcon('history').onClick(() => { void openHistory(this, file); }));
 			// The exports are for notes AGLC4 is on for; there its PDF export stands in for Reedlight's own.
 			if (!this.enabledFor(file)) return;
 			menu.addItem((item) => item.setTitle('Export to Word with AGLC4 footnotes').setIcon('file-output').onClick(() => { void exportFile(this, file, 'docx'); }));
@@ -206,7 +207,7 @@ export default class Aglc4Plugin extends Plugin {
 					new Notice('Footnotes are already tidy.');
 					return;
 				}
-				this.backup(ctx.file, editor.getValue(), 'Before tidying footnotes');
+				backup(this, ctx.file, editor.getValue(), 'Before tidying footnotes');
 				replaceText(editor, r.text);
 				new Notice('Footnotes moved to the bottom of the note.');
 			},
@@ -235,7 +236,7 @@ export default class Aglc4Plugin extends Plugin {
 					new Notice('Nothing to fix automatically.');
 					return;
 				}
-				this.backup(ctx.file, text, 'Before fixing all problems');
+				backup(this, ctx.file, text, 'Before fixing all problems');
 				replaceText(editor, current);
 				const left = analyseDocument(current, { disabled: new Set(this.settings.disabledRules), showInfo: false }).issues.length;
 				new Notice(`Applied ${total} ${total === 1 ? 'fix' : 'fixes'}.${left > 0 ? ` ${left} ${left === 1 ? 'problem needs' : 'problems need'} your attention.` : ''}`);
@@ -304,7 +305,7 @@ export default class Aglc4Plugin extends Plugin {
 		this.addCommand({
 			id: 'show-version-history',
 			name: 'Show version history',
-			callback: () => { void this.openHistory(); },
+			callback: () => { void openHistory(this); },
 		});
 		this.addCommand({
 			id: 'save-named-version',
@@ -324,7 +325,7 @@ export default class Aglc4Plugin extends Plugin {
 		this.addCommand({
 			id: 'restore-deleted-note',
 			name: 'Restore a deleted note',
-			callback: () => { void this.restoreDeleted(); },
+			callback: () => { void restoreDeleted(this); },
 		});
 		this.addCommand({
 			id: 'insert-bibliography',
@@ -336,7 +337,7 @@ export default class Aglc4Plugin extends Plugin {
 					return;
 				}
 				const apply = () => {
-					this.backup(ctx.file, editor.getValue(), r.replaced ? 'Before replacing the bibliography' : 'Before inserting a bibliography');
+					backup(this, ctx.file, editor.getValue(), r.replaced ? 'Before replacing the bibliography' : 'Before inserting a bibliography');
 					replaceText(editor, r.text);
 					new Notice(`Bibliography ${r.replaced ? 'replaced' : 'added'}: ${r.sources} ${r.sources === 1 ? 'source' : 'sources'}. Add any sources you relied on but did not cite.`);
 				};
@@ -788,7 +789,7 @@ export default class Aglc4Plugin extends Plugin {
 			const before = ed.getValue();
 			const after = tidy(before);
 			if (after === before) return;
-			this.backup(previous, before, 'Before tidying footnotes');
+			backup(this, previous, before, 'Before tidying footnotes');
 			replaceText(ed, after);
 		} else {
 			// Not open anywhere: the change cannot be undone in an editor, so it is only made once the
@@ -985,99 +986,6 @@ export default class Aglc4Plugin extends Plugin {
 				}
 				void this.app.vault.create(this.newNotePath('', `Prompts - ${n}`), setToNote(set, n)).then((file) => this.app.workspace.getLeaf('tab').openFile(file));
 			}).open();
-		}).open();
-	}
-
-	// -----------------------------------------------------------------------------------------------------
-	// Version history
-
-	/** Keep the text before a change the plugin makes in an editor (which Undo can also reverse). */
-	private backup(file: TFile | null, text: string, label: string) {
-		if (file && this.history.enabled) void this.history.snapshot(file.path, text, { label });
-	}
-
-	private editorFor(file: TFile): Editor | null {
-		let found: Editor | null = null;
-		this.app.workspace.iterateAllLeaves((leaf) => {
-			if (!found && leaf.view instanceof MarkdownView && leaf.view.file === file) found = leaf.view.editor;
-		});
-		return found;
-	}
-
-	/** Restore a note's text, keeping the current text in the history first. */
-	private async restoreNote(file: TFile, text: string, label: string) {
-		const editor = this.editorFor(file);
-		const current = editor ? editor.getValue() : await this.app.vault.read(file);
-		if (current === text) return;
-		if (this.history.enabled && !(await this.history.snapshot(file.path, current, { label }))) {
-			new Notice('Not restored: the current text could not be kept in the version history first.');
-			return;
-		}
-		if (editor) replaceText(editor, text);
-		else await this.app.vault.modify(file, text);
-	}
-
-	/** Restore an earlier copy of an exported file, keeping the current one in the history first. */
-	private async restoreExport(path: string, data: string | ArrayBuffer, label: string) {
-		const existing = this.app.vault.getAbstractFileByPath(path);
-		if (existing instanceof TFile) {
-			const old = typeof data === 'string' ? await this.app.vault.read(existing) : await this.app.vault.readBinary(existing);
-			if (!(await this.history.snapshot(path, old, { label }))) {
-				new Notice('Not restored: the current file could not be kept in the version history first.');
-				return;
-			}
-			if (typeof data === 'string') await this.app.vault.modify(existing, data);
-			else await this.app.vault.modifyBinary(existing, data);
-		} else if (typeof data === 'string') {
-			await this.app.vault.create(path, data);
-		} else {
-			await this.app.vault.createBinary(path, data);
-		}
-		await recordWritten(this, path);
-		new Notice(`Restored ${path}.`);
-	}
-
-	private async openHistory(file?: TFile) {
-		if (file && this.app.workspace.getActiveFile() !== file) await this.app.workspace.getLeaf(false).openFile(file);
-		const existing = this.app.workspace.getLeavesOfType(HISTORY_VIEW)[0];
-		if (existing) {
-			await this.app.workspace.revealLeaf(existing);
-			return;
-		}
-		const leaf = this.app.workspace.getRightLeaf(false) ?? this.app.workspace.getLeaf('split');
-		await leaf.setViewState({ type: HISTORY_VIEW, active: false });
-		await this.app.workspace.revealLeaf(leaf);
-	}
-
-	private async restoreDeleted() {
-		if (!this.history.enabled) {
-			new Notice('Version history is turned off in settings.');
-			return;
-		}
-		const entries = (await this.history.deleted()).filter((e) => e.path.endsWith('.md'));
-		if (entries.length === 0) {
-			new Notice('No deleted notes in the version history.');
-			return;
-		}
-		new DeletedModal(this.app, entries, (e) => {
-			void (async () => {
-				const newest = e.versions[e.versions.length - 1]!;
-				let text: string | ArrayBuffer;
-				try {
-					text = await this.history.readDeleted(e, newest);
-				} catch (err) {
-					new Notice(err instanceof Error ? err.message : String(err));
-					return;
-				}
-				if (typeof text !== 'string') return;
-				const path = this.app.vault.getAbstractFileByPath(e.path) ? freePath(this, e.path) : e.path;
-				const folder = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
-				if (folder && !this.app.vault.getAbstractFileByPath(folder)) await this.app.vault.createFolder(folder);
-				await this.history.undelete(e, path);
-				const file = await this.app.vault.create(path, text);
-				await this.app.workspace.getLeaf('tab').openFile(file);
-				new Notice(`Restored ${path} as last saved ${formatDay(newest.time)}, ${formatTime(newest.time)}. Its earlier versions are in its version history.`);
-			})();
 		}).open();
 	}
 
