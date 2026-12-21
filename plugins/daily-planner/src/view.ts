@@ -2,7 +2,7 @@
  * Daily Planner workspace tab (ItemView): Day timeline + tasks + notes preview, Week planner grid,
  * and Month calendar overview. Every edit writes directly to plain Markdown daily notes (or source trove notes).
  */
-import { ItemView, MarkdownRenderer, Notice, Platform, type ViewStateResult, WorkspaceLeaf, createTaskBox, setIcon, setTooltip, taskState } from '@reedlight/api';
+import { ItemView, Notice, Platform, type ViewStateResult, WorkspaceLeaf, createTaskBox, setIcon, setTooltip, taskState } from '@reedlight/api';
 import {
 	addDays,
 	addMonths,
@@ -26,6 +26,7 @@ import { dragItem, dropTarget, turnPageOnHold } from './drag';
 import { itemKey } from './task-row';
 import { formatDuration, layoutBlocks } from './timeline';
 import type { PlannerContext } from './planner-context';
+import { drawNotesCard } from './notes-card';
 import type { PlannerDrop, PlannerItem } from './store';
 
 export const VIEW_TYPE_DAILY_PLANNER = 'daily-planner-view';
@@ -393,7 +394,7 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 		// Right column: Tasks, Daily Note Preview & Quick Capture, Mini Calendar.
 		const right = grid.createDiv({ cls: 'dp-col-side' });
 		this.renderTasksCard(right, summary, today);
-		this.renderNotesCard(right, summary);
+		drawNotesCard(this, right, summary, this);
 		this.renderSidebarCalendarCard(right, today);
 	}
 
@@ -949,59 +950,6 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 		}
 
 		return row;
-	}
-
-	private renderNotesCard(parent: HTMLElement, summary: ReturnType<DailyPlannerPlugin['store']['getDaySummary']>): void {
-		const card = parent.createDiv({ cls: 'dp-card dp-notes-card' });
-		const head = card.createDiv({ cls: 'dp-card-head' });
-		const title = head.createDiv({ cls: 'dp-card-title' });
-		setIcon(title.createSpan({ cls: 'dp-card-icon' }), 'file-text');
-		title.createSpan({ text: 'Daily note' });
-
-		const actions = head.createDiv({ cls: 'dp-card-actions' });
-		const besideBtn = actions.createEl('button', {
-			cls: 'dp-tool-btn',
-			text: summary.file ? 'Open beside' : 'Create',
-			attr: { type: 'button' },
-		});
-		besideBtn.addEventListener('click', () => {
-			void this.plugin.openDailyNote(this.selectedDate, 'right');
-		});
-
-		if (!summary.locked) {
-			const form = card.createEl('form', { cls: 'dp-inline-form' });
-			const input = form.createEl('input', {
-				cls: 'dp-input dp-input-grow',
-				attr: { type: 'text', placeholder: 'Jot a quick note…', 'aria-label': 'Jot a quick note' },
-			});
-			form.createEl('button', { cls: 'dp-btn', text: 'Save', attr: { type: 'submit' } });
-			form.addEventListener('submit', (e) => {
-				e.preventDefault();
-				const text = input.value.trim();
-				if (!text) return;
-				void this.plugin.store.appendQuickNote(this.selectedDate, text).then(() => {
-					this.plugin.refreshAll();
-				});
-			});
-		}
-
-		if (summary.locked) {
-			card.createDiv({ cls: 'dp-empty', text: 'This daily note is locked.' });
-		} else if (summary.notesMarkdown) {
-			const preview = card.createDiv({ cls: 'dp-notes-preview markdown-rendered' });
-			void MarkdownRenderer.render(
-				this.app,
-				summary.notesMarkdown,
-				preview,
-				summary.file?.path ?? '',
-				this,
-			);
-		} else {
-			card.createDiv({
-				cls: 'dp-empty empty-message',
-				text: summary.file ? 'No notes written under Notes yet.' : 'Create today\'s note or jot a quick note above.',
-			});
-		}
 	}
 
 	private renderSidebarCalendarCard(parent: HTMLElement, today: string): void {
