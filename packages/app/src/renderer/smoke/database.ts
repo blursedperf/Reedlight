@@ -1388,9 +1388,11 @@ export async function databaseChecks(app: App, check: CheckFn): Promise<void> {
 			const folder = vault.getAbstractFileByPath('DB keys');
 			if (folder) await vault.delete(folder, true);
 		}
+		const alt = Platform.isMacOS ? '⌥' : 'Alt+';
 		const want: string[] = [
 			"done cells: One \"\" , Two \"\" ",
-			"heading menu: Sort ascending|Sort descending|Group by this|Filter by a value…|Move right|Wider (⌥→)|Narrower (⌥←)|Hide column",
+			// The menu writes Alt as this platform does (⌥ on a Mac, Alt+ elsewhere).
+			`heading menu: Sort ascending|Sort descending|Group by this|Filter by a value…|Move right|Wider (${alt}→)|Narrower (${alt}←)|Hide column`,
 			"moved right: - file.name - note.done - note.topics / keyboard on col-note.topics",
 			"↓ from the heading: note.topics",
 			"suggested: remoteness",
