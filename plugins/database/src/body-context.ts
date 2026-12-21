@@ -4,6 +4,7 @@
  */
 import type { App, PropertyType } from '@reedlight/api';
 import type { Base, Group, ViewSpec } from './base';
+import type { FilterKind } from './filters';
 import type { BaseSource, BodyOptions } from './view';
 
 export interface BodyContext {
@@ -47,4 +48,9 @@ export interface BodyContext {
 	addFilter(f: string): Promise<void>;
 	moveCard(path: string, key: string, from: Group, to: Group): Promise<void>;
 	headingMenu(col: string, at: { x: number; y: number }): void;
+	// Parts not in files of their own yet (SPLIT_PLAN.md steps 19 to 23).
+	closePopovers(focus?: boolean): void;
+	popover(el: HTMLElement, key: string, cls: string, label: string): HTMLElement;
+	filterKind(prop: string): FilterKind;
+	properties(): { key: string; type: PropertyType; count: number }[];
 }

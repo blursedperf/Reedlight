@@ -7,8 +7,8 @@ import {
 	type App, Component, type TFolder, InputSuggest, Menu, Notice, openSelectMenu, PROPERTY_TYPES, Platform, type PropertyType, Segments, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, setIcon, setTooltip, stringifyYaml,
 } from '@reedlight/api';
 import {
-	type Base, type Filter, type Result, type Sort, type ViewSpec, FILE_PROPERTIES, type Group, type Layout, MIN_COLUMN_WIDTH, addSort, linesOf, withLimit, withLines, boardColumns, columnSizes, layoutOf, movedValue, withLayout, describeFilter, moveColumn, nextSort, propertyId, setColumnSize,
-	propertyName, readBase, run, valueFilter, valueOf, withSorts,
+	type Base, type Filter, type Result, type ViewSpec, FILE_PROPERTIES, type Group, type Layout, MIN_COLUMN_WIDTH, addSort, linesOf, withLimit, withLines, boardColumns, columnSizes, layoutOf, movedValue, withLayout, describeFilter, moveColumn, nextSort, propertyId, setColumnSize,
+	propertyName, readBase, run, valueFilter, valueOf,
 } from './base';
 import { type Row, isEmpty, text } from './expr';
 import { type Condition, type FilterKind, OPS, compile, defaultOp, fileKind, filterList, filterMode, newNoteDefaults, opFor, parseCondition, requiredFilters, withFilters } from './filters';
@@ -17,6 +17,7 @@ import { sizeCell } from './columns';
 import { ChoiceModal } from './menus';
 import { linkText } from './table';
 import type { BodyContext } from './body-context';
+import { sortEditor, toggleSorts } from './sort-editor';
 
 /** A filter row in the editor: a test, or a filter it cannot show as one (kept as it is). */
 interface FilterRow { c: Condition; obj?: Filter }
@@ -299,7 +300,7 @@ export class DatabaseBody extends Component implements BodyContext {
 		const sorts = this.view.sort ?? [];
 		const first = sorts[0];
 		const s = this.button(bar, first ? `Sort · ${propertyName(this.base!, first.property)}` : 'Sort', 'arrow-up-down',
-			sorts.length ? `Sorted by ${sorts.map((x) => propertyName(this.base!, x.property)).join(', then ')}: change the order` : 'Sort the notes by a property, then by others', 'sort', () => this.toggleSorts());
+			sorts.length ? `Sorted by ${sorts.map((x) => propertyName(this.base!, x.property)).join(', then ')}: change the order` : 'Sort the notes by a property, then by others', 'sort', () => toggleSorts(this));
 		s.toggleClass('is-on', sorts.length > 0);
 		s.setAttribute('aria-expanded', String(this.sortsOpen));
 		if (sorts.length > 1) s.createSpan({ cls: 'database-tool-badge', text: String(sorts.length) });
@@ -317,7 +318,7 @@ export class DatabaseBody extends Component implements BodyContext {
 		if (this.opts.open) this.button(bar, '', 'external-link', `Open ${this.source.name} in a pane`, 'open', () => this.opts.open!());
 		this.toolbarKeys(bar);
 		this.filterEditor(el);
-		this.sortEditor(el);
+		sortEditor(this, el);
 		this.placePopovers();
 	}
 
@@ -347,7 +348,7 @@ export class DatabaseBody extends Component implements BodyContext {
 	}
 
 	/** Close the Filter or Sort drop-down, and give the keyboard back to its button. */
-	private closePopovers(focus = true): void {
+	closePopovers(focus = true): void {
 		const was = this.filtersOpen ? 'filter' : this.sortsOpen ? 'sort' : null;
 		if (!was) return;
 		this.filtersOpen = false;
@@ -362,7 +363,7 @@ export class DatabaseBody extends Component implements BodyContext {
 	 * them), ↑ from the first row goes back to its button and ↓ from the foot folds it and goes on into the notes.
 	 * Enter or Space opens a choice's list.
 	 */
-	private popover(el: HTMLElement, key: string, cls: string, label: string): HTMLElement {
+	popover(el: HTMLElement, key: string, cls: string, label: string): HTMLElement {
 		const pop = el.createDiv({ cls: `database-filters database-popover ${cls}`, attr: { role: 'dialog', 'aria-label': label, 'data-for': key } });
 		pop.addEventListener('keydown', (e) => {
 			if (e.defaultPrevented) return;
@@ -426,107 +427,11 @@ export class DatabaseBody extends Component implements BodyContext {
 		}
 	}
 
-	/** The Sort button: the sorts' rows, shown or hidden; shown with none yet, with a first one to choose. */
-	private toggleSorts(): void {
-		if (this.sortsOpen) { this.closePopovers(); return; }
-		this.filtersOpen = false;
-		this.sortsOpen = true;
-		if (this.sortsOpen && !this.view.sort?.length) { this.addSortRow(); return; }
-		this.render();
-		this.find(`[data-focus-key="${this.sortsOpen ? 'sort-0-prop' : 'sort'}"]`)?.focus();
-	}
-
-	/** A sort after the others: the first column shown that is not sorted yet (the names last), ascending. */
-	private addSortRow(): void {
-		const sorts = this.view.sort ?? [];
-		const used = new Set(sorts.map((x) => propertyId(x.property)));
-		const shown = (this.view.order ?? ['file.name']).map((c) => String(c));
-		const cols = [...shown.filter((c) => c !== 'file.name'), 'file.name'];
-		const next = cols.find((c) => !used.has(propertyId(c))) ?? FILE_PROPERTIES.find((c) => !used.has(c)) ?? 'file.name';
-		this.sortsOpen = true;
-		void this.change(withSorts(this.view, [...sorts, { property: next, direction: 'ASC' }])).then(() => {
-			this.find(`[data-focus-key="sort-${sorts.length}-prop"]`)?.focus();
-		});
-	}
-
-	/** Which way a sort goes, in words that suit its kind: oldest first, smallest first, A to Z. */
-	private directions(prop: string): [string, string] {
-		const kind = this.filterKind(propertyId(prop));
-		if (kind === 'date') return ['Oldest first', 'Newest first'];
-		if (kind === 'number') return ['Smallest first', 'Largest first'];
-		if (kind === 'checkbox') return ['Unticked first', 'Ticked first'];
-		return ['A to Z', 'Z to A'];
-	}
-
-	/** The sorts, a row each: by what, which way, moved up or down (the first decides, the next breaks ties), removed. */
-	private sortEditor(el: HTMLElement): void {
-		if (!this.sortsOpen) return;
-		const sorts: Sort[] = [...(this.view.sort ?? [])];
-		const box = this.popover(el, 'sort', 'database-sorts', 'Sorts');
-		const save = (next: Sort[], focus?: string) => {
-			if (!next.length) this.sortsOpen = false;
-			void this.change(withSorts(this.view, next)).then(() => { if (focus) this.find(`[data-focus-key="${next.length ? focus : 'sort'}"]`)?.focus(); });
-		};
-		sorts.forEach((sort, i) => {
-			const line = box.createDiv({ cls: 'database-filter database-sort-row', attr: { 'data-index': String(i) } });
-			line.createSpan({ cls: 'database-filter-lead', text: i === 0 ? 'Sort by' : 'then by' });
-			const sel = line.createEl('select', { cls: 'database-filter-prop', attr: { 'aria-label': i === 0 ? 'Sort by' : 'Then by', 'data-focus-key': `sort-${i}-prop` } });
-			this.sortOptions(sel, sort.property, sorts.filter((_, j) => j !== i).map((x) => propertyId(x.property)));
-			sel.addEventListener('change', () => { sorts[i] = { ...sort, property: sel.value }; save(sorts, `sort-${i}-prop`); });
-			const dir = line.createEl('select', { cls: 'database-filter-op', attr: { 'aria-label': 'Which way', 'data-focus-key': `sort-${i}-dir` } });
-			const [asc, desc] = this.directions(sort.property);
-			dir.createEl('option', { text: asc, value: 'ASC' }).selected = sort.direction === 'ASC';
-			dir.createEl('option', { text: desc, value: 'DESC' }).selected = sort.direction === 'DESC';
-			dir.addEventListener('change', () => { sorts[i] = { ...sort, direction: dir.value === 'DESC' ? 'DESC' : 'ASC' }; save(sorts, `sort-${i}-dir`); });
-			const tool = (icon: string, label: string, key: string, off: boolean, run: () => void) => {
-				const b = line.createEl('button', { cls: 'database-filter-remove clickable-icon', attr: { type: 'button', 'aria-label': label, title: label, 'data-focus-key': `sort-${i}-${key}` } });
-				setIcon(b, icon);
-				if (off) b.disabled = true;
-				b.addEventListener('click', run);
-			};
-			if (sorts.length > 1) {
-				tool('chevron-up', 'Sort by this before the one above', 'up', i === 0, () => { sorts.splice(i - 1, 0, sorts.splice(i, 1)[0]!); save(sorts, `sort-${i - 1}-up`); });
-				tool('chevron-down', 'Sort by this after the one below', 'down', i === sorts.length - 1, () => { sorts.splice(i + 1, 0, sorts.splice(i, 1)[0]!); save(sorts, `sort-${i + 1}-down`); });
-			}
-			tool('x', 'Remove this sort', 'remove', false, () => { sorts.splice(i, 1); save(sorts, `sort-${Math.min(i, sorts.length - 1)}-remove`); });
-		});
-		const foot = box.createDiv({ cls: 'database-filter-foot' });
-		const add = foot.createEl('button', { cls: 'database-filter-add', attr: { type: 'button', 'data-focus-key': 'sort-add' } });
-		setIcon(add.createSpan({ cls: 'database-tool-icon' }), 'plus');
-		add.createSpan({ text: sorts.length ? 'Then by…' : 'Add sort' });
-		add.addEventListener('click', () => this.addSortRow());
-	}
-
-	/** What a sort can be by: the notes' properties by kind, the file's own, and the view's formulas; `current` always. */
-	private sortOptions(sel: HTMLSelectElement, current: string, taken: string[]): void {
-		const want = propertyId(current);
-		const seen = new Set<string>();
-		const option = (parent: HTMLElement, id: string, text: string) => {
-			if (taken.includes(id) && id !== want) return;
-			parent.createEl('option', { text, value: id });
-			seen.add(id);
-		};
-		const props = this.properties();
-		for (const kind of PROPERTY_TYPES) {
-			const of = props.filter((p) => p.type === kind.type);
-			if (!of.length) continue;
-			const g = sel.createEl('optgroup', { attr: { label: kind.name } });
-			for (const p of of) option(g, `note.${p.key}`, p.key);
-		}
-		const file = sel.createEl('optgroup', { attr: { label: 'File' } });
-		for (const id of FILE_PROPERTIES) option(file, id, propertyName(this.base!, id));
-		const formulas = (this.view.order ?? []).map((c) => String(c)).filter((c) => c.startsWith('formula.'));
-		if (formulas.length) { const g = sel.createEl('optgroup', { attr: { label: 'Formulas' } }); for (const f of formulas) option(g, f, propertyName(this.base!, f)); }
-		// A property no note has any more (a sort written earlier) is still offered, as it is chosen.
-		if (!seen.has(want)) sel.createEl('option', { text: propertyName(this.base!, want), value: want });
-		sel.value = want;
-	}
-
 	// ---------------------------------------------------------------------------------------------
 	// Filters: a row for each, "Where [property] [test] [value]", all or any of them
 
 	/** What a property holds, for its tests: a file property's own kind, else the kind chosen or seen in the trove. */
-	private filterKind(prop: string): FilterKind {
+	filterKind(prop: string): FilterKind {
 		const own = fileKind(prop);
 		if (own) return own;
 		const key = prop.replace(/^note\./, '');
@@ -1231,7 +1136,7 @@ export class DatabaseBody extends Component implements BodyContext {
 	// Menus
 
 	/** The trove's properties, most used first, each with its kind. */
-	private properties(): { key: string; type: PropertyType; count: number }[] {
+	properties(): { key: string; type: PropertyType; count: number }[] {
 		return this.app.metadataCache.getPropertyKeys();
 	}
 
