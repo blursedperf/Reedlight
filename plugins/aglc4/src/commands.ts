@@ -185,14 +185,14 @@ export function addCommands(plugin: Aglc4Plugin) {
 		editorCheckCallback: (checking, editor) => {
 			const cm = cmOf(editor);
 			if (!cm || referenceFor(editor.getValue(), editor.posToOffset(editor.getCursor())) === null) return false;
-			if (!checking) plugin.returnFromFootnote(cm, false);
+			if (!checking) plugin.pane.returnFromFootnote(cm, false);
 			return true;
 		},
 	});
 	plugin.addCommand({
 		id: 'jump-footnote',
 		name: 'Jump between footnote and reference',
-		editorCallback: (editor) => { void plugin.jumpFootnote(editor); },
+		editorCallback: (editor) => { void plugin.pane.jumpFootnote(editor); },
 	});
 	plugin.addCommand({
 		id: 'import-docx',
@@ -211,8 +211,8 @@ export function addCommands(plugin: Aglc4Plugin) {
 		id: 'close-footnote-pane',
 		name: 'Close footnote pane',
 		checkCallback: (checking) => {
-			if (!plugin.isOpen(plugin.footnotePane)) return false;
-			if (!checking) plugin.closeFootnotePane(true);
+			if (!plugin.pane.isOpen(plugin.pane.footnotePane)) return false;
+			if (!checking) plugin.pane.closeFootnotePane(true);
 			return true;
 		},
 	});

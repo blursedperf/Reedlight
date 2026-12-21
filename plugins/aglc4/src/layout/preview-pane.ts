@@ -20,13 +20,13 @@ export async function togglePreview(plugin: Aglc4Plugin) {
  */
 async function openPreview(plugin: Aglc4Plugin) {
 	const active = plugin.app.workspace.getActiveViewOfType(MarkdownView)?.leaf ?? null;
-	const note = active === plugin.footnotePane && plugin.isOpen(plugin.footnoteMain) ? plugin.footnoteMain : active;
+	const note = active === plugin.pane.footnotePane && plugin.pane.isOpen(plugin.pane.footnoteMain) ? plugin.pane.footnoteMain : active;
 	const leaf = note ? plugin.app.workspace.createLeafBySplit(note, 'vertical') : plugin.app.workspace.getRightLeaf(false);
 	await leaf.setViewState({ type: PAGE_PREVIEW_VIEW, active: false });
 	await plugin.app.workspace.revealLeaf(leaf);
 	// Show the cursor's place in the pages as soon as they are drawn.
 	if (note) {
 		const cm = note.view instanceof MarkdownView ? cmOf(note.view.editor) : null;
-		if (cm) plugin.cursorMoved(cm);
+		if (cm) plugin.pane.cursorMoved(cm);
 	}
 }
