@@ -33,7 +33,7 @@ export async function previewChecks(app: App, check: CheckFn): Promise<void> {
 		cm.dispatch({ selection: { anchor: cm.state.doc.line(3).from + 2 } });
 		await sleep(30);
 		const inSome = lineText(3);
-		cm.dispatch({ selection: { anchor: cm.state.doc.line(1).from + 4 } });
+		cm.dispatch({ selection: { anchor: cm.state.doc.line(1).from + 2 } });
 		await sleep(30);
 		const headingRaw = lineText(1);
 		const raw = inBold === 'Some **bold** and em and code and hi.' && inSome === 'Some bold and em and code and hi.' && headingRaw === '# Heading';
@@ -51,6 +51,53 @@ export async function previewChecks(app: App, check: CheckFn): Promise<void> {
 		const source = sourceLine === 'Some **bold** and *em* and `code` and ==hi==.';
 		const ok = formatted && ticked && raw && opened && source;
 		return ok || `formatted=${formatted} [h=${JSON.stringify(heading)} i=${JSON.stringify(inline)} l=${JSON.stringify(links)} bullets=${bullets} box=${!!box} q=${quote} hr=${rule}] ticked=${ticked} raw=${raw} [${JSON.stringify(inBold)} ${JSON.stringify(inSome)} ${JSON.stringify(headingRaw)}] opened=${opened} source=${source}`;
+	});
+
+	await check('live preview: a mark hides once the caret moves away from it and shows when the caret comes next to one of its characters', async () => {
+		const file = await vault.create('Marks at the caret.md', '# Heading here\n\nx\n\n> quoted words\n\nEnd');
+		await workspace.getLeaf(false).openFile(file);
+		const cm = workspace.getActiveViewOfType(MarkdownView)!.editor.cm;
+		const shown = (n: number) => { const d = cm.domAtPos(cm.state.doc.line(n).to).node; return (d instanceof HTMLElement ? d : d.parentElement)?.closest<HTMLElement>('.cm-line')?.innerText ?? ''; };
+		const at = async (pos: number) => { cm.dispatch({ selection: { anchor: pos }, userEvent: 'select' }); await sleep(30); };
+		const type = async (text: string) => { const p = cm.state.selection.main.head; cm.dispatch({ changes: { from: p, insert: text }, selection: { anchor: p + text.length }, userEvent: 'input.type' }); await sleep(30); };
+		const problems: string[] = [];
+		const expect = (what: string, got: string, want: string) => { if (got !== want) problems.push(`${what}: ${JSON.stringify(got)}`); };
+		// Each kind of inline mark, typed on line 3 one character at a time, then a space, then the caret moved about.
+		for (const [open, close] of [['**', '**'], ['*', '*'], ['~~', '~~'], ['`', '`'], ['==', '=='], ['[[', ']]']] as const) {
+			const l = cm.state.doc.line(3);
+			cm.dispatch({ changes: { from: l.from, to: l.to, insert: 'a ' } });
+			await at(cm.state.doc.line(3).from + 2);
+			for (const ch of `${open}word${close}`) await type(ch);
+			const end = cm.state.doc.line(3).from + 2 + open.length + 4 + close.length;
+			const whole = `a ${open}word${close}`;
+			const k = `${open}word${close}`;
+			expect(`${k} as typed`, shown(3), whole);
+			await type(' ');
+			expect(`${k} after a space`, shown(3).trimEnd(), 'a word');
+			await at(end);
+			expect(`${k}, the caret right after it`, shown(3).trimEnd(), whole);
+			await at(end + 1);
+			expect(`${k}, the caret a space after it`, shown(3).trimEnd(), 'a word');
+			await at(cm.state.doc.line(3).from + 2);
+			expect(`${k}, the caret right before it`, shown(3).trimEnd(), whole);
+			await at(cm.state.doc.line(3).from + 1);
+			expect(`${k}, the caret a space before it`, shown(3).trimEnd(), 'a word');
+		}
+		// Line-start marks the same: shown next to the caret, hidden once it moves along the line.
+		await at(cm.state.doc.line(1).to);
+		expect('heading, the caret at its end', shown(1), 'Heading here');
+		await at(cm.state.doc.line(1).from + 3);
+		expect('heading, the caret in its first word', shown(1), 'Heading here');
+		await at(cm.state.doc.line(1).from + 2);
+		expect('heading, the caret right after "# "', shown(1), '# Heading here');
+		await at(cm.state.doc.line(1).from);
+		expect('heading, the caret before "#"', shown(1), '# Heading here');
+		await at(cm.state.doc.line(5).to);
+		expect('quote, the caret at its end', shown(5), 'quoted words');
+		await at(cm.state.doc.line(5).from + 2);
+		expect('quote, the caret right after "> "', shown(5), '> quoted words');
+		await at(cm.state.doc.length);
+		return problems.length ? problems.join('; ') : true;
 	});
 
 	await check('task states: "[/]", "[-]", "[>]" and the rest show as boxes with their mark, in live preview and reading view', async () => {
@@ -117,7 +164,8 @@ export async function previewChecks(app: App, check: CheckFn): Promise<void> {
 		await first.openFile(file);
 		workspace.setActiveLeaf(first);
 		const cm = (first.view as MarkdownView).editor.cm;
-		cm.dispatch({ selection: { anchor: 4 } });
+		// Right after "# ": the heading's mark shows here, in the pane being worked in.
+		cm.dispatch({ selection: { anchor: 2 } });
 		await sleep(30);
 		const heading = () => cm.contentDOM.querySelector<HTMLElement>('.cm-line')?.innerText ?? '';
 		const worked = heading();

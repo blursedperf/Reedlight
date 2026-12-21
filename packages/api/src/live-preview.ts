@@ -2,7 +2,9 @@
  * Live preview: Markdown is shown formatted while you write. Formatting marks are hidden, links show
  * their text, bullets, task boxes and rules are drawn. Only what the cursor (or a selection) touches shows
  * its Markdown as written, so it can be edited: one **bold** word, one link, one list marker — the rest of
- * its line stays formatted. Line-start marks (# and >) and rules show on the lines that hold the cursor.
+ * its line stays formatted. A mark shows when the cursor is next to one of its characters and hides once it moves
+ * away: line-start marks (# and >) too, so a heading being written reads as a heading. Rules show on the lines that
+ * hold the cursor.
  *
  * List items are laid out as in reading view: each level indented by --list-indent, the marker in the
  * space before the text, and wrapped lines under the text (not under the marker).
@@ -193,6 +195,15 @@ function build(view: EditorView, opts: LivePreviewOptions): DecorationSet {
 	const inComment = (pos: number) => comments.some(([a, b]) => pos >= a && pos < b);
 	const items: { from: number; to: number; deco: Decoration }[] = [];
 	const lines = new Map<number, { cls: string[]; style: string[] }>();
+	/**
+	 * A line-start mark ("# ", "> "): hidden unless the cursor touches it. On a line being edited it is replaced, not
+	 * hidden by a mark, so the cursor beside it is drawn where the text starts.
+	 */
+	const lineStart = (from: number, to: number) => {
+		if (touches(from, to)) return;
+		if (lineActive(from)) items.push({ from, to, deco: hide });
+		else add(from, to, hide);
+	};
 	const add = (from: number, to: number, deco: Decoration) => {
 		if (!(to > from || (to === from && (deco.spec as { widget?: unknown }).widget))) return;
 		// Hidden syntax with text straight after it: a mark, not a replacement (see hideInline). The cursor never
@@ -221,10 +232,9 @@ function build(view: EditorView, opts: LivePreviewOptions): DecorationSet {
 				if (inComment(node.from)) return;
 				switch (name) {
 					case 'HeaderMark': {
-						if (lineActive(node.from)) break;
 						// "# " before the heading text.
 						const after = doc.sliceString(node.to, node.to + 1) === ' ' ? 1 : 0;
-						add(node.from, node.to + after, hide);
+						lineStart(node.from, node.to + after);
 						break;
 					}
 					case 'EmphasisMark':
@@ -237,9 +247,8 @@ function build(view: EditorView, opts: LivePreviewOptions): DecorationSet {
 					}
 					case 'QuoteMark': {
 						line(node.from, 'cm-lp-quote');
-						if (lineActive(node.from)) break;
 						const after = doc.sliceString(node.to, node.to + 1) === ' ' ? 1 : 0;
-						add(node.from, node.to + after, hide);
+						lineStart(node.from, node.to + after);
 						break;
 					}
 					case 'ListMark':
