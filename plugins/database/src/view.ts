@@ -336,7 +336,8 @@ export class DatabaseBody extends Component implements BodyContext {
 	private shownColumns: string[] = [];
 
 	// ---------------------------------------------------------------------------------------------
-	// Editing a value
+	// What the parts call back for: a group's label, a value's kind, opening a note, a filter added, the
+	// trove's properties and a card moved on the board
 
 	/** A field open in a cell: redraws wait until it closes, so what is typed is not lost. */
 	editing = false;
@@ -360,9 +361,6 @@ export class DatabaseBody extends Component implements BodyContext {
 		if (f) await this.app.workspace.getLeaf(newTab ? 'tab' : false).openFile(f);
 	}
 
-	// ---------------------------------------------------------------------------------------------
-	// Menus
-
 	/** Add a filter to the view (filter-editor.ts); the database's tab and the smoke checks call it. */
 	async addFilter(f: string): Promise<void> {
 		await this.filters.addFilter(f);
@@ -372,9 +370,6 @@ export class DatabaseBody extends Component implements BodyContext {
 	properties(): { key: string; type: PropertyType; count: number }[] {
 		return this.app.metadataCache.getPropertyKeys();
 	}
-
-	// ---------------------------------------------------------------------------------------------
-	// Layout: a table, or a kanban board
 
 	/** A card moved from one column to another: the note's property takes the new column's value (undo with Mod+Z). */
 	async moveCard(path: string, key: string, from: Group, to: Group): Promise<void> {
