@@ -6,7 +6,6 @@ import { ItemView, Notice, Platform, type ViewStateResult, WorkspaceLeaf, create
 import {
 	addDays,
 	addMonths,
-	dayOfWeek,
 	formatLongDate,
 	formatMonthYear,
 	formatShortDate,
@@ -28,6 +27,7 @@ import { formatDuration, layoutBlocks } from './timeline';
 import type { PlannerContext } from './planner-context';
 import { drawNotesCard } from './notes-card';
 import { drawMonth } from './month-view';
+import { drawWeek } from './week-view';
 import type { PlannerDrop, PlannerItem } from './store';
 
 export const VIEW_TYPE_DAILY_PLANNER = 'daily-planner-view';
@@ -37,8 +37,6 @@ export interface PlannerViewState {
 	date?: string;
 	mode?: PlannerViewMode;
 }
-
-const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export class DailyPlannerView extends ItemView implements PlannerContext {
 	readonly plugin: DailyPlannerPlugin;
@@ -204,7 +202,7 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 
 		const body = root.createDiv({ cls: 'dp-body' });
 		if (this.mode === 'day') this.renderDayView(body, today);
-		else if (this.mode === 'week') this.renderWeekView(body, today);
+		else if (this.mode === 'week') drawWeek(this, body, today);
 		else drawMonth(this, body, today);
 
 		if (prevScroll > 0) body.scrollTop = prevScroll;
@@ -1011,83 +1009,5 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 		}
 		// Moving past this month shows the next (or last) one, the day kept.
 		this.calendarKeys(miniDays, 'mini', (iso) => { const p = parseIsoDate(iso)!; this.calYear = p.year; this.calMonth = p.month; this.render(); });
-	}
-
-	/* ----------------------------------------------------------------------- Week view */
-
-	private renderWeekView(parent: HTMLElement, today: string): void {
-		const days = weekDates(this.selectedDate, this.plugin.settings.weekStart);
-		const grid = parent.createDiv({ cls: 'dp-week-grid' });
-
-		for (const iso of days) {
-			const summary = this.plugin.store.getDaySummary(iso, today);
-			const dow = dayOfWeek(iso);
-			const isWeekend = dow === 0 || dow === 6;
-			const parsed = parseIsoDate(iso)!;
-
-			const col = grid.createDiv({
-				cls: `dp-week-col${iso === today ? ' is-today' : ''}${iso === this.selectedDate ? ' is-selected' : ''}${isWeekend ? ' is-weekend' : ''}`,
-			});
-
-			const head = col.createDiv({ cls: 'dp-week-head' });
-			const dayBtn = head.createEl('button', { cls: 'dp-week-day-btn', attr: { type: 'button', title: formatLongDate(iso) } });
-			dayBtn.createSpan({ cls: 'dp-week-dow', text: WEEKDAYS_SHORT[dow] });
-			const numWrap = dayBtn.createSpan({ cls: 'dp-week-num-wrap' });
-			numWrap.createSpan({ cls: 'dp-week-num', text: String(parsed.day) });
-			if (summary.file) numWrap.createSpan({ cls: 'dp-dot is-note', attr: { title: 'Daily note exists' } });
-			dayBtn.addEventListener('click', () => {
-				this.selectedDate = iso;
-				this.setMode('day');
-			});
-
-			const headRight = head.createDiv({ cls: 'dp-week-head-right' });
-			if (summary.totalItems > 0) {
-				headRight.createSpan({ cls: 'dp-week-count', text: `${summary.doneItems}/${summary.totalItems}` });
-			}
-			const noteBtn = headRight.createEl('button', {
-				cls: 'dp-icon-btn dp-week-note-btn',
-				attr: { type: 'button', title: summary.file ? 'Open daily note' : 'Create daily note', 'aria-label': `Open note for ${iso}` },
-			});
-			setIcon(noteBtn, summary.file ? 'file-text' : 'file-plus');
-			noteBtn.addEventListener('click', () => { void this.plugin.openDailyNote(iso, 'tab'); });
-
-			// A task or block dropped on a day moves to it, keeping its time.
-			if (!summary.locked) dropTarget(col, { accepts: (item) => this.movable(item) && item.date !== iso, drop: (_e, item) => this.moveTo(item, { date: iso }) });
-
-			const list = col.createDiv({ cls: 'dp-week-items' });
-			for (const b of summary.blocks) {
-				const closed = b.status === 'done' || b.status === 'cancelled';
-				const item = list.createDiv({ cls: `dp-week-block${closed ? ' is-done' : ''}` });
-				if (b.isTask) this.taskBox(item, b.mark, b.path, b.line, b.raw);
-				const info = item.createDiv({ cls: 'dp-week-item-body' });
-				info.createSpan({ cls: 'dp-week-time', text: b.start });
-				const btn = info.createEl('button', { cls: 'dp-task-link', text: plainTaskText(b.text), attr: { type: 'button' } });
-				btn.addEventListener('click', () => { void this.plugin.openFileAtLine(b.path, b.line, 'notes'); });
-				this.draggable(item, btn, { kind: 'block', block: b, date: iso }, b.text);
-			}
-
-			for (const t of [...summary.dailyTasks, ...summary.troveTasks]) {
-				const closed = t.status === 'done' || t.status === 'cancelled';
-				const item = list.createDiv({ cls: `dp-week-task${closed ? ' is-done' : ''}` });
-				this.taskBox(item, t.mark, t.path, t.line, t.raw);
-				const btn = item.createEl('button', { cls: 'dp-task-link', text: plainTaskText(t.text), attr: { type: 'button' } });
-				btn.addEventListener('click', () => { void this.plugin.openFileAtLine(t.path, t.line, 'notes'); });
-				this.draggable(item, btn, { kind: 'task', task: t, date: iso }, t.text);
-			}
-
-			if (!summary.locked) {
-				const addForm = col.createEl('form', { cls: 'dp-week-add' });
-				const input = addForm.createEl('input', {
-					cls: 'dp-input dp-week-input',
-					attr: { type: 'text', placeholder: '+ Add task…', 'aria-label': `Add task for ${iso}` },
-				});
-				addForm.addEventListener('submit', (e) => {
-					e.preventDefault();
-					const text = input.value.trim();
-					if (!text) return;
-					void this.plugin.store.addTask(iso, text).then(() => this.plugin.refreshAll());
-				});
-			}
-		}
 	}
 }
