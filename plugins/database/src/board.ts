@@ -4,18 +4,8 @@ import { type Group, type Result, boardColumns, propertyId, propertyName, run, v
 import type { BodyContext } from './body-context';
 import { type Row, isEmpty } from './expr';
 import { propertyValues, troveRows } from './rows';
+import { groupMenu } from './menus';
 import { MAX_ROWS } from './table';
-
-/** The property a new board's columns are by: a status if there is one, else the first text or list property shown, else any. */
-export function boardProperty(ctx: BodyContext, columns: string[]): string | null {
-	const props = ctx.properties();
-	const status = props.find((p) => p.key.toLowerCase() === 'status');
-	if (status) return `note.${status.key}`;
-	const shown = columns.map(propertyId).find((c) => c.startsWith('note.') && ['text', 'list', 'checkbox'].includes(ctx.filterKind(c)));
-	if (shown) return shown;
-	const any = props.find((p) => p.type === 'text' || p.type === 'list');
-	return any ? `note.${any.key}` : 'file.folder';
-}
 
 /**
  * The notes as cards in a column for each value of the view's Group property, and for values the database's other
@@ -28,7 +18,7 @@ export function board(ctx: BodyContext, parent: HTMLElement, result: Result): vo
 		const hint = parent.createDiv({ cls: 'database-empty' });
 		hint.createDiv({ text: 'A board has a column for each value of a property: choose one with Group.' });
 		const b = hint.createEl('button', { text: 'Choose a property', attr: { type: 'button', 'data-focus-key': 'board-group' } });
-		b.addEventListener('click', () => ctx.groupMenu(b));
+		b.addEventListener('click', () => groupMenu(ctx, b));
 		return;
 	}
 	const pid = propertyId(by);

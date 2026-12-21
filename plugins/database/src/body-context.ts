@@ -48,12 +48,12 @@ export interface BodyContext {
 	openNote(path: string, newTab: boolean): Promise<void>;
 	addFilter(f: string): Promise<void>;
 	moveCard(path: string, key: string, from: Group, to: Group): Promise<void>;
-	headingMenu(col: string, at: { x: number; y: number }): void;
 	// Parts not in files of their own yet (SPLIT_PLAN.md steps 19 to 23).
 	closePopovers(focus?: boolean): void;
 	popover(el: HTMLElement, key: string, cls: string, label: string): HTMLElement;
 	filterKind(prop: string): FilterKind;
 	properties(): { key: string; type: PropertyType; count: number }[];
 	cell(td: HTMLElement, r: Row, col: string): void;
-	groupMenu(at: HTMLElement): void;
+	focusHeading(col: string): void;
+	resizeBy(th: HTMLElement, col: string, by: number): void;
 }

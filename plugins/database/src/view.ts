@@ -4,21 +4,22 @@
  * themselves are read from the metadata cache, so the table follows them as they change.
  */
 import {
-	type App, Component, type TFolder, InputSuggest, Menu, Notice, openSelectMenu, PROPERTY_TYPES, Platform, type PropertyType, Segments, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, setIcon, setTooltip, stringifyYaml,
+	type App, Component, type TFolder, InputSuggest, Menu, Notice, openSelectMenu, PROPERTY_TYPES, type PropertyType, Segments, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, setIcon, setTooltip, stringifyYaml,
 } from '@reedlight/api';
 import {
-	type Base, type Filter, type Result, type ViewSpec, FILE_PROPERTIES, type Group, type Layout, MIN_COLUMN_WIDTH, addSort, linesOf, withLimit, withLines, columnSizes, layoutOf, movedValue, withLayout, describeFilter, moveColumn, nextSort, propertyId, setColumnSize,
-	propertyName, readBase, run, valueFilter, valueOf,
+	type Base, type Filter, type Result, type ViewSpec, type Group, MIN_COLUMN_WIDTH, addSort, linesOf, columnSizes, layoutOf, movedValue, describeFilter, moveColumn, nextSort, propertyId, setColumnSize,
+	propertyName, readBase, run, valueOf,
 } from './base';
 import { type Row, isEmpty, text } from './expr';
 import { type Condition, type FilterKind, OPS, compile, defaultOp, fileKind, filterList, filterMode, newNoteDefaults, opFor, parseCondition, requiredFilters, withFilters } from './filters';
 import { propertyValues, troveRows } from './rows';
 import { sizeCell } from './columns';
-import { ChoiceModal } from './menus';
+import { columnMenu, groupMenu, headingMenu, layoutMenu, show } from './menus';
+import { ALT, MOD } from './keys';
 import { MAX_ROWS, linkText } from './table';
 import type { BodyContext } from './body-context';
 import { sortEditor, toggleSorts } from './sort-editor';
-import { board, boardProperty } from './board';
+import { board } from './board';
 
 /** A filter row in the editor: a test, or a filter it cannot show as one (kept as it is). */
 interface FilterRow { c: Condition; obj?: Filter }
@@ -50,10 +51,6 @@ export interface BodyOptions {
  * A database drawn into an element: the toolbar, the table, its menus and editing. The pane view, an embed and a
  * ```base block each host one, with the source it reads its settings from and saves them to.
  */
-/** The Alt key as this platform writes it. */
-const ALT = Platform.isMacOS ? '⌥' : 'Alt+';
-/** The Super/Command/Ctrl modifier as this platform writes it (both Meta and Ctrl work). */
-const MOD = Platform.isMacOS ? '⌘' : Platform.isLinux ? 'Super+' : 'Ctrl+';
 
 /** The keys of the toolbar last drawn beside an embed's show-its-text button. */
 const editKeys = new WeakMap<HTMLElement, (e: KeyboardEvent) => void>();
@@ -285,7 +282,7 @@ export class DatabaseBody extends Component implements BodyContext {
 			pick.addEventListener('click', () => {
 				const menu = new Menu();
 				views.forEach((v, i) => menu.addItem((it) => it.setTitle(v.name).setChecked(i === this.viewIndex).onClick(() => this.showView(i))));
-				this.show(menu, pick);
+				show(this, menu, pick);
 			});
 		}
 		const filters = filterList(this.view);
@@ -294,7 +291,7 @@ export class DatabaseBody extends Component implements BodyContext {
 		// How many filters: a badge, which stays when a narrow pane shows the buttons as icons.
 		if (filters.length) { f.addClass('is-on'); f.createSpan({ cls: 'database-tool-badge', text: String(filters.length) }); }
 		const by = this.view.groupBy?.property;
-		const g = this.button(bar, by ? `Group · ${propertyName(this.base!, by)}` : 'Group', 'rows-3', by ? `Grouped by ${propertyName(this.base!, by)}: change or stop grouping` : 'Group the notes by a property’s value, or by folder', 'group', (b) => this.groupMenu(b));
+		const g = this.button(bar, by ? `Group · ${propertyName(this.base!, by)}` : 'Group', 'rows-3', by ? `Grouped by ${propertyName(this.base!, by)}: change or stop grouping` : 'Group the notes by a property’s value, or by folder', 'group', (b) => groupMenu(this, b));
 		g.toggleClass('is-on', !!by);
 		const sorts = this.view.sort ?? [];
 		const first = sorts[0];
@@ -304,8 +301,8 @@ export class DatabaseBody extends Component implements BodyContext {
 		s.setAttribute('aria-expanded', String(this.sortsOpen));
 		if (sorts.length > 1) s.createSpan({ cls: 'database-tool-badge', text: String(sorts.length) });
 		const board = layoutOf(this.view) === 'kanban';
-		this.button(bar, board ? 'Fields' : 'Columns', 'columns-3', board ? 'Choose the properties shown on the cards' : 'Choose the properties shown as columns', 'columns', (b) => this.columnMenu(b, result.columns));
-		this.button(bar, board ? 'Kanban' : 'Table', board ? 'square-kanban' : 'table-2', 'Show the notes as a table or as cards on a kanban board; lines in a cell; how many notes', 'layout', (b) => this.layoutMenu(b, result.columns));
+		this.button(bar, board ? 'Fields' : 'Columns', 'columns-3', board ? 'Choose the properties shown on the cards' : 'Choose the properties shown as columns', 'columns', (b) => columnMenu(this, b, result.columns));
+		this.button(bar, board ? 'Kanban' : 'Table', board ? 'square-kanban' : 'table-2', 'Show the notes as a table or as cards on a kanban board; lines in a cell; how many notes', 'layout', (b) => layoutMenu(this, b, result.columns));
 		// With a limit below the number found: "10 of 42".
 		const limited = typeof this.view.limit === 'number' && this.view.limit > 0 && this.view.limit < result.total ? this.view.limit : null;
 		const shown = `${limited === null ? '' : `${limited.toLocaleString()} of `}${result.total === 1 ? '1 note' : `${result.total.toLocaleString()} notes`}`;
@@ -341,7 +338,7 @@ export class DatabaseBody extends Component implements BodyContext {
 	}
 
 	/** A column `by` pixels wider (or narrower), saved as a drag of its edge is; the keyboard stays on its heading. */
-	private resizeBy(th: HTMLElement, col: string, by: number): void {
+	resizeBy(th: HTMLElement, col: string, by: number): void {
 		const width = Math.max(MIN_COLUMN_WIDTH, Math.round(th.getBoundingClientRect().width + by));
 		void this.change(setColumnSize(this.view, col, width)).then(() => this.focusHeading(col));
 	}
@@ -726,14 +723,14 @@ export class DatabaseBody extends Component implements BodyContext {
 				if (sorts.length > 1) mark.createSpan({ cls: 'database-sort-level', text: String(level + 1) });
 			}
 			b.addEventListener('click', (e) => void this.change(e.shiftKey ? addSort(this.view, col) : nextSort(this.view, col)));
-			b.addEventListener('contextmenu', (e) => { e.preventDefault(); this.headingMenu(col, e); });
+			b.addEventListener('contextmenu', (e) => { e.preventDefault(); headingMenu(this, col, e); });
 			this.columnDrag(table, th, b, col, result.columns);
 			this.resizeHandle(table, th, col);
 			b.addEventListener('keydown', (e) => {
 				if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
 					e.preventDefault();
 					const r = b.getBoundingClientRect();
-					this.headingMenu(col, { x: r.left, y: r.bottom });
+					headingMenu(this, col, { x: r.left, y: r.bottom });
 				} else if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
 					// ⌥← ⌥→ (Alt): narrower or wider by a step, as dragging its edge would (Shift: a smaller step).
 					e.preventDefault();
@@ -1139,32 +1136,6 @@ export class DatabaseBody extends Component implements BodyContext {
 		return this.app.metadataCache.getPropertyKeys();
 	}
 
-	/** Items for every property, in sections by kind ("Text", "List" …), then the file's own (Name, Folder …). */
-	private propertyItems(menu: Menu, checked: (id: string) => boolean, choose: (id: string) => void, withFile = true): void {
-		const props = this.properties();
-		for (const kind of PROPERTY_TYPES) {
-			const of = props.filter((p) => p.type === kind.type);
-			if (!of.length) continue;
-			menu.addItem((i) => i.setTitle(kind.name).setIsLabel(true));
-			for (const p of of) menu.addItem((i) => i.setTitle(p.key).setIcon(kind.icon).setChecked(checked(`note.${p.key}`)).onClick(() => choose(`note.${p.key}`)));
-		}
-		if (!withFile) return;
-		menu.addItem((i) => i.setTitle('File').setIsLabel(true));
-		for (const id of FILE_PROPERTIES) menu.addItem((i) => i.setTitle(propertyName(this.base!, id)).setIcon('file').setChecked(checked(id)).onClick(() => choose(id)));
-	}
-
-	private show(menu: Menu, at: HTMLElement | { x: number; y: number }): void {
-		if (at instanceof HTMLElement) { const r = at.getBoundingClientRect(); menu.showAtPosition({ x: r.left, y: r.bottom + 2 }); } else menu.showAtPosition(at);
-	}
-
-	/** The values `key` has across the trove, most used first, and "is empty". */
-	private chooseValue(key: string, type: PropertyType): void {
-		const values = propertyValues(troveRows(this.app), key);
-		const choices: ({ value: unknown; count: number } | null)[] = [...values, null];
-		const label = (c: { value: unknown; count: number } | null) => (c === null ? `${key} is empty` : `${this.groupLabel(c.value)} (${c.count})`);
-		new ChoiceModal(this.app, `${key} is…`, choices, label, (c) => void this.addFilter(valueFilter(key, c?.value ?? null, type === 'list'))).open();
-	}
-
 	/** Add a filter (from a heading's "Filter by a value…", and for checks), joined as the view's others are. */
 	async addFilter(f: string): Promise<void> {
 		const list = filterList(this.view);
@@ -1183,38 +1154,8 @@ export class DatabaseBody extends Component implements BodyContext {
 		});
 	}
 
-	groupMenu(at: HTMLElement): void {
-		const menu = new Menu();
-		const by = this.view.groupBy?.property;
-		const set = (id: string | null) => {
-			const next = { ...this.view };
-			if (id) next.groupBy = { property: id, direction: 'ASC' }; else delete next.groupBy;
-			this.collapsed.clear();
-			void this.change(next);
-		};
-		menu.addItem((i) => i.setTitle('Not grouped').setChecked(!by).onClick(() => set(null)));
-		menu.addItem((i) => i.setTitle('Folder').setIcon('folder').setChecked(by === 'file.folder').onClick(() => set('file.folder')));
-		if (by) {
-			const dir = this.view.groupBy!.direction;
-			menu.addItem((i) => i.setTitle(dir === 'DESC' ? 'Groups A to Z' : 'Groups Z to A').setIcon('arrow-up-down').onClick(() => void this.change({ ...this.view, groupBy: { property: by, direction: dir === 'DESC' ? 'ASC' : 'DESC' } })));
-		}
-		menu.addSeparator();
-		this.propertyItems(menu, (id) => !!by && propertyId(by) === id, (id) => set(id), false);
-		this.show(menu, at);
-	}
-
-	private columnMenu(at: HTMLElement, columns: string[]): void {
-		const menu = new Menu();
-		const shown = columns.map(propertyId);
-		this.propertyItems(menu, (id) => shown.includes(id), (id) => {
-			const next = shown.includes(id) ? columns.filter((c) => propertyId(c) !== id) : [...columns, id];
-			void this.change({ ...this.view, order: next.length ? next : ['file.name'] });
-		});
-		this.show(menu, at);
-	}
-
 	/** Give the keyboard to a column's heading (after it moved, so a second Move left goes on from there). */
-	private focusHeading(col: string): void {
+	focusHeading(col: string): void {
 		this.find(`[data-focus-key="col-${CSS.escape(col)}"]`)?.focus();
 	}
 
@@ -1309,73 +1250,11 @@ export class DatabaseBody extends Component implements BodyContext {
 	// ---------------------------------------------------------------------------------------------
 	// Layout: a table, or a kanban board
 
-	private layoutMenu(at: HTMLElement, columns: string[]): void {
-		const menu = new Menu();
-		const now = layoutOf(this.view);
-		const set = (l: Layout) => { if (l !== now) { this.collapsed.clear(); void this.change(withLayout(this.view, l, () => boardProperty(this, columns))); } };
-		menu.addItem((i) => i.setTitle('Table').setIcon('table-2').setChecked(now === 'table').onClick(() => set('table')));
-		menu.addItem((i) => i.setTitle('Kanban').setIcon('square-kanban').setChecked(now === 'kanban').onClick(() => set('kanban')));
-		// Lines in a cell, and how many notes are shown.
-		menu.addSeparator();
-		menu.addItem((i) => i.setTitle('Lines in a cell').setIsLabel(true));
-		const lines = linesOf(this.view);
-		for (const [n, label] of [[1, '1 line'], [2, '2 lines'], [3, '3 lines'], [0, 'All lines']] as const) {
-			menu.addItem((i) => i.setTitle(label).setChecked(lines === n).onClick(() => { if (lines !== n) void this.change(withLines(this.view, n)); }));
-		}
-		menu.addSeparator();
-		menu.addItem((i) => i.setTitle('Notes shown').setIsLabel(true));
-		const limit = typeof this.view.limit === 'number' && this.view.limit > 0 ? this.view.limit : null;
-		const choices: (number | null)[] = [null, 10, 25, 50, 100];
-		// A limit written in the file that is none of these is offered as it is.
-		if (limit !== null && !choices.includes(limit)) choices.push(limit);
-		for (const n of choices) {
-			menu.addItem((i) => i.setTitle(n === null ? 'All notes' : `First ${n}`).setChecked(limit === n).onClick(() => { if (limit !== n) void this.change(withLimit(this.view, n)); }));
-		}
-		this.show(menu, at);
-	}
-
 	/** A card moved from one column to another: the note's property takes the new column's value (undo with Mod+Z). */
 	async moveCard(path: string, key: string, from: Group, to: Group): Promise<void> {
 		const current = this.current(path, key);
 		const list = this.editKind(path, key, current) === 'list';
 		await this.write(path, key, movedValue(current, from.key, to.key, list));
-	}
-
-	headingMenu(col: string, at: { x: number; y: number }): void {
-		const menu = new Menu();
-		const sortBy = (direction: 'ASC' | 'DESC') => void this.change({ ...this.view, sort: [{ property: col, direction }] });
-		menu.addItem((i) => i.setTitle('Sort ascending').setIcon('arrow-up').onClick(() => sortBy('ASC')));
-		menu.addItem((i) => i.setTitle('Sort descending').setIcon('arrow-down').onClick(() => sortBy('DESC')));
-		menu.addItem((i) => i.setTitle('Group by this').setIcon('rows-3').onClick(() => { this.collapsed.clear(); void this.change({ ...this.view, groupBy: { property: col, direction: 'ASC' } }); }));
-		if (propertyId(col).startsWith('note.')) {
-			const key = propertyId(col).slice(5);
-			const type = this.properties().find((p) => p.key === key)?.type ?? 'text';
-			menu.addItem((i) => i.setTitle('Filter by a value…').setIcon('filter').onClick(() => this.chooseValue(key, type)));
-		}
-		const order = this.contentEl.querySelectorAll('.database-table thead th').length;
-		// Move left or right, past one column (the names stay first); fit the width again if it was set by hand.
-		const columns = [...this.contentEl.querySelectorAll<HTMLElement>('.database-table thead th')].map((th) => th.dataset.col!);
-		const at2 = columns.indexOf(col);
-		const movable = propertyId(col) !== 'file.name';
-		const first = columns[0] && propertyId(columns[0]) === 'file.name' ? 1 : 0;
-		if (movable && (at2 > first || at2 < columns.length - 1)) menu.addSeparator();
-		if (movable && at2 > first) menu.addItem((i) => i.setTitle('Move left').setIcon('arrow-left').onClick(() => void this.change(moveColumn(this.view, columns, col, columns[at2 - 1]!)).then(() => this.focusHeading(col))));
-		if (movable && at2 !== -1 && at2 < columns.length - 1) menu.addItem((i) => i.setTitle('Move right').setIcon('arrow-right').onClick(() => void this.change(moveColumn(this.view, columns, col, columns[at2 + 2] ?? null)).then(() => this.focusHeading(col))));
-		const th = this.contentEl.querySelector<HTMLElement>(`.database-table thead th[data-col="${CSS.escape(col)}"]`);
-		if (th) {
-			menu.addSeparator();
-			menu.addItem((i) => i.setTitle(`Wider (${ALT}→)`).setIcon('chevrons-right').onClick(() => this.resizeBy(th, col, 24)));
-			menu.addItem((i) => i.setTitle(`Narrower (${ALT}←)`).setIcon('chevrons-left').onClick(() => this.resizeBy(th, col, -24)));
-		}
-		if (columnSizes(this.view)[propertyId(col)]) menu.addItem((i) => i.setTitle('Fit the width to the values').setIcon('move-horizontal').onClick(() => void this.change(setColumnSize(this.view, col, null))));
-		if (order > 1) {
-			menu.addSeparator();
-			menu.addItem((i) => i.setTitle('Hide column').setIcon('eye-off').onClick(() => {
-				const cols = [...this.contentEl.querySelectorAll<HTMLElement>('.database-heading')].map((b) => b.dataset.focusKey!.slice(4));
-				void this.change({ ...this.view, order: cols.filter((c) => c !== col) });
-			}));
-		}
-		menu.showAtPosition(at);
 	}
 }
 
