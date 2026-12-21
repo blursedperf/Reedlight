@@ -23,6 +23,8 @@ import {
 import { type PlannerTask, type TimeBlock, plainTaskText } from './parser';
 import type DailyPlannerPlugin from './main';
 import { dragItem, dropTarget, turnPageOnHold } from './drag';
+import { itemKey } from './task-row';
+import { formatDuration, layoutBlocks } from './timeline';
 import type { PlannerDrop, PlannerItem } from './store';
 
 export const VIEW_TYPE_DAILY_PLANNER = 'daily-planner-view';
@@ -33,57 +35,7 @@ export interface PlannerViewState {
 	mode?: PlannerViewMode;
 }
 
-interface PositionedBlock {
-	block: TimeBlock;
-	col: number;
-	cols: number;
-}
-
 const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-/** Format a block duration in minutes cleanly ("30m", "1h", "1h 30m"). */
-function formatDuration(minutes: number): string {
-	const m = Math.max(0, Math.round(minutes));
-	const h = Math.floor(m / 60);
-	const rem = m % 60;
-	if (h === 0) return `${rem}m`;
-	if (rem === 0) return `${h}h`;
-	return `${h}h ${rem}m`;
-}
-
-/** Assign non-overlapping columns to concurrent time blocks for clean side-by-side timeline layout. */
-function layoutBlocks(blocks: TimeBlock[]): PositionedBlock[] {
-	const sorted = [...blocks].sort((a, b) => a.startMin - b.startMin || (b.endMin - b.startMin) - (a.endMin - a.startMin));
-	const placed: PositionedBlock[] = [];
-	let cluster: PositionedBlock[] = [];
-	let clusterEnd = -1;
-	const colEnds: number[] = [];
-
-	const flush = () => {
-		const totalCols = Math.max(1, colEnds.length);
-		for (const item of cluster) item.cols = totalCols;
-		cluster = [];
-		colEnds.length = 0;
-		clusterEnd = -1;
-	};
-
-	for (const block of sorted) {
-		if (cluster.length > 0 && block.startMin >= clusterEnd) flush();
-		let col = colEnds.findIndex((end) => end <= block.startMin);
-		if (col === -1) {
-			col = colEnds.length;
-			colEnds.push(block.endMin);
-		} else {
-			colEnds[col] = block.endMin;
-		}
-		clusterEnd = Math.max(clusterEnd, block.endMin);
-		const item: PositionedBlock = { block, col, cols: 1 };
-		cluster.push(item);
-		placed.push(item);
-	}
-	if (cluster.length > 0) flush();
-	return placed;
-}
 
 export class DailyPlannerView extends ItemView {
 	private plugin: DailyPlannerPlugin;
@@ -1277,9 +1229,3 @@ export class DailyPlannerView extends ItemView {
 		this.calendarKeys(monthDays, 'month', (iso) => { const p = parseIsoDate(iso)!; this.calYear = p.year; this.calMonth = p.month; this.selectedDate = iso; this.render(); });
 	}
 }
-
-/** The planner's key for an item, to keep the keyboard on it when it moves. */
-function itemKey(item: PlannerItem, words: string): string {
-	return `item:${item.kind}:${plainTaskText(words)}`;
-}
-
