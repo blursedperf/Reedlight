@@ -12,6 +12,7 @@ import {
 import { noteActions } from './actions';
 import { FocusMemory } from './focus-memory';
 import { buildJetty } from './build';
+import { renderTabs, updateTabsOverflow } from './tabs';
 import { applyHeight, applySidebarWidth, resize, resizeKeys, startResize, syncScrollFades, updateScrollFade } from './sizing';
 import { empty, row, section } from './planks/common';
 import { type JettyDock, parseJettyDock } from './sidebars-model';
@@ -49,7 +50,7 @@ export class Jetty {
 	private dockBtn: HTMLElement;
 	private modeBtn: HTMLElement;
 	private closeBtn: HTMLElement;
-	private tabsEl: HTMLElement;
+	tabsEl: HTMLElement;
 	resultsEl: HTMLElement;
 	plankEl: HTMLElement;
 	private liveEl: HTMLElement;
@@ -62,7 +63,8 @@ export class Jetty {
 	onTabContextMenu: ((e: MouseEvent, plankId: string) => void) | null = null;
 	onDockChange: ((dock: JettyDock) => void) | null = null;
 
-	private draggingPlankId: string | null = null;
+	/** The plank whose tab is being dragged (tabs.ts). */
+	draggingPlankId: string | null = null;
 
 	private opened = false;
 	/** Results in display order, or the actions of one result. */
@@ -72,7 +74,7 @@ export class Jetty {
 	private savedQuery: string | null = null;
 	private actionsOf: SearchResult | null = null;
 	private selected = 0;
-	private plankId: string;
+	plankId: string;
 	/** The plank on screen (not hidden behind search results), if any. */
 	get shownPlankId(): string | null { return this.plankEl.hasAttribute('hidden') ? null : this.shownPlank?.id ?? null; }
 	private plankFocus: string | undefined;
@@ -162,8 +164,8 @@ export class Jetty {
 		this.modeBtn.addEventListener('click', () => this.toggleMode());
 		this.closeBtn.addEventListener('click', () => this.close(true));
 
-		this.tabsEl.addEventListener('scroll', () => this.updateTabsOverflow(), { passive: true });
-		const onResize = () => this.updateTabsOverflow();
+		this.tabsEl.addEventListener('scroll', () => updateTabsOverflow(this), { passive: true });
+		const onResize = () => updateTabsOverflow(this);
 		window.addEventListener('resize', onResize);
 		this.detach.push(() => window.removeEventListener('resize', onResize));
 		this.resultsEl.addEventListener('scroll', () => updateScrollFade(this, this.resultsEl), { passive: true });
@@ -211,7 +213,7 @@ export class Jetty {
 					this.plankId = visible[0]!.id;
 					void this.update();
 				}
-				this.renderTabs();
+				renderTabs(this);
 			} else {
 				this.syncSidebarRail();
 			}
@@ -314,7 +316,7 @@ export class Jetty {
 		this.allActions = null;
 		this.savedQuery = null;
 		this.actionsOf = null;
-		this.renderTabs();
+		renderTabs(this);
 		void this.update();
 		if (opts.focus !== false) this.inputEl.focus();
 		else if (this.focusMemory.saved) {
@@ -622,7 +624,7 @@ export class Jetty {
 		this.savedQuery = null;
 		this.actionsOf = null;
 		this.custom = null;
-		this.renderTabs();
+		renderTabs(this);
 		void this.update();
 	}
 
@@ -711,72 +713,6 @@ export class Jetty {
 			e.preventDefault();
 			void Promise.resolve(from.reorder.move(ro.index)).catch((err: unknown) => new Notice(err instanceof Error ? err.message : String(err)));
 		});
-	}
-
-	private renderTabs(): void {
-		this.tabsEl.empty();
-		this.app.jetty.orderedPlanks().forEach((p, i) => {
-			const active = p.id === this.plankId;
-			const tab = this.tabsEl.createEl('button', {
-				cls: 'jetty-tab',
-				attr: { type: 'button', role: 'tab', id: `jetty-tab-${i}`, 'aria-selected': String(active), tabindex: active ? '0' : '-1', 'data-plank': p.id, title: p.title },
-			});
-			if (p.icon) setIcon(tab.createSpan({ cls: 'jetty-tab-icon' }), p.icon);
-			tab.createSpan({ cls: 'jetty-tab-title', text: p.title });
-			tab.toggleClass('is-active', active);
-			tab.addEventListener('click', () => { this.showPlank(p.id); this.focusZone('tabs'); });
-			// Drag a tab onto another to reorder, or (when docked at top) onto a window edge to pin it as a sidebar.
-			tab.draggable = true;
-			tab.addEventListener('dragstart', (e) => {
-				this.draggingPlankId = p.id;
-				e.dataTransfer?.setData('text/x-reedlight-plank', p.id);
-				if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
-				tab.addClass('is-dragging');
-				if (!this.isSidebar) this.onPlankDragStart?.(p.id);
-			});
-			tab.addEventListener('dragend', () => {
-				this.draggingPlankId = null;
-				tab.removeClass('is-dragging');
-				this.onPlankDragEnd?.();
-			});
-			tab.addEventListener('contextmenu', (e) => { if (!this.isSidebar) this.onTabContextMenu?.(e, p.id); });
-			const isPlankDrag = (e: DragEvent) => !!this.draggingPlankId || !!e.dataTransfer?.types.includes('text/x-reedlight-plank');
-			tab.addEventListener('dragenter', (e) => {
-				if (!isPlankDrag(e)) return;
-				e.preventDefault();
-				if (this.draggingPlankId !== p.id) tab.addClass('is-drop-target');
-			});
-			tab.addEventListener('dragover', (e) => {
-				if (!isPlankDrag(e)) return;
-				e.preventDefault();
-				if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
-				if (this.draggingPlankId !== p.id) tab.addClass('is-drop-target');
-			});
-			tab.addEventListener('dragleave', (e) => { if (!tab.contains(e.relatedTarget as Node | null)) tab.removeClass('is-drop-target'); });
-			tab.addEventListener('drop', (e) => {
-				tab.removeClass('is-drop-target');
-				const id = e.dataTransfer?.getData('text/x-reedlight-plank') || this.draggingPlankId;
-				this.draggingPlankId = null;
-				if (!id || id === p.id) return;
-				e.preventDefault();
-				e.stopPropagation();
-				this.onPlankDragEnd?.();
-				this.app.workspace.trigger('jetty-move-plank', id, p.id);
-			});
-			if (active) this.plankEl.setAttribute('aria-labelledby', tab.id);
-		});
-		// Docked at a side or on a phone the row scrolls: keep the chosen plank in view.
-		if (this.isSidebar || document.body.hasClass('is-compact')) this.tabsEl.querySelector<HTMLElement>('.jetty-tab.is-active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-		this.updateTabsOverflow();
-	}
-
-	/** Mark which ends of the plank row hide tabs, so only those ends fade (compact.css). */
-	private updateTabsOverflow(): void {
-		const s = this.tabsEl;
-		const over = s.scrollWidth - s.clientWidth > 1;
-		s.toggleClass('mod-overflowing', over);
-		s.toggleClass('mod-hidden-start', over && s.scrollLeft > 1);
-		s.toggleClass('mod-hidden-end', over && s.scrollLeft < s.scrollWidth - s.clientWidth - 1);
 	}
 
 	private renderPlank(): Promise<void> {
@@ -1117,7 +1053,7 @@ export class Jetty {
 		return showingResults ? ['input', 'results', 'tabs'] : ['input', 'plank', 'tabs'];
 	}
 
-	private focusZone(z: Zone): void {
+	focusZone(z: Zone): void {
 		if (z === 'input') this.inputEl.focus();
 		else if (z === 'results') this.resultsEl.focus();
 		else if (z === 'tabs') this.tabsEl.querySelector<HTMLElement>('.jetty-tab.is-active')?.focus();
