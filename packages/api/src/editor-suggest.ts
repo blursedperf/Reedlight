@@ -83,6 +83,7 @@ export abstract class EditorSuggest<T> {
 		if (this.isOpen) return;
 		this.isOpen = true;
 		document.body.appendChild(this.suggestEl);
+		window.visualViewport?.addEventListener('resize', this._follow);
 		this.app.setActiveSuggest(this);
 	}
 
@@ -91,18 +92,32 @@ export abstract class EditorSuggest<T> {
 		this.context = null;
 		if (!this.isOpen) return;
 		this.isOpen = false;
+		window.visualViewport?.removeEventListener('resize', this._follow);
 		this.suggestEl.detach();
 		this.app.setActiveSuggest(null);
 	}
+
+	/** Placed again when an on-screen keyboard comes up, goes or changes height while open. */
+	private readonly _follow = () => this._position();
 
 	private _position() {
 		const ctx = this.context;
 		if (!ctx) return;
 		const coords = ctx.editor.cm.coordsAtPos(ctx.editor.posToOffset(ctx.end));
 		if (!coords) return;
+		// What is visible: an on-screen keyboard (iOS) covers the page's foot rather than shrinking the window.
+		const vv = window.visualViewport;
+		const viewTop = (vv?.offsetTop ?? 0) + 8;
+		const viewBottom = (vv ? vv.offsetTop + vv.height : window.innerHeight) - 8;
+		this.suggestEl.style.maxHeight = '';
 		const r = this.suggestEl.getBoundingClientRect();
-		let top = coords.bottom + 4;
-		if (top + r.height > window.innerHeight - 8) top = Math.max(8, coords.top - r.height - 4);
+		const below = viewBottom - (coords.bottom + 4), above = coords.top - 4 - viewTop;
+		// Below the cursor if it fits there or has more room than above; shortened to the room it has, to scroll.
+		const under = r.height <= below || below >= above;
+		const room = Math.max(0, under ? below : above);
+		const height = Math.min(r.height, room);
+		if (height < r.height) this.suggestEl.style.maxHeight = `${height}px`;
+		const top = under ? coords.bottom + 4 : coords.top - 4 - height;
 		const left = Math.max(8, Math.min(coords.left, window.innerWidth - r.width - 8));
 		this.suggestEl.setCssStyles({ left: `${left}px`, top: `${top}px` });
 	}

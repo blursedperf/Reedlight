@@ -152,6 +152,21 @@ export async function commandChecks(app: App, check: CheckFn): Promise<void> {
 		await type('zzz');
 		await sleep(60);
 		if (items().length > 0) problems.push('the menu stayed open with no match');
+		// At the foot of a long note, the whole menu is in what can be seen (an on-screen keyboard's top on a phone), so
+		// its last item can be scrolled to.
+		await reset('\n'.repeat(200));
+		// The cursor in view at the foot, as typing leaves it.
+		view.editor.scrollIntoView({ from: view.editor.getCursor(), to: view.editor.getCursor() });
+		await sleep(100);
+		await type('/');
+		if (!(await until(() => items().length > 0, 2000))) problems.push('no menu after / at the foot of a long note');
+		else {
+			const box = document.querySelector<HTMLElement>('.suggestion-container')!.getBoundingClientRect();
+			const vv = window.visualViewport;
+			const top = vv?.offsetTop ?? 0, bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+			if (box.top < top || box.bottom > bottom) problems.push(`menu at ${Math.round(box.top)}–${Math.round(box.bottom)}, outside what is seen (${Math.round(top)}–${Math.round(bottom)})`);
+			await key('Escape');
+		}
 		// Not in prose ("and/or", "this / that") or in code.
 		for (const [setup, typed] of [['Read and', '/or'], ['This', ' / that'], ['`code ', '/tab'], ['```\nlet x = 1\n', '/tab']] as const) {
 			await reset(setup);
