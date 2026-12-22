@@ -38,6 +38,8 @@ export async function runSmoke(app: App): Promise<void> {
 		const wide = document.body.classList.contains('is-compact') ? WIDE_ONLY.find(([prefix]) => name.startsWith(prefix)) : undefined;
 		if (wide) { checks.push({ name, ok: true, skipped: `needs a wide window: ${wide[1]}` }); return; }
 		const t0 = performance.now();
+		// The main process keeps the name, to say which check a run that hangs stopped in.
+		console.debug(`smoke check: ${name}`);
 		const ms = () => Math.round(performance.now() - t0);
 		try {
 			const r = await fn();

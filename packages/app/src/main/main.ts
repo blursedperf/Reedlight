@@ -655,6 +655,7 @@ function createWindow() {
 		win.webContents.on('console-message', (event) => {
 			const { level, message } = event as unknown as { level: string; message: string };
 			smokeConsole.push({ level, message });
+			if (message.startsWith(SMOKE_CHECK)) smokeCheck = message.slice(SMOKE_CHECK.length);
 		});
 	}
 	void win.loadURL('reedlight://app/index.html');
@@ -664,6 +665,9 @@ function createWindow() {
 // Smoke test: boot offscreen on a copy of a test vault, let the renderer run its checks, then exit.
 
 const smokeConsole: { level: string; message: string }[] = [];
+/** The check running, as the page says when each starts (renderer/smoke.ts), so a run that hangs says where. */
+const SMOKE_CHECK = 'smoke check: ';
+let smokeCheck = '';
 /** Text that must never be logged: in a test note, and typed as a search by the smoke test. */
 const PRIVATE_MARKER = 'REEDLIGHT-PRIVATE-7731';
 const PRIVATE_QUERY = 'REEDLIGHT-QUERY-5521';
@@ -768,7 +772,7 @@ app.whenReady().then(async () => {
 	// minutes), which the release gives a slow machine checking its packaged app.
 	const asked = Number(process.argv.find((a) => a.startsWith('--smoke-limit='))?.slice('--smoke-limit='.length));
 	const limit = Number.isFinite(asked) && asked > 0 ? Math.min(asked, 1800) * 1000 : 300_000;
-	if (SMOKE) setTimeout(() => { console.error('Smoke test timed out'); app.exit(2); }, limit);
+	if (SMOKE) setTimeout(() => { console.error(`Smoke test timed out${smokeCheck ? ` in: ${smokeCheck}` : ''}`); app.exit(2); }, limit);
 }).catch((e) => {
 	console.error(e);
 	app.exit(1);
