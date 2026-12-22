@@ -262,7 +262,8 @@ export class MetadataCache extends Events {
 				try { this.caches.set(f.path, parseMetadata(await vault.cachedRead(f))); } catch (e) {
 					// A locked note while locked: known by name only, nothing parsed.
 					if (e instanceof LockedError) this.caches.set(f.path, parseMetadata(''));
-					else console.error('Could not index a note:', errorSummary(e));
+					// Deleted since the list was made: gone, not a failure.
+					else if (vault.getAbstractFileByPath(f.path) === f) console.error('Could not index a note:', errorSummary(e));
 				}
 			}));
 		}
@@ -297,6 +298,8 @@ export class MetadataCache extends Events {
 		try {
 			data = text ?? (file.pending ? '' : await this.app.vault.cachedRead(file));
 		} catch (e) {
+			// Deleted while waiting to be read (a note made and removed at once): nothing to know of it.
+			if (this.app.vault.getAbstractFileByPath(file.path) !== file) return;
 			if (!(e instanceof LockedError)) throw e;
 			data = ''; // locked: nothing of it is kept
 		}

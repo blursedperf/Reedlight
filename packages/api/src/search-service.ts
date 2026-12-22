@@ -67,6 +67,8 @@ export class SearchService {
 			const text = f.extension === 'vtt' ? stripVtt(raw) : raw;
 			this.index.set(f.path, text, f.extension === 'md' ? headingsOf(this.app.metadataCache.getFileCache(f)?.headings) : []);
 		} catch {
+			// Deleted while waiting to be read: gone, not a failure.
+			if (this.app.vault.getAbstractFileByPath(f.path) !== f) { this.index.remove(f.path); return; }
 			console.error('Could not index a note');
 		}
 	}
