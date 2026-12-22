@@ -176,7 +176,6 @@ export class CellEditor {
 		await this.write(u.path, u.key, u.had ? u.value : undefined, false);
 	}
 
-	/** A cell by its key, or, when its note moved to another group, the same note's cell in the same column. */
 	/**
 	 * The end of editing a cell, kept or not: `next` written when it `changed`, the table drawn again, and the
 	 * keyboard on the cell, or on the one `move` along its row (Tab, Shift+Tab).
@@ -195,6 +194,7 @@ export class CellEditor {
 		} else focusCell(this.ctx, cell);
 	}
 
+	/** A cell by its key, or, when its note moved to another group, the same note's cell in the same column. */
 	private findCell(key: string, path: string, col: string): HTMLElement | null {
 		return this.ctx.find(`[data-focus-key="${CSS.escape(key)}"]`)
 			?? this.ctx.contentEl.querySelector<HTMLElement>(`tr[data-path="${CSS.escape(path)}"] td[data-col="${CSS.escape(col)}"]`);
