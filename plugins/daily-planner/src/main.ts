@@ -98,7 +98,7 @@ export default class DailyPlannerPlugin extends Plugin {
 			name: 'Carry over unfinished tasks to today',
 			icon: 'arrow-down',
 			callback: async () => {
-				const res = await this.store.carryOverFromPrevious(isoDate());
+				const res = await this.carryOver(isoDate());
 				if (res.added > 0) {
 					new Notice(`Carried over ${res.added} ${res.added === 1 ? 'task' : 'tasks'} from ${res.fromIso}.`);
 					this.refreshAll();
@@ -154,6 +154,15 @@ export default class DailyPlannerPlugin extends Plugin {
 	override onunload(): void {
 		this.flushPending.cancel();
 		this.debouncedRebuild.cancel();
+	}
+
+	/**
+	 * Carry the nearest earlier day's unfinished tasks over to `iso`. Notes changed a moment ago are indexed first: their
+	 * indexing waits for a pause in changes, which, while notes keep changing (iCloud bringing several), may not have come.
+	 */
+	public async carryOver(iso: string): Promise<{ added: number; fromIso: string | null }> {
+		await this.flushPending.run();
+		return this.store.carryOverFromPrevious(iso);
 	}
 
 	private flushPending = debounce(async () => {

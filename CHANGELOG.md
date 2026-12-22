@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Carry over finds yesterday's tasks.** Carrying over unfinished tasks could find none when yesterday's note had
+  only just been written, as the planner had not looked at it yet; it now catches up first.
 - **The Flashcards keys work on the iPhone.** A key pressed while nothing in particular had the keyboard (the
   iPhone's hardware keyboard, or a key just after a tap) raised an error and did nothing in a study session.
 - **Settings fill the iPhone's screen when they open.** They opened with the search box chosen, which brought up the

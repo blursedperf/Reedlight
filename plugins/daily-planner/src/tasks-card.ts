@@ -37,7 +37,7 @@ export function drawTasksCard(ctx: PlannerContext, parent: HTMLElement, summary:
 			});
 			const carryBtn = banner.createEl('button', { cls: 'dp-btn', text: 'Carry over', attr: { type: 'button' } });
 			carryBtn.addEventListener('click', () => {
-				void ctx.plugin.store.carryOverFromPrevious(today).then((res) => {
+				void ctx.plugin.carryOver(today).then((res) => {
 					new Notice(res.added > 0 ? `Carried over ${res.added} ${res.added === 1 ? 'task' : 'tasks'}.` : 'Those tasks are already in today\'s note.');
 					ctx.plugin.refreshAll();
 				});

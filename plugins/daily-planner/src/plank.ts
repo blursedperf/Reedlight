@@ -91,7 +91,7 @@ function renderDailyPlank(
 
 	if (rollover) {
 		ui.row(bar, `Carry over (${rollover.count})`, async () => {
-			const res = await plugin.store.carryOverFromPrevious(today);
+			const res = await plugin.carryOver(today);
 			if (res.added > 0) new Notice(`Carried over ${res.added} ${res.added === 1 ? 'task' : 'tasks'} from ${res.fromIso}.`);
 			else new Notice('All unfinished tasks are already in today\'s note.');
 			plugin.refreshAll();
@@ -138,7 +138,7 @@ function renderDailyPlank(
 			title: 'Carry over unfinished tasks',
 			icon: 'arrow-down',
 			run: async () => {
-				const res = await plugin.store.carryOverFromPrevious(selected);
+				const res = await plugin.carryOver(selected);
 				new Notice(res.added > 0 ? `Carried over ${res.added} ${res.added === 1 ? 'task' : 'tasks'}.` : 'No unfinished tasks to carry over.');
 				plugin.refreshAll();
 			},
