@@ -8,6 +8,12 @@ import type { CellEditor } from './cell-editor';
 import type { FilterEditor } from './filter-editor';
 import type { BaseSource, BodyOptions } from './view';
 
+/** A kind of property, and the trove's properties of that kind. */
+export interface PropertyKind { type: PropertyType; name: string; icon: string; keys: string[] }
+
+/** The drop-down open under a database's toolbar: the filters', the sorts', or none. */
+export type OpenPopover = 'filter' | 'sort' | null;
+
 export interface BodyContext {
 	readonly app: App;
 	/** Where its settings come from and go. */
@@ -26,9 +32,8 @@ export interface BodyContext {
 	readonly cells: CellEditor;
 	/** The groups folded. */
 	readonly collapsed: Set<string>;
-	/** The filters' and sorts' rows shown. */
-	filtersOpen: boolean;
-	sortsOpen: boolean;
+	/** The drop-down shown under the toolbar, if any. */
+	popover: OpenPopover;
 	/** The keys of the toolbar drawn last, on a pane's header line. */
 	barKeys: ((e: KeyboardEvent) => void) | null;
 	/** The cell Tab returns to, kept across redraws. */
@@ -53,4 +58,5 @@ export interface BodyContext {
 	moveCard(path: string, key: string, from: Group, to: Group): Promise<void>;
 	// Parts not in files of their own yet (SPLIT_PLAN.md steps 19 to 23).
 	properties(): { key: string; type: PropertyType; count: number }[];
+	propertiesByKind(): PropertyKind[];
 }

@@ -70,16 +70,7 @@ export class CellEditor {
 				} else next = raw === '' ? null : raw;
 			}
 			closed = true;
-			this.ctx.editing = false;
-			const key2 = td.dataset.focusKey!;
-			this.ctx.activeKey = key2;
-			if (keep && JSON.stringify(next) !== JSON.stringify(value ?? null)) await this.write(path, key, next);
-			this.ctx.render();
-			const cell = this.findCell(key2, path, td.dataset.col!);
-			if (move) {
-				const cells = cell ? [...cell.parentElement!.querySelectorAll<HTMLElement>('td')] : [];
-				focusCell(this.ctx, cells[cells.indexOf(cell!) + move] ?? cell);
-			} else focusCell(this.ctx, cell);
+			await this.finishEdit(td, path, key, keep && JSON.stringify(next) !== JSON.stringify(value ?? null), next, move);
 		};
 		(input as HTMLElement).addEventListener('keydown', (e) => {
 			e.stopPropagation();
@@ -140,17 +131,7 @@ export class CellEditor {
 			closed = true;
 			if (keep) add();
 			suggest.close();
-			this.ctx.editing = false;
-			const focusKey = td.dataset.focusKey!;
-			const col = td.dataset.col!;
-			this.ctx.activeKey = focusKey;
-			if (keep && JSON.stringify(items) !== JSON.stringify(original)) await this.write(path, key, items);
-			this.ctx.render();
-			const cell = this.findCell(focusKey, path, col);
-			if (move && cell) {
-				const cells = [...cell.parentElement!.querySelectorAll<HTMLElement>('td')];
-				focusCell(this.ctx, cells[cells.indexOf(cell) + move] ?? cell);
-			} else focusCell(this.ctx, cell);
+			await this.finishEdit(td, path, key, keep && JSON.stringify(items) !== JSON.stringify(original), items, move);
 		};
 		input.addEventListener('keydown', (e) => {
 			e.stopPropagation();
@@ -196,6 +177,24 @@ export class CellEditor {
 	}
 
 	/** A cell by its key, or, when its note moved to another group, the same note's cell in the same column. */
+	/**
+	 * The end of editing a cell, kept or not: `next` written when it `changed`, the table drawn again, and the
+	 * keyboard on the cell, or on the one `move` along its row (Tab, Shift+Tab).
+	 */
+	private async finishEdit(td: HTMLElement, path: string, key: string, changed: boolean, next: unknown, move?: 1 | -1): Promise<void> {
+		this.ctx.editing = false;
+		const focusKey = td.dataset.focusKey!;
+		const col = td.dataset.col!;
+		this.ctx.activeKey = focusKey;
+		if (changed) await this.write(path, key, next);
+		this.ctx.render();
+		const cell = this.findCell(focusKey, path, col);
+		if (move && cell) {
+			const cells = [...cell.parentElement!.querySelectorAll<HTMLElement>('td')];
+			focusCell(this.ctx, cells[cells.indexOf(cell) + move] ?? cell);
+		} else focusCell(this.ctx, cell);
+	}
+
 	private findCell(key: string, path: string, col: string): HTMLElement | null {
 		return this.ctx.find(`[data-focus-key="${CSS.escape(key)}"]`)
 			?? this.ctx.contentEl.querySelector<HTMLElement>(`tr[data-path="${CSS.escape(path)}"] td[data-col="${CSS.escape(col)}"]`);

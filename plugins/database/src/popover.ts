@@ -4,10 +4,9 @@ import type { BodyContext } from './body-context';
 
 /** Close the Filter or Sort drop-down, and give the keyboard back to its button. */
 export function closePopovers(ctx: BodyContext, focus = true): void {
-	const was = ctx.filtersOpen ? 'filter' : ctx.sortsOpen ? 'sort' : null;
+	const was = ctx.popover;
 	if (!was) return;
-	ctx.filtersOpen = false;
-	ctx.sortsOpen = false;
+	ctx.popover = null;
 	ctx.render();
 	if (focus) ctx.find(`[data-focus-key="${was}"]`)?.focus();
 }

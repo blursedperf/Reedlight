@@ -1,5 +1,5 @@
 /** The database's menus (Group, Columns, Layout, a heading's), and a list to choose one thing from. */
-import { type App, FuzzySuggestModal, Menu, PROPERTY_TYPES, type PropertyType } from '@reedlight/api';
+import { type App, FuzzySuggestModal, Menu, type PropertyType } from '@reedlight/api';
 import {
 	type Layout, FILE_PROPERTIES, columnSizes, layoutOf, linesOf, moveColumn, propertyId, propertyName, setColumnSize, valueFilter, withLayout, withLimit, withLines,
 } from './base';
@@ -21,12 +21,9 @@ export class ChoiceModal<T> extends FuzzySuggestModal<T> {
 
 /** Items for every property, in sections by kind ("Text", "List" …), then the file's own (Name, Folder …). */
 function propertyItems(ctx: BodyContext, menu: Menu, checked: (id: string) => boolean, choose: (id: string) => void, withFile = true): void {
-	const props = ctx.properties();
-	for (const kind of PROPERTY_TYPES) {
-		const of = props.filter((p) => p.type === kind.type);
-		if (!of.length) continue;
+	for (const kind of ctx.propertiesByKind()) {
 		menu.addItem((i) => i.setTitle(kind.name).setIsLabel(true));
-		for (const p of of) menu.addItem((i) => i.setTitle(p.key).setIcon(kind.icon).setChecked(checked(`note.${p.key}`)).onClick(() => choose(`note.${p.key}`)));
+		for (const key of kind.keys) menu.addItem((i) => i.setTitle(key).setIcon(kind.icon).setChecked(checked(`note.${key}`)).onClick(() => choose(`note.${key}`)));
 	}
 	if (!withFile) return;
 	menu.addItem((i) => i.setTitle('File').setIsLabel(true));

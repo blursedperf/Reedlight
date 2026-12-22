@@ -47,7 +47,7 @@ export function toolbar(ctx: BodyContext, el: HTMLElement, result: Result): void
 	}
 	const filters = filterList(ctx.view);
 	const f = button(ctx, bar, 'Filter', 'filter', 'Show only some notes: by a property, a folder, a tag or a link', 'filter', () => ctx.filters.toggleFilters());
-	f.setAttribute('aria-expanded', String(ctx.filtersOpen));
+	f.setAttribute('aria-expanded', String(ctx.popover === 'filter'));
 	// How many filters: a badge, which stays when a narrow pane shows the buttons as icons.
 	if (filters.length) { f.addClass('is-on'); f.createSpan({ cls: 'database-tool-badge', text: String(filters.length) }); }
 	const by = ctx.view.groupBy?.property;
@@ -58,7 +58,7 @@ export function toolbar(ctx: BodyContext, el: HTMLElement, result: Result): void
 	const s = button(ctx, bar, first ? `Sort · ${propertyName(ctx.base!, first.property)}` : 'Sort', 'arrow-up-down',
 		sorts.length ? `Sorted by ${sorts.map((x) => propertyName(ctx.base!, x.property)).join(', then ')}: change the order` : 'Sort the notes by a property, then by others', 'sort', () => toggleSorts(ctx));
 	s.toggleClass('is-on', sorts.length > 0);
-	s.setAttribute('aria-expanded', String(ctx.sortsOpen));
+	s.setAttribute('aria-expanded', String(ctx.popover === 'sort'));
 	if (sorts.length > 1) s.createSpan({ cls: 'database-tool-badge', text: String(sorts.length) });
 	const board = layoutOf(ctx.view) === 'kanban';
 	button(ctx, bar, board ? 'Fields' : 'Columns', 'columns-3', board ? 'Choose the properties shown on the cards' : 'Choose the properties shown as columns', 'columns', (b) => columnMenu(ctx, b, result.columns));
@@ -95,14 +95,14 @@ function toolbarKeys(ctx: BodyContext, bar: HTMLElement): void {
 		if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
 			e.preventDefault();
 			buttons[(i + (e.key === 'ArrowLeft' ? buttons.length - 1 : 1)) % buttons.length]?.focus();
-		} else if (e.key === 'ArrowDown' && ((ctx.filtersOpen && at.dataset.focusKey === 'filter') || (ctx.sortsOpen && at.dataset.focusKey === 'sort'))) {
+		} else if (e.key === 'ArrowDown' && ctx.popover && at.dataset.focusKey === ctx.popover) {
 			// From an open drop-down's button, into it.
 			e.preventDefault();
 			ctx.contentEl.querySelector<HTMLElement>('.database-popover :is(select, input, button)')?.focus();
-		} else if (e.key === 'ArrowDown' && !ctx.filtersOpen && !ctx.sortsOpen) {
+		} else if (e.key === 'ArrowDown' && !ctx.popover) {
 			e.preventDefault();
 			if (!ctx.focusContent()) ctx.leave(true);
-		} else if (e.key === 'ArrowUp' && !ctx.filtersOpen && !ctx.sortsOpen) {
+		} else if (e.key === 'ArrowUp' && !ctx.popover) {
 			if (ctx.leave(false)) e.preventDefault();
 		}
 	};

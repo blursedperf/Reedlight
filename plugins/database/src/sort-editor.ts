@@ -1,17 +1,16 @@
 /** A database's Sort button and its sorts' rows: by what, which way, in what order. */
-import { PROPERTY_TYPES, setIcon } from '@reedlight/api';
+import { setIcon } from '@reedlight/api';
 import { FILE_PROPERTIES, type Sort, propertyId, propertyName, withSorts } from './base';
 import type { BodyContext } from './body-context';
 import { closePopovers, popover } from './popover';
 
 /** The Sort button: the sorts' rows, shown or hidden; shown with none yet, with a first one to choose. */
 export function toggleSorts(ctx: BodyContext): void {
-	if (ctx.sortsOpen) { closePopovers(ctx); return; }
-	ctx.filtersOpen = false;
-	ctx.sortsOpen = true;
-	if (ctx.sortsOpen && !ctx.view.sort?.length) { addSortRow(ctx); return; }
+	if (ctx.popover === 'sort') { closePopovers(ctx); return; }
+	ctx.popover = 'sort';
+	if (!ctx.view.sort?.length) { addSortRow(ctx); return; }
 	ctx.render();
-	ctx.find(`[data-focus-key="${ctx.sortsOpen ? 'sort-0-prop' : 'sort'}"]`)?.focus();
+	ctx.find('[data-focus-key="sort-0-prop"]')?.focus();
 }
 
 /** A sort after the others: the first column shown that is not sorted yet (the names last), ascending. */
@@ -21,7 +20,7 @@ function addSortRow(ctx: BodyContext): void {
 	const shown = (ctx.view.order ?? ['file.name']).map((c) => String(c));
 	const cols = [...shown.filter((c) => c !== 'file.name'), 'file.name'];
 	const next = cols.find((c) => !used.has(propertyId(c))) ?? FILE_PROPERTIES.find((c) => !used.has(c)) ?? 'file.name';
-	ctx.sortsOpen = true;
+	ctx.popover = 'sort';
 	void ctx.change(withSorts(ctx.view, [...sorts, { property: next, direction: 'ASC' }])).then(() => {
 		ctx.find(`[data-focus-key="sort-${sorts.length}-prop"]`)?.focus();
 	});
@@ -38,11 +37,11 @@ function directions(ctx: BodyContext, prop: string): [string, string] {
 
 /** The sorts, a row each: by what, which way, moved up or down (the first decides, the next breaks ties), removed. */
 export function sortEditor(ctx: BodyContext, el: HTMLElement): void {
-	if (!ctx.sortsOpen) return;
+	if (ctx.popover !== 'sort') return;
 	const sorts: Sort[] = [...(ctx.view.sort ?? [])];
 	const box = popover(ctx, el, 'sort', 'database-sorts', 'Sorts');
 	const save = (next: Sort[], focus?: string) => {
-		if (!next.length) ctx.sortsOpen = false;
+		if (!next.length) ctx.popover = null;
 		void ctx.change(withSorts(ctx.view, next)).then(() => { if (focus) ctx.find(`[data-focus-key="${next.length ? focus : 'sort'}"]`)?.focus(); });
 	};
 	sorts.forEach((sort, i) => {
@@ -84,12 +83,9 @@ function sortOptions(ctx: BodyContext, sel: HTMLSelectElement, current: string, 
 		parent.createEl('option', { text, value: id });
 		seen.add(id);
 	};
-	const props = ctx.properties();
-	for (const kind of PROPERTY_TYPES) {
-		const of = props.filter((p) => p.type === kind.type);
-		if (!of.length) continue;
+	for (const kind of ctx.propertiesByKind()) {
 		const g = sel.createEl('optgroup', { attr: { label: kind.name } });
-		for (const p of of) option(g, `note.${p.key}`, p.key);
+		for (const key of kind.keys) option(g, `note.${key}`, key);
 	}
 	const file = sel.createEl('optgroup', { attr: { label: 'File' } });
 	for (const id of FILE_PROPERTIES) option(file, id, propertyName(ctx.base!, id));

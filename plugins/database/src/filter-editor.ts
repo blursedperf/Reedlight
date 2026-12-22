@@ -1,5 +1,5 @@
 /** A database's Filter button and its rows: "Where [property] [test] [value]", all or any of them, saved as they are finished. */
-import { PROPERTY_TYPES, debounce, setIcon } from '@reedlight/api';
+import { debounce, setIcon } from '@reedlight/api';
 import { type Filter, describeFilter, propertyId, propertyName } from './base';
 import type { BodyContext } from './body-context';
 import { closePopovers, popover } from './popover';
@@ -59,15 +59,14 @@ export class FilterEditor {
 		const first = this.ctx.properties()[0]?.key;
 		const prop = shown ?? (first ? `note.${first}` : 'file.folder');
 		rows.push({ c: { prop, op: defaultOp(this.filterKind(prop)).id, value: '' } });
-		this.ctx.filtersOpen = true;
-		this.ctx.sortsOpen = false;
+		this.ctx.popover = 'filter';
 		this.ctx.render();
 		this.ctx.find(`[data-focus-key="filter-${rows.length - 1}-prop"]`)?.focus();
 	}
 
 	filterEditor(el: HTMLElement): void {
 		const rows = this.rowsOfFilters();
-		if (!this.ctx.filtersOpen) return;
+		if (this.ctx.popover !== 'filter') return;
 		const box = popover(this.ctx, el, 'filter', 'database-filter-box', 'Filters');
 		const mode = filterMode(this.ctx.view);
 		rows.forEach((r, i) => {
@@ -100,7 +99,7 @@ export class FilterEditor {
 			setIcon(x, 'x');
 			x.addEventListener('click', () => {
 				rows.splice(i, 1);
-				if (!rows.length) this.ctx.filtersOpen = false;
+				if (!rows.length) this.ctx.popover = null;
 				void this.saveFilters();
 				this.ctx.find(`[data-focus-key="${rows.length ? `filter-${Math.min(i, rows.length - 1)}-remove` : 'filter'}"]`)?.focus();
 			});
@@ -122,13 +121,10 @@ export class FilterEditor {
 	/** The property a row tests: the trove's properties by kind, then the file's own, then a written expression. */
 	private filterProp(line: HTMLElement, r: FilterRow, i: number): void {
 		const sel = line.createEl('select', { cls: 'database-filter-prop', attr: { 'aria-label': 'Property', 'data-focus-key': `filter-${i}-prop` } });
-		const props = this.ctx.properties();
 		const seen = new Set<string>();
-		for (const kind of PROPERTY_TYPES) {
-			const of = props.filter((p) => p.type === kind.type);
-			if (!of.length) continue;
+		for (const kind of this.ctx.propertiesByKind()) {
 			const g = sel.createEl('optgroup', { attr: { label: kind.name } });
-			for (const p of of) { g.createEl('option', { text: p.key, value: `note.${p.key}` }); seen.add(`note.${p.key}`); }
+			for (const key of kind.keys) { g.createEl('option', { text: key, value: `note.${key}` }); seen.add(`note.${key}`); }
 		}
 		// A property no note has any more (a filter written earlier) is still offered, as it is chosen.
 		if (r.c.prop.startsWith('note.') && !seen.has(r.c.prop)) sel.createEl('option', { text: r.c.prop.slice(5), value: r.c.prop });
@@ -180,17 +176,16 @@ export class FilterEditor {
 
 	/** The Filter button: its drop-down shown or hidden; shown with no filter yet, with a first one to fill in. */
 	toggleFilters(): void {
-		if (this.ctx.filtersOpen) { closePopovers(this.ctx); return; }
-		this.ctx.sortsOpen = false;
+		if (this.ctx.popover === 'filter') { closePopovers(this.ctx); return; }
 		if (!this.rowsOfFilters().length) { this.addFilterRow(); return; }
-		this.ctx.filtersOpen = true;
+		this.ctx.popover = 'filter';
 		this.ctx.render();
 		this.ctx.contentEl.querySelector<HTMLElement>('.database-popover :is(select, input, button)')?.focus();
 	}
 
 	clearFilters(): void {
 		this.filterRows = null;
-		this.ctx.filtersOpen = false;
+		if (this.ctx.popover === 'filter') this.ctx.popover = null;
 		void this.ctx.change(withFilters(this.ctx.view, [], 'and')).then(() => {
 			// Back to the Filter button, unless the keyboard has gone on to something else since.
 			const now = document.activeElement;

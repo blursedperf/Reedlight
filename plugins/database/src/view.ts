@@ -4,7 +4,7 @@
  * themselves are read from the metadata cache, so the table follows them as they change.
  */
 import {
-	type App, Component, type TFolder, Notice, type PropertyType, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, stringifyYaml,
+	type App, Component, type TFolder, Notice, PROPERTY_TYPES, type PropertyType, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, stringifyYaml,
 } from '@reedlight/api';
 import {
 	type Base, type ViewSpec, type Group, linesOf, layoutOf, movedValue, propertyId,
@@ -14,7 +14,7 @@ import { isEmpty, text } from './expr';
 import { filterList, newNoteDefaults, parseCondition, requiredFilters } from './filters';
 import { troveRows } from './rows';
 import { focusCell, linkText, table } from './table';
-import type { BodyContext } from './body-context';
+import type { BodyContext, OpenPopover, PropertyKind } from './body-context';
 import { CellEditor } from './cell-editor';
 import { FilterEditor } from './filter-editor';
 import { closePopovers } from './popover';
@@ -61,10 +61,8 @@ export class DatabaseBody extends Component implements BodyContext {
 	/** Editing the cells, and undo (cell-editor.ts). */
 	readonly cells = new CellEditor(this);
 	private readonly redraw = debounce(() => { if (this.editing) this.redraw(); else this.render(); }, 150, true);
-	/** The filters' row shown with none in it yet (the Filter button pressed). */
-	filtersOpen = false;
-	/** The sorts' rows shown (the Sort button pressed). */
-	sortsOpen = false;
+	/** The drop-down shown under the toolbar: the filters' (the Filter button pressed, even with none yet) or the sorts'. */
+	popover: OpenPopover = null;
 	/** The keys of the toolbar drawn last, on a pane's header line. */
 	barKeys: ((e: KeyboardEvent) => void) | null = null;
 
@@ -98,7 +96,7 @@ export class DatabaseBody extends Component implements BodyContext {
 		});
 		// A press outside an open Filter or Sort drop-down (and outside the menus and lists it opens) closes it.
 		this.registerDomEvent(document, 'mousedown', (e) => {
-			if (!this.filtersOpen && !this.sortsOpen) return;
+			if (!this.popover) return;
 			const t = e.target as HTMLElement | null;
 			if (!t?.closest) return;
 			const own = t.closest('.database-popover, [data-focus-key="filter"], [data-focus-key="sort"]');
@@ -109,9 +107,9 @@ export class DatabaseBody extends Component implements BodyContext {
 		// does. Looked at once focus has landed: drawing again moves it within the drop-down, and a menu, or
 		// another window taking the focus, leaves it open.
 		for (const where of this.parts()) this.registerDomEvent(where, 'focusout', () => {
-			if (!this.filtersOpen && !this.sortsOpen) return;
+			if (!this.popover) return;
 			window.setTimeout(() => {
-				if (!this.filtersOpen && !this.sortsOpen) return;
+				if (!this.popover) return;
 				const at = document.activeElement as HTMLElement | null;
 				if (!at || at === document.body || at.closest('.menu, .suggestion-container, .modal-container')) return;
 				if (this.owns(at) && at.closest('.database-popover, [data-focus-key="filter"], [data-focus-key="sort"]')) return;
@@ -356,6 +354,12 @@ export class DatabaseBody extends Component implements BodyContext {
 	/** The trove's properties, most used first, each with its kind. */
 	properties(): { key: string; type: PropertyType; count: number }[] {
 		return this.app.metadataCache.getPropertyKeys();
+	}
+
+	/** The trove's properties in sections by kind ("Text", "List" …), leaving out kinds no note has: what each property list offers. */
+	propertiesByKind(): PropertyKind[] {
+		const props = this.properties();
+		return PROPERTY_TYPES.map((kind) => ({ ...kind, keys: props.filter((p) => p.type === kind.type).map((p) => p.key) })).filter((k) => k.keys.length);
 	}
 
 	/** A card moved from one column to another: the note's property takes the new column's value (undo with Mod+Z). */
