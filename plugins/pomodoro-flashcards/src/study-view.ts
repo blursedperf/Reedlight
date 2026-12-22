@@ -845,7 +845,8 @@ export class FlashcardStudyView extends ItemView {
 		if (this.app.workspace.getActiveViewOfType(FlashcardStudyView) !== this) {
 			return;
 		}
-		const target = evt.target as HTMLElement | null;
+		// A key sent to the page as a whole (the document or the window) has no element: take it as the card's.
+		const target = typeof (evt.target as HTMLElement | null)?.closest === "function" ? (evt.target as HTMLElement) : null;
 		if (
 			target &&
 			(target.tagName === "INPUT" ||

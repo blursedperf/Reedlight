@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The Flashcards keys work on the iPhone.** A key pressed while nothing in particular had the keyboard (the
+  iPhone's hardware keyboard, or a key just after a tap) raised an error and did nothing in a study session.
 - **Settings fill the iPhone's screen when they open.** They opened with the search box chosen, which brought up the
   keyboard over half of them. On a touch screen they now open on the current section's tab, with no keyboard; tap the
   search box to search. A computer still opens on the search box.
