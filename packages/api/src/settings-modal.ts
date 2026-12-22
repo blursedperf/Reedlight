@@ -155,6 +155,9 @@ export class SettingsModal extends Modal {
 		this.searching = false;
 		this.renderNav();
 		this.openTab(this.current?.shown() ? this.current : this.coreTabs[0]!);
+		// On a touch screen, the section's tab rather than the search box: a focused field brings up the on-screen
+		// keyboard, which hides half the settings before anything is asked for.
+		if (document.body.classList.contains('is-touch')) this.navEl.querySelector<HTMLElement>('.vertical-tab-nav-item.is-active')?.focus({ preventScroll: true });
 	}
 
 	override onClose(): void {

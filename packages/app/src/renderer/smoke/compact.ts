@@ -173,6 +173,28 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('touch: Settings opens on its section\'s tab, not the search box (which brought up the keyboard over half of it)', async () => {
+		const problems: string[] = [];
+		const had = document.body.classList.contains('is-touch');
+		const settings = app.setting as unknown as { open(): void; close(): void };
+		try {
+			for (const touch of [true, false]) {
+				document.body.classList.toggle('is-touch', touch);
+				settings.open();
+				await sleep(50);
+				const at = document.activeElement as HTMLElement | null;
+				const onSearch = !!at?.matches('.settings-search');
+				if (touch && (onSearch || !at?.matches('.vertical-tab-nav-item.is-active'))) problems.push(`touch: the focus is on ${at?.className || at?.tagName}`);
+				if (!touch && !onSearch) problems.push(`computer: the focus is on ${at?.className || at?.tagName}, not the search box`);
+				settings.close();
+				await sleep(50);
+			}
+		} finally {
+			document.body.classList.toggle('is-touch', had);
+		}
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('compact layout: the Jetty opens from a button at the bottom, as a sheet; a swipe down closes it', async () => {
 		const problems: string[] = [];
 		await keyboardAway();

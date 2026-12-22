@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Settings fill the iPhone's screen when they open.** They opened with the search box chosen, which brought up the
+  keyboard over half of them. On a touch screen they now open on the current section's tab, with no keyboard; tap the
+  search box to search. A computer still opens on the search box.
 - **The / menu stays above the iPhone keyboard.** At the foot of a note, the slash menu opened partly under the
   on-screen keyboard, so its last commands could not be reached until the keyboard was put away. It now fits in what
   the keyboard leaves, on whichever side of the cursor has more room, and follows the keyboard as it comes and goes.
