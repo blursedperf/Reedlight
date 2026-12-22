@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Drawing time blocks on the iPhone.** In the Daily Planner, a swipe down the hours now scrolls them, and holding a
+  finger still for a moment, then dragging, draws a time block, as in a calendar. A touch the system takes over part
+  way draws nothing, where it used to leave a block. Tapping an hour or drawing a block fills in the times without
+  bringing up the keyboard over them; tap the title to type it. The new-block form stays in sight at the top of the
+  Schedule while the hours scroll. A mouse draws by dragging as before.
 - **Carry over finds yesterday's tasks.** Carrying over unfinished tasks could find none when yesterday's note had
   only just been written, as the planner had not looked at it yet; it now catches up first.
 - **The Flashcards keys work on the iPhone.** A key pressed while nothing in particular had the keyboard (the

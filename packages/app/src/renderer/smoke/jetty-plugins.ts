@@ -652,6 +652,56 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('Daily Planner: a finger holds, then drags, to draw a block, with no keyboard; a swipe scrolls instead; an interrupted one draws nothing', async () => {
+		const problems: string[] = [];
+		if (!(await app.plugins.enablePlugin('daily-planner'))) return 'failed to enable daily-planner';
+		app.commands.executeCommandById('daily-planner:open-planner');
+		await until(() => !!document.querySelector('.dp-view .dp-timeline'), 3000);
+		(workspace.getLeavesOfType('daily-planner-view')[0]?.view as unknown as { setMode?(m: string): void } | undefined)?.setMode?.('day');
+		await until(() => !!document.querySelector('.dp-view .dp-hour-track'), 2000);
+		const track = document.querySelector<HTMLElement>('.dp-view .dp-hour-track');
+		const start = document.querySelector<HTMLInputElement>('.dp-block-form input[type="time"]');
+		const title = document.querySelector<HTMLInputElement>('.dp-block-form .dp-input-grow');
+		if (!track || !start || !title) return 'no hours or new-block form';
+		const r = track.getBoundingClientRect();
+		const x = r.left + r.width / 2, y = r.top + 4;
+		const hourH = r.height;
+		const finger = (type: string, cy: number) => track.dispatchEvent(new PointerEvent(type, { pointerId: 41, pointerType: 'touch', isPrimary: true, button: type === 'pointermove' ? -1 : 0, clientX: x, clientY: cy, bubbles: true, cancelable: true }));
+		const range = () => document.querySelector('.dp-view .dp-new-range');
+		(document.activeElement as HTMLElement | null)?.blur();
+		// A swipe: the finger moves at once. Nothing is drawn; the times stay as they were.
+		const before = start.value;
+		finger('pointerdown', y);
+		finger('pointermove', y + hourH);
+		await sleep(500);
+		finger('pointermove', y + 2 * hourH);
+		finger('pointerup', y + 2 * hourH);
+		if (range()) problems.push('a swipe drew a block');
+		if (start.value !== before) problems.push(`a swipe set the start to ${start.value}`);
+		// Held still, then dragged two hours: the block is drawn and the form has its times, the keyboard still down.
+		finger('pointerdown', y);
+		await sleep(500);
+		if (!range()) problems.push('holding did not start a block');
+		finger('pointermove', y + 2 * hourH);
+		finger('pointerup', y + 2 * hourH);
+		await sleep(50);
+		const end = document.querySelectorAll<HTMLInputElement>('.dp-block-form input[type="time"]')[1]?.value ?? '';
+		const minutes = (t: string) => { const [h, m] = t.split(':').map(Number); return h! * 60 + m!; };
+		if (start.value === before || !end || minutes(end) - minutes(start.value) < 105) problems.push(`drawn: ${start.value}–${end}`);
+		if (document.activeElement === title) problems.push('the title field took the keyboard after a finger');
+		// Held, then interrupted (the system took the touch): nothing drawn, the times as the last block left them.
+		const kept = start.value;
+		range()?.remove();
+		finger('pointerdown', y + hourH);
+		await sleep(500);
+		finger('pointermove', y + 3 * hourH);
+		finger('pointercancel', y + 3 * hourH);
+		await sleep(50);
+		if (range()) problems.push('an interrupted draw left its block');
+		if (start.value !== kept) problems.push(`an interrupted draw set the start to ${start.value}`);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('Daily Planner: tasks and blocks drag onto the hours and off, between tasks, to another day, to next week and into another month', async () => {
 		const problems: string[] = [];
 		if (!(await app.plugins.enablePlugin('daily-planner'))) return 'failed to enable daily-planner';

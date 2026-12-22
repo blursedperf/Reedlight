@@ -1438,3 +1438,21 @@ body.is-touch .dp-mini-cal-day {
 .dp-block-resize:hover::after,
 .dp-block.is-resizing .dp-block-resize::after { opacity: 0.8; }
 .dp-block.is-resizing { z-index: 3; box-shadow: var(--rl-shadow-sm); }
+
+/* Touch screens: a finger holds still on the hours to draw a block, so a long press there selects no text and brings
+   up no callout; and the new-block form stays at the top of the Schedule card while the hours scroll under it, so the
+   times a tap or a drawn block puts in it are seen without the keyboard. */
+.is-touch .dp-hour-track,
+.is-touch .dp-blocks-layer {
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.is-touch .dp-block-form {
+	position: sticky;
+	top: calc(-1 * var(--setting-pad));
+	z-index: 3;
+	padding: var(--space-2) 0;
+	background: var(--rl-bg);
+}

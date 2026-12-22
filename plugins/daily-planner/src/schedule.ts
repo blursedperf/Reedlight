@@ -8,13 +8,16 @@ import type { PlannerItem } from './store';
 import { draggable, itemKey, keyMoveTo, movable, moveTo, taskBox } from './task-row';
 import { formatDuration, layoutBlocks } from './timeline';
 
+/** How long a finger holds still on the hours before moving it draws a block (a calendar's long press). */
+const HOLD_MS = 400;
+
 export function drawScheduleCard(ctx: PlannerContext, parent: HTMLElement, blocks: TimeBlock[], locked: boolean, today: string): void {
 	const card = parent.createDiv({ cls: 'dp-card dp-schedule-card' });
 	const head = card.createDiv({ cls: 'dp-card-head' });
 	const title = head.createDiv({ cls: 'dp-card-title' });
 	setIcon(title.createSpan({ cls: 'dp-card-icon' }), 'clock');
 	title.createSpan({ text: 'Schedule' });
-	head.createSpan({ cls: 'dp-card-meta', text: blocks.length ? `${blocks.length} ${blocks.length === 1 ? 'block' : 'blocks'}` : 'Click an hour to block time' });
+	head.createSpan({ cls: 'dp-card-meta', text: blocks.length ? `${blocks.length} ${blocks.length === 1 ? 'block' : 'blocks'}` : document.body.classList.contains('is-touch') ? 'Tap an hour, or hold and drag, to block time' : 'Click an hour to block time' });
 
 	// Quick-add time block form.
 	let startInput!: HTMLInputElement;
@@ -110,6 +113,13 @@ export function drawScheduleCard(ctx: PlannerContext, parent: HTMLElement, block
 	};
 	// Dragging down the hours draws a new block's time: let go, and the form has those times, ready for its title.
 	let drew = false;
+	// How the last press on the hours was made: a finger's tap leaves the keyboard down.
+	let lastPointer = '';
+	/**
+	 * The form has its times: the title field takes the keyboard, except after a finger, where an on-screen keyboard
+	 * would rise over the hours just chosen and shift them; tap the title to type it.
+	 */
+	const ready = (finger: boolean) => { if (!finger) textInput?.focus(); };
 	// The time blocks drawn over the hours, for → from an hour.
 	const blockEls: { el: HTMLElement; startMin: number; endMin: number }[] = [];
 
@@ -145,39 +155,69 @@ export function drawScheduleCard(ctx: PlannerContext, parent: HTMLElement, block
 				for (const x of trackEls) x.tabIndex = x === to ? 0 : -1;
 				to.focus();
 			});
+			// A mouse draws by dragging. A finger holds still first (HOLD_MS), as in a calendar: a swipe scrolls the hours.
 			track.addEventListener('pointerdown', (down) => {
 				if (down.button !== 0) return;
+				lastPointer = down.pointerType;
+				const finger = down.pointerType === 'touch' || down.pointerType === 'pen';
 				const anchor = down.clientY;
 				let from = 0;
 				let to = 0;
 				let drawing = false;
-				const move = (e: PointerEvent) => {
-					if (!drawing && Math.abs(e.clientY - anchor) < 5) return;
-					if (!drawing) { drawing = true; try { track.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ } }
-					const a = Math.min(anchor, e.clientY);
-					const b = Math.max(anchor, e.clientY);
+				let hold: number | null = null;
+				const draw = (y: number) => {
+					const a = Math.min(anchor, y);
+					const b = Math.max(anchor, y);
 					from = minuteAtY(a, Math.floor);
 					to = Math.max(from + 15, minuteAtY(b, Math.ceil));
 					rangeBox('dp-new-range', from, to);
 				};
-				const up = () => {
+				const begin = (pointerId: number, y: number) => {
+					drawing = true;
+					try { track.setPointerCapture(pointerId); } catch { /* not a live pointer */ }
+					draw(y);
+				};
+				// While a finger draws, the page must not scroll under it (WebKit would take the touch and cancel the pointer).
+				const stopScroll = (e: TouchEvent) => { if (drawing) e.preventDefault(); };
+				const move = (e: PointerEvent) => {
+					if (!drawing) {
+						// A finger that moves before the hold is a swipe: leave it to the scrolling.
+						if (finger) { if (Math.hypot(e.clientX - down.clientX, e.clientY - anchor) > 8) finish(true); return; }
+						if (Math.abs(e.clientY - anchor) < 5) return;
+						begin(e.pointerId, e.clientY);
+						return;
+					}
+					draw(e.clientY);
+				};
+				const up = () => finish(false);
+				// Interrupted (the system took the touch): nothing drawn, nothing chosen.
+				const cancel = () => finish(true);
+				const finish = (cancelled: boolean) => {
+					if (hold !== null) { window.clearTimeout(hold); hold = null; }
 					track.removeEventListener('pointermove', move);
 					track.removeEventListener('pointerup', up);
-					track.removeEventListener('pointercancel', up);
+					track.removeEventListener('pointercancel', cancel);
+					document.removeEventListener('touchmove', stopScroll);
 					if (!drawing) return;
+					drawing = false;
 					drew = true;
 					window.setTimeout(() => { drew = false; }, 0);
+					if (cancelled) { timeline.querySelector('.dp-new-range')?.remove(); return; }
 					ctx.draftStart = minutesToTime(from);
 					ctx.draftEnd = minutesToTime(Math.min(24 * 60 - 1, to));
 					ctx.pickedHour = null;
 					for (const el of trackEls) el.removeClass('is-picked');
 					if (startInput) startInput.value = ctx.draftStart;
 					if (endInput) endInput.value = ctx.draftEnd;
-					textInput?.focus();
+					ready(finger);
 				};
+				if (finger) {
+					hold = window.setTimeout(() => { hold = null; begin(down.pointerId, anchor); }, HOLD_MS);
+					document.addEventListener('touchmove', stopScroll, { passive: false });
+				}
 				track.addEventListener('pointermove', move);
 				track.addEventListener('pointerup', up);
-				track.addEventListener('pointercancel', up);
+				track.addEventListener('pointercancel', cancel);
 			});
 			track.addEventListener('click', () => {
 				if (drew) return;
@@ -191,7 +231,7 @@ export function drawScheduleCard(ctx: PlannerContext, parent: HTMLElement, block
 				track.addClass('is-picked');
 				if (startInput) startInput.value = st;
 				if (endInput) endInput.value = en;
-				textInput?.focus();
+				ready(lastPointer === 'touch' || lastPointer === 'pen');
 			});
 		}
 	}
