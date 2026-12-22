@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **The smoke test no longer stalls on a busy Mac.** Its window is never shown, so Chromium treated the page as
+  hidden and gave it less time; with other work running it got none and the run stopped part-way. Test runs now keep
+  the page at full priority. Nothing changes in the app itself.
+
 ## v2.9.0
 
 - **Start the day in the planner.** Daily Planner's new *Open when the trove opens* setting opens today's daily note,

@@ -46,6 +46,9 @@ app.commandLine.appendSwitch('disable-features', 'AutofillServerCommunication,Me
 // Proxy auto-detection would otherwise probe the network.
 app.commandLine.appendSwitch('no-proxy-server');
 if (SMOKE) app.commandLine.appendSwitch('ozone-platform', 'headless');
+// Test runs never show their window, so Chromium would treat the page as hidden and lower its priority: on a busy
+// Mac it then got no time at all, and the run stalled in whichever check it had reached.
+if (SMOKE) for (const sw of ['disable-renderer-backgrounding', 'disable-background-timer-throttling', 'disable-backgrounding-occluded-windows']) app.commandLine.appendSwitch(sw);
 
 protocol.registerSchemesAsPrivileged([
 	{ scheme: 'reedlight', privileges: { standard: true, secure: true, supportFetchAPI: false, corsEnabled: false, stream: true, codeCache: true } },
@@ -619,6 +622,7 @@ function createWindow() {
 			spellcheck: false,
 			devTools: !SMOKE,
 			offscreen: SMOKE,
+			backgroundThrottling: !SMOKE,
 		},
 	});
 	win.setMenuBarVisibility(false);
