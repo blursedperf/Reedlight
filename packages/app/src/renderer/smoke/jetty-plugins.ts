@@ -3,7 +3,7 @@
  * Bluebook Citations, the Daily Planner).
  */
 import { type App, MarkdownView, type TFile } from '@reedlight/api';
-import { type CheckFn, sleep, until } from './harness';
+import { type CheckFn, isCompact, sleep, until } from './harness';
 import { input, jettyKit, titles, type } from './jetty-kit';
 import { plankStops, unreachable, viewStops } from './arrows';
 
@@ -188,7 +188,8 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 			// The timer's buttons are the shared ones (Reset's, the planner's); its main actions the theme's accent.
 			const controls = [...root.querySelectorAll<HTMLElement>('.pomo-fc-banner-controls button')];
 			if (controls.length !== 3 || !controls.every((b) => b.hasClass('toolbar-button'))) problems.push(`timer buttons: ${controls.map((b) => b.className).join(' | ')}`);
-			const heights = new Set([...controls, root.querySelector<HTMLElement>('.pomo-fc-reset-btn')!].map((b) => b.offsetHeight));
+			// Those shown: on a phone the timer starts folded, which hides Reset.
+			const heights = new Set([...controls, root.querySelector<HTMLElement>('.pomo-fc-reset-btn')!].filter((b) => b.offsetParent).map((b) => b.offsetHeight));
 			if (heights.size !== 1) problems.push(`timer buttons differ in height: ${[...heights].join(', ')}`);
 			const start = controls[0]!;
 			if (!start.hasClass('mod-cta')) problems.push(`Start is not an accent button: ${start.className}`);
@@ -214,42 +215,45 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 			const run = getComputedStyle(banner);
 			if (`${run.borderTopColor} ${run.boxShadow}` !== still) problems.push('running, the timer\'s box changes its frame');
 			if (fc.pomodoro.getState().isRunning) fc.pomodoro.toggle();
-			// The deck drop-down: the app's menu under it, the chosen deck ticked and with the keyboard; a choice changes it.
-			const select = document.querySelector<HTMLSelectElement>('.pomo-fc-deck-select')!;
-			const before = select.value;
-			select.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
-			await sleep(30);
-			const menu = document.querySelector<HTMLElement>('.menu.mod-select');
-			const items = [...(menu?.querySelectorAll<HTMLElement>('.menu-item') ?? [])].map((i) => i.textContent);
-			const options = [...select.options].map((o) => o.text);
-			if (!menu) problems.push('no themed list opened');
-			else {
-				if (items.join('|') !== options.join('|')) problems.push(`list ${items.join('|')} is not the options ${options.join('|')}`);
-				const ticked = menu.querySelector('.menu-item.is-checked');
-				if (select.selectedIndex >= 0 ? document.activeElement !== ticked : document.activeElement !== menu.querySelector('.menu-item')) problems.push(`the chosen option does not have the keyboard (${document.activeElement?.className})`);
-				// Its place, not its box (which slides in from a little above).
-				const r = select.getBoundingClientRect(), left = parseFloat(menu.style.left), top = parseFloat(menu.style.top);
-				if (Math.abs(left - Math.max(4, r.left)) > 1 || top < r.bottom) problems.push(`the list (${left}, ${top}) is not under the drop-down (${r.left}, ${r.bottom})`);
-				let changed = 0;
-				const onChange = () => { changed++; };
-				select.addEventListener('change', onChange);
-				const other = [...menu.querySelectorAll<HTMLElement>('.menu-item')].find((i) => !i.hasClass('is-checked'));
-				other?.click();
+			// A touch screen keeps the system's own picker for drop-downs (select-menu.ts), so only elsewhere.
+			if (!document.body.classList.contains('is-touch')) {
+				// The deck drop-down: the app's menu under it, the chosen deck ticked and with the keyboard; a choice changes it.
+				const select = document.querySelector<HTMLSelectElement>('.pomo-fc-deck-select')!;
+				const before = select.value;
+				select.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
 				await sleep(30);
-				select.removeEventListener('change', onChange);
-				if (select.value === before || changed !== 1) problems.push(`choosing did not change it (value ${select.value}, ${changed} change events)`);
-				if (document.querySelector('.menu.mod-select')) problems.push('the list stayed open');
-				if (document.activeElement !== select) problems.push('the keyboard did not go back to the drop-down');
+				const menu = document.querySelector<HTMLElement>('.menu.mod-select');
+				const items = [...(menu?.querySelectorAll<HTMLElement>('.menu-item') ?? [])].map((i) => i.textContent);
+				const options = [...select.options].map((o) => o.text);
+				if (!menu) problems.push('no themed list opened');
+				else {
+					if (items.join('|') !== options.join('|')) problems.push(`list ${items.join('|')} is not the options ${options.join('|')}`);
+					const ticked = menu.querySelector('.menu-item.is-checked');
+					if (select.selectedIndex >= 0 ? document.activeElement !== ticked : document.activeElement !== menu.querySelector('.menu-item')) problems.push(`the chosen option does not have the keyboard (${document.activeElement?.className})`);
+					// Its place, not its box (which slides in from a little above).
+					const r = select.getBoundingClientRect(), left = parseFloat(menu.style.left), top = parseFloat(menu.style.top);
+					if (Math.abs(left - Math.max(4, r.left)) > 1 || top < r.bottom) problems.push(`the list (${left}, ${top}) is not under the drop-down (${r.left}, ${r.bottom})`);
+					let changed = 0;
+					const onChange = () => { changed++; };
+					select.addEventListener('change', onChange);
+					const other = [...menu.querySelectorAll<HTMLElement>('.menu-item')].find((i) => !i.hasClass('is-checked'));
+					other?.click();
+					await sleep(30);
+					select.removeEventListener('change', onChange);
+					if (select.value === before || changed !== 1) problems.push(`choosing did not change it (value ${select.value}, ${changed} change events)`);
+					if (document.querySelector('.menu.mod-select')) problems.push('the list stayed open');
+					if (document.activeElement !== select) problems.push('the keyboard did not go back to the drop-down');
+				}
+				// From the keyboard: ↓ opens it, Escape leaves it as it was.
+				select.focus();
+				const was = select.value;
+				select.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+				await sleep(30);
+				if (!document.querySelector('.menu.mod-select')) problems.push('↓ did not open the list');
+				window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+				await sleep(30);
+				if (document.querySelector('.menu.mod-select') || select.value !== was) problems.push('Escape did not close the list unchanged');
 			}
-			// From the keyboard: ↓ opens it, Escape leaves it as it was.
-			select.focus();
-			const was = select.value;
-			select.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
-			await sleep(30);
-			if (!document.querySelector('.menu.mod-select')) problems.push('↓ did not open the list');
-			window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
-			await sleep(30);
-			if (document.querySelector('.menu.mod-select') || select.value !== was) problems.push('Escape did not close the list unchanged');
 			// The arrows reach every control of the study view, the toolbar's too; → from Start goes to Skip; Space on a
 			// Start reached by the keyboard is Start's, not the card's (the answer stays hidden).
 			const scope = workspace.getLeavesOfType(type)[0]!.view.containerEl;
@@ -319,10 +323,12 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 			app.commands.executeCommandById('bluebook-citations:insert-table-of-authorities');
 			await sleep(100);
 			if (!view.editor.getValue().includes('## Table of Authorities')) problems.push('Table of Authorities was not inserted');
-			// Open US Letter Bluebook Page Preview.
-			app.commands.executeCommandById('bluebook-citations:page-preview');
-			await until(() => !!document.querySelector('.bb-pv-page'), 4000);
-			if (!document.querySelector('.bb-pv-page')) problems.push('Bluebook page preview did not render');
+			// Open US Letter Bluebook Page Preview (not on a narrow window, which has no room beside the note for it).
+			if (!isCompact()) {
+				app.commands.executeCommandById('bluebook-citations:page-preview');
+				await until(() => !!document.querySelector('.bb-pv-page'), 4000);
+				if (!document.querySelector('.bb-pv-page')) problems.push('Bluebook page preview did not render');
+			}
 			// Export Word (.docx) & HTML.
 			const plugin = app.plugins.getPlugin('bluebook-citations') as unknown as {
 				exportNoteDocx(f: TFile): Promise<string | null>;
@@ -435,7 +441,8 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 			const plannerLeaf = app.workspace.getLeavesOfType('daily-planner-view')[0];
 			const taskLink = [...document.querySelectorAll<HTMLElement>('.dp-tasks-card .dp-task-link')].find((l) => l.textContent?.startsWith('Smoke daily task'));
 			if (!taskLink) problems.push('no link for the daily task');
-			else {
+			// Looseleaf panes beside the planner need a wider window: a narrow one has one pane at a time.
+			else if (!isCompact()) {
 				taskLink.click();
 				await until(() => app.workspace.getActiveViewOfType(MarkdownView)?.editor.getLine(app.workspace.getActiveViewOfType(MarkdownView)!.editor.getCursor().line).includes('Smoke daily task') ?? false, 2000);
 				const mv = app.workspace.getActiveViewOfType(MarkdownView);
@@ -557,13 +564,15 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 				root.focus();
 				await key('ArrowDown', root);
 				if (!root.contains(at()) || at() === root) problems.push(`↓ from the planner went to ${at()?.className}`);
-				const todayBtn = scope.querySelector<HTMLElement>('[data-dp-key="today"]')!;
+				const todayBtn = scope.querySelector<HTMLElement>('[data-dp-key="today"]');
+				if (!todayBtn) { problems.push(`no Today button in the planner's pane${document.querySelector('[data-dp-key="today"]') ? ' (there is one elsewhere)' : ''}`); return problems.join('; '); }
 				const dayTitle = title();
 				todayBtn.focus();
 				await key('ArrowRight');
 				if (at()?.dataset.dpKey !== 'next' || title() !== dayTitle) problems.push(`→ from Today went to ${at()?.dataset.dpKey} (${title()})`);
 				await key('ArrowUp');
-				if (!at()?.classList.contains('workspace-tab-header')) problems.push(`↑ from the toolbar went to ${at()?.className}, not the tab`);
+				// To the tab, where there is a tab bar: a narrow window hides it.
+				if (!isCompact() && !at()?.classList.contains('workspace-tab-header')) problems.push(`↑ from the toolbar went to ${at()?.className}, not the tab`);
 			}
 
 			// The Daily plank, in the Jetty and pinned in a sidebar: the arrows reach every item, its calendar's buttons
@@ -574,6 +583,7 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 				const dayAfter = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); const n = new Date(y!, m! - 1, d! + 1); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; };
 				const plankChecks = async (where: string, body: HTMLElement) => {
 					const items = plankStops(body);
+					if (!items.length) { problems.push(`${where}: no controls shown`); return; }
 					const lost = unreachable(items, items[0]!);
 					if (lost.length) problems.push(`${where}: the arrows cannot reach ${lost.slice(0, 5).join(', ')}`);
 					const chips = [...body.querySelectorAll<HTMLElement>('.jetty-filter [data-jetty-item]')];
@@ -601,7 +611,8 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 				jettyUI?.close(true);
 				await sleep(80);
 				const sb = (app as unknown as { jettySidebars?: { pin(id: string, side: 'left' | 'right'): void; unpin(id: string): void } }).jettySidebars;
-				if (sb) {
+				// Sidebars belong on a wider window.
+				if (sb && !isCompact()) {
 					sb.pin('daily-planner:daily', 'right');
 					try {
 						await until(() => !!document.querySelector('.jetty-pinned-body .dp-mini-cal'), 2000);

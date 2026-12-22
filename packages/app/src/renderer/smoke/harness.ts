@@ -19,7 +19,8 @@ export type CheckResult = boolean | string | { skip: string };
  */
 export const WIDE_ONLY: [string, string][] = [
 	['hotkeys:', 'the hotkey editor is not on a phone'],
-	['AGLC4: insert footnote opens the footnote pane', 'a phone writes footnotes in the note itself'],
+	['AGLC4: Insert blank footnote opens the footnote pane', 'a phone writes footnotes in the note itself'],
+	['AGLC4: the page preview and Word export show embeds', 'the page preview needs a page\'s width beside the note'],
 	['AGLC4: page preview', 'the page preview needs a page\'s width beside the note'],
 	['AGLC4: the footnote pane is a strip', 'a phone writes footnotes in the note itself'],
 	['AGLC4: the footnote pane lets go', 'a phone writes footnotes in the note itself'],
@@ -38,9 +39,19 @@ export const WIDE_ONLY: [string, string][] = [
 	['settings controls share one column', 'on a phone a control goes below its words, full width'],
 	['tab menus:', 'the tab bar is hidden, and its pane items with it'],
 	['jetty sidebars:', 'sidebars belong on a wider window'],
+	['jetty: at the top it is readable width', 'on a phone the Jetty is a sheet from the bottom'],
+	['arrows from a note up to its Back and Forward, its tab', 'the tab bar is hidden'],
+	['menu key: Shift+F10', 'the tab bar is hidden, and a phone has no menu key'],
+	['tabs: ⌥← ⌥→ on a tab', 'the tab bar is hidden'],
+	['too many tabs to fit', 'the tab bar is hidden'],
+	['new tab: its choices are a row under the tabs', 'the tab bar is hidden'],
+	['a pane without the focus', 'one pane at a time'],
 ];
 
 export const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+
+/** A narrow window (a phone): one pane, no tab bar, and none of what COMPACT_HIDDEN leaves out (arranging planks, splits). */
+export const isCompact = () => document.body.classList.contains('is-compact');
 
 /**
  * A check that records what happens step by step (the checks written for SPLIT_PLAN.md): passes when `seen` is `want`.

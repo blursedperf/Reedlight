@@ -347,7 +347,8 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 		for (const c of ['is-compact', 'is-frameless', 'is-darwin']) body.classList.toggle(c, had.includes(c));
 		if (!strip || strip.height < 20) return `no strip at the top (${strip?.height ?? 'none'} px)`;
 		if (top < strip.bottom - 1) return `a note's header starts at ${top} px, under the strip (to ${strip.bottom} px)`;
-		return region === 'drag' || `the strip does not move the window (${region})`;
+		// Only a desktop window is moved by a strip (Electron's -webkit-app-region).
+		return Platform.isMobileApp || region === 'drag' || `the strip does not move the window (${region})`;
 	});
 
 	await check('long-press: a held finger opens the menu a right-click opens; a moving one does not; note text keeps the system\'s hold', async () => {

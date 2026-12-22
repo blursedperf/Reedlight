@@ -2,7 +2,7 @@
  * Smoke checks: the Jetty's planks, from the keyboard (docs/jetty/PLAN.md, Phase 4).
  */
 import { type App, MarkdownView, Menu, Platform, topModal, type WorkspaceLeaf } from '@reedlight/api';
-import { type CheckFn, press, pressJettyKey, sleep, splitCells, until } from './harness';
+import { type CheckFn, isCompact, press, pressJettyKey, sleep, splitCells, until } from './harness';
 import { genericPlanks } from '../jetty/planks-model';
 import { openFileIn } from '../jetty/providers';
 import { focusRow, jettyKit, type JettyUI, rowName, rowsText, titles, type } from './jetty-kit';
@@ -257,7 +257,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 			press('Enter');
 			await sleep(100);
 			const items = [...document.querySelectorAll('.menu .menu-item-title')].map((t) => t.textContent ?? '');
-			for (const want of ['Switch trove…', 'New trove…', 'Open the trove folder', 'Arrange planks…', 'Settings']) if (!items.includes(want)) problems.push(`the trove menu has no "${want}" (${items.join(', ')})`);
+			for (const want of ['Switch trove…', 'New trove…', 'Open the trove folder', ...(isCompact() ? [] : ['Arrange planks…']), 'Settings']) if (!items.includes(want)) problems.push(`the trove menu has no "${want}" (${items.join(', ')})`);
 			if (!items.some((t) => /^(Set up locking…|Lock now|Unlock…)$/.test(t))) problems.push('the trove menu has nothing for locking');
 			window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
 			await sleep(30);
@@ -988,13 +988,16 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 			await sleep(150);
 			workspace.setActiveLeaf(tabs.children[0]!, { focus: false });
 			await sleep(300);
+			// Bringing the first tab forward scrolls the pages smoothly: wait until they are still (WebKit takes longer).
+			let last = -1;
+			await until(() => { const now = tabs.contentEl.scrollLeft; const still = now === last; last = now; return still; }, 2000);
 			const folded = tabs.children[tabs.children.length - 1]!;
 			const x = folded.containerEl.querySelector<HTMLElement>('.workspace-leaf-spine-close')!;
 			const before = tabs.contentEl.scrollLeft;
 			const active = workspace.activeLeaf;
 			x.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
 			await sleep(50);
-			if (workspace.activeLeaf !== active || Math.abs(tabs.contentEl.scrollLeft - before) > 1) problems.push('pressing a folded tab\'s close button brought the tab forward');
+			if (workspace.activeLeaf !== active || Math.abs(tabs.contentEl.scrollLeft - before) > 1) problems.push(`pressing a folded tab's close button brought the tab forward (${workspace.activeLeaf !== active ? 'it became the active tab' : `the pages scrolled ${Math.round(before)} → ${Math.round(tabs.contentEl.scrollLeft)}`})`);
 			x.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, button: 0 }));
 			x.click();
 			await sleep(150);
@@ -1049,17 +1052,23 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		press('1', { mod: true });
 		await sleep(100);
 		const sections = [...document.querySelectorAll('.jetty-plank .jetty-section-title')].map((e) => e.firstChild?.textContent);
+		// Closed to begin with: an earlier check may have left it open.
+		const wasOpen = focusRow('Folder')?.getAttribute('aria-expanded') === 'true';
+		if (wasOpen) { press('Enter'); await until(() => !rowsText().includes('Inside'), 1000); }
 		const folder = focusRow('Folder');
+		const focused = document.activeElement === folder;
 		press('Enter');
 		await sleep(80);
-		const expanded = rowsText().includes('Inside');
+		const expanded = await until(() => rowsText().includes('Inside'), 1000);
+		const now = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-folder')].find((r) => r.querySelector('.jetty-option-title')?.textContent === 'Folder');
+		const after = expanded ? '' : ` (the keyboard was ${focused ? 'on the folder' : `on ${(document.activeElement as HTMLElement | null)?.className}`}; it is ${now ? `aria-expanded=${now.getAttribute('aria-expanded')}` : 'gone'}; the keyboard now on ${(document.activeElement as HTMLElement | null)?.className}; it was ${wasOpen ? 'open' : 'closed'} at the start)`;
 		press('Escape'); press('Escape');
 		commands.executeCommandById('app:archive-note', { file: brief });
 		await sleep(150);
 		const archived = !!vault.getFileByPath('Archive/Brief test.md');
 		const pinFollowed = (app.config.pinnedNotes ?? []).includes('Archive/Brief test.md');
 		commands.executeCommandById('app:toggle-pin-note', { file: vault.getFileByPath('Archive/Brief test.md')! });
-		return (sections.includes('Pinned') && !!folder && expanded && archived && pinFollowed) || `sections=${sections.join('|')} folder=${!!folder} expanded=${expanded} archived=${archived} pin=${pinFollowed}`;
+		return (sections.includes('Pinned') && !!folder && expanded && archived && pinFollowed) || `sections=${sections.join('|')} folder=${!!folder} expanded=${expanded}${after} archived=${archived} pin=${pinFollowed}`;
 	});
 
 	await check('export as Markdown or HTML: in the file menu; asks first and redacts', async () => {

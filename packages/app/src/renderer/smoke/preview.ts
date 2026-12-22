@@ -423,6 +423,8 @@ export async function previewChecks(app: App, check: CheckFn): Promise<void> {
 			pop()!.querySelector<HTMLElement>('.hover-popover-edit')?.click();
 			if (!(await until(() => !!editor(), 2000))) problems.push('Edit did not put the note in the popup');
 			else {
+				// The editor shows while the note is still opening; its pane is made active once it has opened.
+				await until(() => !!workspace.activeLeaf && workspace.floatingLeaves.has(workspace.activeLeaf), 2000);
 				const floating = workspace.activeLeaf;
 				if (!floating || !workspace.floatingLeaves.has(floating)) problems.push('the popup\'s pane is not the active one');
 				const cm = (floating!.view as MarkdownView).editor.cm;

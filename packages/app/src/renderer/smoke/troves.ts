@@ -1,6 +1,6 @@
 /** Smoke checks: troves: the Jetty key, switching, refreshing, and trove templates. */
 import { type App, defaultJettyKey, formatHotkey, type HostBridge, Platform } from '@reedlight/api';
-import { type CheckFn, pressJettyKey, sameJSON, sleep, until } from './harness';
+import { type CheckFn, isCompact, pressJettyKey, sameJSON, sleep, until } from './harness';
 import { jettyKeyProblem, setJettyKey } from '../core';
 import { createFromTemplate, createTrove, loadTemplates, removeTemplate, saveTemplate } from '../troves';
 
@@ -59,20 +59,24 @@ export async function troveChecks(app: App, check: CheckFn): Promise<void> {
 		const menu = document.querySelector<HTMLElement>('.menu');
 		const items = [...document.querySelectorAll<HTMLElement>('.menu .menu-item')];
 		const itemTitles = items.map((i) => i.querySelector('.menu-item-title')?.textContent ?? '');
-		const menuMissing = ['Switch trove…', 'New trove…', 'Open the trove folder', 'Arrange planks…', 'Settings'].filter((w) => !itemTitles.includes(w));
+		// Planks are arranged on a wider window: a narrow one leaves Arrange planks out.
+		const menuMissing = ['Switch trove…', 'New trove…', 'Open the trove folder', ...(isCompact() ? [] : ['Arrange planks…']), 'Settings'].filter((w) => !itemTitles.includes(w));
 		if (!menu || menuMissing.length) { document.querySelectorAll('.menu').forEach((m) => m.remove()); return `the trove menu lacks ${menuMissing.join(', ')}`; }
-		if (menu.getBoundingClientRect().bottom > bar.getBoundingClientRect().top + 1) { document.querySelectorAll('.menu').forEach((m) => m.remove()); return 'the trove menu covers the status bar'; }
+		// Above the status bar; on a phone menus are a sheet along the bottom instead (Menu, mod-sheet).
+		if (!menu.classList.contains('mod-sheet') && menu.getBoundingClientRect().bottom > bar.getBoundingClientRect().top + 1) { document.querySelectorAll('.menu').forEach((m) => m.remove()); return 'the trove menu covers the status bar'; }
 		items[itemTitles.indexOf('Switch trove…')]!.click();
 		document.querySelectorAll('.menu').forEach((m) => m.remove());
 		const text = () => document.querySelector('.jetty')?.textContent ?? '';
 		const shown = await until(() => app.jettyOpen && text().includes('Open example trove'), 3000);
-		const want = ['Switch trove', 'This trove', 'Open folder as trove', 'New trove', 'Open example trove', 'Refresh trove'];
+		// Refresh trove only where the host can nudge its sync (desktop; not iOS, where iCloud brings changes itself).
+		const want = ['Switch trove', 'This trove', 'Open folder as trove', 'New trove', 'Open example trove', ...(app.host.app.refreshVault ? ['Refresh trove'] : [])];
 		const missing = want.filter((w) => !text().includes(w));
 		(app as unknown as { jettyUI?: { close(hide?: boolean): void } }).jettyUI?.close(true);
 		return (shown && missing.length === 0) || `missing: ${missing.join(', ')}`;
 	});
 	await check('refresh trove: soft nudge and rescan check files and refuse unknown paths', async () => {
-		const res = await app.host.app.refreshVault?.();
+		if (!app.host.app.refreshVault) return { skip: 'the host does not refresh troves' };
+		const res = await app.host.app.refreshVault();
 		if (!res || !res.ok || res.filesChecked < 3 || res.failed !== 0) return `unexpected refreshVault result: ${JSON.stringify(res)}`;
 		const bad = await app.host.app.refreshVault?.('/nonexistent-trove-path-check');
 		if (!bad || bad.ok) return `unknown path was not refused: ${JSON.stringify(bad)}`;

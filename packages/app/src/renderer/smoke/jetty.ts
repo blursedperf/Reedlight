@@ -1,6 +1,6 @@
 /** Smoke checks: the Jetty, used only from the keyboard (docs/jetty/PLAN.md, Phase 2). */
 import { type App, defaultJettyKey, formatHotkey, MarkdownView, Platform } from '@reedlight/api';
-import { type CheckFn, press, pressJettyKey, sameSteps, sleep, until } from './harness';
+import { type CheckFn, isCompact, press, pressJettyKey, sameSteps, sleep, until } from './harness';
 import { focusRow, input, jettyKit, rowsText, titles, type } from './jetty-kit';
 import { databaseChecks } from './database';
 import { studyCitationAndPlannerChecks, tasksAndOutlineChecks } from './jetty-plugins';
@@ -742,7 +742,8 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await type('?');
 		const groups = [...document.querySelectorAll('.jetty-group')].map((g) => g.getAttribute('aria-label'));
 		const jettyKeys = titles().includes('Open to the right');
-		const split = [...document.querySelectorAll('.jetty-option')].some((o) => o.textContent?.includes('Split right') && /\\/.test(o.querySelector('.jetty-option-hint')?.textContent ?? ''));
+		// Splitting is for a wider window: a narrow one does not list it.
+		const split = isCompact() || [...document.querySelectorAll('.jetty-option')].some((o) => o.textContent?.includes('Split right') && /\\/.test(o.querySelector('.jetty-option-hint')?.textContent ?? ''));
 		press('Escape'); press('Escape');
 		return (groups[0] === 'In the Jetty' && groups[1] === 'In Trove' && groups[2] === 'Prefixes' && groups.includes('Layout') && jettyKeys && split) || `groups=${groups.join('|')} keys=${jettyKeys} split=${split}`;
 	});
@@ -812,7 +813,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 
 	// What the Jetty shows, as text: results or plank, the search, the prefix, the groups, the first rows, the chosen row
 	// and where the keyboard is. The two checks below record it step by step, as it is now (SPLIT_PLAN.md, step 0).
-	const jettyShows = (withRows = true) => {
+	const jettyShows = (withRows = true, rowCount = 3) => {
 		const results = document.querySelector<HTMLElement>('.jetty-results')!;
 		const plank = document.querySelector<HTMLElement>('.jetty-plank')!;
 		const where = !ui()?.isOpen ? 'closed' : !results.hasAttribute('hidden') ? 'results' : !plank.hasAttribute('hidden') ? 'plank' : 'nothing';
@@ -822,7 +823,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const chosen = rowsShown ? results.querySelector('.jetty-option.is-selected .jetty-option-title')?.textContent ?? '' : '';
 		const at = document.activeElement;
 		const keys = at === input() ? 'input' : at?.closest('.jetty-plank') ? 'plank' : at?.closest('.jetty-results') ? 'results' : at?.closest('.jetty') ? 'jetty' : 'outside';
-		const rows = rowsShown ? [...results.querySelectorAll('.jetty-option-title')].map((e) => e.textContent).slice(0, 3).join('|') : '';
+		const rows = rowsShown ? [...results.querySelectorAll('.jetty-option-title')].map((e) => e.textContent).slice(0, rowCount).join('|') : '';
 		return `${where} q="${input().value}" prefix="${document.querySelector('.jetty-prefix')?.textContent ?? ''}" groups=${groups} rows=${rows} chosen=${chosen} keys=${keys}`;
 	};
 	const menuItems = () => [...document.querySelectorAll<HTMLElement>('.menu .menu-item')];
@@ -837,7 +838,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		};
 		const j = ui() as unknown as ListUI;
 		const seen: string[] = [];
-		const step = async (what: string, ms = 60, withRows = true) => { await sleep(ms); seen.push(`${what}: ${jettyShows(withRows)}`); };
+		const step = async (what: string, ms = 60, withRows = true, rowCount = 3) => { await sleep(ms); seen.push(`${what}: ${jettyShows(withRows, rowCount)}`); };
 		j.close(true);
 		j.open({ plank: 'core:outline' });
 		await step('plank');
@@ -851,9 +852,10 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await step('back from actions');
 		await type('e');
 		[...document.querySelectorAll<HTMLElement>('.jetty-option.is-more')][0]?.click();
-		await step('a whole group');
+		// Two rows: after them, "e" finds whichever notes earlier checks happened to leave.
+		await step('a whole group', 60, true, 2);
 		press('Escape');
-		await step('back from the group');
+		await step('back from the group', 60, true, 2);
 		j.showList('Smoke list', [{ id: 'smoke:one', type: 'Smoke', title: 'One', open: () => undefined }, { id: 'smoke:two', type: 'Smoke', title: 'Two', open: () => undefined }]);
 		await step('a list');
 		await type('tw');
@@ -886,8 +888,8 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			"actions: results q=\"\" prefix=\"All\" groups=Actions for Renamed note rows=Open|Open to the right|Open below chosen=Open keys=input",
 			"actions filtered: results q=\"right\" prefix=\"All\" groups=Actions for Renamed note rows=Open to the right chosen=Open to the right keys=input",
 			"back from actions: results q=\"renamed\" prefix=\"All\" groups=Notes,Settings,New note rows=Renamed note|Welcome|Embeds chosen=Renamed note keys=input",
-			"a whole group: results q=\"e\" prefix=\"Notes\" groups=Notes rows=Welcome|AGLC4 example essay|Idle panes chosen=Welcome keys=input",
-			"back from the group: results q=\"e\" prefix=\"All\" groups=Notes,Folders,Commands rows=Welcome|AGLC4 example essay|Idle panes chosen=Welcome keys=input",
+			"a whole group: results q=\"e\" prefix=\"Notes\" groups=Notes rows=Welcome|AGLC4 example essay chosen=Welcome keys=input",
+			"back from the group: results q=\"e\" prefix=\"All\" groups=Notes,Folders,Commands rows=Welcome|AGLC4 example essay chosen=Welcome keys=input",
 			"a list: results q=\"\" prefix=\"Smoke list\" groups=Smoke list rows=One|Two chosen=One keys=input",
 			"the list searched: results q=\"tw\" prefix=\"Smoke list\" groups=Smoke list rows=Two chosen=Two keys=input",
 			"Esc in the list: results q=\"\" prefix=\"Smoke list\" groups=Smoke list rows=One|Two chosen=One keys=input",

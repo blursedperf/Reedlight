@@ -48,10 +48,19 @@ final class SmokeRun {
 
 	/** A console message from the page (ConsoleRelay). */
 	func console(_ level: String, _ text: String) {
-		if level == "error" || level == "uncaught" || level == "unhandled" { consoleErrors.append(text) }
+		if (level == "error" || level == "uncaught" || level == "unhandled") && !Self.harmless(text) { consoleErrors.append(text) }
 		if text.contains(Self.privateMarker) || text.contains("Folder/Inside") { leaks += 1 }
 	}
 	private(set) var leaks = 0
+
+	/**
+	 * Errors the browser raises that are not the page's: a ResizeObserver whose callback changes sizes has the rest of
+	 * its notifications moved to the next frame, which WebKit reports as an uncaught error. Chromium raises the same and
+	 * does not log it, so the desktop smoke run never sees it either.
+	 */
+	static func harmless(_ text: String) -> Bool {
+		text.hasPrefix("ResizeObserver loop completed with undelivered notifications")
+	}
 
 	/** The page's report: native adds the console errors, refused navigations and log leaks. */
 	func pageReported(_ page: Any) {

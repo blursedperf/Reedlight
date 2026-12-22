@@ -1,6 +1,6 @@
 /** Smoke checks: the keyboard reaches everything a click does. */
 import { type App, MarkdownView } from '@reedlight/api';
-import { type CheckFn, sleep, until } from './harness';
+import { type CheckFn, isCompact, sleep, until } from './harness';
 
 /** What a click works on: buttons and tabs, resize edges, clickable icons and status bar items. */
 const CLICKABLE = [
@@ -67,18 +67,21 @@ export async function keyboardChecks(app: App, check: CheckFn): Promise<void> {
 
 	await check('keyboard: the arrows resize panes and the Jetty; the status bar takes the keyboard', async () => {
 		const problems: string[] = [];
-		const first = workspace.activeLeaf!;
-		const second = await workspace.duplicateLeaf(first, 'vertical');
-		await sleep(150);
-		const handle = document.querySelector<HTMLElement>('.workspace-split.mod-root > .workspace-leaf-resize-handle');
-		const width = () => first.parent?.containerEl.getBoundingClientRect().width ?? 0;
-		const before = width();
-		if (handle?.tabIndex !== 0) problems.push('a pane divider is not a Tab stop');
-		key(handle, 'ArrowRight', { shiftKey: true });
-		await sleep(80);
-		if (!(width() > before + 20)) problems.push(`⇧→ on the divider: ${Math.round(before)} → ${Math.round(width())}px`);
-		second.detach();
-		await sleep(80);
+		// Pane dividers: a narrow window shows one pane at a time.
+		if (!isCompact()) {
+			const first = workspace.activeLeaf!;
+			const second = await workspace.duplicateLeaf(first, 'vertical');
+			await sleep(150);
+			const handle = document.querySelector<HTMLElement>('.workspace-split.mod-root > .workspace-leaf-resize-handle');
+			const width = () => first.parent?.containerEl.getBoundingClientRect().width ?? 0;
+			const before = width();
+			if (handle?.tabIndex !== 0) problems.push('a pane divider is not a Tab stop');
+			key(handle, 'ArrowRight', { shiftKey: true });
+			await sleep(80);
+			if (!(width() > before + 20)) problems.push(`⇧→ on the divider: ${Math.round(before)} → ${Math.round(width())}px`);
+			second.detach();
+			await sleep(80);
+		}
 		const d = (app as unknown as { jettyUI?: { open(): void; close(hide?: boolean): void } }).jettyUI!;
 		d.open();
 		await sleep(150);
