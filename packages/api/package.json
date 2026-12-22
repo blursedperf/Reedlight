@@ -1,6 +1,6 @@
 {
   "name": "@reedlight/api",
-  "version": "2.8.1",
+  "version": "2.9.0",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",

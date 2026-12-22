@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.9.0
 
 - **Start the day in the planner.** Daily Planner's new *Open when the trove opens* setting opens today's daily note,
   the planner, or both, beside the tabs you had open; with both, the note has the keyboard.
