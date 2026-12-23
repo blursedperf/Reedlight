@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.10.0
+
 - **Drawing time blocks on the iPhone.** In the Daily Planner, a swipe down the hours now scrolls them, and holding a
   finger still for a moment, then dragging, draws a time block, as in a calendar. A touch the system takes over part
   way draws nothing, where it used to leave a block. Tapping an hour or drawing a block fills in the times without
