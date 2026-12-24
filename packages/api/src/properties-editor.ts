@@ -167,9 +167,11 @@ class PropertiesWidget extends WidgetType {
 
 	toDOM(view: EditorView): HTMLElement {
 		const collapsed = collapsedViews.get(view) ?? false;
-		// An empty block (---, ---) takes no room until a property is added to it (newRow shows it).
+		// An empty block (---, ---), as removing the last property leaves, looks like a note without properties: the
+		// button that adds the first, until it is pressed (newRow shows the table).
 		const empty = this.entries.length === 0 && pendingFocus?.part !== 'add';
 		const box = createDiv({ cls: `metadata-container cm-properties${collapsed ? ' is-collapsed' : ''}${empty ? ' is-empty' : ''}`, attr: { role: 'group', 'aria-label': 'Properties' } });
+		if (this.entries.length === 0) box.appendChild(firstPropertyButton(view));
 		const head = box.createDiv({ cls: 'metadata-header' });
 		const toggle = head.createEl('button', {
 			cls: 'metadata-toggle',
@@ -438,6 +440,13 @@ class PropertiesWidget extends WidgetType {
 		const valueCell = row.createDiv({ cls: 'metadata-property-value' });
 		let done = false;
 		let choosing = false;
+		/** Nothing was named: the row goes, and a note still without properties shows its first button again. */
+		const cancel = () => {
+			done = true;
+			const box = rows.closest('.cm-properties');
+			row.remove();
+			if (this.entries.length === 0) box?.addClass('is-empty');
+		};
 		const add = (key: string, type: PropertyType) => {
 			done = true;
 			pendingFocus = { key, part: 'value' };
@@ -490,7 +499,7 @@ class PropertiesWidget extends WidgetType {
 		const commit = () => {
 			if (done || choosing) return;
 			const key = keyInput.value.trim();
-			if (!key) { done = true; row.remove(); return; }
+			if (!key) { cancel(); return; }
 			if (this.entries.some(([k]) => k === key)) { keyInput.addClass('is-invalid'); return; }
 			// A name other notes use keeps its kind; a new one asks.
 			const known = this.source?.kind?.(key) ?? chosenTypes.get(key) ?? this.source?.keys().find((k) => k.key === key)?.type;
@@ -501,11 +510,11 @@ class PropertiesWidget extends WidgetType {
 		keyInput.addEventListener('keydown', (e) => {
 			if (choosing) return;
 			if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); commit(); }
-			else if (e.key === 'Escape') { done = true; row.remove(); view.focus(); }
+			else if (e.key === 'Escape') { cancel(); view.focus(); }
 		});
 		keyInput.addEventListener('blur', (e) => {
 			if (choosing || row.contains(e.relatedTarget as Node | null)) return;
-			if (!keyInput.value.trim()) { done = true; row.remove(); } else commit();
+			if (!keyInput.value.trim()) cancel(); else commit();
 		});
 		keyInput.focus();
 	}
@@ -685,16 +694,22 @@ const stepOverProperties = EditorState.transactionFilter.of((tr) => {
 	return { selection: EditorSelection.cursor(to), scrollIntoView: true, effects: tr.effects, userEvent: 'select' };
 });
 
+/** "+ Add property", for a note that has none. */
+function firstPropertyButton(view: EditorView): HTMLElement {
+	const button = createEl('button', { cls: 'cm-add-property', attr: { type: 'button', title: 'Add a property to this note' } });
+	setIcon(button.createSpan({ cls: 'cm-add-property-icon' }), 'plus');
+	button.createSpan({ text: 'Add property' });
+	button.addEventListener('click', () => addProperty(view));
+	topControlKeys(view, button);
+	return button;
+}
+
 /** The button that adds a note's first property, under its title. */
 class AddPropertyWidget extends WidgetType {
 	override eq(other: WidgetType): boolean { return other instanceof AddPropertyWidget; }
 	toDOM(view: EditorView): HTMLElement {
 		const wrap = createDiv({ cls: 'cm-add-property-wrap' });
-		const button = wrap.createEl('button', { cls: 'cm-add-property', attr: { type: 'button', title: 'Add a property to this note' } });
-		setIcon(button.createSpan({ cls: 'cm-add-property-icon' }), 'plus');
-		button.createSpan({ text: 'Add property' });
-		button.addEventListener('click', () => addProperty(view));
-		topControlKeys(view, button);
+		wrap.appendChild(firstPropertyButton(view));
 		return wrap;
 	}
 	override get estimatedHeight(): number { return 28; }
@@ -812,10 +827,12 @@ export function addProperty(view: EditorView): void {
 	if (button) { button.click(); return; }
 	const range = frontmatterRange(view.state);
 	pendingFocus = { part: 'add' };
-	// The cursor goes below the block, so the table (not the YAML) shows.
+	// The cursor goes below the block, so the table (not the YAML) shows. From far down a note the table is not drawn
+	// until it is scrolled to.
+	const effects = EditorView.scrollIntoView(0);
 	if (!range) {
-		view.dispatch({ changes: { from: 0, insert: '---\n---\n' }, selection: { anchor: view.state.selection.main.head + 8 }, userEvent: 'input.property' });
+		view.dispatch({ changes: { from: 0, insert: '---\n---\n' }, selection: { anchor: view.state.selection.main.head + 8 }, effects, userEvent: 'input.property' });
 	} else {
-		view.dispatch({ selection: { anchor: Math.min(view.state.doc.length, range.to + 1) } });
+		view.dispatch({ selection: { anchor: Math.min(view.state.doc.length, range.to + 1) }, effects });
 	}
 }
