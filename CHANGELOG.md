@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.10.1
+
 - **Add property stays when the last property is removed.** Deleting every property of a note took **+ Add property**
   away with them. It now shows under the title again, as in a note that never had any.
 - **Add property in the / menu.** Type **/property** anywhere in a note to add a property to it: the name is ready to
