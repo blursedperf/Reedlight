@@ -177,7 +177,7 @@ export async function runExampleCheck(app: App): Promise<void> {
 		await until(() => !!view.containerEl.querySelector('.database-table'), 4000);
 		await shot('assignments');
 		if (!view.containerEl.querySelector('.database-table')) return 'no table';
-		[...view.containerEl.querySelectorAll<HTMLElement>('.database-view-tab')].find((t) => t.textContent === 'Board')?.click();
+		[...view.containerEl.querySelectorAll<HTMLElement>('.database-toolbar .segment')].find((t) => t.textContent === 'Board')?.click();
 		await until(() => !!view.containerEl.querySelector('.database-board'), 3000);
 		await shot('assignments-board');
 		const cols = [...view.containerEl.querySelectorAll('.database-board-column')].map((c) => `${c.querySelector('.database-board-title')?.textContent}:${c.querySelectorAll('.database-card').length}`).join('|');
@@ -287,7 +287,7 @@ export async function runExampleCheck(app: App): Promise<void> {
 		const ok = await until(() => !!app.statusBarEl.querySelector('.bb-status-err'), 5000);
 		await shot('bluebook-memo');
 		await open('Law/Negligence essay.md');
-		const left = await until(() => !!app.statusBarEl.querySelector('.bb-status-off'), 3000);
+		const left = await until(() => !!app.statusBarEl.querySelector('.bb-status-is-off'), 3000);
 		if (!ok) return 'no Bluebook error counted in the status bar';
 		return left ? true : 'Bluebook checks the AGLC4 essay';
 	});
