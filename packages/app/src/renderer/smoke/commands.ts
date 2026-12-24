@@ -137,6 +137,23 @@ export async function commandChecks(app: App, check: CheckFn): Promise<void> {
 		await key('Enter');
 		if (!view.editor.getValue().startsWith('Notes\n\n## Facts\n\n\n\n## Issues')) problems.push(`case brief: ${JSON.stringify(view.editor.getValue().slice(0, 40))}`);
 		if (view.editor.getCursor().line !== 4) problems.push(`case brief cursor on line ${view.editor.getCursor().line}`);
+		// /property from the foot of a long note, with and without properties: the name field at the top, "/property" gone.
+		const long = Array.from({ length: 300 }, (_, i) => `Line ${i}`).join('\n');
+		for (const top of ['', '---\n---\n', '---\ncourse: Torts\n---\n']) {
+			await reset(`${top}${long}\n`);
+			cm.focus();
+			cm.scrollDOM.scrollTop = cm.scrollDOM.scrollHeight;
+			await sleep(100);
+			await type('/property');
+			await until(() => selected() === 'Add property', 2000);
+			await key('Enter');
+			const field = () => view.contentEl.querySelector<HTMLInputElement>('.metadata-property.is-new input');
+			await until(() => !!field() && document.activeElement === field(), 2000);
+			if (!field() || document.activeElement !== field()) problems.push(`/property opened no name field (${JSON.stringify(top)})`);
+			if (view.editor.getValue() !== `${top || '---\n---\n'}${long}\n`) problems.push(`/property left ${JSON.stringify(view.editor.getValue().slice(-20))}`);
+			field()?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+			await sleep(60);
+		}
 		// Ranking: names starting with what was typed first, in the menu's order; then aliases; nothing for nonsense.
 		const names = () => items().map((e) => e.querySelector('.suggestion-content')?.textContent ?? '');
 		await reset('');
