@@ -185,7 +185,7 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		await vault.delete(headed);
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('properties: dates read "1 Dec 2026", checkboxes in Reading view, an empty block takes no room', async () => {
+	await check('properties: dates read "1 Dec 2026", checkboxes in Reading view, an empty block shows only Add property', async () => {
 		const problems: string[] = [];
 		const note = await vault.create('Props look.md', '---\ndue: 2026-12-01\ndone: true\n---\n\nBody\n');
 		const empty = await vault.create('Props empty.md', '---\n---\n\nBody\n');
@@ -205,7 +205,25 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		await leaf.openFile(empty);
 		await sleep(150);
 		const hidden = view.contentEl.querySelector<HTMLElement>('.cm-properties');
-		if (!hidden?.hasClass('is-empty') || hidden.offsetHeight !== 0) problems.push('the empty block takes room');
+		const shown = (sel: string) => [...view.contentEl.querySelectorAll<HTMLElement>(sel)].filter((e) => e.offsetHeight > 0).length;
+		if (!hidden?.hasClass('is-empty') || shown('.cm-add-property') !== 1 || shown('.metadata-header, .metadata-add-row')) problems.push('the empty block does not show Add property alone');
+		// Pressed, then left with Esc: a name field, then the button again.
+		view.contentEl.querySelector<HTMLElement>('.cm-add-property')?.click();
+		await sleep(80);
+		const field = view.contentEl.querySelector<HTMLInputElement>('.metadata-property.is-new input');
+		if (!field || document.activeElement !== field || shown('.cm-add-property')) problems.push('Add property in an empty block opened no name field');
+		field?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+		await sleep(80);
+		if (shown('.cm-add-property') !== 1 || shown('.metadata-header')) problems.push('Esc in the first name field did not bring Add property back');
+		// Removing the only property leaves the button.
+		view.editor.setValue('---\ncourse: Torts\n---\nBody\n');
+		view.editor.setCursor({ line: 3, ch: 0 });
+		await until(() => shown('.metadata-property[data-key="course"]') === 1, 2000);
+		const name = view.contentEl.querySelector<HTMLElement>('.metadata-property[data-key="course"] .metadata-property-key');
+		name?.focus();
+		name?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true, cancelable: true }));
+		await sleep(120);
+		if (view.editor.getValue().includes('course') || shown('.cm-add-property') !== 1) problems.push('no Add property once the last property is removed');
 		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
 		await vault.delete(note);
 		await vault.delete(empty);

@@ -216,8 +216,9 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 /* The heading's </> shows while the box is pointed at or being edited (always on touch screens). */
 .cm-properties .metadata-header-actions { opacity: 0; }
 .cm-properties:is(:hover, :focus-within) .metadata-header-actions, .is-touch .cm-properties .metadata-header-actions { opacity: 1; }
-/* An empty block (---, ---) takes no room until a property is added. */
-.metadata-container.cm-properties.is-empty { display: none; }
+/* An empty block (---, ---) shows only the "+ Add property" of a note without properties, until one is being added. */
+.metadata-container.cm-properties.is-empty { margin: 0; padding: 0 0 var(--space-2); border: none; background: none; overflow: visible; }
+.cm-properties.is-empty > :not(.cm-add-property), .cm-properties:not(.is-empty) > .cm-add-property { display: none; }
 /* A date reads "1 Dec 2026"; the date field takes its place while it is being edited (it lies over the text, unseen,
    so a click on the text edits it). */
 .cm-properties .metadata-property-value.mod-date:has(.metadata-date-text):not(:focus-within) input[type="date"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }

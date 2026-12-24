@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Add property stays when the last property is removed.** Deleting every property of a note took **+ Add property**
+  away with them. It now shows under the title again, as in a note that never had any.
+
 ## v2.10.0
 
 - **Drawing time blocks on the iPhone.** In the Daily Planner, a swipe down the hours now scrolls them, and holding a
