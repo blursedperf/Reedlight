@@ -177,6 +177,10 @@ export const SLASH_ITEMS: SlashItem[] = [
 			editor.setCursor({ line: editor.lineCount() - 1, ch: `[^${n}]: `.length });
 		},
 	},
+	{
+		id: 'property', name: 'Add property', icon: 'list-plus', aliases: ['property', 'properties', 'yaml', 'frontmatter', 'metadata'], hint: 'Name and value', kind: 'inline',
+		run: (app) => app.commands.executeCommandById('editor:add-property'),
+	},
 	{ id: 'highlight', name: 'Highlight', icon: 'highlighter', aliases: ['mark'], hint: '==', kind: 'inline', text: () => `==${CURSOR}==` },
 	{ id: 'comment', name: 'Comment (hidden when reading)', icon: 'message-square', aliases: ['note to self', 'private'], hint: '%%', kind: 'inline', text: () => `%% ${CURSOR} %%` },
 	{ id: 'date', name: "Today's date", icon: 'calendar', aliases: ['today', 'now'], hint: today(), kind: 'inline', text: () => today() },

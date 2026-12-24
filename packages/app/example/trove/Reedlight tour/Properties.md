@@ -23,7 +23,7 @@ The rows above are this note's **properties**, one of each kind:
 | `due`, `reviewed` | Date | A date picker; the date is shown in your format |
 
 - The icon before a name is its kind: click it to choose another. The choice holds for that name in every note, and is kept in `.reedlight/types.json`.
-- **⌘;** or **+ Add property** (under the table) adds one. A name no note uses yet asks its kind, with a guess from its name.
+- **⌘;** or **+ Add property** (under the table) adds one, and so does `/property` in the text. A name no note uses yet asks its kind, with a guess from its name.
 - **↑ ↓** move through the properties and **← →** between a name and its value. Above the first is the Properties heading: **Enter** there folds them. **Enter** edits, **Enter** again saves and lets you move on; **Esc** puts it back.
 - **Delete** or **Backspace** on a property you've moved to removes it; **⌘Z** (Ctrl+Z) brings it back.
 - **←** from a name reaches its kind's icon: **Enter** opens the menu to choose another kind.

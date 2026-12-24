@@ -57,6 +57,7 @@ Enter. It does not open inside a word (`and/or`), after `/ ` or in code.
 | Code block, Divider | On lines of their own |
 | Link to a note, Embed a recording, PDF or picture | `[[` or `![[`, with name completion |
 | Footnote | The AGLC4 plugin's footnote (or a plain `[^n]`) |
+| Add property | A new property at the top of the note, its name ready to type (as Mod+;) |
 | Highlight, Comment, Today's date | At the cursor |
 | Timestamp in the recording | When a recording is playing (as Alt+T) |
 | Case brief, IRAC answer | The headings of the scaffold, the cursor under the first |
