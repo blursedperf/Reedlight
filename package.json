@@ -29,7 +29,7 @@
     "@types/markdown-it-footnote": "^3.0.4",
     "@types/node": "^26.6.11",
     "@types/nspell": "^2.1.6",
-    "electron": "^45.7.0",
+    "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
     "jszip": "^3.10.2",
