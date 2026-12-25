@@ -25,9 +25,10 @@ anything written into them:
 
 - **Sync.** If a trove is in iCloud Drive, Dropbox, OneDrive or a Syncthing folder, whatever is saved in it goes
   wherever that service sends it, including to anyone the folder is shared with.
-- **Plugins you trust.** A plugin kept in a trove runs only once you trust that trove on your device. Once it runs, it
-  can read every note in the trove and what you copy to the clipboard, and it can write into the trove; with syncing,
-  what it writes leaves with the trove. So trust a trove's plugins only if you made the trove or trust whoever did.
+- **Plugins you add.** By default only Reedlight's built-in plugins run. A plugin kept in a trove runs only if you turn off
+  [restricted mode](./plugins#restricted-mode) and approve it, and has to be approved again if it changes. Once it runs, it
+  can read every note in the trove, including locked ones while they are unlocked, and what you copy to the clipboard,
+  and it can write into the trove; with syncing, what it writes leaves with the trove. So approve a plugin only if you wrote it or trust whoever did.
   Reedlight's built-in plugins are part of Reedlight and checked like the rest of it.
 
 ## How it is checked

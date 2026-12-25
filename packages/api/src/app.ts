@@ -14,8 +14,8 @@ import { MediaPlayers } from './media';
 import { Positions } from './positions';
 import type { TFile } from './files';
 import { SettingsModal } from './settings-modal';
-import { Modal, Notice, topModal } from './ui';
-import { addChoices, ask } from './confirm';
+import { Notice, topModal } from './ui';
+import { ask } from './confirm';
 import { Platform } from './util';
 import { Vault } from './vault';
 import { EXAMPLE_MARKER_FILE, fillExampleDates, fillExamplePath, hasExampleDates, hasExamplePathDates } from './example-dates';
@@ -264,32 +264,6 @@ export class Commands {
 }
 
 /**
- * Asked when a trove that is not trusted on this device turns on plugins kept in it: they are programs from whoever
- * made the trove. "Keep them off" (the default) runs nothing and asks again the next time the trove is opened.
- */
-class TrovePluginsModal extends Modal {
-	constructor(app: App) {
-		super(app);
-		this.setTitle('Turn on this trove\'s own plugins?');
-	}
-	override onOpen(): void {
-		// Drawn as Reedlight draws it: the trove's own CSS could otherwise hide "Keep them off" or relabel the buttons.
-		this.app.customCss.setTroveCssSuspended(true);
-		const pm = this.app.plugins;
-		const names = pm.waitingForTrust.map((id) => pm.manifests[id]?.name ?? id);
-		this.contentEl.createEl('p', { text: `This trove comes with ${names.length === 1 ? 'a plugin' : `${names.length} plugins`} of its own, set to run when it opens:` });
-		const list = this.contentEl.createEl('ul');
-		for (const n of names) list.createEl('li', { text: n });
-		this.contentEl.createEl('p', { text: 'A plugin is a program: it can read and change every note in this trove. Turn them on only if you made this trove or trust whoever gave it to you. Reedlight\'s own plugins are not affected.' });
-		const no = addChoices(this, [{ text: 'Trust this trove and turn them on', danger: true, run: () => pm.trustAndEnableWaiting() }], 'Keep them off');
-		window.setTimeout(() => no.focus(), 0);
-	}
-	override onClose(): void {
-		this.app.customCss.setTroveCssSuspended(false);
-	}
-}
-
-/**
  * Saved hotkeys, keeping only what the Hotkeys settings could have recorded (isRecordableHotkey). A list chosen
  * empty stays empty (no keys); a list whose keys are all refused is dropped, so the command keeps its default.
  */
@@ -315,11 +289,15 @@ export class PluginManager {
 	manifests: Record<string, PluginManifest> = {};
 	plugins: Record<string, Plugin> = {};
 	enabledPlugins = new Set<string>();
+	/** Only built-in plugins run on this device: the default, and always so on iPhone and iPad (HostBridge.plugins). */
+	restricted = true;
 	/**
-	 * Plugins kept in this trove (its plugins folder, not built in) that its plugins file turns on, held back until
-	 * the trove is trusted on this device: a trove made by someone else must not run its code just by being opened.
+	 * Plugins kept in this trove (not built in) that its plugins file turns on, held back until they are approved on this
+	 * device as they are now: a trove from someone else, or changed by them, must not run its code just by being opened.
 	 */
-	waitingForTrust: string[] = [];
+	waiting: string[] = [];
+	/** Ids the plugins file turns on that are not listed here (kept back by restricted mode, say): saved as they were. */
+	private unlisted: string[] = [];
 	private info: Record<string, HostPluginInfo> = {};
 	private styleEls = new Map<string, HTMLLinkElement>();
 	private errors: Record<string, string> = {};
@@ -335,9 +313,19 @@ export class PluginManager {
 			this.manifests[p.manifest.id] = p.manifest;
 			this.info[p.manifest.id] = p;
 		}
+		this.restricted = await this.app.host.plugins.restricted?.() ?? true;
+		// Listed now (restricted mode was turned off, or its folder added): one that is on waits to be approved.
+		const found = this.unlisted.filter((id) => this.manifests[id]);
+		this.unlisted = this.unlisted.filter((id) => !this.manifests[id]);
+		this.waiting = [...new Set([...this.waiting, ...found])];
 	}
 
 	source(id: string): 'builtin' | 'vault' | null { return this.info[id]?.source ?? null; }
+	/** Whether a plugin kept in the trove is approved on this device; null for a built-in one, which needs no approval. */
+	approval(id: string): 'approved' | 'new' | 'changed' | null {
+		const info = this.info[id];
+		return info?.source === 'vault' ? info.approval ?? 'new' : null;
+	}
 	loadError(id: string): string | null { return this.errors[id] ?? null; }
 
 	/** Load the plugins enabled in this vault. New vaults start with built-in plugins off (opt-in) unless a manifest sets defaultEnabled: true. */
@@ -358,57 +346,44 @@ export class PluginManager {
 			enabled = [...defaultBuiltins];
 			await adapter.write(this.configPath(), JSON.stringify(enabled, null, '\t'));
 		}
-		this.waitingForTrust = [];
-		const fromTrove = enabled.filter((id) => this.info[id]?.source === 'vault');
-		const trusted = fromTrove.length === 0 || await this.isTroveTrusted();
+		this.waiting = [];
+		this.unlisted = [];
 		for (const id of enabled) {
-			if (!this.manifests[id]) continue;
-			if (!trusted && this.info[id]?.source === 'vault') { this.waitingForTrust.push(id); continue; }
+			if (!this.manifests[id]) { this.unlisted.push(id); continue; }
+			if (this.source(id) === 'vault' && this.approval(id) !== 'approved') { this.waiting.push(id); continue; }
 			await this.enablePlugin(id);
 		}
 	}
 
-	/** This trove's path, as trust is kept: in the app's own settings on this device, never in the trove. */
-	private troveKey(): string | null { return this.app.host.vault?.path ?? null; }
-
-	/** Whether this trove's own plugins may run on this device (its owner said so here, once). */
-	async isTroveTrusted(): Promise<boolean> {
-		const key = this.troveKey();
-		if (!key) return false;
-		const list = (await this.app.host.app.getConfig()).trustedTroves;
-		return Array.isArray(list) && list.includes(key);
+	/** Ask whether these plugins kept in the trove may run on this device (the host asks); those that may. */
+	private async approve(ids: string[]): Promise<string[]> {
+		let approved: string[] = [];
+		try {
+			approved = await this.app.host.plugins.approve?.(ids) ?? [];
+		} catch (e) {
+			new Notice(`Could not turn on ${ids.map((id) => this.manifests[id]?.name ?? id).join(', ')}: ${e instanceof Error ? e.message : String(e)}`);
+		}
+		await this.loadManifests();
+		return approved;
 	}
 
-	/** Let this trove's own plugins run on this device from now on (the host keeps the list, for the open trove only). */
-	async trustTrove(): Promise<void> {
-		if (!this.troveKey() || await this.isTroveTrusted()) return;
-		await this.app.host.app.setTroveTrusted(true);
-	}
-
-	/** Stop trusting this trove on this device: its own plugins turn off and wait to be asked about again. */
-	async distrustTrove(): Promise<void> {
-		const fromTrove = [...this.enabledPlugins].filter((id) => this.info[id]?.source === 'vault');
-		for (const id of fromTrove) await this.disablePlugin(id);
-		this.waitingForTrust = [...new Set([...this.waitingForTrust, ...fromTrove])];
-		await this.app.host.app.setTroveTrusted(false);
-		await this.save();
-	}
-
-	/** Ask whether to trust this trove and turn on its plugins that are waiting (TrovePluginsModal). */
-	askToTrust(): Modal {
-		const modal = new TrovePluginsModal(this.app);
-		modal.open();
-		return modal;
-	}
-
-	/** Trust this trove, then turn on the plugins that were waiting for it. */
-	async trustAndEnableWaiting(): Promise<void> {
-		await this.trustTrove();
-		const waiting = this.waitingForTrust;
-		this.waitingForTrust = [];
-		for (const id of waiting) await this.enablePlugin(id);
+	/** Ask about the plugins that are waiting, and turn on those approved. A no keeps them off, to ask the next time. */
+	async approveWaiting(): Promise<void> {
+		const ids = this.waiting.filter((id) => this.source(id) === 'vault');
+		if (!ids.length) return;
+		const approved = await this.approve(ids);
+		if (!approved.length) return;
+		this.waiting = this.waiting.filter((id) => !approved.includes(id));
+		for (const id of approved) await this.enablePlugin(id);
 		await this.save();
 		this.app.workspace.updateOptions();
+	}
+
+	/** Turn restricted mode on (the window reloads) or off (the host asks first); whether it was done. */
+	async setRestricted(on: boolean): Promise<boolean> {
+		const done = await this.app.host.plugins.setRestricted?.(on) ?? false;
+		if (done) await this.loadManifests();
+		return done;
 	}
 
 	getPlugin(id: string): Plugin | null { return this.plugins[id] ?? null; }
@@ -470,16 +445,16 @@ export class PluginManager {
 		this.app.workspace.updateOptions();
 	}
 
-	/** The plugins file: those on, and those still waiting for the trove to be trusted (kept on, not dropped). */
+	/** The plugins file: those on, those waiting to be approved and those not listed here (kept on, not dropped). */
 	private async save(): Promise<void> {
-		await this.app.vault.adapter.write(this.configPath(), JSON.stringify([...new Set([...this.enabledPlugins, ...this.waitingForTrust])], null, '\t'));
+		await this.app.vault.adapter.write(this.configPath(), JSON.stringify([...new Set([...this.enabledPlugins, ...this.waiting, ...this.unlisted])], null, '\t'));
 	}
 
-	/** Turn a plugin on (from its switch in Settings): one kept in the trove is the owner's choice, so the trove is trusted. */
+	/** Turn a plugin on (from its switch in Settings): one kept in the trove only once it is approved, which asks. */
 	async enablePluginAndSave(id: string): Promise<boolean> {
 		if (this.info[id]?.source === 'vault') {
-			await this.trustTrove();
-			this.waitingForTrust = this.waitingForTrust.filter((w) => w !== id);
+			if (!(await this.approve([id])).includes(id)) return false;
+			this.waiting = this.waiting.filter((w) => w !== id);
 		}
 		const ok = await this.enablePlugin(id);
 		await this.save();
@@ -487,10 +462,14 @@ export class PluginManager {
 		return ok;
 	}
 
+	/** Turn a plugin off. One kept in the trove loses its approval too, so turning it on again asks. */
 	async disablePluginAndSave(id: string): Promise<void> {
-		this.waitingForTrust = this.waitingForTrust.filter((w) => w !== id);
+		this.waiting = this.waiting.filter((w) => w !== id);
 		await this.disablePlugin(id);
 		await this.save();
+		if (this.source(id) !== 'vault') return;
+		await this.app.host.plugins.forget?.(id);
+		await this.loadManifests();
 	}
 }
 
@@ -991,8 +970,8 @@ export class App extends Events {
 		}
 		await this.workspace.loadLayout(layout);
 		this.workspace.setLayoutReady();
-		// Plugins kept in a trove not trusted here wait for its owner's yes (PluginManager.waitingForTrust).
-		if (this.plugins.waitingForTrust.length) this.plugins.askToTrust();
+		// Plugins kept in the trove that are not approved here wait for a yes (PluginManager.waiting).
+		void this.plugins.approveWaiting();
 		done('layout');
 		// The search index builds in the background (the notes' text is already in memory).
 		void this.search.build();

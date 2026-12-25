@@ -78,9 +78,11 @@ const ALLOWED = [
 	['packages/ios/src/boot.ts', 'dynamic import()', 'iOS: loads the app\'s own renderer from reedlight://app/renderer.js once window.reedlight is in place (the CSP allows scripts only from reedlight:)'],
 	['packages/app/src/renderer/main.ts', 'dynamic import()', 'lazy-loads the smoke/shots/bench harness only in test runs (local chunk from reedlight://app)'],
 	['packages/app/src/renderer/smoke.ts', 'fetch()', 'smoke test: checks that a request from the page is refused'],
+	['packages/app/src/renderer/smoke.ts', 'WebRTC', 'smoke test: checks that a WebRTC connection from the page has no way out'],
 	['packages/app/src/main/main.ts', 'fetch()', 'smoke test: checks that a request from the main process is refused'],
 	['packages/app/dist/main.cjs', 'fetch()', 'built from main.ts (see above)'],
 	['packages/app/dist/renderer/smoke.js', 'fetch()', 'built from smoke.ts (see above)'],
+	['packages/app/dist/renderer/smoke.js', 'WebRTC', 'built from smoke.ts (see above)'],
 	['packages/app/dist/renderer/renderer.js', 'dynamic import()', 'built from main.ts (lazy-loads smoke.js in test runs)'],
 	['packages/app/dist/renderer/chunk.js', 'dynamic import()', 'built from app.ts and pdf/view.ts (loads local plugins and PDF engine from reedlight://app)'],
 	// The PDF viewer (pdf.js), in a module of its own. The document is handed over as bytes and fonts and

@@ -310,45 +310,64 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length ? problems.join('; ') : true;
 	});
 
-	await check("a trove's own plugin waits until the trove is trusted, then loads", async () => {
+	await check("a trove's own plugin is out of reach in restricted mode, then runs only as it was approved", async () => {
 		const problems: string[] = [];
-		const dir = `${app.vault.configDir}/plugins/trust-check`;
+		const dir = `${app.vault.configDir}/plugins/approval-check`;
+		const code = (n: number) => `import { Plugin } from '@reedlight/api';\nexport default class extends Plugin { onload() { globalThis.__reedlightApprovalCheck = ${n}; } }\n`;
+		const ran = () => (globalThis as { __reedlightApprovalCheck?: number }).__reedlightApprovalCheck;
 		await app.vault.adapter.mkdir(dir);
-		await app.vault.adapter.write(`${dir}/manifest.json`, JSON.stringify({ id: 'trust-check', name: 'Trust check', version: '1.0.0', minAppVersion: '0.1.0' }));
-		await app.vault.adapter.write(`${dir}/main.js`, "import { Plugin } from '@reedlight/api';\nexport default class extends Plugin { onload() { globalThis.__reedlightTrustCheck = true; } }\n");
+		await app.vault.adapter.write(`${dir}/manifest.json`, JSON.stringify({ id: 'approval-check', name: 'Approval check', version: '1.0.0', minAppVersion: '0.1.0' }));
+		await app.vault.adapter.write(`${dir}/main.js`, code(1));
+		await app.vault.adapter.write(`${dir}/styles.css`, '.approval-check { color: red; }');
 		const pm = app.plugins;
+		const host = app.host.plugins;
 		await pm.loadManifests();
-		// iPhone and iPad load only Reedlight's own plugins, never one kept in a trove: it must not even be listed there.
+		if (!pm.restricted) problems.push('restricted mode was off to begin with');
+		if (pm.source('approval-check') !== null) problems.push(`listed in restricted mode (${pm.source('approval-check')})`);
+		// iPhone and iPad have no way out of restricted mode: that is all there is to check.
 		if (Platform.isMobileApp) {
-			const listed = pm.source('trust-check');
+			if (host.setRestricted) problems.push('a phone or tablet can turn restricted mode off');
 			await app.vault.adapter.rmdir(dir, true);
-			await pm.loadManifests();
-			return listed === null || `a trove's own plugin is listed on a phone or tablet (${listed})`;
+			return problems.length === 0 || problems.join('; ');
 		}
-		if (pm.source('trust-check') !== 'vault') problems.push(`the plugin is listed as ${pm.source('trust-check')}`);
-		if (await pm.isTroveTrusted()) problems.push('the smoke trove was already trusted');
-		// The main process serves an untrusted trove's plugin files to no one, whatever the page asks for.
-		await app.vault.adapter.write(`${dir}/styles.css`, '.trust-check { color: red; }');
+		// The main process serves its files to no one until it is approved, whatever the page asks for.
 		const served = (): Promise<boolean> => new Promise((resolve) => {
-			const link = document.head.createEl('link', { attr: { rel: 'stylesheet', href: `reedlight://app/plugins/trust-check/styles.css?${Date.now()}` } });
+			const link = document.head.createEl('link', { attr: { rel: 'stylesheet', href: `reedlight://app/plugins/approval-check/styles.css?${Date.now()}-${Math.random()}` } });
 			link.onload = () => { link.remove(); resolve(true); };
 			link.onerror = () => { link.remove(); resolve(false); };
 		});
-		if (await served()) problems.push("an untrusted trove's plugin file was served");
-		pm.waitingForTrust = ['trust-check'];
-		if ((globalThis as { __reedlightTrustCheck?: boolean }).__reedlightTrustCheck) problems.push('the plugin ran before the trove was trusted');
-		await pm.trustAndEnableWaiting();
-		if (!(globalThis as { __reedlightTrustCheck?: boolean }).__reedlightTrustCheck) problems.push(`the plugin did not run once trusted (${pm.loadError('trust-check')})`);
-		if (!(await pm.isTroveTrusted())) problems.push('the trove is not trusted after saying yes');
-		if (!(await served())) problems.push("a trusted trove's plugin file was not served");
-		let refused = false;
-		try { await app.host.app.setConfig({ trustedTroves: ['/anywhere'] }); } catch { refused = true; }
-		if (!refused) problems.push('the page could write the trusted list');
-		await pm.distrustTrove();
-		if (await pm.isTroveTrusted()) problems.push('the trove is still trusted after stopping');
-		if ((globalThis as { __reedlightTrustCheck?: boolean }).__reedlightTrustCheck && pm.enabledPlugins.has('trust-check')) problems.push('the plugin stayed on after trust was taken back');
-		pm.waitingForTrust = [];
-		await pm.disablePluginAndSave('trust-check');
+		const answer = (yes: boolean) => app.host.app.smokeAnswer!(yes);
+		await answer(true);
+		if ((await host.approve!(['approval-check'])).length) problems.push('approved in restricted mode');
+		if (await served()) problems.push('served in restricted mode');
+		for (const patch of [{ outsidePlugins: true }, { approvedPlugins: {} }]) {
+			let refused = false;
+			try { await app.host.app.setConfig(patch); } catch { refused = true; }
+			if (!refused) problems.push(`the page could write ${Object.keys(patch)[0]}`);
+		}
+		await answer(false);
+		if (await pm.setRestricted(false) || !pm.restricted) problems.push('restricted mode went off though the answer was no');
+		await answer(true);
+		if (!(await pm.setRestricted(false)) || pm.restricted) problems.push('restricted mode did not go off');
+		if (pm.source('approval-check') !== 'vault' || pm.approval('approval-check') !== 'new') problems.push(`listed as ${pm.source('approval-check')}, ${pm.approval('approval-check')}`);
+		if (await served()) problems.push('served before it was approved');
+		await answer(false);
+		if (await pm.enablePluginAndSave('approval-check') || ran()) problems.push('it ran though the answer was no');
+		await answer(true);
+		if (!(await pm.enablePluginAndSave('approval-check')) || ran() !== 1) problems.push(`it did not run once approved (${pm.loadError('approval-check')})`);
+		if (!(await served())) problems.push('not served once approved');
+		// Changed by someone else: what was approved is not what is there now.
+		await app.vault.adapter.write(`${dir}/main.js`, code(2));
+		await pm.loadManifests();
+		if (pm.approval('approval-check') !== 'changed') problems.push(`after a change it is ${pm.approval('approval-check')}`);
+		if (await served()) problems.push('served after it changed');
+		await app.vault.adapter.write(`${dir}/main.js`, code(1));
+		if (!(await served())) problems.push('not served with the approved files back');
+		await pm.disablePluginAndSave('approval-check');
+		if (pm.approval('approval-check') !== 'new' || await served()) problems.push('still approved after it was turned off');
+		await pm.setRestricted(true);
+		if (!pm.restricted || pm.source('approval-check') !== null) problems.push('still listed with restricted mode back on');
+		await answer(false);
 		await app.vault.adapter.rmdir(dir, true);
 		await pm.loadManifests();
 		return problems.length === 0 || problems.join('; ');

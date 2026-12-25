@@ -22,12 +22,21 @@ export default class Hello extends Plugin {
 ```
 
 Bundle it with esbuild (`format: 'esm'`), marking `@reedlight/api`, `@codemirror/*` and `@lezer/*` as external: Reedlight
-supplies its own copies when the plugin runs. Turn it on under **Settings → Plugins**.
+supplies its own copies when the plugin runs. Turn off **Restricted mode** under **Settings → Plugins**, then turn the
+plugin on.
 
-A plugin kept in a trove runs only once that trove is trusted on the device. Turning one on in Settings trusts the
-trove. When a trove that isn't trusted yet (one copied from someone else, say) opens with plugins of its own turned on,
-Reedlight lists them and asks before running any; until you say yes, they stay off and Reedlight asks again the next time. Trust
-is kept in Reedlight's own settings on each device, never in the trove, so a trove cannot trust itself.
+## Restricted mode
+
+Reedlight starts in **restricted mode**: only its built-in plugins run, and plugins kept in a trove are left alone. To use
+others, turn it off under **Settings → Plugins**; your computer asks you to confirm.
+
+With it off, Reedlight still asks before it runs each plugin kept in a trove, and what you approve is the plugin's files
+as they are then. If its `manifest.json`, `main.js` or `styles.css` changes, through an update or because someone else who
+shares the trove changed it, it stays off until you approve it again. That includes your own plugins as you work on
+them. Turning a plugin off takes back its approval, and turning restricted mode on again takes back all of them.
+
+All of this is kept in Reedlight's own settings on each device, never in the trove, so a trove cannot approve its own
+plugins. On iPhone and iPad only the built-in plugins run.
 
 ## What a plugin can do
 

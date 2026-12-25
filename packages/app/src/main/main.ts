@@ -18,6 +18,7 @@ import { applyTroveLayout, hasTroveConfigDir, openWelcomeAtStart, writeGenericPl
 import { fontsOnce } from './fonts';
 import { acceptsTestRequest, fromMainWindow } from './senders';
 import { withRetry } from './retry';
+import { approvalOf, dialogName, isPluginFile, isPluginId, readTrovePlugin, withApproval, type TrovePlugin } from './trove-plugins';
 
 const APP_DIR = __dirname; // dist/
 const RENDERER_DIR = path.join(APP_DIR, 'renderer');
@@ -32,6 +33,7 @@ const SMOKE = process.argv.includes('--smoke') || SHOTS || BENCH;
  */
 const FROM_SOURCE = !app.isPackaged;
 app.setPath('userData', path.join(app.getPath('appData'), FROM_SOURCE ? `${USER_DATA_NAME} Dev` : USER_DATA_NAME));
+const DEAD_PROXY = 'http://127.0.0.1:9';
 const ALLOWED_SCHEMES = ['reedlight:', 'devtools:', 'data:', 'blob:', 'chrome-extension:'];
 
 // -------------------------------------------------------------------------------------------------
@@ -43,8 +45,11 @@ for (const sw of [
 	'metrics-recording-only', 'no-default-browser-check', 'dns-prefetch-disable',
 ]) app.commandLine.appendSwitch(sw);
 app.commandLine.appendSwitch('disable-features', 'AutofillServerCommunication,MediaRouter,OptimizationHints,Translate,InterestFeedContentSuggestions,CertificateTransparencyComponentUpdater,NetworkTimeServiceQuerying');
-// Proxy auto-detection would otherwise probe the network.
-app.commandLine.appendSwitch('no-proxy-server');
+// Everything that would leave the computer is sent to a proxy that is not there (nothing answers on port 9), local
+// addresses included. It also stops proxy auto-detection, which would probe the network. The request block in lockDown()
+// never sees WebRTC, which opens connections of its own: this stops those over TCP, and lockDown() those over UDP.
+app.commandLine.appendSwitch('proxy-server', DEAD_PROXY);
+app.commandLine.appendSwitch('proxy-bypass-list', '<-loopback>');
 if (SMOKE) app.commandLine.appendSwitch('ozone-platform', 'headless');
 // Test runs never show their window, so Chromium would treat the page as hidden and lower its priority: on a busy
 // Mac it then got no time at all, and the run stalled in whichever check it had reached.
@@ -117,9 +122,32 @@ function knownTrove(p: unknown): boolean {
 		|| cloudTroves(cloudTrovesFolder()).some((h) => path.resolve(h.path) === resolved);
 }
 
-/** Whether the person trusted this trove's own plugins on this device (only app:setTroveTrusted changes the list). */
-function troveTrusted(root: string): boolean {
-	return Array.isArray(config.trustedTroves) && config.trustedTroves.includes(root);
+/**
+ * Restricted mode, on unless the person turned it off on this device: only Reedlight's built-in plugins run, and a trove's
+ * own are neither listed nor served. Only plugins:setRestricted changes it, and turning it off asks in a system dialog.
+ */
+function restricted(): boolean {
+	return config.outsidePlugins !== true;
+}
+
+/** The plugin in the open trove's folder `id`, if it may run here: restricted mode is off and it is approved as it is now. */
+async function approvedPlugin(id: string): Promise<TrovePlugin | null> {
+	const root = vaultRoot;
+	if (!root || restricted()) return null;
+	const plugin = await readTrovePlugin(id, resolvePath);
+	if (!plugin || plugin.manifest.id !== id || root !== vaultRoot || restricted()) return null;
+	return approvalOf(config.approvedPlugins, root, plugin) === 'approved' ? plugin : null;
+}
+
+/** What test runs answer to confirmInSystem, which they cannot show. */
+let smokeAnswer = false;
+
+/** Ask in a dialog of the system's, which nothing in the page (a plugin, a trove's CSS) can answer, cover or reword. */
+async function confirmInSystem(message: string, detail: string, yes: string): Promise<boolean> {
+	if (SMOKE) return smokeAnswer;
+	if (!win) return false;
+	const { response } = await dialog.showMessageBox(win, { type: 'warning', message, detail, buttons: ['Cancel', yes], defaultId: 0, cancelId: 0, noLink: true });
+	return response === 1;
 }
 
 function toRel(abs: string): string {
@@ -289,42 +317,89 @@ function registerIpc() {
 
 	handle('plugins:list', async () => {
 		const out: unknown[] = [];
-		const scan = async (dir: string, source: 'builtin' | 'vault') => {
-			let names: string[] = [];
-			try { names = await fsp.readdir(dir); } catch { return; }
-			for (const name of names) {
-				const d = path.join(dir, name);
-				try {
-					const manifest = JSON.parse(await fsp.readFile(path.join(d, 'manifest.json'), 'utf8'));
-					if (!existsSync(path.join(d, 'main.js')) || typeof manifest.id !== 'string') continue;
-					if (out.some((p) => (p as { manifest: { id: string } }).manifest.id === manifest.id)) continue;
-					out.push({ manifest, source, hasStyles: existsSync(path.join(d, 'styles.css')) });
-				} catch { /* not a plugin */ }
-			}
-		};
-		await scan(BUILTIN_PLUGINS, 'builtin');
-		if (vaultRoot) {
-			await scan(path.join(vaultRoot, '.reedlight', 'plugins'), 'vault');
+		const ids = new Set<string>();
+		const folders = (dir: string) => fsp.readdir(dir).catch((): string[] => []);
+		for (const name of await folders(BUILTIN_PLUGINS)) {
+			const d = path.join(BUILTIN_PLUGINS, name);
+			try {
+				const manifest = JSON.parse(await fsp.readFile(path.join(d, 'manifest.json'), 'utf8'));
+				if (!existsSync(path.join(d, 'main.js')) || typeof manifest.id !== 'string' || ids.has(manifest.id)) continue;
+				ids.add(manifest.id);
+				out.push({ manifest, source: 'builtin', hasStyles: existsSync(path.join(d, 'styles.css')) });
+			} catch { /* not a plugin */ }
+		}
+		const root = vaultRoot;
+		if (!root || restricted()) return out;
+		for (const name of await folders(path.join(root, '.reedlight', 'plugins'))) {
+			const plugin = await readTrovePlugin(name, resolvePath);
+			if (!plugin || ids.has(plugin.manifest.id)) continue;
+			ids.add(plugin.manifest.id);
+			out.push({ manifest: plugin.manifest, source: 'vault', hasStyles: !!plugin.files['styles.css'], approval: approvalOf(config.approvedPlugins, root, plugin) });
 		}
 		return out;
+	});
+	handle('plugins:restricted', () => restricted());
+	// Restricted mode. Turning it on forgets every approval and reloads the page, which ends any plugin code running in it.
+	handle('plugins:setRestricted', async (on: unknown) => {
+		if (on !== true) {
+			if (!restricted()) return true;
+			const yes = await confirmInSystem('Turn off restricted mode?',
+				'Plugins kept in a trove are programs written by other people. One you approve can read and change every note in the trove, including locked notes while they are unlocked, and read the clipboard.\n\nReedlight will still ask before it runs each one, and again if one changes.',
+				'Turn Off');
+			if (!yes) return false;
+			config.outsidePlugins = true;
+			if (!SMOKE) await saveConfig();
+			return true;
+		}
+		delete config.outsidePlugins;
+		delete config.approvedPlugins;
+		if (SMOKE) return true;
+		await saveConfig();
+		if (win) await beforeQuit(win.webContents);
+		win?.webContents.reload();
+		return true;
+	});
+	// Ask whether the open trove's plugins `ids` may run; answers with those that now may. What is approved is the files
+	// as they were read before asking, so a plugin changed while the question is open is not approved.
+	handle('plugins:approve', async (ids: unknown) => {
+		const root = vaultRoot;
+		if (!root || restricted() || !Array.isArray(ids)) return [];
+		const found: TrovePlugin[] = [];
+		for (const id of new Set<unknown>(ids)) {
+			if (!isPluginId(id) || existsSync(path.join(BUILTIN_PLUGINS, id))) continue;
+			const plugin = await readTrovePlugin(id, resolvePath);
+			if (plugin?.manifest.id === id) found.push(plugin);
+		}
+		if (!found.length) throw new Error('Its files could not be read. A plugin\'s folder must have the same name as the id in its manifest.json.');
+		const asking = found.filter((p) => approvalOf(config.approvedPlugins, root, p) !== 'approved');
+		if (asking.length) {
+			const lines = asking.slice(0, 12).map((p) => `• ${dialogName(p)}${approvalOf(config.approvedPlugins, root, p) === 'changed' ? ': changed since you approved it' : ''}`);
+			if (asking.length > lines.length) lines.push(`• and ${asking.length - lines.length} more`);
+			const yes = await confirmInSystem(asking.length === 1 ? 'Run this trove\'s own plugin?' : `Run this trove's own ${asking.length} plugins?`,
+				`${lines.join('\n')}\n\nA plugin is a program: it can read and change every note in this trove. Approve it only if you wrote it or trust whoever did.`,
+				'Approve');
+			if (!yes || root !== vaultRoot || restricted()) return found.filter((p) => !asking.includes(p)).map((p) => p.manifest.id);
+			for (const p of asking) config.approvedPlugins = withApproval(config.approvedPlugins, root, p.manifest.id, p.hash);
+			if (!SMOKE) await saveConfig();
+		}
+		return found.map((p) => p.manifest.id);
+	});
+	// Take back the approval of one of the open trove's plugins: turning it on asks again.
+	handle('plugins:forget', async (id: unknown) => {
+		if (!vaultRoot || typeof id !== 'string') return;
+		config.approvedPlugins = withApproval(config.approvedPlugins, vaultRoot, id, null);
+		if (!SMOKE) await saveConfig();
 	});
 
 	handle('app:getConfig', () => config);
 	// Test runs (smoke, screenshots, benchmark) change settings in memory only: never the user's own file.
 	handle('app:setConfig', async (patch: Record<string, unknown>) => {
-		// Only the app-wide settings the page keeps here. Recent troves, their access and which troves are trusted are the
-		// main process's own (app:setTroveTrusted), so no script in the page can rewrite them.
+		// Only the app-wide settings the page keeps here. Recent troves, restricted mode and which plugins are approved
+		// are the main process's own (plugins:*), so no script in the page can rewrite them.
 		const keys = patch && typeof patch === 'object' ? Object.keys(patch) : [];
 		const refused = keys.filter((k) => !PAGE_SETTINGS.has(k));
 		if (refused.length) throw new Error(`Not a setting the page can change: ${refused.join(', ')}`);
 		for (const k of keys) config[k] = patch[k];
-		if (!SMOKE) await saveConfig();
-	});
-	// Trust the open trove's own plugins on this device, or stop: only the trove that is open, never another.
-	handle('app:setTroveTrusted', async (trusted: unknown) => {
-		if (!vaultRoot) throw new Error('No trove is open');
-		const list = Array.isArray(config.trustedTroves) ? config.trustedTroves.filter((p): p is string => typeof p === 'string' && p !== vaultRoot) : [];
-		config.trustedTroves = trusted === true ? [...list, vaultRoot] : list;
 		if (!SMOKE) await saveConfig();
 	});
 	// Recent troves, newest first; a folder that has gone is listed as missing so it can be removed.
@@ -450,6 +525,10 @@ function registerIpc() {
 		if (!acceptsTestRequest(SMOKE, e.sender, win) || typeof x !== 'number' || typeof y !== 'number') return;
 		win!.webContents.sendInputEvent({ type: 'mouseMove', x: Math.round(x), y: Math.round(y) });
 	});
+	// Test runs: what the system dialogs they cannot show are answered with from now on.
+	ipcMain.handle('smoke:answer', (e, yes: unknown) => {
+		if (acceptsTestRequest(SMOKE, e.sender, win)) smokeAnswer = yes === true;
+	});
 	// Screenshot mode: the renderer asks for a capture of the window as it is now.
 	ipcMain.handle('smoke:capture', async (_e, name: string) => {
 		if (!SMOKE || !win || !/^[a-z0-9-]+$/.test(name)) return null;
@@ -517,16 +596,14 @@ function registerProtocol() {
 		}
 		if (parts[0] === 'plugins' && parts.length === 3) {
 			const [, id, file] = parts as [string, string, string];
-			if (!['main.js', 'styles.css', 'manifest.json'].includes(file) || !/^[a-z0-9][a-z0-9_.-]*$/i.test(id)) return new Response('Forbidden', { status: 403 });
+			if (!isPluginFile(file) || !isPluginId(id)) return new Response('Forbidden', { status: 403 });
 			const builtin = path.join(BUILTIN_PLUGINS, id, file);
 			if (existsSync(builtin)) return serve(builtin);
-			// A trove's own plugins only once the trove is trusted on this device (app:setTroveTrusted): the page checks too,
-			// but this way nothing in it can load an untrusted trove's code by URL.
-			if (vaultRoot && troveTrusted(vaultRoot)) {
-				const abs = await resolvePath(`.reedlight/plugins/${id}/${file}`).catch(() => null);
-				if (abs && existsSync(abs)) return serve(abs);
-			}
-			return new Response('Not found', { status: 404 });
+			// A trove's own only with restricted mode off, and approved as it is now (plugins:approve): the page checks too,
+			// but this way nothing in it can load other code by URL. What is sent is the very bytes that were checked.
+			const data = (await approvedPlugin(id))?.files[file];
+			if (!data) return new Response('Not found', { status: 404 });
+			return new Response(new Uint8Array(data), { headers: { 'content-type': MIME[path.extname(file)]!, 'x-content-type-options': 'nosniff', 'cache-control': 'no-store' } });
 		}
 		if (parts[0] === 'vault') {
 			const rel = parts.slice(1).join('/');
@@ -566,6 +643,8 @@ function lockDown() {
 	ses.on('will-download', (e) => e.preventDefault());
 
 	app.on('web-contents-created', (_e, contents) => {
+		// WebRTC does not go through webRequest: with no UDP of its own, all it has left is the proxy that is not there.
+		contents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
 		contents.setWindowOpenHandler(() => ({ action: 'deny' }));
 		contents.on('will-navigate', (e, url) => { if (!url.startsWith('reedlight://app/')) e.preventDefault(); });
 		contents.on('will-redirect', (e, url) => { if (!url.startsWith('reedlight://app/')) e.preventDefault(); });
@@ -682,6 +761,10 @@ async function finishSmoke(report: Record<string, unknown>) {
 		// The main process tries the network itself, through the same session: it must be refused.
 		let mainFetchBlocked = false;
 		try { await session.defaultSession.fetch('https://example.com/'); } catch { mainFetchBlocked = true; }
+		// WebRTC goes past that block: it must have no UDP, and only the proxy that is not there, for local addresses too.
+		const proxies = await Promise.all(['https://example.com/', 'http://127.0.0.1:8080/'].map((u) => session.defaultSession.resolveProxy(u)));
+		const webrtcBlocked = win?.webContents.getWebRTCIPHandlingPolicy() === 'disable_non_proxied_udp' && proxies.every((p) => p === 'PROXY 127.0.0.1:9');
+		if (!webrtcBlocked) exitCode = 1;
 		// The screenshot is for review, not a check: a capture that fails (some CI GPUs) is reported only.
 		let shot: string | null = path.join(process.env.REEDLIGHT_SMOKE_OUT ?? os.tmpdir(), 'reedlight-smoke.png');
 		let screenshotError: string | null = null;
@@ -702,7 +785,7 @@ async function finishSmoke(report: Record<string, unknown>) {
 		// A test run must not change the user's own settings (recent troves, hotkeys).
 		const settingsUntouched = (await fsp.readFile(configFile(), 'utf8').catch(() => null)) === configAtStart;
 		if (!settingsUntouched) exitCode = 1;
-		const out = { ...report, startupMain, mainFetchBlocked, mediaRanges, settingsUntouched, logsClean, logLeaks: leaks.length, blockedRequests: blocked, consoleErrors: errors.map((m) => m.message), screenshot: shot, screenshotError };
+		const out = { ...report, startupMain, mainFetchBlocked, webrtcBlocked, proxies, mediaRanges, settingsUntouched, logsClean, logLeaks: leaks.length, blockedRequests: blocked, consoleErrors: errors.map((m) => m.message), screenshot: shot, screenshotError };
 		if (!mainFetchBlocked) exitCode = 1;
 		console.log(`REEDLIGHT_SMOKE ${JSON.stringify(out, null, 2)}`);
 	} catch (e) {
@@ -759,6 +842,8 @@ app.whenReady().then(async () => {
 	if (SMOKE) configAtStart = await fsp.readFile(configFile(), 'utf8').catch(() => null);
 	const hadSettings = existsSync(configFile());
 	await loadConfig();
+	// Test runs start in restricted mode with nothing approved, whatever this computer's settings say.
+	if (SMOKE) { delete config.outsidePlugins; delete config.approvedPlugins; }
 	// The first launch of a version replaced by hand: back up the settings and record the version (upgrade.ts).
 	if (!SMOKE) {
 		launch = await checkLaunch(app.getPath('userData'), config, app.getVersion(), hadSettings)

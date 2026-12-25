@@ -86,26 +86,22 @@ describe('opt-in built-in plugins', () => {
 });
 
 describe("a trove's own plugins", () => {
-	const makeManager = async (pluginsJson: string, trustedTroves?: unknown) => {
+	/** A host as the desktop's is: restricted unless turned off, approvals kept by id, and `says` for its dialogs' answers. */
+	const makeManager = async (pluginsJson: string, start: { restricted?: boolean; approval?: 'approved' | 'new' | 'changed'; says?: boolean } = {}) => {
 		const { PluginManager } = await import('../src/app');
 		const files = new Map<string, string>([['.reedlight/plugins.json', pluginsJson]]);
-		const config: Record<string, unknown> = trustedTroves === undefined ? {} : { trustedTroves };
+		const state = { restricted: start.restricted ?? false, approval: start.approval ?? 'new', says: start.says ?? true, asked: [] as string[][] };
 		const app = {
 			host: {
-				vault: { path: '/Users/me/Troves/Shared', name: 'Shared' },
-				app: {
-					getConfig: async () => ({ ...config }),
-					setConfig: async () => { throw new Error('the trusted list is not the page\'s to write'); },
-					setTroveTrusted: async (on: boolean) => {
-						const list = (Array.isArray(config.trustedTroves) ? config.trustedTroves : []).filter((p) => p !== '/Users/me/Troves/Shared');
-						config.trustedTroves = on ? [...list, '/Users/me/Troves/Shared'] : list;
-					},
-				},
 				plugins: {
 					list: async () => [
 						{ manifest: { id: 'tasks', name: 'Tasks', version: '1.0.0' }, source: 'builtin' as const, hasStyles: false },
-						{ manifest: { id: 'theirs', name: 'Their Plugin', version: '1.0.0' }, source: 'vault' as const, hasStyles: false },
+						...(state.restricted ? [] : [{ manifest: { id: 'theirs', name: 'Their Plugin', version: '1.0.0' }, source: 'vault' as const, hasStyles: false, approval: state.approval }]),
 					],
+					restricted: async () => state.restricted,
+					setRestricted: async (on: boolean) => { if (!on && !state.says) return false; state.restricted = on; return true; },
+					approve: async (ids: string[]) => { state.asked.push(ids); if (!state.says) return []; state.approval = 'approved'; return ids; },
+					forget: async () => { state.approval = 'new'; },
 				},
 			},
 			vault: {
@@ -121,52 +117,69 @@ describe("a trove's own plugins", () => {
 		const pm = new PluginManager(app as never);
 		const enabled: string[] = [];
 		pm.enablePlugin = async (id: string) => { enabled.push(id); pm.enabledPlugins.add(id); return true; };
-		return { pm, enabled, files, config };
+		return { pm, enabled, state, saved: () => JSON.parse(files.get('.reedlight/plugins.json')!) as string[] };
 	};
 
-	it('do not run in a trove not trusted on this device; built-in plugins still do, and the plugins file keeps them', async () => {
-		const { pm, enabled, files, config } = await makeManager(JSON.stringify(['tasks', 'theirs']));
+	it('are not there in restricted mode, nothing is asked, and the plugins file keeps them for other devices', async () => {
+		const { pm, enabled, state, saved } = await makeManager(JSON.stringify(['tasks', 'theirs']), { restricted: true, approval: 'approved' });
 		await pm.initialize();
+		await pm.approveWaiting();
+		expect(pm.restricted).toBe(true);
 		expect(enabled).toEqual(['tasks']);
-		expect(pm.waitingForTrust).toEqual(['theirs']);
+		expect(pm.source('theirs')).toBeNull();
+		expect(state.asked).toEqual([]);
 		await pm.disablePluginAndSave('tasks');
-		expect(JSON.parse(files.get('.reedlight/plugins.json')!)).toEqual(['theirs']);
-		expect(config.trustedTroves).toBeUndefined();
+		expect(saved()).toEqual(['theirs']);
 	});
 
-	it('run once the trove is trusted, and from then on (trust is kept in the app, by the trove\'s path)', async () => {
-		const first = await makeManager(JSON.stringify(['theirs']));
-		await first.pm.initialize();
-		await first.pm.trustAndEnableWaiting();
-		expect(first.enabled).toEqual(['theirs']);
-		expect(first.pm.waitingForTrust).toEqual([]);
-		expect(first.config.trustedTroves).toEqual(['/Users/me/Troves/Shared']);
-		const again = await makeManager(JSON.stringify(['theirs']), first.config.trustedTroves);
-		await again.pm.initialize();
-		expect(again.enabled).toEqual(['theirs']);
-		const other = await makeManager(JSON.stringify(['theirs']), ['/Users/me/Troves/Other', 7]);
-		await other.pm.initialize();
-		expect(other.enabled).toEqual([]);
-	});
-
-	it('stop running, and wait to be asked again, when the trove is no longer trusted', async () => {
-		const { pm, files, config } = await makeManager(JSON.stringify(['tasks', 'theirs']), ['/Users/me/Troves/Shared']);
+	it('wait to be approved once restricted mode is turned off, which can be refused', async () => {
+		const { pm, enabled, state } = await makeManager(JSON.stringify(['theirs']), { restricted: true, says: false });
 		await pm.initialize();
-		expect([...pm.enabledPlugins]).toEqual(['tasks', 'theirs']);
-		await pm.distrustTrove();
-		expect([...pm.enabledPlugins]).toEqual(['tasks']);
-		expect(pm.waitingForTrust).toEqual(['theirs']);
-		expect(config.trustedTroves).toEqual([]);
-		expect(JSON.parse(files.get('.reedlight/plugins.json')!)).toEqual(['tasks', 'theirs']);
+		expect(await pm.setRestricted(false)).toBe(false);
+		expect(pm.restricted).toBe(true);
+		state.says = true;
+		expect(await pm.setRestricted(false)).toBe(true);
+		expect(pm.restricted).toBe(false);
+		expect(pm.waiting).toEqual(['theirs']);
+		expect(enabled).toEqual([]);
 	});
 
-	it('turning one on in Settings trusts the trove', async () => {
-		const { pm, enabled, config } = await makeManager(JSON.stringify(['theirs']));
+	it('run without asking once approved, but not when new or changed since', async () => {
+		const approved = await makeManager(JSON.stringify(['theirs']), { approval: 'approved' });
+		await approved.pm.initialize();
+		expect(approved.enabled).toEqual(['theirs']);
+		for (const approval of ['new', 'changed'] as const) {
+			const { pm, enabled, state } = await makeManager(JSON.stringify(['tasks', 'theirs']), { approval });
+			await pm.initialize();
+			expect(enabled).toEqual(['tasks']);
+			expect(pm.waiting).toEqual(['theirs']);
+			await pm.approveWaiting();
+			expect(state.asked).toEqual([['theirs']]);
+			expect(enabled).toEqual(['tasks', 'theirs']);
+			expect(pm.waiting).toEqual([]);
+		}
+	});
+
+	it('stay off, and on in the plugins file, when the answer is no', async () => {
+		const { pm, enabled, saved } = await makeManager(JSON.stringify(['theirs']), { says: false });
 		await pm.initialize();
+		await pm.approveWaiting();
+		expect(await pm.enablePluginAndSave('theirs')).toBe(false);
+		expect(enabled).toEqual([]);
+		expect(pm.waiting).toEqual(['theirs']);
+		expect(saved()).toEqual(['theirs']);
+	});
+
+	it('ask when turned on in Settings, and again after being turned off', async () => {
+		const { pm, enabled, state } = await makeManager('[]');
+		await pm.initialize();
+		expect(await pm.enablePluginAndSave('theirs')).toBe(true);
+		expect(pm.approval('theirs')).toBe('approved');
+		await pm.disablePluginAndSave('theirs');
+		expect(pm.approval('theirs')).toBe('new');
 		await pm.enablePluginAndSave('theirs');
-		expect(enabled).toEqual(['theirs']);
-		expect(pm.waitingForTrust).toEqual([]);
-		expect(config.trustedTroves).toEqual(['/Users/me/Troves/Shared']);
+		expect(state.asked).toHaveLength(2);
+		expect(enabled).toEqual(['theirs', 'theirs']);
 	});
 });
 

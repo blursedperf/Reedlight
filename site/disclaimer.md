@@ -23,6 +23,6 @@ liability is limited to the extent that law permits.
 - **Locked notes stay locked.** If you lose both your passphrase and your recovery key, no one can open your locked
   notes, including the author.
 - **Plugins are their authors' responsibility.** Plugins kept in a trove, not built into Reedlight, are written by
-  other people. Turn them on only for troves you trust.
+  other people. Reedlight runs none of them unless you turn off restricted mode; approve only those you trust.
 
 Using Reedlight means you accept this. If you don't, please don't use it.

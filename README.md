@@ -28,7 +28,8 @@ support it on [Patreon](https://patreon.com/Blursedperf).
 
 A quiet, keyboard-first Markdown notes app that runs **entirely offline**: notes are plain
 `.md` files in a folder of your own (a **trove**), and the app cannot reach the network. Every request is blocked
-by the app itself, whatever a plugin tries. Free for macOS, Windows and Linux.
+by the app itself, whatever a plugin tries. By default only the built-in plugins run; plugins you add yourself can read
+your notes, including locked ones while they are unlocked. Free for macOS, Windows and Linux.
 
 ![Reedlight: Markdown notes in live preview with tiling panes](test/visual/linux/01-main-light.png)
 
@@ -171,7 +172,8 @@ set (Phosphor by default). Themes and CSS snippets are files in `<trove>/.reedli
 ## Writing a plugin
 
 A plugin is a folder in `<trove>/.reedlight/plugins/<id>/` with `manifest.json`, `main.js` and optionally
-`styles.css`. `main.js` is an **ES module** whose default export extends `Plugin`:
+`styles.css`. It runs once you turn off **Settings → Plugins → Restricted mode** and approve it. `main.js` is an
+**ES module** whose default export extends `Plugin`:
 
 ```ts
 import { Notice, Plugin } from '@reedlight/api';

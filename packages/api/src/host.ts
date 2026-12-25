@@ -82,6 +82,8 @@ export interface HostPluginInfo {
 	/** Where it was found. */
 	source: 'builtin' | 'vault';
 	hasStyles: boolean;
+	/** For one kept in the trove: whether the person approved it on this device as its files are now ('changed': as they were before). */
+	approval?: 'approved' | 'new' | 'changed';
 }
 
 export interface PluginManifestData {
@@ -123,13 +125,25 @@ export interface HostBridge {
 	vault: { path: string; name: string } | null;
 	fs: HostFs;
 	onFsEvents(cb: (events: HostFsEvent[]) => void): void;
-	plugins: { list(): Promise<HostPluginInfo[]> };
+	plugins: {
+		/** The plugins that can be turned on: in restricted mode, only the built-in ones. */
+		list(): Promise<HostPluginInfo[]>;
+		/** Whether only built-in plugins run on this device. A host that leaves these out (iPhone, iPad) runs no others, ever. */
+		restricted?(): Promise<boolean>;
+		/**
+		 * Turn restricted mode on (forgets every approval and reloads the window) or off (the host asks first, in a dialog of
+		 * the system's). Resolves to whether it was done.
+		 */
+		setRestricted?(on: boolean): Promise<boolean>;
+		/** Ask, in a dialog of the system's, whether these plugins kept in the open trove may run; resolves to those that may. */
+		approve?(ids: string[]): Promise<string[]>;
+		/** Take back the approval of a plugin kept in the open trove. */
+		forget?(id: string): Promise<void>;
+	};
 	app: {
 		getConfig(): Promise<Record<string, unknown>>;
 		/** Change app-wide settings: only hotkeys, troveTemplates and windowFrame; the host refuses other keys. */
 		setConfig(patch: Record<string, unknown>): Promise<void>;
-		/** Trust the open trove's own plugins on this device (listed in `trustedTroves`), or stop; never another trove. */
-		setTroveTrusted(trusted: boolean): Promise<void>;
 		/** Recent troves, newest first: `missing` when the folder is gone, `current` for the open one. */
 		recentVaults(): Promise<{ path: string; name: string; time: number; missing?: boolean; current?: boolean }[]>;
 		/** Take a trove off the recent list (the folder is not touched). */
@@ -192,6 +206,8 @@ export interface HostBridge {
 		 * of it shows no unlocked note: on while locked notes are open and locking on leaving is on.
 		 */
 		setCoverInBackground?(on: boolean): void;
+		/** Smoke test only: how the host's own dialogs are answered from now on. */
+		smokeAnswer?(yes: boolean): Promise<void>;
 		/** Smoke test only: as if the computer went to sleep. */
 		smokeSystemLock?(): void;
 		/** Called before the window closes; it waits for the promise (to save open notes). */
