@@ -5,7 +5,8 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { resolveInside } from '../src/main/trove-files';
 import { approvalOf, dialogName, hashPlugin, isPluginId, readTrovePlugin, withApproval, type TrovePlugin } from '../src/main/trove-plugins';
 
-const base = realpathSync(mkdtempSync(join(tmpdir(), 'reedlight-plugins-')));
+// The system's own full path, as the app has it: on Windows the temp folder may be given by its short name (RUNNER~1).
+const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'reedlight-plugins-')));
 afterAll(() => rmSync(base, { recursive: true, force: true }));
 const trove = join(base, 'trove');
 const dir = join(trove, '.reedlight/plugins/theirs');
