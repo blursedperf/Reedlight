@@ -101,29 +101,6 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		await css.setSnippetEnabled('remote', false);
 		return (applied && !loaded && refused.includes('url(https')) || `applied=${applied} loaded=${loaded} refused=${refused}`;
 	});
-	await check("the question whether to trust a trove's plugins is drawn without the trove's own CSS", async () => {
-		const css = app.customCss;
-		const problems: string[] = [];
-		await vault.adapter.write(`${css.snippetsFolder}/hide-buttons.css`, '.modal-button-container { display: none !important; }');
-		await css.load();
-		await css.setSnippetEnabled('hide-buttons', true);
-		const style = () => document.querySelector('style[data-snippet="hide-buttons"]');
-		if (!style()) problems.push('the snippet did not load to begin with');
-		app.plugins.waitingForTrust = ['not-a-real-plugin'];
-		const modal = app.plugins.askToTrust();
-		await sleep(30);
-		const row = modal.contentEl.querySelector<HTMLElement>('.modal-button-container');
-		if (style()) problems.push("the trove's snippet stayed on while the question was open");
-		if (!row || getComputedStyle(row).display === 'none') problems.push('the buttons were hidden');
-		if (document.activeElement?.textContent !== 'Keep them off') problems.push(`focus was on ${document.activeElement?.textContent}`);
-		modal.close();
-		app.plugins.waitingForTrust = [];
-		await sleep(30);
-		if (!style()) problems.push('the snippet did not come back after the question closed');
-		await css.setSnippetEnabled('hide-buttons', false);
-		await vault.adapter.remove(`${css.snippetsFolder}/hide-buttons.css`);
-		return problems.length === 0 || problems.join('; ');
-	});
 	await check('CSS theme from a starter template', async () => {
 		const css = app.customCss;
 		const name = await css.createThemeTemplate();

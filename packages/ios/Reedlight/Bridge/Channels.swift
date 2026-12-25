@@ -126,21 +126,12 @@ final class Channels {
 			return config()
 		case "app:setConfig":
 			let patch = try arg(args, 0, [String: Any].self)
-			// Only the app-wide settings the page keeps here: which troves are trusted changes through app:setTroveTrusted.
+			// Only the app-wide settings the page keeps here.
 			let refused = patch.keys.filter { !Self.pageSettings.contains($0) }.sorted()
 			guard refused.isEmpty else { throw BridgeError("Not a setting the page can change: \(refused.joined(separator: ", "))") }
 			var c = config()
 			c.merge(patch) { _, new in new }
 			guard JSONSerialization.isValidJSONObject(c) else { throw BridgeError("Settings must be JSON") }
-			defaults.set(try JSONSerialization.data(withJSONObject: c), forKey: Self.configKey)
-			return NSNull()
-		case "app:setTroveTrusted":
-			// Trust the open trove's own plugins on this device, or stop: only the trove that is open, never another.
-			let trusted = try arg(args, 0, Bool.self)
-			guard let location = troves.current?.location else { throw BridgeError("No trove is open") }
-			var c = config()
-			let list = (c["trustedTroves"] as? [Any] ?? []).compactMap { $0 as? String }.filter { $0 != location }
-			c["trustedTroves"] = trusted ? list + [location] : list
 			defaults.set(try JSONSerialization.data(withJSONObject: c), forKey: Self.configKey)
 			return NSNull()
 		case "spell:dictionary":
@@ -433,7 +424,11 @@ final class Channels {
 		return c
 	}
 
-	/** The built-in plugins: each folder in plugins/ with a manifest that has an id and a main.js. */
+	/**
+	 * The built-in plugins, the only ones that run here: a trove's own are never listed or served, so there is no
+	 * restricted mode to turn off as there is on desktop. They are each folder in plugins/ with a manifest that has an id
+	 * and a main.js.
+	 */
 	private func pluginList() -> [[String: Any]] {
 		let dir = root.appendingPathComponent("plugins", isDirectory: true)
 		let names = ((try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []).sorted()

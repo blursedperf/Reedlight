@@ -44,7 +44,8 @@ once the API is stable, because the renderer does not depend on Electron.)
 
 - A plugin is a folder: `manifest.json`, `main.js` (an **ES module** whose default export is a `Plugin`
   subclass) and an optional `styles.css`. Built-in plugins ship in the app; others go in
-  `<trove>/.reedlight/plugins/<id>/`, and run only once the trove is trusted on the device.
+  `<trove>/.reedlight/plugins/<id>/`, and run only with restricted mode off
+  (it is on by default) and once approved on the device, as their files are then (`trove-plugins.ts`).
 - `main.js` is loaded with `import()` from `reedlight://app/plugins/<id>/main.js`. Bare imports (`@reedlight/api`,
   `@codemirror/state`, `@codemirror/view`, …) resolve through an **import map** to small shim modules
   that re-export the renderer's own instances, so plugins and the app share one CodeMirror. This needs
@@ -70,6 +71,7 @@ once the API is stable, because the renderer does not depend on Electron.)
 
 1. **Network blocked in the main process.** Every `http(s)`, `ws(s)` and `ftp` request from any
    renderer is cancelled by `session.webRequest`. Only `reedlight://`, `data:` and `blob:` load.
+   WebRTC does not go through it, so it is given no UDP and the app's proxy is one that is not there.
 2. **Content-Security-Policy** on the page: `connect-src 'none'`, scripts only from `reedlight://app` and the import map's hash, no `unsafe-eval`.
 3. **No navigation, no new windows, no permissions:** `will-navigate` is prevented, `window.open` is
    denied, and every permission request (camera, geolocation, notifications…) is refused.

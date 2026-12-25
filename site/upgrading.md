@@ -39,7 +39,7 @@ Then set up again what Reedlight 1 kept for that folder:
 - **Stashes:** mark the top folders you want as stashes again.
 - **Plugins:** Tasks and the Daily Planner start turned on; turn on the other built-in plugins you use (Settings →
   Plugins). *Task Docket* is now called **Tasks**. If the
-  folder has plugins of its own, Reedlight asks again whether to trust it.
+  folder has plugins of its own, turn off *Restricted mode* there first, then approve each one.
 - **Locked notes:** lock again what you unlocked in step 1 ([Locking notes](/guide/locking)).
 - **Themes and snippets:** move the `themes` and `snippets` folders from the folder's hidden `.fen` folder into its
   new `.reedlight` folder, and in each CSS file replace `--fen-` (or the older `--ob-` and `--doom-`) with `--rl-`.

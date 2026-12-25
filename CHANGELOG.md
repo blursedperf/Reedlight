@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Restricted mode: only the built-in plugins run.** It is on by default, on every device. To use a plugin kept in a trove,
+  turn it off in **Settings → Plugins**. If you use plugins of your own, they are off after this update until you do.
+- **Plugins are approved one at a time.** With restricted mode off, Reedlight asks before it runs each plugin kept in a
+  trove, and asks again if the plugin's files change. Before, trusting a trove let any plugin in it run, including one
+  added or changed later.
+- **A plugin can no longer get online through WebRTC.** Ordinary requests were always blocked, but these connections took
+  another way out. They are now blocked too.
+
 ## v2.10.1
 
 - **Add property stays when the last property is removed.** Deleting every property of a note took **+ Add property**

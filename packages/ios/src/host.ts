@@ -134,6 +134,7 @@ export function createHost(native: Native, info: HostInfo, events: NativeEvents)
 		vault: info.vault,
 		fs: nativeFs(native),
 		onFsEvents: (cb) => events.on('fs:events', (payload) => cb(payload as HostFsEvent[])),
+		// Only built-in plugins run here, so there is no restricted mode to turn off (HostBridge.plugins).
 		plugins: { list: () => call<HostPluginInfo[]>('plugins:list') },
 		app: {
 			isSmoke: !!info.isSmoke,
@@ -148,7 +149,6 @@ export function createHost(native: Native, info: HostInfo, events: NativeEvents)
 			frameless: false,
 			getConfig: () => call('app:getConfig'),
 			setConfig: (patch) => call('app:setConfig', patch),
-			setTroveTrusted: (trusted) => call('app:setTroveTrusted', trusted),
 			recentVaults: () => call('app:recent'),
 			forgetVault: (path) => call('app:forgetVault', path),
 			openExample: () => call('app:openExample'),

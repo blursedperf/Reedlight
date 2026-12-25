@@ -45,6 +45,10 @@ const bridge = {
 	},
 	plugins: {
 		list: () => call('plugins:list'),
+		restricted: () => call<boolean>('plugins:restricted'),
+		setRestricted: (on: boolean) => call<boolean>('plugins:setRestricted', on),
+		approve: (ids: string[]) => call<string[]>('plugins:approve', ids),
+		forget: (id: string) => call('plugins:forget', id),
 	},
 	app: {
 		isSmoke: info.isSmoke,
@@ -58,7 +62,6 @@ const bridge = {
 		pointerAt: (x: number, y: number) => call<void>('smoke:pointer', x, y),
 		getConfig: () => call('app:getConfig'),
 		setConfig: (patch: Record<string, unknown>) => call('app:setConfig', patch),
-		setTroveTrusted: (trusted: boolean) => call('app:setTroveTrusted', trusted),
 		recentVaults: () => call('app:recent'),
 		chooseVault: (create?: boolean, layout?: 'legal' | 'generic' | { planks: string; folders?: string[] }) => call('app:chooseVault', !!create, layout ?? 'generic'),
 		openVault: (p: string) => call('app:openVault', p),
@@ -74,6 +77,7 @@ const bridge = {
 		fonts: () => call('app:fonts'),
 		pdfAsset: (kind: 'standard_fonts' | 'cmaps', name: string) => call<Uint8Array>('pdf:asset', kind, name),
 		onSystemLock: (cb: () => void) => { ipcRenderer.on('app:system-lock', () => cb()); },
+		smokeAnswer: (yes: boolean) => call<void>('smoke:answer', yes),
 		smokeSystemLock: () => { if (info.isSmoke) ipcRenderer.send('smoke:system-lock'); },
 	},
 	clipboard: {

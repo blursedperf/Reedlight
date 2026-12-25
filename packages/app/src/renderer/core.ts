@@ -521,9 +521,19 @@ class PluginsTab extends SettingTab {
 		new Setting(el).setName('Plugins').setHeading();
 		el.createEl('p', {
 			cls: 'setting-item-description',
-			text: `Built-in plugins start off in new troves so you only turn on what you use. Plugins run inside Reedlight with the same offline protections as the app: they cannot reach the network. To add a plugin, put its folder (manifest.json, main.js, styles.css) in ${this.app.vault.configDir}/plugins/ in this trove, then reopen this page. A plugin kept in a trove runs only once you trust that trove on this device: turning one on here does that, and a trove from someone else asks first.`,
+			text: 'Built-in plugins start off in new troves so you only turn on what you use. They run inside Reedlight with the same offline protections as the app.',
 		});
 		const pm = this.app.plugins;
+		const mode = new Setting(el).setName('Restricted mode');
+		if (this.app.host.plugins.setRestricted) {
+			mode.setDesc(`Only Reedlight's built-in plugins run. Turn this off to add others, kept in ${this.app.vault.configDir}/plugins/ in a trove: Reedlight asks before it runs each one, and again if one changes. This is for this device, in every trove; turning it back on reloads the window and forgets what you approved.`)
+				.addToggle((t) => t.setValue(pm.restricted).onChange(async (on) => {
+					await pm.setRestricted(on);
+					this.display();
+				}));
+		} else {
+			mode.setDesc('On iPhone and iPad, only Reedlight\'s built-in plugins run.');
+		}
 		const ids = Object.keys(pm.manifests).sort((a, b) => pm.manifests[a]!.name.localeCompare(pm.manifests[b]!.name));
 		if (ids.length === 0) el.createEl('p', { text: 'No plugins found.' });
 		for (const id of ids) {
@@ -531,6 +541,9 @@ class PluginsTab extends SettingTab {
 			const s = new Setting(el).setName(`${m.name}`)
 				.setDesc(`${m.version}${m.author ? ` · by ${m.author}` : ''} · ${pm.source(id) === 'builtin' ? 'built in' : 'in this trove'}${m.description ? `\n${m.description}` : ''}`);
 			s.descEl.addClass('mod-pre-wrap');
+			const approval = pm.approval(id);
+			if (approval === 'changed') s.descEl.createDiv({ cls: 'mod-warning', text: pm.enabledPlugins.has(id) ? 'Its files have changed since you approved it: Reedlight asks again the next time the trove opens.' : 'Its files have changed since you approved it: turn it on to approve it again.' });
+			else if (approval === 'new' && pm.waiting.includes(id)) s.descEl.createDiv({ cls: 'mod-warning', text: 'Set to run in this trove, but not approved on this device: turn it on to approve it.' });
 			const err = pm.loadError(id);
 			if (err) s.descEl.createDiv({ cls: 'mod-warning', text: `Failed to load: ${err}` });
 			if (pm.enabledPlugins.has(id) && this.app.setting.pluginTabs.some((t) => t.id === id)) {
@@ -542,14 +555,7 @@ class PluginsTab extends SettingTab {
 				this.display();
 			}));
 		}
-		// A trove trusted on this device: its own plugins run. Taking it back turns them off until asked again.
-		void pm.isTroveTrusted().then((trusted) => {
-			if (!trusted || !el.isConnected) return;
-			new Setting(el).setName('This trove is trusted on this device')
-				.setDesc("Its own plugins (those in its plugins folder) may run here. Stop trusting it to turn them off; Reedlight asks again the next time the trove opens.")
-				.addButton((b) => b.setButtonText('Stop trusting').setWarning().onClick(async () => { await pm.distrustTrove(); this.display(); }));
-		});
-		new Setting(el).setName('Plugins folder').setDesc(`${this.app.vault.configDir}/plugins`)
+		if (!pm.restricted) new Setting(el).setName('Plugins folder').setDesc(`To add a plugin, put its folder (manifest.json, main.js, styles.css) in ${this.app.vault.configDir}/plugins/ in this trove, then reload the list.`)
 			.addButton((b) => b.setButtonText('Reload list').onClick(async () => { await pm.loadManifests(); this.display(); }));
 	}
 }

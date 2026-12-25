@@ -6,8 +6,8 @@
  * The checks are in smoke/, one file for each area, run in this order: later checks depend on what earlier ones
  * leave behind.
  */
-import { type App, type TFile } from '@reedlight/api';
-import { type Check, type CheckResult, sleep, startupTimes, WIDE_ONLY } from './smoke/harness';
+import { type App, Platform, type TFile } from '@reedlight/api';
+import { type Check, type CheckResult, sleep, startupTimes, until, WIDE_ONLY } from './smoke/harness';
 import { noteChecks } from './smoke/notes';
 import { mediaChecks } from './smoke/media';
 import { troveChecks } from './smoke/troves';
@@ -78,6 +78,19 @@ export async function runSmoke(app: App): Promise<void> {
 		} catch {
 			return true;
 		}
+	});
+	// WebRTC does not go through the request block. With UDP refused it finds no address to connect from; that it has no
+	// way out over TCP either is checked in the main process (finishSmoke).
+	if (!Platform.isMobileApp) await check('WebRTC has no way out of the page', async () => {
+		const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:127.0.0.1:3478' }] });
+		const found: string[] = [];
+		pc.onicecandidate = (e) => { if (e.candidate?.candidate) found.push(e.candidate.candidate); };
+		pc.createDataChannel('out');
+		await pc.setLocalDescription(await pc.createOffer());
+		await until(() => pc.iceGatheringState === 'complete', 3000);
+		pc.close();
+		const udp = found.filter((c) => / udp /i.test(c));
+		return udp.length === 0 || `it can use UDP: ${udp.join('; ')}`;
 	});
 	await check('no new files outside the vault', () => vault.getFiles().every((f: TFile) => !f.path.startsWith('..')));
 

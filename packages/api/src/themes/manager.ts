@@ -248,20 +248,6 @@ export class CustomCss extends Events {
 		this.trigger('css-change');
 	}
 
-	/**
-	 * Take the trove's theme and snippets off the page, or put them back. While something must be read exactly as Reedlight
-	 * draws it (the question whether to trust a trove's own plugins), a trove's CSS must not be able to hide, cover or
-	 * relabel it.
-	 */
-	setTroveCssSuspended(suspended: boolean): void {
-		for (const el of [this.themeEl, ...this.snippetEls.values()]) {
-			if (!el) continue;
-			if (suspended) el.detach();
-			else if (!el.isConnected) document.head.appendChild(el);
-		}
-		document.body.toggleClass('has-css-theme', !suspended && !!this.themeEl);
-	}
-
 	/** Why a theme or snippet was not loaded, if it was refused. */
 	refusal(kind: 'theme' | 'snippet', name: string): string[] | null {
 		return this.refused.get(`${kind}:${name}`) ?? null;

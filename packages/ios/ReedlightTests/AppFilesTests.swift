@@ -283,25 +283,13 @@ final class ChannelsTests: XCTestCase {
 		XCTAssertEqual((c?["troveTemplates"] as? [String: Bool])?["c"], true)
 	}
 
-	func testThePageCannotChangeWhichTrovesAreTrustedExceptForTheOpenOne() throws {
+	func testThePageCannotChangeOtherSettingsOrLeaveRestrictedMode() throws {
 		let c = channels()
-		XCTAssertThrowsError(try c.answer("app:setConfig", [["trustedTroves": ["/anywhere"]]]))
+		XCTAssertThrowsError(try c.answer("app:setConfig", [["outsidePlugins": true]]))
 		XCTAssertThrowsError(try c.answer("app:setConfig", [["hotkeys": 1, "somethingElse": 2]]))
 		XCTAssertNil((try c.answer("app:getConfig", []) as? [String: Any])?["somethingElse"], "a refused patch changes nothing")
-		XCTAssertThrowsError(try c.answer("app:setTroveTrusted", [true]), "no trove is open")
-
-		let folder = root.appendingPathComponent("Picked/Trusted")
-		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-		c.chooseFolder = { done in done(folder) }
-		var result: Result<Any, Error>?
-		c.answerLater("app:chooseVault", [false, "legal", NSNull()]) { result = $0 }
-		XCTAssertEqual(try result?.get() as? Bool, true)
-		let location = try XCTUnwrap(((try c.answer("host:info", []) as? [String: Any])?["vault"] as? [String: Any])?["path"] as? String)
-		_ = try c.answer("app:setTroveTrusted", [true])
-		_ = try c.answer("app:setTroveTrusted", [true])
-		XCTAssertEqual((try c.answer("app:getConfig", []) as? [String: Any])?["trustedTroves"] as? [String], [location])
-		_ = try c.answer("app:setTroveTrusted", [false])
-		XCTAssertEqual((try c.answer("app:getConfig", []) as? [String: Any])?["trustedTroves"] as? [String], [])
+		XCTAssertThrowsError(try c.answer("plugins:setRestricted", [false]), "only built-in plugins run here")
+		XCTAssertThrowsError(try c.answer("plugins:approve", [["theirs"]]))
 	}
 
 	func testPluginsAndExampleFiles() throws {
