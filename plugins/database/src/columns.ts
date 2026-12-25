@@ -64,27 +64,27 @@ export function resizeHandle(ctx: BodyContext, table: HTMLElement, th: HTMLEleme
 	});
 }
 
-/** A heading dragged onto another moves its column there (before or after it, by which half it is over). */
+/**
+ * A heading dragged onto another moves its column there (before or after it, by which half it is over). Before the
+ * first, it becomes the one that stays in view as the table scrolls sideways.
+ */
 export function columnDrag(ctx: BodyContext, table: HTMLElement, th: HTMLElement, b: HTMLElement, col: string, columns: string[]): void {
 	const TYPE = 'application/x-reedlight-database-column';
-	const names = propertyId(col) === 'file.name';
-	if (!names) {
-		b.draggable = true;
-		b.addEventListener('dragstart', (e) => {
-			e.dataTransfer?.setData(TYPE, col);
-			if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
-			table.dataset.dragging = col;
-			th.addClass('is-dragging');
-		});
-		b.addEventListener('dragend', () => {
-			delete table.dataset.dragging;
-			th.removeClass('is-dragging');
-			table.querySelectorAll('.is-drop-before, .is-drop-after').forEach((x) => x.removeClass('is-drop-before', 'is-drop-after'));
-		});
-	}
+	b.draggable = true;
+	b.addEventListener('dragstart', (e) => {
+		e.dataTransfer?.setData(TYPE, col);
+		if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+		table.dataset.dragging = col;
+		th.addClass('is-dragging');
+	});
+	b.addEventListener('dragend', () => {
+		delete table.dataset.dragging;
+		th.removeClass('is-dragging');
+		table.querySelectorAll('.is-drop-before, .is-drop-after').forEach((x) => x.removeClass('is-drop-before', 'is-drop-after'));
+	});
 	const side = (e: DragEvent): 'before' | 'after' => {
 		const r = th.getBoundingClientRect();
-		return names || e.clientX > r.left + r.width / 2 ? 'after' : 'before';
+		return e.clientX > r.left + r.width / 2 ? 'after' : 'before';
 	};
 	th.addEventListener('dragover', (e) => {
 		const from = table.dataset.dragging;

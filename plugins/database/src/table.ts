@@ -203,7 +203,7 @@ export function cell(ctx: BodyContext, td: HTMLElement, r: Row, col: string): vo
 		return;
 	}
 	if (isEmpty(v)) return;
-	if (v instanceof Date) { td.setText(v.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })); return; }
+	if (v instanceof Date) { td.createSpan({ cls: 'database-date', text: v.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }) }); return; }
 	switch (kind) {
 		case 'list': {
 			// The properties table's chips, so a list looks the same in both.
@@ -214,7 +214,7 @@ export function cell(ctx: BodyContext, td: HTMLElement, r: Row, col: string): vo
 		case 'checkbox':
 			if (v === true) setIcon(td.createSpan({ cls: 'database-check', attr: { 'aria-label': 'Yes', role: 'img' } }), 'check');
 			return;
-		case 'date': td.setText(formatPropertyDate(v)); return;
+		case 'date': td.createSpan({ cls: 'database-date', text: formatPropertyDate(v) }); return;
 		// In a span, which is cut short after the view's lines.
 		default: td.createSpan({ cls: 'database-text', text: pid === 'file.size' ? `${Math.max(1, Math.round(Number(v) / 1024))} KB` : linkText(text(v)) });
 	}

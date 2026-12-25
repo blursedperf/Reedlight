@@ -84,13 +84,13 @@ export async function keyboardAway(): Promise<void> {
 }
 
 /**
- * In a database scrolled sideways, what shows beside and on its notes' names, which stay put: only their own column
- * (or the background), in the strip to their left and on them, with the pointer over a row and with the keyboard on a
+ * In a database scrolled sideways, what shows beside and on its first column (the notes' names, as a rule), which stays put: only
+ * that column (or the background), in the strip to its left and on it, with the pointer over a row and with the keyboard on a
  * name. Anything else is a cell scrolling past, showing through.
  */
 export async function namesCovered(app: App, root: HTMLElement, scroller: HTMLElement, label: string): Promise<string[]> {
 	const problems: string[] = [];
-	const cells = [...root.querySelectorAll<HTMLElement>('tbody td[data-col="file.name"]')];
+	const cells = [...root.querySelectorAll<HTMLElement>('tbody td[data-col]:first-child')];
 	if (!cells.length) return [`${label}: no names`];
 	const box = scroller.getBoundingClientRect();
 	// A colour's alpha, as Chromium writes it: rgb(…), rgba(…, a) or color(srgb … / a).
@@ -106,7 +106,7 @@ export async function namesCovered(app: App, root: HTMLElement, scroller: HTMLEl
 			for (const y of [r.top + 2, r.top + r.height / 2, r.bottom - 2]) {
 				for (let x = Math.ceil(box.left); x <= r.left + 4; x++) {
 					const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>('td, th');
-					if (hit && hit.dataset.col !== 'file.name') seen.add(`${Math.round(x - box.left)}px:${hit.dataset.col}`);
+					if (hit && hit.dataset.col !== cells[0]!.dataset.col) seen.add(`${Math.round(x - box.left)}px:${hit.dataset.col}`);
 				}
 			}
 		}

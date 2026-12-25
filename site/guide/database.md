@@ -40,10 +40,11 @@ open and opens it, showing every note. Rename it as you would a note. Databases 
 - **Resize a column** by dragging the edge at the right of its heading (or **⌥←** / **⌥→** on the heading, or *Wider*
   and *Narrower* in its menu); a value too long for it ends in …. Double-click
   the edge, or choose *Fit the width to the values* from the heading's menu, to let it fit its values again. On a
-  touch screen each edge shows a short bar to drag. Long names take at most about a third of the table's width (the
+  touch screen each edge shows a short bar to drag. Long names, or a long first column, take at most about a third of the table's width (the
   whole name shows when you point at it) until you resize their column.
 - **Move a column** by dragging its heading onto another (a line shows which side it goes), or choose *Move left* or
-  *Move right* from the heading's menu. The names stay first, where they stay in view as the table scrolls sideways.
+  *Move right* from the heading's menu. The first column stays in view as the table scrolls sideways: it is the notes'
+  names until you put another column in front of them. This works in a database shown in a note too.
 - **Sort**: a drop-down under the button, with a row for each sort, *Sort by* a property and which way (A to Z, smallest or oldest first, or the
   reverse), *then by* another, which puts in order the notes the first leaves equal. The arrows move a sort up or
   down, × removes it, and **Then by…** adds one. With more than one sort, the button shows how many.

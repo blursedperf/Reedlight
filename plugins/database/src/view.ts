@@ -217,9 +217,9 @@ export class DatabaseBody extends Component implements BodyContext {
 			}
 		} else if (layoutOf(this.view) === 'kanban') board(this, scroll, result);
 		else table(this, scroll, result);
-		// A cell scrolled into view stops clear of the names, which stay put at the left.
-		const names = scroll.querySelector<HTMLElement>('th[data-col="file.name"]');
-		if (names) scroll.style.scrollPaddingLeft = `${names.getBoundingClientRect().width + (parseFloat(getComputedStyle(scroll).paddingLeft) || 0)}px`;
+		// A cell scrolled into view stops clear of the first column, which stays put at the left.
+		const first = scroll.querySelector<HTMLElement>('thead th');
+		if (first) scroll.style.scrollPaddingLeft = `${first.getBoundingClientRect().width + (parseFloat(getComputedStyle(scroll).paddingLeft) || 0)}px`;
 		scroll.scrollTop = top;
 		scroll.scrollLeft = left;
 		if (focusKey) {

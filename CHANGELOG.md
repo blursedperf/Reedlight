@@ -9,6 +9,9 @@
   all your troves share, such as the Jetty's key or your trove templates.
 - **Opening Reedlight again shows the window you have**, where on Windows and Linux it started a second copy.
 - **Restarting for a new title bar saves first.** *Restart* in the settings now waits for open notes to be saved.
+- **Any column can come first in a database.** Drag a column's heading to the front of a table (or choose *Move left*
+  from its menu) and it becomes the column that stays in view as the table scrolls sideways; the notes' names were
+  fixed there before, and can now be moved too. It works the same in a database shown in a note.
 
 ## v2.11.0
 
