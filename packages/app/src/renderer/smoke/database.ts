@@ -372,16 +372,40 @@ export async function databaseChecks(app: App, check: CheckFn): Promise<void> {
 		if (!drag('note.year', 'note.court', 'left')) problems.push('no mark where the column would go');
 		if (!(await until(() => heads() === 'file.name|note.year|note.court', 2000))) problems.push(`year dragged before court: ${heads()}`);
 		if (!(await until(async () => (await text()).includes('order: - file.name - note.year - note.court'), 2000))) problems.push(`order not saved: ${await text()}`);
-		// Dropped on the names: after them, never before.
-		drag('note.court', 'file.name', 'left');
-		if (!(await until(() => heads() === 'file.name|note.court|note.year', 2000))) problems.push(`court dropped on the names: ${heads()}`);
-		if (th('file.name').querySelector('.database-heading')?.getAttribute('draggable') === 'true') problems.push('the names can be dragged');
+		// Dropped before the names: court is first, and is the column that stays put as the table scrolls, at any width.
+		if (!drag('note.court', 'file.name', 'left')) problems.push('no mark before the names');
+		if (!(await until(() => heads() === 'note.court|file.name|note.year', 2000))) problems.push(`court dropped before the names: ${heads()}`);
+		for (const size of [null, 90]) {
+			if (size) {
+				const g = th('note.court').querySelector<HTMLElement>('.database-resize')!;
+				const from = th('note.court').getBoundingClientRect();
+				const send = (type: string, x: number) => g.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 9, button: 0, clientX: x, clientY: from.top + 5 }));
+				send('pointerdown', from.right); send('pointermove', from.right + size - from.width); send('pointerup', from.right + size - from.width);
+				await until(async () => (await text()).includes(`note.court: ${size}`), 2000);
+				await sleep(80);
+			}
+			const scroller = el.querySelector<HTMLElement>('.database-scroll')!;
+			const width = scroller.style.width;
+			scroller.style.width = '170px';
+			const left = () => el.querySelector<HTMLElement>('tbody td[data-col="note.court"]')!.getBoundingClientRect().left;
+			const start = left();
+			scroller.scrollLeft = 60;
+			await sleep(40);
+			if (scroller.scrollLeft === 0) problems.push('with court first, the table did not scroll sideways');
+			if (Math.abs(left() - start) > 0.5) problems.push(`court, first, moved ${left() - start}px as the table scrolled`);
+			problems.push(...await namesCovered(app, el, scroller, `court first, ${size ? 'sized' : 'its own width'}`));
+			scroller.scrollLeft = 0;
+			scroller.style.width = width;
+		}
+		// The names, dragged back in front of it.
+		drag('file.name', 'note.court', 'left');
+		if (!(await until(() => heads() === 'file.name|note.court|note.year', 2000))) problems.push(`the names dragged first: ${heads()}`);
 		// Move right, from the heading's menu, moves court past year.
 		th('note.court').querySelector<HTMLElement>('.database-heading')!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 200, clientY: 200 }));
 		await sleep(50);
 		const items = [...document.querySelectorAll<HTMLElement>('.menu .menu-item')];
 		const titles = items.map((i) => i.textContent?.trim()).join('|');
-		if (titles.includes('Move left')) problems.push('Move left offered for the column after the names');
+		if (!titles.includes('Move left')) problems.push('no Move left for the column after the names');
 		items.find((i) => i.textContent?.trim() === 'Move right')?.click();
 		if (!(await until(() => heads() === 'file.name|note.year|note.court', 2000))) problems.push(`Move right: ${heads()} (menu: ${titles})`);
 		document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
@@ -971,6 +995,24 @@ export async function databaseChecks(app: App, check: CheckFn): Promise<void> {
 				scroller.style.width = width;
 			}
 		}
+		// A heading dragged to the front, in the block and in the embed: saved in the block, and in the file.
+		for (const [root, col, saved] of [
+			[inline, 'note.year', async () => /order:\n\s+- note\.year\n\s+- file\.name\n\s+- note\.court/.test(view.editor.getValue())],
+			[embed, 'note.court', async () => /order:\n\s+- note\.court\n\s+- file\.name/.test(await vault.read(vault.getFileByPath('DB embed/Cases.base')!))],
+		] as const) {
+			const src = root()?.querySelector<HTMLElement>(`[data-focus-key="col-${col}"]`);
+			const dst = root()?.querySelector<HTMLElement>('thead th');
+			if (!src || !dst) { problems.push(`no headings to drag ${col}`); continue; }
+			const dt = new DataTransfer();
+			const r = dst.getBoundingClientRect();
+			const where = { bubbles: true, cancelable: true, dataTransfer: dt, clientX: r.left + 4, clientY: r.top + 5 };
+			src.dispatchEvent(new DragEvent('dragstart', where));
+			dst.dispatchEvent(new DragEvent('dragover', where));
+			dst.dispatchEvent(new DragEvent('drop', where));
+			src.dispatchEvent(new DragEvent('dragend', where));
+			if (!(await until(saved, 2000))) problems.push(`${col} dragged first in a note was not saved`);
+			if (!(await until(() => root()?.querySelector<HTMLElement>('thead th')?.dataset.col === col, 2000))) problems.push(`${col} is not first in a note`);
+		}
 		const text = view.editor.getValue();
 		if (!/```base\n[\s\S]*property: note\.year[\s\S]*\n```\n\nAfter\n$/.test(text) || !text.startsWith('# Embeds\n\n![[Cases.base#Only HL]]\n')) problems.push(`block saved: ${JSON.stringify(text)}`);
 		// A value edited in the embed changes the note it belongs to.
@@ -1392,7 +1434,7 @@ export async function databaseChecks(app: App, check: CheckFn): Promise<void> {
 		const want: string[] = [
 			"done cells: One \"\" , Two \"\" ",
 			// The menu writes Alt as this platform does (⌥ on a Mac, Alt+ elsewhere).
-			`heading menu: Sort ascending|Sort descending|Group by this|Filter by a value…|Move right|Wider (${alt}→)|Narrower (${alt}←)|Hide column`,
+			`heading menu: Sort ascending|Sort descending|Group by this|Filter by a value…|Move left|Move right|Wider (${alt}→)|Narrower (${alt}←)|Hide column`,
 			"moved right: - file.name - note.done - note.topics / keyboard on col-note.topics",
 			"↓ from the heading: note.topics",
 			"suggested: remoteness",

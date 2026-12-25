@@ -130,8 +130,8 @@ it('resizes columns (kept as columnSize) and moves them, the names staying first
 	const cols = ['file.name', 'note.court', 'note.year', 'note.topics'];
 	assert.deepStrictEqual(moveColumn(v, cols, 'note.topics', 'note.court').order, ['file.name', 'note.topics', 'note.court', 'note.year']);
 	assert.deepStrictEqual(moveColumn(v, cols, 'note.court', null).order, ['file.name', 'note.year', 'note.topics', 'note.court']);
-	assert.deepStrictEqual(moveColumn(v, cols, 'year', 'file.name').order, ['file.name', 'note.year', 'note.court', 'note.topics'], 'nothing goes before the names');
-	assert.strictEqual(moveColumn(v, cols, 'file.name', null), v, 'the names do not move');
+	assert.deepStrictEqual(moveColumn(v, cols, 'year', 'file.name').order, ['note.year', 'file.name', 'note.court', 'note.topics'], 'any column can go first');
+	assert.deepStrictEqual(moveColumn(v, cols, 'file.name', 'note.topics').order, ['note.court', 'note.year', 'file.name', 'note.topics'], 'the names move as any column does');
 	assert.strictEqual(moveColumn(v, cols, 'note.court', 'note.court'), v);
 });
 

@@ -262,18 +262,17 @@ export function setColumnSize(view: ViewSpec, col: string, width: number | null)
 }
 
 /**
- * The view with `col` moved before the column `before` (null: to the end) among `columns`, the columns shown. The
- * names stay first, where they stay put as the table scrolls sideways: nothing moves before them, and they do not move.
+ * The view with `col` moved before the column `before` (null: to the end) among `columns`, the columns shown. Any
+ * column can go first, where it stays put as the table scrolls sideways.
  */
 export function moveColumn(view: ViewSpec, columns: string[], col: string, before: string | null): ViewSpec {
 	const id = propertyId(col);
-	if (id === 'file.name' || (before !== null && propertyId(before) === id)) return view;
+	if (before !== null && propertyId(before) === id) return view;
 	const rest = columns.filter((c) => propertyId(c) !== id);
 	const moving = columns.find((c) => propertyId(c) === id);
 	if (!moving) return view;
-	let at = before === null ? rest.length : rest.findIndex((c) => propertyId(c) === propertyId(before));
+	const at = before === null ? rest.length : rest.findIndex((c) => propertyId(c) === propertyId(before));
 	if (at === -1) return view;
-	if (at === 0 && rest[0] && propertyId(rest[0]) === 'file.name') at = 1;
 	rest.splice(at, 0, moving);
 	return { ...view, order: rest };
 }

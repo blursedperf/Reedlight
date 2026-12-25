@@ -120,14 +120,12 @@ export function headingMenu(ctx: BodyContext, col: string, at: { x: number; y: n
 		menu.addItem((i) => i.setTitle('Filter by a value…').setIcon('filter').onClick(() => chooseValue(ctx, key, type)));
 	}
 	const order = ctx.contentEl.querySelectorAll('.database-table thead th').length;
-	// Move left or right, past one column (the names stay first); fit the width again if it was set by hand.
+	// Move left or right, past one column; fit the width again if it was set by hand.
 	const columns = [...ctx.contentEl.querySelectorAll<HTMLElement>('.database-table thead th')].map((th) => th.dataset.col!);
 	const at2 = columns.indexOf(col);
-	const movable = propertyId(col) !== 'file.name';
-	const first = columns[0] && propertyId(columns[0]) === 'file.name' ? 1 : 0;
-	if (movable && (at2 > first || at2 < columns.length - 1)) menu.addSeparator();
-	if (movable && at2 > first) menu.addItem((i) => i.setTitle('Move left').setIcon('arrow-left').onClick(() => void ctx.change(moveColumn(ctx.view, columns, col, columns[at2 - 1]!)).then(() => focusHeading(ctx, col))));
-	if (movable && at2 !== -1 && at2 < columns.length - 1) menu.addItem((i) => i.setTitle('Move right').setIcon('arrow-right').onClick(() => void ctx.change(moveColumn(ctx.view, columns, col, columns[at2 + 2] ?? null)).then(() => focusHeading(ctx, col))));
+	if (columns.length > 1) menu.addSeparator();
+	if (at2 > 0) menu.addItem((i) => i.setTitle('Move left').setIcon('arrow-left').onClick(() => void ctx.change(moveColumn(ctx.view, columns, col, columns[at2 - 1]!)).then(() => focusHeading(ctx, col))));
+	if (at2 !== -1 && at2 < columns.length - 1) menu.addItem((i) => i.setTitle('Move right').setIcon('arrow-right').onClick(() => void ctx.change(moveColumn(ctx.view, columns, col, columns[at2 + 2] ?? null)).then(() => focusHeading(ctx, col))));
 	const th = ctx.contentEl.querySelector<HTMLElement>(`.database-table thead th[data-col="${CSS.escape(col)}"]`);
 	if (th) {
 		menu.addSeparator();

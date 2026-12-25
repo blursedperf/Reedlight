@@ -132,31 +132,36 @@ select.database-filter-lead { width: 4.5em; color: var(--rl-text-muted); }
 .database-table .database-input.is-invalid { color: var(--rl-red-text); }
 .database-table td.is-checkbox input[type="checkbox"] { width: 13px; height: 13px; margin: 0; accent-color: var(--rl-blue); cursor: var(--cursor); }
 
-/* The notes' names stay in view while the table scrolls sideways. */
-/* They stick where they start, so they never move. A block of the background covers the strip to their left (the
-   padding and the table's border), so cells scrolling past neither show nor can be clicked there. Their background
+/* The first column, whichever it is, stays in view while the table scrolls sideways (the notes' names, unless another
+   is dragged there). */
+/* It sticks where it starts, so it never moves. A block of the background covers the strip to its left (the
+   padding and the table's border), so cells scrolling past neither show nor can be clicked there. Its background
    stays solid: the tint of the row the pointer is over, or of the cell with the keyboard, is laid over it, never in
    place of it. */
-.database-table :is(td, th)[data-col="file.name"] {
-	--names-cover: calc(var(--space-4) + var(--border-width));
+.database-table :is(td, th)[data-col]:first-child {
+	--first-cover: calc(var(--space-4) + var(--border-width));
 	position: sticky; left: var(--border-width); z-index: 1; background: var(--rl-bg);
 }
-.database-table :is(td, th)[data-col="file.name"]::before {
+.database-table :is(td, th)[data-col]:first-child::before {
 	content: ''; position: absolute; top: 0; bottom: calc(-1 * var(--border-width)); right: 100%;
-	width: var(--names-cover); background: var(--rl-bg);
+	width: var(--first-cover); background: var(--rl-bg);
 	/* The cover lies over the table's left edge, so it draws that edge again. */
 	box-sizing: border-box; border-right: var(--border-width) solid var(--rl-border-subtle);
 }
-.database-table thead th[data-col="file.name"] { z-index: 2; }
-/* Long names give way to the other columns: the names take at most about a third of the width (cut short with …,
-   the whole name in the tooltip) until their column is sized by hand. */
-.database-table td[data-col="file.name"]:not(.is-sized) { max-width: max(9em, 35cqi); }
-.database-table td[data-col="file.name"] .database-note { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.database-table tbody tr:hover > td[data-col="file.name"] { background: linear-gradient(var(--table-hover), var(--table-hover)), var(--rl-bg); }
-.database-table tbody tr > td[data-col="file.name"]:focus { background: linear-gradient(var(--rl-selected), var(--rl-selected)), var(--rl-bg); }
+.database-table thead th[data-col]:first-child { z-index: 2; }
+/* Long names, and a long first column, give way to the other columns: they take at most about a third of the width
+   (cut short with …, the whole name in the tooltip) until their column is sized by hand. */
+.database-table td:is([data-col="file.name"], :first-child):not(.is-sized) { max-width: max(9em, 35cqi); }
+.database-table .database-note { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* The first column's values are cut short themselves, not by their cell, which would cut off its cover too. */
+.database-table [data-col]:first-child.is-sized { overflow: visible; }
+.database-table td:first-child > :is(.database-text, .database-date) { display: block; overflow: hidden; text-overflow: ellipsis; }
+.database-table td:first-child > .metadata-chips { overflow: hidden; }
+.database-table tbody tr:hover > td:first-child { background: linear-gradient(var(--table-hover), var(--table-hover)), var(--rl-bg); }
+.database-table tbody tr > td[data-col]:first-child:focus { background: linear-gradient(var(--rl-selected), var(--rl-selected)), var(--rl-bg); }
 .database-group .database-group-toggle { position: sticky; left: var(--border-width); z-index: 1; width: auto; }
-/* A group's row stops at the table's edge as the names do: its label carries the same block of background over the
-   strip to its left, so the group's band scrolling past does not show there, and draws the table's edge again. */
+/* A group's row stops at the table's edge as the first column does: its label carries the same block of background over
+   the strip to its left, so the group's band scrolling past does not show there, and draws the table's edge again. */
 .database-group .database-group-toggle::before {
 	content: ''; position: absolute; top: 0; bottom: calc(-1 * var(--border-width)); right: 100%;
 	width: calc(var(--space-4) + var(--border-width)); background: var(--rl-bg);
@@ -193,15 +198,15 @@ select.database-filter-lead { width: 4.5em; color: var(--rl-text-muted); }
 .database-view.is-embedded .database-scroll { min-height: 0; padding: var(--space-2); }
 .database-view.is-embedded .database-table { border: none; }
 .database-view.is-embedded .database-table thead th { top: calc(-1 * var(--space-2)); }
-.database-view.is-embedded .database-table :is(td, th)[data-col="file.name"] { left: 0; --names-cover: calc(var(--space-2) + var(--border-width)); }
-.database-view.is-embedded .database-table :is(td, th)[data-col="file.name"]::before { border-right: 0; }
+.database-view.is-embedded .database-table :is(td, th)[data-col]:first-child { left: 0; --first-cover: calc(var(--space-2) + var(--border-width)); }
+.database-view.is-embedded .database-table :is(td, th)[data-col]:first-child::before { border-right: 0; }
 .database-view.is-embedded .database-group .database-group-toggle { left: 0; }
 .database-view.is-embedded .database-group .database-group-toggle::before { width: calc(var(--space-2) + var(--border-width)); border-right: 0; }
 /* The editor's "show the text" button sits clear of the toolbar's buttons. */
 .cm-code-block-widget.block-language-base .cm-embed-edit, .cm-media-embed:has(> .database-embed) .cm-embed-edit { top: auto; bottom: var(--space-3); }
 
 /* A narrow pane: the toolbar fits one row (its buttons as icons, the views' tabs and the count still in words), and
-   the names stay narrow, as below. */
+   the first column stays narrow, as above. */
 @container (max-width: 420px) {
 	.database-scroll { padding-inline: var(--space-2); }
 }
