@@ -66,6 +66,28 @@ export async function readTrovePlugin(folder: string, resolve: (rel: string) => 
 	}
 }
 
+/**
+ * Whether restricted mode is off in a trove, going by the settings: `outside` has each trove where the person turned it
+ * off, by path, as true. Anything else, a trove not in it or a setting not as expected, is restricted.
+ */
+export function outsideAllowed(outside: unknown, trove: string): boolean {
+	return !!outside && typeof outside === 'object' && Object.hasOwn(outside, trove) && (outside as Record<string, unknown>)[trove] === true;
+}
+
+/** The troves with restricted mode off, with one added (`allowed`) or taken away. */
+export function withOutside(outside: unknown, trove: string, allowed: boolean): Record<string, true> {
+	const troves = outside && typeof outside === 'object' ? Object.keys(outside).filter((t) => t !== trove && outsideAllowed(outside, t)) : [];
+	if (allowed) troves.push(trove);
+	return Object.fromEntries(troves.map((t) => [t, true as const]));
+}
+
+/** The approvals without any for one trove. */
+export function withoutApprovals(approvals: unknown, trove: string): Approvals {
+	const all = { ...(approvals && typeof approvals === 'object' ? approvals as Approvals : {}) };
+	delete all[trove];
+	return all;
+}
+
 /** The hash approved for a plugin in a trove, or null. `approvals` is as the settings file has it, so anything. */
 export function approvedHash(approvals: unknown, trove: string, id: string): string | null {
 	const hash = (approvals as Partial<Approvals> | null | undefined)?.[trove]?.[id];
@@ -89,10 +111,15 @@ export function withApproval(approvals: unknown, trove: string, id: string, hash
 	return all;
 }
 
-/** A plugin's name for the system's dialog: one short line, with nothing in it that could rearrange the question. */
+/** Text for the system's dialog: one short line, with nothing in it that could rearrange the question. */
+export function dialogLine(text: string): string {
+	const line = text.replace(/[\p{C}\p{Z}\s]+/gu, ' ').trim();
+	return line.length > 60 ? `${line.slice(0, 60)}…` : line;
+}
+
+/** A plugin's name for the system's dialog. */
 export function dialogName(plugin: TrovePlugin): string {
 	const { id, name } = plugin.manifest;
-	const line = typeof name === 'string' ? name.replace(/[\p{C}\p{Z}\s]+/gu, ' ').trim() : '';
-	const short = line.length > 60 ? `${line.slice(0, 60)}…` : line;
+	const short = typeof name === 'string' ? dialogLine(name) : '';
 	return short && short !== id ? `${short} (${id.slice(0, 60)})` : id.slice(0, 60);
 }

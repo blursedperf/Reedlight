@@ -28,12 +28,14 @@ plugin on.
 ## Restricted mode
 
 Reedlight starts in **restricted mode**: only its built-in plugins run, and plugins kept in a trove are left alone. To use
-others, turn it off under **Settings → Plugins**; your computer asks you to confirm.
+others, turn it off under **Settings → Plugins**; your computer asks you to confirm. Each trove has its own switch:
+turning it off in one leaves it on in the rest.
 
 With it off, Reedlight still asks before it runs each plugin kept in a trove, and what you approve is the plugin's files
 as they are then. If its `manifest.json`, `main.js` or `styles.css` changes, through an update or because someone else who
 shares the trove changed it, it stays off until you approve it again. That includes your own plugins as you work on
-them. Turning a plugin off takes back its approval, and turning restricted mode on again takes back all of them.
+them. Turning a plugin off takes back its approval, and turning restricted mode on again takes back all of that
+trove's.
 
 All of this is kept in Reedlight's own settings on each device, never in the trove, so a trove cannot approve its own
 plugins. On iPhone and iPad only the built-in plugins run.

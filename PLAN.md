@@ -45,7 +45,7 @@ once the API is stable, because the renderer does not depend on Electron.)
 - A plugin is a folder: `manifest.json`, `main.js` (an **ES module** whose default export is a `Plugin`
   subclass) and an optional `styles.css`. Built-in plugins ship in the app; others go in
   `<trove>/.reedlight/plugins/<id>/`, and run only with restricted mode off
-  (it is on by default) and once approved on the device, as their files are then (`trove-plugins.ts`).
+  in that trove (it is on by default) and once approved on the device, as their files are then (`trove-plugins.ts`).
 - `main.js` is loaded with `import()` from `reedlight://app/plugins/<id>/main.js`. Bare imports (`@reedlight/api`,
   `@codemirror/state`, `@codemirror/view`, …) resolve through an **import map** to small shim modules
   that re-export the renderer's own instances, so plugins and the app share one CodeMirror. This needs

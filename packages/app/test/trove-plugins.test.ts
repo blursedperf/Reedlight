@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { resolveInside } from '../src/main/trove-files';
-import { approvalOf, dialogName, hashPlugin, isPluginId, readTrovePlugin, withApproval, type TrovePlugin } from '../src/main/trove-plugins';
+import { approvalOf, dialogLine, dialogName, hashPlugin, isPluginId, outsideAllowed, readTrovePlugin, withApproval, withOutside, withoutApprovals, type TrovePlugin } from '../src/main/trove-plugins';
 
 // The system's own full path, as the app has it: on Windows the temp folder may be given by its short name (RUNNER~1).
 const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'reedlight-plugins-')));
@@ -18,6 +18,35 @@ beforeEach(() => {
 	mkdirSync(dir, { recursive: true });
 	writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ id: 'theirs', name: 'Theirs', version: '1.0.0' }));
 	writeFileSync(join(dir, 'main.js'), 'export default class {}');
+});
+
+describe('restricted mode', () => {
+	it('is off only in the troves where it was turned off', () => {
+		const one = withOutside(undefined, '/one', true);
+		expect(outsideAllowed(one, '/one')).toBe(true);
+		expect(outsideAllowed(one, '/two')).toBe(false);
+		const both = withOutside(one, '/two', true);
+		expect(withOutside(both, '/one', false)).toEqual({ '/two': true });
+		expect(one, 'the old value is left alone').toEqual({ '/one': true });
+	});
+
+	it('stays on when the settings file is not as expected', () => {
+		for (const odd of [undefined, null, true, 'x', [], {}, { '/one': 'true' }, { '/one': 1 }]) {
+			expect(outsideAllowed(odd, '/one')).toBe(false);
+			expect(withOutside(odd, '/two', true)).toEqual({ '/two': true });
+		}
+		expect(outsideAllowed({}, 'constructor')).toBe(false);
+	});
+
+	it('takes back only its own trove\'s approvals when it is turned on again', () => {
+		const approvals = withApproval(withApproval({}, '/one', 'a', 'x'), '/two', 'a', 'y');
+		expect(withoutApprovals(approvals, '/one')).toEqual({ '/two': { a: 'y' } });
+		expect(withoutApprovals(undefined, '/one')).toEqual({});
+	});
+
+	it('is asked about with the trove\'s name on one line', () => {
+		expect(dialogLine('Law\n\nClick Turn Off')).toBe('Law Click Turn Off');
+	});
 });
 
 describe('approving a plugin', () => {

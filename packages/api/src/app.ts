@@ -289,7 +289,7 @@ export class PluginManager {
 	manifests: Record<string, PluginManifest> = {};
 	plugins: Record<string, Plugin> = {};
 	enabledPlugins = new Set<string>();
-	/** Only built-in plugins run on this device: the default, and always so on iPhone and iPad (HostBridge.plugins). */
+	/** Only built-in plugins run in this trove, on this device: the default, and always so on iPhone and iPad (HostBridge.plugins). */
 	restricted = true;
 	/**
 	 * Plugins kept in this trove (not built in) that its plugins file turns on, held back until they are approved on this
@@ -379,7 +379,7 @@ export class PluginManager {
 		this.app.workspace.updateOptions();
 	}
 
-	/** Turn restricted mode on (the window reloads) or off (the host asks first); whether it was done. */
+	/** Turn restricted mode in this trove on (the window reloads) or off (the host asks first); whether it was done. */
 	async setRestricted(on: boolean): Promise<boolean> {
 		const done = await this.app.host.plugins.setRestricted?.(on) ?? false;
 		if (done) await this.loadManifests();
