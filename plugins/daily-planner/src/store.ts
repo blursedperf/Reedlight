@@ -397,10 +397,32 @@ export class DailyPlannerStore {
 		return changed;
 	}
 
+	/** The move being written, if any: the next waits for it, so it sees the notes as that one left them. */
+	private moving: Promise<unknown> = Promise.resolve();
+
+	private inTurn(move: () => Promise<boolean>): Promise<boolean> {
+		const done = this.moving.then(move);
+		this.moving = done.catch(() => {});
+		return done;
+	}
+
+	/**
+	 * Whether `raw` is still in `file`. A move to another note writes there first (so nothing is lost if it fails), and
+	 * asks this before: a second press or click on a row not yet drawn again would otherwise leave a copy.
+	 */
+	private async holds(file: TFile, line: number, raw: string): Promise<boolean> {
+		return findLine((await this.app.vault.read(file)).split(/\r?\n/), line, raw) >= 0;
+	}
+
 	/** Move a daily-note task to `targetIso` (adds it to target daily note, removes it from source daily note). */
-	async moveDailyTaskToDate(task: PlannerTask, targetIso: string): Promise<boolean> {
+	moveDailyTaskToDate(task: PlannerTask, targetIso: string): Promise<boolean> {
+		return this.inTurn(() => this.writeTaskToDate(task, targetIso));
+	}
+
+	private async writeTaskToDate(task: PlannerTask, targetIso: string): Promise<boolean> {
 		const sourceFile = this.app.vault.getAbstractFileByPath(task.path);
 		if (!(sourceFile instanceof TFile) || this.app.isLocked(sourceFile)) return false;
+		if (!(await this.holds(sourceFile, task.line, task.raw))) return false;
 		const added = await this.addTask(targetIso, task.text);
 		if (!added) return false;
 
@@ -432,7 +454,11 @@ export class DailyPlannerStore {
 	 * timed and the tasks heading when not; a task kept in another note has its date changed in place. Returns whether
 	 * anything changed.
 	 */
-	async moveItem(item: PlannerItem, to: PlannerDrop): Promise<boolean> {
+	moveItem(item: PlannerItem, to: PlannerDrop): Promise<boolean> {
+		return this.inTurn(() => this.writeMove(item, to));
+	}
+
+	private async writeMove(item: PlannerItem, to: PlannerDrop): Promise<boolean> {
 		if (!this.canMove(item)) return false;
 		const s = this.getSettings();
 		const path = item.kind === 'block' ? item.block.path : item.task.path;
@@ -478,6 +504,7 @@ export class DailyPlannerStore {
 		if (sameDay && next === raw && !to.before && !to.after) return false;
 		const heading = timed ? s.scheduleHeading : s.tasksHeading;
 
+		if (!sameDay && !(await this.holds(source, line, raw))) return false;
 		const { file: target } = sameDay ? { file: source } : await this.getOrCreateDailyFile(to.date);
 		if (this.app.isLocked(target)) return false;
 		const place = (content: string): string => {
