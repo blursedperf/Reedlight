@@ -590,18 +590,42 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 					chips[0]?.focus();
 					await key('ArrowRight');
 					if (at() !== chips[1]) problems.push(`${where}: → from the first chip went to ${at()?.textContent}`);
-					// From the chosen day to the next (when the calendar shows it: a narrow one shows a week).
+					// From the chosen day to the next, whatever day of the week it is.
 					const from = body.querySelector<HTMLElement>('.dp-mini-cal-day.is-selected');
 					const want = from ? `cal:${dayAfter(from.dataset.date!)}` : '';
-					const next = body.querySelector<HTMLElement>(`[data-jetty-key="${want}"]`);
 					if (!from) problems.push(`${where}: no chosen day in the calendar`);
-					else if (next && next.getClientRects().length) {
+					else {
 						from.focus();
 						await key('ArrowRight');
 						if (at()?.dataset.jettyKey !== want) problems.push(`${where}: → in the calendar went to ${at()?.dataset.jettyKey}, not ${want}`);
 						await key('Enter');
 						await until(() => at()?.dataset.jettyKey === want && at()?.classList.contains('is-selected') === true, 2000);
 						if (at()?.dataset.jettyKey !== want || !at()?.classList.contains('is-selected')) problems.push(`${where}: Enter on a day left the keyboard on ${at()?.dataset.jettyKey ?? at()?.className}`);
+						// Past the end of a week, and past the last and first days shown, → and ← still go one day.
+						const shown = () => [...body.querySelectorAll<HTMLElement>('.dp-mini-cal-day')].filter((d) => d.getClientRects().length);
+						const past = async (what: string, k: 'ArrowRight' | 'ArrowLeft', day: HTMLElement | undefined) => {
+							const iso = day?.dataset.date;
+							if (!iso) { problems.push(`${where}: no day to go from (${what})`); return; }
+							day.focus();
+							await key(k);
+							const on = () => at()?.dataset.date;
+							const right = () => { const o = on(); return !!o && (k === 'ArrowRight' ? dayAfter(iso) === o : dayAfter(o) === iso) && at()!.getClientRects().length > 0; };
+							await until(right, 2000);
+							if (!right()) problems.push(`${where}: ${k} from ${iso} (${what}) went to ${on() ?? at()?.className}`);
+						};
+						await past('the end of the first week', 'ArrowRight', shown()[6]);
+						await past('the last day shown', 'ArrowRight', shown().at(-1));
+						await past('the first day shown', 'ArrowLeft', shown()[0]);
+						await past('the first day shown, again', 'ArrowLeft', shown()[0]);
+						// The month buttons always leave days showing, in the week strip too; the month's name goes back to today.
+						for (const button of ['cal:next', 'cal:next', 'cal:prev']) {
+							body.querySelector<HTMLElement>(`[data-jetty-key="${button}"]`)?.click();
+							await sleep(120);
+							if (shown().length < 7) problems.push(`${where}: ${button} left ${shown().length} days showing`);
+						}
+						body.querySelector<HTMLElement>('[data-jetty-key="cal:month"]')?.click();
+						await until(() => shown().some((d) => d.matches('.is-today.is-selected')), 2000);
+						if (!shown().some((d) => d.matches('.is-today.is-selected'))) problems.push(`${where}: the month's name did not go back to today`);
 					}
 				};
 				jettyUI?.open({ plank: 'daily-planner:daily' });
