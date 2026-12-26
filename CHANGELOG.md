@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.12.4
+
 - **Daily Planner: moving a task quickly no longer copies it.** Pressing ⌥ and an arrow (Alt on Windows and Linux) twice in
   quick succession, or double-clicking the arrow that moves a task to the next day, could leave copies on other days.
 
