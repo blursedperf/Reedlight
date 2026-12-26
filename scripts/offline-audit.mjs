@@ -74,6 +74,7 @@ const ALLOWED = [
 	['packages/ios/Reedlight/App/PageViewController.swift', 'URLRequest', 'iOS: the WebView opens the app\'s own page, reedlight://app/index.html (served from the bundle by ReedlightSchemeHandler)'],
 	['packages/ios/Reedlight/App/PageViewController.swift', 'opening a URL in another app', 'iOS: "Show in folder" opens the Files app at a folder on the device (shareddocuments://, checked before it opens); never a web address'],
 	['packages/ios/ReedlightTests/AppFilesTests.swift', 'URLRequest', 'iOS test: builds reedlight://app/ requests for a stand-in WebKit task, to test the scheme handler; nothing is sent'],
+	['packages/ios/ReedlightTests/WebRTCTests.swift', 'URLRequest', 'iOS test: opens a stand-in page at reedlight://app/index.html, answered by the test itself; nothing is sent'],
 	['packages/ios/ReedlightTests/AppFilesTests.swift', 'a web address', 'iOS test: checks that the scheme handler refuses an https: address'],
 	['packages/ios/src/boot.ts', 'dynamic import()', 'iOS: loads the app\'s own renderer from reedlight://app/renderer.js once window.reedlight is in place (the CSP allows scripts only from reedlight:)'],
 	['packages/app/src/renderer/main.ts', 'dynamic import()', 'lazy-loads the smoke/shots/bench harness only in test runs (local chunk from reedlight://app)'],

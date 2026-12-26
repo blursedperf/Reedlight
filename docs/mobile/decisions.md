@@ -72,6 +72,11 @@ signed it off on 2026-11-26. It mirrors
 - A `WKContentRuleList` that blocks every load, then lets through `^reedlight://app/`, `^data:` and `^blob:`
   (`ignore-previous-rules`). WebKit does not tell the app about loads a rule list blocks, so these are not
   logged; navigations refused by the delegate are.
+- WebRTC goes round both the rule list and the page's policy, and WebKit has no public setting for it. A script that runs
+  first in every page and frame removes it (`Lockdown/WebRTC.swift`), and follows whatever can add or hand over a frame,
+  as a new frame has WebRTC before any script has run in it. It also turns custom elements off. It blocks the ways known
+  (`WebRTCTests` tries them), rather than switching WebRTC off. Lockdown Mode (`isLockdownModeEnabled`) does switch it
+  off, but WAV and FLAC then do not play and scripts run about four times slower (2026-12-26, iOS 27.2 simulator).
 - `WKNavigationDelegate` allows only `reedlight://app/`; nothing is handed to other apps (no `openURL`).
 - `WKUIDelegate` refuses new windows and denies camera, microphone and motion permission requests.
 - Off: Safari's fraudulent-website warning (it asks a server), link previews, data detectors.

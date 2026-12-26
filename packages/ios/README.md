@@ -15,7 +15,7 @@ plan and its progress are in [docs/mobile/PLAN.md](../../docs/mobile/PLAN.md); d
 | `Reedlight/Scheme/` | `AppFiles` (what each `reedlight://app/` URL answers) and `ReedlightSchemeHandler` |
 | `Reedlight/Bridge/` | `Channels` (the answer for each channel) and `Bridge` (the message handler, events to the page) |
 | `Reedlight/Trove/` | `TroveFS` (the trove on disk, every `fs:*` call) and `Troves` (folder bookmarks, the recent list, the example) |
-| `Reedlight/Lockdown/` | The offline content rule list, and the navigation and UI delegate |
+| `Reedlight/Lockdown/` | The offline content rule list, the script that removes WebRTC, and the navigation and UI delegate |
 | `ReedlightTests/` | XCTests: paths, routes and headers; channels; the trove on disk; bookmarks and the recent list |
 
 ```bash
