@@ -1,6 +1,7 @@
 /**
  * Builds the iOS app for the simulator (macOS with Xcode only): the page first (build.mjs), then the Xcode project.
- * `--test` also runs the XCTests on a simulator (REEDLIGHT_SIMULATOR names it; default "iPhone 17"). `--shots`
+ * `--test` also runs the XCTests on a simulator (REEDLIGHT_SIMULATOR names it; default "iPhone 17"); `--unit` runs
+ * them without the page's smoke checks, as CI does. `--shots`
  * runs only the iPhone screenshots, into Reedlight/build/shots/ (compare them: npm run shots:ios).
  */
 import { spawnSync } from 'node:child_process';
@@ -27,7 +28,8 @@ run(process.execPath, ['build.mjs']);
 // Reedlight/build/store-shots/<size>/: phone-large (6.9-inch), phone-medium (6.3-inch), tablet (13-inch iPad).
 const store = process.argv.includes('--store-shots');
 const shots = !store && process.argv.includes('--shots');
-const test = store || shots || process.argv.includes('--test');
+const unit = !store && !shots && process.argv.includes('--unit');
+const test = store || shots || unit || process.argv.includes('--test');
 const STORE = [
 	{ device: 'phone-large', simulator: 'iPhone 17 Pro Max', scale: 3 },
 	{ device: 'phone-medium', simulator: 'iPhone 17 Pro', scale: 3 },
@@ -38,6 +40,7 @@ const xcode = (simulator, only, env) => run('xcodebuild', [
 	'-destination', test ? `platform=iOS Simulator,name=${simulator}` : 'generic/platform=iOS Simulator',
 	'-derivedDataPath', join(here, 'Reedlight', 'build'), 'CODE_SIGNING_ALLOWED=NO', '-quiet',
 	...(only ? [`-only-testing:ReedlightTests/SmokeTests/${only}`] : []),
+	...(unit ? ['-skip-testing:ReedlightTests/SmokeTests'] : []),
 ], env);
 const sim = process.env.REEDLIGHT_SIMULATOR;
 if (store) {
