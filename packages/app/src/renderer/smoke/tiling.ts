@@ -325,15 +325,18 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		if (activeStyle.borderTopColor === activeStyle.backgroundColor) problems.push('the shown tab\'s frame does not show');
 		if (getComputedStyle(frameOf(c)).display !== 'none') problems.push('a hidden tab is framed');
 		// The frame glides: another tab's starts where the last one's was and ends on its own tab, from part-way too.
+		// With Reduce Motion on (as on GitHub's Windows machines) it is on its own tab at once.
+		const glides = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		const at = (l: WorkspaceLeaf) => frameOf(l).getBoundingClientRect().left;
 		const near = (x: number, y: number) => Math.abs(x - y) <= 1.5;
 		const start = at(a);
 		workspace.setActiveLeaf(c, { focus: false });
-		if (!near(at(c), start)) problems.push(`the frame did not start from the last tab: ${at(c)}, not ${start}`);
+		const from = glides ? start : c.tabHeaderEl.getBoundingClientRect().left;
+		if (!near(at(c), from)) problems.push(`the frame did not start from ${glides ? 'the last tab' : 'its own tab, with Reduce Motion on'}: ${at(c)}, not ${from}`);
 		await sleep(40);
 		const between = at(c);
 		workspace.setActiveLeaf(a, { focus: false });
-		if (Math.abs(at(a) - between) > 40) problems.push(`shown again part-way, the frame jumped from ${between} to ${at(a)}`);
+		if (glides && Math.abs(at(a) - between) > 40) problems.push(`shown again part-way, the frame jumped from ${between} to ${at(a)}`);
 		await sleep(300);
 		if (!near(at(a), a.tabHeaderEl.getBoundingClientRect().left)) problems.push('the frame did not come to rest on its tab');
 		// Closing the shown tab: the frame goes straight to the next one's place (its own, unless the tabs grow wider).
