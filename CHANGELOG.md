@@ -7,6 +7,8 @@
   away from the open tab, long titles fade out instead of ending in "…", and the × is fainter on tabs that are not open.
   The Jetty's planks match. With Reduce Motion on, nothing glides.
   For plugins: a tab's frame is now its `.tab-frame` element, not the tab's own border and background.
+- **Dragging a tab along its bar no longer tiles by mistake.** Most of the tab bar's height counted as the window's top
+  edge. Now the whole bar moves the tab, and so does straying a little below it; drag clearly down into a note to tile.
 
 ## v2.12.5
 
