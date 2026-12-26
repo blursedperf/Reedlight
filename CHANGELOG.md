@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Daily Planner: moving a task quickly no longer copies it.** Pressing ⌥ and an arrow (Alt on Windows and Linux) twice in
+  quick succession, or double-clicking the arrow that moves a task to the next day, could leave copies on other days.
+
 ## v2.12.3
 
 - **iPhone and iPad: WebRTC is blocked.** WebRTC, which web pages use for calls, went round the rules that keep the

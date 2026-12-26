@@ -863,33 +863,48 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 				view.setDate(kday);
 				await until(() => !!block('Key block'), 3000);
 				const alt = (el: Element | null | undefined, key: string, shift = false) => el?.dispatchEvent(new KeyboardEvent('keydown', { key, altKey: true, shiftKey: shift, bubbles: true, cancelable: true }));
-				const has = async (iso: string, text: string) => { await until(async () => (await read(iso)).includes(text), 2000); return (await read(iso)).includes(text); };
+				const has = (iso: string, text: string) => until(async () => (await read(iso)).includes(text), 8000);
+				// Press, see it in the note, then wait for the planner to be drawn again: until then the old row is still
+				// there with the keyboard, and the next press on it would move the task from the day it has left.
+				const move = async (el: Element | null | undefined, key: string, iso: string, want: string, what: string, shift = false) => {
+					if (!el) { problems.push(`${what}: nothing to press it on`); return; }
+					alt(el, key, shift);
+					if (!(await has(iso, want))) problems.push(`${what}: ${JSON.stringify(await read(iso))}`);
+					else if (!(await until(() => !el.isConnected, 8000))) problems.push(`${what}: the planner was not drawn again`);
+				};
 				const focusedOn = (text: string) => (document.activeElement as HTMLElement | null)?.dataset.dpKey?.endsWith(`:${text}`) ?? false;
 				block('Key block')?.focus();
-				alt(block('Key block'), 'ArrowDown');
-				if (!(await has(kday, '10:15–11:15 Key block'))) problems.push(`⌥↓ on a block: ${JSON.stringify(await read(kday))}`);
+				await move(block('Key block'), 'ArrowDown', kday, '10:15–11:15 Key block', '⌥↓ on a block');
 				await until(() => focusedOn('Key block'), 1500);
 				if (!focusedOn('Key block')) problems.push('the keyboard left a block it moved');
-				alt(block('Key block'), 'ArrowDown', true);
-				if (!(await has(kday, '10:15–11:30 Key block'))) problems.push(`⇧⌥↓ on a block: ${JSON.stringify(await read(kday))}`);
+				await move(block('Key block'), 'ArrowDown', kday, '10:15–11:30 Key block', '⇧⌥↓ on a block', true);
 				const link = (text: string) => row(text)?.querySelector<HTMLElement>('.dp-task-link');
 				link('Key one')?.focus();
-				alt(link('Key one'), 'ArrowDown');
-				if (!(await has(kday, '- [ ] Key two\n- [ ] Key one\n- [ ] Key three'))) problems.push(`⌥↓ on a task: ${JSON.stringify(await read(kday))}`);
+				await move(link('Key one'), 'ArrowDown', kday, '- [ ] Key two\n- [ ] Key one\n- [ ] Key three', '⌥↓ on a task');
 				await until(() => focusedOn('Key one'), 1500);
-				alt(link('Key one'), 'ArrowDown');
-				if (!(await has(kday, '- [ ] Key three\n- [ ] Key one'))) problems.push(`⌥↓ to the end of the list: ${JSON.stringify(await read(kday))}`);
-				alt(link('Key three'), 'ArrowRight');
-				if (!(await has('2031-03-13', '- [ ] Key three'))) problems.push(`⌥→ on a task in Day: ${JSON.stringify(await read('2031-03-13'))}`);
+				await move(link('Key one'), 'ArrowDown', kday, '- [ ] Key three\n- [ ] Key one', '⌥↓ to the end of the list');
+				await move(link('Key three'), 'ArrowRight', '2031-03-13', '- [ ] Key three', '⌥→ on a task in Day');
 				view.setMode('week');
 				await until(() => document.querySelectorAll('.dp-week-col').length === 7, 3000);
 				link('Key two')?.focus();
-				alt(row('Key two')?.querySelector('.dp-task-link'), 'ArrowRight');
-				if (!(await has('2031-03-13', '- [ ] Key two'))) problems.push(`⌥→ in Week: ${JSON.stringify(await read('2031-03-13'))}`);
+				await move(link('Key two'), 'ArrowRight', '2031-03-13', '- [ ] Key two', '⌥→ in Week');
 				await until(() => focusedOn('Key two'), 1500);
 				if (!focusedOn('Key two')) problems.push('the keyboard left a task it moved in Week');
-				alt(row('Key two')?.querySelector('.dp-task-link'), 'ArrowDown');
-				if (!(await has('2031-03-20', '- [ ] Key two'))) problems.push(`⌥↓ in Week (a week on): ${JSON.stringify(await read('2031-03-20'))}`);
+				await move(link('Key two'), 'ArrowDown', '2031-03-20', '- [ ] Key two', '⌥↓ in Week (a week on)');
+				// Pressed again at once, and as soon as the note is written: one move, and no copy on another day.
+				view.setDate('2031-04-02');
+				await vault.create(note('2031-04-02'), '# Day\n\n## Tasks\n- [ ] Key twice\n');
+				await until(() => !!link('Key twice'), 8000);
+				const old = link('Key twice');
+				alt(old, 'ArrowRight');
+				alt(old, 'ArrowDown');
+				if (!(await has('2031-04-03', '- [ ] Key twice'))) problems.push(`two presses: ${JSON.stringify(await read('2031-04-03'))}`);
+				alt(old, 'ArrowDown');
+				await until(() => !old?.isConnected, 8000);
+				await sleep(400);
+				const at: string[] = [];
+				for (const iso of ['2031-04-02', '2031-04-03', '2031-04-09', '2031-04-10']) for (const _ of (await read(iso)).matchAll(/Key twice/g)) at.push(iso);
+				if (at.join() !== '2031-04-03') problems.push(`pressed twice, the task is on ${at.join(' and ') || 'no day'}`);
 			}
 			// The planner is the colour of a note's page.
 			{

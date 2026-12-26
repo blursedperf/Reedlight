@@ -74,15 +74,23 @@ function keyMoves(ctx: PlannerContext, row: HTMLElement, text: HTMLElement, item
 	});
 }
 
-/** Move an item from the keyboard, keeping the keyboard on it where it is still shown, and saying where it went. */
+/** Planners with a move from the keyboard under way: until it is drawn, the row pressed on is the old one. */
+const keyMoving = new WeakSet<PlannerContext>();
+
+/**
+ * Move an item from the keyboard, keeping the keyboard on it where it is still shown, and saying where it went. Presses
+ * before the planner is drawn again (a held key repeats) are let go: they would be from where the item was.
+ */
 export function keyMoveTo(ctx: PlannerContext, item: PlannerItem, to: PlannerDrop, key: string): void {
+	if (keyMoving.has(ctx)) return;
+	keyMoving.add(ctx);
 	void ctx.plugin.store.moveItem(item, to).then((moved) => {
 		if (!moved) return;
 		const away = ctx.mode === 'day' && to.date !== ctx.selectedDate;
 		if (!away) ctx.focusNext = key;
 		else new Notice(`Moved to ${relativeDayLabel(to.date, isoDate())}.`);
 		ctx.plugin.refreshAll();
-	});
+	}).finally(() => keyMoving.delete(ctx));
 }
 
 /** Move a dropped item and draw the planner again. */
