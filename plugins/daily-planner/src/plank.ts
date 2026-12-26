@@ -27,6 +27,8 @@ export interface DailyPlankState {
 	selectedDate: string;
 	viewYear: number;
 	viewMonth: number;
+	/** A day of the week the compact strip shows: the chosen day's, until ← → go past it. */
+	stripDate: string;
 	/** In narrow pinned sidebars, whether the full 6-week month grid is expanded (default compact week strip). */
 	expandNarrowCalendar: boolean;
 }
@@ -34,7 +36,7 @@ export interface DailyPlankState {
 export function createDailyPlankState(): DailyPlankState {
 	const today = isoDate();
 	const p = parseIsoDate(today)!;
-	return { selectedDate: today, viewYear: p.year, viewMonth: p.month, expandNarrowCalendar: false };
+	return { selectedDate: today, viewYear: p.year, viewMonth: p.month, stripDate: today, expandNarrowCalendar: false };
 }
 
 export function dailyPlank(plugin: DailyPlannerPlugin, state: DailyPlankState): JettyPlank {
@@ -51,6 +53,7 @@ export function dailyPlank(plugin: DailyPlannerPlugin, state: DailyPlankState): 
 
 function selectDate(state: DailyPlankState, iso: string): void {
 	state.selectedDate = iso;
+	state.stripDate = iso;
 	const p = parseIsoDate(iso);
 	if (p) {
 		state.viewYear = p.year;
@@ -310,8 +313,32 @@ function renderMiniCalendar(
 
 	const notes = plugin.store.datesWithNotes();
 	const openItems = plugin.store.datesWithOpenItems();
-	const activeWeek = new Set(weekDates(state.selectedDate, plugin.settings.weekStart));
 	const cells = monthGrid(state.viewYear, state.viewMonth, plugin.settings.weekStart);
+	// The strip's week; in a month without it (after ‹ or ›), that month's first, so the strip is never empty.
+	const stripDate = cells.some((c) => c.iso === state.stripDate) ? state.stripDate : cells.find((c) => c.inMonth)!.iso;
+	const activeWeek = new Set(weekDates(stripDate, plugin.settings.weekStart));
+
+	// ← → on a day go to the day before or after, on into the next or last week, as in the planner's own calendar.
+	const stepDay = (btn: HTMLElement, iso: string, step: 1 | -1): void => {
+		const to = addDays(iso, step);
+		const there = grid.querySelector<HTMLElement>(`[data-date="${to}"]`);
+		if (there?.getClientRects().length) {
+			there.focus({ preventScroll: true });
+			there.scrollIntoView({ block: 'nearest' });
+			return;
+		}
+		// Not shown: past the strip's week (its other weeks are drawn but hidden), or past the month's six weeks.
+		if (there) state.stripDate = to;
+		else {
+			const p = parseIsoDate(to)!;
+			state.viewYear = p.year;
+			state.viewMonth = p.month;
+			if (Array.from(grid.children).some((el) => !el.getClientRects().length)) state.stripDate = to;
+		}
+		// Drawing the plank again puts the keyboard back on the item with this key: the day gone to.
+		btn.dataset.jettyKey = `cal:${to}`;
+		onRefresh();
+	};
 
 	for (const cell of cells) {
 		const btn = grid.createEl('button', {
@@ -344,6 +371,12 @@ function renderMiniCalendar(
 		});
 		btn.addEventListener('dblclick', () => {
 			onOpenNote(cell.iso);
+		});
+		btn.addEventListener('keydown', (e) => {
+			if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+			e.preventDefault();
+			e.stopPropagation();
+			stepDay(btn, cell.iso, e.key === 'ArrowRight' ? 1 : -1);
 		});
 	}
 }
