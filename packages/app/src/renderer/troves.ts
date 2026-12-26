@@ -120,7 +120,7 @@ export async function switcherItems(app: App): Promise<SearchResult[]> {
 	for (const r of others) {
 		items.push({
 			id: `trove:${r.path}`, type: 'Recent troves', icon: r.missing ? 'folder-x' : 'house',
-			title: r.name, detail: r.missing ? `Not found · ${shortPath(r.path, home)}` : shortPath(r.path, home),
+			title: r.name, detail: `${r.missing ? 'Not found · ' : r.open ? 'Open in its own window · ' : ''}${shortPath(r.path, home)}`,
 			open: () => { void openTrove(app, r); },
 		});
 	}
@@ -189,6 +189,12 @@ export async function removeTemplate(app: App, name: string): Promise<void> {
 	await app.host.app.setConfig({ troveTemplates: left });
 }
 
+/** Templates are for every trove, and the person can say no when asked. */
+function notSaved(e: unknown): void {
+	console.error('The trove templates were not changed', e);
+	new Notice('The templates were not changed.');
+}
+
 /** Ask for a name, then save (asking first before replacing a template of that name). */
 export function promptSaveTemplate(app: App): void {
 	new NameModal(app, "Save this trove's planks as a template", app.host.vault?.name ?? 'My template', 'Save', (name) => {
@@ -200,10 +206,10 @@ export function promptSaveTemplate(app: App): void {
 				const t = await saveTemplate(app, name);
 				new Notice(`Saved the template “${t.name}”. Choose it when you create a new trove.`);
 			};
-			if (same) new ConfirmModal(app, 'Replace the template?', `There is a template called “${same.name}” already. Replace it with this trove's planks?`, 'Replace', () => { void save(); }).open();
+			if (same) new ConfirmModal(app, 'Replace the template?', `There is a template called “${same.name}” already. Replace it with this trove's planks?`, 'Replace', () => { void save().catch(notSaved); }).open();
 			else if (list.length >= MAX_TEMPLATES) new Notice(`There are ${MAX_TEMPLATES} templates already: remove one first.`);
 			else await save();
-		})();
+		})().catch(notSaved);
 	}).open();
 }
 
@@ -214,7 +220,7 @@ async function showRemoveTemplate(app: App): Promise<void> {
 	if (!jetty) return;
 	jetty.showList('Remove a trove template', list.map((t) => ({
 		id: `template-remove:${t.name}`, type: 'Your templates', icon: 'trash-2', title: t.name, tip: `${describeTemplate(t)} · troves made from it keep their planks`,
-		open: () => { void removeTemplate(app, t.name).then(() => { new Notice(`Removed the template “${t.name}”.`); void showRemoveTemplate(app); }); },
+		open: () => { void removeTemplate(app, t.name).then(() => { new Notice(`Removed the template “${t.name}”.`); void showRemoveTemplate(app); }, notSaved); },
 	})));
 }
 

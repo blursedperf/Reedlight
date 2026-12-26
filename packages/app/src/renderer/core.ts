@@ -337,7 +337,7 @@ class AppearanceTab extends SettingTab {
 		void app.host.app.getConfig().then((saved) => {
 			const chosen = saved.windowFrame === 'native' ? 'native' : 'hidden';
 			frame.addDropdown((d) => d.addOptions({ hidden: 'Hidden', native: 'System' }).setValue(chosen)
-				.onChange((v) => { void app.host.app.setConfig({ windowFrame: v }).then(() => this.display()); }));
+				.onChange((v) => { void app.host.app.setConfig({ windowFrame: v }).catch(notChanged).then(() => this.display()); }));
 			// What the window has now differs from what is chosen: it applies on restart.
 			if ((chosen !== 'native') !== !!app.host.app.frameless && !app.host.app.isSmoke && app.host.app.relaunch) {
 				frame.addButton((b) => b.setButtonText('Restart').setTooltip('Restart Reedlight to apply').onClick(() => { void app.host.app.relaunch?.(); }));
@@ -412,6 +412,12 @@ export function jettyKeyProblem(app: App, h: Hotkey): string | null {
 	return null;
 }
 
+/** A setting for every trove was refused: the person said no when asked (a trove that may run its own plugins). */
+function notChanged(e: unknown): void {
+	console.error('A setting for every trove was not changed', e);
+	new Notice('Not changed. This setting is shared by all your troves.');
+}
+
 /** Change the Jetty key for every trove. A trove's own choice for it (in the list below) is dropped. */
 export async function setJettyKey(app: App, h: Hotkey | null): Promise<void> {
 	if (app.commands.isCustomised('app:jetty')) await app.commands.setHotkeys('app:jetty', null);
@@ -454,7 +460,7 @@ class HotkeysTab extends SettingTab {
 		if (keys.length === 0) row.controlEl.createSpan({ cls: 'hotkey-none', text: 'No key' });
 		if (cmds.isAppCustomised(cmd.id) || cmds.isCustomised(cmd.id)) {
 			row.addExtraButton((b) => b.setIcon('rotate-ccw').setTooltip(`Back to ${formatHotkey(defaultJettyKey(Platform))}`).onClick(async () => {
-				await setJettyKey(this.app, null);
+				await setJettyKey(this.app, null).catch(notChanged);
 				this.display();
 			}));
 		}
@@ -463,7 +469,7 @@ class HotkeysTab extends SettingTab {
 			b.onClick(() => recordHotkey(b.buttonEl, async (h) => {
 				const problem = jettyKeyProblem(this.app, h);
 				if (problem) new Notice(problem);
-				else await setJettyKey(this.app, h);
+				else await setJettyKey(this.app, h).catch(notChanged);
 				this.display();
 			}, () => this.display()));
 		});

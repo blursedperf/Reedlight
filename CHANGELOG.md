@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Each trove opens in its own window.** Choose one with **⇧⌘O** and it opens beside the one you have, so you can work in
+  both; choosing one that is open brings its window forward. Reedlight opens the troves you had open when you quit.
+- **Troves are kept apart.** Each window can reach only its own trove's files, and what a plugin stores in one trove cannot
+  be read in another. In a trove with restricted mode off, Reedlight asks before anything there changes a setting that
+  all your troves share, such as the Jetty's key or your trove templates.
+- **Opening Reedlight again shows the window you have**, where on Windows and Linux it started a second copy.
+- **Restarting for a new title bar saves first.** *Restart* in the settings now waits for open notes to be saved.
+
 ## v2.11.0
 
 - **Restricted mode: only the built-in plugins run.** It is on by default, in every trove on every device. To use a plugin
