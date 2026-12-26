@@ -403,7 +403,7 @@ until the owner asks for it.
       - multiple scenes only if the user wants several windows (open question).
 - [x] Privacy manifest `PrivacyInfo.xcprivacy` (`App/PrivacyInfo.xcprivacy`): declare the required-reason APIs
       actually used, such as file timestamps and `UserDefaults`. Set tracking to none and data collected to none.
-- [ ] `ci.yml`: add a `macos` job that builds the app, runs XCTests and runs the simulator smoke test. (`ios-tests`
+- [ ] `ci.yml`: add a `macos` job that builds the app, runs XCTests and runs the simulator smoke test. (`ios`
   builds it and runs the XCTests; the smoke test still runs only on a Mac by hand.)
 - [ ] `release.yml`: add a `macos` job after `test` (not done; the owner is setting up Xcode Cloud instead, which
       may replace this item; its `ci_scripts/ci_post_clone.sh`, which builds the page, was added 2026-12-19):
