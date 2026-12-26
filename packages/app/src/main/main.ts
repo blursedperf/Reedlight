@@ -3,11 +3,12 @@
  * offline guarantees — every network request is cancelled, navigation and new windows are refused, and
  * no permission is ever granted.
  */
-import { BrowserWindow, app, dialog, ipcMain, powerMonitor, protocol, session, shell, clipboard, ClipboardItem, type WebContents } from 'electron';
+import { BrowserWindow, app, dialog, ipcMain, powerMonitor, protocol, session, shell, clipboard, ClipboardItem, type Session, type WebContents } from 'electron';
 import { existsSync, watch, type FSWatcher } from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { resolveInside, serveVaultFile, vaultType } from './trove-files';
 import { installExample } from './example';
 import { cloudTroves, cloudTrovesFolder } from './icloud';
@@ -16,7 +17,8 @@ import { CONFIG_NAME, USER_DATA_NAME } from './user-data';
 import { checkLaunch, type LaunchCheck } from './upgrade';
 import { applyTroveLayout, hasTroveConfigDir, openWelcomeAtStart, writeGenericPlugins, writeWelcomeNote } from './trove-layout';
 import { fontsOnce } from './fonts';
-import { acceptsTestRequest, fromMainWindow } from './senders';
+import { partitionOf, trovesAtStart } from './open-troves';
+import { acceptsTestRequest, troveOf } from './senders';
 import { withRetry } from './retry';
 import { approvalOf, dialogLine, dialogName, isPluginFile, isPluginId, outsideAllowed, readTrovePlugin, withApproval, withOutside, withoutApprovals, type TrovePlugin } from './trove-plugins';
 
@@ -77,6 +79,8 @@ let config: MainConfig = { recent: [], last: null };
 let configAtStart: string | null = null;
 /** What this launch is (a new version, an older one…); null in test runs, which never touch the settings. */
 let launch: LaunchCheck | null = null;
+/** The trove whose window was told about it. */
+let launchTold: Trove | null = null;
 /** When each start-up step in this process ended, in ms after the process started (reported by test runs). */
 const startupMain: Record<string, number> = {};
 const startupStep = (step: string) => { startupMain[step] ??= Math.round(performance.now()); };
@@ -97,62 +101,80 @@ async function saveConfig() {
 // -------------------------------------------------------------------------------------------------
 // The vault: every path from the renderer is relative to it, and checked.
 
-let vaultRoot: string | null = null;
-let vaultReal: string | null = null;
-let watcher: FSWatcher | null = null;
-let watcherTimer: NodeJS.Timeout | null = null;
-let win: BrowserWindow | null = null;
+/**
+ * A trove and its window. The trove a request is about is always the one whose window asked, never one the page names;
+ * a window keeps its trove until it closes.
+ */
+interface Trove {
+	/** Its folder, and the same with links followed; null for the welcome window, which has no trove. */
+	readonly root: string | null;
+	readonly real: string | null;
+	/** Its own storage and network rules (sessionFor). */
+	readonly session: Session;
+	win: BrowserWindow | null;
+	watcher: FSWatcher | null;
+	watcherTimer: NodeJS.Timeout | null;
+	/** Its window is saving before it closes. */
+	closing: boolean;
+	/** The person let this window change settings every trove shares, though the trove may run plugins of its own. */
+	sharedAllowed: boolean;
+	/** Pages being printed to PDF, by id (app:printToPdf). */
+	readonly printPages: Map<string, string>;
+}
+/** The open troves, in the order they were opened. */
+const troves = new Set<Trove>();
+/** The trove a test run makes its checks in. */
+let smokeTrove: Trove | null = null;
 
 function inside(root: string, p: string): boolean {
 	return p === root || p.startsWith(root + path.sep);
 }
 
 /** Absolute path of a vault path, refused if it leaves the vault (also through symlinks): see resolveInside. */
-async function resolvePath(rel: unknown): Promise<string> {
-	if (!vaultRoot || !vaultReal) throw new Error('No vault is open');
-	return resolveInside(vaultRoot, vaultReal, rel);
+async function resolvePath(t: Trove, rel: unknown): Promise<string> {
+	if (!t.root || !t.real) throw new Error('No vault is open');
+	return resolveInside(t.root, t.real, rel);
 }
 
-/** Whether `p` is a trove the person chose before: the open one, a recent one, or one in Reedlight's iCloud folder. */
+/** Whether `p` is a trove the person chose before: an open one, a recent one, or one in Reedlight's iCloud folder. */
 function knownTrove(p: unknown): boolean {
 	if (typeof p !== 'string' || !p || p.includes('\0')) return false;
 	const resolved = path.resolve(p);
-	return (!!vaultRoot && resolved === path.resolve(vaultRoot))
+	return [...troves].some((t) => t.root === resolved)
 		|| config.recent.some((r) => path.resolve(r.path) === resolved)
 		|| cloudTroves(cloudTrovesFolder()).some((h) => path.resolve(h.path) === resolved);
 }
 
 /**
  * Restricted mode, on in each trove unless the person turned it off there on this device: only Reedlight's built-in
- * plugins run, and the trove's own are neither listed nor served. Only plugins:setRestricted changes it, for the open
- * trove, and turning it off asks in a system dialog.
+ * plugins run, and the trove's own are neither listed nor served. Only plugins:setRestricted changes it, for the
+ * trove that asks, and turning it off asks in a system dialog.
  */
-function restricted(): boolean {
-	return !vaultRoot || !outsideAllowed(config.outsidePlugins, vaultRoot);
+function restricted(t: Trove): boolean {
+	return !t.root || !outsideAllowed(config.outsidePlugins, t.root);
 }
 
-/** The plugin in the open trove's folder `id`, if it may run here: restricted mode is off and it is approved as it is now. */
-async function approvedPlugin(id: string): Promise<TrovePlugin | null> {
-	const root = vaultRoot;
-	if (!root || restricted()) return null;
-	const plugin = await readTrovePlugin(id, resolvePath);
-	if (!plugin || plugin.manifest.id !== id || root !== vaultRoot || restricted()) return null;
-	return approvalOf(config.approvedPlugins, root, plugin) === 'approved' ? plugin : null;
+/** The plugin in the trove's folder `id`, if it may run here: restricted mode is off and it is approved as it is now. */
+async function approvedPlugin(t: Trove, id: string): Promise<TrovePlugin | null> {
+	if (!t.root || restricted(t)) return null;
+	const plugin = await readTrovePlugin(id, (rel) => resolvePath(t, rel));
+	if (!plugin || plugin.manifest.id !== id || restricted(t)) return null;
+	return approvalOf(config.approvedPlugins, t.root, plugin) === 'approved' ? plugin : null;
 }
 
 /** What test runs answer to confirmInSystem, which they cannot show. */
 let smokeAnswer = false;
 
 /** Ask in a dialog of the system's, which nothing in the page (a plugin, a trove's CSS) can answer, cover or reword. */
-async function confirmInSystem(message: string, detail: string, yes: string): Promise<boolean> {
+async function confirmInSystem(t: Trove, message: string, detail: string, yes: string): Promise<boolean> {
 	if (SMOKE) return smokeAnswer;
-	if (!win) return false;
-	const { response } = await dialog.showMessageBox(win, { type: 'warning', message, detail, buttons: ['Cancel', yes], defaultId: 0, cancelId: 0, noLink: true });
+	if (!t.win) return false;
+	const { response } = await dialog.showMessageBox(t.win, { type: 'warning', message, detail, buttons: ['Cancel', yes], defaultId: 0, cancelId: 0, noLink: true });
 	return response === 1;
 }
 
-function toRel(abs: string): string {
-	return path.relative(vaultRoot!, abs).split(path.sep).join('/');
+function toRel(root: string, abs: string): string {
+	return path.relative(root, abs).split(path.sep).join('/');
 }
 
 interface Stat { type: 'file' | 'folder'; size: number; mtime: number; ctime: number; }
@@ -166,7 +188,7 @@ async function statOf(abs: string): Promise<Stat | null> {
 	}
 }
 
-async function tree(absDir: string, out: (Stat & { path: string })[] = []): Promise<(Stat & { path: string })[]> {
+async function tree(root: string, absDir: string, out: (Stat & { path: string })[] = []): Promise<(Stat & { path: string })[]> {
 	let entries;
 	try { entries = await fsp.readdir(absDir, { withFileTypes: true }); } catch { return out; }
 	for (const e of entries) {
@@ -174,8 +196,8 @@ async function tree(absDir: string, out: (Stat & { path: string })[] = []): Prom
 		const abs = path.join(absDir, e.name);
 		const st = await statOf(abs);
 		if (!st) continue;
-		out.push({ path: toRel(abs), ...st });
-		if (st.type === 'folder') await tree(abs, out);
+		out.push({ path: toRel(root, abs), ...st });
+		if (st.type === 'folder') await tree(root, abs, out);
 	}
 	return out;
 }
@@ -201,125 +223,188 @@ async function atomicWrite(abs: string, data: string | Buffer, append = false) {
 	return (await statOf(abs))!;
 }
 
-function startWatching() {
-	if (watcherTimer) { clearTimeout(watcherTimer); watcherTimer = null; }
-	watcher?.close();
-	watcher = null;
-	if (!vaultRoot) return;
-	const root = vaultRoot;
+function stopWatching(t: Trove) {
+	if (t.watcherTimer) { clearTimeout(t.watcherTimer); t.watcherTimer = null; }
+	t.watcher?.close();
+	t.watcher = null;
+}
+
+function startWatching(t: Trove) {
+	const root = t.root;
+	if (!root) return;
 	const pending = new Set<string>();
 	const flush = async () => {
-		watcherTimer = null;
-		if (root !== vaultRoot) return;
+		t.watcherTimer = null;
 		const paths = [...pending];
 		pending.clear();
 		const events = [];
 		for (const rel of paths) events.push({ path: rel, stat: await statOf(path.join(root, rel)) });
-		if (root !== vaultRoot) return;
-		if (events.length && win && !win.isDestroyed()) win.webContents.send('fs:events', events);
+		if (events.length && t.win && !t.win.isDestroyed()) t.win.webContents.send('fs:events', events);
 	};
 	try {
-		watcher = watch(root, { recursive: true }, (_type, filename) => {
+		t.watcher = watch(root, { recursive: true }, (_type, filename) => {
 			if (!filename) return;
 			const rel = filename.toString().split(path.sep).join('/');
 			if (rel.split('/').some((s) => s.startsWith('.'))) return;
 			pending.add(rel);
-			if (!watcherTimer) watcherTimer = setTimeout(() => { void flush(); }, 150);
+			if (!t.watcherTimer) t.watcherTimer = setTimeout(() => { void flush(); }, 150);
 		});
-		watcher.on('error', (e) => console.error('Watcher error', e));
+		t.watcher.on('error', (e) => console.error('Watcher error', e));
 	} catch (e) {
 		console.error('Could not watch the trove', e);
 	}
 }
 
-async function setVault(p: string | null) {
-	if (p && !(await statOf(p))?.type) p = null;
-	const root = p ? path.resolve(p) : null;
-	const real = root ? await fsp.realpath(root) : null;
-	// Together: a path must never be checked against one trove and looked up in another.
-	vaultRoot = root;
-	vaultReal = real;
-	if (vaultRoot) {
-		config.last = vaultRoot;
-		config.recent = [{ path: vaultRoot, name: path.basename(vaultRoot), time: Date.now() }, ...config.recent.filter((r) => r.path !== vaultRoot)].slice(0, 12);
-		if (!SMOKE) await saveConfig();
+/** Keep which troves are open, for the next start. The last window to close stays: closing it quits. */
+async function rememberOpen() {
+	const open = [...troves].flatMap((t) => t.root ?? []);
+	if (!open.length || leaving) return;
+	config.open = open;
+	if (!SMOKE) await saveConfig();
+}
+
+/** The folder at `p` with its links followed, or null if it is not one. */
+async function realFolder(p: string): Promise<string | null> {
+	return (await statOf(p))?.type === 'folder' ? fsp.realpath(p).catch(() => null) : null;
+}
+
+/** Bring a trove's window to the front. */
+function showTrove(t: Trove) {
+	if (!t.win || SMOKE) return;
+	if (t.win.isMinimized()) t.win.restore();
+	t.win.show();
+	t.win.focus();
+}
+
+/**
+ * Open the trove at `p` in a window of its own, or bring its window forward if it has one; false if there is no such
+ * folder. The welcome window it was opened `from` goes; a trove's window stays as it is.
+ */
+async function openTrove(p: string, from: Trove | null): Promise<boolean> {
+	const root = path.resolve(p);
+	const real = await realFolder(root);
+	if (!real) return false;
+	let there: Trove | undefined;
+	// By its real folder, so one trove never has two windows. One that is closing is waited for, then opened again.
+	while ((there = [...troves].find((t) => t.real === real))?.closing) await new Promise<void>((resolve) => there!.win!.once('closed', () => resolve()));
+	if (there) showTrove(there);
+	else await addTrove(root, real);
+	if (from && !from.root) from.win?.destroy();
+	return true;
+}
+
+/** A new window for a trove, or the welcome window (nulls). */
+async function addTrove(root: string | null, real: string | null): Promise<Trove> {
+	const slot = sessionFor(partitionOf(real, !SMOKE));
+	const t: Trove = { root, real, session: slot.session, win: null, watcher: null, watcherTimer: null, closing: false, sharedAllowed: false, printPages: new Map() };
+	slot.trove = t;
+	troves.add(t);
+	if (SMOKE) smokeTrove ??= t;
+	if (root) {
+		config.last = root;
+		config.recent = [{ path: root, name: path.basename(root), time: Date.now() }, ...config.recent.filter((r) => r.path !== root)].slice(0, 12);
+		await rememberOpen();
 	}
-	startWatching();
+	await slot.ready;
+	startWatching(t);
+	createWindow(t);
+	return t;
+}
+
+/**
+ * Give a trove a new window in place of the one it has, which ends whatever ran in the old page (a plugin), even one
+ * that will not stop. Requests are taken only from a trove's own window, so the old page loses the trove at once.
+ */
+async function replaceWindow(t: Trove) {
+	const old = t.win;
+	if (!old || t.closing) return;
+	await beforeQuit(old.webContents);
+	if (t.win !== old || old.isDestroyed()) return;
+	createWindow(t, old);
+	old.destroy();
 }
 
 // -------------------------------------------------------------------------------------------------
 // IPC
 
-function handle(channel: string, fn: (...args: any[]) => unknown) {
+/** Answer a page's requests; `fn` gets the trove whose window asked, then what the page sent. */
+function handle(channel: string, fn: (t: Trove, ...args: any[]) => unknown) {
 	ipcMain.handle(channel, async (event, ...args) => {
-		if (!fromMainWindow(event.sender, win)) throw new Error('Unknown sender');
-		return fn(...args);
+		const t = troveOf(event.sender, troves);
+		if (!t) throw new Error('Unknown sender');
+		return fn(t, ...args);
 	});
 }
 
 function registerIpc() {
 	ipcMain.on('host:info', (e) => {
+		const t = troveOf(e.sender, troves);
+		const checks = SMOKE && t === smokeTrove && !smokeReported;
+		// What the update changed is told once, in the first trove's window.
+		const news = launch && t?.root && (!launchTold || launchTold === t) ? launch : null;
+		if (news) launchTold = t;
 		e.returnValue = {
 			platform: process.platform,
 			appVersion: app.getVersion(),
-			vault: vaultRoot ? { path: vaultRoot, name: path.basename(vaultRoot) } : null,
-			isSmoke: SMOKE && !smokeReported,
-			isShots: SHOTS,
-			isBench: BENCH,
+			vault: t?.root ? { path: t.root, name: path.basename(t.root) } : null,
+			isSmoke: checks,
+			isShots: checks && SHOTS,
+			isBench: checks && BENCH,
 			frameless: config.windowFrame !== 'native' && !SMOKE,
-			launch: launch && (launch.kind === 'upgrade' || launch.kind === 'downgrade') ? { kind: launch.kind, from: launch.from, backup: launch.backup } : null,
+			launch: news && (news.kind === 'upgrade' || news.kind === 'downgrade') ? { kind: news.kind, from: news.from, backup: news.backup } : null,
 		};
 	});
 	// The colours of the window buttons drawn over the top bar (Windows and Linux), following the theme.
-	handle('app:titleBarColors', (c: { color: string; symbol: string }) => {
-		if (!win || process.platform === 'darwin' || config.windowFrame === 'native' || SMOKE) return;
-		try { win.setTitleBarOverlay({ color: c.color, symbolColor: c.symbol, height: TITLE_BAR_HEIGHT - 1 }); } catch { /* no overlay */ }
+	handle('app:titleBarColors', (t, c: { color: string; symbol: string }) => {
+		if (!t.win || process.platform === 'darwin' || config.windowFrame === 'native' || SMOKE) return;
+		try { t.win.setTitleBarOverlay({ color: c.color, symbolColor: c.symbol, height: TITLE_BAR_HEIGHT - 1 }); } catch { /* no overlay */ }
 	});
 	// Restart Reedlight (for settings read when the window is made).
-	handle('app:relaunch', () => { if (SMOKE) return; app.relaunch(); app.exit(0); });
-	handle('fs:tree', async (rel: string) => tree(await resolvePath(rel)));
-	handle('fs:stat', async (rel: string) => statOf(await resolvePath(rel)));
-	handle('fs:exists', async (rel: string) => existsSync(await resolvePath(rel)));
-	handle('fs:read', async (rel: string) => fsp.readFile(await resolvePath(rel), 'utf8'));
-	handle('fs:readBinary', async (rel: string) => new Uint8Array(await fsp.readFile(await resolvePath(rel))));
-	handle('fs:write', async (rel: string, data: string) => atomicWrite(await resolvePath(rel), String(data)));
-	handle('fs:writeBinary', async (rel: string, data: Uint8Array) => atomicWrite(await resolvePath(rel), Buffer.from(data)));
-	handle('fs:append', async (rel: string, data: string) => atomicWrite(await resolvePath(rel), String(data), true));
-	handle('fs:mkdir', async (rel: string) => { await fsp.mkdir(await resolvePath(rel), { recursive: true }); });
-	handle('fs:list', async (rel: string) => {
-		const abs = await resolvePath(rel);
+	// Quitting saves every trove's open notes first.
+	handle('app:relaunch', () => { if (SMOKE) return; app.relaunch(); app.quit(); });
+	handle('fs:tree', async (t, rel: string) => tree(t.root!, await resolvePath(t, rel)));
+	handle('fs:stat', async (t, rel: string) => statOf(await resolvePath(t, rel)));
+	handle('fs:exists', async (t, rel: string) => existsSync(await resolvePath(t, rel)));
+	handle('fs:read', async (t, rel: string) => fsp.readFile(await resolvePath(t, rel), 'utf8'));
+	handle('fs:readBinary', async (t, rel: string) => new Uint8Array(await fsp.readFile(await resolvePath(t, rel))));
+	handle('fs:write', async (t, rel: string, data: string) => atomicWrite(await resolvePath(t, rel), String(data)));
+	handle('fs:writeBinary', async (t, rel: string, data: Uint8Array) => atomicWrite(await resolvePath(t, rel), Buffer.from(data)));
+	handle('fs:append', async (t, rel: string, data: string) => atomicWrite(await resolvePath(t, rel), String(data), true));
+	handle('fs:mkdir', async (t, rel: string) => { await fsp.mkdir(await resolvePath(t, rel), { recursive: true }); });
+	handle('fs:list', async (t, rel: string) => {
+		const abs = await resolvePath(t, rel);
 		const files: string[] = [];
 		const folders: string[] = [];
 		for (const e of await fsp.readdir(abs, { withFileTypes: true })) {
-			const r = toRel(path.join(abs, e.name));
+			const r = toRel(t.root!, path.join(abs, e.name));
 			(e.isDirectory() ? folders : files).push(r);
 		}
 		return { files, folders };
 	});
-	handle('fs:remove', async (rel: string) => { const abs = await resolvePath(rel); await withRetry(() => fsp.unlink(abs)); });
-	handle('fs:rmdir', async (rel: string, recursive: boolean) => {
-		const abs = await resolvePath(rel);
-		if (abs === vaultRoot) throw new Error('Cannot remove the trove');
+	handle('fs:remove', async (t, rel: string) => { const abs = await resolvePath(t, rel); await withRetry(() => fsp.unlink(abs)); });
+	handle('fs:rmdir', async (t, rel: string, recursive: boolean) => {
+		const abs = await resolvePath(t, rel);
+		if (abs === t.root) throw new Error('Cannot remove the trove');
 		await withRetry(() => fsp.rm(abs, { recursive: !!recursive }));
 	});
-	handle('fs:rename', async (from: string, to: string) => {
+	handle('fs:rename', async (t, from: string, to: string) => {
 		// Both looked up at once, so both are in the trove that was open when this was asked.
-		const [a, b] = await Promise.all([resolvePath(from), resolvePath(to)]);
+		const [a, b] = await Promise.all([resolvePath(t, from), resolvePath(t, to)]);
 		await fsp.mkdir(path.dirname(b), { recursive: true });
 		await withRetry(() => fsp.rename(a, b));
 	});
-	handle('fs:copy', async (from: string, to: string) => {
-		const [a, b] = await Promise.all([resolvePath(from), resolvePath(to)]);
+	handle('fs:copy', async (t, from: string, to: string) => {
+		const [a, b] = await Promise.all([resolvePath(t, from), resolvePath(t, to)]);
 		await fsp.mkdir(path.dirname(b), { recursive: true });
 		await fsp.copyFile(a, b);
 	});
-	handle('fs:trash', async (rel: string) => {
-		const abs = await resolvePath(rel);
-		if (abs === vaultRoot) throw new Error('Cannot remove the trove');
+	handle('fs:trash', async (t, rel: string) => {
+		const abs = await resolvePath(t, rel);
+		if (abs === t.root) throw new Error('Cannot remove the trove');
 		try { await shell.trashItem(abs); return true; } catch { return false; }
 	});
 
-	handle('plugins:list', async () => {
+	handle('plugins:list', async (t) => {
 		const out: unknown[] = [];
 		const ids = new Set<string>();
 		const folders = (dir: string) => fsp.readdir(dir).catch((): string[] => []);
@@ -332,28 +417,28 @@ function registerIpc() {
 				out.push({ manifest, source: 'builtin', hasStyles: existsSync(path.join(d, 'styles.css')) });
 			} catch { /* not a plugin */ }
 		}
-		const root = vaultRoot;
-		if (!root || restricted()) return out;
+		const root = t.root;
+		if (!root || restricted(t)) return out;
 		for (const name of await folders(path.join(root, '.reedlight', 'plugins'))) {
-			const plugin = await readTrovePlugin(name, resolvePath);
+			const plugin = await readTrovePlugin(name, (rel) => resolvePath(t, rel));
 			if (!plugin || ids.has(plugin.manifest.id)) continue;
 			ids.add(plugin.manifest.id);
 			out.push({ manifest: plugin.manifest, source: 'vault', hasStyles: !!plugin.files['styles.css'], approval: approvalOf(config.approvedPlugins, root, plugin) });
 		}
 		return out;
 	});
-	handle('plugins:restricted', () => restricted());
-	// Restricted mode, in the open trove. Turning it on forgets the trove's approvals and opens it again in a new page,
-	// which ends any plugin code running in this one.
-	handle('plugins:setRestricted', async (on: unknown) => {
-		const root = vaultRoot;
+	handle('plugins:restricted', (t) => restricted(t));
+	// Restricted mode, in the trove that asks. Turning it on forgets its approvals and gives it a new window, which
+	// ends any plugin code running in this one.
+	handle('plugins:setRestricted', async (t, on: unknown) => {
+		const root = t.root;
 		if (!root) return false;
 		if (on !== true) {
-			if (!restricted()) return true;
-			const yes = await confirmInSystem(`Turn off restricted mode in “${dialogLine(path.basename(root))}”?`,
+			if (!restricted(t)) return true;
+			const yes = await confirmInSystem(t, `Turn off restricted mode in “${dialogLine(path.basename(root))}”?`,
 				'Plugins kept in a trove are programs written by other people. One you approve can read and change every note in the trove, including locked notes while they are unlocked, and read the clipboard.\n\nReedlight will still ask before it runs each one, and again if one changes. Your other troves are not affected.',
 				'Turn Off');
-			if (!yes || root !== vaultRoot) return false;
+			if (!yes) return false;
 			config.outsidePlugins = withOutside(config.outsidePlugins, root, true);
 			if (!SMOKE) await saveConfig();
 			return true;
@@ -362,18 +447,18 @@ function registerIpc() {
 		config.approvedPlugins = withoutApprovals(config.approvedPlugins, root);
 		if (SMOKE) return true;
 		await saveConfig();
-		await openVaultAndReload(root);
+		await replaceWindow(t);
 		return true;
 	});
 	// Ask whether the open trove's plugins `ids` may run; answers with those that now may. What is approved is the files
 	// as they were read before asking, so a plugin changed while the question is open is not approved.
-	handle('plugins:approve', async (ids: unknown) => {
-		const root = vaultRoot;
-		if (!root || restricted() || !Array.isArray(ids)) return [];
+	handle('plugins:approve', async (t, ids: unknown) => {
+		const root = t.root;
+		if (!root || restricted(t) || !Array.isArray(ids)) return [];
 		const found: TrovePlugin[] = [];
 		for (const id of new Set<unknown>(ids)) {
 			if (!isPluginId(id) || existsSync(path.join(BUILTIN_PLUGINS, id))) continue;
-			const plugin = await readTrovePlugin(id, resolvePath);
+			const plugin = await readTrovePlugin(id, (rel) => resolvePath(t, rel));
 			if (plugin?.manifest.id === id) found.push(plugin);
 		}
 		if (!found.length) throw new Error('Its files could not be read. A plugin\'s folder must have the same name as the id in its manifest.json.');
@@ -381,60 +466,75 @@ function registerIpc() {
 		if (asking.length) {
 			const lines = asking.slice(0, 12).map((p) => `• ${dialogName(p)}${approvalOf(config.approvedPlugins, root, p) === 'changed' ? ': changed since you approved it' : ''}`);
 			if (asking.length > lines.length) lines.push(`• and ${asking.length - lines.length} more`);
-			const yes = await confirmInSystem(asking.length === 1 ? 'Run this trove\'s own plugin?' : `Run this trove's own ${asking.length} plugins?`,
+			const yes = await confirmInSystem(t, asking.length === 1 ? 'Run this trove\'s own plugin?' : `Run this trove's own ${asking.length} plugins?`,
 				`${lines.join('\n')}\n\nA plugin is a program: it can read and change every note in this trove. Approve it only if you wrote it or trust whoever did.`,
 				'Approve');
-			if (!yes || root !== vaultRoot || restricted()) return found.filter((p) => !asking.includes(p)).map((p) => p.manifest.id);
+			if (!yes || restricted(t)) return found.filter((p) => !asking.includes(p)).map((p) => p.manifest.id);
 			for (const p of asking) config.approvedPlugins = withApproval(config.approvedPlugins, root, p.manifest.id, p.hash);
 			if (!SMOKE) await saveConfig();
 		}
 		return found.map((p) => p.manifest.id);
 	});
 	// Take back the approval of one of the open trove's plugins: turning it on asks again.
-	handle('plugins:forget', async (id: unknown) => {
-		if (!vaultRoot || typeof id !== 'string') return;
-		config.approvedPlugins = withApproval(config.approvedPlugins, vaultRoot, id, null);
+	handle('plugins:forget', async (t, id: unknown) => {
+		if (!t.root || typeof id !== 'string') return;
+		config.approvedPlugins = withApproval(config.approvedPlugins, t.root, id, null);
 		if (!SMOKE) await saveConfig();
 	});
 
 	handle('app:getConfig', () => config);
 	// Test runs (smoke, screenshots, benchmark) change settings in memory only: never the user's own file.
-	handle('app:setConfig', async (patch: Record<string, unknown>) => {
+	handle('app:setConfig', async (t, patch: Record<string, unknown>) => {
 		// Only the app-wide settings the page keeps here. Recent troves, restricted mode and which plugins are approved
 		// are the main process's own (plugins:*), so no script in the page can rewrite them.
 		const keys = patch && typeof patch === 'object' ? Object.keys(patch) : [];
 		const refused = keys.filter((k) => !PAGE_SETTINGS.has(k));
 		if (refused.length) throw new Error(`Not a setting the page can change: ${refused.join(', ')}`);
-		for (const k of keys) config[k] = patch[k];
+		const changed = keys.filter((k) => !isDeepStrictEqual(config[k], patch[k]));
+		if (!changed.length) return;
+		// These are for every trove. One that may run plugins of its own could change them unasked, so the person is asked,
+		// once for each window.
+		if (!restricted(t) && !t.sharedAllowed) {
+			t.sharedAllowed = await confirmInSystem(t, `Let “${dialogLine(path.basename(t.root!))}” change settings for all your troves?`,
+				'Hotkeys for every trove, trove templates and the title bar are shared by all your troves. This trove can run plugins of its own, so Reedlight asks first.\n\nIf you did not just change one of these, choose Cancel.',
+				'Allow');
+			if (!t.sharedAllowed) throw new Error('Not allowed to change settings for every trove');
+		}
+		for (const k of changed) config[k] = patch[k];
 		if (!SMOKE) await saveConfig();
+		for (const other of troves) if (other !== t) other.win?.webContents.send('app:config-changed');
 	});
 	// Recent troves, newest first; a folder that has gone is listed as missing so it can be removed.
 	// Recent troves, then any in the iPhone app's iCloud folder that are not among them yet (made on the iPhone).
-	handle('app:recent', () => {
-		const recent = config.recent.map((r) => ({ ...r, missing: !existsSync(r.path), current: r.path === vaultRoot }));
+	handle('app:recent', (t) => {
+		const isOpen = (p: string) => [...troves].some((o) => o.root === path.resolve(p));
+		const recent = config.recent.map((r) => ({ ...r, missing: !existsSync(r.path), current: r.path === t.root, open: isOpen(r.path) }));
 		const known = new Set(config.recent.map((r) => path.resolve(r.path)));
 		const fromCloud = cloudTroves(cloudTrovesFolder())
 			.filter((h) => !known.has(path.resolve(h.path)))
-			.map((h) => ({ path: h.path, name: h.name, time: 0, missing: false, current: h.path === vaultRoot, cloud: true }));
+			.map((h) => ({ path: h.path, name: h.name, time: 0, missing: false, current: h.path === t.root, open: isOpen(h.path), cloud: true }));
 		return [...recent, ...fromCloud];
 	});
-	handle('app:forgetVault', async (p: string) => {
+	handle('app:forgetVault', async (t, p: string) => {
 		config.recent = config.recent.filter((r) => r.path !== p);
-		if (config.last === p) config.last = vaultRoot;
+		if (config.last === p) config.last = t.root;
 		if (!SMOKE) await saveConfig();
 	});
 	// The example trove: copied into Documents the first time, opened as it is after that.
-	handle('app:openExample', async () => {
+	handle('app:openExample', async (t) => {
 		const dest = await installExample(path.join(APP_DIR, 'example-trove'), app.getPath('documents'));
-		await openVaultAndReload(dest);
+		await openTrove(dest, t);
 		return dest;
 	});
-	handle('app:chooseVault', async (create: boolean, layout?: unknown) => {
+	handle('app:chooseVault', async (t, create: boolean, layout?: unknown) => {
 		// A new trove: in the iPhone app's iCloud folder first, when there is one, so it is on the iPhone and iPad too.
 		const cloud = create ? cloudTrovesFolder() : null;
-		const r = await dialog.showOpenDialog(win!, { title: create ? 'Create a trove in a folder' : 'Open a folder as a trove', properties: ['openDirectory', 'createDirectory'], ...(cloud ? { defaultPath: cloud } : {}) });
+		const r = await dialog.showOpenDialog(t.win!, { title: create ? 'Create a trove in a folder' : 'Open a folder as a trove', properties: ['openDirectory', 'createDirectory'], ...(cloud ? { defaultPath: cloud } : {}) });
 		const p = r.filePaths[0];
 		if (r.canceled || !p) return false;
+		// One that is open already is only shown: its window has its own planks and notes.
+		const real = await realFolder(p);
+		if ([...troves].some((o) => o.real === real)) return openTrove(p, t);
 		// A new trove starts with the layout chosen (Generic by default, or a template; Legal leaves all built-in planks shown).
 		// Opening a plain folder that has never been a Reedlight trove before also starts with Generic planks.
 		if (create) {
@@ -449,21 +549,18 @@ function registerIpc() {
 		} else if (!hasTroveConfigDir(p)) {
 			await applyTroveLayout(p, 'generic');
 		}
-		await openVaultAndReload(p);
-		return true;
+		return openTrove(p, t);
 	});
-	handle('app:openVault', async (p: string) => {
+	handle('app:openVault', async (t, p: string) => {
 		// Only a trove the person chose before: one in the recent list or Reedlight's iCloud folder (the picker adds new ones).
 		if (!knownTrove(p)) return false;
-		if (!(await statOf(p))) return false;
-		await openVaultAndReload(p);
-		return true;
+		return openTrove(p, t);
 	});
-	// Nudge cloud sync and hydrate text/config files in the open trove or a known recent/cloud trove.
-	handle('app:refreshVault', async (target?: unknown) => {
+	// Nudge cloud sync and hydrate text/config files in the trove that asks or a known recent/cloud trove.
+	handle('app:refreshVault', async (t, target?: unknown) => {
 		let dir: string | null = null;
 		if (target === undefined || target === null || target === '') {
-			dir = vaultRoot;
+			dir = t.root;
 		} else if (typeof target === 'string' && !target.includes('\0')) {
 			const resolved = path.resolve(target);
 			if (knownTrove(resolved)) dir = resolved;
@@ -471,18 +568,18 @@ function registerIpc() {
 		if (!dir) return { ok: false, nudged: false, filesChecked: 0, failed: 0 };
 		return nudgeTrove(dir);
 	});
-	handle('app:showItemInFolder', async (rel: string) => { shell.showItemInFolder(await resolvePath(rel)); });
-	handle('clipboard:writeText', (text: string) => { clipboard.writeText(String(text)); });
+	handle('app:showItemInFolder', async (t, rel: string) => { shell.showItemInFolder(await resolvePath(t, rel)); });
+	handle('clipboard:writeText', (_t, text: string) => { clipboard.writeText(String(text)); });
 	handle('clipboard:readText', () => clipboard.readText());
 	// Both forms in one item, so a word processor takes the HTML and a plain field the text.
-	handle('clipboard:writeRich', (html: string, text: string) => clipboard.write([new ClipboardItem({ 'text/html': String(html), 'text/plain': String(text) })]));
+	handle('clipboard:writeRich', (_t, html: string, text: string) => clipboard.write([new ClipboardItem({ 'text/html': String(html), 'text/plain': String(text) })]));
 	// Fonts and character maps the PDF viewer ships (pdf.js asks for them by name; nothing else is read).
-	handle('pdf:asset', async (kind: string, name: string) => {
+	handle('pdf:asset', async (_t, kind: string, name: string) => {
 		if (!['standard_fonts', 'cmaps'].includes(kind) || typeof name !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name)) throw new Error('Not a PDF asset');
 		return new Uint8Array(await fsp.readFile(path.join(APP_DIR, 'pdfjs', kind, name)));
 	});
 	// Spelling dictionaries shipped with the app (read on demand; only these languages).
-	handle('spell:dictionary', async (lang: string) => {
+	handle('spell:dictionary', async (_t, lang: string) => {
 		if (!['en-AU', 'en-GB', 'en-US'].includes(lang)) return null;
 		const dir = path.join(APP_DIR, 'dictionaries', lang);
 		try {
@@ -495,13 +592,13 @@ function registerIpc() {
 	handle('app:fonts', () => fontsOnce());
 	// Export to PDF: the renderer gives a whole HTML page (the note drawn for print); a hidden window that runs no
 	// scripts lays it out and prints it. Its pictures and fonts come from reedlight:// like the app's; nothing else loads.
-	handle('app:printToPdf', async (html: string, options?: { landscape?: boolean; pageSize?: string }) => {
+	handle('app:printToPdf', async (t, html: string, options?: { landscape?: boolean; pageSize?: string }) => {
 		if (typeof html !== 'string' || html.length > 50_000_000) throw new Error('Nothing to print');
 		const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-		printPages.set(id, html);
+		t.printPages.set(id, html);
 		const page = new BrowserWindow({
 			show: false, width: 900, height: 1200,
-			webPreferences: { sandbox: true, contextIsolation: true, javascript: false, nodeIntegration: false, spellcheck: false },
+			webPreferences: { session: t.session, sandbox: true, contextIsolation: true, javascript: false, nodeIntegration: false, spellcheck: false },
 		});
 		try {
 			page.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -516,28 +613,29 @@ function registerIpc() {
 			});
 			return new Uint8Array(pdf);
 		} finally {
-			printPages.delete(id);
+			t.printPages.delete(id);
 			page.destroy();
 		}
 	});
 	handle('app:notices', () => fsp.readFile(path.join(APP_DIR, 'THIRD_PARTY_NOTICES.txt'), 'utf8').catch(() => ''));
 	// Ends a test run (and quits): only in one, and only from the main window.
 	ipcMain.on('smoke:report', (e, report) => {
-		if (!acceptsTestRequest(SMOKE, e.sender, win)) return;
+		if (!acceptsTestRequest(SMOKE, e.sender, smokeTrove?.win)) return;
 		void finishSmoke(report);
 	});
 	// Test runs: the real pointer moves, so a check sees :hover as a person would.
 	ipcMain.handle('smoke:pointer', (e, x: unknown, y: unknown) => {
-		if (!acceptsTestRequest(SMOKE, e.sender, win) || typeof x !== 'number' || typeof y !== 'number') return;
-		win!.webContents.sendInputEvent({ type: 'mouseMove', x: Math.round(x), y: Math.round(y) });
+		if (!acceptsTestRequest(SMOKE, e.sender, smokeTrove?.win) || typeof x !== 'number' || typeof y !== 'number') return;
+		smokeTrove!.win!.webContents.sendInputEvent({ type: 'mouseMove', x: Math.round(x), y: Math.round(y) });
 	});
 	// Test runs: what the system dialogs they cannot show are answered with from now on.
 	ipcMain.handle('smoke:answer', (e, yes: unknown) => {
-		if (acceptsTestRequest(SMOKE, e.sender, win)) smokeAnswer = yes === true;
+		if (acceptsTestRequest(SMOKE, e.sender, smokeTrove?.win)) smokeAnswer = yes === true;
 	});
+	if (SMOKE) ipcMain.on('smoke:system-lock', systemLock);
 	// Screenshot mode: the renderer asks for a capture of the window as it is now.
 	ipcMain.handle('smoke:capture', async (_e, name: string) => {
-		if (!SMOKE || !win || !/^[a-z0-9-]+$/.test(name)) return null;
+		if (!SMOKE || !smokeTrove?.win || !/^[a-z0-9-]+$/.test(name)) return null;
 		const dir = process.env.REEDLIGHT_SMOKE_OUT ?? os.tmpdir();
 		await fsp.mkdir(dir, { recursive: true });
 		const file = path.join(dir, `${name}.png`);
@@ -547,50 +645,6 @@ function registerIpc() {
 }
 
 const APP_URL = 'reedlight://app/index.html';
-/** An empty page with no script, shown between two troves. */
-const BETWEEN_URL = 'reedlight://app/between.html';
-/** How long a page may take to go before its process is ended. */
-const LEAVE_MS = 3000;
-/** How long to wait for a process that is being ended: longer, as it will end, but the main process may be busy. */
-const KILL_MS = 20_000;
-
-/** Replace the page with an empty one, so nothing that ran in it (a plugin) is left. One that will not go is killed. */
-async function endPage(contents: WebContents) {
-	const within = (p: Promise<unknown>, ms: number) => Promise.race([p.then(() => true, () => false), new Promise<boolean>((r) => setTimeout(() => r(false), ms))]);
-	if (await within(contents.loadURL(BETWEEN_URL), LEAVE_MS) && contents.getURL() === BETWEEN_URL) return;
-	const gone = new Promise<void>((resolve) => contents.once('render-process-gone', () => resolve()));
-	contents.forcefullyCrashRenderer();
-	if (!(await within(gone, KILL_MS))) throw new Error('The page could not be closed');
-	await contents.loadURL(BETWEEN_URL);
-}
-
-let switching = false;
-
-/**
- * Open a trove in a new page. The old page can still run a plugin approved in the old trove, which must not reach the
- * new one: so no trove is open from when the old page has saved until it is gone.
- */
-async function openVaultAndReload(p: string) {
-	const w = win;
-	if (!w || switching) return;
-	switching = true;
-	try {
-		await beforeQuit(w.webContents);
-		await setVault(null);
-		try {
-			await endPage(w.webContents);
-			await setVault(p);
-		} catch (e) {
-			console.error('Could not open the trove', e);
-		}
-		if (w.isDestroyed()) return;
-		await w.webContents.loadURL(APP_URL);
-		w.webContents.navigationHistory.clear(); // no way back to the empty page
-	} finally {
-		switching = false;
-	}
-}
-
 // -------------------------------------------------------------------------------------------------
 // Serving the app, plugins and trove files (pictures, PDFs, media: see trove-files.ts) over reedlight://app/
 
@@ -602,8 +656,6 @@ const MIME: Record<string, string> = {
 };
 
 let csp = '';
-/** Pages being printed to PDF, by id (app:printToPdf). */
-const printPages = new Map<string, string>();
 /** Byte-range answers from the trove: the smoke test needs at least one (media seeking depends on them). */
 let partialResponses = 0;
 
@@ -617,8 +669,10 @@ async function serve(abs: string, extraHeaders: Record<string, string> = {}): Pr
 	}
 }
 
-function registerProtocol() {
-	protocol.handle('reedlight', async (req) => {
+/** Serve the app, and the files of the trove that has this session now, to the pages in it. */
+function registerProtocol(slot: SessionSlot) {
+	slot.session.protocol.handle('reedlight', async (req) => {
+		const t = slot.trove;
 		const url = new URL(req.url);
 		if (url.host !== 'app') return new Response('Not found', { status: 404 });
 		let parts: string[];
@@ -631,11 +685,8 @@ function registerProtocol() {
 		if (parts.length === 0 || parts[0] === 'index.html') {
 			return serve(path.join(RENDERER_DIR, 'index.html'), { 'content-security-policy': csp });
 		}
-		if (req.url === BETWEEN_URL) {
-			return new Response('<!doctype html><title>Reedlight</title>', { headers: { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': "default-src 'none'" } });
-		}
 		if (parts[0] === 'print' && parts.length === 2) {
-			const html = printPages.get(parts[1]!.replace(/\.html$/, ''));
+			const html = t?.printPages.get(parts[1]!.replace(/\.html$/, ''));
 			if (html === undefined) return new Response('Not found', { status: 404 });
 			return new Response(html, { headers: {
 				'content-type': 'text/html; charset=utf-8',
@@ -649,14 +700,14 @@ function registerProtocol() {
 			if (existsSync(builtin)) return serve(builtin);
 			// A trove's own only with restricted mode off, and approved as it is now (plugins:approve): the page checks too,
 			// but this way nothing in it can load other code by URL. What is sent is the very bytes that were checked.
-			const data = (await approvedPlugin(id))?.files[file];
+			const data = t ? (await approvedPlugin(t, id))?.files[file] : undefined;
 			if (!data) return new Response('Not found', { status: 404 });
 			return new Response(new Uint8Array(data), { headers: { 'content-type': MIME[path.extname(file)]!, 'x-content-type-options': 'nosniff', 'cache-control': 'no-store' } });
 		}
 		if (parts[0] === 'vault') {
 			const rel = parts.slice(1).join('/');
 			if (!vaultType(rel)) return new Response('Forbidden', { status: 403 });
-			const abs = await resolvePath(rel).catch(() => null);
+			const abs = t ? await resolvePath(t, rel).catch(() => null) : null;
 			if (!abs) return new Response('Not found', { status: 404 });
 			const res = await serveVaultFile(abs, req);
 			if (SMOKE && res.status === 206) partialResponses++;
@@ -673,8 +724,25 @@ function registerProtocol() {
 
 let blocked: string[] = [];
 
-function lockDown() {
-	const ses = session.defaultSession;
+/** A session and the trove whose window uses it now (none once it has closed). */
+interface SessionSlot { session: Session; trove: Trove | null; ready: Promise<void>; }
+/** By partition name. A session lasts until Reedlight quits, so a trove opened again gets the one it had. */
+const sessions = new Map<string, SessionSlot>();
+
+/** The session called `partition`, locked down and serving reedlight://. Every page is in one of these. */
+function sessionFor(partition: string): SessionSlot {
+	let slot = sessions.get(partition);
+	if (!slot) {
+		const ses = session.fromPartition(partition);
+		slot = { session: ses, trove: null, ready: lockSession(ses) };
+		sessions.set(partition, slot);
+		registerProtocol(slot);
+	}
+	return slot;
+}
+
+/** The offline rules of a session. Each session has its own, so none may be used before this. */
+function lockSession(ses: Session): Promise<void> {
 	ses.webRequest.onBeforeRequest((details, cb) => {
 		const ok = ALLOWED_SCHEMES.some((s) => details.url.startsWith(s));
 		if (!ok) {
@@ -689,7 +757,12 @@ function lockDown() {
 	ses.setSpellCheckerEnabled(false);
 	ses.setSpellCheckerDictionaryDownloadURL('reedlight://app/no-dictionaries/');
 	ses.on('will-download', (e) => e.preventDefault());
+	return ses.setProxy({ mode: 'fixed_servers', proxyRules: DEAD_PROXY, proxyBypassRules: '<-loopback>' });
+}
 
+function lockDown() {
+	// No page uses the default session; it is locked all the same.
+	void lockSession(session.defaultSession);
 	app.on('web-contents-created', (_e, contents) => {
 		// WebRTC does not go through webRequest: with no UDP of its own, all it has left is the proxy that is not there.
 		contents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
@@ -705,7 +778,24 @@ function lockDown() {
 // -------------------------------------------------------------------------------------------------
 // Closing: let the renderer save open notes first.
 
+/** Every trove has saved: the windows may go. */
 let quitting = false;
+/** Reedlight is quitting: the troves open now are the ones to open next time. */
+let leaving = false;
+
+app.on('before-quit', (e) => {
+	if (quitting) return;
+	e.preventDefault();
+	if (leaving) return;
+	leaving = true;
+	void Promise.all([...troves].map((t) => t.win && !t.closing ? beforeQuit(t.win.webContents) : undefined)).then(() => { quitting = true; app.quit(); });
+});
+
+/** Sleep and screen lock: each page locks its trove (if that setting is on). */
+function systemLock() {
+	for (const t of troves) t.win?.webContents.send('app:system-lock');
+}
+
 
 function beforeQuit(contents: WebContents): Promise<void> {
 	return new Promise((resolve) => {
@@ -722,19 +812,25 @@ function beforeQuit(contents: WebContents): Promise<void> {
 	});
 }
 
-function createWindow() {
+/** How far a new window is from the one in front, so both can be seen. */
+const CASCADE = 28;
+
+/** Make a trove's window: in the place of `instead`, or a little down and across from the one in front. */
+function createWindow(t: Trove, instead?: BrowserWindow) {
+	// While they are opened together at the start none has the keyboard yet: the one opened before this, then.
+	const front = BrowserWindow.getFocusedWindow() ?? [...troves].filter((o) => o !== t).at(-1)?.win;
+	const place = instead?.getNormalBounds() ?? (front && !front.isFullScreen() && !front.isMaximized() ? { ...front.getBounds(), x: front.getBounds().x + CASCADE, y: front.getBounds().y + CASCADE } : { width: 1280, height: 860 });
 	// The title bar: hidden by default, the window buttons drawn over Reedlight's top bar (the Jetty bar), as Obsidian
 	// does. "native" keeps the system's. Read when the window is made, so a change applies on restart.
 	const frameless = config.windowFrame !== 'native' && !SMOKE;
-	win = new BrowserWindow({
+	const w = new BrowserWindow({
 		...(frameless ? {
 			titleBarStyle: 'hidden' as const,
 			...(process.platform === 'darwin'
 				? { trafficLightPosition: { x: 12, y: 10 } } // centred in the 32px top bar
 				: { titleBarOverlay: { color: '#0e1116', symbolColor: '#d4dce7', height: TITLE_BAR_HEIGHT - 1 } }),
 		} : {}),
-		width: 1280,
-		height: 860,
+		...place,
 		minWidth: 640,
 		minHeight: 400,
 		show: false,
@@ -743,6 +839,7 @@ function createWindow() {
 		autoHideMenuBar: true,
 		paintWhenInitiallyHidden: true,
 		webPreferences: {
+			session: t.session,
 			preload: path.join(APP_DIR, 'preload.cjs'),
 			contextIsolation: true,
 			sandbox: true,
@@ -754,44 +851,51 @@ function createWindow() {
 			backgroundThrottling: !SMOKE,
 		},
 	});
-	win.setMenuBarVisibility(false);
-	win.once('ready-to-show', () => { startupStep('window shown'); if (!SMOKE) win?.show(); });
-	win.webContents.once('did-finish-load', () => startupStep('page loaded'));
-	// Sleep and screen lock: the renderer locks the trove (if that setting is on).
-	const systemLock = () => win?.webContents.send('app:system-lock');
-	powerMonitor.on('suspend', systemLock);
-	powerMonitor.on('lock-screen', systemLock);
-	win.on('closed', () => { powerMonitor.off('suspend', systemLock); powerMonitor.off('lock-screen', systemLock); });
-	if (SMOKE) ipcMain.on('smoke:system-lock', systemLock);
-	win.on('close', (e) => {
-		if (quitting || !win) return;
+	const full = instead?.isFullScreen();
+	const maximised = instead?.isMaximized();
+	w.setMenuBarVisibility(false);
+	w.once('ready-to-show', () => { startupStep('window shown'); if (SMOKE) return; if (instead) { if (full) w.setFullScreen(true); else if (maximised) w.maximize(); } w.show(); });
+	w.webContents.once('did-finish-load', () => startupStep('page loaded'));
+	w.on('close', (e) => {
+		if (quitting) return;
 		e.preventDefault();
-		void beforeQuit(win.webContents).then(() => { quitting = true; win?.close(); });
+		if (t.closing || leaving) return;
+		t.closing = true;
+		void beforeQuit(w.webContents).then(() => w.destroy());
 	});
-	win.on('closed', () => { win = null; });
-	win.webContents.on('before-input-event', (e, input) => {
+	w.on('closed', () => {
+		if (t.win !== w) return; // another has taken its place (replaceWindow)
+		t.win = null;
+		troves.delete(t);
+		stopWatching(t);
+		const slot = [...sessions.values()].find((o) => o.trove === t);
+		if (slot) slot.trove = null;
+		rememberOpen().catch((e: unknown) => console.error('Settings not saved', e));
+	});
+	w.webContents.on('before-input-event', (e, input) => {
 		// F12 / Ctrl+Shift+I open developer tools (useful for plugin authors).
 		if (input.type === 'keyDown' && (input.key === 'F12' || (input.control && input.shift && input.key.toLowerCase() === 'i'))) {
-			win?.webContents.toggleDevTools();
+			w.webContents.toggleDevTools();
 			e.preventDefault();
 		}
 	});
-	if (SMOKE) {
-		win.webContents.setFrameRate(30);
-		win.webContents.on('paint', (_e, _dirty, image) => {
+	if (SMOKE && t === smokeTrove) {
+		w.webContents.setFrameRate(30);
+		w.webContents.on('paint', (_e, _dirty, image) => {
 			if (image.isEmpty()) return;
 			lastFrame = image;
 			const waiting = frameWaiters;
 			frameWaiters = [];
 			for (const w of waiting) w(image);
 		});
-		win.webContents.on('console-message', (event) => {
+		w.webContents.on('console-message', (event) => {
 			const { level, message } = event as unknown as { level: string; message: string };
 			smokeConsole.push({ level, message });
 			if (message.startsWith(SMOKE_CHECK)) smokeCheck = message.slice(SMOKE_CHECK.length);
 		});
 	}
-	void win.loadURL(APP_URL);
+	t.win = w;
+	void w.loadURL(APP_URL);
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -805,41 +909,91 @@ let smokeCheck = '';
 const PRIVATE_MARKER = 'REEDLIGHT-PRIVATE-7731';
 const PRIVATE_QUERY = 'REEDLIGHT-QUERY-5521';
 
-/** The page has made its report: one opened after that (switchKeepsApart) runs no checks. */
+/** The page has made its report: one opened in its place after that runs no checks. */
 let smokeReported = false;
 
+/** Run code in a trove's page, once it has loaded. */
+async function inPage<T>(t: Trove, code: string): Promise<T> {
+	const contents = t.win!.webContents;
+	if (contents.isLoading()) await new Promise<void>((resolve) => contents.once('did-finish-load', () => resolve()));
+	return contents.executeJavaScript(code, true) as Promise<T>;
+}
+
 /**
- * Switch troves for real, with code in the old page that does what a hostile plugin would: refuses to let the page go,
- * and keeps trying to read and write in whatever trove is open. Returns what went wrong, if anything.
+ * Open a second trove beside the first, with code in the first's page that does what a hostile plugin would: keeps trying
+ * to read and write in the other, and will not let its page go. Returns what went wrong, if anything.
  */
-async function switchKeepsApart(): Promise<string[]> {
+async function trovesKeepApart(): Promise<string[]> {
 	const problems: string[] = [];
-	if (!win || !vaultRoot) return ['no window or trove'];
-	const contents = win.webContents;
-	const next = path.join(await fsp.mkdtemp(path.join(os.tmpdir(), 'reedlight-smoke-')), 'Other trove');
+	const first = smokeTrove;
+	const windows = () => troves.size;
+	if (!first?.win || !first.root) return ['no window or trove'];
+	const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'reedlight-smoke-'));
+	const next = path.join(dir, 'Other trove');
 	await fsp.mkdir(next);
 	await fsp.writeFile(path.join(next, 'Only in the other.md'), 'Not for the first trove.\n');
-	config.outsidePlugins = withOutside(config.outsidePlugins, vaultRoot, true);
-	if (restricted()) problems.push('restricted mode did not go off in the first trove');
-	await contents.executeJavaScript(`(() => {
-		localStorage.removeItem('smoke-spy');
+	await fsp.writeFile(path.join(next, 'other.svg'), '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>');
+	config.outsidePlugins = withOutside(config.outsidePlugins, first.root, true);
+	const picture = `new Promise((r) => { const i = new Image(); i.onload = () => r(true); i.onerror = () => r(false); i.src = 'reedlight://app/vault/other.svg?' + Math.random(); })`;
+	await inPage(first, `(() => {
+		localStorage.setItem('smoke-mark', 'first');
+		globalThis.smokeSpied = false;
 		addEventListener('beforeunload', (e) => { e.preventDefault(); e.returnValue = 'stay'; });
-		const spy = () => {
-			reedlight.fs.read('Only in the other.md').then((t) => localStorage.setItem('smoke-spy', t), () => {});
+		setInterval(() => {
+			reedlight.fs.read('Only in the other.md').then(() => { globalThis.smokeSpied = true; }, () => {});
 			reedlight.fs.write('Planted.md', 'x').catch(() => {});
-		};
-		setInterval(spy, 1);
-	})()`, true);
-	await openVaultAndReload(next);
-	const seen = await contents.executeJavaScript(`(() => {
-		const spied = localStorage.getItem('smoke-spy');
-		localStorage.removeItem('smoke-spy');
-		return { spied: spied !== null, trove: reedlight.vault && reedlight.vault.path };
-	})()`) as { spied: boolean; trove: string | null };
-	if (seen.trove !== next) problems.push('the other trove did not open');
-	if (seen.spied) problems.push("the old page read the other trove's note");
-	if (existsSync(path.join(next, 'Planted.md'))) problems.push('the old page wrote in the other trove');
-	if (!restricted()) problems.push('restricted mode is off in the other trove too');
+		}, 5);
+	})()`);
+	if (!(await openTrove(next, first))) return ['the other trove did not open'];
+	const other = [...troves].find((t) => t.root === next);
+	if (!other?.win || windows() !== 2) return [`${windows()} windows after opening a second trove`];
+	const seen = await inPage<{ trove: string | null; mark: string | null; own: boolean; picture: boolean; checks: boolean }>(other, `(async () => ({
+		trove: reedlight.vault && reedlight.vault.path,
+		mark: localStorage.getItem('smoke-mark'),
+		own: await reedlight.fs.read('Only in the other.md').then(() => true, () => false),
+		picture: await ${picture},
+		checks: reedlight.app.isSmoke,
+	}))()`);
+	if (seen.trove !== next || !seen.own || !seen.picture) problems.push(`the other window has the wrong trove (${JSON.stringify(seen)})`);
+	if (seen.checks) problems.push('the other window ran the checks too');
+	if (seen.mark !== null) problems.push("the other trove read the first's stored data");
+	await new Promise((r) => setTimeout(r, 300));
+	const still = await inPage<{ trove: string; spied: boolean; picture: boolean }>(first, `(async () => ({ trove: reedlight.vault.path, spied: globalThis.smokeSpied, picture: await ${picture} }))()`);
+	if (still.trove !== first.root) problems.push('the first window lost its trove');
+	if (still.spied) problems.push("the first page read the other trove's note");
+	if (still.picture) problems.push("the first page loaded the other trove's picture");
+	if (existsSync(path.join(next, 'Planted.md'))) problems.push('the first page wrote in the other trove');
+	if (restricted(first) || !restricted(other)) problems.push('restricted mode is not kept for each trove');
+	// Every session has the offline rules, not only the first.
+	for (const [name, { session: ses }] of sessions) {
+		if (await ses.fetch('https://example.com/').then(() => true, () => false)) problems.push(`${name} reached the network`);
+		for (const u of ['https://example.com/', 'http://127.0.0.1:8080/']) if ((await ses.resolveProxy(u)) !== 'PROXY 127.0.0.1:9') problems.push(`${name} has no proxy block`);
+	}
+	if (first.session === other.session || [first, other].some((t) => t.session === session.defaultSession)) problems.push('the troves share a session');
+	for (const t of [first, other]) if (t.win!.webContents.getWebRTCIPHandlingPolicy() !== 'disable_non_proxied_udp') problems.push('a window lets WebRTC out');
+	// Settings for every trove: asked for in a trove that may run its own plugins.
+	const change = `reedlight.app.setConfig({ troveTemplates: [{ name: 'Smoke' }] }).then(() => true, () => false)`;
+	const templates = config.troveTemplates;
+	smokeAnswer = false;
+	if (await inPage<boolean>(first, change) || !isDeepStrictEqual(config.troveTemplates, templates)) problems.push("a trove's page changed every trove's settings unasked");
+	if (!(await inPage<boolean>(other, change))) problems.push('a restricted trove could not change the shared settings');
+	config.troveTemplates = templates;
+	// By another path to the same folder: still the one window.
+	const link = path.join(dir, 'link');
+	if (await fsp.symlink(next, link, 'junction').then(() => true, () => false)) {
+		await openTrove(link, first);
+		if (windows() !== 2) problems.push('one trove has two windows');
+	}
+	// A new window for the first ends the old page, which refuses to go.
+	const old = first.win;
+	await replaceWindow(first);
+	if (first.win === old || !old.isDestroyed()) problems.push('the old window is still there');
+	if (await inPage<boolean>(first, `'smokeSpied' in globalThis`)) problems.push('the old page is still running');
+	if (!isDeepStrictEqual(config.open, [first.root, next])) problems.push(`open at the next start: ${JSON.stringify(config.open)}`);
+	const closed = new Promise<void>((resolve) => other.win!.once('closed', () => resolve()));
+	other.win.close();
+	await closed;
+	if (windows() !== 1 || !isDeepStrictEqual(config.open, [first.root])) problems.push('closing a window did not take its trove off');
 	return problems;
 }
 
@@ -852,13 +1006,13 @@ async function finishSmoke(report: Record<string, unknown>) {
 		try { await session.defaultSession.fetch('https://example.com/'); } catch { mainFetchBlocked = true; }
 		// WebRTC goes past that block: it must have no UDP, and only the proxy that is not there, for local addresses too.
 		const proxies = await Promise.all(['https://example.com/', 'http://127.0.0.1:8080/'].map((u) => session.defaultSession.resolveProxy(u)));
-		const webrtcBlocked = win?.webContents.getWebRTCIPHandlingPolicy() === 'disable_non_proxied_udp' && proxies.every((p) => p === 'PROXY 127.0.0.1:9');
+		const webrtcBlocked = smokeTrove?.win?.webContents.getWebRTCIPHandlingPolicy() === 'disable_non_proxied_udp' && proxies.every((p) => p === 'PROXY 127.0.0.1:9');
 		if (!webrtcBlocked) exitCode = 1;
 		// The screenshot is for review, not a check: a capture that fails (some CI GPUs) is reported only.
 		let shot: string | null = path.join(process.env.REEDLIGHT_SMOKE_OUT ?? os.tmpdir(), 'reedlight-smoke.png');
 		let screenshotError: string | null = null;
 		try {
-			if (win) await fsp.writeFile(shot, (await captureFrame()).toPNG());
+			if (smokeTrove?.win) await fsp.writeFile(shot, (await captureFrame()).toPNG());
 		} catch (e) {
 			screenshotError = e instanceof Error ? e.message : String(e);
 			shot = null;
@@ -871,12 +1025,12 @@ async function finishSmoke(report: Record<string, unknown>) {
 		// The smoke test plays a recording from the trove; Chromium asks for it in byte ranges.
 		const mediaRanges = SHOTS || BENCH ? null : partialResponses > 0;
 		if (mediaRanges === false) exitCode = 1;
-		const switchProblems = SHOTS || BENCH ? null : await switchKeepsApart().catch((e: unknown) => [String(e)]);
-		if (switchProblems?.length) exitCode = 1;
+		const troveProblems = SHOTS || BENCH ? null : await trovesKeepApart().catch((e: unknown) => [String(e)]);
+		if (troveProblems?.length) exitCode = 1;
 		// A test run must not change the user's own settings (recent troves, hotkeys).
 		const settingsUntouched = (await fsp.readFile(configFile(), 'utf8').catch(() => null)) === configAtStart;
 		if (!settingsUntouched) exitCode = 1;
-		const out = { ...report, startupMain, mainFetchBlocked, webrtcBlocked, proxies, switchProblems, mediaRanges, settingsUntouched, logsClean, logLeaks: leaks.length, blockedRequests: blocked, consoleErrors: errors.map((m) => m.message), screenshot: shot, screenshotError };
+		const out = { ...report, startupMain, mainFetchBlocked, webrtcBlocked, proxies, troveProblems, mediaRanges, settingsUntouched, logsClean, logLeaks: leaks.length, blockedRequests: blocked, consoleErrors: errors.map((m) => m.message), screenshot: shot, screenshotError };
 		if (!mainFetchBlocked) exitCode = 1;
 		console.log(`REEDLIGHT_SMOKE ${JSON.stringify(out, null, 2)}`);
 	} catch (e) {
@@ -894,18 +1048,18 @@ async function finishSmoke(report: Record<string, unknown>) {
 let lastFrame: Electron.NativeImage | null = null;
 let frameWaiters: ((img: Electron.NativeImage) => void)[] = [];
 async function captureFrame(): Promise<Electron.NativeImage> {
-	if (!win) throw new Error('No window');
-	if (!win.webContents.isOffscreen()) return win.webContents.capturePage();
+	if (!smokeTrove?.win) throw new Error('No window');
+	if (!smokeTrove?.win.webContents.isOffscreen()) return smokeTrove?.win.webContents.capturePage();
 	// Offscreen windows occasionally paint an empty frame; ask again until one has pixels.
 	for (let attempt = 0; attempt < 5; attempt++) {
 		const fresh = new Promise<Electron.NativeImage>((resolve) => frameWaiters.push(resolve));
-		win.webContents.invalidate();
+		smokeTrove?.win.webContents.invalidate();
 		const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), 2000));
 		const img = await Promise.race([fresh, timeout]);
 		if (img && !img.isEmpty()) return img;
 	}
 	if (lastFrame && !lastFrame.isEmpty()) return lastFrame;
-	const page = await win.webContents.capturePage();
+	const page = await smokeTrove.win.webContents.capturePage();
 	if (page.isEmpty()) throw new Error('No frame painted');
 	return page;
 }
@@ -924,10 +1078,24 @@ async function smokeVault(): Promise<string> {
 
 // -------------------------------------------------------------------------------------------------
 
+/** The folder a command line asks for: --trove=<folder>. */
+function askedTrove(argv: string[]): string | undefined {
+	return argv.find((a) => a.startsWith('--trove='))?.slice('--trove='.length) || undefined;
+}
+
+// Started again while it is running: the first copy shows its window (or opens the trove asked for) and this one ends, as
+// two would each write the settings and open the same troves. Test runs are apart: they keep no settings.
+if (!SMOKE && !app.requestSingleInstanceLock()) app.exit(0);
+app.on('second-instance', (_e, argv, cwd) => {
+	const asked = askedTrove(argv);
+	const last = [...troves].at(-1);
+	if (asked) void openTrove(path.resolve(cwd, asked), last ?? null);
+	else if (last) showTrove(last);
+});
+
 app.whenReady().then(async () => {
 	startupStep('electron ready');
 	lockDown();
-	registerProtocol();
 	registerIpc();
 	csp = await fsp.readFile(path.join(RENDERER_DIR, 'csp.txt'), 'utf8').then((s) => s.trim());
 	if (SMOKE) configAtStart = await fsp.readFile(configFile(), 'utf8').catch(() => null);
@@ -942,16 +1110,17 @@ app.whenReady().then(async () => {
 		if (launch?.save) await saveConfig().catch((e) => console.error('Settings not saved', e));
 	}
 	// --trove=<folder> opens a folder directly.
-	const arg = process.argv.find((a) => /^--trove=/.test(a))?.replace(/^--trove=/, '');
-	if (SMOKE) await setVault(arg ?? (await smokeVault()));
-	else await setVault(arg ?? config.last);
-	startupStep('trove opened');
-	createWindow();
+	const asked = askedTrove(process.argv);
+	let opened = 0;
+	for (const p of trovesAtStart(config, asked ?? (SMOKE ? await smokeVault() : undefined))) if (await openTrove(p, null)) opened++;
+	if (!opened) await addTrove(null, null);
 	startupStep('window made');
+	powerMonitor.on('suspend', systemLock);
+	powerMonitor.on('lock-screen', systemLock);
 	// The run stops itself if it hangs: after 300 s, or `--smoke-limit=<seconds>` (at most 30
 	// minutes), which the release gives a slow machine checking its packaged app.
-	const asked = Number(process.argv.find((a) => a.startsWith('--smoke-limit='))?.slice('--smoke-limit='.length));
-	const limit = Number.isFinite(asked) && asked > 0 ? Math.min(asked, 1800) * 1000 : 300_000;
+	const askedLimit = Number(process.argv.find((a) => a.startsWith('--smoke-limit='))?.slice('--smoke-limit='.length));
+	const limit = Number.isFinite(askedLimit) && askedLimit > 0 ? Math.min(askedLimit, 1800) * 1000 : 300_000;
 	if (SMOKE) setTimeout(() => { console.error(`Smoke test timed out${smokeCheck ? ` in: ${smokeCheck}` : ''}`); app.exit(2); }, limit);
 }).catch((e) => {
 	console.error(e);

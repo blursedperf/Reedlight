@@ -21,8 +21,8 @@ or sync however you like. The first time Reedlight opens, it asks for one:
   - **Legal**: Trove, Authorities, Outline, Cite and Layout, an optional preset for law notes and legal citations.
 - **Try the example trove**: a term of study notes with a working example of every part of Reedlight (a recording, a reading, tasks, flashcards, databases, and a law section with AGLC4 citations), copied into *Reedlight example* in your Documents. Its *Start here* note is a tour.
 
-You can have as many troves as you like, one per subject or one for everything. **⇧⌘O** switches between
-them; the trove's name at the bottom left opens the trove menu, which can too.
+You can have as many troves as you like, one per subject or one for everything. **⇧⌘O** opens another, on a
+computer in a window of its own; the trove's name at the bottom left opens the trove menu, which can too.
 
 ::: warning Storing your trove in iCloud Drive?
 Set your trove folder to **Keep Downloaded** on **every device** — right-click the folder in Finder on macOS, or

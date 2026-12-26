@@ -144,18 +144,27 @@ export interface HostBridge {
 		getConfig(): Promise<Record<string, unknown>>;
 		/** Change app-wide settings: only hotkeys, troveTemplates and windowFrame; the host refuses other keys. */
 		setConfig(patch: Record<string, unknown>): Promise<void>;
-		/** Recent troves, newest first: `missing` when the folder is gone, `current` for the open one. */
-		recentVaults(): Promise<{ path: string; name: string; time: number; missing?: boolean; current?: boolean }[]>;
+		/** Called when another trove's window has changed an app-wide setting. Hosts with one window leave it out. */
+		onConfigChanged?(cb: () => void): void;
+		/**
+		 * Recent troves, newest first: `missing` when the folder is gone, `current` for this window's, `open` for one that
+		 * has a window (desktop).
+		 */
+		recentVaults(): Promise<{ path: string; name: string; time: number; missing?: boolean; current?: boolean; open?: boolean }[]>;
 		/** Take a trove off the recent list (the folder is not touched). */
 		forgetVault?(path: string): Promise<void>;
 		/** Copy the example trove into Documents (once) and open it; resolves to its folder. */
 		openExample?(): Promise<string>;
 		/**
-		 * Ask for a folder and open it as a trove (reloads the window). Creating one, `layout` is how its Jetty
+		 * Ask for a folder and open it as a trove (as openVault does). Creating one, `layout` is how its Jetty
 		 * starts: 'legal' (the planks as they come), 'generic' (Files and Folders, Trove, Layout), or a saved
 		 * template: `planks`, the text of its `.reedlight/planks.json`, and `folders` to make (trove paths).
 		 */
 		chooseVault(create?: boolean, layout?: NewTroveLayout): Promise<boolean>;
+		/**
+		 * Open a trove chosen before; false when its folder is gone. On desktop it gets a window of its own, or its window
+		 * comes forward if it is open; on iPhone and iPad it takes the place of the open one.
+		 */
 		openVault(path: string): Promise<boolean>;
 		/**
 		 * Nudge cloud sync (on Windows, writes a hidden marker in `.reedlight/`) and touch-read text/config files

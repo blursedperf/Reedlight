@@ -87,10 +87,15 @@ export class Commands {
 		} catch {
 			console.error('Could not read the hotkeys file');
 		}
+		await this.loadAppHotkeys();
+	}
+
+	/** Read the hotkeys for every trove again: another trove's window may have changed them. */
+	async loadAppHotkeys(): Promise<void> {
 		try {
 			const getConfig = this.app.host?.app?.getConfig;
 			const app = getConfig ? (await getConfig()).hotkeys : null;
-			if (app && typeof app === 'object') this.appKeys = recordableKeys(app as Record<string, unknown>);
+			this.appKeys = app && typeof app === 'object' ? recordableKeys(app as Record<string, unknown>) : {};
 		} catch {
 			console.error('Could not read the app hotkeys');
 		}
@@ -111,8 +116,14 @@ export class Commands {
 		if (keys === null) delete this.appKeys[id];
 		else this.appKeys[id] = keys;
 		this.hotkeyIndex = null;
-		await this.app.host.app.setConfig({ hotkeys: this.appKeys });
-		this.app.trigger('hotkeys-changed', id);
+		try {
+			await this.app.host.app.setConfig({ hotkeys: this.appKeys });
+		} catch (e) {
+			await this.loadAppHotkeys(); // refused: as they were
+			throw e;
+		} finally {
+			this.app.trigger('hotkeys-changed', id);
+		}
 	}
 
 	/**
@@ -942,6 +953,7 @@ export class App extends Events {
 		const done = (step: string) => performance.mark(`reedlight:${step}`);
 		await this.loadConfig();
 		await this.commands.loadHotkeys();
+		this.host.app.onConfigChanged?.(() => { void this.commands.loadAppHotkeys().then(() => this.trigger('hotkeys-changed', 'app:jetty')); });
 		done('settings');
 		window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.applyConfig());
 		await this.vault.load();

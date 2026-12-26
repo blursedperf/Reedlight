@@ -1,9 +1,15 @@
 /**
- * Who may ask the main process for things. Every request comes from a page; only Reedlight's own window may make them,
+ * Who may ask the main process for things. Every request comes from a page; only Reedlight's own windows may make them,
  * and the test-run channels answer only in a test run (--smoke, --shots or --bench).
  */
 
-/** Whether a request came from Reedlight's main window. */
+/** The open trove whose window a request came from, or null if it came from anything else. */
+export function troveOf<T extends { win: { webContents: unknown } | null }>(sender: unknown, troves: Iterable<T>): T | null {
+	for (const t of troves) if (fromMainWindow(sender, t.win)) return t;
+	return null;
+}
+
+/** Whether a request came from this window. */
 export function fromMainWindow(sender: unknown, main: { webContents: unknown } | null | undefined): boolean {
 	return !!main && sender != null && sender === main.webContents;
 }

@@ -10,8 +10,15 @@ A folder of Markdown notes you already have opens as a trove as it is.
 
 | | |
 |---|---|
-| **⇧⌘O**, or the trove's name at the bottom left | Switch trove: your recent ones, *Open a folder*, *Create a new trove*, *Open the example trove* |
+| **⇧⌘O**, or the trove's name at the bottom left | Switch trove: your recent ones, *Open a folder*, *Create a new trove*, *Open the example trove*. Each opens in a window of its own |
 | *Remove a trove from this list* | Takes it off the list; the folder is not touched |
+
+### Several troves at once
+
+On a computer each trove has its own window: open a second with **⇧⌘O** and the first stays as it is. One that is open
+already comes to the front instead. When you quit, Reedlight remembers which troves were open and opens them again. A
+window can reach only its own trove, and [restricted mode](/plugins#restricted-mode) is set for each. On iPhone and iPad
+one trove is open at a time.
 
 ### Starting a new trove
 

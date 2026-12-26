@@ -62,6 +62,7 @@ const bridge = {
 		pointerAt: (x: number, y: number) => call<void>('smoke:pointer', x, y),
 		getConfig: () => call('app:getConfig'),
 		setConfig: (patch: Record<string, unknown>) => call('app:setConfig', patch),
+		onConfigChanged: (cb: () => void) => { ipcRenderer.on('app:config-changed', () => cb()); },
 		recentVaults: () => call('app:recent'),
 		chooseVault: (create?: boolean, layout?: 'legal' | 'generic' | { planks: string; folders?: string[] }) => call('app:chooseVault', !!create, layout ?? 'generic'),
 		openVault: (p: string) => call('app:openVault', p),

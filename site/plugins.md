@@ -37,6 +37,9 @@ shares the trove changed it, it stays off until you approve it again. That inclu
 them. Turning a plugin off takes back its approval, and turning restricted mode on again takes back all of that
 trove's.
 
+Each trove has its own window, and a plugin can reach only the trove it runs in. With restricted mode off, your computer
+also asks before anything in that trove changes a setting all your troves share, such as the Jetty's key.
+
 All of this is kept in Reedlight's own settings on each device, never in the trove, so a trove cannot approve its own
 plugins. On iPhone and iPad only the built-in plugins run.
 

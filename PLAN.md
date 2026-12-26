@@ -72,8 +72,10 @@ once the API is stable, because the renderer does not depend on Electron.)
 1. **Network blocked in the main process.** Every `http(s)`, `ws(s)` and `ftp` request from any
    renderer is cancelled by `session.webRequest`. Only `reedlight://`, `data:` and `blob:` load.
    WebRTC does not go through it, so it is given no UDP and the app's proxy is one that is not there.
+   Each trove's window has a session of its own, so every session gets these rules before its first page (`sessionFor` in
+   `main.ts`), and the main process takes the trove from the window that asks.
 2. **Content-Security-Policy** on the page: `connect-src 'none'`, scripts only from `reedlight://app` and the import map's hash, no `unsafe-eval`.
-3. **No navigation, no new windows, no permissions:** `will-navigate` is prevented, `window.open` is
+3. **No navigation, no pop-up windows, no permissions:** `will-navigate` is prevented, `window.open` is
    denied, and every permission request (camera, geolocation, notifications…) is refused.
 4. **No auto-update, telemetry or crash upload.** Nothing is configured, and the audit fails if any is added.
 5. **Offline audit** (`npm run audit`) scans the app source, the built bundles and every plugin for
