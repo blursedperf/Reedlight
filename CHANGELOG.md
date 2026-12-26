@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.12.6
+
 - **Smoother tabs.** Switching tabs, the frame around the open tab glides to the one you chose, and closing, opening and
   dragging tabs all move at one speed. Corners are a little rounder and the lines lighter, the line under the tabs softens
   away from the open tab, long titles fade out instead of ending in "…", and the × is fainter on tabs that are not open.
