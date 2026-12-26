@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## v2.12.1
+
+- **Security fixes from Electron and Chromium.** Reedlight now runs on Electron 45.8.2, which brings fixes to the parts
+  that draw pages, run code and show PDFs and pictures. Nothing in Reedlight itself has changed, but update if you open
+  files that come from other people.
+
 ## v2.12.0
 
 - **Each trove opens in its own window.** Choose one with **⇧⌘O** and it opens beside the one you have, so you can work in
