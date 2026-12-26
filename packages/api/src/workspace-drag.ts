@@ -50,30 +50,38 @@ export class TabDrag {
 		}, 200);
 	}
 
-	/** Where a dragged tab would go, for the pointer at (x, y). */
+	/**
+	 * Where a dragged tab would go, for the pointer at (x, y). A tab bar comes before everything else, the window's edges
+	 * included, and a drag along one may stray a bar's height below it: tiling takes a clear move down into the page.
+	 */
 	private dropAt(x: number, y: number, target: Element | null): typeof this.dropTarget {
-		const root = this.ws.rootSplit.containerEl.getBoundingClientRect();
-		// Over a looseleaf spine the window's edge is a thin band, so a spine against it still takes a drop.
-		const edge = target?.closest('.workspace-tabs.mod-stacked .workspace-leaf-spine') ? 8 : 24;
-		if (x - root.left < edge) return { kind: 'window', side: 'left' };
-		if (root.right - x < edge) return { kind: 'window', side: 'right' };
-		if (y - root.top < edge) return { kind: 'window', side: 'up' };
-		if (root.bottom - y < edge) return { kind: 'window', side: 'down' };
 		const tabsEl = target?.closest('.workspace-tabs');
 		const tabs = this.ws.rootTabs().find((t) => t.containerEl === tabsEl);
-		if (!tabs) return null;
+		const root = this.ws.rootSplit.containerEl.getBoundingClientRect();
 		const spine = target?.closest('.workspace-leaf-spine');
+		const bar = tabs?.headerEl.getBoundingClientRect();
+		if (tabs && bar) {
+			const alongBar = !tabs.stacked && (!this.dropTarget || this.dropTarget.kind === 'tab');
+			if (target?.closest('.workspace-tab-header-container') || (alongBar && y < bar.bottom + bar.height)) {
+				// Between tabs: before the first tab whose middle is right of the pointer.
+				const index = tabs.children.findIndex((l) => { const r = l.tabHeaderEl.getBoundingClientRect(); return x < r.left + r.width / 2; });
+				return { kind: 'tab', tabs, index: index < 0 ? tabs.children.length : index };
+			}
+		}
+		// Over a looseleaf spine the window's edge is a thin band, so a spine against it still takes a drop.
+		const edge = tabs?.stacked && spine ? 8 : 24;
+		if (x - root.left < edge) return { kind: 'window', side: 'left' };
+		if (root.right - x < edge) return { kind: 'window', side: 'right' };
+		if (root.bottom - y < edge) return { kind: 'window', side: 'down' };
+		if (!tabs || !bar) return null;
 		if (tabs.stacked && spine) {
 			// On a looseleaf spine: before its tab, or after it on the spine's right half.
 			const at = tabs.children.findIndex((l) => l.containerEl.contains(spine));
 			const r = spine.getBoundingClientRect();
 			if (at >= 0) return { kind: 'tab', tabs, index: x < r.left + r.width / 2 ? at : at + 1 };
 		}
-		if (target?.closest('.workspace-tab-header-container')) {
-			// Between tabs: before the first tab whose middle is right of the pointer.
-			const index = tabs.children.findIndex((l) => { const r = l.tabHeaderEl.getBoundingClientRect(); return x < r.left + r.width / 2; });
-			return { kind: 'tab', tabs, index: index < 0 ? tabs.children.length : index };
-		}
+		// Across the top of the window: a band below a top pane's tab bar, past where a drag along the bar may stray.
+		if (bar.top - root.top < 1 && y < bar.bottom + bar.height + edge) return { kind: 'window', side: 'up' };
 		const r = tabs.contentEl.getBoundingClientRect();
 		const fx = (x - r.left) / r.width;
 		const fy = (y - r.top) / r.height;

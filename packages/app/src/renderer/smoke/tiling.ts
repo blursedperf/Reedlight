@@ -132,7 +132,21 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		const first = leaves[0]!.tabHeaderEl.getBoundingClientRect();
 		const shown1 = await drag(leaves[2]!, first.left + 3, first.top + first.height / 2);
 		const order = titlesOf(tabs);
-		const reordered = order.indexOf(leaves[2]!.getDisplayText()) < order.indexOf(leaves[0]!.getDisplayText());
+		const reordered = leaves[2]!.parent === tabs && order.indexOf(leaves[2]!.getDisplayText()) < order.indexOf(leaves[0]!.getDisplayText());
+		// The whole height of the bar and both its ends move the tab, and so does straying a little below it: none tiles.
+		const strays: string[] = [];
+		{
+			const bar = tabs.headerEl.getBoundingClientRect();
+			const mid = bar.left + bar.width / 2;
+			for (const [what, x, y, at] of [
+				['the top of the bar', mid, bar.top + 1, 'end'], ['the left end', bar.left + 2, bar.top + 12, 'start'],
+				['the right end', bar.right - 2, bar.top + 12, 'end'], ['just below the bar', bar.left + 2, bar.bottom + bar.height - 4, 'start'],
+			] as const) {
+				await drag(leaves[2]!, x, y);
+				const i = tabs.children.indexOf(leaves[2]!);
+				if (workspace.rootTabs().length !== 1 || i !== (at === 'start' ? 0 : tabs.children.length - 1)) strays.push(`${what}: ${workspace.rootTabs().length} panes, tab at ${i}`);
+			}
+		}
 		// 2. Onto the right edge of the pane: a split.
 		const r = tabs.contentEl.getBoundingClientRect();
 		const panesBefore = workspace.rootTabs().length;
@@ -152,12 +166,16 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		await drag(leaves[2]!, root.left + root.width / 2, root.bottom - 8);
 		const bottom = workspace.rootSplit.direction === 'horizontal' && workspace.rootSplit.children[workspace.rootSplit.children.length - 1] === leaves[2]!.parent;
 		const saved = (workspace.getLayout().main as { direction?: string }).direction === 'horizontal';
+		// 6. Across the top of the window: below the tab bar, past where a drag along it may stray.
+		const top = workspace.rootTabs()[0]!.headerEl.getBoundingClientRect();
+		await drag(leaves[1]!, top.left + top.width / 2, top.bottom + top.height + 10);
+		const across = workspace.rootSplit.direction === 'horizontal' && workspace.rootSplit.children[0] === leaves[1]!.parent;
 		const textAfter = leaves.map((l) => (l.view as MarkdownView).editor?.getValue?.() ?? '');
 		const untouched = textBefore.every((t, i) => t === textAfter[i]);
 		workspace.rootSplit.setDirection('vertical');
 		await single();
-		const ok = shown1 && reordered && shown2 && split && moved && shown4 && leftmost && bottom && saved && untouched;
-		return ok || `marker=${shown1} reordered=${reordered} overlay=${shown2} split=${split} moved=${moved} edgeOverlay=${shown4} leftmost=${leftmost} bottom=${bottom} saved=${saved} untouched=${untouched}`;
+		const ok = shown1 && reordered && shown2 && split && moved && shown4 && leftmost && bottom && saved && untouched && across && !strays.length;
+		return ok || `marker=${shown1} reordered=${reordered} overlay=${shown2} split=${split} moved=${moved} edgeOverlay=${shown4} leftmost=${leftmost} bottom=${bottom} saved=${saved} untouched=${untouched} top=${across} strays=${strays.join('; ')}`;
 	});
 
 	await check('tiling: presets and saved layouts', async () => {
