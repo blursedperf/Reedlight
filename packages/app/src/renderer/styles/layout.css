@@ -25,8 +25,8 @@
 	.workspace-leaf-resize-handle.is-dragging { transition-delay: 0s; }
 }
 
-/* Tab strips: one height in every column. Connected tabs: the strip is chrome with a firm line along its foot; the
-   shown tab is the note's own colour, framed on three sides, and stands over that line so tab and note are one sheet. */
+/* Tab strips: one height in every column. Connected tabs: the strip is chrome with a line along its foot; the shown
+   tab is the note's own colour, framed on three sides, and stands over that line so tab and note are one sheet. */
 .workspace-tabs { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .workspace-tab-header-container {
 	display: flex;
@@ -35,10 +35,21 @@
 	flex-shrink: 0;
 	align-items: stretch;
 	padding: 0;
-	background: var(--rl-chrome);
-	box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--rl-line);
 	overflow: hidden;
 }
+/* Every row of tabs (a pane's, the Jetty's planks, pinned planks) has the same line along its foot: firm beside the
+   shown tab, easing to a lighter one further along (placeTabLine in tab-frame.ts says where the shown tab stands). The
+   colours are worked out here, not on body, so the Jetty's own colours reach them. */
+@property --tab-line-start { syntax: "<length>"; inherits: false; initial-value: -400px; }
+@property --tab-line-end { syntax: "<length>"; inherits: false; initial-value: -400px; }
+.workspace-tab-header-container, .jetty-tabs, .jetty-pinned-head {
+	--tab-line: color-mix(in srgb, var(--rl-line) 80%, var(--rl-chrome));
+	--tab-line-far: color-mix(in srgb, var(--rl-line) 50%, var(--rl-chrome));
+	--tab-divider: color-mix(in srgb, var(--rl-hairline) 75%, var(--rl-chrome));
+	background: linear-gradient(to right, var(--tab-line-far) calc(var(--tab-line-start) - 160px), var(--tab-line) var(--tab-line-start), var(--tab-line) var(--tab-line-end), var(--tab-line-far) calc(var(--tab-line-end) + 160px)) left bottom / 100% var(--border-width) no-repeat var(--rl-chrome);
+}
+/* The rows are what the tabs' frames are placed in and drawn over: frames under every tab's text, so one can glide by. */
+.workspace-tab-header-container-inner, .jetty-tabs, .jetty-pinned-tabs { position: relative; isolation: isolate; }
 /* Tabs narrow to their minimum before the strip scrolls; past that, the wheel scrolls it (workspace.ts),
    the ends fade where tabs are hidden, and a tab list button appears beside the new tab button. */
 @property --tab-fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
@@ -46,7 +57,7 @@
 .workspace-tab-header-container-inner {
 	/* Room at each end for the shown tab's feet (below), so they never count as tabs running off the strip. */
 	display: flex; align-items: flex-end; gap: 0; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
-	padding: var(--space-1) calc(var(--radius-m) + var(--border-width)) 0 max(var(--space-1), calc(var(--radius-m) + var(--border-width)));
+	padding: var(--space-1) calc(var(--tab-radius) + var(--border-width)) 0;
 	--tab-fade: var(--space-6);
 }
 /* Masked only while tabs are hidden: a mask draws the titles in a layer of their own, a little less sharp. */
@@ -74,48 +85,59 @@
 	background: transparent;
 	border: var(--border-width) solid transparent;
 	border-bottom: none;
-	border-radius: var(--radius-m) var(--radius-m) 0 0;
+	border-radius: var(--tab-radius) var(--tab-radius) 0 0;
 	box-shadow: none;
 	cursor: var(--cursor);
 }
-/* A firm divider between tabs that are not shown (none beside the shown tab, whose own frame is there). */
-.workspace-tab-header:not(.is-active) + .workspace-tab-header:not(.is-active)::before {
-	content: ''; position: absolute; left: calc(-1 * var(--border-width)); top: var(--space-2); bottom: var(--space-2);
-	width: var(--border-width); background: var(--rl-hairline);
+/* A short, light divider between tabs that are not shown (none beside the shown tab, whose own frame is there). */
+.workspace-tab-header + .workspace-tab-header::before, .workspace-tab-header-new-tab::before {
+	content: ''; position: absolute; left: calc(-1 * var(--border-width)); top: 30%; bottom: 30%;
+	width: var(--border-width); background: var(--tab-divider); opacity: 0;
 }
-/* Pointing at a tab that is not shown: a pill of the chrome's own hover step inside it, rounded as the tabs are, clear
-   of the strip's line (so it never looks like the shown, connected tab), and the dividers either side of it give way. */
+.workspace-tab-header:not(.is-active) + .workspace-tab-header:not(.is-active)::before { opacity: 1; }
+/* Pointing at a tab: a pill of the chrome's own hover step fades in inside it, clear of the strip's line (so it never
+   looks like the shown, connected tab), and the dividers either side of it give way. */
 .workspace-tab-header:hover:not(.is-active) { color: var(--text-normal); }
-.workspace-tab-header:hover:not(.is-active)::after, .workspace-tab-header-new-tab:hover::after {
+.workspace-tab-header::after, .workspace-tab-header-new-tab::after {
 	/* Just inside where the shown tab's frame would be: 2px in from its top and sides, and clear of the strip's line. */
 	content: ''; position: absolute; inset: 2px 2px calc(var(--border-width) + 2px); z-index: 0; pointer-events: none;
-	background: var(--rl-chrome-hover); border-radius: var(--radius-m);
+	background: var(--rl-chrome-hover); border-radius: var(--radius-m); opacity: 0;
 }
-.workspace-tab-header > * { position: relative; z-index: 1; }
+.workspace-tab-header:hover:not(.is-active)::after, .workspace-tab-header-new-tab:hover::after { opacity: 1; }
+/* Pressed, the pill darkens a little. A tab is shown as soon as it is pressed, so there the pill lies on the note's colour. */
+.workspace-tab-header-new-tab:active::after { background: color-mix(in srgb, var(--rl-chrome-hover) 92%, var(--rl-fg)); }
+.workspace-tab-header.is-active:active:not(:has(.workspace-tab-header-inner-close-button:active))::after { opacity: 1; background: color-mix(in srgb, var(--rl-bg) 94%, var(--rl-fg)); }
+.workspace-tab-header > :not(.tab-frame) { position: relative; z-index: 1; }
 .workspace-tab-header:hover:not(.is-active)::before, .workspace-tab-header:hover:not(.is-active) + .workspace-tab-header::before { opacity: 0; }
-/* The shown tab: the note's colour, framed on three sides, over the strip's line. */
-.workspace-tab-header.is-active {
-	z-index: 1;
-	background: var(--rl-bg);
-	color: var(--text-normal);
-	font-weight: var(--font-medium);
-	border-color: var(--rl-line);
+.workspace-tab-header.is-active { color: var(--text-normal); }
+/* The shown tab's frame (tab-frame.ts), for note tabs and planks alike: the page's colour, framed on three sides, over
+   the row's line. It has a place in every tab and shows in one; it covers the tab's own (clear) border. */
+.tab-frame {
+	display: none; position: absolute; left: calc(-1 * var(--border-width)); right: calc(-1 * var(--border-width)); top: calc(-1 * var(--border-width)); bottom: 0;
+	z-index: 0; box-sizing: border-box; pointer-events: none;
+	--tab-fill: var(--rl-bg);
+	background: var(--tab-fill); border: var(--border-width) solid var(--tab-line); border-bottom: none;
+	border-radius: var(--tab-radius) var(--tab-radius) 0 0;
 }
+.is-active > .tab-frame { display: block; }
 /* Its feet: at each bottom corner, a curve of the same radius as its top corners, turned the other way, so the tab
    flows into the note below. Each is a square over the last stretch of the frame's side and just beyond it: the
    strip's colour inside the curve, the frame's line along it (taking over from the straight side, which it covers),
-   and the note's colour outside it (over the strip's line). */
-.workspace-tab-header.is-active::before, .workspace-tab-header.is-active::after {
-	content: ''; position: absolute; bottom: 0; width: var(--radius-m); height: var(--radius-m); pointer-events: none;
-	--tab-foot: transparent calc(var(--radius-m) - var(--border-width) - 0.5px), var(--rl-line) calc(var(--radius-m) - var(--border-width)),
-		var(--rl-line) calc(var(--radius-m) - 0.5px), var(--rl-bg) var(--radius-m);
+   and the page's colour outside it (over the strip's line). */
+.tab-frame::before, .tab-frame::after {
+	content: ''; position: absolute; bottom: 0; width: var(--tab-radius); height: var(--tab-radius);
+	--tab-foot: transparent calc(var(--tab-radius) - var(--border-width) - 0.5px), var(--tab-line) calc(var(--tab-radius) - var(--border-width)),
+		var(--tab-line) calc(var(--tab-radius) - 0.5px), var(--tab-fill) var(--tab-radius);
 }
-.workspace-tab-header.is-active::before { left: calc(-1 * var(--radius-m)); background: radial-gradient(circle at 0 0, var(--tab-foot)); }
-.workspace-tab-header.is-active::after { right: calc(-1 * var(--radius-m)); background: radial-gradient(circle at 100% 0, var(--tab-foot)); }
+.tab-frame::before { left: calc(-1 * var(--tab-radius)); background: radial-gradient(circle at 0 0, var(--tab-foot)); }
+.tab-frame::after { right: calc(-1 * var(--tab-radius)); background: radial-gradient(circle at 100% 0, var(--tab-foot)); }
+/* A title too long for its tab fades out at its end. Only those are masked: a mask draws text a little less sharp. */
+.tab-title { min-width: 0; overflow: hidden; white-space: nowrap; }
+.tab-title.is-long { mask-image: linear-gradient(to right, #000 calc(100% - var(--space-4)), transparent); }
 .workspace-tab-header.is-active .workspace-tab-header-inner-icon { color: var(--rl-blue-text); }
 /* The panes you are not in step back: their tabs and header line in fainter text, the shown tab's accent gone. */
 .workspace-tabs:not(.mod-active) .workspace-tab-header { color: var(--text-faint); }
-.workspace-tabs:not(.mod-active) .workspace-tab-header.is-active { color: var(--text-muted); font-weight: var(--font-normal); }
+.workspace-tabs:not(.mod-active) .workspace-tab-header.is-active { color: var(--text-muted); }
 .workspace-tabs:not(.mod-active) .workspace-tab-header.is-active .workspace-tab-header-inner-icon { color: inherit; }
 .workspace-tab-header-inner-icon, .workspace-tab-header-inner-close-button { flex-shrink: 0; }
 .workspace-tab-header-inner-icon { display: flex; }
@@ -124,20 +146,26 @@
    spans only what lies over the pages' bodies, clear of the spines folded at either side (updateStackInsets). */
 body:not(.looseleaf-tab-strip) .workspace-tabs.mod-stacked .workspace-tab-header-container-inner { display: none; }
 body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-container { padding-left: var(--stack-inset-start, 0px); padding-right: var(--stack-inset-end, 0px); }
-.workspace-tab-header-inner-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.workspace-tab-header-inner-title { flex: 1; }
 .workspace-tab-header-inner-close-button { width: 20px; height: 20px; border-radius: var(--radius-s); }
+/* Always there, but fainter until its tab is shown, pointed at or has the keyboard. */
+.workspace-tab-header:not(.is-active, .is-pinned, :hover, :focus-within) .workspace-tab-header-inner-close-button { color: var(--text-faint); }
 .is-touch .workspace-tab-header-inner-close-button { width: 32px; height: 32px; }
 /* A closed tab's place closes up (workspace.ts leaves a copy of it to shrink); a new one eases in. */
 .workspace-tab-header.is-closing { pointer-events: none; overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
-	.workspace-tab-header-container-inner { transition: --tab-fade-start 160ms ease-out, --tab-fade-end 160ms ease-out; }
-	.workspace-tab-header { transition: background-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1), color 140ms ease-out, box-shadow 140ms ease-out; }
-	.workspace-tab-header-inner-close-button { transition: background-color 120ms ease-out; }
-	.workspace-tab-header.is-entering { animation: tab-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-	.workspace-tab-header.is-closing { animation: tab-out 150ms cubic-bezier(0.4, 0, 0.6, 1) forwards; }
-	.workspace-tab-header.is-sliding { transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 140ms ease-out, color 140ms ease-out, box-shadow 140ms ease-out; }
+	.workspace-tab-header-container, .jetty-tabs, .jetty-pinned-head { transition: --tab-line-start var(--tab-time) var(--tab-ease), --tab-line-end var(--tab-time) var(--tab-ease); }
+	.workspace-tab-header-container-inner { transition: --tab-fade-start var(--tab-time) var(--tab-ease), --tab-fade-end var(--tab-time) var(--tab-ease); }
+	.workspace-tab-header, .workspace-tab-header-inner-icon, .jetty-tab-icon { transition: color var(--tab-time) var(--tab-ease); }
+	.workspace-tab-header::before, .workspace-tab-header::after, .workspace-tab-header-new-tab::before, .workspace-tab-header-new-tab::after,
+	:is(.jetty-tab, .jetty-pinned-tab)::before, :is(.jetty-tab, .jetty-pinned-tab)::after { transition: opacity 100ms ease-out, background-color 100ms ease-out; }
+	.workspace-tab-header-inner-close-button { transition: background-color 100ms ease-out, color 100ms ease-out; }
+	.workspace-tab-header.is-entering > :not(.tab-frame) { animation: tab-in var(--tab-time) var(--tab-ease); }
+	/* The same speed and curve as the frame, which then stays where it is while the next tab moves up under it. */
+	.workspace-tab-header.is-closing { animation: tab-out var(--tab-time) var(--tab-ease) forwards; }
+	.workspace-tab-header.is-sliding { transition: transform var(--tab-time) var(--tab-ease), color var(--tab-time) var(--tab-ease); }
 }
-@keyframes tab-in { from { opacity: 0; transform: scale(0.96) translateY(2px); } to { opacity: 1; transform: none; } }
+@keyframes tab-in { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
 @keyframes tab-out { from { opacity: 1; } to { opacity: 0; min-width: 0; max-width: 0; padding-left: 0; padding-right: 0; } }
 .workspace-tab-header-inner-close-button .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .workspace-tab-header.is-pinned .workspace-tab-header-inner-close-button { color: var(--rl-blue-text); }
@@ -146,13 +174,10 @@ body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-con
 .workspace-tab-header-new-tab {
 	position: relative; align-self: flex-end; flex-shrink: 0; margin: 0 var(--space-1) 0 0; padding: 0;
 	width: calc(var(--header-band) - var(--space-1)); height: calc(var(--header-band) - var(--space-1));
-	color: var(--text-muted); background: transparent; border-radius: var(--radius-m) var(--radius-m) 0 0;
+	color: var(--text-muted); background: transparent; border-radius: var(--tab-radius) var(--tab-radius) 0 0;
 }
 .workspace-tab-header-new-tab:hover { color: var(--text-normal); background: transparent; }
-.workspace-tab-header-container-inner:has(> .workspace-tab-header:last-child:not(.is-active)) + .workspace-tab-header-new-tab:not(:hover)::before {
-	content: ''; position: absolute; left: calc(-1 * var(--border-width)); top: var(--space-2); bottom: var(--space-2);
-	width: var(--border-width); background: var(--rl-hairline);
-}
+.workspace-tab-header-container-inner:has(> .workspace-tab-header:last-child:not(.is-active, :hover)) + .workspace-tab-header-new-tab:not(:hover)::before { opacity: 1; }
 .workspace-tab-header-new-tab > * { position: relative; z-index: 1; }
 .workspace-tab-header-spacer { flex: 1; }
 

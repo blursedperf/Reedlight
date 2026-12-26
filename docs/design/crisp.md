@@ -30,8 +30,11 @@ previews is exempt.
 
 ## Elements
 
-- **Tabs**: connected. The strip is chrome with a firm line along its foot; the shown tab is the note's colour,
-  framed on three sides, standing on that line. One width for every tab (`--tab-width`), close button always shown.
+- **Tabs**: connected. The strip is chrome with a line along its foot, firm beside the shown tab and lighter further
+  away; the shown tab is the note's colour, framed on three sides, standing on that line. One width for every tab
+  (`--tab-width`), close button always shown, fainter on tabs that are not. Tabs alone have 6px corners (`--tab-radius`)
+  and lines lighter than `--rl-line` (`--tab-line`), so theirs fall short of 3:1. One frame glides from tab to tab
+  (`tab-frame.ts`) and all tab motion shares `--tab-time` and `--tab-ease`.
   The pane you are not in steps back: its tabs, header line and spines in fainter text, the shown tab's accent gone.
 - **Header line under the tabs** and plugins' view toolbars: part of the note, no line beneath.
 - **Top bar**: chrome; the Jetty is a framed button in it. **Bottom bar**: chrome with a firm line on top.

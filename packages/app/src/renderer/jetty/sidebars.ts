@@ -3,7 +3,7 @@
  * (or right-click a tab / run a command) to pin it as a collapsible, resizable sidebar beside your notes.
  * When no planks are pinned on a side, nothing is rendered on that side.
  */
-import { type App, type JettyPlank, type JettyPlankUI, Menu, Notice, Platform, setIcon } from '@reedlight/api';
+import { addTabFrame, type App, frameBox, glideFrame, type JettyPlank, type JettyPlankUI, markLongTitles, Menu, Notice, placeTabLine, Platform, setIcon } from '@reedlight/api';
 import type { Jetty } from './jetty';
 import { revealInList } from './render';
 import { empty, row, section } from './planks/common';
@@ -153,6 +153,7 @@ export class JettySidebars {
 		const pane = root.createDiv({ cls: 'jetty-pinned-pane' });
 		const head = pane.createDiv({ cls: 'jetty-pinned-head' });
 		const tabs = head.createDiv({ cls: 'jetty-pinned-tabs', attr: { role: 'tablist', 'aria-label': `${side === 'left' ? 'Left' : 'Right'} pinned planks` } });
+		tabs.addEventListener('scroll', () => placeTabLine(head, tabs), { passive: true });
 		const controls = head.createDiv({ cls: 'jetty-pinned-controls' });
 		const body = pane.createDiv({ cls: 'jetty-plank jetty-pinned-body', attr: { role: 'tabpanel', tabindex: '-1' } });
 		body.addEventListener('scroll', () => this.updateScrollFade(body), { passive: true });
@@ -373,6 +374,7 @@ export class JettySidebars {
 		}
 
 		// Expanded header tabs.
+		const frameWas = frameBox(dom.tabs);
 		dom.tabs.empty();
 		let activeTabEl: HTMLElement | null = null;
 		for (const p of planks) {
@@ -381,8 +383,9 @@ export class JettySidebars {
 				cls: `jetty-pinned-tab${active ? ' is-active' : ''}`,
 				attr: { type: 'button', role: 'tab', 'aria-selected': String(active), 'data-plank': p.id, title: p.title },
 			});
+			addTabFrame(tab);
 			if (p.icon) setIcon(tab.createSpan({ cls: 'jetty-tab-icon' }), p.icon);
-			tab.createSpan({ cls: 'jetty-pinned-tab-title', text: p.title });
+			tab.createSpan({ cls: 'jetty-pinned-tab-title tab-title', text: p.title });
 			if (active) activeTabEl = tab;
 			tab.addEventListener('click', () => this.save(selectSidebarPlank(this.config(), side, p.id)));
 			tab.addEventListener('contextmenu', (e) => this.showTabMenu(e, p.id));
@@ -438,6 +441,9 @@ export class JettySidebars {
 		collapseBtn.addEventListener('click', () => this.save(toggleSidebarCollapsed(this.config(), side, true)));
 
 		activeTabEl?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+		placeTabLine(dom.tabs.parentElement!, dom.tabs);
+		markLongTitles(dom.tabs);
+		glideFrame(dom.tabs, frameWas);
 		void this.renderBody(side, activePlank.id);
 	}
 

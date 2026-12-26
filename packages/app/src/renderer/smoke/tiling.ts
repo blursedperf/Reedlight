@@ -299,13 +299,39 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		// strip's line so tab and page are one sheet. Hidden tabs have no frame; every tab is one width.
 		workspace.setActiveLeaf(a, { focus: false });
 		await sleep(250); // the tabs' colours ease over
-		const activeStyle = getComputedStyle(a.tabHeaderEl);
-		const hiddenStyle = getComputedStyle(c.tabHeaderEl);
+		const frameOf = (l: WorkspaceLeaf) => l.tabHeaderEl.querySelector<HTMLElement>('.tab-frame')!;
+		const activeStyle = getComputedStyle(frameOf(a));
 		const page = getComputedStyle(a.containerEl.querySelector<HTMLElement>('.view-header')!).backgroundColor;
 		if (activeStyle.backgroundColor !== page) problems.push(`the shown tab (${activeStyle.backgroundColor}) is not the page's colour (${page})`);
 		if (activeStyle.borderTopWidth === '0px' || activeStyle.borderLeftStyle === 'none' || activeStyle.borderBottomStyle !== 'none') problems.push('the shown tab is not framed on three sides and open at its foot');
 		if (activeStyle.borderTopColor === activeStyle.backgroundColor) problems.push('the shown tab\'s frame does not show');
-		if (hiddenStyle.borderTopColor !== 'rgba(0, 0, 0, 0)') problems.push(`a hidden tab is framed: ${hiddenStyle.borderTopColor}`);
+		if (getComputedStyle(frameOf(c)).display !== 'none') problems.push('a hidden tab is framed');
+		// The frame glides: another tab's starts where the last one's was and ends on its own tab, from part-way too.
+		const at = (l: WorkspaceLeaf) => frameOf(l).getBoundingClientRect().left;
+		const near = (x: number, y: number) => Math.abs(x - y) <= 1.5;
+		const start = at(a);
+		workspace.setActiveLeaf(c, { focus: false });
+		if (!near(at(c), start)) problems.push(`the frame did not start from the last tab: ${at(c)}, not ${start}`);
+		await sleep(40);
+		const between = at(c);
+		workspace.setActiveLeaf(a, { focus: false });
+		if (Math.abs(at(a) - between) > 40) problems.push(`shown again part-way, the frame jumped from ${between} to ${at(a)}`);
+		await sleep(300);
+		if (!near(at(a), a.tabHeaderEl.getBoundingClientRect().left)) problems.push('the frame did not come to rest on its tab');
+		// Closing the shown tab: the frame goes straight to the next one's place (its own, unless the tabs grow wider).
+		workspace.setActiveLeaf(c, { focus: false }); // the tab to go back to
+		const closing = workspace.createLeafInTabs(tabs, tabs.children.indexOf(c));
+		workspace.setActiveLeaf(closing, { focus: false });
+		await sleep(300);
+		const was = at(closing);
+		closing.detach();
+		await sleep(60);
+		const during = at(tabs.activeLeaf!);
+		await sleep(300);
+		const rest = at(tabs.activeLeaf!);
+		if (during < Math.min(was, rest) - 12 || during > Math.max(was, rest) + 12) problems.push(`the shown tab closed: the frame went from ${was} to ${rest} by way of ${during}`);
+		workspace.setActiveLeaf(a, { focus: false });
+		await sleep(250);
 		const strip = tabs.headerEl.getBoundingClientRect();
 		if (Math.abs(a.tabHeaderEl.getBoundingClientRect().bottom - strip.bottom) > 0.5) problems.push('the shown tab does not stand on the strip\'s line');
 		if (Math.abs(a.tabHeaderEl.offsetWidth - c.tabHeaderEl.offsetWidth) > 1) problems.push(`tabs differ in width: ${a.tabHeaderEl.offsetWidth} and ${c.tabHeaderEl.offsetWidth}`);

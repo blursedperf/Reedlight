@@ -2,6 +2,7 @@
  * A group of tabs, one showing at a time: its tab strip, dragging tabs and dropping them (workspace.ts).
  */
 import { setIcon } from './icons';
+import { type FrameBox, frameBox, glideFrame, markLongTitles, placeTabLine } from './tab-frame';
 import { Menu } from './ui';
 import type { Workspace } from './workspace';
 import { motionOK, WorkspaceItem } from './workspace-item';
@@ -59,7 +60,7 @@ export class WorkspaceTabs extends WorkspaceItem {
 			this.wheelTime = now;
 			s.scrollTo({ left: this.wheelTarget, behavior: 'smooth' });
 		}, { passive: false });
-		this.tabsEl.addEventListener('scroll', () => this.updateOverflow(), { passive: true });
+		this.tabsEl.addEventListener('scroll', () => this.updateEnds(), { passive: true });
 		this.tabsObserver = new ResizeObserver(() => { this.updateOverflow(); this.updateStackInsets(); });
 		this.tabsObserver.observe(this.tabsEl);
 		this.contentEl = this.containerEl.createDiv({ cls: 'workspace-tab-container' });
@@ -80,8 +81,14 @@ export class WorkspaceTabs extends WorkspaceItem {
 	private wheelTarget: number | null = null;
 	private wheelTime = 0;
 
+	/** Where the shown tab's frame was before the tabs changed, for the next tab's to glide from (see selectTab). */
+	private frameWas: FrameBox | null = null;
+	/** While tabs slide to new places, the frame waits for them (see slideTabs). */
+	private holdFrame = false;
+
 	insertChild(index: number, leaf: WorkspaceLeaf): void {
 		leaf.parent = this;
+		this.frameWas = frameBox(this.tabsEl);
 		// Before the tab now at `index` (not the element there: a closing tab can still be shrinking in the strip).
 		const next = this.children[index];
 		this.children.splice(index, 0, leaf);
@@ -111,6 +118,8 @@ export class WorkspaceTabs extends WorkspaceItem {
 		copy.removeClass('is-active', 'is-entering', 'is-sliding', 'is-dragging');
 		copy.addClass('is-closing');
 		copy.style.maxWidth = `${el.offsetWidth}px`;
+		// Before the copy, which pushes the tab along.
+		if (leaf === this.activeLeaf) this.frameWas = frameBox(this.tabsEl);
 		el.before(copy);
 		let gone = false;
 		const done = () => { if (gone) return; gone = true; copy.remove(); this.updateOverflow(); };
@@ -137,7 +146,9 @@ export class WorkspaceTabs extends WorkspaceItem {
 	slideTabs(change: () => void): void {
 		if (!motionOK()) { change(); return; }
 		const was = new Map(this.children.map((l) => [l, l.tabHeaderEl.getBoundingClientRect().left]));
-		change();
+		const frameWas = frameBox(this.tabsEl);
+		this.holdFrame = true;
+		try { change(); } finally { this.holdFrame = false; }
 		for (const l of this.children) {
 			const from = was.get(l);
 			const el = l.tabHeaderEl;
@@ -156,6 +167,8 @@ export class WorkspaceTabs extends WorkspaceItem {
 			};
 			el.addEventListener('transitionend', end);
 		}
+		// The frame rides on its own tab's slide; this is only for a different tab now shown.
+		glideFrame(this.tabsEl, frameWas);
 	}
 
 	/**
@@ -256,6 +269,7 @@ export class WorkspaceTabs extends WorkspaceItem {
 		const i = this.children.indexOf(leaf);
 		if (i === -1) return;
 		const active = this.activeLeaf;
+		if (active === leaf) this.frameWas ??= frameBox(this.tabsEl);
 		this.children.splice(i, 1);
 		leaf.tabHeaderEl.detach();
 		leaf.containerEl.detach();
@@ -268,11 +282,18 @@ export class WorkspaceTabs extends WorkspaceItem {
 
 	/** Mark which ends of the tab strip hide tabs, and whether any are hidden at all (for the tab list button). */
 	updateOverflow(): void {
+		this.updateEnds();
+		markLongTitles(this.tabsEl);
+	}
+
+	/** What scrolling the strip changes: which ends hide tabs, and where the shown tab stands on the strip's line. */
+	private updateEnds(): void {
 		const s = this.tabsEl;
 		const over = s.scrollWidth - s.clientWidth > 1;
 		this.headerEl.toggleClass('mod-overflowing', over);
 		s.toggleClass('mod-hidden-start', over && s.scrollLeft > 1);
 		s.toggleClass('mod-hidden-end', over && s.scrollLeft < s.scrollWidth - s.clientWidth - 1);
+		placeTabLine(this.headerEl, s);
 	}
 
 	/** Scroll the tab strip so a tab is in full view, clear of the faded edges. */
@@ -402,6 +423,9 @@ export class WorkspaceTabs extends WorkspaceItem {
 	}
 
 	selectTab(leaf: WorkspaceLeaf): void {
+		const changes = !leaf.tabHeaderEl.hasClass('is-active');
+		const frameWas = this.frameWas ?? (changes ? frameBox(this.tabsEl) : null);
+		this.frameWas = null;
 		this.currentTab = Math.max(0, this.children.indexOf(leaf));
 		const n = this.children.length;
 		this.children.forEach((l, i) => {
@@ -415,6 +439,8 @@ export class WorkspaceTabs extends WorkspaceItem {
 			l.containerEl.style.setProperty('--stack-before', String(i));
 			l.containerEl.style.setProperty('--stack-after', String(n - 1 - i));
 		});
+		if (frameWas && !this.holdFrame && this.workspace.layoutReady) glideFrame(this.tabsEl, frameWas);
+		placeTabLine(this.headerEl, this.tabsEl);
 		if (this.stacked) this.revealStacked(leaf);
 		else this.revealTab(leaf);
 		this.updateStackBar();
