@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.11.0
+
 - **Restricted mode: only the built-in plugins run.** It is on by default, in every trove on every device. To use a plugin
   kept in a trove, turn it off in **Settings → Plugins** with that trove open; your other troves stay restricted. If you
   use plugins of your own, they are off after this update until you do.
