@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.12.0
+
 - **Each trove opens in its own window.** Choose one with **⇧⌘O** and it opens beside the one you have, so you can work in
   both; choosing one that is open brings its window forward. Reedlight opens the troves you had open when you quit.
 - **Troves are kept apart.** Each window can reach only its own trove's files, and what a plugin stores in one trove cannot
