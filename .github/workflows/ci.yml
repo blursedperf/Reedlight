@@ -93,6 +93,27 @@ jobs:
           path: ${{ runner.temp }}/shots
           if-no-files-found: ignore
 
+  ios-tests:
+    # The iOS app's own tests on a simulator: files and paths, the bridge, troves, and that nothing in the page can reach
+    # WebRTC. The page's smoke checks in WebKit are not run here: npm run test:xcode -w @reedlight/ios, on a Mac.
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build the plugins and the page
+        run: npm run build
+      - name: Xcode and the simulators on this runner
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available | grep -i iphone || true
+      - name: iOS unit tests
+        run: npm run test:unit -w @reedlight/ios
+
   ios-screenshots:
     # The iPhone's screens on a simulator, compared with test/visual/ios/ (npm run shots:ios). The app is built for the
     # simulator without signing; the screenshots and differences are kept for review, as the desktop's are.

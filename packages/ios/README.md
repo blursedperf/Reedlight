@@ -26,6 +26,7 @@ npm run build:xcode -w @reedlight/ios   # macOS: the page, then the app for the 
 npm run test:xcode -w @reedlight/ios    # macOS: the XCTests on a simulator (REEDLIGHT_SIMULATOR, default "iPhone 17"),
                                     # the page's smoke checks in WebKit among them, in an iPad-sized window and
                                     # an iPhone-sized one (about 3 min)
+npm run test:unit -w @reedlight/ios     # macOS: the same without the smoke checks (about 1 min), as CI runs them
 npm run shots:ios -w @reedlight/ios     # macOS: the iPhone's screenshots, compared with test/visual/ios/
                                     # (after a change on purpose: node ../../scripts/shots-diff.mjs
                                     #  Reedlight/build/shots --platform ios --update)
