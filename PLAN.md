@@ -72,6 +72,7 @@ once the API is stable, because the renderer does not depend on Electron.)
 1. **Network blocked in the main process.** Every `http(s)`, `ws(s)` and `ftp` request from any
    renderer is cancelled by `session.webRequest`. Only `reedlight://`, `data:` and `blob:` load.
    WebRTC does not go through it, so it is given no UDP and the app's proxy is one that is not there.
+   On iOS a script removes it (`docs/mobile/decisions.md` §3).
    Each trove's window has a session of its own, so every session gets these rules before its first page (`sessionFor` in
    `main.ts`), and the main process takes the trove from the window that asks.
 2. **Content-Security-Policy** on the page: `connect-src 'none'`, scripts only from `reedlight://app` and the import map's hash, no `unsafe-eval`.

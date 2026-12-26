@@ -3,7 +3,8 @@ import WebKit
 
 /**
  * Keeps the page offline (PLAN §2.7, docs/mobile/decisions.md §3): a content rule list that blocks every load but
- * reedlight://app/, data: and blob:, navigation only within reedlight://app/, no new windows, and no permissions.
+ * reedlight://app/, data: and blob:, navigation only within reedlight://app/, no new windows, no permissions, and no
+ * WebRTC (WebRTC.swift).
  */
 enum Lockdown {
 	static let ruleListID = "reedlight-offline-v1"
@@ -35,6 +36,7 @@ enum Lockdown {
 		config.preferences.isFraudulentWebsiteWarningEnabled = false
 		config.dataDetectorTypes = []
 		config.upgradeKnownHostsToHTTPS = false
+		WebRTC.remove(from: config)
 	}
 }
 

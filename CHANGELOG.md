@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## v2.12.3
+
+- **iPhone and iPad: WebRTC is blocked.** WebRTC, which web pages use for calls, went round the rules that keep the
+  app offline. Reedlight never used it. It is now removed from every page in the app; on computers it has been blocked since
+  2.11.0. Nothing else has changed, so the version for computers is the same as 2.12.2.
+
 ## v2.12.2
 
 - **A note can no longer be written to make Reedlight hang.** Some unusual text, such as very deeply nested brackets or
