@@ -2,7 +2,7 @@
 tags: [tour]
 ---
 
-This is Reedlight's example trove: a term of study notes, with a working example of every part of the app. It is an ordinary folder of Markdown files, so change anything, or delete it when you are done. Your own troves are not touched, and **Switch trove** (⇧⌘O) goes back to them.
+This is Reedlight's example trove: a term of study notes, with a working example of every part of the app. It is an ordinary folder of Markdown files, so change anything, or delete it when you are done. Your own troves are not touched, and **Switch trove** (⇧⌘O) opens them: on a computer, each in a window of its own.
 
 Its dates (tasks, deadlines, reviews) were set around the day you first opened it.
 
