@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v2.12.2
+
+- **A note can no longer be written to make Reedlight hang.** Some unusual text, such as very deeply nested brackets or
+  pictures, could take a very long time to show in reading view. This is a security fix in the Markdown library
+  (markdown-it 15.2.1), which also reads some rare cases of links and headings more correctly.
+- **Fixes in the editor.** A change at the very end of a note no longer sometimes adds a blank line. On the iPhone and iPad,
+  scrolling holds its place better, and the selection handles are hidden while the editor is not in use.
+
 ## v2.12.1
 
 - **Security fixes from Electron and Chromium.** Reedlight now runs on Electron 45.8.2, which brings fixes to the parts
