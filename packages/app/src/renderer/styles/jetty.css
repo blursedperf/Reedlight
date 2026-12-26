@@ -262,8 +262,7 @@ body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pin
 .jetty-pinned-pane { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
 .jetty-pinned-head {
 	display: flex; align-items: stretch; gap: var(--space-1); height: var(--header-band); flex-shrink: 0;
-	padding: 0 var(--space-1) 0 var(--space-2); background: var(--rl-chrome);
-	box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--rl-line);
+	padding: 0 var(--space-1) 0 var(--space-2);
 }
 .jetty-pinned-tabs { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .jetty-pinned-tabs::-webkit-scrollbar { display: none; }
@@ -271,7 +270,6 @@ body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pin
 .jetty-pinned-tab:not(.is-active):has(.jetty-tab-icon) .jetty-pinned-tab-title { display: none; }
 .jetty-pinned-tab.is-dragging { opacity: 0.45; }
 .jetty-pinned-tab.is-drop-target { outline: 2px solid var(--interactive-accent); outline-offset: -2px; }
-.jetty-pinned-tab-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .jetty-pinned-controls { display: flex; align-self: center; align-items: center; gap: var(--space-1); flex-shrink: 0; }
 .jetty-pinned-body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: var(--space-1); }
 .jetty-pinned-resize {
@@ -322,56 +320,50 @@ input.jetty-input { flex: 1; height: var(--header-band); padding: 0; font-family
 input.jetty-input:focus { box-shadow: none; }
 
 /* Plank rows (at the top, docked at a side, pinned): connected tabs, drawn as the workspace's tab bar (layout.css). The
-   row is chrome with a firm line along its foot; the chosen plank takes the Jetty's own colour, framed on three sides,
+   row is chrome with a line along its foot; the chosen plank takes the Jetty's own colour, framed on three sides,
    over that line, its foot curving out into the plank; a plank under the pointer shows a rounded shape inside it; a
    short divider stands between planks that are not chosen. */
 .jetty-tabs, .jetty-pinned-tabs {
 	display: flex; align-items: flex-end; gap: 0; padding: var(--space-1) var(--space-2) 0; scrollbar-width: none; overflow-x: auto;
-	background: var(--rl-chrome); box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--rl-line);
 }
 /* Room at the ends for the chosen tab's feet. The line along the foot is the head's (.jetty-pinned-head), so the row is
    clear to show it, under every tab but the chosen one. */
-.jetty-pinned-tabs { padding: var(--space-1) calc(var(--radius-m) + var(--border-width)) 0; background: transparent; box-shadow: none; }
+.jetty-pinned-tabs { padding: var(--space-1) calc(var(--tab-radius) + var(--border-width)) 0; }
 .jetty-tabs::-webkit-scrollbar { display: none; }
 .jetty-tab, .jetty-pinned-tab {
 	position: relative; display: flex; align-items: center; gap: var(--space-1); height: var(--control-h); padding: 0 var(--space-2);
 	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-muted); background: transparent; box-shadow: none;
-	border: var(--border-width) solid transparent; border-bottom: none; border-radius: var(--radius-m) var(--radius-m) 0 0; cursor: var(--cursor);
+	border: var(--border-width) solid transparent; border-bottom: none; border-radius: var(--tab-radius) var(--tab-radius) 0 0; cursor: var(--cursor);
 }
-.jetty-tab > *, .jetty-pinned-tab > * { position: relative; z-index: 1; }
-:is(.jetty-tab, .jetty-pinned-tab):not(.is-active) + :is(.jetty-tab, .jetty-pinned-tab):not(.is-active)::before {
-	content: ''; position: absolute; left: calc(-1 * var(--border-width)); top: var(--space-2); bottom: var(--space-2);
-	width: var(--border-width); background: var(--rl-hairline);
+:is(.jetty-tab, .jetty-pinned-tab) > :not(.tab-frame) { position: relative; z-index: 1; }
+:is(.jetty-tab, .jetty-pinned-tab) + :is(.jetty-tab, .jetty-pinned-tab)::before {
+	content: ''; position: absolute; left: calc(-1 * var(--border-width)); top: 30%; bottom: 30%;
+	width: var(--border-width); background: var(--tab-divider); opacity: 0;
 }
+:is(.jetty-tab, .jetty-pinned-tab):not(.is-active) + :is(.jetty-tab, .jetty-pinned-tab):not(.is-active)::before { opacity: 1; }
 /* Buttons: none of the button's own hover (the whole of it shaded, a firmer frame), only the shape below. */
 :is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active) { color: var(--text-normal); background: transparent; border-color: transparent; }
-:is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active)::after {
+:is(.jetty-tab, .jetty-pinned-tab)::after {
 	content: ''; position: absolute; inset: 2px 2px calc(var(--border-width) + 2px); z-index: 0; pointer-events: none;
-	background: var(--rl-chrome-hover); border-radius: var(--radius-m);
+	background: var(--rl-chrome-hover); border-radius: var(--radius-m); opacity: 0;
 }
+:is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active)::after { opacity: 1; }
+:is(.jetty-tab, .jetty-pinned-tab):active:not(.is-active)::after { background: color-mix(in srgb, var(--rl-chrome-hover) 92%, var(--rl-fg)); }
 :is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active)::before,
 :is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active) + :is(.jetty-tab, .jetty-pinned-tab)::before { opacity: 0; }
-.jetty-tab.is-active, .jetty-pinned-tab.is-active {
-	z-index: 1; color: var(--text-normal); font-weight: var(--font-medium); background: var(--rl-bg-alt); border-color: var(--rl-line);
-}
-/* Its feet: the top corners' curve turned the other way at each bottom corner (as the workspace's shown tab). */
-:is(.jetty-tab, .jetty-pinned-tab).is-active::before, :is(.jetty-tab, .jetty-pinned-tab).is-active::after {
-	content: ''; position: absolute; bottom: 0; width: var(--radius-m); height: var(--radius-m); pointer-events: none;
-	--tab-foot: transparent calc(var(--radius-m) - var(--border-width) - 0.5px), var(--rl-line) calc(var(--radius-m) - var(--border-width)),
-		var(--rl-line) calc(var(--radius-m) - 0.5px), var(--rl-bg-alt) var(--radius-m);
-}
-:is(.jetty-tab, .jetty-pinned-tab).is-active::before { left: calc(-1 * var(--radius-m)); background: radial-gradient(circle at 0 0, var(--tab-foot)); }
-:is(.jetty-tab, .jetty-pinned-tab).is-active::after { right: calc(-1 * var(--radius-m)); background: radial-gradient(circle at 100% 0, var(--tab-foot)); }
+/* The chosen plank's frame (.tab-frame in layout.css) is the Jetty's own colour. */
+:is(.jetty-tab, .jetty-pinned-tab).is-active, :is(.jetty-tab, .jetty-pinned-tab).is-active:hover { color: var(--text-normal); background: transparent; border-color: transparent; }
+:is(.jetty-tab, .jetty-pinned-tab) > .tab-frame { --tab-fill: var(--rl-bg-alt); }
 .jetty-tab.is-active .jetty-tab-icon, .jetty-pinned-tab.is-active .jetty-tab-icon { color: var(--rl-blue-text); }
 .jetty-pinned-tab { height: calc(var(--header-band) - var(--space-1)); flex: 0 0 auto; max-width: 160px; }
 /* Searching: the results come from everywhere, not the plank, so the plank isn't shown as chosen; a short accent line
    marks the one Escape goes back to. */
 .jetty-tabs.is-searching .jetty-tab.is-active {
-	color: var(--text-muted); font-weight: var(--font-normal); background: transparent; border-color: transparent;
+	color: var(--text-muted);
 	box-shadow: inset 0 -2px 0 rgba(var(--rl-blue-rgb), 0.5);
 }
 .jetty-tabs.is-searching .jetty-tab.is-active .jetty-tab-icon { color: inherit; }
-.jetty-tabs.is-searching .jetty-tab.is-active::before, .jetty-tabs.is-searching .jetty-tab.is-active::after { content: none; }
+.jetty-tabs.is-searching .jetty-tab.is-active > .tab-frame { display: none; }
 .jetty-tab-icon { display: flex; }
 .jetty-tab-icon svg { width: var(--icon-sm); height: var(--icon-sm); }
 .jetty-option-icon svg { width: var(--jetty-icon); height: var(--jetty-icon); }
@@ -638,9 +630,10 @@ body.is-dragging-tab .workspace-leaf-spine { cursor: grabbing; }
 .workspace-tab-header[draggable="true"] { -webkit-user-drag: element; }
 /* One overlay and one marker, kept for the whole drag (workspace.ts): they glide to each new place and fade in and out. */
 @media (prefers-reduced-motion: no-preference) {
-	.workspace-drop-overlay { transition: left 120ms cubic-bezier(0.2, 0.8, 0.2, 1), top 120ms cubic-bezier(0.2, 0.8, 0.2, 1), width 120ms cubic-bezier(0.2, 0.8, 0.2, 1), height 120ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 100ms ease-out, background-color 120ms; }
-	.workspace-tab-drop-marker { transition: left 90ms ease-out, top 90ms ease-out, height 90ms ease-out, opacity 100ms ease-out; }
-	.workspace-drop-overlay.is-fresh, .workspace-tab-drop-marker.is-fresh { transition: opacity 100ms ease-out; }
+	.workspace-drop-overlay, .workspace-tab-drop-marker {
+		transition-property: left, top, width, height, opacity, background-color; transition-duration: var(--tab-time); transition-timing-function: var(--tab-ease);
+	}
+	.workspace-drop-overlay.is-fresh, .workspace-tab-drop-marker.is-fresh { transition: opacity var(--tab-time) var(--tab-ease); }
 }
 
 /* The note's name as a title above its text (editable; renames the note). */

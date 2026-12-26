@@ -1,8 +1,9 @@
 /** The Jetty's plank tabs: one for each plank, chosen, dragged to reorder and opened from the keyboard, with fades where they overflow. */
-import { setIcon } from '@reedlight/api';
+import { addTabFrame, frameBox, glideFrame, placeTabLine, setIcon } from '@reedlight/api';
 import type { Jetty } from './jetty';
 
 export function renderTabs(jetty: Jetty): void {
+	const frameWas = frameBox(jetty.tabsEl);
 	jetty.tabsEl.empty();
 	jetty.app.jetty.orderedPlanks().forEach((p, i) => {
 		const active = p.id === jetty.plankId;
@@ -10,6 +11,7 @@ export function renderTabs(jetty: Jetty): void {
 			cls: 'jetty-tab',
 			attr: { type: 'button', role: 'tab', id: `jetty-tab-${i}`, 'aria-selected': String(active), tabindex: active ? '0' : '-1', 'data-plank': p.id, title: p.title },
 		});
+		addTabFrame(tab);
 		if (p.icon) setIcon(tab.createSpan({ cls: 'jetty-tab-icon' }), p.icon);
 		tab.createSpan({ cls: 'jetty-tab-title', text: p.title });
 		tab.toggleClass('is-active', active);
@@ -57,13 +59,15 @@ export function renderTabs(jetty: Jetty): void {
 	// Docked at a side or on a phone the row scrolls: keep the chosen plank in view.
 	if (jetty.isSidebar || document.body.hasClass('is-compact')) jetty.tabsEl.querySelector<HTMLElement>('.jetty-tab.is-active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 	updateTabsOverflow(jetty);
+	glideFrame(jetty.tabsEl, frameWas);
 }
 
-/** Mark which ends of the plank row hide tabs, so only those ends fade (compact.css). */
+/** Mark which ends of the plank row hide tabs, so only those ends fade (compact.css), and where its line is firm. */
 export function updateTabsOverflow(jetty: Jetty): void {
 	const s = jetty.tabsEl;
 	const over = s.scrollWidth - s.clientWidth > 1;
 	s.toggleClass('mod-overflowing', over);
 	s.toggleClass('mod-hidden-start', over && s.scrollLeft > 1);
 	s.toggleClass('mod-hidden-end', over && s.scrollLeft < s.scrollWidth - s.clientWidth - 1);
+	placeTabLine(s, s);
 }

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Smoother tabs.** Switching tabs, the frame around the open tab glides to the one you chose, and closing, opening and
+  dragging tabs all move at one speed. Corners are a little rounder and the lines lighter, the line under the tabs softens
+  away from the open tab, long titles fade out instead of ending in "…", and the × is fainter on tabs that are not open.
+  The Jetty's planks match. With Reduce Motion on, nothing glides.
+  For plugins: a tab's frame is now its `.tab-frame` element, not the tab's own border and background.
+
 ## v2.12.5
 
 - **The website and the example trove say that each trove opens in its own window** on a computer, as it has since 2.12.0.

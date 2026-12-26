@@ -5,6 +5,7 @@ import type { App } from './app';
 import { Events } from './events';
 import { TFile } from './files';
 import { setIcon } from './icons';
+import { addTabFrame } from './tab-frame';
 import { Menu } from './ui';
 import { EmptyView, FileView, ItemView, View } from './view';
 import type { LeafHistoryEntry, OpenViewState, ViewState, Workspace } from './workspace';
@@ -121,8 +122,9 @@ export class WorkspaceLeaf extends Events {
 			this.workspace.startTabDrag(this);
 		});
 		this.tabHeaderEl.addEventListener('dragend', () => this.workspace.endTabDrag());
+		addTabFrame(this.tabHeaderEl);
 		this.tabIconEl = this.tabHeaderEl.createDiv({ cls: 'workspace-tab-header-inner-icon' });
-		this.tabTitleEl = this.tabHeaderEl.createDiv({ cls: 'workspace-tab-header-inner-title' });
+		this.tabTitleEl = this.tabHeaderEl.createDiv({ cls: 'workspace-tab-header-inner-title tab-title' });
 		const close = this.tabHeaderEl.createDiv({ cls: 'workspace-tab-header-inner-close-button clickable-icon', attr: { role: 'button', tabindex: '0', 'aria-label': 'Close' } });
 		setIcon(close, 'x');
 		const closeOrUnpin = (e: Event) => {
