@@ -50,7 +50,8 @@ sections. Notes tile into panes from the keyboard.
 - **Locking**: lock a note or a whole folder and it is encrypted on disk.
   [Guide](https://blursedperf.github.io/Reedlight/guide/locking)
 - **Troves**: starts with a clean *Generic* plank layout by default, with an optional *Legal* preset (Trove,
-  Authorities, Outline, Cite and Layout) or templates saved from your own troves.
+  Authorities, Outline, Cite and Layout) or templates saved from your own troves. On a computer each trove opens in its
+  own window, kept apart from the others.
 
 Seven optional plugins ship built in (turn on only what you want in Settings → Plugins):
 

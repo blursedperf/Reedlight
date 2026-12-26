@@ -113,7 +113,8 @@ Unfinished tasks carry over to today in one step. [Daily planner →](/guide/dai
 
 A trove is just a folder. Reedlight reads the Markdown files in it, and that is all it needs: no import, no export, no
 hidden store. The **Trove** plank shows its files and folders, keeps encrypted notes locked until you unlock them,
-and sorts out versions that arrive from your other devices. Switch between troves with **⇧⌘O**.
+and sorts out versions that arrive from your other devices. **⇧⌘O** opens another trove, on a computer in a window of
+its own.
 
 </div>
 <img :src="shot('32-jetty-trove')" alt="The Trove plank in the Jetty: the trove's files and folders, and locking">
