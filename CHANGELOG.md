@@ -2,13 +2,17 @@
 
 ## Unreleased
 
-- **Restricted mode: only the built-in plugins run.** It is on by default, on every device. To use a plugin kept in a trove,
-  turn it off in **Settings → Plugins**. If you use plugins of your own, they are off after this update until you do.
+- **Restricted mode: only the built-in plugins run.** It is on by default, in every trove on every device. To use a plugin
+  kept in a trove, turn it off in **Settings → Plugins** with that trove open; your other troves stay restricted. If you
+  use plugins of your own, they are off after this update until you do.
 - **Plugins are approved one at a time.** With restricted mode off, Reedlight asks before it runs each plugin kept in a
   trove, and asks again if the plugin's files change. Before, trusting a trove let any plugin in it run, including one
   added or changed later.
 - **A plugin can no longer get online through WebRTC.** Ordinary requests were always blocked, but these connections took
   another way out. They are now blocked too.
+- **A plugin cannot follow you into another trove.** When you switched troves, the old page, with any plugin running in
+  it, could reach the new trove's notes until it had closed, and could hold itself open. Now no trove is open until the
+  old page is gone.
 
 ## v2.10.1
 

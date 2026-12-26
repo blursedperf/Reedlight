@@ -526,7 +526,7 @@ class PluginsTab extends SettingTab {
 		const pm = this.app.plugins;
 		const mode = new Setting(el).setName('Restricted mode');
 		if (this.app.host.plugins.setRestricted) {
-			mode.setDesc(`Only Reedlight's built-in plugins run. Turn this off to add others, kept in ${this.app.vault.configDir}/plugins/ in a trove: Reedlight asks before it runs each one, and again if one changes. This is for this device, in every trove; turning it back on reloads the window and forgets what you approved.`)
+			mode.setDesc(`Only Reedlight's built-in plugins run. Turn this off to add others, kept in this trove's ${this.app.vault.configDir}/plugins/ folder: Reedlight asks before it runs each one, and again if one changes. This is for this trove, on this device; turning it back on reloads the window and forgets what you approved here.`)
 				.addToggle((t) => t.setValue(pm.restricted).onChange(async (on) => {
 					await pm.setRestricted(on);
 					this.display();

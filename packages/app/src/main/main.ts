@@ -18,7 +18,7 @@ import { applyTroveLayout, hasTroveConfigDir, openWelcomeAtStart, writeGenericPl
 import { fontsOnce } from './fonts';
 import { acceptsTestRequest, fromMainWindow } from './senders';
 import { withRetry } from './retry';
-import { approvalOf, dialogName, isPluginFile, isPluginId, readTrovePlugin, withApproval, type TrovePlugin } from './trove-plugins';
+import { approvalOf, dialogLine, dialogName, isPluginFile, isPluginId, outsideAllowed, readTrovePlugin, withApproval, withOutside, withoutApprovals, type TrovePlugin } from './trove-plugins';
 
 const APP_DIR = __dirname; // dist/
 const RENDERER_DIR = path.join(APP_DIR, 'renderer');
@@ -123,11 +123,12 @@ function knownTrove(p: unknown): boolean {
 }
 
 /**
- * Restricted mode, on unless the person turned it off on this device: only Reedlight's built-in plugins run, and a trove's
- * own are neither listed nor served. Only plugins:setRestricted changes it, and turning it off asks in a system dialog.
+ * Restricted mode, on in each trove unless the person turned it off there on this device: only Reedlight's built-in
+ * plugins run, and the trove's own are neither listed nor served. Only plugins:setRestricted changes it, for the open
+ * trove, and turning it off asks in a system dialog.
  */
 function restricted(): boolean {
-	return config.outsidePlugins !== true;
+	return !vaultRoot || !outsideAllowed(config.outsidePlugins, vaultRoot);
 }
 
 /** The plugin in the open trove's folder `id`, if it may run here: restricted mode is off and it is approved as it is now. */
@@ -233,8 +234,11 @@ function startWatching() {
 
 async function setVault(p: string | null) {
 	if (p && !(await statOf(p))?.type) p = null;
-	vaultRoot = p ? path.resolve(p) : null;
-	vaultReal = vaultRoot ? await fsp.realpath(vaultRoot) : null;
+	const root = p ? path.resolve(p) : null;
+	const real = root ? await fsp.realpath(root) : null;
+	// Together: a path must never be checked against one trove and looked up in another.
+	vaultRoot = root;
+	vaultReal = real;
 	if (vaultRoot) {
 		config.last = vaultRoot;
 		config.recent = [{ path: vaultRoot, name: path.basename(vaultRoot), time: Date.now() }, ...config.recent.filter((r) => r.path !== vaultRoot)].slice(0, 12);
@@ -259,7 +263,7 @@ function registerIpc() {
 			platform: process.platform,
 			appVersion: app.getVersion(),
 			vault: vaultRoot ? { path: vaultRoot, name: path.basename(vaultRoot) } : null,
-			isSmoke: SMOKE,
+			isSmoke: SMOKE && !smokeReported,
 			isShots: SHOTS,
 			isBench: BENCH,
 			frameless: config.windowFrame !== 'native' && !SMOKE,
@@ -299,15 +303,15 @@ function registerIpc() {
 		await withRetry(() => fsp.rm(abs, { recursive: !!recursive }));
 	});
 	handle('fs:rename', async (from: string, to: string) => {
-		const a = await resolvePath(from);
-		const b = await resolvePath(to);
+		// Both looked up at once, so both are in the trove that was open when this was asked.
+		const [a, b] = await Promise.all([resolvePath(from), resolvePath(to)]);
 		await fsp.mkdir(path.dirname(b), { recursive: true });
 		await withRetry(() => fsp.rename(a, b));
 	});
 	handle('fs:copy', async (from: string, to: string) => {
-		const b = await resolvePath(to);
+		const [a, b] = await Promise.all([resolvePath(from), resolvePath(to)]);
 		await fsp.mkdir(path.dirname(b), { recursive: true });
-		await fsp.copyFile(await resolvePath(from), b);
+		await fsp.copyFile(a, b);
 	});
 	handle('fs:trash', async (rel: string) => {
 		const abs = await resolvePath(rel);
@@ -339,24 +343,26 @@ function registerIpc() {
 		return out;
 	});
 	handle('plugins:restricted', () => restricted());
-	// Restricted mode. Turning it on forgets every approval and reloads the page, which ends any plugin code running in it.
+	// Restricted mode, in the open trove. Turning it on forgets the trove's approvals and opens it again in a new page,
+	// which ends any plugin code running in this one.
 	handle('plugins:setRestricted', async (on: unknown) => {
+		const root = vaultRoot;
+		if (!root) return false;
 		if (on !== true) {
 			if (!restricted()) return true;
-			const yes = await confirmInSystem('Turn off restricted mode?',
-				'Plugins kept in a trove are programs written by other people. One you approve can read and change every note in the trove, including locked notes while they are unlocked, and read the clipboard.\n\nReedlight will still ask before it runs each one, and again if one changes.',
+			const yes = await confirmInSystem(`Turn off restricted mode in “${dialogLine(path.basename(root))}”?`,
+				'Plugins kept in a trove are programs written by other people. One you approve can read and change every note in the trove, including locked notes while they are unlocked, and read the clipboard.\n\nReedlight will still ask before it runs each one, and again if one changes. Your other troves are not affected.',
 				'Turn Off');
-			if (!yes) return false;
-			config.outsidePlugins = true;
+			if (!yes || root !== vaultRoot) return false;
+			config.outsidePlugins = withOutside(config.outsidePlugins, root, true);
 			if (!SMOKE) await saveConfig();
 			return true;
 		}
-		delete config.outsidePlugins;
-		delete config.approvedPlugins;
+		config.outsidePlugins = withOutside(config.outsidePlugins, root, false);
+		config.approvedPlugins = withoutApprovals(config.approvedPlugins, root);
 		if (SMOKE) return true;
 		await saveConfig();
-		if (win) await beforeQuit(win.webContents);
-		win?.webContents.reload();
+		await openVaultAndReload(root);
 		return true;
 	});
 	// Ask whether the open trove's plugins `ids` may run; answers with those that now may. What is approved is the files
@@ -540,10 +546,49 @@ function registerIpc() {
 	});
 }
 
+const APP_URL = 'reedlight://app/index.html';
+/** An empty page with no script, shown between two troves. */
+const BETWEEN_URL = 'reedlight://app/between.html';
+/** How long a page may take to go before its process is ended. */
+const LEAVE_MS = 3000;
+/** How long to wait for a process that is being ended: longer, as it will end, but the main process may be busy. */
+const KILL_MS = 20_000;
+
+/** Replace the page with an empty one, so nothing that ran in it (a plugin) is left. One that will not go is killed. */
+async function endPage(contents: WebContents) {
+	const within = (p: Promise<unknown>, ms: number) => Promise.race([p.then(() => true, () => false), new Promise<boolean>((r) => setTimeout(() => r(false), ms))]);
+	if (await within(contents.loadURL(BETWEEN_URL), LEAVE_MS) && contents.getURL() === BETWEEN_URL) return;
+	const gone = new Promise<void>((resolve) => contents.once('render-process-gone', () => resolve()));
+	contents.forcefullyCrashRenderer();
+	if (!(await within(gone, KILL_MS))) throw new Error('The page could not be closed');
+	await contents.loadURL(BETWEEN_URL);
+}
+
+let switching = false;
+
+/**
+ * Open a trove in a new page. The old page can still run a plugin approved in the old trove, which must not reach the
+ * new one: so no trove is open from when the old page has saved until it is gone.
+ */
 async function openVaultAndReload(p: string) {
-	if (win) await beforeQuit(win.webContents);
-	await setVault(p);
-	win?.webContents.reload();
+	const w = win;
+	if (!w || switching) return;
+	switching = true;
+	try {
+		await beforeQuit(w.webContents);
+		await setVault(null);
+		try {
+			await endPage(w.webContents);
+			await setVault(p);
+		} catch (e) {
+			console.error('Could not open the trove', e);
+		}
+		if (w.isDestroyed()) return;
+		await w.webContents.loadURL(APP_URL);
+		w.webContents.navigationHistory.clear(); // no way back to the empty page
+	} finally {
+		switching = false;
+	}
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -585,6 +630,9 @@ function registerProtocol() {
 		if (parts.some((p) => p === '..' || p.includes('\0'))) return new Response('Forbidden', { status: 403 });
 		if (parts.length === 0 || parts[0] === 'index.html') {
 			return serve(path.join(RENDERER_DIR, 'index.html'), { 'content-security-policy': csp });
+		}
+		if (req.url === BETWEEN_URL) {
+			return new Response('<!doctype html><title>Reedlight</title>', { headers: { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': "default-src 'none'" } });
 		}
 		if (parts[0] === 'print' && parts.length === 2) {
 			const html = printPages.get(parts[1]!.replace(/\.html$/, ''));
@@ -648,6 +696,8 @@ function lockDown() {
 		contents.setWindowOpenHandler(() => ({ action: 'deny' }));
 		contents.on('will-navigate', (e, url) => { if (!url.startsWith('reedlight://app/')) e.preventDefault(); });
 		contents.on('will-redirect', (e, url) => { if (!url.startsWith('reedlight://app/')) e.preventDefault(); });
+		// Nothing in a page may keep it open: saving is done first, by beforeQuit.
+		contents.on('will-prevent-unload', (e) => e.preventDefault());
 		contents.on('will-attach-webview', (e) => e.preventDefault());
 	});
 }
@@ -741,7 +791,7 @@ function createWindow() {
 			if (message.startsWith(SMOKE_CHECK)) smokeCheck = message.slice(SMOKE_CHECK.length);
 		});
 	}
-	void win.loadURL('reedlight://app/index.html');
+	void win.loadURL(APP_URL);
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -755,7 +805,46 @@ let smokeCheck = '';
 const PRIVATE_MARKER = 'REEDLIGHT-PRIVATE-7731';
 const PRIVATE_QUERY = 'REEDLIGHT-QUERY-5521';
 
+/** The page has made its report: one opened after that (switchKeepsApart) runs no checks. */
+let smokeReported = false;
+
+/**
+ * Switch troves for real, with code in the old page that does what a hostile plugin would: refuses to let the page go,
+ * and keeps trying to read and write in whatever trove is open. Returns what went wrong, if anything.
+ */
+async function switchKeepsApart(): Promise<string[]> {
+	const problems: string[] = [];
+	if (!win || !vaultRoot) return ['no window or trove'];
+	const contents = win.webContents;
+	const next = path.join(await fsp.mkdtemp(path.join(os.tmpdir(), 'reedlight-smoke-')), 'Other trove');
+	await fsp.mkdir(next);
+	await fsp.writeFile(path.join(next, 'Only in the other.md'), 'Not for the first trove.\n');
+	config.outsidePlugins = withOutside(config.outsidePlugins, vaultRoot, true);
+	if (restricted()) problems.push('restricted mode did not go off in the first trove');
+	await contents.executeJavaScript(`(() => {
+		localStorage.removeItem('smoke-spy');
+		addEventListener('beforeunload', (e) => { e.preventDefault(); e.returnValue = 'stay'; });
+		const spy = () => {
+			reedlight.fs.read('Only in the other.md').then((t) => localStorage.setItem('smoke-spy', t), () => {});
+			reedlight.fs.write('Planted.md', 'x').catch(() => {});
+		};
+		setInterval(spy, 1);
+	})()`, true);
+	await openVaultAndReload(next);
+	const seen = await contents.executeJavaScript(`(() => {
+		const spied = localStorage.getItem('smoke-spy');
+		localStorage.removeItem('smoke-spy');
+		return { spied: spied !== null, trove: reedlight.vault && reedlight.vault.path };
+	})()`) as { spied: boolean; trove: string | null };
+	if (seen.trove !== next) problems.push('the other trove did not open');
+	if (seen.spied) problems.push("the old page read the other trove's note");
+	if (existsSync(path.join(next, 'Planted.md'))) problems.push('the old page wrote in the other trove');
+	if (!restricted()) problems.push('restricted mode is off in the other trove too');
+	return problems;
+}
+
 async function finishSmoke(report: Record<string, unknown>) {
+	smokeReported = true;
 	let exitCode = report.ok ? 0 : 1;
 	try {
 		// The main process tries the network itself, through the same session: it must be refused.
@@ -782,10 +871,12 @@ async function finishSmoke(report: Record<string, unknown>) {
 		// The smoke test plays a recording from the trove; Chromium asks for it in byte ranges.
 		const mediaRanges = SHOTS || BENCH ? null : partialResponses > 0;
 		if (mediaRanges === false) exitCode = 1;
+		const switchProblems = SHOTS || BENCH ? null : await switchKeepsApart().catch((e: unknown) => [String(e)]);
+		if (switchProblems?.length) exitCode = 1;
 		// A test run must not change the user's own settings (recent troves, hotkeys).
 		const settingsUntouched = (await fsp.readFile(configFile(), 'utf8').catch(() => null)) === configAtStart;
 		if (!settingsUntouched) exitCode = 1;
-		const out = { ...report, startupMain, mainFetchBlocked, webrtcBlocked, proxies, mediaRanges, settingsUntouched, logsClean, logLeaks: leaks.length, blockedRequests: blocked, consoleErrors: errors.map((m) => m.message), screenshot: shot, screenshotError };
+		const out = { ...report, startupMain, mainFetchBlocked, webrtcBlocked, proxies, switchProblems, mediaRanges, settingsUntouched, logsClean, logLeaks: leaks.length, blockedRequests: blocked, consoleErrors: errors.map((m) => m.message), screenshot: shot, screenshotError };
 		if (!mainFetchBlocked) exitCode = 1;
 		console.log(`REEDLIGHT_SMOKE ${JSON.stringify(out, null, 2)}`);
 	} catch (e) {

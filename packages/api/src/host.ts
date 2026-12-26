@@ -128,10 +128,10 @@ export interface HostBridge {
 	plugins: {
 		/** The plugins that can be turned on: in restricted mode, only the built-in ones. */
 		list(): Promise<HostPluginInfo[]>;
-		/** Whether only built-in plugins run on this device. A host that leaves these out (iPhone, iPad) runs no others, ever. */
+		/** Whether only built-in plugins run in the open trove, on this device. A host that leaves these out (iPhone, iPad) runs no others, ever. */
 		restricted?(): Promise<boolean>;
 		/**
-		 * Turn restricted mode on (forgets every approval and reloads the window) or off (the host asks first, in a dialog of
+		 * Turn restricted mode in the open trove on (forgets its approvals and reloads the window) or off (the host asks first, in a dialog of
 		 * the system's). Resolves to whether it was done.
 		 */
 		setRestricted?(on: boolean): Promise<boolean>;

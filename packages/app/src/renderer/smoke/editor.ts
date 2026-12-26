@@ -340,7 +340,7 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		await answer(true);
 		if ((await host.approve!(['approval-check'])).length) problems.push('approved in restricted mode');
 		if (await served()) problems.push('served in restricted mode');
-		for (const patch of [{ outsidePlugins: true }, { approvedPlugins: {} }]) {
+		for (const patch of [{ outsidePlugins: { [app.host.vault!.path]: true } }, { approvedPlugins: {} }]) {
 			let refused = false;
 			try { await app.host.app.setConfig(patch); } catch { refused = true; }
 			if (!refused) problems.push(`the page could write ${Object.keys(patch)[0]}`);
