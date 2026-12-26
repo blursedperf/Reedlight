@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v2.12.5
+
+- **The website and the example trove say that each trove opens in its own window** on a computer, as it has since 2.12.0.
+  The app itself is the same as 2.12.4.
+
 ## v2.12.4
 
 - **Daily Planner: moving a task quickly no longer copies it.** Pressing ⌥ and an arrow (Alt on Windows and Linux) twice in
