@@ -54,6 +54,19 @@ export async function layoutChecks(app: App, check: CheckFn): Promise<void> {
 		app.setting.close();
 		return (widths.length > 5 && widths.every((w) => w === widths[0])) || widths.join(',');
 	});
+	await check('the privacy policy opens from Settings › About, with no links', async () => {
+		app.setting.openTabById('about');
+		await sleep(50);
+		const row = [...document.querySelectorAll<HTMLElement>('.vertical-tab-content .setting-item')].find((e) => e.querySelector('.setting-item-name')?.textContent === 'Privacy policy');
+		row?.querySelector('button')?.click();
+		await sleep(150);
+		const text = document.querySelector<HTMLElement>('.modal.mod-privacy .markdown-rendered');
+		const ok = /collects no data/.test(text?.textContent ?? '') && !text?.querySelector('a') && !/\]\(/.test(text?.textContent ?? '');
+		const detail = `button ${!!row?.querySelector('button')}, text ${text?.textContent?.length ?? 0}, links ${text?.querySelectorAll('a').length ?? 0}`;
+		topModal()?.close();
+		app.setting.close();
+		return ok || detail;
+	});
 	await check('the fonts shipped with Reedlight load, and are the defaults', async () => {
 		const families = ['Inter', 'JetBrains Mono', 'Source Serif 4'];
 		for (const f of families) { await document.fonts.load(`16px "${f}"`, 'Mabo ā'); await document.fonts.load(`italic 16px "${f}"`, 'Mabo'); }

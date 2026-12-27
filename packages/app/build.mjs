@@ -68,14 +68,18 @@ const phosphorIcons = {
 	},
 };
 
-/** CHANGELOG.md as text, bundled so "What's new" can be shown with no network (whats-new.ts). */
-const changelog = {
-	name: 'changelog',
+/** A page of the repository as text, bundled so the app can show it with no network. */
+const bundledText = (name, ...path) => ({
+	name,
 	setup(build) {
-		build.onResolve({ filter: /^virtual:changelog$/ }, () => ({ path: 'changelog', namespace: 'changelog' }));
-		build.onLoad({ filter: /.*/, namespace: 'changelog' }, async () => ({ contents: await readFile(join(here, '..', '..', 'CHANGELOG.md'), 'utf8'), loader: 'text' }));
+		build.onResolve({ filter: new RegExp(`^virtual:${name}$`) }, () => ({ path: name, namespace: name }));
+		build.onLoad({ filter: /.*/, namespace: name }, async () => ({ contents: await readFile(join(here, '..', '..', ...path), 'utf8'), loader: 'text' }));
 	},
-};
+});
+/** "What's new" (whats-new.ts). */
+const changelog = bundledText('changelog', 'CHANGELOG.md');
+/** The website's privacy page, which is the app's privacy policy (privacy-policy.ts). */
+const privacy = bundledText('privacy', 'site', 'privacy.md');
 
 /**
  * Build the app into `dist`. `target` is the browser the renderer runs in; `electron` adds the main process and
@@ -105,7 +109,7 @@ export async function buildApp({ dist = join(here, 'dist'), target = 'chrome130'
 			platform: 'browser',
 			format: 'esm',
 			target,
-			plugins: [phosphorIcons, changelog],
+			plugins: [phosphorIcons, changelog, privacy],
 		}),
 		// The PDF engine: pdf.js in a module of its own, loaded the first time a PDF opens (pdf/view.ts).
 		esbuild.build({ ...common, entryPoints: [join(here, 'src/renderer/pdf/engine.ts')], outfile: join(rendererOut, 'pdf', 'engine.js'), platform: 'browser', format: 'esm', target }),
