@@ -11,6 +11,7 @@ import {
 	commandLabel, isRecordableHotkey, countWords, countableText, paletteAbout,
 } from '@reedlight/api';
 import { registerJetty } from './jetty';
+import { PrivacyPolicyModal } from './privacy-policy';
 import { WhatsNewModal } from './whats-new';
 import { isCompact, registerCompact } from './compact';
 import { registerKeyboardToolbar } from './keyboard-toolbar';
@@ -576,6 +577,8 @@ class AboutTab extends SettingTab {
 			.addButton((b) => b.setButtonText("What's new").onClick(() => new WhatsNewModal(this.app).open()));
 		new Setting(el).setName('Trove').setDesc(this.app.host.vault?.path ?? '');
 		new Setting(el).setName('Offline').setDesc('Reedlight makes no network requests. Every request from the app or a plugin is blocked by the app itself, and there are no updates, accounts, telemetry or crash reports.');
+		new Setting(el).setName('Privacy policy').setDesc('Reedlight collects no data.')
+			.addButton((b) => b.setButtonText('Read it').onClick(() => new PrivacyPolicyModal(this.app).open()));
 		if (!Platform.isMobileApp) new Setting(el).setName('Upgrading').setDesc('To upgrade, download the new version and replace this one (on a Mac, drag it into Applications and choose Replace). Your notes stay in your troves and your settings are kept. The first time the new version opens, it keeps a copy of your settings from before and shows what changed.');
 		if (!Platform.isMobileApp) new Setting(el).setName('Developer tools').setDesc('F12 or Ctrl+Shift+I opens the developer tools, for plugin authors.');
 		new Setting(el).setName('Licences').setDesc('Reedlight is MIT-licensed. It includes libraries, icons and spelling dictionaries under their own licences.')
