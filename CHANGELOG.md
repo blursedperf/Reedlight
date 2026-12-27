@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Add property straight after changing another keeps its new row.** The keyboard could jump back to the property just
+  changed, and the new row was lost, mostly just after the app had started.
+
 ## v2.13.0
 
 - **Every task in a tab, as a list or a board.** Open it with **Open in tab** in the Tasks plank, `/tasks` in a note, or

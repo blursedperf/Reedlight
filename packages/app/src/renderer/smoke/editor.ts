@@ -86,7 +86,15 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 			if (!/topics:\s*\[duty, breach\]|topics:\n\s+- duty\n\s+- breach/.test(yaml())) problems.push(`topics: ${JSON.stringify(yaml())}`);
 			await sleep(80);
 			row('topics')?.querySelector<HTMLElement>('.metadata-chip-remove')?.click();
-			await sleep(80);
+			// "Add property" straight after, before the table drawn for the change has put the keyboard back in its field.
+			app.commands.executeCommandById('editor:add-property');
+			await sleep(150);
+			const quick = view.contentEl.querySelector<HTMLInputElement>('.metadata-property.is-new input');
+			if (!quick || document.activeElement !== quick) problems.push(`a property added straight after a change lost the keyboard to ${document.activeElement?.className}`);
+			if (quick) await press(quick, 'Escape');
+			// Esc gives the editor the keyboard: let it settle, as a person would. On an iPhone, CodeMirror (6.44.3 to 6.44.5)
+			// logs "null is not an object (pendingKey.force)" when an update comes within about 50 ms; nothing is lost by it.
+			await sleep(200);
 			if (yaml().includes('duty')) problems.push(`chip not removed: ${JSON.stringify(yaml())}`);
 		}
 		// A new property by keyboard (Mod+; command): its name suggested from other notes.
@@ -170,7 +178,7 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		view.editor.setValue('Just text\n');
 		view.editor.setCursor({ line: 1, ch: 0 });
 		app.commands.executeCommandById('editor:add-property');
-		await sleep(150);
+		await until(() => !!view.contentEl.querySelector('.metadata-property.is-new input'), 2000);
 		const first = view.contentEl.querySelector<HTMLInputElement>('.metadata-property.is-new input');
 		if (!cm.state.doc.toString().startsWith('---\n---\n') || !first) problems.push(`first property: ${JSON.stringify(cm.state.doc.toString())} field=${!!first}`);
 		document.querySelectorAll('.mod-input-suggest').forEach((e) => e.remove());
@@ -667,7 +675,7 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 			if (!menuOn?.matches('.is-checked')) { problems.push(`the kind's menu opened from the keyboard on ${where()}, not the kind it is`); break; }
 			key(menuOn, move);
 			key(document.activeElement!, 'Enter');
-			await sleep(120);
+			await until(() => rowType('week') === want && at() === kindOf('week'), 2000);
 			if (rowType('week') !== want) problems.push(`choosing a kind from the keyboard left week as ${rowType('week')}, not ${want}`);
 			if (at() !== kindOf('week')) problems.push(`choosing a kind went to ${where()}, not back to its icon`);
 		}
