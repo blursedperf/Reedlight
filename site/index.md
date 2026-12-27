@@ -6,7 +6,7 @@ titleTemplate: A quiet, offline place for your notes
 hero:
   name: Reedlight
   text: A quiet place to keep your notes
-  tagline: Plain Markdown in a folder of your own, your trove. Press ⌘J and the Jetty reaches out to everything; press Esc and you are back in the still water of your note. Nothing goes online, nothing gets in the way, and nothing is ever locked in. Free for macOS, Windows and Linux. In beta.
+  tagline: Plain Markdown in a folder of your own, your trove. Press ⌘J and the Jetty reaches out to everything; press Esc and you are back in the still water of your note. Nothing goes online, nothing gets in the way, and nothing is ever locked in. Free for macOS, Windows and Linux. An early version, in alpha.
   image:
     src: /logo.png
     alt: The Reedlight icon, two green reeds

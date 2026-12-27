@@ -8,9 +8,9 @@ Reedlight 2 starts fresh. Read [Moving to Reedlight 2](/upgrading) first, and un
 before you install it: Reedlight 2 cannot open them. Your ponds are now troves: open the same folders again.
 :::
 
-::: info Reedlight is in beta
-Reedlight is in active development, and new features and fixes arrive often. Your notes are ordinary files in your
-own folder, so nothing is locked in, but keep a backup of them, as you would with any app. If something goes wrong,
+::: warning Reedlight is in alpha
+This is an early version, and it changes quickly: features may move, change or break from one release to the next. Your
+notes are ordinary files in your own folder, so nothing is locked in, but keep a backup of them. If something goes wrong,
 please [report it on GitHub](https://github.com/blursedperf/Reedlight/issues).
 :::
 
@@ -61,7 +61,7 @@ Pick the package for your system. Each comes for ordinary PCs (x86-64) and for A
 
 ## Not yet available
 
-- **iPhone**: coming to the App Store. An iPad can run it too, as an iPhone app. It opens the same troves as your Mac, kept in sync by
+- **iPhone**: coming as a public test, through Apple's TestFlight app. An iPad can run it too, as an iPhone app. It opens the same troves as your Mac, kept in sync by
   [iCloud Drive](./guide/troves#your-notes-on-your-mac-and-iphone-icloud-drive).
 
 ## Checking a download
