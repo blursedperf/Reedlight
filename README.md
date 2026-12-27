@@ -6,8 +6,8 @@
 [Privacy](https://blursedperf.github.io/Reedlight/privacy) ·
 [Support](https://blursedperf.github.io/Reedlight/support)
 
-> **Beta**: Reedlight is in active development, with new features and fixes arriving often. Keep a backup of your notes, as
-> with any app, and please [report problems](../../issues).
+> **Alpha**: Reedlight is an early version and changes quickly. Features may move, change or break from one release to the
+> next. Keep a backup of your notes, and please [report problems](../../issues).
 
 > [!CAUTION]
 > **Reedlight 2 is a full rework and starts fresh.** Coming from 1.x? Read
@@ -85,8 +85,8 @@ warns, choose **More info**, then **Run anyway**. The iPhone app is in testing (
 
 ## iPhone
 
-The iPhone app is in testing on **TestFlight**, which only invited testers can install. It is coming to the App
-Store. It needs iOS 17 or later. It runs the same app as the Mac, so a trove opens the same way on
+The iPhone app is in testing on **TestFlight**, which only invited testers can install. A link
+anyone can join by comes next, and the App Store once things settle. It needs iOS 17 or later. It runs the same app as the Mac, so a trove opens the same way on
 each.
 
 - **Your trove:** *Create a new trove* on the welcome screen makes it in **iCloud Drive › Reedlight**. Every

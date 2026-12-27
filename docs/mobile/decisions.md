@@ -399,3 +399,10 @@ factor and its smoke run at an iPad's size. Phase 3 starts by putting back `"1,2
 
 For App Review: the privacy policy is in Settings › About (`privacy-policy.ts`, from `site/privacy.md`), and
 `packages/ios/build.mjs` leaves plugins' `fundingUrl` out of the iPhone app, though no screen ever showed it.
+
+## An alpha, through TestFlight first, 2026-12-28
+
+Reedlight changes too quickly to be offered as finished, so it calls itself an alpha (README, website). Apple's guideline
+2.2 keeps demos, betas and trial versions off the App Store and sends them to TestFlight, so the first public iPhone
+version is to be a TestFlight build with a public link; the App Store comes once things settle. The version numbers stay as they
+are: Apple takes only digits and dots, and a lower number could stop existing copies from seeing updates.
