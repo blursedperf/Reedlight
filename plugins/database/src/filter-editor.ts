@@ -5,7 +5,7 @@ import type { BodyContext } from './body-context';
 import { closePopovers, popover } from './popover';
 import { text } from './expr';
 import { type Condition, type FilterKind, OPS, compile, defaultOp, fileKind, filterList, filterMode, opFor, parseCondition, withFilters } from './filters';
-import { propertyValues, troveRows } from './rows';
+import { propertyValues } from './rows';
 
 /** A filter row in the editor: a test, or a filter it cannot show as one (kept as it is). */
 interface FilterRow { c: Condition; obj?: Filter }
@@ -22,7 +22,7 @@ export class FilterEditor {
 		const own = fileKind(prop);
 		if (own) return own;
 		const key = prop.replace(/^note\./, '');
-		const t = this.ctx.app.metadataCache.getPropertyKind(key) ?? this.ctx.properties().find((p) => p.key === key)?.type ?? 'text';
+		const t = this.ctx.rows.kind(key) ?? this.ctx.properties().find((p) => p.key === key)?.type ?? 'text';
 		return t === 'list' || t === 'number' || t === 'date' || t === 'checkbox' ? t : 'text';
 	}
 
@@ -74,7 +74,7 @@ export class FilterEditor {
 			const kind = this.filterKind(r.c.prop);
 			if (i === 0) line.createSpan({ cls: 'database-filter-lead', text: 'Where' });
 			else if (i === 1) {
-				const join = line.createEl('select', { cls: 'database-filter-lead database-filter-mode', attr: { 'aria-label': 'Show notes that match', 'data-focus-key': 'filter-mode', title: 'All of these filters, or any one of them' } });
+				const join = line.createEl('select', { cls: 'database-filter-lead database-filter-mode', attr: { 'aria-label': `Show ${this.ctx.rows.noun.many} that match`, 'data-focus-key': 'filter-mode', title: 'All of these filters, or any one of them' } });
 				for (const [v, label] of [['and', 'and'], ['or', 'or']] as const) join.createEl('option', { text: label, value: v }).selected = v === mode;
 				join.addEventListener('change', () => void this.saveFilters(join.value === 'or' ? 'or' : 'and'));
 			} else line.createSpan({ cls: 'database-filter-lead', text: mode });
@@ -129,7 +129,7 @@ export class FilterEditor {
 		// A property no note has any more (a filter written earlier) is still offered, as it is chosen.
 		if (r.c.prop.startsWith('note.') && !seen.has(r.c.prop)) sel.createEl('option', { text: r.c.prop.slice(5), value: r.c.prop });
 		const file = sel.createEl('optgroup', { attr: { label: 'File' } });
-		for (const id of ['file.name', 'file.folder', 'file.tags', 'file.links', 'file.mtime', 'file.ctime', 'file.ext', 'file.size']) file.createEl('option', { text: propertyName(this.ctx.base!, id), value: id });
+		for (const id of ['file.name', 'file.folder', 'file.tags', 'file.links', 'file.mtime', 'file.ctime', 'file.ext', 'file.size'].filter((x) => this.ctx.rows.fileProperties.includes(x))) file.createEl('option', { text: propertyName(this.ctx.base!, id), value: id });
 		sel.createEl('optgroup', { attr: { label: 'Other' } }).createEl('option', { text: 'Expression…', value: '' });
 		sel.value = r.c.prop;
 		sel.addEventListener('change', () => {
@@ -168,10 +168,12 @@ export class FilterEditor {
 	/** Values to offer for a text test: the property's values in the trove, the folders, the tags or the notes. */
 	private filterSuggestions(prop: string, kind: FilterKind): string[] {
 		if (kind === 'folder') return this.ctx.app.vault.getAllFolders(false).map((f) => f.path).sort((a, b) => a.localeCompare(b));
-		if (kind === 'tag') return [...new Set(troveRows(this.ctx.app).flatMap((r) => r.tags))].sort();
+		if (kind === 'tag') return [...new Set(this.ctx.rows.rows().flatMap((r) => r.tags))].sort();
 		if (kind === 'link') return this.ctx.app.vault.getMarkdownFiles().map((f) => f.basename).sort();
 		if (!prop.startsWith('note.')) return [];
-		return propertyValues(troveRows(this.ctx.app), prop.slice(5)).map((v) => text(v.value)).filter(Boolean);
+		const set = this.ctx.rows.values?.(prop.slice(5));
+		if (set) return [...set];
+		return propertyValues(this.ctx.rows.rows(), prop.slice(5)).map((v) => text(v.value)).filter(Boolean);
 	}
 
 	/** The Filter button: its drop-down shown or hidden; shown with no filter yet, with a first one to fill in. */

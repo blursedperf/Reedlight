@@ -4,7 +4,7 @@
  * themselves are read from the metadata cache, so the table follows them as they change.
  */
 import {
-	type App, Component, type TFolder, Notice, PROPERTY_TYPES, type PropertyType, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, stringifyYaml,
+	type App, Component, type DataView, type DataViewSource, type TFolder, Notice, PROPERTY_TYPES, type PropertyType, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, stringifyYaml,
 } from '@reedlight/api';
 import {
 	type Base, type ViewSpec, type Group, linesOf, layoutOf, movedValue, propertyId,
@@ -12,7 +12,7 @@ import {
 } from './base';
 import { isEmpty, text } from './expr';
 import { filterList, newNoteDefaults, parseCondition, requiredFilters } from './filters';
-import { troveRows } from './rows';
+import { NoteRows } from './rows';
 import { focusCell, linkText, table } from './table';
 import type { BodyContext, OpenPopover, PropertyKind } from './body-context';
 import { CellEditor } from './cell-editor';
@@ -43,13 +43,18 @@ export interface BodyOptions {
 	open?: () => void;
 	/** Where to draw the toolbar: a pane's toolbar on the line under its tab. Without one, it is the block's first row. */
 	toolbar?: HTMLElement;
+	/** The rows to show, when they are not the trove's notes. */
+	rows?: DataViewSource;
+	/** Told the view's name when another is chosen. */
+	onViewChange?: (name: string) => void;
 }
 
 /**
  * A database drawn into an element: the toolbar, the table, its menus and editing. The pane view, an embed and a
  * ```base block each host one, with the source it reads its settings from and saves them to.
  */
-export class DatabaseBody extends Component implements BodyContext {
+export class DatabaseBody extends Component implements BodyContext, DataView {
+	readonly rows: DataViewSource;
 	base: Base | null = null;
 	private readError: string | null = null;
 	viewIndex = 0;
@@ -68,6 +73,7 @@ export class DatabaseBody extends Component implements BodyContext {
 
 	constructor(readonly app: App, readonly contentEl: HTMLElement, readonly source: BaseSource, readonly opts: BodyOptions = {}) {
 		super();
+		this.rows = opts.rows ?? new NoteRows(app);
 		contentEl.addClass('database-view');
 		if (opts.embedded) contentEl.addClass('is-embedded');
 	}
@@ -116,9 +122,14 @@ export class DatabaseBody extends Component implements BodyContext {
 				closePopovers(this, false);
 			}, 0);
 		});
-		this.registerEvent(cache.on('changed', () => this.redraw()));
-		this.registerEvent(cache.on('deleted', () => this.redraw()));
-		this.registerEvent(this.app.vault.on('rename', () => this.redraw()));
+		if (this.rows.onChange) {
+			// The source has gathered its changes already: drawn at once, unless a field is open.
+			this.register(this.rows.onChange(() => { if (this.editing) this.redraw(); else if (this.base) this.render(); }));
+		} else {
+			this.registerEvent(cache.on('changed', () => this.redraw()));
+			this.registerEvent(cache.on('deleted', () => this.redraw()));
+			this.registerEvent(this.app.vault.on('rename', () => this.redraw()));
+		}
 		// ⌘N (New note) with the focus in the database: a note for it, as New in the toolbar.
 		for (const where of this.parts()) this.registerDomEvent(where, 'reedlight-new-note' as keyof HTMLElementEventMap, (e) => {
 			if (!this.base) return;
@@ -198,7 +209,7 @@ export class DatabaseBody extends Component implements BodyContext {
 			if (this.readError) box.createDiv({ cls: 'database-problem-detail', text: this.readError });
 			return;
 		}
-		const result = run(this.base, this.view, troveRows(this.app));
+		const result = run(this.base, this.view, this.rows.rows(), (id) => (id.startsWith('note.') ? this.rows.values?.(id.slice(5)) : null));
 		this.shownColumns = result.columns;
 		// More than one line in a cell: values wrap, cut short with … after that many lines (0: never).
 		const lines = linesOf(this.view);
@@ -206,11 +217,11 @@ export class DatabaseBody extends Component implements BodyContext {
 		el.toggleClass('has-all-lines', lines === 0);
 		el.style.setProperty('--database-lines', String(lines || 1));
 		toolbar(this, el, result);
-		if (result.error) el.createDiv({ cls: 'database-problem', text: `${result.error} Every note is shown until it is fixed in the file.` });
+		if (result.error) el.createDiv({ cls: 'database-problem', text: `${result.error} Every ${this.rows.noun.one} is shown until it is fixed in the file.` });
 		const scroll = el.createDiv({ cls: 'database-scroll' });
 		if (result.total === 0) {
 			const empty = scroll.createDiv({ cls: 'database-empty empty-state-container' });
-			empty.createDiv({ cls: 'empty-state-text', text: filterList(this.view).length ? 'No notes match these filters.' : 'No notes yet.' });
+			empty.createDiv({ cls: 'empty-state-text', text: filterList(this.view).length ? `No ${this.rows.noun.many} match these filters.` : `No ${this.rows.noun.many} yet.` });
 			if (filterList(this.view).length) {
 				const b = empty.createEl('button', { text: 'Clear filters', attr: { type: 'button', 'data-focus-key': 'clear-filters' } });
 				b.addEventListener('click', () => this.filters.clearFilters());
@@ -236,6 +247,7 @@ export class DatabaseBody extends Component implements BodyContext {
 		this.viewIndex = i;
 		this.collapsed.clear();
 		this.render();
+		this.opts.onViewChange?.(this.view.name);
 	}
 
 	/** Into the notes from above: the table's cell last used (else its first), or the board's card. False if there are none. */
@@ -255,6 +267,11 @@ export class DatabaseBody extends Component implements BodyContext {
 		if (last?.classList.contains('database-group')) { last.querySelector<HTMLElement>('.database-group-toggle')?.focus(); return true; }
 		if (last) { focusCell(this, last.querySelector<HTMLElement>('td')); return true; }
 		return this.focusContent() || this.focusToolbar();
+	}
+
+	/** The keyboard to the rows, else the toolbar (a tab shown, for another plugin's view). */
+	focus(): void {
+		if (!this.focusContent()) this.focusToolbar();
 	}
 
 	/** Up out of the notes, to the toolbar's first button. */
@@ -277,6 +294,7 @@ export class DatabaseBody extends Component implements BodyContext {
 	 * found in the table and its first empty property opened, to fill in here.
 	 */
 	newNote(columns: string[]): void {
+		if (this.rows.add) { this.rows.add(); return; }
 		const base = this.base!;
 		const kind = (p: string) => this.filters.filterKind(p);
 		const conditions = [...requiredFilters(base.filters), ...requiredFilters(this.view.filters)].map((f) => parseCondition(f, kind));
@@ -306,7 +324,7 @@ export class DatabaseBody extends Component implements BodyContext {
 		row.scrollIntoView({ block: 'nearest' });
 		if (row.matches('.database-card')) { row.focus(); return; }
 		const cells = [...row.querySelectorAll<HTMLElement>('td[data-col^="note."]')];
-		const empty = cells.find((td) => isEmpty(this.cells.current(file.path, propertyId(td.dataset.col!).slice(5))));
+		const empty = cells.find((td) => isEmpty(this.rows.current(file.path, propertyId(td.dataset.col!).slice(5))));
 		const td = empty ?? cells[0] ?? row.querySelector<HTMLElement>('td');
 		if (!td) return;
 		focusCell(this, td);
@@ -335,16 +353,13 @@ export class DatabaseBody extends Component implements BodyContext {
 	/** The kind of value a column holds: as chosen for the property (Properties), else as the value looks. */
 	kindOf(pid: string, v: unknown): PropertyType {
 		if (pid.startsWith('note.')) {
-			const chosen = this.app.metadataCache.getPropertyKind(pid.slice(5));
+			const chosen = this.rows.kind(pid.slice(5));
 			if (chosen && (chosen !== 'list' || Array.isArray(v))) return chosen;
 		}
 		return propertyType(v);
 	}
 
-	async openNote(path: string, newTab: boolean): Promise<void> {
-		const f = this.app.vault.getFileByPath(path);
-		if (f) await this.app.workspace.getLeaf(newTab ? 'tab' : false).openFile(f);
-	}
+	openNote(id: string, newTab: boolean): Promise<void> { return this.rows.open(id, newTab); }
 
 	/** Add a filter to the view (filter-editor.ts); the database's tab and the smoke checks call it. */
 	async addFilter(f: string): Promise<void> {
@@ -353,7 +368,7 @@ export class DatabaseBody extends Component implements BodyContext {
 
 	/** The trove's properties, most used first, each with its kind. */
 	properties(): { key: string; type: PropertyType; count: number }[] {
-		return this.app.metadataCache.getPropertyKeys();
+		return this.rows.properties();
 	}
 
 	/** The trove's properties in sections by kind ("Text", "List" …), leaving out kinds no note has: what each property list offers. */
@@ -363,10 +378,10 @@ export class DatabaseBody extends Component implements BodyContext {
 	}
 
 	/** A card moved from one column to another: the note's property takes the new column's value (undo with Mod+Z). */
-	async moveCard(path: string, key: string, from: Group, to: Group): Promise<void> {
-		const current = this.cells.current(path, key);
-		const list = this.cells.editKind(path, key, current) === 'list';
-		await this.cells.write(path, key, movedValue(current, from.key, to.key, list));
+	async moveCard(id: string, key: string, from: Group, to: Group): Promise<void> {
+		const current = this.rows.current(id, key);
+		const list = this.cells.editKind(id, key, current) === 'list';
+		await this.cells.write(id, key, movedValue(current, from.key, to.key, list));
 	}
 }
 

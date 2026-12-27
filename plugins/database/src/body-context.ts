@@ -2,7 +2,7 @@
  * What a database's parts (its toolbar, editors, table and board, in files of their own) use of the database they
  * are drawn in: its state and the things they ask it to do. DatabaseBody (view.ts) is the one that implements it.
  */
-import type { App, PropertyType } from '@reedlight/api';
+import type { App, DataViewSource, PropertyType } from '@reedlight/api';
 import type { Base, Group, ViewSpec } from './base';
 import type { CellEditor } from './cell-editor';
 import type { FilterEditor } from './filter-editor';
@@ -19,6 +19,8 @@ export interface BodyContext {
 	/** Where its settings come from and go. */
 	readonly source: BaseSource;
 	readonly opts: BodyOptions;
+	/** Where its rows come from (the trove's notes, or another plugin's), and what changes them. */
+	readonly rows: DataViewSource;
 	/** Its body. */
 	readonly contentEl: HTMLElement;
 	/** Its settings as read, or null when its file cannot be read. */
@@ -53,9 +55,9 @@ export interface BodyContext {
 	showView(i: number): void;
 	groupLabel(v: unknown): string;
 	kindOf(pid: string, v: unknown): PropertyType;
-	openNote(path: string, newTab: boolean): Promise<void>;
+	openNote(id: string, newTab: boolean): Promise<void>;
 	addFilter(f: string): Promise<void>;
-	moveCard(path: string, key: string, from: Group, to: Group): Promise<void>;
+	moveCard(id: string, key: string, from: Group, to: Group): Promise<void>;
 	// Parts not in files of their own yet (SPLIT_PLAN.md steps 19 to 23).
 	properties(): { key: string; type: PropertyType; count: number }[];
 	propertiesByKind(): PropertyKind[];

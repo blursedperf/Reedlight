@@ -45,32 +45,34 @@ export function toolbar(ctx: BodyContext, el: HTMLElement, result: Result): void
 			show(ctx, menu, pick);
 		});
 	}
+	const { one, many } = ctx.rows.noun;
+	const notes = !ctx.rows.add;
 	const filters = filterList(ctx.view);
-	const f = button(ctx, bar, 'Filter', 'filter', 'Show only some notes: by a property, a folder, a tag or a link', 'filter', () => ctx.filters.toggleFilters());
+	const f = button(ctx, bar, 'Filter', 'filter', notes ? 'Show only some notes: by a property, a folder, a tag or a link' : `Show only some ${many}: by a property or a folder`, 'filter', () => ctx.filters.toggleFilters());
 	f.setAttribute('aria-expanded', String(ctx.popover === 'filter'));
 	// How many filters: a badge, which stays when a narrow pane shows the buttons as icons.
 	if (filters.length) { f.addClass('is-on'); f.createSpan({ cls: 'database-tool-badge', text: String(filters.length) }); }
 	const by = ctx.view.groupBy?.property;
-	const g = button(ctx, bar, by ? `Group · ${propertyName(ctx.base!, by)}` : 'Group', 'rows-3', by ? `Grouped by ${propertyName(ctx.base!, by)}: change or stop grouping` : 'Group the notes by a property’s value, or by folder', 'group', (b) => groupMenu(ctx, b));
+	const g = button(ctx, bar, by ? `Group · ${propertyName(ctx.base!, by)}` : 'Group', 'rows-3', by ? `Grouped by ${propertyName(ctx.base!, by)}: change or stop grouping` : `Group the ${many} by a property’s value, or by folder`, 'group', (b) => groupMenu(ctx, b));
 	g.toggleClass('is-on', !!by);
 	const sorts = ctx.view.sort ?? [];
 	const first = sorts[0];
 	const s = button(ctx, bar, first ? `Sort · ${propertyName(ctx.base!, first.property)}` : 'Sort', 'arrow-up-down',
-		sorts.length ? `Sorted by ${sorts.map((x) => propertyName(ctx.base!, x.property)).join(', then ')}: change the order` : 'Sort the notes by a property, then by others', 'sort', () => toggleSorts(ctx));
+		sorts.length ? `Sorted by ${sorts.map((x) => propertyName(ctx.base!, x.property)).join(', then ')}: change the order` : `Sort the ${many} by a property, then by others`, 'sort', () => toggleSorts(ctx));
 	s.toggleClass('is-on', sorts.length > 0);
 	s.setAttribute('aria-expanded', String(ctx.popover === 'sort'));
 	if (sorts.length > 1) s.createSpan({ cls: 'database-tool-badge', text: String(sorts.length) });
 	const board = layoutOf(ctx.view) === 'kanban';
 	button(ctx, bar, board ? 'Fields' : 'Columns', 'columns-3', board ? 'Choose the properties shown on the cards' : 'Choose the properties shown as columns', 'columns', (b) => columnMenu(ctx, b, result.columns));
-	button(ctx, bar, board ? 'Kanban' : 'Table', board ? 'square-kanban' : 'table-2', 'Show the notes as a table or as cards on a kanban board; lines in a cell; how many notes', 'layout', (b) => layoutMenu(ctx, b, result.columns));
+	button(ctx, bar, board ? 'Kanban' : 'Table', board ? 'square-kanban' : 'table-2', `Show the ${many} as a table or as cards on a kanban board; lines in a cell; how many ${many}`, 'layout', (b) => layoutMenu(ctx, b, result.columns));
 	// With a limit below the number found: "10 of 42".
 	const limited = typeof ctx.view.limit === 'number' && ctx.view.limit > 0 && ctx.view.limit < result.total ? ctx.view.limit : null;
-	const shown = `${limited === null ? '' : `${limited.toLocaleString()} of `}${result.total === 1 ? '1 note' : `${result.total.toLocaleString()} notes`}`;
+	const shown = `${limited === null ? '' : `${limited.toLocaleString()} of `}${result.total === 1 ? `1 ${one}` : `${result.total.toLocaleString()} ${many}`}`;
 	// The number, then its word: kept in a narrow pane too, where a bare number beside icons says nothing.
 	const count = bar.createDiv({ cls: 'toolbar-text database-count', attr: { 'aria-live': 'polite', 'aria-label': shown } });
 	count.createSpan({ text: limited === null ? result.total.toLocaleString() : `${limited.toLocaleString()} of ${result.total.toLocaleString()}` });
-	count.createSpan({ cls: 'database-count-word', text: result.total === 1 ? ' note' : ' notes' });
-	button(ctx, bar, 'New', 'plus', 'Add a note to this database: name it, then fill in its properties here', 'new-note', () => ctx.newNote(result.columns));
+	count.createSpan({ cls: 'database-count-word', text: result.total === 1 ? ` ${one}` : ` ${many}` });
+	button(ctx, bar, 'New', 'plus', notes ? 'Add a note to this database: name it, then fill in its properties here' : `Add a ${one}`, 'new-note', () => ctx.newNote(result.columns));
 	if (ctx.opts.open) button(ctx, bar, '', 'external-link', `Open ${ctx.source.name} in a pane`, 'open', () => ctx.opts.open!());
 	toolbarKeys(ctx, bar);
 	ctx.filters.filterEditor(el);

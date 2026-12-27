@@ -1,26 +1,21 @@
 /** Editing a database's cells: a field for a value or a list, written to the note's properties, and undo. */
-import { InputSuggest, Notice, type PropertyType, propertyType } from '@reedlight/api';
+import { InputSuggest, Menu, Notice, type PropertyType, type UndoChange, propertyType } from '@reedlight/api';
 import { linesOf, propertyId, propertyName } from './base';
 import type { BodyContext } from './body-context';
 import { isEmpty, text } from './expr';
-import { propertyValues, troveRows } from './rows';
+import { show } from './menus';
+import { propertyValues } from './rows';
 import { focusCell, linkText } from './table';
 
 export class CellEditor {
 	/** Undo for changes made in the table (Mod+Z in the table), newest last. */
-	private undo: { path: string; key: string; had: boolean; value: unknown }[] = [];
+	private undo: NonNullable<UndoChange>[] = [];
 
 	constructor(private readonly ctx: BodyContext) {}
 
-	/** A note's property as it is now, from the metadata cache. */
-	current(path: string, key: string): unknown {
-		const f = this.ctx.app.vault.getFileByPath(path);
-		return f ? this.ctx.app.metadataCache.getFileCache(f)?.frontmatter?.[key] ?? null : null;
-	}
-
 	/** The kind a property is edited as: as chosen for it, else as its value (or the trove's use of it) looks. */
-	editKind(path: string, key: string, v: unknown = this.current(path, key)): PropertyType {
-		const chosen = this.ctx.app.metadataCache.getPropertyKind(key);
+	editKind(id: string, key: string, v: unknown = this.ctx.rows.current(id, key)): PropertyType {
+		const chosen = this.ctx.rows.kind(key);
 		if (chosen) return chosen;
 		if (!isEmpty(v)) return propertyType(v);
 		return this.ctx.properties().find((p) => p.key === key)?.type ?? 'text';
@@ -29,21 +24,24 @@ export class CellEditor {
 	/** Edit a cell's value in a field in place: Enter or Tab keeps it (Tab moves on), Esc puts it back. */
 	edit(td: HTMLElement, typed?: string): void {
 		const tr = td.parentElement!;
-		const path = tr.dataset.path!;
+		const id = tr.dataset.row!;
 		const pid = propertyId(td.dataset.col!);
 		if (!pid.startsWith('note.')) return;
 		const key = pid.slice(5);
-		const value = this.current(path, key);
-		const kind = this.editKind(path, key, value);
-		if (kind === 'checkbox') { void this.write(path, key, value !== true); return; }
-		if (kind === 'list') { this.editList(td, path, key, value, typed); return; }
+		if (!this.ctx.rows.editable(key)) return;
+		const value = this.ctx.rows.current(id, key);
+		const values = this.ctx.rows.values?.(key);
+		if (values) { this.choose(td, id, key, value, values); return; }
+		const kind = this.editKind(id, key, value);
+		if (kind === 'checkbox') { void this.write(id, key, value !== true); return; }
+		if (kind === 'list') { this.editList(td, id, key, value, typed); return; }
 		this.ctx.editing = true;
 		// Text shown on more than one line is edited as it is shown: wrapped, the field growing with it.
 		const wraps = kind === 'text' && linesOf(this.ctx.view) !== 1;
 		const height = td.getBoundingClientRect().height;
 		td.empty();
 		td.addClass('is-editing');
-		const label = `${propertyName(this.ctx.base!, td.dataset.col!)} for ${tr.querySelector('.database-note')?.textContent ?? path}`;
+		const label = `${propertyName(this.ctx.base!, td.dataset.col!)} for ${tr.querySelector('.database-note')?.textContent ?? id}`;
 		const input: HTMLInputElement | HTMLTextAreaElement = wraps
 			? td.createEl('textarea', { cls: 'database-input is-wrapped', attr: { 'aria-label': label, spellcheck: 'false', rows: '1' } })
 			: td.createEl('input', { cls: 'database-input', type: kind === 'number' ? 'number' : kind === 'date' ? 'date' : 'text', attr: { 'aria-label': label, spellcheck: 'false' } });
@@ -70,7 +68,7 @@ export class CellEditor {
 				} else next = raw === '' ? null : raw;
 			}
 			closed = true;
-			await this.finishEdit(td, path, key, keep && JSON.stringify(next) !== JSON.stringify(value ?? null), next, move);
+			await this.finishEdit(td, id, key, keep && JSON.stringify(next) !== JSON.stringify(value ?? null), next, move);
 		};
 		(input as HTMLElement).addEventListener('keydown', (e) => {
 			e.stopPropagation();
@@ -88,7 +86,7 @@ export class CellEditor {
 	 * one the trove already uses from the suggestions, Backspace in the empty field removes the last chip, × removes
 	 * any. Enter in the empty field (or Tab, or leaving it) keeps the list; Esc puts it back as it was.
 	 */
-	private editList(td: HTMLElement, path: string, key: string, value: unknown, typed?: string): void {
+	private editList(td: HTMLElement, id: string, key: string, value: unknown, typed?: string): void {
 		const original = (Array.isArray(value) ? value : isEmpty(value) ? [] : [value]).map(text);
 		let items = [...original];
 		this.ctx.editing = true;
@@ -98,7 +96,7 @@ export class CellEditor {
 		const input = createEl('input', {
 			cls: 'metadata-chip-input database-chip-input',
 			type: 'text',
-			attr: { 'aria-label': `Add to ${key} for ${td.parentElement!.querySelector('.database-note')?.textContent ?? path}`, spellcheck: 'false' },
+			attr: { 'aria-label': `Add to ${key} for ${td.parentElement!.querySelector('.database-note')?.textContent ?? id}`, spellcheck: 'false' },
 		});
 		const draw = () => {
 			chips.querySelectorAll('.metadata-chip').forEach((c) => c.remove());
@@ -122,7 +120,7 @@ export class CellEditor {
 		};
 		const suggestions = () => {
 			const have = new Set(items.map((i) => i.toLowerCase()));
-			return propertyValues(troveRows(this.ctx.app), key).map((v) => v.label).filter((l) => !have.has(l.toLowerCase()));
+			return propertyValues(this.ctx.rows.rows(), key).map((v) => v.label).filter((l) => !have.has(l.toLowerCase()));
 		};
 		const suggest = new InputSuggest(input, { source: suggestions, onChoose: () => { add(); suggest.refresh(); }, cls: 'mod-property-suggest', anchor: td });
 		let closed = false;
@@ -131,7 +129,7 @@ export class CellEditor {
 			closed = true;
 			if (keep) add();
 			suggest.close();
-			await this.finishEdit(td, path, key, keep && JSON.stringify(items) !== JSON.stringify(original), items, move);
+			await this.finishEdit(td, id, key, keep && JSON.stringify(items) !== JSON.stringify(original), items, move);
 		};
 		input.addEventListener('keydown', (e) => {
 			e.stopPropagation();
@@ -149,54 +147,57 @@ export class CellEditor {
 		input.focus();
 	}
 
-	/** Set a note's property (only it: the rest of the note's YAML is kept as written), remembering it for undo. */
-	async write(path: string, key: string, value: unknown, remember = true): Promise<void> {
-		const f = this.ctx.app.vault.getFileByPath(path);
-		if (!f) return;
-		const before = this.ctx.app.metadataCache.getFileCache(f)?.frontmatter ?? {};
-		const had = Object.prototype.hasOwnProperty.call(before, key);
-		const old = before[key];
-		try {
-			await this.ctx.app.fileManager.processFrontMatter(f, (fm: Record<string, unknown>) => {
-				if (value === undefined) delete fm[key]; else fm[key] = value;
-			});
-			if (remember) {
-				this.undo.push({ path, key, had, value: old });
-				if (this.undo.length > 100) this.undo.shift();
-			}
-		} catch (e) {
-			new Notice(`${f.basename} was not changed: ${(e as Error).message}`);
-		}
+	/** A property with a few set values: chosen from a menu under its cell. */
+	private choose(td: HTMLElement, id: string, key: string, value: unknown, values: readonly string[]): void {
+		const menu = new Menu();
+		for (const v of values) menu.addItem((i) => i.setTitle(v).setChecked(text(value) === v).onClick(() => { if (text(value) !== v) void this.finishEdit(td, id, key, true, v); }));
+		show(this.ctx, menu, td);
+	}
+
+	/** Set a row's property, remembering it for undo. */
+	async write(id: string, key: string, value: unknown): Promise<void> {
+		this.remember(await this.ctx.rows.write(id, key, value));
+	}
+
+	/** Tick a row off (or what its box does), remembering it for undo. */
+	async toggle(id: string): Promise<void> {
+		this.remember(await this.ctx.rows.toggle?.(id) ?? null);
+	}
+
+	private remember(undo: UndoChange): void {
+		if (!undo) return;
+		this.undo.push(undo);
+		if (this.undo.length > 100) this.undo.shift();
 	}
 
 	/** Put back the last change made in the table. */
 	async undoLast(): Promise<void> {
 		const u = this.undo.pop();
 		if (!u) { new Notice('Nothing to undo in this database.'); return; }
-		await this.write(u.path, u.key, u.had ? u.value : undefined, false);
+		await u();
 	}
 
 	/**
 	 * The end of editing a cell, kept or not: `next` written when it `changed`, the table drawn again, and the
 	 * keyboard on the cell, or on the one `move` along its row (Tab, Shift+Tab).
 	 */
-	private async finishEdit(td: HTMLElement, path: string, key: string, changed: boolean, next: unknown, move?: 1 | -1): Promise<void> {
+	private async finishEdit(td: HTMLElement, id: string, key: string, changed: boolean, next: unknown, move?: 1 | -1): Promise<void> {
 		this.ctx.editing = false;
 		const focusKey = td.dataset.focusKey!;
 		const col = td.dataset.col!;
 		this.ctx.activeKey = focusKey;
-		if (changed) await this.write(path, key, next);
+		if (changed) await this.write(id, key, next);
 		this.ctx.render();
-		const cell = this.findCell(focusKey, path, col);
+		const cell = this.findCell(focusKey, id, col);
 		if (move && cell) {
 			const cells = [...cell.parentElement!.querySelectorAll<HTMLElement>('td')];
 			focusCell(this.ctx, cells[cells.indexOf(cell) + move] ?? cell);
 		} else focusCell(this.ctx, cell);
 	}
 
-	/** A cell by its key, or, when its note moved to another group, the same note's cell in the same column. */
-	private findCell(key: string, path: string, col: string): HTMLElement | null {
+	/** A cell by its key, or, when its row moved to another group, the same row's cell in the same column. */
+	private findCell(key: string, id: string, col: string): HTMLElement | null {
 		return this.ctx.find(`[data-focus-key="${CSS.escape(key)}"]`)
-			?? this.ctx.contentEl.querySelector<HTMLElement>(`tr[data-path="${CSS.escape(path)}"] td[data-col="${CSS.escape(col)}"]`);
+			?? this.ctx.contentEl.querySelector<HTMLElement>(`tr[data-row="${CSS.escape(id)}"] td[data-col="${CSS.escape(col)}"]`);
 	}
 }
