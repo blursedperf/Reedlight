@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.13.0
+
 - **Every task in a tab, as a list or a board.** Open it with **Open in tab** in the Tasks plank, `/tasks` in a note, or
   ⌥⌘K (Ctrl+Alt+K on Windows and Linux). **List** groups open tasks by when they are due; **Board** has a column each for To
   do, Under way, Done and Cancelled, and dragging a card (or ⌥← ⌥→) changes the task's box in its note. Due dates and
