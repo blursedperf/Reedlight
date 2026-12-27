@@ -192,10 +192,11 @@ export function cell(ctx: BodyContext, td: HTMLElement, r: Row, col: string): vo
 			box.addClass('database-box');
 			box.addEventListener('mousedown', (e) => e.preventDefault());
 			box.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); void ctx.cells.toggle(id); });
-			td.addClass('has-box');
-			td.appendChild(box);
 		}
-		const b = td.createEl('button', { cls: 'database-note', text: r.name, attr: { type: 'button', tabindex: '-1', title: `Open ${r.path} in a new tab (${MOD}click or ${MOD}Enter for this tab)` } });
+		// The box and the name side by side.
+		const into = box ? td.createDiv({ cls: 'database-named' }) : td;
+		if (box) into.appendChild(box);
+		const b = into.createEl('button', { cls: 'database-note', text: r.name, attr: { type: 'button', tabindex: '-1', title: `Open ${r.path} in a new tab (${MOD}click or ${MOD}Enter for this tab)` } });
 		b.addEventListener('click', (e) => void ctx.openNote(id, !(e.metaKey || e.ctrlKey)));
 		b.addEventListener('auxclick', (e) => { if (e.button === 1) void ctx.openNote(id, true); });
 		return;
@@ -214,6 +215,7 @@ export function cell(ctx: BodyContext, td: HTMLElement, r: Row, col: string): vo
 		return;
 	}
 	if (isEmpty(v)) return;
+	if (pid.startsWith('note.') && v === ctx.rows.usual?.(pid.slice(5))) td.addClass('is-usual');
 	if (v instanceof Date) { td.createSpan({ cls: 'database-date', text: v.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }) }); return; }
 	switch (kind) {
 		case 'list': {
@@ -225,7 +227,11 @@ export function cell(ctx: BodyContext, td: HTMLElement, r: Row, col: string): vo
 		case 'checkbox':
 			if (v === true) setIcon(td.createSpan({ cls: 'database-check', attr: { 'aria-label': 'Yes', role: 'img' } }), 'check');
 			return;
-		case 'date': td.createSpan({ cls: 'database-date', text: formatPropertyDate(v) }); return;
+		case 'date': {
+			const label = pid.startsWith('note.') ? ctx.rows.dateLabel?.(pid.slice(5), text(v)) : null;
+			td.createSpan({ cls: 'database-date', text: label ?? formatPropertyDate(v), attr: label ? { title: formatPropertyDate(v) } : {} });
+			return;
+		}
 		// In a span, which is cut short after the view's lines.
 		default: td.createSpan({ cls: 'database-text', text: pid === 'file.size' ? `${Math.max(1, Math.round(Number(v) / 1024))} KB` : linkText(text(v)) });
 	}

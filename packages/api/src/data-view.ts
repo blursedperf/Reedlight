@@ -44,6 +44,10 @@ export interface DataViewSource {
 	kind(key: string): PropertyType | null;
 	/** Every value a property can have, in order, when it is one of a few: it is then chosen from a menu. */
 	values?(key: string): readonly string[] | null;
+	/** The value of a property not worth pointing out ("Normal"): faint in a table, left off cards. */
+	usual?(key: string): unknown;
+	/** A date in other words ("Tomorrow"), the date itself then being its tooltip; null for the date. */
+	dateLabel?(key: string, date: string): string | null;
 	/** Whether a property's cells can be edited. */
 	editable(key: string): boolean;
 	/** Whether a card can be moved between a board's columns for a property; as `editable` if not given. */

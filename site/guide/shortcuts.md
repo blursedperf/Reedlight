@@ -83,3 +83,4 @@ Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings i
 | **Space** | Show the answer |
 | **1** **2** **3** **4** | Again, Hard, Good, Easy (Space is Good) |
 | **Space** in the Tasks plank | Check a task off |
+| **⌥⌘K** (**Ctrl+Alt+K** on Windows and Linux) | Open every task in a tab, as a list or a board |

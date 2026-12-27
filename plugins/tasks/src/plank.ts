@@ -78,6 +78,7 @@ function render(plugin: TasksPlugin, state: PlankState, el: HTMLElement, ui: Jet
 			...folders.map((f) => ({ title: f, icon: state.folder === f ? "check" : undefined, run: () => { state.folder = f; state.expanded.clear(); redraw(); } })),
 		]), { cls: `jetty-chip${state.folder ? " is-active" : ""}` });
 	}
+	ui.row(bar, "Open in tab", () => { ui.close(); void plugin.openTab(); }, { cls: "jetty-chip" });
 	ui.row(bar, "+ Add task", () => { ui.close(); plugin.openAddTask(); }, { cls: "jetty-chip" });
 
 	if (!plugin.index.isReady) { ui.empty(el, "Collecting tasks…"); return; }

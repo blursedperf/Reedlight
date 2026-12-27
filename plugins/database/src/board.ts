@@ -99,7 +99,7 @@ function card(ctx: BodyContext, parent: HTMLElement, r: Row, col: Group, columns
 	for (const c of fields) {
 		let v: unknown;
 		try { v = valueOf(ctx.base!, r, c); } catch { v = null; }
-		if (isEmpty(v) || v === false) continue;
+		if (isEmpty(v) || v === false || (c.startsWith('note.') && v === ctx.rows.usual?.(c.slice(5)))) continue;
 		const field = card.createDiv({ cls: 'database-card-field' });
 		field.createSpan({ cls: 'database-card-label', text: propertyName(ctx.base!, c) });
 		cell(ctx, field.createDiv({ cls: 'database-card-value', attr: { 'data-col': c } }), r, c);

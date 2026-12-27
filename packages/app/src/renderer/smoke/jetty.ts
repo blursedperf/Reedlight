@@ -5,6 +5,7 @@ import { focusRow, input, jettyKit, rowsText, titles, type } from './jetty-kit';
 import { databaseChecks } from './database';
 import { studyCitationAndPlannerChecks, tasksAndOutlineChecks } from './jetty-plugins';
 import { plankChecks } from './planks';
+import { tasksTabChecks } from './tasks-tab';
 
 /** The Jetty, used only from the keyboard (Phase 2 of docs/jetty/PLAN.md). */
 export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
@@ -24,6 +25,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 	});
 	await tasksAndOutlineChecks(app, check);
 	await databaseChecks(app, check);
+	await tasksTabChecks(app, check);
 	await studyCitationAndPlannerChecks(app, check);
 	await check('jetty: right-click a row or a result for its actions', async () => {
 		const problems: string[] = [];

@@ -22,6 +22,8 @@ export interface TasksSettings {
 	inlineTrigger: string;
 	/** Due date and priority items in the editor's right-click menu on task lines. */
 	editorMenu: boolean;
+	/** The Tasks tab's views, filters, sorts and columns, as a database's YAML ("": as they come). */
+	tabLayout: string;
 }
 
 export const DEFAULT_SETTINGS: TasksSettings = {
@@ -35,6 +37,7 @@ export const DEFAULT_SETTINGS: TasksSettings = {
 	inlineSuggest: true,
 	inlineTrigger: "@",
 	editorMenu: true,
+	tabLayout: "",
 };
 
 export const SORT_OPTIONS: Record<SortMode, string> = {
@@ -93,6 +96,10 @@ export class TasksSettingTab extends PluginSettingTab {
 			.addDropdown((d) => d.addOptions(SORT_OPTIONS).setValue(s.defaultSort).onChange((v) => void this.set("defaultSort", v as SortMode)));
 		new Setting(el).setName("Default grouping").setDesc("How tasks are grouped when Reedlight starts.")
 			.addDropdown((d) => d.addOptions(GROUP_OPTIONS).setValue(s.defaultGroup).onChange((v) => void this.set("defaultGroup", v as GroupMode)));
+		new Setting(el).setName("Tasks tab").setHeading();
+		new Setting(el).setName("Views, filters and columns").setDesc("Put the Tasks tab's list and board back as they first came.")
+			.addButton((b) => b.setButtonText("Reset").onClick(() => void this.set("tabLayout", "").then(() => this.plugin.redrawTabs())));
+		new Setting(el).setName("Status bar").setHeading();
 		new Setting(el).setName("Show due counts in the status bar").setDesc("Overdue and due-today counts at the bottom of the window. Click them to open the Tasks plank.")
 			.addToggle((t) => t.setValue(s.showStatusBar).onChange((v) => void this.set("showStatusBar", v)));
 	}

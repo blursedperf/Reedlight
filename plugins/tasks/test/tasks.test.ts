@@ -217,3 +217,33 @@ console.log("All Tasks tests passed!");
 	assert.strictEqual(plainText("**Moot** `code` [web](https://x.y) snake_case_word"), "Moot code web snake_case_word");
 	console.log("Plank text tests passed.");
 }
+
+// The Tasks tab: states, which task is which, and what a view sees of one.
+{
+	const { setStateLine } = require("../src/task") as typeof import("../src/task");
+	const { matchIds } = require("../src/row-ids") as typeof import("../src/row-ids");
+	const { isCurrent, taskProps } = require("../src/rows") as typeof import("../src/rows");
+	const today = "2026-11-13";
+	assert.strictEqual(setStateLine("- [ ] Read", "x", today, true, "emoji"), "- [x] Read ✅ 2026-11-13");
+	assert.strictEqual(setStateLine("- [ ] Read", "x", today, true, "dataview"), "- [x] Read [completion:: 2026-11-13]");
+	assert.strictEqual(setStateLine("- [ ] Read", "x", today, false, "emoji"), "- [x] Read");
+	assert.strictEqual(setStateLine("- [x] Read ✅ 2026-11-01", "/", today, true, "emoji"), "- [/] Read", "no longer done: no date");
+	assert.strictEqual(setStateLine("- [/] Read 📅 2026-11-20", "-", today, true, "emoji"), "- [-] Read 📅 2026-11-20", "cancelled is not done");
+	assert.strictEqual(setStateLine("Not a task", "x", today, true, "emoji"), "Not a task");
+
+	let n = 0;
+	const ids = (known: Parameters<typeof matchIds>[0], next: [number, string][], path = "a.md") => matchIds(known, next.map(([line, raw]) => ({ path, line, raw })), () => `new${++n}`);
+	const known = [{ id: "one", path: "a.md", line: 0, raw: "- [ ] Same" }, { id: "two", path: "a.md", line: 1, raw: "- [ ] Same" }, { id: "three", path: "a.md", line: 2, raw: "- [ ] Third" }];
+	assert.deepStrictEqual(ids(known, [[0, "- [ ] Same"], [1, "- [x] Same"], [2, "- [ ] Third"]]), ["one", "two", "three"], "ticked, it is the same task");
+	assert.deepStrictEqual(ids(known, [[0, "- [ ] New"], [1, "- [ ] Same"], [2, "- [ ] Same"], [3, "- [ ] Third"]]), ["new1", "two", "one", "three"], "a line added above: each still has an id of its own");
+	assert.deepStrictEqual(ids(known, [[2, "- [ ] Third"]]), ["three"], "others taken out");
+	assert.deepStrictEqual(ids(known, [[0, "- [ ] Same"]], "b.md"), ["new2"], "another note");
+
+	assert.ok(isCurrent(T("- [/] Under way"), today));
+	assert.ok(isCurrent(T("- [x] Done ✅ 2026-10-30"), today), "14 days ago");
+	assert.ok(!isCurrent(T("- [x] Done ✅ 2026-10-29"), today));
+	assert.ok(!isCurrent(T("- [x] Done"), today) && !isCurrent(T("- [-] Dropped"), today), "no date");
+	const p = taskProps(T("- [ ] Brief 📅 2026-11-14 ⏫ #torts"), today, 0);
+	assert.deepStrictEqual([p.Status, p.When, p.Due, p.Priority, p.Tags, p.Note], ["To do", "Tomorrow", "2026-11-14", "High", ["torts"], "Torts"]);
+	console.log("Tasks tab tests passed.");
+}
