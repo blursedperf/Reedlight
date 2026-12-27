@@ -7,22 +7,13 @@
  *   topics.contains("duty")          !file.hasTag("draft")       year >= 1990 && court == "HCA"
  */
 
-/** What an expression sees of one note. */
-export interface Row {
-	path: string;
-	name: string;
-	/** The folder's path, "" at the top of the trove. */
-	folder: string;
-	ext: string;
-	mtime: number;
-	ctime: number;
-	size: number;
-	/** Tags in the text and the properties, without "#". */
-	tags: string[];
-	/** Link targets as written. */
-	links: string[];
-	props: Record<string, unknown>;
-}
+import type { DataRow } from '@reedlight/api';
+
+/** What an expression sees of one note (or another source's row). */
+export type Row = DataRow;
+
+/** What tells a row from the others: a note's path, or the id its source gives it. */
+export function rowId(r: Row): string { return r.id ?? r.path; }
 
 export class ExprError extends Error {
 	constructor(message: string, readonly at: number) { super(message); }

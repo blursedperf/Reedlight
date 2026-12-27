@@ -160,11 +160,21 @@ export function problem(base: Base, view: ViewSpec): string | undefined {
 	return undefined;
 }
 
+/** The order a property's values go in, when they are a few set ones ("High" before "Low"); null for any other. */
+export type ValueOrder = (id: string) => readonly string[] | null | undefined;
+
+/** Which of two values goes first: by their place among `values`, if those are given, else by the values themselves. */
+export function compareValues(values: readonly string[] | null | undefined, a: unknown, b: unknown): number {
+	const place = (v: unknown) => { const i = values?.indexOf(text(v)) ?? -1; return i === -1 ? Infinity : i; };
+	const pa = place(a), pb = place(b);
+	return pa === pb ? compare(a, b) : pa < pb ? -1 : 1;
+}
+
 /**
  * The view's notes: filtered (the base's filters and the view's), sorted, grouped, and the columns to show.
  * Columns not chosen are Name and the properties the notes found use most.
  */
-export function run(base: Base, view: ViewSpec, rows: Row[]): Result {
+export function run(base: Base, view: ViewSpec, rows: Row[], order?: ValueOrder): Result {
 	const formulas = base.formulas ?? {};
 	let error = problem(base, view);
 	const safe = (f: Filter | undefined) => (row: Row) => {
@@ -182,7 +192,7 @@ export function run(base: Base, view: ViewSpec, rows: Row[]): Result {
 			const vb = value(b, s.property);
 			// Notes without a value go last whichever way the column is sorted.
 			if (isEmpty(va) !== isEmpty(vb)) return isEmpty(va) ? 1 : -1;
-			const c = compare(va, vb);
+			const c = compareValues(order?.(propertyId(s.property)), va, vb);
 			if (c) return s.direction === 'DESC' ? -c : c;
 		}
 		return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
@@ -210,7 +220,7 @@ export function run(base: Base, view: ViewSpec, rows: Row[]): Result {
 		const dir = view.groupBy.direction === 'DESC' ? -1 : 1;
 		groups = [...map.values()].sort((a, b) => {
 			if ((a.key === null) !== (b.key === null)) return a.key === null ? 1 : -1;
-			return dir * compare(a.key, b.key);
+			return dir * compareValues(order?.(propertyId(by)), a.key, b.key);
 		});
 	} else groups = [{ key: null, label: '', rows: found }];
 	return { columns, groups, total, ...(error ? { error } : {}) };
@@ -358,7 +368,7 @@ export function withLayout(view: ViewSpec, layout: Layout, pick: () => string | 
 }
 
 /** A board's columns: the view's groups, and an empty one for each other value `known` (from other notes), in order. */
-export function boardColumns(view: ViewSpec, groups: Group[], known: unknown[]): Group[] {
+export function boardColumns(view: ViewSpec, groups: Group[], known: unknown[], values?: readonly string[] | null): Group[] {
 	if (!view.groupBy?.property) return groups;
 	const have = new Set(groups.map((g) => g.label.toLowerCase()));
 	const extra: Group[] = [];
@@ -372,7 +382,7 @@ export function boardColumns(view: ViewSpec, groups: Group[], known: unknown[]):
 	const dir = view.groupBy.direction === 'DESC' ? -1 : 1;
 	return [...groups, ...extra].sort((a, b) => {
 		if ((a.key === null) !== (b.key === null)) return a.key === null ? 1 : -1;
-		return dir * compare(a.key, b.key);
+		return dir * compareValues(values, a.key, b.key);
 	});
 }
 

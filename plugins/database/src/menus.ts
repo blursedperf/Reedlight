@@ -1,12 +1,12 @@
 /** The database's menus (Group, Columns, Layout, a heading's), and a list to choose one thing from. */
 import { type App, FuzzySuggestModal, Menu, type PropertyType } from '@reedlight/api';
 import {
-	type Layout, FILE_PROPERTIES, columnSizes, layoutOf, linesOf, moveColumn, propertyId, propertyName, setColumnSize, valueFilter, withLayout, withLimit, withLines,
+	type Layout, columnSizes, layoutOf, linesOf, moveColumn, propertyId, propertyName, setColumnSize, valueFilter, withLayout, withLimit, withLines,
 } from './base';
 import type { BodyContext } from './body-context';
 import { focusHeading, resizeBy } from './columns';
 import { ALT } from './keys';
-import { propertyValues, troveRows } from './rows';
+import { propertyValues } from './rows';
 
 /** A list to choose one thing from, typed to narrow it. */
 export class ChoiceModal<T> extends FuzzySuggestModal<T> {
@@ -27,7 +27,7 @@ function propertyItems(ctx: BodyContext, menu: Menu, checked: (id: string) => bo
 	}
 	if (!withFile) return;
 	menu.addItem((i) => i.setTitle('File').setIsLabel(true));
-	for (const id of FILE_PROPERTIES) menu.addItem((i) => i.setTitle(propertyName(ctx.base!, id)).setIcon('file').setChecked(checked(id)).onClick(() => choose(id)));
+	for (const id of ctx.rows.fileProperties) menu.addItem((i) => i.setTitle(propertyName(ctx.base!, id)).setIcon('file').setChecked(checked(id)).onClick(() => choose(id)));
 }
 
 export function show(_ctx: BodyContext, menu: Menu, at: HTMLElement | { x: number; y: number }): void {
@@ -36,7 +36,7 @@ export function show(_ctx: BodyContext, menu: Menu, at: HTMLElement | { x: numbe
 
 /** The values `key` has across the trove, most used first, and "is empty". */
 function chooseValue(ctx: BodyContext, key: string, type: PropertyType): void {
-	const values = propertyValues(troveRows(ctx.app), key);
+	const values = propertyValues(ctx.rows.rows(), key);
 	const choices: ({ value: unknown; count: number } | null)[] = [...values, null];
 	const label = (c: { value: unknown; count: number } | null) => (c === null ? `${key} is empty` : `${ctx.groupLabel(c.value)} (${c.count})`);
 	new ChoiceModal(ctx.app, `${key} is…`, choices, label, (c) => void ctx.addFilter(valueFilter(key, c?.value ?? null, type === 'list'))).open();
@@ -86,6 +86,7 @@ function boardProperty(ctx: BodyContext, columns: string[]): string | null {
 export function layoutMenu(ctx: BodyContext, at: HTMLElement, columns: string[]): void {
 	const menu = new Menu();
 	const now = layoutOf(ctx.view);
+	const { many } = ctx.rows.noun;
 	const set = (l: Layout) => { if (l !== now) { ctx.collapsed.clear(); void ctx.change(withLayout(ctx.view, l, () => boardProperty(ctx, columns))); } };
 	menu.addItem((i) => i.setTitle('Table').setIcon('table-2').setChecked(now === 'table').onClick(() => set('table')));
 	menu.addItem((i) => i.setTitle('Kanban').setIcon('square-kanban').setChecked(now === 'kanban').onClick(() => set('kanban')));
@@ -97,13 +98,13 @@ export function layoutMenu(ctx: BodyContext, at: HTMLElement, columns: string[])
 		menu.addItem((i) => i.setTitle(label).setChecked(lines === n).onClick(() => { if (lines !== n) void ctx.change(withLines(ctx.view, n)); }));
 	}
 	menu.addSeparator();
-	menu.addItem((i) => i.setTitle('Notes shown').setIsLabel(true));
+	menu.addItem((i) => i.setTitle(`${many[0]!.toUpperCase()}${many.slice(1)} shown`).setIsLabel(true));
 	const limit = typeof ctx.view.limit === 'number' && ctx.view.limit > 0 ? ctx.view.limit : null;
 	const choices: (number | null)[] = [null, 10, 25, 50, 100];
 	// A limit written in the file that is none of these is offered as it is.
 	if (limit !== null && !choices.includes(limit)) choices.push(limit);
 	for (const n of choices) {
-		menu.addItem((i) => i.setTitle(n === null ? 'All notes' : `First ${n}`).setChecked(limit === n).onClick(() => { if (limit !== n) void ctx.change(withLimit(ctx.view, n)); }));
+		menu.addItem((i) => i.setTitle(n === null ? `All ${many}` : `First ${n}`).setChecked(limit === n).onClick(() => { if (limit !== n) void ctx.change(withLimit(ctx.view, n)); }));
 	}
 	show(ctx, menu, at);
 }

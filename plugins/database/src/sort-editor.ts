@@ -1,6 +1,6 @@
 /** A database's Sort button and its sorts' rows: by what, which way, in what order. */
 import { setIcon } from '@reedlight/api';
-import { FILE_PROPERTIES, type Sort, propertyId, propertyName, withSorts } from './base';
+import { type Sort, propertyId, propertyName, withSorts } from './base';
 import type { BodyContext } from './body-context';
 import { closePopovers, popover } from './popover';
 
@@ -19,7 +19,7 @@ function addSortRow(ctx: BodyContext): void {
 	const used = new Set(sorts.map((x) => propertyId(x.property)));
 	const shown = (ctx.view.order ?? ['file.name']).map((c) => String(c));
 	const cols = [...shown.filter((c) => c !== 'file.name'), 'file.name'];
-	const next = cols.find((c) => !used.has(propertyId(c))) ?? FILE_PROPERTIES.find((c) => !used.has(c)) ?? 'file.name';
+	const next = cols.find((c) => !used.has(propertyId(c))) ?? ctx.rows.fileProperties.find((c) => !used.has(c)) ?? 'file.name';
 	ctx.popover = 'sort';
 	void ctx.change(withSorts(ctx.view, [...sorts, { property: next, direction: 'ASC' }])).then(() => {
 		ctx.find(`[data-focus-key="sort-${sorts.length}-prop"]`)?.focus();
@@ -88,7 +88,7 @@ function sortOptions(ctx: BodyContext, sel: HTMLSelectElement, current: string, 
 		for (const key of kind.keys) option(g, `note.${key}`, key);
 	}
 	const file = sel.createEl('optgroup', { attr: { label: 'File' } });
-	for (const id of FILE_PROPERTIES) option(file, id, propertyName(ctx.base!, id));
+	for (const id of ctx.rows.fileProperties) option(file, id, propertyName(ctx.base!, id));
 	const formulas = (ctx.view.order ?? []).map((c) => String(c)).filter((c) => c.startsWith('formula.'));
 	if (formulas.length) { const g = sel.createEl('optgroup', { attr: { label: 'Formulas' } }); for (const f of formulas) option(g, f, propertyName(ctx.base!, f)); }
 	// A property no note has any more (a sort written earlier) is still offered, as it is chosen.

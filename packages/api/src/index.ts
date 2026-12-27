@@ -10,6 +10,7 @@ export { installDomHelpers, type DomElementInfo } from './dom';
 export { Events, type EventRef } from './events';
 export { countWords, countableText, type WordCountFilter } from './word-count';
 export { pdfExportClaimed, type PdfExportClaim } from './pdf-export';
+export { createDataView, type DataRow, type DataView, type DataViewOptions, type DataViewSource, type UndoChange } from './data-view';
 export { expandEmbeds, pagePicture, type PagePicture } from './expand-embeds';
 export { builtinTemplates, type BuiltinTemplate } from './builtin-templates';
 export { Component } from './component';

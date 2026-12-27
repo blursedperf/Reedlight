@@ -3,7 +3,7 @@ import { formatPropertyDate, setIcon } from '@reedlight/api';
 import { type Result, addSort, columnSizes, nextSort, propertyId, propertyName, valueOf } from './base';
 import type { BodyContext } from './body-context';
 import { columnDrag, resizeBy, resizeHandle, sizeCell } from './columns';
-import { type Row, isEmpty, text } from './expr';
+import { type Row, isEmpty, rowId, text } from './expr';
 import { ALT, MOD } from './keys';
 import { headingMenu } from './menus';
 
@@ -85,9 +85,9 @@ export function table(ctx: BodyContext, parent: HTMLElement, result: Result): vo
 		}
 		for (const r of g.rows) {
 			if (drawn++ >= MAX_ROWS) break;
-			const tr = body.createEl('tr', { attr: { 'data-path': r.path } });
+			const tr = body.createEl('tr', { cls: r.cls, attr: { 'data-path': r.path, 'data-row': rowId(r) } });
 			for (const col of result.columns) {
-				const td = tr.createEl('td', { attr: { 'data-col': col, tabindex: '-1', 'data-focus-key': `cell:${g.label}:${r.path}:${col}` } });
+				const td = tr.createEl('td', { attr: { 'data-col': col, tabindex: '-1', 'data-focus-key': `cell:${g.label}:${rowId(r)}:${col}` } });
 				if (sizes[propertyId(col)]) sizeCell(td, sizes[propertyId(col)]!);
 				cell(ctx, td, r, col);
 			}
@@ -160,20 +160,21 @@ function cellKey(ctx: BodyContext, e: KeyboardEvent): void {
 		case 'End': e.preventDefault(); focusCell(ctx, mod ? [...ctx.contentEl.querySelectorAll<HTMLElement>('.database-table tbody tr:last-child td')].pop() : cells[cells.length - 1]); return;
 	}
 	if (pid === 'file.name') {
-		if (e.key === 'Enter') { e.preventDefault(); void ctx.openNote(tr.dataset.path!, !mod); }
+		if (e.key === 'Enter') { e.preventDefault(); void ctx.openNote(tr.dataset.row!, !mod); }
+		else if (e.key === ' ' && ctx.rows.toggle && !mod && !e.altKey) { e.preventDefault(); if (!e.repeat) void ctx.cells.toggle(tr.dataset.row!); }
 		return;
 	}
-	if (!pid.startsWith('note.') || mod || e.altKey) return;
-	const kind = ctx.cells.editKind(tr.dataset.path!, pid.slice(5));
+	if (!pid.startsWith('note.') || !ctx.rows.editable(pid.slice(5)) || mod || e.altKey) return;
+	const kind = ctx.cells.editKind(tr.dataset.row!, pid.slice(5));
 	if (kind === 'checkbox' && (e.key === ' ' || e.key === 'Enter')) {
 		e.preventDefault();
-		void ctx.cells.write(tr.dataset.path!, pid.slice(5), !ctx.cells.current(tr.dataset.path!, pid.slice(5)));
+		void ctx.cells.write(tr.dataset.row!, pid.slice(5), !ctx.rows.current(tr.dataset.row!, pid.slice(5)));
 	} else if (e.key === 'Enter' || e.key === 'F2') {
 		e.preventDefault();
 		ctx.cells.edit(td);
 	} else if (e.key === 'Delete' || e.key === 'Backspace') {
 		e.preventDefault();
-		void ctx.cells.write(tr.dataset.path!, pid.slice(5), kind === 'list' ? [] : kind === 'checkbox' ? false : null);
+		void ctx.cells.write(tr.dataset.row!, pid.slice(5), kind === 'list' ? [] : kind === 'checkbox' ? false : null);
 	} else if (e.key.length === 1 && kind !== 'checkbox' && kind !== 'date') {
 		// Typing on a cell starts editing it with what was typed, as in a spreadsheet.
 		e.preventDefault();
@@ -184,22 +185,32 @@ function cellKey(ctx: BodyContext, e: KeyboardEvent): void {
 export function cell(ctx: BodyContext, td: HTMLElement, r: Row, col: string): void {
 	const pid = propertyId(col);
 	if (pid === 'file.name') {
+		const id = rowId(r);
+		const box = ctx.rows.box?.(r);
+		if (box) {
+			// A click on the box is the box's own: the keyboard stays where it was.
+			box.addClass('database-box');
+			box.addEventListener('mousedown', (e) => e.preventDefault());
+			box.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); void ctx.cells.toggle(id); });
+			td.addClass('has-box');
+			td.appendChild(box);
+		}
 		const b = td.createEl('button', { cls: 'database-note', text: r.name, attr: { type: 'button', tabindex: '-1', title: `Open ${r.path} in a new tab (${MOD}click or ${MOD}Enter for this tab)` } });
-		b.addEventListener('click', (e) => void ctx.openNote(r.path, !(e.metaKey || e.ctrlKey)));
-		b.addEventListener('auxclick', (e) => { if (e.button === 1) void ctx.openNote(r.path, true); });
+		b.addEventListener('click', (e) => void ctx.openNote(id, !(e.metaKey || e.ctrlKey)));
+		b.addEventListener('auxclick', (e) => { if (e.button === 1) void ctx.openNote(id, true); });
 		return;
 	}
 	let v: unknown;
 	try { v = valueOf(ctx.base!, r, col); } catch { td.addClass('is-error'); td.setText('?'); return; }
-	const editable = pid.startsWith('note.');
+	const editable = pid.startsWith('note.') && ctx.rows.editable(pid.slice(5));
 	if (editable) td.addClass('is-editable');
-	const kind = editable ? ctx.cells.editKind(r.path, pid.slice(5), v) : isEmpty(v) ? 'text' : ctx.kindOf(pid, v);
+	const kind = editable ? ctx.cells.editKind(rowId(r), pid.slice(5), v) : isEmpty(v) ? 'text' : ctx.kindOf(pid, v);
 	td.addClass(`is-${kind}`);
 	if (kind === 'checkbox' && editable) {
 		// A real checkbox, ticked with a click (or Space on the cell).
 		const box = td.createEl('input', { type: 'checkbox', attr: { tabindex: '-1', 'aria-label': `${propertyName(ctx.base!, col)} for ${r.name}` } });
 		box.checked = v === true;
-		box.addEventListener('change', () => void ctx.cells.write(r.path, pid.slice(5), box.checked));
+		box.addEventListener('change', () => void ctx.cells.write(rowId(r), pid.slice(5), box.checked));
 		return;
 	}
 	if (isEmpty(v)) return;

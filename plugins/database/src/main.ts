@@ -34,6 +34,10 @@ export default class DatabasePlugin extends Plugin {
 			ctx.addChild(new DatabaseBody(this.app, box, this.blockSource(ctx.sourcePath, source, ctx.keepDrawn), { embedded: true }));
 		});
 
+		// Tables and boards of other plugins' rows (Tasks' tab).
+		this.registerDataViews((el, { name, rows, read, write, toolbar, viewName, onViewChange }) =>
+			new DatabaseBody(this.app, el, { name, read, write }, { rows, toolbar, viewName, onViewChange }));
+
 		// The Properties plank in the Jetty, drawn again as notes' properties change.
 		const state: PlankState = { expanded: new Set() };
 		this.registerJettyPlank(propertiesPlank({ app: this.app, databaseFor: (key) => this.databaseFor(key), open: (f, where) => this.open(f, where) }, state));

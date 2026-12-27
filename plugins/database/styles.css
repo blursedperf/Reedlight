@@ -262,3 +262,6 @@ body.is-touch .database-table td.is-checkbox input[type="checkbox"] { width: 18p
 	position: static; width: auto; max-width: none; min-width: 0; max-height: none; overflow: visible;
 	border: none; border-bottom: var(--border-width) solid var(--rl-border-subtle); border-radius: 0; box-shadow: none;
 }
+
+/* A box before a row's name (another plugin's rows: Tasks' checkboxes), on the name's first line. */
+.database-box { float: left; margin: 0.2em var(--space-2) 0 0; }

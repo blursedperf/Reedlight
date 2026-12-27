@@ -1,5 +1,5 @@
 import * as assert from 'node:assert';
-import { type Row, ExprError, parse, test } from '../src/expr';
+import { type Row, ExprError, parse, rowId, test } from '../src/expr';
 import { findBlock, replaceBlock } from '../src/blocks';
 import { type Base, addSort, linesOf, withLimit, withLines, boardColumns, columnSizes, layoutOf, movedValue, withLayout, describeFilter, moveColumn, setColumnSize, folderFilter, nextSort, readBase, run, toggleFilter, valueFilter, withSorts } from '../src/base';
 
@@ -192,6 +192,21 @@ it('keeps the lines in a cell and the notes shown', () => {
 	const r = run({ views: [v] }, withLimit(v, 10), rows);
 	assert.strictEqual(r.total, 12, 'the total counts every note found');
 	assert.strictEqual(r.groups.flatMap((g) => g.rows).length, 10, 'only the first ten are shown');
+});
+
+it('keeps set values in their own order, and rows of one note apart by id', () => {
+	const levels = ['High', 'Normal', 'Low'];
+	const order = (id: string) => (id === 'note.level' ? levels : null);
+	const task = (id: string, level: string | null) => ({ ...row('A.md', { level }), id, name: id });
+	const rows = [task('a', 'Low'), task('b', 'High'), task('c', null), task('d', 'Normal'), task('e', 'Odd')];
+	const names = (r: ReturnType<typeof run>) => r.groups.flatMap((g) => g.rows.map(rowId)).join('');
+	const view = { type: 'table', name: 'T', sort: [{ property: 'note.level', direction: 'ASC' as const }] };
+	assert.strictEqual(names(run({ views: [view] }, view, rows, order)), 'bdaec', 'as listed, others after, none last');
+	assert.strictEqual(names(run({ views: [view] }, view, rows)), 'badec', 'by the letters without an order');
+	const by = { type: 'kanban', name: 'B', groupBy: { property: 'level', direction: 'ASC' as const } };
+	const r = run({ views: [by] }, by, rows.slice(0, 2), order);
+	assert.deepStrictEqual(boardColumns(by, r.groups, levels, levels).map((c) => c.label), levels, 'a column for each, in order');
+	assert.strictEqual(rowId(row('B.md', {})), 'B.md', 'a note is its path');
 });
 
 console.log(`Database tests passed (${passed}).`);

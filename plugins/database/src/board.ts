@@ -2,8 +2,8 @@
 import { Menu } from '@reedlight/api';
 import { type Group, type Result, boardColumns, propertyId, propertyName, run, valueOf } from './base';
 import type { BodyContext } from './body-context';
-import { type Row, isEmpty } from './expr';
-import { propertyValues, troveRows } from './rows';
+import { type Row, isEmpty, rowId } from './expr';
+import { propertyValues } from './rows';
 import { groupMenu } from './menus';
 import { MAX_ROWS, cell } from './table';
 
@@ -22,11 +22,14 @@ export function board(ctx: BodyContext, parent: HTMLElement, result: Result): vo
 		return;
 	}
 	const pid = propertyId(by);
-	const key = pid.startsWith('note.') ? pid.slice(5) : null;
+	const own = pid.startsWith('note.') ? pid.slice(5) : null;
+	// The property a move changes; null when the cards cannot be moved (by folder, say).
+	const key = own && (ctx.rows.movable ?? ctx.rows.editable).call(ctx.rows, own) ? own : null;
+	const values = own ? ctx.rows.values?.(own) : null;
 	// Values this database's notes have (those this view's own filters hide too), so a card can go to any of them.
-	const own = key ? run(base, { type: 'table', name: '' }, troveRows(ctx.app)).groups[0]?.rows ?? [] : [];
-	const known = key ? propertyValues(own, key).map((v) => v.value) : [];
-	const columns = boardColumns(ctx.view, result.groups, known);
+	const known = values ?? (key ? propertyValues(run(base, { type: 'table', name: '' }, ctx.rows.rows()).groups[0]?.rows ?? [], key).map((v) => v.value) : []);
+	const columns = boardColumns(ctx.view, result.groups, [...known], values);
+	const takes = (col: Group) => key !== null && (ctx.rows.accepts?.(key, col.key) ?? true);
 	const fields = result.columns.filter((c) => propertyId(c) !== 'file.name' && propertyId(c) !== pid);
 	const board = parent.createDiv({ cls: 'database-board', attr: { 'aria-label': `${ctx.source.name}, by ${propertyName(base, by)}` } });
 	const TYPE = 'application/x-reedlight-database-card';
@@ -41,9 +44,9 @@ export function board(ctx: BodyContext, parent: HTMLElement, result: Result): vo
 		const cards = column.createDiv({ cls: 'database-board-cards' });
 		for (const r of col.rows) {
 			if (drawn++ >= MAX_ROWS) break;
-			card(ctx, cards, r, col, columns, fields, key, TYPE);
+			card(ctx, cards, r, col, columns, fields, key, takes, TYPE);
 		}
-		if (!key) continue;
+		if (!key || !takes(col)) continue;
 		// A card dropped here takes this column's value.
 		column.addEventListener('dragover', (e) => {
 			const from = board.dataset.dragFrom;
@@ -58,12 +61,12 @@ export function board(ctx: BodyContext, parent: HTMLElement, result: Result): vo
 			const raw = e.dataTransfer?.getData(TYPE);
 			if (!raw) return;
 			e.preventDefault();
-			const { path, from } = JSON.parse(raw) as { path: string; from: string };
+			const { id, from } = JSON.parse(raw) as { id: string; from: string };
 			const source = columns.find((c) => c.label === from);
-			if (source && source !== col) void ctx.moveCard(path, key, source, col);
+			if (source && source !== col) void ctx.moveCard(id, key, source, col);
 		});
 	}
-	if (drawn > MAX_ROWS) parent.createDiv({ cls: 'database-more', text: `The first ${MAX_ROWS.toLocaleString()} notes are shown: filter to see the rest.` });
+	if (drawn > MAX_ROWS) parent.createDiv({ cls: 'database-more', text: `The first ${MAX_ROWS.toLocaleString()} ${ctx.rows.noun.many} are shown: filter to see the rest.` });
 	// One Tab stop on the board: the card last used, else the first; the arrows move between them.
 	const all = [...board.querySelectorAll<HTMLElement>('.database-card')];
 	const stop = all.find((c) => c.dataset.focusKey === ctx.activeKey) ?? all[0];
@@ -89,8 +92,9 @@ function cardFrom(_ctx: BodyContext, card: HTMLElement, key: string): HTMLElemen
 }
 
 /** A note's card: its name (which opens it) and the view's other columns, as the table draws them. */
-function card(ctx: BodyContext, parent: HTMLElement, r: Row, col: Group, columns: Group[], fields: string[], key: string | null, TYPE: string): void {
-	const card = parent.createDiv({ cls: 'database-card', attr: { tabindex: '0', role: 'listitem', 'data-path': r.path, 'data-focus-key': `card:${col.label}:${r.path}`, 'data-alt-arrows': '' } });
+function card(ctx: BodyContext, parent: HTMLElement, r: Row, col: Group, columns: Group[], fields: string[], key: string | null, takes: (col: Group) => boolean, TYPE: string): void {
+	const id = rowId(r);
+	const card = parent.createDiv({ cls: `database-card${r.cls ? ` ${r.cls}` : ''}`, attr: { tabindex: '0', role: 'listitem', 'data-path': r.path, 'data-row': id, 'data-focus-key': `card:${col.label}:${id}`, 'data-alt-arrows': '' } });
 	cell(ctx, card.createDiv({ cls: 'database-card-title' }), r, 'file.name');
 	for (const c of fields) {
 		let v: unknown;
@@ -102,10 +106,10 @@ function card(ctx: BodyContext, parent: HTMLElement, r: Row, col: Group, columns
 	}
 	const menu = (at: { x: number; y: number }) => {
 		const m = new Menu();
-		m.addItem((i) => i.setTitle('Open note').setIcon('file-text').onClick((e) => void ctx.openNote(r.path, !(e.metaKey || e.ctrlKey))));
+		m.addItem((i) => i.setTitle('Open note').setIcon('file-text').onClick((e) => void ctx.openNote(id, !(e.metaKey || e.ctrlKey))));
 		if (key) {
 			m.addSeparator();
-			for (const other of columns) if (other !== col) m.addItem((i) => i.setTitle(`Move to ${other.key === null ? `no ${key}` : ctx.groupLabel(other.key)}`).setIcon('arrow-right').onClick(() => void ctx.moveCard(r.path, key, col, other)));
+			for (const other of columns) if (other !== col && takes(other)) m.addItem((i) => i.setTitle(`Move to ${other.key === null ? `no ${key}` : ctx.groupLabel(other.key)}`).setIcon('arrow-right').onClick(() => void ctx.moveCard(id, key, col, other)));
 		}
 		m.showAtPosition(at);
 	};
@@ -116,18 +120,23 @@ function card(ctx: BodyContext, parent: HTMLElement, r: Row, col: Group, columns
 	});
 	card.addEventListener('keydown', (e) => {
 		if (e.target !== card) return;
-		if (e.key === 'Enter') { e.preventDefault(); void ctx.openNote(r.path, !(e.metaKey || e.ctrlKey)); return; }
+		if (e.key === 'Enter') { e.preventDefault(); void ctx.openNote(id, !(e.metaKey || e.ctrlKey)); return; }
+		if (e.key === ' ' && ctx.rows.toggle && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); if (!e.repeat) void ctx.cells.toggle(id); return; }
 		if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { e.preventDefault(); const b = card.getBoundingClientRect(); menu({ x: b.left, y: b.bottom }); return; }
 		if (e.ctrlKey || e.metaKey || e.shiftKey) return;
 		// ⌥← ⌥→ (Alt): the card to the column beside, taking its value, and the keyboard with it.
 		if (e.altKey) {
 			if (!key || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
 			e.preventDefault();
-			const to = columns[columns.indexOf(col) + (e.key === 'ArrowLeft' ? -1 : 1)];
+			// The next column that way that takes it.
+			const step = e.key === 'ArrowLeft' ? -1 : 1;
+			let i = columns.indexOf(col) + step;
+			while (columns[i] && !takes(columns[i]!)) i += step;
+			const to = columns[i];
 			if (!to) return;
-			ctx.focusNext = `card:${to.label}:${r.path}`;
+			ctx.focusNext = `card:${to.label}:${id}`;
 			ctx.activeKey = ctx.focusNext;
-			void ctx.moveCard(r.path, key, col, to);
+			void ctx.moveCard(id, key, col, to);
 			return;
 		}
 		if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
@@ -140,7 +149,7 @@ function card(ctx: BodyContext, parent: HTMLElement, r: Row, col: Group, columns
 	if (!key) return;
 	card.draggable = true;
 	card.addEventListener('dragstart', (e) => {
-		e.dataTransfer?.setData(TYPE, JSON.stringify({ path: r.path, from: col.label }));
+		e.dataTransfer?.setData(TYPE, JSON.stringify({ id, from: col.label }));
 		if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
 		const board = card.closest<HTMLElement>('.database-board');
 		if (board) board.dataset.dragFrom = col.label;
