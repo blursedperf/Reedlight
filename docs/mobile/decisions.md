@@ -389,3 +389,13 @@ build number (`CFBundleVersion`) changes, and the project's had been 1 since Pha
 `scripts/set-version.mjs` now sets `CURRENT_PROJECT_VERSION` for every version, always higher: major × 1,000,000 +
 minor × 10,000 + patch × 100, plus 99 for a release or the beta's number for a beta (0.26.9 → 260999,
 0.27.0-beta.2 → 270002). It works while minor and patch stay under 100 and betas under 99.
+
+## iPhone only for the first App Store release, 2026-12-27
+
+The app target is iPhone only (`TARGETED_DEVICE_FAMILY = 1`), as the iPad work (Phase 3) has not started and the store
+does not let a released app drop a device easily. An iPad runs it as an iPhone app. The page keeps its tablet form
+factor and its smoke run at an iPad's size. Phase 3 starts by putting back `"1,2"`, the `~ipad` orientations in
+`Info.plist` and the `tablet` store screenshots.
+
+For App Review: the privacy policy is in Settings › About (`privacy-policy.ts`, from `site/privacy.md`), and
+`packages/ios/build.mjs` leaves plugins' `fundingUrl` out of the iPhone app, though no screen ever showed it.

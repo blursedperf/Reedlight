@@ -35,7 +35,7 @@ final class SmokeTests: XCTestCase {
 
 	/**
 	 * The App Store's screenshots (npm run shots:store): the page's store tour at a store size, REEDLIGHT_STORE_DEVICE
-	 * phone-large (440 × 956 points), phone-medium (402 × 874) or tablet (1032 × 1376, the 13-inch iPad).
+	 * phone-large (440 × 956 points) or phone-medium (402 × 874).
 	 */
 	func testStoreScreenshots() throws {
 		let env = ProcessInfo.processInfo.environment
@@ -43,7 +43,6 @@ final class SmokeTests: XCTestCase {
 		let sizes: [String: (String, CGSize)] = [
 			"phone-large": ("phone", CGSize(width: 440, height: 956)),
 			"phone-medium": ("phone", CGSize(width: 402, height: 874)),
-			"tablet": ("tablet", CGSize(width: 1032, height: 1376)),
 		]
 		guard let (formFactor, size) = sizes[env["REEDLIGHT_STORE_DEVICE"] ?? ""] else { throw XCTSkip("REEDLIGHT_STORE_DEVICE is one of \(sizes.keys.sorted())") }
 		let folder = URL(fileURLWithPath: out, isDirectory: true)

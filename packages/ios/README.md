@@ -1,4 +1,4 @@
-# Reedlight for iPhone and iPad
+# Reedlight for iPhone
 
 The iOS app is a thin native shell (Swift, one `WKWebView`) around the same renderer the desktop app uses. The
 plan and its progress are in [docs/mobile/PLAN.md](../../docs/mobile/PLAN.md); decisions are in
@@ -10,7 +10,7 @@ plan and its progress are in [docs/mobile/PLAN.md](../../docs/mobile/PLAN.md); d
 | `src/start.ts` | The boot order (host info, the trove, the bridge, then the renderer) |
 | `src/host.ts` | `window.reedlight` over `webkit.messageHandlers.reedlight`, native events, base64 for bytes |
 | `build.mjs` | Builds the page into `Reedlight/Resources/app/` (git-ignored) for Safari 17 |
-| `Reedlight/Reedlight.xcodeproj` | The Xcode project (universal iPhone and iPad, iOS 17 and later; no Swift packages) |
+| `Reedlight/Reedlight.xcodeproj` | The Xcode project (iPhone only for the first App Store release, iOS 17 and later; an iPad runs it as an iPhone app; no Swift packages) |
 | `Reedlight/App/` | App and scene, `PageViewController` (the one `WKWebView`), the Debug-only console relay |
 | `Reedlight/Scheme/` | `AppFiles` (what each `reedlight://app/` URL answers) and `ReedlightSchemeHandler` |
 | `Reedlight/Bridge/` | `Channels` (the answer for each channel) and `Bridge` (the message handler, events to the page) |
@@ -45,7 +45,7 @@ Two more images come from the same source, each by its own script (the command i
 - the Windows icon, which fills its square edge to edge: `scripts/app-icon-windows.swift` →
   `packages/app/packaging/icon-win.png`;
 - the App Store's header and search-results images: `packages/ios/scripts/store-header.swift`, from the icon and
-  an iPad screenshot.
+  an iPhone screenshot.
 
 To try it, open `Reedlight/Reedlight.xcodeproj` in Xcode after `npm run build -w @reedlight/ios`, pick a simulator and
 run. For a device, pick a signing team first. In Debug builds the page's console errors reach the system log as

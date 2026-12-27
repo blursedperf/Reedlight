@@ -61,7 +61,7 @@ Pick the package for your system. Each comes for ordinary PCs (x86-64) and for A
 
 ## Not yet available
 
-- **iPhone and iPad**: coming to the App Store. It opens the same troves as your Mac, kept in sync by
+- **iPhone**: coming to the App Store. An iPad can run it too, as an iPhone app. It opens the same troves as your Mac, kept in sync by
   [iCloud Drive](./guide/troves#your-notes-on-your-mac-and-iphone-icloud-drive).
 
 ## Checking a download

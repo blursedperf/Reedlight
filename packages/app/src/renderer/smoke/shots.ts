@@ -636,7 +636,7 @@ async function runPhoneShots(app: App): Promise<void> {
 }
 
 /**
- * The App Store's screenshots (iPhone and iPad, npm run shots:store -w @reedlight/ios): a small law trove (Torts as a
+ * The App Store's screenshots (npm run shots:store -w @reedlight/ios): a small law trove (Torts as a
  * folder, a case brief, an outline with flashcards, the AGLC4 example essay) shown at its best, in light mode. Each
  * screen is taken at the store's sizes by the native test; nothing here is compared with references.
  */
@@ -650,7 +650,8 @@ async function runStoreShots(app: App): Promise<void> {
 	await app.setConfig('theme', 'light');
 	jetty.dismissHint();
 
-	// Folders, a case brief and an outline with flashcards.
+	// Folders, a case brief and an outline with flashcards, without the test trove's own notes.
+	for (const p of ['Second note.md', 'Folder']) { const f = vault.getAbstractFileByPath(p); if (f) await vault.delete(f, true); }
 	for (const f of ['Torts', 'Torts/Negligence']) if (!vault.getFolderByPath(f)) await vault.createFolder(f);
 	const brief = await vault.create('Torts/Negligence/Donoghue v Stevenson.md', [
 		'---', 'type: case-brief', 'court: House of Lords', 'year: 1932', 'tags:', '  - negligence', '  - duty-of-care', '---',
