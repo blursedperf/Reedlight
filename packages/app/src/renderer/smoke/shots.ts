@@ -355,6 +355,7 @@ export async function runShots(app: App): Promise<void> {
 		// The same tasks in a tab: a list, then a board.
 		const beside = app.workspace.getLeavesOfType('aglc4-page-preview')[0];
 		const was = app.workspace.activeLeaf;
+		const besideUsed = beside?.activeTime;
 		if (beside) app.workspace.setActiveLeaf(beside);
 		app.commands.executeCommandById('tasks:open-tab');
 		const tasksLeaf = () => app.workspace.getLeavesOfType('tasks-view')[0];
@@ -367,6 +368,8 @@ export async function runShots(app: App): Promise<void> {
 		await shot('65-tasks-board');
 		tasksLeaf()?.detach();
 		if (was) app.workspace.setActiveLeaf(was, { focus: true });
+		// Not the pane used last, or the screens after this one would open there.
+		if (beside && besideUsed !== undefined) beside.activeTime = besideUsed;
 		// The note exported to PDF, opened in Reedlight's PDF viewer.
 		app.commands.executeCommandById('app:export-pdf', { file: note });
 		if (await until(() => !!app.vault.getFileByPath('Properties and links.pdf'), 15000)) {
