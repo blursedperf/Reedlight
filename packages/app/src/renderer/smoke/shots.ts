@@ -352,6 +352,21 @@ export async function runShots(app: App): Promise<void> {
 		await sleep(300);
 		await shot('44-jetty-tasks');
 		jetty.close(true);
+		// The same tasks in a tab: a list, then a board.
+		const beside = app.workspace.getLeavesOfType('aglc4-page-preview')[0];
+		const was = app.workspace.activeLeaf;
+		if (beside) app.workspace.setActiveLeaf(beside);
+		app.commands.executeCommandById('tasks:open-tab');
+		const tasksLeaf = () => app.workspace.getLeavesOfType('tasks-view')[0];
+		await until(() => !!tasksLeaf()?.view.containerEl.querySelector('.database-table'), 3000);
+		blur();
+		await shot('64-tasks-list');
+		tasksLeaf()?.view.containerEl.querySelector<HTMLElement>('[data-focus-key="view-1"]')?.click();
+		await until(() => !!tasksLeaf()?.view.containerEl.querySelector('.database-board'), 3000);
+		blur();
+		await shot('65-tasks-board');
+		tasksLeaf()?.detach();
+		if (was) app.workspace.setActiveLeaf(was, { focus: true });
 		// The note exported to PDF, opened in Reedlight's PDF viewer.
 		app.commands.executeCommandById('app:export-pdf', { file: note });
 		if (await until(() => !!app.vault.getFileByPath('Properties and links.pdf'), 15000)) {
@@ -602,6 +617,18 @@ async function runPhoneShots(app: App): Promise<void> {
 	app.setting.openTabById('appearance');
 	await shot('07-phone-settings');
 	app.setting.close();
+	// The Tasks tab: a list, then a board.
+	const day = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+	await app.vault.create('Phone tasks.md', `- [ ] Read Donoghue v Stevenson and brief the ratio 📅 ${day(0)} ⏫ #torts\n- [ ] Moot submissions 📅 ${day(1)}\n- [/] Tutorial problem question\n`);
+	commands.executeCommandById('tasks:open-tab');
+	const tasks = () => workspace.getLeavesOfType('tasks-view')[0]?.view.containerEl;
+	await until(() => (tasks()?.querySelectorAll('.database-table tr[data-row]').length ?? 0) >= 3, 4000);
+	blur();
+	await shot('08-phone-tasks-list');
+	tasks()?.querySelector<HTMLElement>('[data-focus-key="view-1"]')?.click();
+	await until(() => !!tasks()?.querySelector('.database-board'), 3000);
+	blur();
+	await shot('09-phone-tasks-board');
 	app.host.app.smokeReport?.({ ok: true, checks: [], notices: [] });
 }
 

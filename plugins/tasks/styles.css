@@ -20,3 +20,13 @@
 .tasks-suggestion-icon .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .tasks-suggestion-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tasks-suggestion-detail { flex-shrink: 0; font-size: var(--text-xs); color: var(--rl-text-faint); }
+
+/* The Tasks tab: the Database plugin's list and board, with the tasks' own marks. */
+.tasks-tab .database-box { cursor: var(--cursor); }
+.tasks-tab .is-closed .database-note { color: var(--rl-text-muted); text-decoration: line-through; }
+.tasks-tab .is-overdue [data-col="note.Due"] { color: var(--rl-red-text); }
+/* Its toolbar is a long one: icons alone before the count and Add would not fit. */
+@container view-toolbar (max-width: 780px) { .tasks-toolbar .database-tool-label { display: none; } }
+/* A task's words need more room than a note's name. */
+.tasks-tab .database-table td[data-col="file.name"]:not(.is-sized) { max-width: max(12em, 45cqi); }
+.tasks-tab-off { gap: var(--space-3); }

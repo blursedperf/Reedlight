@@ -21,7 +21,7 @@ Read `PLAN.md` for the design and its *Offline guarantees*; read **`docs/mobile/
 | `packages/ios` | `@reedlight/ios`: the Swift `WKWebView` shell (`Reedlight/`, `ReedlightTests/`) and its web host bridge (`src/`), in progress (see *Mobile port* below) |
 | `plugins/aglc4` | Built-in plugin: AGLC4 citations (footnotes, checks, Word/HTML/PDF export) |
 | `plugins/bluebook` | Built-in plugin: US Bluebook citations (Whitepages and Bluepages, preview, Word export) |
-| `plugins/tasks` | Built-in plugin: the Tasks plank in the Jetty |
+| `plugins/tasks` | Built-in plugin: the Tasks plank in the Jetty, and the Tasks tab (its rows drawn by `plugins/database` through `createDataView`) |
 | `plugins/pomodoro-flashcards` | Built-in plugin: flashcards in notes and case briefs, SM-2 review, a Pomodoro timer, the Flashcards plank in the Jetty |
 | `plugins/whole-tree-search` | Built-in plugin: `~` in the Jetty searches outlines (`src/parser.ts` is the Obsidian plugin's, as it was) |
 | `plugins/database` | Built-in plugin: `.base` files (Obsidian Bases' YAML) open as tables of notes by their properties; `src/expr.ts` parses filter expressions by hand (no eval) |

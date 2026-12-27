@@ -157,6 +157,8 @@ export class DatabaseBody extends Component implements BodyContext, DataView {
 		const before = this.saveGuard.beforeRead();
 		let data: string;
 		try { data = await this.source.read(); } catch (e) { data = ''; this.readError = (e as Error).message; }
+		// Taken away while it was read.
+		if (!this.loaded) return;
 		if (!first && this.saveGuard.isOwn(data, before)) return;
 		this.parse(data);
 		if (first && this.opts.viewName && this.base) {
@@ -201,6 +203,11 @@ export class DatabaseBody extends Component implements BodyContext, DataView {
 		const active = document.activeElement as HTMLElement | null;
 		const focusKey = this.focusNext ?? (active && this.owns(active) ? active.closest<HTMLElement>('[data-focus-key]')?.dataset.focusKey : undefined);
 		this.focusNext = null;
+		// The row the keyboard is on and its place, for when that row moves to another group or leaves the view.
+		const ROWS = '.database-table tr[data-row], .database-card';
+		const row = active && el.contains(active) ? active.closest<HTMLElement>(ROWS) : null;
+		const place = row ? [...el.querySelectorAll<HTMLElement>(ROWS)].indexOf(row) : -1;
+		const column = active?.closest<HTMLElement>('td')?.dataset.col;
 		const caret = active instanceof HTMLInputElement && el.contains(active) && /^(text|search)$/.test(active.type) ? [active.selectionStart, active.selectionEnd] as const : null;
 		el.empty();
 		if (!this.base) {
@@ -235,7 +242,15 @@ export class DatabaseBody extends Component implements BodyContext, DataView {
 		scroll.scrollLeft = left;
 		if (focusKey) {
 			const back = this.find(`[data-focus-key="${CSS.escape(focusKey)}"]`);
-			back?.focus();
+			if (back) back.focus();
+			else if (row) {
+				// The same row where it is now, else the one that took its place.
+				const all = [...el.querySelectorAll<HTMLElement>(ROWS)];
+				const next = all.find((r) => r.dataset.row === row.dataset.row) ?? all[Math.min(place, all.length - 1)];
+				if (next?.matches('tr')) focusCell(this, next.querySelector<HTMLElement>(`td[data-col="${CSS.escape(column ?? '')}"]`) ?? next.querySelector<HTMLElement>('td'));
+				else if (next) next.focus();
+				else this.focusToolbar();
+			}
 			if (caret && back instanceof HTMLInputElement) { try { back.setSelectionRange(caret[0], caret[1]); } catch { /* not a text field */ } }
 		}
 	}

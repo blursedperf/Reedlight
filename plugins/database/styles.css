@@ -264,4 +264,7 @@ body.is-touch .database-table td.is-checkbox input[type="checkbox"] { width: 18p
 }
 
 /* A box before a row's name (another plugin's rows: Tasks' checkboxes), on the name's first line. */
-.database-box { float: left; margin: 0.2em var(--space-2) 0 0; }
+.database-named { display: flex; align-items: flex-start; gap: var(--space-2); min-width: 0; }
+.database-named .database-note { min-width: 0; }
+.database-named .database-box { flex: none; margin-top: 0.2em; }
+.database-table td.is-usual { color: var(--rl-text-faint); }

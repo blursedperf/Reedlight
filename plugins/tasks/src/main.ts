@@ -1,15 +1,19 @@
-import { type Editor, Menu, Notice, Plugin, TFile, debounce, normalizePath, setIcon } from "@reedlight/api";
+import { type Editor, Menu, Notice, Plugin, TFile, type UndoChange, debounce, normalizePath, setIcon } from "@reedlight/api";
 import { TaskIndex } from "./index";
 import { type PlankState, tasksPlank } from "./plank";
 import { DEFAULT_SETTINGS, TasksSettingTab, TasksSettings } from "./settings";
 import { AddTaskModal, DueDateModal, NewTask, PriorityModal } from "./modals";
 import { TaskPropertySuggest, inCodeOrFrontmatter, rewriteTaskLine, taskOnLine } from "./suggest";
-import { Priority, Task, buildTaskLine, setDueLine, setPriorityLine, toggleTaskLine } from "./task";
+import { Priority, Task, buildTaskLine, setDueLine, setPriorityLine, setStateLine, toggleTaskLine } from "./task";
 import { addDays, isoDate, whenBucket } from "./arrange";
+import { TaskRows } from "./rows";
+import { TASKS_VIEW, TasksView } from "./view";
 
 export default class TasksPlugin extends Plugin {
 	settings: TasksSettings = { ...DEFAULT_SETTINGS };
 	index!: TaskIndex;
+	/** The tasks as the Tasks tab's rows. */
+	rows!: TaskRows;
 	private statusEl: HTMLElement | null = null;
 	/** What the Tasks plank shows (kept while Reedlight runs; it starts from the settings' defaults). */
 	plankState!: PlankState;
@@ -24,6 +28,15 @@ export default class TasksPlugin extends Plugin {
 		this.registerJettyPlank(tasksPlank(this, this.plankState));
 		// The plank follows the trove's tasks while it is shown.
 		this.register(this.index.onChange(() => this.app.jetty.refreshPlank(`${this.manifest.id}:tasks`)));
+
+		// The Tasks tab: the same tasks as a list or a board.
+		this.rows = new TaskRows(this);
+		this.registerView(TASKS_VIEW, (leaf) => new TasksView(leaf, this));
+		this.register(this.index.onChange(() => this.rows.changed()));
+		this.addCommand({
+			id: "open-tab", name: "Open tasks in a tab", icon: "list-checks", hotkeys: [{ modifiers: ["Mod", "Alt"], key: "k" }],
+			callback: () => void this.openTab(),
+		});
 
 		this.addRibbonIcon("list-checks", "Show tasks", (evt) => this.openRibbonMenu(evt));
 		this.addCommand({ id: "open", name: "Show tasks", icon: "list-checks", callback: () => void this.activateView() });
@@ -79,6 +92,7 @@ export default class TasksPlugin extends Plugin {
 				if (day !== lastDay) {
 					lastDay = day;
 					this.refreshStatusBar();
+					this.rows.changed();
 				}
 			}, 60_000)
 		);
@@ -107,6 +121,23 @@ export default class TasksPlugin extends Plugin {
 	/** Open the Jetty on the Tasks plank. */
 	async activateView(): Promise<void> {
 		this.app.jetty.showPlank(`${this.manifest.id}:tasks`);
+	}
+
+	/** Show the Tasks tab: the one already open, else a new one. */
+	async openTab(): Promise<void> {
+		const { workspace } = this.app;
+		let leaf = workspace.getLeavesOfType(TASKS_VIEW)[0];
+		if (!leaf) {
+			leaf = workspace.getLeaf("tab");
+			await leaf.setViewState({ type: TASKS_VIEW, active: true });
+		}
+		workspace.setActiveLeaf(leaf, { focus: true });
+		await workspace.revealLeaf(leaf);
+	}
+
+	/** Draw the Tasks tabs again (their layout changed), but for the one that changed it. */
+	redrawTabs(but?: TasksView): void {
+		for (const { view } of this.app.workspace.getLeavesOfType(TASKS_VIEW)) if (view instanceof TasksView && view !== but) view.draw();
 	}
 
 	refreshStatusBar(): void {
@@ -160,6 +191,7 @@ export default class TasksPlugin extends Plugin {
 		const menu = new Menu();
 		menu.addItem((i) => i.setTitle(summary).setIcon(overdue ? "alert-circle" : "calendar-check").setSection("summary").setDisabled(true));
 		menu.addItem((i) => i.setTitle("Show tasks").setIcon("list-checks").setSection("actions").onClick(() => void this.activateView()));
+		menu.addItem((i) => i.setTitle("Open tasks in a tab").setIcon("square-kanban").setSection("actions").onClick(() => void this.openTab()));
 		menu.addItem((i) => i.setTitle("Add task…").setIcon("plus").setSection("actions").onClick(() => this.openAddTask()));
 		menu.addItem((i) => i.setTitle("Rescan tasks").setIcon("refresh-cw").setSection("actions").onClick(() => void this.index.rebuild()));
 		menu.showAtMouseEvent(evt);
@@ -170,41 +202,56 @@ export default class TasksPlugin extends Plugin {
 	/**
 	 * Rewrite a task's line in its note. The line must still be exactly what the jetty showed; if it
 	 * moved, it is found by its text, and if it changed the edit is skipped instead of guessed.
+	 * Gives what puts the line back, or null when nothing was changed.
 	 */
-	private async editTask(task: Task, transform: (line: string) => string): Promise<void> {
+	private async editTask(task: Task, transform: (line: string) => string): Promise<UndoChange> {
 		const file = this.app.vault.getFileByPath(task.path);
 		if (!file) {
 			new Notice("Tasks: the note for this task no longer exists.");
-			return;
+			return null;
 		}
-		let applied = false;
+		const next = transform(task.raw);
+		let written: string | null = null;
+		let at = -1;
 		await this.app.vault.process(file, (data) => {
 			const lines = data.split("\n");
 			const eol = (i: number) => (lines[i].endsWith("\r") ? "\r" : "");
 			const same = (i: number) => lines[i]?.replace(/\r$/, "") === task.raw;
-			let at = same(task.line) ? task.line : -1;
+			at = same(task.line) ? task.line : -1;
 			if (at < 0) {
 				const matches = lines.map((_, i) => i).filter(same);
 				if (matches.length === 1) at = matches[0];
 			}
 			if (at < 0) return data;
-			lines[at] = transform(task.raw) + eol(at);
-			applied = true;
-			return lines.join("\n");
+			lines[at] = next + eol(at);
+			written = lines.join("\n");
+			return written;
 		});
-		if (!applied) new Notice("Tasks: this task changed in its note. The list has been refreshed; try again.");
+		if (written === null) {
+			new Notice("Tasks: this task changed in its note. The list has been refreshed; try again.");
+			return null;
+		}
+		this.index.written(file.path, written);
+		if (next === task.raw) return null;
+		return () => this.editTask({ ...task, path: file.path, line: at, raw: next }, () => task.raw);
 	}
 
-	toggleTask(task: Task): Promise<void> {
+	toggleTask(task: Task): Promise<UndoChange> {
 		const { stampDoneDate, metadataFormat } = this.settings;
 		return this.editTask(task, (line) => toggleTaskLine(line, isoDate(new Date()), stampDoneDate, metadataFormat));
 	}
 
-	setDue(task: Task, due: string | null, time: string | null): Promise<void> {
+	/** Set the character between the task's brackets. */
+	setState(task: Task, mark: string): Promise<UndoChange> {
+		const { stampDoneDate, metadataFormat } = this.settings;
+		return this.editTask(task, (line) => setStateLine(line, mark, isoDate(new Date()), stampDoneDate, metadataFormat));
+	}
+
+	setDue(task: Task, due: string | null, time: string | null): Promise<UndoChange> {
 		return this.editTask(task, (line) => setDueLine(line, due, time, this.settings.metadataFormat));
 	}
 
-	setPriority(task: Task, priority: Priority): Promise<void> {
+	setPriority(task: Task, priority: Priority): Promise<UndoChange> {
 		return this.editTask(task, (line) => setPriorityLine(line, priority, this.settings.metadataFormat));
 	}
 

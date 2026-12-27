@@ -139,6 +139,10 @@ export const SLASH_ITEMS: SlashItem[] = [
 	{ id: 'code', name: 'Code block', icon: 'code', aliases: ['fence', 'pre'], hint: '```', kind: 'block', text: () => `\`\`\`\n${CURSOR}\n\`\`\`` },
 	{ id: 'divider', name: 'Divider', icon: 'minus', aliases: ['hr', 'rule', 'line', 'separator'], hint: '---', kind: 'block', text: () => `---\n${CURSOR}` },
 	{
+		id: 'tasks-tab', name: 'Tasks tab', icon: 'square-kanban', aliases: ['all tasks', 'task list', 'kanban', 'board'], hint: 'List or board', kind: 'inline',
+		when: (app) => app.plugins.enabledPlugins.has('tasks'), run: (app) => app.commands.executeCommandById('tasks:open-tab'),
+	},
+	{
 		id: 'database', name: 'Database', icon: 'table-2', aliases: ['base', 'table of notes', 'query', 'properties', 'bases', 'new database'], hint: 'New .base file', kind: 'block',
 		when: databases, run: newDatabase,
 	},

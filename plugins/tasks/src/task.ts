@@ -213,18 +213,25 @@ function removeField(raw: string, key: string): string {
 	return raw.replace(new RegExp(`\\s*[[(]\\s*${key}\\s*::[^\\])]*[\\])]`, "i"), "");
 }
 
-/** Check off or reopen a task. Completing can stamp today's date (✅ or [completion:: ]). */
+/**
+ * Set the character between a task's brackets. Done can stamp today's date (✅ or [completion:: ]); a task that is no
+ * longer done loses it.
+ */
+export function setStateLine(raw: string, mark: string, today: string, stampDone: boolean, format: MetadataFormat): string {
+	const m = raw.match(TASK_PREFIX);
+	if (!m || m[2] === mark) return raw;
+	const was = statusFor(m[2]) === "done";
+	const is = statusFor(mark) === "done";
+	const out = setMark(raw, mark);
+	if (was && !is) return removeField(removeEmojiDate(out, "✅"), "completion");
+	if (is && !was && stampDone) return out.replace(/\s+$/, "") + (format === "dataview" ? ` [completion:: ${today}]` : ` ✅ ${today}`);
+	return out;
+}
+
+/** Check off or reopen a task. */
 export function toggleTaskLine(raw: string, today: string, stampDone: boolean, format: MetadataFormat): string {
 	const m = raw.match(TASK_PREFIX);
-	if (!m) return raw;
-	const done = statusFor(m[2]) === "done";
-	let out = setMark(raw, done ? " " : "x");
-	if (done) {
-		out = removeField(removeEmojiDate(out, "✅"), "completion");
-	} else if (stampDone) {
-		out = out.replace(/\s+$/, "") + (format === "dataview" ? ` [completion:: ${today}]` : ` ✅ ${today}`);
-	}
-	return out;
+	return m ? setStateLine(raw, statusFor(m[2]) === "done" ? " " : "x", today, stampDone, format) : raw;
 }
 
 const EMOJI_METADATA = /[📅🗓⏳🛫✅❌➕⏰🔺⏫🔼🔽⏬]/u;

@@ -58,7 +58,7 @@ Seven optional plugins ship built in (turn on only what you want in Settings →
 | Plugin | What it does |
 |---|---|
 | **Daily Planner** (`plugins/daily-planner`) | Daily plain-Markdown notes with a **Daily** plank in the Jetty (mini calendar, schedule, tasks, recent notes) and a **Daily Planner** workspace tab with Day timeline, Week, and Month views, trove-wide due tasks, and task carry-over |
-| **Tasks** (`plugins/tasks`) | Every checkbox task in your trove in a Tasks plank in the Jetty, grouped by when it is due |
+| **Tasks** (`plugins/tasks`) | Every checkbox task in your trove in a Tasks plank in the Jetty, grouped by when it is due, and in a tab as a list or a kanban board |
 | **Whole-Tree Search** (`plugins/whole-tree-search`) | `~` in the Jetty finds words in structured notes and outlines, each match with the heading above it, its parents and what is nested under it |
 | **Pomodoro Flashcards** (`plugins/pomodoro-flashcards`) | Flashcards written in your notes (`Question :: Answer`, clozes, `Q:`/`A:` blocks), studied with spaced repetition beside a focus timer, with a Flashcards plank in the Jetty |
 | **Database** (`plugins/database`) | The trove's notes in a table by their properties: filter by folder or value, group by a value or folder, sort by any column; saved as `.base` files, the same as Obsidian's Bases |

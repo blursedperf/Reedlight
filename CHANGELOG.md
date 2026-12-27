@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Every task in a tab, as a list or a board.** Open it with **Open in tab** in the Tasks plank, `/tasks` in a note, or
+  ⌥⌘K (Ctrl+Alt+K on Windows and Linux). **List** groups open tasks by when they are due; **Board** has a column each for To
+  do, Under way, Done and Cancelled, and dragging a card (or ⌥← ⌥→) changes the task's box in its note. Due dates and
+  priorities are changed in place, ⌘Z takes a change back, and Filter, Group and Sort work as in a database. The board
+  shows tasks done in the last 14 days; take its filter off to see every finished and cancelled one. The Database plugin
+  draws the tab, so it has to be on.
+- **Databases: the keyboard stays with its row.** When a change moved the row to another group or out of the view, the
+  keyboard was left nowhere; it now goes with the row, or to the one that took its place.
+  For plugins: `createDataView` draws another plugin's rows as a database's table or board (`DataViewSource`).
+
 ## v2.12.6
 
 - **Smoother tabs.** Switching tabs, the frame around the open tab glides to the one you chose, and closing, opening and

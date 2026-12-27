@@ -95,6 +95,11 @@ export class TaskIndex extends Component {
 		this.notify();
 	}
 
+	/** A note this plugin has just written: its tasks as they are now, without waiting for the metadata cache. */
+	written(path: string, data: string): void {
+		if (this.byPath.has(path)) this.byPath.set(path, parseTasks(data, path));
+	}
+
 	private update(file: TFile, data: string, cache: CachedMetadata): void {
 		if (file.extension !== "md" || isExcluded(file.path, this.getExcluded())) return;
 		if (this.app.isLocked?.(file)) {
