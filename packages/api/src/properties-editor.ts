@@ -234,6 +234,8 @@ class PropertiesWidget extends WidgetType {
 			pendingFocus = null;
 			if (collapsedViews.get(view)) setCollapsed(false);
 			requestAnimationFrame(() => {
+				// Something in this table has the keyboard already (a new row asked for meanwhile): it stays there.
+				if (box.contains(document.activeElement)) return;
 				if (focus.part === 'add') { this.newRow(view, rows); return; }
 				if (focus.part === 'plus') { add.focus(); return; }
 				const row = [...rows.querySelectorAll<HTMLElement>('.metadata-property')].find((r) => r.dataset.key === focus.key);
