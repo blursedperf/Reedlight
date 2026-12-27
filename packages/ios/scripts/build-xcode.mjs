@@ -25,7 +25,7 @@ const run = (cmd, args, env = process.env) => {
 };
 run(process.execPath, ['build.mjs']);
 // --store-shots: the App Store's screenshots (the page's store tour), for each size the store asks for, into
-// Reedlight/build/store-shots/<size>/: phone-large (6.9-inch), phone-medium (6.3-inch), tablet (13-inch iPad).
+// Reedlight/build/store-shots/<size>/: phone-large (6.9-inch), phone-medium (6.3-inch).
 const store = process.argv.includes('--store-shots');
 const shots = !store && process.argv.includes('--shots');
 const unit = !store && !shots && process.argv.includes('--unit');
@@ -33,7 +33,6 @@ const test = store || shots || unit || process.argv.includes('--test');
 const STORE = [
 	{ device: 'phone-large', simulator: 'iPhone 17 Pro Max', scale: 3 },
 	{ device: 'phone-medium', simulator: 'iPhone 17 Pro', scale: 3 },
-	{ device: 'tablet', simulator: 'iPad Pro 13-inch (M5)', scale: 2 },
 ];
 const xcode = (simulator, only, env) => run('xcodebuild', [
 	test ? 'test' : 'build', '-project', project, '-scheme', 'Reedlight', '-configuration', 'Debug',

@@ -1,9 +1,9 @@
 // The App Store product page's header image, at the sizes App Store Connect accepts (5244 × 2950 and 3840 × 1646),
 // and its search results image (3840 × 2560 and 1920 × 1280; seen small, so with a larger icon and lettering):
-// the reeds icon, the name and a line about it on the left, the iPad's case-brief screen on the right, on a pale
-// teal mist like the website's, the name in the reeds' teal. Everything that matters stays clear of the edges, where the store may lay
+// the reeds icon, the name and a line about it on the left, the iPhone's case-brief screen on the right, on a pale
+// green mist, the name in the reeds' green. Everything that matters stays clear of the edges, where the store may lay
 // its own controls over the image.
-//   swift scripts/store-header.swift <icon.png> <ipad-screen.png> <out-folder>
+//   swift scripts/store-header.swift <icon.png> <phone-screen.png> <out-folder>
 import AppKit
 
 let a = CommandLine.arguments
@@ -11,10 +11,10 @@ let icon = NSImage(contentsOfFile: a[1])!
 let screen = NSImage(contentsOfFile: a[2])!
 let out = URL(fileURLWithPath: a[3], isDirectory: true)
 try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
-/// The reeds' teal (the website's name and buttons), and a deep slate teal for the line, like the icon's water.
-let accent = NSColor(srgbRed: 0x1d / 255, green: 0x7f / 255, blue: 0x84 / 255, alpha: 1)
-let glow = NSColor(srgbRed: 0x4f / 255, green: 0xc3 / 255, blue: 0xb4 / 255, alpha: 1)
-let ink = NSColor(srgbRed: 0x1c / 255, green: 0x33 / 255, blue: 0x38 / 255, alpha: 1)
+/// The reeds' green (the website's name and buttons), and a near-black green for the line.
+let accent = NSColor(srgbRed: 0x15 / 255, green: 0x80 / 255, blue: 0x3d / 255, alpha: 1)
+let glow = NSColor(srgbRed: 0x6f / 255, green: 0xd0 / 255, blue: 0x7a / 255, alpha: 1)
+let ink = NSColor(srgbRed: 0x1a / 255, green: 0x2e / 255, blue: 0x20 / 255, alpha: 1)
 
 func render(width: Int, height: Int, big: Bool = false) -> Data {
 	// Drawn with an alpha channel (AppKit needs one to draw into), then flattened: the store takes no transparency.
@@ -24,8 +24,8 @@ func render(width: Int, height: Int, big: Bool = false) -> Data {
 	NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
 	// One unit: a thousandth of the height, or less on a narrower image (as if it were 16:9), so the left block fits.
 	let W = CGFloat(width), H = CGFloat(height), u = min(H / 1000, W / 1778)
-	// Mist over still water: almost white in the middle, a soft teal towards the edges.
-	let ground = NSGradient(colors: [NSColor(srgbRed: 0.965, green: 0.988, blue: 0.984, alpha: 1), NSColor(srgbRed: 0.800, green: 0.902, blue: 0.890, alpha: 1)])!
+	// Almost white in the middle, a soft green towards the edges.
+	let ground = NSGradient(colors: [NSColor(srgbRed: 0.972, green: 0.990, blue: 0.970, alpha: 1), NSColor(srgbRed: 0.810, green: 0.920, blue: 0.810, alpha: 1)])!
 	ground.draw(in: NSRect(x: 0, y: 0, width: W, height: H), relativeCenterPosition: NSPoint(x: -0.1, y: 0.15))
 	// Left: the icon, the name and the line, one block centred at a quarter of the width.
 	let k: CGFloat = big ? 1.3 : 1   // larger for search results, which are seen small
@@ -34,7 +34,7 @@ func render(width: Int, height: Int, big: Bool = false) -> Data {
 	let blockH = iconSize + gap + nameH + lineH
 	let cx = W * 0.27, top = (H + blockH) / 2
 	let iconC = NSPoint(x: cx, y: top - iconSize / 2)
-	// A soft teal glow behind the reeds, as on the website.
+	// A soft green glow behind the reeds.
 	NSGradient(colors: [glow.withAlphaComponent(0.30), glow.withAlphaComponent(0)])!
 		.draw(fromCenter: iconC, radius: 0, toCenter: iconC, radius: iconSize * 1.05, options: [])
 	// Rounded as iOS shows it (the file is full-bleed: iOS rounds it itself).
@@ -49,14 +49,14 @@ func render(width: Int, height: Int, big: Bool = false) -> Data {
 	let line = NSAttributedString(string: "Law notes that stay on your device", attributes: [.font: NSFont.systemFont(ofSize: 52 * u, weight: .medium), .foregroundColor: ink, .paragraphStyle: centred])
 	line.draw(in: NSRect(x: cx - W * 0.27, y: top - iconSize - gap - nameH - lineH, width: W * 0.54, height: lineH))
 
-	// Right: the iPad's screen in a rounded frame with a shadow.
+	// Right: the iPhone's screen in a rounded frame with a shadow.
 	let sh = H * 0.80, sw = sh * screen.size.width / screen.size.height
 	let frame = NSRect(x: min(W * 0.74, W - 140 * u - sw / 2) - sw / 2, y: (H - sh) / 2, width: sw, height: sh)
-	let radius = 34 * u
+	let radius = 52 * u
 	NSGraphicsContext.saveGraphicsState()
-	let shadow = NSShadow(); shadow.shadowColor = NSColor(srgbRed: 0.03, green: 0.15, blue: 0.17, alpha: 0.30); shadow.shadowBlurRadius = 60 * u; shadow.shadowOffset = NSSize(width: 0, height: -18 * u)
+	let shadow = NSShadow(); shadow.shadowColor = NSColor(srgbRed: 0.03, green: 0.15, blue: 0.06, alpha: 0.30); shadow.shadowBlurRadius = 60 * u; shadow.shadowOffset = NSSize(width: 0, height: -18 * u)
 	shadow.set()
-	NSColor(srgbRed: 0.055, green: 0.125, blue: 0.145, alpha: 1).setFill()
+	NSColor(srgbRed: 0.07, green: 0.09, blue: 0.07, alpha: 1).setFill()
 	NSBezierPath(roundedRect: frame.insetBy(dx: -16 * u, dy: -16 * u), xRadius: radius + 16 * u, yRadius: radius + 16 * u).fill()
 	NSGraphicsContext.restoreGraphicsState()
 	NSGraphicsContext.saveGraphicsState()

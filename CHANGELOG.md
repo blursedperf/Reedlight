@@ -5,6 +5,8 @@
 - **The privacy policy is in the app**, under Settings › About. It says what it always has: Reedlight collects no data.
 - **Add property straight after changing another keeps its new row.** The keyboard could jump back to the property just
   changed, and the new row was lost, mostly just after the app had started.
+- **The iPhone app is for the iPhone only**, for its first App Store release. An iPad can still run it, as an iPhone app;
+  one made for the iPad comes later.
 
 ## v2.13.0
 

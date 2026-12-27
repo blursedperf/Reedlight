@@ -3,7 +3,7 @@
   "version": "2.13.0",
   "private": true,
   "type": "module",
-  "description": "Reedlight for iPhone and iPad: the web side of the native shell (docs/mobile/PLAN.md).",
+  "description": "Reedlight for iPhone: the web side of the native shell (docs/mobile/PLAN.md).",
   "scripts": {
     "build": "node build.mjs",
     "test": "vitest run && node build.mjs",
@@ -11,6 +11,6 @@
     "test:xcode": "node scripts/build-xcode.mjs --test",
     "test:unit": "node scripts/build-xcode.mjs --unit",
     "shots:ios": "node scripts/build-xcode.mjs --shots && node ../../scripts/shots-diff.mjs Reedlight/build/shots --platform ios",
-    "shots:store": "node scripts/build-xcode.mjs --store-shots && swift scripts/store-canvas.swift Reedlight/build/store-shots/phone-large Reedlight/build/store-shots/phone-medium Reedlight/build/store-shots/tablet"
+    "shots:store": "node scripts/build-xcode.mjs --store-shots && swift scripts/store-canvas.swift Reedlight/build/store-shots/phone-large Reedlight/build/store-shots/phone-medium"
   }
 }

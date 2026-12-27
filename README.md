@@ -81,12 +81,12 @@ and every shortcut).
 a `.dmg` for macOS (Apple Silicon or Intel), an installer (`.exe`) for Windows 10 and 11 (x64 or ARM), an AppImage for any Linux, a `.pacman` package for Arch/Omarchy or a
 `.deb` for Debian/Ubuntu. The macOS app is signed and notarised by Apple
 (from 0.26.4), so it opens without a warning. The Windows installer isn't code-signed yet: if SmartScreen
-warns, choose **More info**, then **Run anyway**. iPhone and iPad are in testing (see below).
+warns, choose **More info**, then **Run anyway**. The iPhone app is in testing (see below).
 
-## iPhone and iPad
+## iPhone
 
 The iPhone app is in testing on **TestFlight**, which only invited testers can install. It is coming to the App
-Store. It needs iOS 17 or later. The iPhone and iPad run the same app as the Mac, so a trove opens the same way on
+Store. It needs iOS 17 or later. It runs the same app as the Mac, so a trove opens the same way on
 each.
 
 - **Your trove:** *Create a new trove* on the welcome screen makes it in **iCloud Drive › Reedlight**. Every
@@ -99,8 +99,7 @@ each.
 - **Left on the computer:** splitting panes, arranging and making Jetty planks, AGLC4's page preview, the Hotkeys
   page and Vim key bindings.
 - **Locking:** leaving the app locks it, when locking is on (Settings → Security).
-- **iPad:** it runs with the same features as the iPhone. Pointer, hardware keyboard and Split View support comes
-  later.
+- **iPad:** an iPad can run it as an iPhone app. An app made for the iPad comes later.
 
 The app is a Swift shell around the same page as the desktop app, in [packages/ios](packages/ios). Building it needs
 macOS with Xcode; `npm run test:xcode -w @reedlight/ios` runs its checks in the simulator. The plan and its state are
@@ -158,7 +157,7 @@ workflow publishes it to GitHub Pages on every release tag, so its download link
 | `plugins/whole-tree-search` | Whole-Tree Search: `~` in the Jetty searches outlines |
 | `plugins/pomodoro-flashcards` | Pomodoro Flashcards: flashcards, spaced repetition, a focus timer and the Flashcards plank |
 | `plugins/database` | Database: `.base` files shown as tables of notes by their properties |
-| `packages/ios` | the iPhone and iPad app (a Swift shell around the same page), in testing |
+| `packages/ios` | the iPhone app (a Swift shell around the same page), in testing |
 | `site` | the website: user guide and downloads |
 | `scripts/offline-audit.mjs` | fails the build if anything shipped could reach the network or run generated code |
 | `scripts/plugin-build.mjs`, `scripts/plugin-audit.mjs` | the build and the stricter offline audit every built-in plugin shares |

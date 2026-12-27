@@ -1,5 +1,5 @@
-// The App Store's screenshots at its sizes: 1320 × 2868 (6.9-inch iPhone), 1206 × 2622 (6.3-inch), 2064 × 2752
-// (13-inch iPad). The app keeps its page below the status bar (the top safe area), so a snapshot of the page is
+// The App Store's screenshots at its sizes: 1320 × 2868 (6.9-inch iPhone), 1206 × 2622 (6.3-inch).
+// The app keeps its page below the status bar (the top safe area), so a snapshot of the page is
 // shorter: this extends each one upwards with the colour of its own top edge, where the status bar would be.
 //   swift scripts/store-canvas.swift <folder>…
 import Foundation
@@ -7,7 +7,7 @@ import CoreGraphics
 import ImageIO
 import UniformTypeIdentifiers
 /** The store's height for each width it accepts. */
-let heights = [1320: 2868, 1206: 2622, 2064: 2752]
+let heights = [1320: 2868, 1206: 2622]
 let cs = CGColorSpace(name: CGColorSpace.sRGB)!
 for arg in CommandLine.arguments.dropFirst() {
 let folder = URL(fileURLWithPath: arg, isDirectory: true)
