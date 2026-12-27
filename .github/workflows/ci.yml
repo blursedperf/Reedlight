@@ -97,7 +97,8 @@ jobs:
     # The iOS app on a simulator, in one job because GitHub often has few Macs free: one build serves both parts, and the
     # screenshots are still taken when a test fails. First the app's own tests: files and paths, the bridge, troves, and
     # that nothing in the page can reach WebRTC. Then the iPhone's screens, compared with test/visual/ios/
-    # (npm run shots:ios); the screenshots and differences are kept for review, as the desktop's are. The page's smoke
+    # (npm run shots:ios); the screenshots and differences are kept for review, as the desktop's are. When the job fails,
+    # the log says why each test failed and Xcode's reports are kept (ios-test-reports; open them in Xcode). The page's smoke
     # checks in WebKit are not run here: npm run test:xcode -w @reedlight/ios, on a Mac.
     runs-on: macos-latest
     timeout-minutes: 60
@@ -126,4 +127,18 @@ jobs:
         with:
           name: ios-screenshots
           path: packages/ios/Reedlight/build/shots
+          if-no-files-found: ignore
+      - name: Why a test failed
+        if: failure()
+        run: |
+          for report in packages/ios/Reedlight/build/Logs/Test/*.xcresult; do
+            [ -e "$report" ] || continue
+            xcrun xcresulttool get test-results summary --path "$report" | jq -r '.testFailures[]? | "\(.testIdentifierString): \(.failureText)"'
+          done
+      - name: Keep Xcode's test reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-test-reports
+          path: packages/ios/Reedlight/build/Logs/Test/*.xcresult
           if-no-files-found: ignore
