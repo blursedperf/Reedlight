@@ -831,7 +831,8 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 					await until(async () => (await read(day)).includes('13:00–15:00 Drawn block'), 2000);
 					if (!(await read(day)).includes('13:00–15:00 Drawn block')) problems.push(`resized at the bottom: ${JSON.stringify(await read(day))}`);
 				}
-				await until(() => !!edge('top'), 2000);
+				// Drawn again since the save: the edge of the block as it was would change a line the note no longer has.
+				if (!await until(() => !!block('Drawn block')?.getAttribute('aria-label')?.startsWith('13:00–15:00'), 5000)) problems.push(`the resized block was not drawn again: ${block('Drawn block')?.getAttribute('aria-label')}`);
 				const top = edge('top');
 				if (top) {
 					pe('pointerdown', top, top.getBoundingClientRect().top + 2);
