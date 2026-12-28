@@ -1,10 +1,9 @@
-# The website (site/): built and published to GitHub Pages on each release, so its download links and pictures match
-# what was released. Run it by hand from the Actions tab to publish changes to the pages between releases.
+# The website (site/): built and published to GitHub Pages by release.yml once a release's installers are out, so its
+# download links always work. Run it by hand from the Actions tab to publish changes to the pages between releases.
 name: Site
 
 on:
-  push:
-    tags: ['v*']
+  workflow_call:
   workflow_dispatch:
 
 permissions:
