@@ -97,7 +97,7 @@ npm run check:example   # a fresh copy of the example trove, opened in the app: 
 5. The rebase gives the commits new ids, so tag only now, on `origin/master` after a `git fetch`: check that
    `git diff <release commit> origin/master` is empty, then make `vX.Y.Z` (annotated, "Reedlight X.Y.Z: <summary>")
    and push the tag. The tag runs `.github/workflows/release.yml`: tests, installers for Linux (x64, arm64), macOS and
-   Windows (x64, arm64), and the GitHub release.
+   Windows (x64, arm64), the GitHub release, and last the website (`site.yml`), so its links are never to missing files.
 6. Rebase the working branch onto the new `master` (`git rebase --onto origin/master <old release commit> <branch>`)
    and push it with `--force-with-lease`; delete `release-X.Y.Z` on GitHub.
 
