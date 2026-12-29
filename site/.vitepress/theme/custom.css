@@ -114,7 +114,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--lamp); outline-
 .rs-home .wall a:not(.button) { color: var(--on-wall); }
 .rs-home .go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 26px 0 12px; }
 .rs-home .button { background: var(--lamp); color: var(--wall); font-weight: 650; padding: 13px 22px; border-radius: 8px; }
-.rs-home .button:hover { background: #fff; }
+/* Its words stay dark: a link's own hover colour is the lamp yellow here, which could not be read on white. */
+.rs-home .button:hover { background: #fff; color: var(--wall); }
 /* The picture hangs over the next part. */
 .rs-home .hero { position: relative; z-index: 1; margin-top: clamp(28px, 4vw, 52px); margin-bottom: calc(-1 * clamp(40px, 9vw, 130px)); }
 .rs-home .after { padding-top: calc(clamp(40px, 9vw, 130px) + clamp(48px, 6vw, 90px)); }
