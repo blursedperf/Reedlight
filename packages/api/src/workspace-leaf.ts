@@ -108,6 +108,8 @@ export class WorkspaceLeaf extends Events {
 	/** When it was last active, for getMostRecentLeaf. */
 	activeTime = 0;
 	private working: Promise<void> = Promise.resolve();
+	/** Closed: a file still opening in it is let go, and it is never the active pane again. */
+	closed = false;
 
 	constructor(public workspace: Workspace) {
 		super();
@@ -232,6 +234,7 @@ export class WorkspaceLeaf extends Events {
 	/** Show a view of `state.type` with `state.state`. Calls are queued, so they never overlap. */
 	setViewState(state: ViewState, eState?: Record<string, unknown>): Promise<void> {
 		const run = async () => {
+			if (this.closed) return;
 			// Leaving a note or file for another: remember it for Back (not while going Back or Forward).
 			if (!this.navigating && this.view instanceof FileView && this.view.file) {
 				const next = (state.state as { file?: unknown } | undefined)?.file;
@@ -246,6 +249,7 @@ export class WorkspaceLeaf extends Events {
 				if (!creator) throw new Error(`No view of type “${state.type}” is registered`);
 				const old = this.view;
 				await old.onClose();
+				if (this.closed) return;
 				old.unload();
 				old.containerEl.detach();
 				const view = creator(this);
@@ -254,6 +258,7 @@ export class WorkspaceLeaf extends Events {
 				this.containerEl.appendChild(view.containerEl);
 				view.load();
 				await view.onOpen();
+				if (this.closed) { await view.onClose(); view.unload(); return; }
 				// The active pane now shows something else: tell listeners, as a change of pane would.
 				if (this.workspace.activeLeaf === this) {
 					this.workspace.trigger('active-leaf-change', this);
@@ -261,6 +266,7 @@ export class WorkspaceLeaf extends Events {
 				}
 			}
 			await this.view.setState(state.state ?? {}, { history: false });
+			if (this.closed) return;
 			if (eState) this.view.setEphemeralState(eState);
 			if (state.pinned !== undefined) this.pinned = state.pinned;
 			this.updateHeader();
@@ -333,6 +339,7 @@ export class WorkspaceLeaf extends Events {
 
 	/** Close the pane. */
 	detach(): void {
+		this.closed = true;
 		void (async () => {
 			await this.view.onClose();
 			this.view.unload();
