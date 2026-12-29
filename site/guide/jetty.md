@@ -1,11 +1,11 @@
 # The Jetty
 
-The Jetty is the way out to everything in Ragstone: one tray of search, commands and planks that comes down from the top
-of the window, as wide as a line of your note (or docks as a collapsible, resizable left or right sidebar). Press
-**⌘J**, do what you came for, press **Esc**, and you are back in your note with the cursor where you left it.
+The Jetty is a panel for search, commands and planks. Press **⌘J** to open it and **Esc** to close it. When it closes, your
+cursor is where you left it.
 
-Everything in it is named to be understood at a glance: a command is just its name ("New note", "Zoom PDF in"), and
-when a row has more to say, hovering it shows a tooltip.
+It opens at the top of the window. You can also dock it at the left or right side.
+
+Point at a row to see a tooltip with more about it.
 
 ![The Jetty open over an essay](/screenshots/23-jetty-search.png){.shot}
 
@@ -13,102 +13,105 @@ when a row has more to say, hovering it shows a tooltip.
 
 | Keys | |
 |---|---|
-| **⌘J** (Ctrl+P on Windows, Super+J on Linux) | Open the Jetty, or close it |
-| **⇧⌘J** (Ctrl+Shift+P on Windows, Super+Shift+J on Linux) | Switch between **peek** (over the note, gone when you are done) and **pinned** (docked above the note) |
+| **⌘J** (Ctrl+P on Windows, Super+J on Linux) | Open or close the Jetty |
+| **⇧⌘J** (Ctrl+Shift+P on Windows, Super+Shift+J on Linux) | Switch between **peek** (over the note, closes when you are done) and **pinned** (stays open above the note) |
 | **⌥⌘↓ / ⌥⌘↑** | Make it taller or shorter (or drag its lower edge) |
-| **Esc** | Back one step: actions, then results, then clear the search, then close |
+| **Esc** | Go back one step: from actions to results, then clear the search, then close |
 
-Where it opens depends on where you are: it opens on the plank you used last (and in the Legal layout, with the cursor on a citation or footnote, it can open on Authorities or Cite). Its mode, height, width and last plank are remembered.
+The Jetty opens on the plank you used last. In the Legal layout, if the cursor is on a citation or footnote, it can open on
+Authorities or Cite instead. It remembers its height, width and whether it was pinned.
 
-Pinned, **Esc** gives the keyboard back to your note but leaves the Jetty in view, so a plank (the outline, say)
-can stay beside your writing. **⌘J** takes the keyboard again.
+When the Jetty is pinned, **Esc** moves you back to your note and leaves the Jetty open. Press **⌘J** to go to it again.
 
-Pinnable sidebars and position: click the layout chooser in the Jetty bar (or **Settings → Appearance → Jetty**)
-to move the Jetty between the **top tray**, **left sidebar**, or **right sidebar** (drag the sidebar edge to resize,
-and drag plank tabs to reorder them). Folded away, the sidebar leaves a narrow strip at the window's edge with a
-button for each plank: click one to open the sidebar at that plank. From the keyboard, ↑ from a tab (from **New tab** in
-looseleaf tabs), or ← past the first tab or spine beside it (→ for a right sidebar), goes to the strip; ↑ and ↓ move along it, Enter opens a plank, and → (←) goes back to your notes. When the Jetty is at the top, drag any plank tab to the left or right edge of
-the window to pin that plank as its own collapsible sidebar beside your notes.
+You can change the Jetty's key in **Settings → Hotkeys**. Press **⇧⌘/** anywhere to see the shortcuts for what you are using.
 
-At the top, the Jetty comes down 70% of the window's height and as wide as a line of a note, centred over your work.
-For more room, choose **Window width** in the same layout chooser (or **Settings → Appearance → Jetty → Width**, or
-the command "Jetty readable or window width") and it spans the window edge to edge.
+### Position and width
 
-You can change the Jetty key under **Settings → Hotkeys**, and press **⇧⌘/** anywhere to pop up a tooltip of the
-shortcuts available for whatever is currently focused or under your cursor.
+To move the Jetty, click the layout button in it, or go to **Settings → Appearance → Jetty**. Choose the **top**, the
+**left sidebar** or the **right sidebar**.
+
+- **At the top**, it is as wide as a line of a note. Choose **Window width** in the same menu to make it as wide as the
+  window. To put one plank in its own sidebar, drag the plank's tab to the left or right edge of the window.
+- **In a sidebar**, drag its edge to resize it, and drag plank tabs to reorder them. When the sidebar is folded away, a
+  narrow strip stays at the edge of the window with a button for each plank. Click a button to open that plank.
+
+To reach the folded strip from the keyboard, press **↑** from a tab (from **New tab** in looseleaf tabs), or **←** past the
+first tab or spine next to it (**→** for a right sidebar). In the strip, **↑** and **↓** move between buttons, **Enter** opens
+a plank, and **→** (**←** for a right sidebar) goes back to your notes.
 
 ## Searching
 
-Type and results appear at once, grouped: notes by name (ranked by what you use and where you are), the text inside
-notes (with the matching line), headings in every note, commands and settings (plus cited authorities when writing with citations). Each group shows its
-best few, with **Show all**.
+Results appear as you type, in groups: notes by name, text inside notes, headings, commands and settings. If you use
+citations, authorities are included. Each group shows its best few results. Choose **Show all** to see the rest.
 
-- `"project plan"`: these words, together and in this order.
-- `meeting -archive`: leave out notes containing a word (or `-"some words"`).
-- No note with that name? **Create note “…”** makes one, and → chooses the folder it goes in.
+- `"project plan"` finds these words together, in this order.
+- `meeting -archive` leaves out notes containing *archive*. For a phrase, use `-"some words"`.
+- If no note has that name, **Create note “…”** makes one. Press **→** on it to choose its folder.
 
 | Keys | |
 |---|---|
-| **↑ ↓** | Move through results (↑ at the top goes back to the search box) |
+| **↑ ↓** | Move through results (**↑** at the top goes back to the search box) |
 | **Enter** | Open here |
 | **⌘Enter** / **⌥Enter** | Open to the right / below |
 | **Shift+Enter** | Insert a link to it at your cursor |
-| **→** or **⌘.** | Its actions |
-| **Tab / Shift+Tab** | Between the search box, the results or plank, and the plank tabs |
+| **→** or **⌘.** | Show its actions |
+| **Tab / Shift+Tab** | Move between the search box, the results or plank, and the plank tabs |
 
 ### Prefixes
 
 | Type | |
 |---|---|
-| `>` | Commands, each with its key: `>split`, `>export` |
-| `+` | A new note: `+Weekly notes`, Enter (→ to choose where it goes) |
+| `>` | Commands, with their keys: `>split`, `>export` |
+| `+` | A new note: `+Weekly notes`, Enter (→ to choose its folder) |
 | `#` | Folders and tags |
 | `/` | Headings in the note you are in |
-| `~` | [Outlines](./outlines): your words with the points around them (with Whole-Tree Search) |
-| `@` | Cited authorities (optional) |
-| `?` | The cheat sheet: every shortcut, as you have set them; Enter runs one |
+| `~` | [Outlines](./outlines) (needs Whole-Tree Search) |
+| `@` | Cited authorities (needs a citation plugin) |
+| `?` | Every shortcut, as you have set them. Enter runs one |
 
 ## Actions
 
-Press **→** on any result or row (or right-click it) for what can be done with it. For a note: open it to the right
-or below, see the notes linking to it and the mentions not yet linked (→ on one turns it into a link), pin, rename,
-move, copy, archive, lock or delete it, and whatever plugins add, such as *Export to Word*. An authority offers its
-next place, every note citing it, and citing it again; a task offers checking it off and new due dates.
+Press **→** on a result or row, or right-click it, to see what you can do with it. Press **←** or **Esc** to go back.
 
-**←** or **Esc** comes back.
+- **A note**: open it to the right or below, pin, rename, move, copy, archive, lock or delete it. You can also see the notes
+  that link to it, and places that mention it without a link. Press **→** on a mention to turn it into a link. Plugins add
+  their own actions, such as *Export to Word*.
+- **An authority**: go to the next place it is cited, list every note that cites it, or cite it again.
+- **A task**: tick it off or change its due date.
 
 ## Planks
 
-The tabs under the search box are planks. New troves start with **Generic** planks (**Trove**, **Daily**, **Tasks**, **Properties** and **Layout**); **Trove** comes first in every layout. Any other built-in or plugin plank can be shown with **Arrange planks**. **⌘1** to **⌘9** jump to one; with nothing typed, **←** and **→** step
-through them. Inside a plank, **↑ ↓** move and **Enter** acts, as with results.
+The tabs under the search box are planks. New **Generic** troves show **Trove**, **Daily**, **Tasks**, **Properties** and
+**Layout**. Use **Arrange planks** to show others.
 
-| Plank | What it holds |
+Press **⌘1** to **⌘9** to open a plank, or **←** and **→** when the search box is empty. Inside a plank, **↑ ↓** move
+and **Enter** opens or runs the row.
+
+| Plank | What it shows |
 |---|---|
-| **Trove** | Pinned notes, recent ones (folded), then the whole trove as a tree of files and folders; its name opens the trove menu. See [Troves](./troves#the-trove-plank). |
+| **Trove** | Pinned notes, recent notes, and all your files and folders. See [Troves](./troves#the-trove-plank). |
 | **Layout** | Ready-made and saved pane layouts. See [Panes](./panes). |
-| **Outline** | The note's headings. Enter jumps to one; **⌥↑ ↓** moves a section, **⌥← →** changes its level. (Hidden by default in Generic; show it anytime.) |
-| **Tasks** | Every checkbox task in the trove, by when it is due (Tasks plugin, on in new troves). See [Tasks](./tasks). |
-| **Flashcards** | The focus timer and your flashcard decks (optional Pomodoro Flashcards plugin). See [Study](./study). |
-| **Properties** | Every property your notes use, by kind; open one for its values, a value for its notes (Database plugin, on in new troves). See [Databases](./database#the-properties-plank). |
-| **Authorities** | Optional legal plank: cases, legislation and secondary sources cited in the note. See [AGLC4](./aglc4). |
-| **Cite** | Optional legal plank, and where **Insert footnote** (⌥⌘F) goes: build an AGLC4 citation from a form, insert it as a footnote and copy it formatted; each source is listed in *Authorities.md*. |
+| **Outline** | The note's headings. Enter goes to one; **⌥↑ ↓** moves a section; **⌥← →** changes its level. Hidden at first in Generic troves. |
+| **Tasks** | Every task in the trove, by due date (Tasks plugin, on in new troves). See [Tasks](./tasks). |
+| **Flashcards** | The focus timer and your flashcard decks (Pomodoro Flashcards plugin). See [Study](./study). |
+| **Properties** | Every property your notes use, with its values and the notes that have them (Database plugin, on in new troves). See [Databases](./database#the-properties-plank). |
+| **Authorities** | The cases, legislation and secondary sources cited in the note. See [AGLC4](./aglc4). |
+| **Cite** | A form for building an AGLC4 citation and inserting it as a footnote. **Insert footnote** (⌥⌘F) opens it. Each source you cite is listed in *Authorities.md*. |
 
 ### Your own planks
 
-Planks can be hidden, put in another order, and made from scratch. Run **Arrange planks** (also in the
-Trove plank) to show or hide each one and move it earlier or later. **New plank…** makes a plank of your
-own from any mix of:
+Run **Arrange planks** (also in the Trove plank) to show, hide or reorder planks. With a mouse, you can drag them.
 
-- **Commands**: the ones you use most, each with its key;
+Choose **New plank…** to make your own. A plank can hold any mix of:
+
+- **Commands**: the ones you use most, with their keys;
 - **A file tree**: a folder and everything in it;
 - **A note list**: notes in a folder, with a tag, recent, pinned, or matching a search;
 - **A built-in section**: what another plank shows, such as the Outline.
 
-Everything is chosen from lists, so it all works from the keyboard. With a mouse you can drag tabs, planks and
-elements into a new order instead.
-
 ## Drag and drop
 
-Drag a file or folder in a file tree onto a folder, or onto the files listed under an open folder, to move it there
-(links to it are updated); the folder and its list light up to show where it will go. Drag a note, PDF or
-recording from the Jetty into a note to link or embed it.
+Drag a file or folder onto another folder to move it. You can also drop it on the list of files under an open folder. The
+folder is highlighted to show where the file will go, and links to it are updated.
+
+Drag a note, PDF or recording from the Jetty into a note to link or embed it.

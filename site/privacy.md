@@ -1,7 +1,6 @@
 # Privacy: offline, absolutely
 
-Ragstone was built so you can be certain it never sends your notes anywhere, whether you are taking private notes, writing
-offline, or sitting in an offline exam. So it does not just avoid going online: it **cannot**.
+Ragstone cannot go online, so it never sends your notes anywhere.
 
 Ragstone **collects no data**: nothing about you, your notes or how you use it is sent to its maker or to anyone else. This
 is the privacy policy for the app on macOS, Windows, Linux and iPhone; the website is covered at the end.
@@ -10,12 +9,12 @@ is the privacy policy for the app on macOS, Windows, Linux and iPhone; the websi
 
 - **No network access at all.** Every request the app could make is refused by the app itself, whether it comes from
   Ragstone, a plugin, a theme or a note: web pages, pictures with web addresses, fonts, update checks. This is
-  enforced in two places (the page and the app around it), so one mistake cannot open a hole.
-- **No account, no cloud, no sync service of our own.** Your notes are files in a folder you choose. Sync them with
-  iCloud, Syncthing or a USB stick if you want to; Ragstone never sees how.
+  enforced in two separate places (the page and the app around it), so a mistake in one does not let a request through.
+- **No account, no cloud, no sync service of our own.** Your notes are files in a folder you choose. You can sync them
+  with iCloud, Syncthing or another service if you want to.
 - **No analytics, tracking or crash reports.** Nothing about how you use Ragstone is recorded anywhere but your
   own device.
-- **No AI.** Everything runs locally with plain rules. Nothing you write is sent anywhere to be analysed.
+- **No AI.** Everything runs on your device, using fixed rules. Nothing you write is sent anywhere to be analysed.
 - **Logs never contain your notes**: no note text, note names or searches.
 - **Spelling dictionaries, fonts, the PDF viewer and the flashcard chime** all come with the app. The browser's own
   spellchecker, which downloads dictionaries, stays off.
@@ -23,15 +22,15 @@ is the privacy policy for the app on macOS, Windows, Linux and iPhone; the websi
 
 ## What Ragstone cannot stop
 
-Nothing in Ragstone can reach the internet, but your notes can still travel the ways you set up yourself, and so can
-anything written into them:
+Ragstone itself cannot reach the internet, but your notes can still leave your device in ways you set up:
 
 - **Sync.** If a trove is in iCloud Drive, Dropbox, OneDrive or a Syncthing folder, whatever is saved in it goes
   wherever that service sends it, including to anyone the folder is shared with.
 - **Plugins you add.** By default only Ragstone's built-in plugins run. A plugin kept in a trove runs only if you turn off
   [restricted mode](./plugins#restricted-mode) in that trove and approve it, and has to be approved again if it changes. Once it runs, it
-  can read every note in the trove, including locked ones while they are unlocked, and what you copy to the clipboard,
-  and it can write into the trove; with syncing, what it writes leaves with the trove. So approve a plugin only if you wrote it or trust whoever did.
+  can read every note in the trove, including locked ones while they are unlocked, and what you copy to the clipboard.
+  It can also write to the trove, and if the trove is synced, what it writes is synced too. Approve a plugin only if you
+  wrote it or trust the person who did.
   Ragstone's built-in plugins are part of Ragstone and checked like the rest of it.
 
 ## How it is checked
@@ -40,8 +39,8 @@ Every build of Ragstone runs an **offline audit** that fails if anything shipped
 every library they use, could reach the network or run code it generates. The end-to-end tests then try to reach the
 internet from inside the running app and check that it is refused.
 
-Releases are built by GitHub Actions straight from the public source code, with checksums and build attestations, so
-you can check that what you downloaded is what the source says. See [Checking a download](./download#checking-a-download).
+Releases are built by GitHub Actions from the public source code. They have checksums and build attestations, so you can check
+that your download was built from that code. See [Checking a download](./download#checking-a-download).
 
 ## The website
 

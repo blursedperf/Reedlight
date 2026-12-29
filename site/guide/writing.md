@@ -1,125 +1,152 @@
 # Writing notes
 
-A note is a Markdown file. Ragstone shows it as you write it (**live preview**): headings, bold, lists, tables and
-links take shape as you type, and their marks come back on the line the cursor is on, so you always see what you
-are editing.
+A note is a Markdown file. Ragstone formats it as you write, which is called **live preview**. The Markdown marks appear
+again on the line the cursor is on, so you can edit them.
 
 ![An essay in live preview, with its properties and the printed pages beside it](/screenshots/01-main-light.png){.shot}
 
 ## New notes
 
-**⌘N** asks for the name and the folder it belongs in, in one dialog, so there are no "Untitled" notes.
-In the Jetty, `+` and a name does the same (`+Weekly notes`, then Enter). A note's file name is its title, shown above
-its text; a first heading that only repeats it (`# Weekly notes`) is hidden under it, while staying in the file.
+Press **⌘N**, then enter a name and choose a folder. You can also type `+` and a name in the Jetty (`+Weekly notes`, then
+Enter).
+
+A note's file name is its title, shown above its text. If the first heading is the same as the title (`# Weekly notes`),
+Ragstone hides the heading so that it is not shown twice. The heading stays in the file.
 
 ## The / menu
 
-Type **`/`** at the start of a line or after a space, a few letters to narrow it, and Enter:
+Type **`/`** at the start of a line or after a space. Type a few letters to find what you want, then press Enter.
 
-| Item | Inserts |
+| Item | What it inserts |
 |---|---|
-| Heading 1–3, lists, task, quote | Turns the line into that, keeping its text |
-| Table | A table, with its first heading selected to type over |
+| Heading 1–3, lists, task, quote | Changes the line to that, and keeps its text |
+| Table | A table, with its first heading selected |
 | Callout | A coloured box with a heading (see below) |
 | Code block, divider | On lines of their own |
-| Link, embed | `[[` or `![[` with name completion |
-| Footnote | A Markdown footnote (or an AGLC4 footnote when the optional [AGLC4](./aglc4) plugin is enabled) |
+| Link, embed | `[[` or `![[`, with suggestions for the name |
+| Footnote | A Markdown footnote, or an AGLC4 footnote if the [AGLC4](./aglc4) plugin is on |
 | Highlight, comment, today's date | At the cursor |
-| Your templates | Any note in your templates folder (plus built-in scaffolds such as Case brief and IRAC) |
+| Your templates | Any note in your templates folder, and built-in ones such as Case brief and IRAC |
 
-It is also a **calculator**: `/12*3.5+4` offers `46` (and the working, `12 × 3.5 + 4 = 46`). It knows brackets,
-powers, percentages (`/15% of 80`), `sqrt`, `round`, `log` and more, and works it out itself: nothing you type is
-run as code.
+It is also a **calculator**. `/12*3.5+4` offers `46`, or the full working, `12 × 3.5 + 4 = 46`. You can use brackets,
+powers, percentages (`/15% of 80`), `sqrt`, `round`, `log` and more.
 
 ## Callouts
 
-A quote that starts with a kind in brackets is drawn as a coloured box, headed by its title, or by its kind if it has none:
+A callout is a coloured box with a heading. Start a quote with a kind in brackets:
 
 ```markdown
 > [!tip] Water early
 > The ground holds it better before the sun is up.
 ```
 
-The kinds are **note**, **tip**, **question**, **warning**, **danger**, **example** and **quote**, written as Obsidian
-writes them, so a note looks the same in both. **/callout** starts one.
+The kinds are **note**, **tip**, **question**, **warning**, **danger**, **example** and **quote**. If you leave out the
+title, the kind is used as the heading. Obsidian uses the same format. Type **/callout** to insert one.
 
 ## Links
 
-- Type `[[` and a note's name; add `#` for one of its headings. Enter finishes the link.
-- Click a link to open its note in a new tab, or in the tab already showing it. To have it replace the note you are in,
-  turn off **Open links in a new tab** in Settings › Files and links.
-- Renaming or moving any file updates every link to it.
-- Hold **⌘** (Super on Linux, Ctrl on Windows) with the mouse on a link for a **hover preview** of the note. To have
-  it show when the mouse just rests on a link, choose *When the mouse rests on a link* for **Hover preview** in
-  Settings › Editor, and set how long it waits with **Hover preview delay**. Click in its text, or
-  its pencil, to **edit the note right there**: it saves as you type, stays open until you press Esc or click
-  elsewhere, and moves when you drag its header. Its other button opens the note in a pane.
-- In the Jetty, → on a note lists the notes linking to it, and mentions of its name that are not links yet.
+- **To add a link**, type `[[` and a note's name, then Enter. Add `#` to link to one of its headings.
+- **To open a link**, click it. The note opens in a new tab, or in the tab already showing it. To open links in the same tab
+  instead, turn off **Open links in a new tab** in Settings › Files and links.
+- **If you rename or move a file**, the links to it are updated.
+- **To see which notes link to a note**, press **→** on it in the Jetty. This also lists places that mention its name
+  without a link.
+
+### Previewing a link
+
+Hold **⌘** (Super on Linux, Ctrl on Windows) and point at a link to see a **hover preview** of the note. To see it without
+holding a key, go to Settings › Editor and set **Hover preview** to *When the mouse rests on a link*. **Hover preview
+delay** sets how long it waits.
+
+You can edit the note in the preview: click its text or the pencil. It saves as you type, and stays open until you press
+Esc or click elsewhere. Drag its header to move it. The other button opens the note in a pane.
 
 ## Properties
 
-Properties (subject, due date, tags, a flashcard deck …) sit at the top of a note. In live preview each is a row with
-a field to suit its value: chips for a list, a checkbox, a date picker, a number or text. The icon before a name shows
-its kind; click it to choose another (text, list, number, checkbox or date). The choice holds for that name in every
-note and is kept in `.ragstone/types.json`, the way Obsidian keeps it. Names you have used in other notes are suggested as you
-type, and a value's field lists the values that property has elsewhere (or open the list with its ▾). **⌘;** adds one,
-a name no note uses yet then asks its kind (**← →** and **Enter**, with a guess from the name chosen first);
-so does **+ Add property**, under the title of a note that has none yet and under the table of one that has some. From
-the keyboard, **↑** on the note's first line reaches that button; **Enter** presses it, **↓** or **Esc** returns to the
-text. Move through the properties with **↑ ↓** (above the first is the Properties heading, where **Enter** folds
-them, and then the title; below the last is **+ Add property**) and **← →** between a name and its value. **Enter** edits the one you're on and **Enter** again
-saves it, leaving you free to move on (**Esc** puts it back as it was); on a checkbox, **Enter** ticks it. While you
-edit, **↑ ↓** step a number or go through the suggestions. After you add a property, **Enter** in its value goes on to
-**+ Add property**, so **Enter** again adds another. **Delete** or **Backspace** on a property (while moving, not
-editing) removes it; **⌘Z** (Ctrl+Z) brings it back.
-**←** from a name reaches the icon of its kind: **Enter** opens the menu, where **↑ ↓** and **Enter** choose another
-kind, or remove the property.
-**Edit as YAML** shows them as written. A note opens with the cursor below its properties, or under its first heading
-when one comes straight after them.
+Properties are details about a note, such as its subject, due date or tags. They are shown in a table at the top of the
+note.
+
+- **To add a property**, press **⌘;** or choose **+ Add property**. Ragstone suggests names and values you have used in other
+  notes. If the name is new, choose its kind with **← →** and press **Enter**.
+- **To change its kind** (text, list, number, checkbox or date), click the icon before its name. This changes it in every
+  note. The kinds are stored in `.ragstone/types.json`.
+- **To see the values used in other notes**, click the ▾ in its field.
+- **To see the properties as text**, choose **Edit as YAML**.
+
+### Using the keyboard
+
+| Keys | |
+|---|---|
+| **↑** on the note's first line | Go to **+ Add property** |
+| **↑ ↓** | Move between properties. Above the first is the Properties heading, then the note's title. Below the last is **+ Add property** |
+| **← →** | Move between a name and its value. **←** from a name goes to its kind |
+| **Enter** | Edit, and **Enter** again to save. On a checkbox, tick it. On the Properties heading, fold the table. On the kind, open its menu |
+| **Esc** | Cancel the edit, or go back to the text |
+| **↑ ↓** while editing | Change a number, or move through the suggestions |
+| **Delete** or **Backspace** | Remove the property (when you are not editing it) |
+| **⌘Z** (Ctrl+Z) | Undo |
+
+After you add a property, **Enter** in its value goes to **+ Add property**, so you can add another.
 
 ## Footnotes
 
-Write `[^1]` where the note goes and `[^1]: The note.` on a line of its own, usually at the end. While you write, a
-reference shows as its number, raised, as it will print, and the note's own line starts "1." in place of `[^1]:`;
-each shows as written when the cursor reaches it, so it can be edited. Numbers follow the order the references come
-in, whatever their labels.
+Write `[^1]` where the footnote number goes, and `[^1]: The note.` on a line of its own, usually at the end of the note.
+Ragstone shows the reference as a raised number. Move the cursor to it to edit it.
+
+Footnotes are numbered in the order they appear in the text, whatever labels you use.
 
 ## Pictures, embeds and attachments
 
-Paste a screenshot or drop a file into a note: it is saved in the attachments folder and embedded. `![[picture.png|300]]`
-sets a width. `![[Another note]]` or `![[Another note#Heading]]` shows that note, or one section of it, inside this one,
-while you write as well as in Reading view, with the footnotes it refers to; it follows that note as it changes, and a
-link in it opens its note. Hover the embed and click **</>** to edit the line it is written on.
-`![[Smith v Jones.pdf]]` shows a PDF's pages, and `![[Week 3.mp4]]` a player. Recordings and PDFs have
-[a page of their own](./sources).
+To add a picture, paste it or drop it into a note. It is saved in your attachments folder.
+
+| Write | To show |
+|---|---|
+| `![[picture.png\|300]]` | A picture, 300 pixels wide |
+| `![[Another note]]` | Another note |
+| `![[Another note#Heading]]` | One section of a note |
+| `![[Smith v Jones.pdf]]` | The pages of a PDF |
+| `![[Week 3.mp4]]` | A player for a recording |
+
+An embedded note includes its footnotes, and is updated when that note changes. To edit the line an embed is written on,
+point at it and click **</>**.
+
+See [PDFs and lecture recordings](./sources) for more.
 
 ## Templates
 
 ::: v-pre
-Every note in your **Templates** folder (Settings → Editor) is a template, offered in the / menu and by **Insert
-template…**. **New note from template…** starts a note from one, and **Save as template…** turns a note or a selection
-into one. `{{title}}`, `{{date}}` (or `{{date:D MMMM YYYY}}`), `{{time}}` and `{{cursor}}` are filled in.
-Plugins add their own templates to the same lists: AGLC4 Citations adds **AGLC4 assignment**.
+Every note in your **Templates** folder is a template. Choose the folder in Settings → Editor. Templates are listed in the
+/ menu.
+
+- **Insert template…** adds one to the note you are in.
+- **New note from template…** starts a note from one.
+- **Save as template…** makes a template from a note or a selection.
+
+Ragstone fills in `{{title}}`, `{{date}}` (or `{{date:D MMMM YYYY}}`), `{{time}}` and `{{cursor}}`. Plugins can add
+templates too: AGLC4 Citations adds **AGLC4 assignment**.
 :::
 
 ## Spelling
 
-Misspelt words are underlined as you write; right-click for suggestions, **Add to dictionary** or **Ignore**, or put
-the cursor in the word and press **⇧F10** (or the menu key). English
-(Australia) by default, or British or US English (Settings → Editor → Spelling). **Legal terms** is on by default, so
-*estoppel*, *justiciable*, Latin phrases and AGLC abbreviations (*ibid*, *cf*, *sch*) are not marked. Names, links,
-code and (unless you turn it on) footnotes are not checked. The dictionaries are part of the app: nothing is looked up
-online.
+Misspelt words are underlined. Right-click one for suggestions, **Add to dictionary** or **Ignore**. From the keyboard, put
+the cursor in the word and press **⇧F10** or the menu key.
+
+Choose Australian, British or US English in Settings → Editor → Spelling. Australian is the default. **Legal terms** is on
+by default, so words such as *estoppel*, *ibid* and *cf* are not marked. Names, links and code are not checked, and nor are
+footnotes unless you turn that on. The dictionaries are part of the app, so checking works offline.
 
 ## Reading view and exporting
 
-The book icon at the top of a note switches to **reading view**. To share or hand in a note:
+Click the book icon at the top of a note to switch to **reading view**, which shows it without any Markdown marks.
 
-- **Export to PDF**: the note on A4 pages as it reads, saved beside it. In the note's menu and the Jetty's actions.
-- **Optional citation exports**: in a note the [AGLC4](./aglc4) or [Bluebook](./bluebook) plugin is on for, export to Word (with real footnotes), HTML or PDF with footnotes and a bibliography; there the plugin's PDF export takes the place of Ragstone's own.
-- **Export as Markdown or HTML…** (in the note's menu) saves a copy into *Exports/*, with comments, properties or names you list removed.
+To share a note, choose one of these from its menu or its actions in the Jetty:
+
+- **Export to PDF** saves the note as A4 pages, in the same folder.
+- **Export as Markdown or HTML…** saves a copy in *Exports/*. You can leave out comments, properties or names you list.
+- **Citation exports** are available in notes that use the [AGLC4](./aglc4) or [Bluebook](./bluebook) plugin. They export to
+  Word, HTML or PDF with footnotes and a bibliography. In those notes, the plugin's PDF export replaces the usual one.
 
 ## Vim
 
-Settings → Editor → **Vim key bindings** turns on Vim's modes, motions and operators, with `:w`, `:q` and `:wq`.
+To use Vim's modes, motions and operators, turn on **Vim key bindings** in Settings → Editor. `:w`, `:q` and `:wq` work too.
 The status bar shows the mode.

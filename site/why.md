@@ -1,50 +1,49 @@
 # Why Ragstone
 
-Ragstone is a hard, plain limestone. It is rough to look at and lasts for centuries, so people built walls with it to
-keep what mattered inside. This app tries to do the same for your notes: a plain, solid place that keeps them in, and
-is still standing when you come back.
+Ragstone is a notes app that works offline and keeps your notes as ordinary files. This page explains the choices behind
+it.
 
-## Quiet
+## Your notes are ordinary files
 
-Ragstone shows your note and very little else: one accent colour, one way of marking where you are, and no badges,
-banners or counters asking for attention. Commands are named so that their names are enough ("New note", "Zoom PDF
-in"); when a row needs explaining, the explanation waits in its tooltip. Planks, search and settings come when you call
-them and go when you are done.
+Your notes are kept in a **trove**, which is a folder of Markdown files that you choose. There is nothing to import or
+export, and any text editor can open them. You can sync the folder or back it up in any way you like. You can have
+one trove for everything, or one for each subject.
 
-## Reached from the keyboard
+## It cannot go online
 
-Everything lives on **the Jetty**, a tray that comes down over your note, as wide as a line of writing, when you
-press **⌘J** (**Super+J** on Linux, **Ctrl+P** on Windows). Like a stone jetty, it is the way out and back: you step
-out, find a note, run a command or open a plank, then **Esc** brings you back to your note with the cursor where you
-left it. Ragstone was made on a laptop, where permanent sidebars cost too much of the screen, so nothing needs to stay
-open for you to reach it. A mouse works everywhere too; it is just never required.
+Ragstone blocks every network request, including any made by a plugin. Each version is checked for code that could use the
+network, and the build fails if any is found. There is no account, no analytics and no crash reporting.
 
-## Your trove, in plain files
+You can also lock notes with a passphrase. Locked notes are stored encrypted, and are left out of search until you unlock
+them. See [Privacy](/privacy) and [Locking notes](/guide/locking).
 
-Your notes live in a **trove**: an ordinary folder of Markdown files that you choose. There is no hidden store, no
-import and no export. Any text editor can open your notes today, and any will open them in twenty years. Sync the
-folder however you like, back it up however you like, and keep as many troves as you need: one for everything, or one
-for each subject.
+## You can do everything from the keyboard
 
-## Kept safe
+Press **⌘J** (**Ctrl+P** on Windows, **Super+J** on Linux) to open **the Jetty**, a panel at the top of the window. Use it
+to find a note, run a command or open one of its sections, called **planks**. Press **Esc** to close it and go back to
+where you were writing.
 
-Ragstone cannot reach the internet. The app refuses every network request itself, whatever a plugin tries, and the build
-fails if any code that could reach the network slips in. There is no account, no analytics and no crash reporting.
-The notes that matter most can be locked with a passphrase that only you know: they are encrypted on disk, and stay
-out of search and out of sight until you unlock them.
+Because the Jetty opens when you need it, no sidebar has to take up space on your screen. Everything also works with a
+mouse.
 
-## Plain by default, specialised by choice
+## It keeps the screen simple
 
-A new trove starts with its files, tasks and a daily plan. Flashcards with a focus timer, outline search, and AGLC4 and
-Bluebook citations for law students and lawyers are built in but switched off until you want them. When they are off
-you will never see them. Plugins use the same Jetty, planks and commands as everything else, so turning one on adds to
-Ragstone without changing how it feels.
+Ragstone shows your note and little else. There are no badges, banners or notifications asking for your attention.
+Commands have short, plain names, such as "New note" and "Zoom PDF in". If something needs more explanation, point at it
+to see a tooltip.
 
-## The names
+## Extra features are optional
 
-- **Ragstone**: the stone that strong, plain walls are made of.
-- **Trove**: what is kept inside, a folder of your notes.
-- **Jetty**: the way out to everything Ragstone can do, and back again.
-- **Plank**: one of the stones the Jetty is laid with: your files, your tasks, an outline.
+A new trove starts with your files, tasks and a daily planner. Flashcards, outline search, and AGLC4 and Bluebook
+citations are included but turned off. Turn on the ones you want in Settings.
+
+## What the names mean
+
+| Name | What it is |
+|---|---|
+| **Ragstone** | The app. Ragstone is a hard limestone used for building. |
+| **Trove** | A folder of your notes. |
+| **Jetty** | The panel for search, commands and planks. |
+| **Plank** | A section of the Jetty, such as your files, your tasks or an outline. |
 
 [Download Ragstone](/download) · [Get started](/guide/getting-started) · [Privacy](/privacy)

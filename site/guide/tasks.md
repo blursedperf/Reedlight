@@ -1,7 +1,7 @@
 # Tasks
 
-Every checkbox in every note is a task, and the **Tasks** plank in the Jetty (from the built-in **Tasks**
-plugin) lists them all in one place, most urgent first.
+Every check box in your notes is a task. The **Tasks** plank in the Jetty lists them all in one place, most urgent first. It
+comes from the built-in **Tasks** plugin.
 
 ![The Tasks plank in the Jetty](/screenshots/44-jetty-tasks.png){.shot}
 
@@ -14,13 +14,12 @@ plugin) lists them all in one place, most urgent first.
 - [x] Summarise Wagon Mound ✅ 2026-11-12
 ```
 
-Due dates, times and priorities are read in either common format (the Tasks plugin's emoji, or Dataview's
-`[due:: ]` fields), so tasks written in other apps work as they are. `[x]` is done, `[-]` cancelled, `[/]` in progress.
+You can write due dates, times and priorities in either of two common formats: the emoji used by the Tasks plugin for
+Obsidian, or Dataview's `[due:: ]` fields. Tasks written in other apps that use these formats work without changes.
 
 ### Task states
 
-What is between the brackets is the task's state. Live preview and reading view draw each one as a box with its own
-mark, and AGLC4 and Bluebook pages and exports carry the common ones (☐ ☒ ◧ ⊟):
+The character between the brackets is the task's state:
 
 | Write | Shows | Means |
 |---|---|---|
@@ -28,58 +27,63 @@ mark, and AGLC4 and Bluebook pages and exports carry the common ones (☐ ☒ �
 | `- [x]` | a ticked box, the text struck through | Done |
 | `- [/]` | a half-filled box | Under way |
 | `- [-]` | a dash, the text struck through and muted | Cancelled |
-| `- [>]` | an arrow | Moved on (to another day or note) |
+| `- [>]` | an arrow | Moved to another day or note |
 | `- [<]` | a calendar | Scheduled |
 | `- [!]` | ! in orange | Important |
 | `- [?]` | ? | A question |
 | `- [*]` | a star | Starred |
 | `- [i]` | i | Information |
 
-Any other single character is drawn as itself in the box. Clicking a box cycles the task's state: to do, done, under
-way, cancelled, and back to to do. From any other state, a click marks it done.
+Any other single character is shown in the box as it is.
+
+Click a box to change its state: to do, done, under way, cancelled, then back to to do. A click on any other state marks the
+task done. AGLC4 and Bluebook pages and exports show the common states too (☐ ☒ ◧ ⊟).
 
 ### Dates as you type
 
-On a task line, type **`@`** to set a date or priority without leaving the keyboard:
+On a task line, type **`@`** to set a date or priority:
 
-| Type | Gives |
+| Type | To set |
 |---|---|
 | `@tom`, `@fri`, `@mon` | That day |
 | `@fri 9am`, `@tomorrow 17:00` | That day, at that time |
 | `@3d`, `@2w`, `@2026-12-01` | In 3 days, in 2 weeks, on a date |
 | `@high`, `@low`, `@!!!` | A priority |
 
-The `@…` becomes the date or priority, written in the format the line already uses.
+Ragstone replaces it with the date or priority, in the format the line already uses.
 
 ## The Tasks plank
 
-Tasks are grouped by when they are due (overdue, today, tomorrow, the next seven days, later, no date) and sorted by
-urgency, which weighs how soon a task is due against its priority. They can be grouped by priority, note or tag
-instead.
+Tasks are grouped by when they are due: overdue, today, tomorrow, the next seven days, later, and no date. Within each group,
+the most urgent come first, based on the due date and priority. You can group them by priority, note or tag instead.
 
-- **Space** (or a click on its box) checks a task off; the next one is selected, so a list can be worked through
-  from the keyboard. Space again reopens it.
+- **Space**, or a click on its box, ticks a task off and selects the next one. Press Space on it again to reopen it.
 - **Enter** opens the task's note at its line.
-- **→** makes it due today, tomorrow or in a week, picks a date, or sets a priority.
+- **→** sets a due date or a priority.
 
-The change is written to the task's own line in its own note, and nothing else. The status bar counts what is
-overdue and due today; **Add task** puts a new one in your inbox note (`Tasks.md`).
+Changes are saved in the note the task came from. **Add task** adds a task to your inbox note (`Tasks.md`). The status bar
+shows how many tasks are overdue or due today.
 
 ## The Tasks tab
 
-The same tasks with more room, as a list or a board. Open it with **Open in tab** in the Tasks plank, by typing `/tasks`
-in a note, or with **⌥⌘K** (Ctrl+Alt+K on Windows and Linux). It is drawn by the built-in **Database** plugin; if that is
-turned off, the tab offers to turn it on.
+The Tasks tab shows the same tasks as a list or a board. To open it, choose **Open in tab** in the Tasks plank, type `/tasks`
+in a note, or press **⌥⌘K** (Ctrl+Alt+K on Windows and Linux). It needs the built-in **Database** plugin. If that is off, the
+tab offers to turn it on.
 
-- **List** shows open tasks, grouped by when they are due. Click a due date or a priority to change it.
-- **Board** has a column each for To do, Under way, Done and Cancelled. Drag a card to another column, or press **⌥←** or
-  **⌥→** on it (Alt on Windows and Linux), to change the task's box in its note.
+- **List** shows open tasks, grouped by when they are due. Click a due date or priority to change it.
+- **Board** has columns for To do, Under way, Done and Cancelled. To change a task's state, drag its card to another column,
+  or press **⌥←** or **⌥→** on it (Alt on Windows and Linux).
 
-**Enter** opens a task in its note, in a new tab. **Space** (or a click on its box) moves it to its next state, as a
-click in the note does, and **⌘Z** takes back the last change. Filter, Group, Sort and Layout work as they do in
-[a database](/guide/database), and are kept for next time; to put them back as they were, use **Settings › Tasks › Tasks
-tab**.
+| Keys | |
+|---|---|
+| **Enter** | Open the task in its note, in a new tab |
+| **Space** | Change its state, as a click on its box does |
+| **⌘Z** | Undo the last change |
 
-The board shows tasks done in the last 14 days. To see every finished and cancelled task, take away its filter, *Open or
-recent*. Grouped by *When*, a card can be moved to Today, Tomorrow or No date, but not to Overdue, Next 7 days or Later,
-which name no one day.
+Filter, Group, Sort and Layout work as they do in [a database](/guide/database), and are remembered. To reset them, go to
+**Settings › Tasks › Tasks tab**.
+
+The board shows tasks done in the last 14 days. To see all finished and cancelled tasks, remove the filter *Open or recent*.
+
+If you group the board by *When*, you can move a card to Today, Tomorrow or No date. You can't move one to Overdue, Next 7
+days or Later, because those are not a single day.
