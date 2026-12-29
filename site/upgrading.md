@@ -1,7 +1,6 @@
 # Moving from Reedlight to Ragstone
 
-Reedlight is now called **Ragstone**. It is the same app with a new name, a new icon and new default colours, and what
-were called planks are now **slabs**. Your notes are untouched: they are the same Markdown files in the same folders.
+Reedlight is now called **Ragstone**. It is the same app with a new name, a new icon and new default colours. Your notes are untouched: they are the same Markdown files in the same folders.
 
 But your computer sees Ragstone as a new app, and Ragstone **does not read anything Reedlight kept about your notes**:
 the app's settings, each trove's layout and plugins, and locked notes. It starts fresh. Moving takes a few minutes by
@@ -25,7 +24,7 @@ In Ragstone, press **⌘J** (**Super+J** on Linux, **Ctrl+P** on Windows), choos
 folder you used in Reedlight. Every note is there. Do the same for each of your troves, then set up again what Reedlight
 kept for that folder:
 
-- **Slabs:** show and order the ones you want with **Arrange the Jetty's slabs** (see [Troves](/guide/troves)).
+- **Planks:** show and order the ones you want with **Arrange the Jetty's planks** (see [Troves](/guide/troves)).
 - **Plugins:** turn on the built-in plugins you use (Settings → Plugins). If the folder has plugins of its own, turn off
   *Restricted mode* there first, then approve each one.
 - **Locked notes:** lock again what you unlocked in step 1 ([Locking notes](/guide/locking)).
@@ -62,8 +61,6 @@ settings folder and Linux package were also named `Fen` and `fen`.
 Plugins built for Reedlight need rebuilding:
 
 - import from `@ragstone/api` (it was `@reedlight/api`);
-- the Jetty's API is named for its slabs: `registerJettySlab` and `JettySlab` (they were `registerJettyPlank` and
-  `JettyPlank`);
 - the page's bridge is `window.ragstone` (it was `window.reedlight`);
 - CSS tokens are `--rs-*` (they were `--rl-*`);
 - a plugin's files and data are in `<trove>/.ragstone/plugins/<id>/`.

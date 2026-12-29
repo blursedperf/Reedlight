@@ -7,7 +7,7 @@ import type TasksPlugin from "./main";
 import { addDays, daysBetween, dueLabel, isoDate, urgency, whenBucket } from "./arrange";
 import { matchIds, type Known } from "./row-ids";
 import { PRIORITY_NAMES, type Priority, type Task } from "./task";
-import { plainText } from "./slab";
+import { plainText } from "./plank";
 
 /** Each state's name, and the character between the brackets. */
 const STATES: [name: string, mark: string, status: Task["status"]][] = [
@@ -133,7 +133,7 @@ export class TaskRows implements DataViewSource {
 
 	usual(key: string): unknown { return key === "Priority" ? "Normal" : undefined; }
 
-	/** A due date near today in the slab's words: "Yesterday", "Tomorrow", "Friday". */
+	/** A due date near today in the plank's words: "Yesterday", "Tomorrow", "Friday". */
 	dateLabel(key: string, date: string): string | null {
 		const label = key === "Due" ? dueLabel(date, isoDate(new Date())) : date;
 		return label === date ? null : label;

@@ -35,7 +35,7 @@ the spines and on to **New tab**, ↑ from any spine goes to **New tab** (↓ fr
 
 ## Layouts
 
-The **Layout** slab (`>layout`) has ready-made layouts and your own:
+The **Layout** plank (`>layout`) has ready-made layouts and your own:
 
 - **Single**: one pane with every tab in it.
 - **Brief + Source**: your notes on the left, a reading or PDF on the right.

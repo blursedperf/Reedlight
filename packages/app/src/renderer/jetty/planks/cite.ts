@@ -7,7 +7,7 @@
  * instead (the AGLC4 plugin's numbered one, in its footnote pane, when it is on), and the plugin's tools (problems,
  * bibliography, page preview) are listed below.
  */
-import { AUTHORITIES_FILE, type App, CITATION_STYLES, type CitationStyle, type JettySlab, Notice, type Source, type SourceKind, type TFile, addToAuthorities, citationHtml, citationText, footnoteChanges, planCitation } from '@ragstone/api';
+import { AUTHORITIES_FILE, type App, CITATION_STYLES, type CitationStyle, type JettyPlank, Notice, type Source, type SourceKind, type TFile, addToAuthorities, citationHtml, citationText, footnoteChanges, planCitation } from '@ragstone/api';
 import type { Jetty } from '../jetty';
 import { currentNote, empty, row, section } from './common';
 
@@ -28,13 +28,13 @@ const BLUEBOOK_TOOLS: [string, string][] = [
 	['bluebook-citations:toggle-mode', 'Switch between Whitepages and Bluepages'],
 ];
 
-export interface CiteSlab extends JettySlab {
+export interface CitePlank extends JettyPlank {
 	prefill(s: Source): void;
-	/** Open the slab at its kinds of source, the keyboard on the first: to add a footnote. */
+	/** Open the plank at its kinds of source, the keyboard on the first: to add a footnote. */
 	start(): void;
 }
 
-export function citeSlab(app: App, jetty: Jetty): CiteSlab {
+export function citePlank(app: App, jetty: Jetty): CitePlank {
 	let kind: SourceKind | null = null;
 	let values: Record<string, string> = {};
 	let pin = '';
@@ -44,21 +44,21 @@ export function citeSlab(app: App, jetty: Jetty): CiteSlab {
 	let focusKinds = false;
 	const style = (): CitationStyle => CITATION_STYLES[String(app.config.citationStyle)] ?? CITATION_STYLES.aglc4!;
 
-	const slab: CiteSlab = {
+	const plank: CitePlank = {
 		id: 'core:cite', title: 'Cite', icon: 'quote', order: 4, source: 'core',
 		start() {
 			kind = null;
 			values = {};
 			pin = '';
 			focusKinds = true;
-			jetty.showSlab('core:cite');
+			jetty.showPlank('core:cite');
 		},
 		prefill(s) {
 			kind = s.kind;
 			values = { ...s.fields };
 			pin = '';
 			focusForm = true;
-			jetty.showSlab('core:cite');
+			jetty.showPlank('core:cite');
 		},
 		render: async (el) => {
 			const st = style();
@@ -66,7 +66,7 @@ export function citeSlab(app: App, jetty: Jetty): CiteSlab {
 			if (!kind) {
 				// What it will do: a footnote at the cursor in the note being written (or a citation to copy).
 				const sec = section(el, note?.cm ? `New footnote in ${note.file.basename} · ${st.name}` : `New citation to copy · ${st.name}`);
-				const kindRows = st.kinds.map((k) => row(sec, jetty, k.label, () => { kind = k.id; values = {}; pin = ''; focusForm = true; void jetty.refreshSlab(); }, { icon: 'plus' }));
+				const kindRows = st.kinds.map((k) => row(sec, jetty, k.label, () => { kind = k.id; values = {}; pin = ''; focusForm = true; void jetty.refreshPlank(); }, { icon: 'plus' }));
 				if (focusKinds) { focusKinds = false; window.setTimeout(() => kindRows[0]?.focus(), 0); }
 				// Any other source, or a footnote that is not a citation: an empty footnote to write in.
 				if (note?.cm) {
@@ -104,7 +104,7 @@ export function citeSlab(app: App, jetty: Jetty): CiteSlab {
 			const form = el.createEl('form', { cls: 'jetty-form', attr: { 'data-jetty-form': '', 'aria-label': `${def.label} citation` } });
 			form.createDiv({ cls: 'jetty-section-title', text: def.label });
 			const grid = form.createDiv({ cls: 'jetty-form-grid' });
-			// The citation as it will be, with Back and Insert beside it: kept in view at the slab's foot.
+			// The citation as it will be, with Back and Insert beside it: kept in view at the plank's foot.
 			const foot = form.createDiv({ cls: 'jetty-form-foot' });
 			const preview = foot.createDiv({ cls: 'jetty-preview', attr: { 'aria-live': 'polite' } });
 			const source = (): Source => ({ kind: kind!, fields: values });
@@ -151,7 +151,7 @@ export function citeSlab(app: App, jetty: Jetty): CiteSlab {
 
 			const goBack = () => {
 				kind = null;
-				void jetty.refreshSlab(0);
+				void jetty.refreshPlank(0);
 			};
 			const ready = () => {
 				if (!st.missing(source()).length) return true;
@@ -212,7 +212,7 @@ export function citeSlab(app: App, jetty: Jetty): CiteSlab {
 			if (focusForm) { focusForm = false; window.setTimeout(() => first?.focus(), 0); }
 		},
 	};
-	return slab;
+	return plank;
 }
 
 /** A citation on the clipboard: formatted (italics) for a word processor, plain words for anything else. */

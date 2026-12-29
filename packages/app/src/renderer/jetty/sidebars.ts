@@ -1,28 +1,28 @@
 /**
- * Pinned Jetty slab sidebars: drag any Jetty slab tab to the left or right edge of the workspace
+ * Pinned Jetty plank sidebars: drag any Jetty plank tab to the left or right edge of the workspace
  * (or right-click a tab / run a command) to pin it as a collapsible, resizable sidebar beside your notes.
- * When no slabs are pinned on a side, nothing is rendered on that side.
+ * When no planks are pinned on a side, nothing is rendered on that side.
  */
-import { addTabFrame, type App, frameBox, glideFrame, type JettySlab, type JettySlabUI, markLongTitles, Menu, Notice, placeTabLine, Platform, setIcon } from '@ragstone/api';
+import { addTabFrame, type App, frameBox, glideFrame, type JettyPlank, type JettyPlankUI, markLongTitles, Menu, Notice, placeTabLine, Platform, setIcon } from '@ragstone/api';
 import type { Jetty } from './jetty';
 import { revealInList } from './render';
-import { empty, row, section } from './slabs/common';
-import { findSlabFocus, slabItems, slabStep, saveSlabFocus } from './slab-keys';
+import { empty, row, section } from './planks/common';
+import { findPlankFocus, plankItems, plankStep, savePlankFocus } from './plank-keys';
 import {
 	type JettySidebarsConfig,
 	type SidebarSide,
 	clampSidebarWidth,
 	parseSidebarsConfig,
-	pinSlabToSide,
+	pinPlankToSide,
 	pinnedSideOf,
-	reorderSidebarSlab,
-	selectSidebarSlab,
+	reorderSidebarPlank,
+	selectSidebarPlank,
 	setSidebarWidth,
 	toggleSidebarCollapsed,
-	unpinSlab,
+	unpinPlank,
 } from './sidebars-model';
 
-const SLAB_MIME = 'text/x-ragstone-slab';
+const PLANK_MIME = 'text/x-ragstone-plank';
 
 interface SideDom {
 	root: HTMLElement;
@@ -37,13 +37,13 @@ interface SideDom {
 	resize: HTMLElement;
 	dropzone: HTMLElement;
 	renderedId: string | null;
-	shownSlab: JettySlab | null;
+	shownPlank: JettyPlank | null;
 	renderSeq: number;
 }
 
 export class JettySidebars {
 	private sides: Record<SidebarSide, SideDom>;
-	private draggingSlab: string | null = null;
+	private draggingPlank: string | null = null;
 	private detach: (() => void)[] = [];
 	private refreshTimer = 0;
 	private editTimer = 0;
@@ -58,18 +58,18 @@ export class JettySidebars {
 			right: this.buildSide('right', ws, rootSplit),
 		};
 
-		// Hook into Jetty tab dragging, context menus, dock changes, and slab refreshes.
-		jetty.onSlabDragStart = (id) => this.startDrag(id);
-		jetty.onSlabDragEnd = () => this.endDrag();
+		// Hook into Jetty tab dragging, context menus, dock changes, and plank refreshes.
+		jetty.onPlankDragStart = (id) => this.startDrag(id);
+		jetty.onPlankDragEnd = () => this.endDrag();
 		jetty.onTabContextMenu = (e, id) => this.showTabMenu(e, id);
-		jetty.onSlabRefresh = () => this.scheduleRefresh(0);
+		jetty.onPlankRefresh = () => this.scheduleRefresh(0);
 		jetty.onDockChange = () => { this.endDrag(); this.renderAll(); };
 
 		const on = <T extends { offref(r: unknown): void }>(target: T, ref: unknown) => {
 			this.detach.push(() => target.offref(ref));
 		};
 		on(app.jetty, app.jetty.on('changed', () => this.renderAll()));
-		on(app.jetty, app.jetty.on('refresh-slab', (id: string) => this.refreshSlabId(id)));
+		on(app.jetty, app.jetty.on('refresh-plank', (id: string) => this.refreshPlankId(id)));
 		on(app.workspace, app.workspace.on('active-leaf-change', () => this.scheduleRefresh(20)));
 		on(app.workspace, app.workspace.on('editor-change', () => this.scheduleEditRefresh()));
 		for (const ev of ['create', 'delete', 'rename'] as const) {
@@ -81,7 +81,7 @@ export class JettySidebars {
 		}));
 
 		// The keyboard on a folded sidebar's strip: ← (→ on the right) past the end of the tab bar beside it reaches it;
-		// ↑ ↓ Home End move along it, Enter opens a slab, → (←) goes back to the notes.
+		// ↑ ↓ Home End move along it, Enter opens a plank, → (←) goes back to the notes.
 		const onEdge = (e: Event) => {
 			if (e.defaultPrevented || !this.allowed) return;
 			const dir = (e as CustomEvent<number>).detail;
@@ -133,7 +133,7 @@ export class JettySidebars {
 		this.renderAll();
 	}
 
-	/** Pinned slab sidebars are only available while the Jetty is docked at the top. */
+	/** Pinned plank sidebars are only available while the Jetty is docked at the top. */
 	private get allowed(): boolean { return !this.jetty.isSidebar; }
 
 	private config(): JettySidebarsConfig {
@@ -152,17 +152,17 @@ export class JettySidebars {
 		const railTabs = rail.createDiv({ cls: 'jetty-pinned-rail-tabs' });
 		const pane = root.createDiv({ cls: 'jetty-pinned-pane' });
 		const head = pane.createDiv({ cls: 'jetty-pinned-head' });
-		const tabs = head.createDiv({ cls: 'jetty-pinned-tabs', attr: { role: 'tablist', 'aria-label': `${side === 'left' ? 'Left' : 'Right'} pinned slabs` } });
+		const tabs = head.createDiv({ cls: 'jetty-pinned-tabs', attr: { role: 'tablist', 'aria-label': `${side === 'left' ? 'Left' : 'Right'} pinned planks` } });
 		tabs.addEventListener('scroll', () => placeTabLine(head, tabs), { passive: true });
 		const controls = head.createDiv({ cls: 'jetty-pinned-controls' });
-		const body = pane.createDiv({ cls: 'jetty-slab jetty-pinned-body', attr: { role: 'tabpanel', tabindex: '-1' } });
+		const body = pane.createDiv({ cls: 'jetty-plank jetty-pinned-body', attr: { role: 'tabpanel', tabindex: '-1' } });
 		body.addEventListener('scroll', () => this.updateScrollFade(body), { passive: true });
 		const resize = root.createDiv({
 			cls: 'jetty-pinned-resize',
 			attr: { role: 'separator', tabindex: '0', 'aria-orientation': 'vertical', 'aria-label': `Resize ${side} sidebar`, 'aria-valuemin': '200', 'aria-valuemax': '560' },
 		});
 
-		// Drop zone shown along the edge of .workspace while dragging any Jetty slab tab.
+		// Drop zone shown along the edge of .workspace while dragging any Jetty plank tab.
 		const dropzone = ws.createDiv({ cls: `jetty-sidebar-dropzone mod-${side}`, attr: { hidden: '', 'data-drop-side': side } });
 		const badge = dropzone.createDiv({ cls: 'jetty-sidebar-dropzone-label' });
 		setIcon(badge.createSpan({ cls: 'jetty-option-icon' }), side === 'left' ? 'panel-left' : 'panel-right');
@@ -178,7 +178,7 @@ export class JettySidebars {
 
 		const wireDropTarget = (el: HTMLElement) => {
 			el.addEventListener('dragover', (e) => {
-				if (!this.isSlabDrag(e)) return;
+				if (!this.isPlankDrag(e)) return;
 				e.preventDefault();
 				if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
 				el.addClass('is-drag-over');
@@ -188,7 +188,7 @@ export class JettySidebars {
 			});
 			el.addEventListener('drop', (e) => {
 				el.removeClass('is-drag-over');
-				const id = this.draggedSlabId(e);
+				const id = this.draggedPlankId(e);
 				if (!id) return;
 				e.preventDefault();
 				e.stopPropagation();
@@ -212,28 +212,28 @@ export class JettySidebars {
 		});
 		body.addEventListener('keydown', (e) => this.onBodyKey(body, e));
 
-		return { root, rail, railTop, railTabs, pane, head, tabs, controls, body, resize, dropzone, renderedId: null, shownSlab: null, renderSeq: 0 };
+		return { root, rail, railTop, railTabs, pane, head, tabs, controls, body, resize, dropzone, renderedId: null, shownPlank: null, renderSeq: 0 };
 	}
 
-	private isSlabDrag(e: DragEvent): boolean {
-		return !!this.draggingSlab || !!e.dataTransfer?.types.includes(SLAB_MIME);
+	private isPlankDrag(e: DragEvent): boolean {
+		return !!this.draggingPlank || !!e.dataTransfer?.types.includes(PLANK_MIME);
 	}
 
-	private draggedSlabId(e: DragEvent): string | null {
-		const raw = e.dataTransfer?.getData(SLAB_MIME) || this.draggingSlab;
+	private draggedPlankId(e: DragEvent): string | null {
+		const raw = e.dataTransfer?.getData(PLANK_MIME) || this.draggingPlank;
 		return raw || null;
 	}
 
-	private startDrag(slabId: string): void {
+	private startDrag(plankId: string): void {
 		if (!this.allowed) return;
-		this.draggingSlab = slabId;
+		this.draggingPlank = plankId;
 		for (const side of ['left', 'right'] as const) {
 			this.sides[side].dropzone.removeAttribute('hidden');
 		}
 	}
 
 	private endDrag(): void {
-		this.draggingSlab = null;
+		this.draggingPlank = null;
 		for (const side of ['left', 'right'] as const) {
 			const s = this.sides[side];
 			s.dropzone.setAttribute('hidden', '');
@@ -242,42 +242,42 @@ export class JettySidebars {
 		}
 	}
 
-	/** Pin `slabId` to `side`, expand that sidebar, and dismiss peek Jetty if open. Only active when Jetty is at the top. */
-	pin(slabId: string, side: SidebarSide): void {
+	/** Pin `plankId` to `side`, expand that sidebar, and dismiss peek Jetty if open. Only active when Jetty is at the top. */
+	pin(plankId: string, side: SidebarSide): void {
 		if (!this.allowed) return;
-		const id = slabId;
-		const slab = this.app.jetty.slabs.get(id);
-		if (!slab) return;
-		const next = pinSlabToSide(this.config(), id, side);
+		const id = plankId;
+		const plank = this.app.jetty.planks.get(id);
+		if (!plank) return;
+		const next = pinPlankToSide(this.config(), id, side);
 		this.save(next);
 		if (this.jetty.isOpen && this.jetty.mode === 'peek' && !this.jetty.isSidebar) this.jetty.close(true);
-		new Notice(`Pinned “${slab.title}” to the ${side} sidebar.`);
+		new Notice(`Pinned “${plank.title}” to the ${side} sidebar.`);
 	}
 
-	/** Unpin `slabId` from whichever sidebar holds it. */
-	unpin(slabId: string): void {
-		const id = slabId;
+	/** Unpin `plankId` from whichever sidebar holds it. */
+	unpin(plankId: string): void {
+		const id = plankId;
 		const prev = this.config();
 		if (!pinnedSideOf(prev, id)) return;
-		this.save(unpinSlab(prev, id));
+		this.save(unpinPlank(prev, id));
 	}
 
 	/** Collapse or expand the pinned sidebar on `side`. Returns false if unavailable or empty. */
 	toggle(side: SidebarSide): boolean {
 		if (!this.allowed) return false;
 		const cur = this.config();
-		const live = cur[side].slabs.filter((id) => this.app.jetty.slabs.has(id));
+		const live = cur[side].planks.filter((id) => this.app.jetty.planks.has(id));
 		if (!live.length) return false;
 		this.save(toggleSidebarCollapsed(cur, side));
 		return true;
 	}
 
-	/** Context menu for a Jetty slab tab: pin to left/right sidebar, or unpin (top-docked Jetty only). */
-	showTabMenu(e: MouseEvent, slabId: string): void {
+	/** Context menu for a Jetty plank tab: pin to left/right sidebar, or unpin (top-docked Jetty only). */
+	showTabMenu(e: MouseEvent, plankId: string): void {
 		if (!this.allowed) return;
 		e.preventDefault();
 		e.stopPropagation();
-		const id = slabId;
+		const id = plankId;
 		const side = pinnedSideOf(this.config(), id);
 		const menu = new Menu();
 		if (side !== 'left') menu.addItem((i) => i.setTitle('Pin to left sidebar').setIcon('panel-left').onClick(() => this.pin(id, 'left')));
@@ -297,7 +297,7 @@ export class JettySidebars {
 		this.editTimer = window.setTimeout(() => this.refreshVisible(), 350);
 	}
 
-	private refreshSlabId(id: string): void {
+	private refreshPlankId(id: string): void {
 		if (!this.allowed) return;
 		const target = id;
 		const cfg = this.config();
@@ -311,7 +311,7 @@ export class JettySidebars {
 		const cfg = this.config();
 		for (const side of ['left', 'right'] as const) {
 			const s = cfg[side];
-			if (s.collapsed || !s.active || !this.app.jetty.slabs.has(s.active)) continue;
+			if (s.collapsed || !s.active || !this.app.jetty.planks.has(s.active)) continue;
 			void this.renderBody(side, s.active);
 		}
 	}
@@ -324,16 +324,16 @@ export class JettySidebars {
 	private renderSide(side: SidebarSide, cfg: JettySidebarsConfig): void {
 		const dom = this.sides[side];
 		const state = cfg[side];
-		const slabs = this.allowed
-			? state.slabs
-				.map((id) => this.app.jetty.slabs.get(id))
-				.filter((p): p is JettySlab => Boolean(p))
+		const planks = this.allowed
+			? state.planks
+				.map((id) => this.app.jetty.planks.get(id))
+				.filter((p): p is JettyPlank => Boolean(p))
 			: [];
 
-		if (!slabs.length) {
+		if (!planks.length) {
 			dom.renderSeq++;
-			dom.shownSlab?.hide?.();
-			dom.shownSlab = null;
+			dom.shownPlank?.hide?.();
+			dom.shownPlank = null;
 			dom.renderedId = null;
 			dom.body.empty();
 			dom.root.setAttribute('hidden', '');
@@ -341,13 +341,13 @@ export class JettySidebars {
 			return;
 		}
 
-		const activeSlab = slabs.find((p) => p.id === state.active) ?? slabs[0]!;
+		const activePlank = planks.find((p) => p.id === state.active) ?? planks[0]!;
 		dom.root.removeAttribute('hidden');
 		dom.root.toggleClass('is-collapsed', state.collapsed);
 		dom.root.style.setProperty('--sidebar-width', `${state.width}px`);
 		dom.resize.setAttribute('aria-valuenow', String(state.width));
 
-		// Collapsed rail: top header-band expand button + slab icon strip below the hairline.
+		// Collapsed rail: top header-band expand button + plank icon strip below the hairline.
 		dom.railTop.empty();
 		const expandBtn = dom.railTop.createEl('button', {
 			cls: 'clickable-icon jetty-pinned-rail-btn',
@@ -356,19 +356,19 @@ export class JettySidebars {
 		setIcon(expandBtn, side === 'left' ? 'panel-left' : 'panel-right');
 		expandBtn.addEventListener('click', () => this.save(toggleSidebarCollapsed(this.config(), side, false)));
 		dom.railTabs.empty();
-		for (const p of slabs) {
+		for (const p of planks) {
 			const b = dom.railTabs.createEl('button', {
-				cls: `clickable-icon jetty-pinned-rail-btn${p.id === activeSlab.id ? ' is-active' : ''}`,
-				attr: { type: 'button', 'aria-label': p.title, title: p.title, 'data-slab': p.id },
+				cls: `clickable-icon jetty-pinned-rail-btn${p.id === activePlank.id ? ' is-active' : ''}`,
+				attr: { type: 'button', 'aria-label': p.title, title: p.title, 'data-plank': p.id },
 			});
 			setIcon(b, p.icon ?? 'layout-panel-left');
-			b.addEventListener('click', () => this.save(selectSidebarSlab(this.config(), side, p.id)));
+			b.addEventListener('click', () => this.save(selectSidebarPlank(this.config(), side, p.id)));
 		}
 
 		if (state.collapsed) {
 			dom.renderSeq++;
-			dom.shownSlab?.hide?.();
-			dom.shownSlab = null;
+			dom.shownPlank?.hide?.();
+			dom.shownPlank = null;
 			dom.renderedId = null;
 			return;
 		}
@@ -377,23 +377,23 @@ export class JettySidebars {
 		const frameWas = frameBox(dom.tabs);
 		dom.tabs.empty();
 		let activeTabEl: HTMLElement | null = null;
-		for (const p of slabs) {
-			const active = p.id === activeSlab.id;
+		for (const p of planks) {
+			const active = p.id === activePlank.id;
 			const tab = dom.tabs.createEl('button', {
 				cls: `jetty-pinned-tab${active ? ' is-active' : ''}`,
-				attr: { type: 'button', role: 'tab', 'aria-selected': String(active), 'data-slab': p.id, title: p.title },
+				attr: { type: 'button', role: 'tab', 'aria-selected': String(active), 'data-plank': p.id, title: p.title },
 			});
 			addTabFrame(tab);
 			if (p.icon) setIcon(tab.createSpan({ cls: 'jetty-tab-icon' }), p.icon);
 			tab.createSpan({ cls: 'jetty-pinned-tab-title tab-title', text: p.title });
 			if (active) activeTabEl = tab;
-			tab.addEventListener('click', () => this.save(selectSidebarSlab(this.config(), side, p.id)));
+			tab.addEventListener('click', () => this.save(selectSidebarPlank(this.config(), side, p.id)));
 			tab.addEventListener('contextmenu', (e) => this.showTabMenu(e, p.id));
 
 			// Drag tabs to reorder within this sidebar or move to the opposite sidebar.
 			tab.draggable = true;
 			tab.addEventListener('dragstart', (e) => {
-				e.dataTransfer?.setData(SLAB_MIME, p.id);
+				e.dataTransfer?.setData(PLANK_MIME, p.id);
 				if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
 				tab.addClass('is-dragging');
 				this.startDrag(p.id);
@@ -403,35 +403,35 @@ export class JettySidebars {
 				this.endDrag();
 			});
 			tab.addEventListener('dragover', (e) => {
-				if (!this.isSlabDrag(e)) return;
+				if (!this.isPlankDrag(e)) return;
 				e.preventDefault();
 				tab.addClass('is-drop-target');
 			});
 			tab.addEventListener('dragleave', (e) => { if (!tab.contains(e.relatedTarget as Node | null)) tab.removeClass('is-drop-target'); });
 			tab.addEventListener('drop', (e) => {
 				tab.removeClass('is-drop-target');
-				const id = this.draggedSlabId(e);
+				const id = this.draggedPlankId(e);
 				if (!id) return;
 				e.preventDefault();
 				e.stopPropagation();
 				this.endDrag();
 				const cur = this.config();
-				if (cur[side].slabs.includes(id)) {
-					if (id !== p.id) this.save(reorderSidebarSlab(cur, side, id, p.id));
+				if (cur[side].planks.includes(id)) {
+					if (id !== p.id) this.save(reorderSidebarPlank(cur, side, id, p.id));
 				} else {
 					this.pin(id, side);
 				}
 			});
 		}
 
-		// Header controls: unpin active slab + collapse sidebar.
+		// Header controls: unpin active plank + collapse sidebar.
 		dom.controls.empty();
 		const unpinBtn = dom.controls.createEl('button', {
 			cls: 'clickable-icon jetty-pinned-unpin',
-			attr: { type: 'button', 'aria-label': `Unpin ${activeSlab.title}`, title: `Unpin ${activeSlab.title}` },
+			attr: { type: 'button', 'aria-label': `Unpin ${activePlank.title}`, title: `Unpin ${activePlank.title}` },
 		});
 		setIcon(unpinBtn, 'pin-off');
-		unpinBtn.addEventListener('click', () => this.unpin(activeSlab.id));
+		unpinBtn.addEventListener('click', () => this.unpin(activePlank.id));
 
 		const collapseBtn = dom.controls.createEl('button', {
 			cls: 'clickable-icon jetty-pinned-collapse',
@@ -444,7 +444,7 @@ export class JettySidebars {
 		placeTabLine(dom.tabs.parentElement!, dom.tabs);
 		markLongTitles(dom.tabs);
 		glideFrame(dom.tabs, frameWas);
-		void this.renderBody(side, activeSlab.id);
+		void this.renderBody(side, activePlank.id);
 	}
 
 	private updateScrollFade(el: HTMLElement): void {
@@ -452,22 +452,22 @@ export class JettySidebars {
 		el.toggleClass('has-more-below', more);
 	}
 
-	private async renderBody(side: SidebarSide, slabId: string): Promise<void> {
+	private async renderBody(side: SidebarSide, plankId: string): Promise<void> {
 		const dom = this.sides[side];
-		const slab = this.app.jetty.slabs.get(slabId) ?? null;
-		if (!slab) return;
+		const plank = this.app.jetty.planks.get(plankId) ?? null;
+		if (!plank) return;
 		const seq = ++dom.renderSeq;
-		if (dom.shownSlab && dom.shownSlab !== slab) dom.shownSlab.hide?.();
-		dom.shownSlab = slab;
-		const sameSlab = dom.renderedId === slabId;
-		const scroll = sameSlab ? dom.body.scrollTop : 0;
-		dom.renderedId = slabId;
+		if (dom.shownPlank && dom.shownPlank !== plank) dom.shownPlank.hide?.();
+		dom.shownPlank = plank;
+		const samePlank = dom.renderedId === plankId;
+		const scroll = samePlank ? dom.body.scrollTop : 0;
+		dom.renderedId = plankId;
 		const stage = createDiv();
-		const ui: JettySlabUI = {
+		const ui: JettyPlankUI = {
 			row: (parent, title, run, o) => row(parent, this.jetty, title, run, o),
 			section,
 			empty,
-			refresh: () => this.renderBody(side, slabId),
+			refresh: () => this.renderBody(side, plankId),
 			showActions: (title, actions) => {
 				if (!this.jetty.isOpen) this.jetty.open();
 				this.jetty.showActionList(title, actions);
@@ -475,16 +475,16 @@ export class JettySidebars {
 			close: () => undefined,
 		};
 		try {
-			await Promise.resolve(slab.render(stage, { ui }));
+			await Promise.resolve(plank.render(stage, { ui }));
 		} catch {
-			console.error(`Pinned sidebar slab ${slab.id} failed`);
+			console.error(`Pinned sidebar plank ${plank.id} failed`);
 		}
 		if (seq !== dom.renderSeq || dom.root.hasAttribute('hidden') || dom.root.hasClass('is-collapsed')) return;
 		// Drawn again after a change it made: the keyboard stays on the same item (by its key, else its place).
-		const kept = sameSlab ? saveSlabFocus(dom.body) : null;
+		const kept = samePlank ? savePlankFocus(dom.body) : null;
 		dom.body.replaceChildren(...stage.childNodes);
-		dom.body.scrollTop = sameSlab ? scroll : 0;
-		const back = kept ? findSlabFocus(dom.body, kept) : null;
+		dom.body.scrollTop = samePlank ? scroll : 0;
+		const back = kept ? findPlankFocus(dom.body, kept) : null;
 		if (back) { back.focus({ preventScroll: true }); revealInList(dom.body, back); }
 		requestAnimationFrame(() => this.updateScrollFade(dom.body));
 	}
@@ -520,17 +520,17 @@ export class JettySidebars {
 		window.addEventListener('pointercancel', up);
 	}
 
-	/** Keyboard navigation inside a pinned sidebar slab (↑/↓, Enter, → actions, ← parent). */
+	/** Keyboard navigation inside a pinned sidebar plank (↑/↓, Enter, → actions, ← parent). */
 	private onBodyKey(body: HTMLElement, e: KeyboardEvent): void {
 		if (e.isComposing) return;
 		const active = document.activeElement as HTMLElement | null;
 		if (active && /^(INPUT|SELECT|TEXTAREA)$/.test(active.tagName)) return;
 		const mod = Platform.isMacOS ? e.metaKey : e.ctrlKey;
 		if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.altKey && !mod) {
-			// The item below or above, by where items are drawn (slab-keys.ts); at the top or bottom it stays.
-			if (!slabItems(body).length) return;
+			// The item below or above, by where items are drawn (plank-keys.ts); at the top or bottom it stays.
+			if (!plankItems(body).length) return;
 			e.preventDefault();
-			const next = slabStep(body, active, e.key);
+			const next = plankStep(body, active, e.key);
 			if (!next) return;
 			next.focus({ preventScroll: true });
 			revealInList(body, next);
@@ -559,7 +559,7 @@ export class JettySidebars {
 		}
 		// ← → otherwise to the item beside: along a row of chips, across a calendar's days, into the next column.
 		if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.altKey && !e.shiftKey && !mod && active?.dataset.jettyItem !== undefined) {
-			const beside = slabStep(body, active, e.key);
+			const beside = plankStep(body, active, e.key);
 			if (beside) { e.preventDefault(); beside.focus({ preventScroll: true }); revealInList(body, beside); }
 		}
 	}
@@ -567,15 +567,15 @@ export class JettySidebars {
 	destroy(): void {
 		window.clearTimeout(this.refreshTimer);
 		window.clearTimeout(this.editTimer);
-		this.jetty.onSlabDragStart = null;
-		this.jetty.onSlabDragEnd = null;
+		this.jetty.onPlankDragStart = null;
+		this.jetty.onPlankDragEnd = null;
 		this.jetty.onTabContextMenu = null;
-		this.jetty.onSlabRefresh = null;
+		this.jetty.onPlankRefresh = null;
 		this.jetty.onDockChange = null;
 		for (const d of this.detach) d();
 		this.detach = [];
 		for (const side of ['left', 'right'] as const) {
-			this.sides[side].shownSlab?.hide?.();
+			this.sides[side].shownPlank?.hide?.();
 			this.sides[side].root.remove();
 			this.sides[side].dropzone.remove();
 		}

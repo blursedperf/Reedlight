@@ -2,7 +2,7 @@
 tags: [tour]
 ---
 
-Every checkbox in every note is a task, listed in the Jetty's **Tasks** slab, most urgent first. **Add task** (in the Jetty) adds one here.
+Every checkbox in every note is a task, listed in the Jetty's **Tasks** plank, most urgent first. **Add task** (in the Jetty) adds one here.
 
 ## This week
 
@@ -20,4 +20,4 @@ Every checkbox in every note is a task, listed in the Jetty's **Tasks** slab, mo
 - [-] Study group on Friday (cancelled)
 - [x] Finish [[Frankenstein]] ✅ {{example-date:-12}}
 
-Dates and priorities work in either common form: the Tasks plugin's emoji (📅 ⏫ 🔼 🔽) or Dataview's `[due:: ]` fields. `[/]` is in progress and `[-]` cancelled. In the Tasks slab, **Space** ticks a task off and **→** changes its date or priority; the change is written to the task's own line. **Open in tab** there (or `/tasks` in a note) shows them all as a list or a board.
+Dates and priorities work in either common form: the Tasks plugin's emoji (📅 ⏫ 🔼 🔽) or Dataview's `[due:: ]` fields. `[/]` is in progress and `[-]` cancelled. In the Tasks plank, **Space** ticks a task off and **→** changes its date or priority; the change is written to the task's own line. **Open in tab** there (or `/tasks` in a note) shows them all as a list or a board.

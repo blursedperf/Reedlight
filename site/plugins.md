@@ -1,6 +1,6 @@
 # Writing plugins
 
-Plugins add commands, views, Jetty slabs, searches, editor features and more. The four built-in plugins use the
+Plugins add commands, views, Jetty planks, searches, editor features and more. The four built-in plugins use the
 same API as any other, so they are complete examples of what a plugin can do.
 
 ## A plugin
@@ -48,7 +48,7 @@ plugins. On iPhone and iPad only the built-in plugins run.
 - Commands, with default keys, that appear in the Jetty.
 - Views in tabs, settings tabs, the status bar, menus and notices.
 - CodeMirror 6 editor extensions and suggestions as you type.
-- **Jetty slabs**: rows, sections and actions that move and behave like the Jetty's own (`registerJettySlab`).
+- **Jetty planks**: rows, sections and actions that move and behave like the Jetty's own (`registerJettyPlank`).
 - **Search providers**: results of its own in the Jetty's search, on a prefix of its own, as `~` is (`registerSearchProvider`).
 - Read and write notes through the vault, and their links, tags, headings and properties through the metadata cache.
 - **Code blocks and embeds of its own**: draw ```` ```lang ```` blocks (`registerMarkdownCodeBlockProcessor`, as in
@@ -80,5 +80,5 @@ says when that changes, so a plugin can avoid keeping a copy of what is in one.
   [Whole-Tree Search](https://github.com/blursedperf/ragstone/tree/master/plugins/whole-tree-search),
   [Pomodoro Flashcards](https://github.com/blursedperf/ragstone/tree/master/plugins/pomodoro-flashcards),
   [Database](https://github.com/blursedperf/ragstone/tree/master/plugins/database) (a view for a file type of its own) and
-  [Daily Planner](https://github.com/blursedperf/ragstone/tree/master/plugins/daily-planner) (a Jetty slab and a workspace tab).
+  [Daily Planner](https://github.com/blursedperf/ragstone/tree/master/plugins/daily-planner) (a Jetty plank and a workspace tab).
 - The API itself: [`packages/api`](https://github.com/blursedperf/ragstone/tree/master/packages/api).

@@ -101,12 +101,12 @@ export class JettyResults {
 		});
 	}
 
-	/** Show the slab (empty input) or search the providers for the prefix. */
+	/** Show the plank (empty input) or search the providers for the prefix. */
 	async update(): Promise<void> {
 		const q = parsePrefix(this.jetty.inputEl.value, this.pluginPrefixes());
 		this.jetty.prefixEl.setText(this.jetty.only ?? PREFIX_LABEL[q.prefix] ?? this.providerFor(q.prefix)?.title ?? '');
 		this.jetty.prefixEl.toggleClass('is-filtered', q.prefix !== '' || !!this.jetty.only);
-		// The list shows results, not the slab: its tab then marks only where clearing the search goes back to.
+		// The list shows results, not the plank: its tab then marks only where clearing the search goes back to.
 		this.jetty.tabsEl.toggleClass('is-searching', !!(this.actions || this.jetty.custom || q.prefix || q.text));
 		if (this.actions) { this.renderActions(); return; }
 		if (this.jetty.custom) {
@@ -120,14 +120,14 @@ export class JettyResults {
 		}
 		if (!q.prefix && !q.text) {
 			this.jetty.resultsEl.setAttribute('hidden', '');
-			this.jetty.slabEl.removeAttribute('hidden');
+			this.jetty.plankEl.removeAttribute('hidden');
 			this.jetty.inputEl.setAttribute('aria-expanded', 'false');
 			this.jetty.inputEl.removeAttribute('aria-activedescendant');
 			this.items = [];
-			// Entering a slab (opening the Jetty, choosing a slab, clearing the search) starts at its top, not where
-			// this or another slab was left.
-			this.jetty.slabEl.scrollTop = 0;
-			await this.jetty.renderSlab();
+			// Entering a plank (opening the Jetty, choosing a plank, clearing the search) starts at its top, not where
+			// this or another plank was left.
+			this.jetty.plankEl.scrollTop = 0;
+			await this.jetty.renderPlank();
 			return;
 		}
 		const seq = ++this.jetty.seq;
@@ -179,7 +179,7 @@ export class JettyResults {
 	}
 
 	renderResults(groups: ReturnType<typeof groupResults>, prefix: string): void {
-		this.jetty.slabEl.setAttribute('hidden', '');
+		this.jetty.plankEl.setAttribute('hidden', '');
 		this.jetty.resultsEl.removeAttribute('hidden');
 		this.jetty.resultsEl.empty();
 		this.jetty.resultsEl.setAttribute('aria-label', 'Results');
@@ -310,7 +310,7 @@ export class JettyResults {
 		if (!items.length) return;
 		const menu = new Menu();
 		for (const a of items) menu.addItem((i) => i.setTitle(a.title).setIcon(a.icon ?? null).onClick(() => { void a.run(); }));
-		menu.onHide(() => { if (this.jetty.opened && !this.jetty.el.contains(document.activeElement)) this.jetty.focusZone(this.jetty.slabEl.hasAttribute('hidden') ? 'input' : 'slab'); });
+		menu.onHide(() => { if (this.jetty.opened && !this.jetty.el.contains(document.activeElement)) this.jetty.focusZone(this.jetty.plankEl.hasAttribute('hidden') ? 'input' : 'plank'); });
 		menu.showAtMouseEvent(e);
 	}
 
@@ -332,7 +332,7 @@ export class JettyResults {
 
 	renderActions(): void {
 		const list = this.actions ?? [];
-		this.jetty.slabEl.setAttribute('hidden', '');
+		this.jetty.plankEl.setAttribute('hidden', '');
 		this.jetty.resultsEl.removeAttribute('hidden');
 		this.jetty.resultsEl.empty();
 		const title = `Actions for ${this.actionsOf?.title ?? ''}`;
@@ -355,8 +355,8 @@ export class JettyResults {
 		this.savedQuery = null;
 		this.actionsOf = null;
 		if (prevQuery !== null) this.jetty.inputEl.value = prevQuery;
-		if (of?.id === 'jetty:slab') {
-			void this.update().then(() => this.jetty.focusZone('slab'));
+		if (of?.id === 'jetty:plank') {
+			void this.update().then(() => this.jetty.focusZone('plank'));
 			return;
 		}
 		void this.update().then(() => this.select(Math.max(0, this.items.findIndex((r) => r.id === of?.id && r.type === of?.type))));

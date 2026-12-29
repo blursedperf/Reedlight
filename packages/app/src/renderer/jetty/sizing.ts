@@ -36,7 +36,7 @@ export function updateScrollFade(_jetty: Jetty, el: HTMLElement): void {
 export function syncScrollFades(jetty: Jetty): void {
 	requestAnimationFrame(() => {
 		updateScrollFade(jetty, jetty.resultsEl);
-		updateScrollFade(jetty, jetty.slabEl);
+		updateScrollFade(jetty, jetty.plankEl);
 	});
 }
 

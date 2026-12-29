@@ -1,13 +1,13 @@
 /**
  * Pure context-to-shortcuts builder for the contextual shortcuts tooltip (`app:context-shortcuts`).
- * Given the active/hovered region, slab, caret context, and a live command hotkey lookup, returns
+ * Given the active/hovered region, plank, caret context, and a live command hotkey lookup, returns
  * the concise set of shortcuts available right where the user is working.
  */
 
 export type ShortcutRegion =
 	| 'jetty-search'
-	| 'jetty-slab'
-	| 'pinned-slab'
+	| 'jetty-plank'
+	| 'pinned-plank'
 	| 'tab-bar'
 	| 'editor-table'
 	| 'editor-citation'
@@ -30,8 +30,8 @@ export interface ShortcutGroup {
 
 export interface ShortcutContextSnapshot {
 	region: ShortcutRegion;
-	slabId?: string | null;
-	slabTitle?: string | null;
+	plankId?: string | null;
+	plankTitle?: string | null;
 	isMac: boolean;
 	jettyIsSidebar?: boolean;
 	hasMultiplePanes?: boolean;
@@ -53,12 +53,12 @@ function compact(list: (ShortcutEntry | null | false | undefined)[]): ShortcutEn
 	return list.filter((x): x is ShortcutEntry => Boolean(x));
 }
 
-function slabSpecificItems(slabId: string | null | undefined, isMac: boolean): ShortcutEntry[] {
+function plankSpecificItems(plankId: string | null | undefined, isMac: boolean): ShortcutEntry[] {
 	const mod = isMac ? '⌘' : 'Ctrl+';
 	const alt = isMac ? '⌥' : 'Alt+';
 	const shift = isMac ? '⇧' : 'Shift+';
 	const del = isMac ? '⌘⌫' : 'Del';
-	switch (slabId) {
+	switch (plankId) {
 		case 'core:outline':
 			return [
 				{ keys: '↑ ↓', label: 'Move between headings' },
@@ -139,21 +139,21 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 			return { heading: 'Jetty · Search', groups };
 		}
 
-		case 'jetty-slab': {
-			const name = snap.slabTitle || 'Slab';
-			addGroup(name, slabSpecificItems(snap.slabId, snap.isMac));
+		case 'jetty-plank': {
+			const name = snap.plankTitle || 'Plank';
+			addGroup(name, plankSpecificItems(snap.plankId, snap.isMac));
 			addGroup('Jetty', [
-				{ keys: `${mod}1–9`, label: 'Switch slab' },
-				{ keys: '← →', label: 'Switch slabs (in tab bar)' },
+				{ keys: `${mod}1–9`, label: 'Switch plank' },
+				{ keys: '← →', label: 'Switch planks (in tab bar)' },
 				!snap.jettyIsSidebar && cmdEntry(snap, 'app:jetty-toggle-mode', 'Pin / peek above editor'),
 				cmdEntry(snap, 'app:jetty', snap.jettyIsSidebar ? 'Collapse or focus sidebar' : 'Close the Jetty'),
 			]);
 			return { heading: `Jetty · ${name}`, groups };
 		}
 
-		case 'pinned-slab': {
-			const name = snap.slabTitle || 'Pinned slab';
-			addGroup(name, slabSpecificItems(snap.slabId, snap.isMac));
+		case 'pinned-plank': {
+			const name = snap.plankTitle || 'Pinned plank';
+			addGroup(name, plankSpecificItems(snap.plankId, snap.isMac));
 			addGroup('Sidebar', [
 				{ keys: '←', label: 'Collapse folder or go to parent' },
 				cmdEntry(snap, 'app:jetty', 'Open the Jetty'),
@@ -196,7 +196,7 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 		case 'editor-citation': {
 			addGroup('Citation at cursor', [
 				cmdEntry(snap, 'app:jetty', 'Open Authorities / Cite in the Jetty'),
-				cmdEntry(snap, 'app:insert-footnote', 'Insert footnote (the Cite slab)'),
+				cmdEntry(snap, 'app:insert-footnote', 'Insert footnote (the Cite plank)'),
 				cmdEntry(snap, 'editor:toggle-italics', 'Italicise case name'),
 			]);
 			addGroup('Editor', [

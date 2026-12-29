@@ -1,20 +1,20 @@
 /**
- * The Flashcards slab in the Jetty: the focus timer (start or pause it, skip to the next phase), every deck with how
+ * The Flashcards plank in the Jetty: the focus timer (start or pause it, skip to the next phase), every deck with how
  * many cards are due, and today's streak. Enter on a deck opens the study view on its due cards (all of them when
  * none are due); → offers due cards, cram (every card) or the deck's notes. Rows move like the Jetty's own.
  */
-import type { JettyAction, JettySlab, JettySlabUI } from "@ragstone/api";
+import type { JettyAction, JettyPlank, JettyPlankUI } from "@ragstone/api";
 import type PomodoroFlashcardsPlugin from "./main";
 import { isCardDue } from "./srs";
 import { PomodoroTimer } from "./pomodoro";
 import { CreateFlashcardModal } from "./create-card-modal";
 import type { Flashcard, PomodoroState } from "./types";
 
-export const FLASHCARDS_SLAB = "flashcards";
+export const FLASHCARDS_PLANK = "flashcards";
 
-export function flashcardsSlab(plugin: PomodoroFlashcardsPlugin): JettySlab {
+export function flashcardsPlank(plugin: PomodoroFlashcardsPlugin): JettyPlank {
 	return {
-		id: FLASHCARDS_SLAB,
+		id: FLASHCARDS_PLANK,
 		title: "Flashcards",
 		icon: "layers",
 		render: (el, { ui }) => {
@@ -36,15 +36,15 @@ export function deckDetail(cards: Flashcard[], now: number): string {
 	return due ? `${due} due · ${n}` : `${n}, none due`;
 }
 
-function render(plugin: PomodoroFlashcardsPlugin, el: HTMLElement, ui: JettySlabUI): void {
-	el.addClass("pomo-fc-slab");
+function render(plugin: PomodoroFlashcardsPlugin, el: HTMLElement, ui: JettyPlankUI): void {
+	el.addClass("pomo-fc-plank");
 	const now = Date.now();
 	const state = plugin.pomodoro.getState();
 
 	// The timer, then what else can be done from here.
 	const bar = el.createDiv({ cls: "jetty-filter", attr: { role: "group", "aria-label": "Focus timer" } });
 	const timer = ui.row(bar, timerText(state), () => { plugin.pomodoro.toggle(); void ui.refresh(); }, {
-		cls: "jetty-chip mod-cta pomo-fc-slab-timer",
+		cls: "jetty-chip mod-cta pomo-fc-plank-timer",
 		icon: state.isRunning ? "pause" : "play",
 		label: state.isRunning ? "Pause the timer" : "Start the timer",
 	});
@@ -54,7 +54,7 @@ function render(plugin: PomodoroFlashcardsPlugin, el: HTMLElement, ui: JettySlab
 		new CreateFlashcardModal(plugin.app, plugin, { onCardCreated: () => plugin.refreshStudyViews() }).open();
 	}, { cls: "jetty-chip" });
 
-	// The time counts down while the slab is open (the rest is drawn again on a start, pause or new phase).
+	// The time counts down while the plank is open (the rest is drawn again on a start, pause or new phase).
 	const title = timer.querySelector(".jetty-option-title") ?? timer;
 	let running = state.isRunning;
 	let phase = state.phase;

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { isConflict } from '@ragstone/api';
 import { createHost, fromBase64, hostError, NativeEvents, nativeFs, toBase64, type HostInfo } from '../src/host';
-import { genericSlabs, genericPluginsFile, parseSlabsConfig } from '../../app/src/renderer/jetty/slabs-model';
+import { genericPlanks, genericPluginsFile, parsePlanksConfig } from '../../app/src/renderer/jetty/planks-model';
 import { todayIso, welcomeLayoutFile, welcomeNote } from '../../app/src/renderer/welcome-note';
 
 const info: HostInfo = { platform: 'ios', appVersion: '0.20.0', formFactor: 'tablet', vault: { path: 'iCloud Drive/Law', name: 'Law' } };
@@ -129,14 +129,14 @@ describe('createHost', () => {
 		await host.app.chooseVault(false);
 		await host.app.chooseVault(true, 'legal');
 		await host.app.chooseVault(true, 'generic');
-		const slabs = { slabs: [{ id: 'week', title: 'My week', elements: [{ type: 'files', folder: 'Torts' }] }], order: [], hidden: ['core:cite'], junk: 1 };
-		await host.app.chooseVault(true, { slabs: JSON.stringify(slabs), folders: ['Torts', '../up', '.ragstone'] });
+		const planks = { planks: [{ id: 'week', title: 'My week', elements: [{ type: 'files', folder: 'Torts' }] }], order: [], hidden: ['core:cite'], junk: 1 };
+		await host.app.chooseVault(true, { planks: JSON.stringify(planks), folders: ['Torts', '../up', '.ragstone'] });
 		expect(calls.slice(1)).toEqual([
 			['app:openVault', ['iCloud Drive/Law']], ['app:forgetVault', ['iCloud Drive/Old']], ['app:openExample', []],
-			['app:chooseVault', [false, 'generic', JSON.stringify(genericSlabs(), null, '\t'), [], null, null, null]], ['app:chooseVault', [true, 'legal', null, [], welcome, null, welcomeLayoutFile()]],
-			['app:chooseVault', [true, 'generic', JSON.stringify(genericSlabs(), null, '\t'), [], welcome, genericPluginsFile(), welcomeLayoutFile()]],
-			// A template: its slabs read again (only what Ragstone understands), and only safe folders.
-			['app:chooseVault', [true, 'template', JSON.stringify(parseSlabsConfig(JSON.stringify(slabs)), null, '\t'), ['Torts'], welcome, null, welcomeLayoutFile()]],
+			['app:chooseVault', [false, 'generic', JSON.stringify(genericPlanks(), null, '\t'), [], null, null, null]], ['app:chooseVault', [true, 'legal', null, [], welcome, null, welcomeLayoutFile()]],
+			['app:chooseVault', [true, 'generic', JSON.stringify(genericPlanks(), null, '\t'), [], welcome, genericPluginsFile(), welcomeLayoutFile()]],
+			// A template: its planks read again (only what Ragstone understands), and only safe folders.
+			['app:chooseVault', [true, 'template', JSON.stringify(parsePlanksConfig(JSON.stringify(planks)), null, '\t'), ['Torts'], welcome, null, welcomeLayoutFile()]],
 		]);
 		expect(await host.app.fonts!()).toEqual([]);
 	});

@@ -22,12 +22,12 @@ one trove is open at a time.
 
 ### Starting a new trove
 
-**Create a new trove** asks which slabs it should start with:
+**Create a new trove** asks which planks it should start with:
 
-- **Generic** *(default)*: Trove, Daily, Tasks, Properties and Layout (the Tasks, Daily Planner and Database plugins start turned on). Other built-in slabs (such as Outline or Cite) are hidden, not gone, and can be shown anytime in *Arrange the Jetty's slabs*.
+- **Generic** *(default)*: Trove, Daily, Tasks, Properties and Layout (the Tasks, Daily Planner and Database plugins start turned on). Other built-in planks (such as Outline or Cite) are hidden, not gone, and can be shown anytime in *Arrange the Jetty's planks*.
 - **Legal**: Trove, Authorities, Outline, Cite and Layout — an optional preset for law notes and legal citations.
-- **Your own templates**: set up a trove's slabs the way you like them, then run **Save this trove's slabs as
-  a template…**. Every new trove can then start the same way, with the folders its slabs show already made.
+- **Your own templates**: set up a trove's planks the way you like them, then run **Save this trove's planks as
+  a template…**. Every new trove can then start the same way, with the folders its planks show already made.
 
 Every new trove starts with a **Welcome** note: how to use Ragstone, with working examples of headings, text, lists, tasks,
 tables, links, properties and a database to edit and try. It is an ordinary note, so change it or delete it. A
@@ -88,30 +88,30 @@ What to expect:
   other version as a separate file beside the note.
 - **Locked notes stay locked.** They are encrypted before they are saved, so iCloud only ever stores the encrypted
   file. File and folder names are not encrypted.
-- **Settings travel with the trove**: its slabs, templates and themes live in its hidden `.ragstone` folder, which
+- **Settings travel with the trove**: its planks, templates and themes live in its hidden `.ragstone` folder, which
   syncs with the notes. Each kind of device keeps its own arrangement of panes.
 
 Other sync services that keep a folder in step (Syncthing, Dropbox, OneDrive) work the same way on the Mac.
 
-## The Trove slab
+## The Trove plank
 
-The **Trove** slab (**⌘1**, the first slab in every layout) is your notes and files:
+The **Trove** plank (**⌘1**, the first plank in every layout) is your notes and files:
 
 - **The trove's name** at the top, with how many notes and folders it holds and a **Menu** button. Click it, or
-  press **Enter** on it, for the **trove menu**: switch trove, a new trove, open the trove folder, refresh, locking, arranging the slabs,
+  press **Enter** on it, for the **trove menu**: switch trove, a new trove, open the trove folder, refresh, locking, arranging the planks,
   and settings. The trove's name at the bottom left of the window opens the same menu.
 - **Pinned** notes (pin one with **→** on it, or *Pin in Trove*).
 - **Recent**: the few notes you opened last, folded away. Click it, or press **Enter** on it, to show them; again
   to fold them.
 - **Files**: every file and folder, below.
 
-![The Trove slab, opened to the folder of a locked note](/screenshots/37-trove-locked-note.png){.shot}
+![The Trove plank, opened to the folder of a locked note](/screenshots/37-trove-locked-note.png){.shot}
 
 The header of each note shows the folders it is in; clicking one opens Trove › Files there.
 
 ## Trove › Files
 
-The **Trove** slab shows every file and folder as a tree, with an icon for each kind (note, PDF, recording,
+The **Trove** plank shows every file and folder as a tree, with an icon for each kind (note, PDF, recording,
 picture). Folders open and close only when you open or close them (click, or **Enter**), so the tree is where you
 left it each time you come back; *Show in Trove* and a note's header open the way to a note. **N** and **F** make a
 note or folder where you are. Drag a file or folder onto a folder, or anywhere on an open folder's list of files, to

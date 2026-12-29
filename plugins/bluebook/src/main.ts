@@ -121,7 +121,7 @@ export default class BluebookPlugin extends Plugin {
 		this.registerEvent(this.app.metadataCache.on('changed', (file) => { if (file === this.app.workspace.getActiveFile()) this.updatePreviewButton(); }));
 		this.app.workspace.onLayoutReady(() => this.updatePreviewButton());
 
-		// Commands, named as AGLC4's. Footnotes are added from the Cite slab (Insert footnote); this one is empty, for
+		// Commands, named as AGLC4's. Footnotes are added from the Cite plank (Insert footnote); this one is empty, for
 		// a footnote you write yourself.
 		this.addCommand({
 			id: 'insert-blank-footnote',

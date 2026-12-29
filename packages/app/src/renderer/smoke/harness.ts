@@ -30,8 +30,8 @@ export const WIDE_ONLY: [string, string][] = [
 	['AGLC4: the pages and the note scroll together', 'the page preview needs a page\'s width beside the note'],
 	['AGLC4: the bottom bar', 'the page preview needs a page\'s width beside the note'],
 	['header bands line up across columns', 'one column at a time'],
-	['custom slabs:', 'slabs are arranged and made on a wider window'],
-	['drag and drop:', 'slabs are arranged on a wider window'],
+	['custom planks:', 'planks are arranged and made on a wider window'],
+	['drag and drop:', 'planks are arranged on a wider window'],
 	['list fixes:', 'it closes a split'],
 	['Back and Forward in a pane', 'looseleaf tabs need several panes'],
 	['layout: open panes listed', 'one pane at a time'],
@@ -52,7 +52,7 @@ export const WIDE_ONLY: [string, string][] = [
 
 export const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 
-/** A narrow window (a phone): one pane, no tab bar, and none of what COMPACT_HIDDEN leaves out (arranging slabs, splits). */
+/** A narrow window (a phone): one pane, no tab bar, and none of what COMPACT_HIDDEN leaves out (arranging planks, splits). */
 export const isCompact = () => document.body.classList.contains('is-compact');
 
 /**

@@ -8,14 +8,14 @@ is still standing when you come back.
 
 Ragstone shows your note and very little else: one accent colour, one way of marking where you are, and no badges,
 banners or counters asking for attention. Commands are named so that their names are enough ("New note", "Zoom PDF
-in"); when a row needs explaining, the explanation waits in its tooltip. Slabs, search and settings come when you call
+in"); when a row needs explaining, the explanation waits in its tooltip. Planks, search and settings come when you call
 them and go when you are done.
 
 ## Reached from the keyboard
 
 Everything lives on **the Jetty**, a tray that comes down over your note, as wide as a line of writing, when you
 press **⌘J** (**Super+J** on Linux, **Ctrl+P** on Windows). Like a stone jetty, it is the way out and back: you step
-out, find a note, run a command or open a slab, then **Esc** brings you back to your note with the cursor where you
+out, find a note, run a command or open a plank, then **Esc** brings you back to your note with the cursor where you
 left it. Ragstone was made on a laptop, where permanent sidebars cost too much of the screen, so nothing needs to stay
 open for you to reach it. A mouse works everywhere too; it is just never required.
 
@@ -37,7 +37,7 @@ out of search and out of sight until you unlock them.
 
 A new trove starts with its files, tasks and a daily plan. Flashcards with a focus timer, outline search, and AGLC4 and
 Bluebook citations for law students and lawyers are built in but switched off until you want them. When they are off
-you will never see them. Plugins use the same Jetty, slabs and commands as everything else, so turning one on adds to
+you will never see them. Plugins use the same Jetty, planks and commands as everything else, so turning one on adds to
 Ragstone without changing how it feels.
 
 ## The names
@@ -45,6 +45,6 @@ Ragstone without changing how it feels.
 - **Ragstone**: the stone that strong, plain walls are made of.
 - **Trove**: what is kept inside, a folder of your notes.
 - **Jetty**: the way out to everything Ragstone can do, and back again.
-- **Slab**: one of the stones the Jetty is laid with: your files, your tasks, an outline.
+- **Plank**: one of the stones the Jetty is laid with: your files, your tasks, an outline.
 
 [Download Ragstone](/download) · [Get started](/guide/getting-started) · [Privacy](/privacy)

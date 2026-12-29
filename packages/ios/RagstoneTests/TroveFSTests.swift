@@ -17,7 +17,7 @@ final class TroveFSTests: XCTestCase {
 		}
 		try "# Welcome".write(to: root.appendingPathComponent("Welcome.md"), atomically: true, encoding: .utf8)
 		try "duty".write(to: root.appendingPathComponent("Torts/Negligence/Duty of care.md"), atomically: true, encoding: .utf8)
-		try "{}".write(to: root.appendingPathComponent(".ragstone/slabs.json"), atomically: true, encoding: .utf8)
+		try "{}".write(to: root.appendingPathComponent(".ragstone/planks.json"), atomically: true, encoding: .utf8)
 		try "secret".write(to: outside.appendingPathComponent("secret.md"), atomically: true, encoding: .utf8)
 		try FileManager.default.createSymbolicLink(at: root.appendingPathComponent("Escape"), withDestinationURL: outside)
 		try FileManager.default.createSymbolicLink(at: root.appendingPathComponent("Dangling.md"), withDestinationURL: outside.appendingPathComponent("not-yet.md"))
@@ -82,7 +82,7 @@ final class TroveFSTests: XCTestCase {
 	func testStatAndExists() throws {
 		XCTAssertEqual(try fs.stat("Torts")?.type, "folder")
 		XCTAssertNil(try fs.stat("Missing.md"))
-		XCTAssertTrue(try fs.exists(".ragstone/slabs.json"))
+		XCTAssertTrue(try fs.exists(".ragstone/planks.json"))
 		XCTAssertFalse(try fs.exists("Missing.md"))
 	}
 
@@ -177,10 +177,10 @@ final class TroveFSTests: XCTestCase {
 	}
 
 	func testSettingsInFenStayLastWriteWins() throws {
-		_ = try fs.read(".ragstone/slabs.json")
-		try changeOnDisk(".ragstone/slabs.json", "{\"other\":1}")
-		try fs.write(".ragstone/slabs.json", Data("{}".utf8))
-		XCTAssertEqual(try text(".ragstone/slabs.json"), "{}")
+		_ = try fs.read(".ragstone/planks.json")
+		try changeOnDisk(".ragstone/planks.json", "{\"other\":1}")
+		try fs.write(".ragstone/planks.json", Data("{}".utf8))
+		XCTAssertEqual(try text(".ragstone/planks.json"), "{}")
 	}
 
 	func testTheGuardFollowsRenamesAndForgetsRemovals() throws {

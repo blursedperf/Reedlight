@@ -1,17 +1,17 @@
-/* Tasks in Ragstone: the Tasks slab's rows (drawn by the Jetty; these only add the tasks' own marks). */
-.tasks-slab .tasks-row.is-done .jetty-option-title { color: var(--rs-text-muted); text-decoration: line-through; }
-.tasks-slab .tasks-row.is-overdue .jetty-badge { color: var(--rs-red-text); border-color: currentColor; }
-.tasks-slab .tasks-row.is-overdue .jetty-option-icon { color: var(--rs-red-text); }
-.tasks-slab .tasks-row.is-p5 .jetty-option-icon,
-.tasks-slab .tasks-row.is-p4 .jetty-option-icon { color: var(--rs-orange-text); }
-.tasks-slab .jetty-section-wrap.is-overdue .jetty-section-title { color: var(--rs-red-text); }
-.tasks-slab .jetty-section-wrap.is-today .jetty-section-title { color: var(--rs-blue-text); }
-.tasks-slab .tasks-more { color: var(--rs-text-muted); }
+/* Tasks in Ragstone: the Tasks plank's rows (drawn by the Jetty; these only add the tasks' own marks). */
+.tasks-plank .tasks-row.is-done .jetty-option-title { color: var(--rs-text-muted); text-decoration: line-through; }
+.tasks-plank .tasks-row.is-overdue .jetty-badge { color: var(--rs-red-text); border-color: currentColor; }
+.tasks-plank .tasks-row.is-overdue .jetty-option-icon { color: var(--rs-red-text); }
+.tasks-plank .tasks-row.is-p5 .jetty-option-icon,
+.tasks-plank .tasks-row.is-p4 .jetty-option-icon { color: var(--rs-orange-text); }
+.tasks-plank .jetty-section-wrap.is-overdue .jetty-section-title { color: var(--rs-red-text); }
+.tasks-plank .jetty-section-wrap.is-today .jetty-section-title { color: var(--rs-blue-text); }
+.tasks-plank .tasks-more { color: var(--rs-text-muted); }
 .tasks-status.has-overdue { color: var(--rs-red-text); }
-.tasks-slab .tasks-box { cursor: var(--cursor); border-radius: var(--radius-s); }
-.tasks-slab .tasks-box:hover { color: var(--rs-blue-text); background: var(--rs-hover); }
+.tasks-plank .tasks-box { cursor: var(--cursor); border-radius: var(--radius-s); }
+.tasks-plank .tasks-box:hover { color: var(--rs-blue-text); background: var(--rs-hover); }
 @media (prefers-reduced-motion: no-preference) {
-	.tasks-slab .tasks-box { transition: background-color 100ms ease-out, color 100ms ease-out; }
+	.tasks-plank .tasks-box { transition: background-color 100ms ease-out, color 100ms ease-out; }
 }
 
 /* Inline @ task property suggest & Priority modal rows. */

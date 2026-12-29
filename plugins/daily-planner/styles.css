@@ -1,12 +1,12 @@
 /* ==========================================================================
-   Daily Planner for Ragstone: the Daily slab in the Jetty and the workspace tab.
+   Daily Planner for Ragstone: the Daily plank in the Jetty and the workspace tab.
    All spacing and font sizes use Ragstone's design tokens (--space-*, --text-*,
    --setting-pad, --control-h, --row-h, --tree-pad-x) so the plugin follows
    Density, themes, dark/light Jetty chrome, and touch layouts.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   1. Shared mini calendar (Daily slab & Day view sidebar)
+   1. Shared mini calendar (Daily plank & Day view sidebar)
    -------------------------------------------------------------------------- */
 
 .dp-mini-cal {
@@ -180,37 +180,37 @@
 }
 
 /* --------------------------------------------------------------------------
-   2. Daily slab (Jetty tray & pinned sidebars)
+   2. Daily plank (Jetty tray & pinned sidebars)
    -------------------------------------------------------------------------- */
 
-.daily-planner-slab {
+.daily-planner-plank {
 	container-type: inline-size;
 }
 
-.dp-slab-split {
+.dp-plank-split {
 	display: flex;
 	flex-direction: column;
 	min-width: 0;
 }
 
-.dp-slab-cal-col,
-.dp-slab-agenda-col {
+.dp-plank-cal-col,
+.dp-plank-agenda-col {
 	min-width: 0;
 }
 
 /* Wide Jetty tray: place the month calendar beside today's agenda so both sit above the fold. */
 @container (min-width: 540px) {
-	.dp-slab-split {
+	.dp-plank-split {
 		display: grid;
 		grid-template-columns: 224px minmax(0, 1fr);
 		gap: var(--space-2);
 		align-items: start;
 	}
-	.dp-slab-cal-col {
+	.dp-plank-cal-col {
 		position: sticky;
 		top: 0;
 	}
-	.dp-slab-cal-col .dp-mini-cal {
+	.dp-plank-cal-col .dp-mini-cal {
 		margin-right: 0;
 	}
 }
@@ -234,38 +234,38 @@
 	color: var(--rs-orange-text);
 }
 
-.daily-planner-slab .jetty-section-wrap.is-today .jetty-section-title {
+.daily-planner-plank .jetty-section-wrap.is-today .jetty-section-title {
 	color: var(--rs-blue-text);
 }
 
-.daily-planner-slab .jetty-section-wrap.is-overdue .jetty-section-title {
+.daily-planner-plank .jetty-section-wrap.is-overdue .jetty-section-title {
 	color: var(--rs-red-text);
 }
 
-.dp-slab-row.is-done .jetty-option-title {
+.dp-plank-row.is-done .jetty-option-title {
 	text-decoration: line-through;
 	color: var(--rs-text-muted);
 }
 
-.dp-slab-row.is-overdue .jetty-badge {
+.dp-plank-row.is-overdue .jetty-badge {
 	color: var(--rs-red-text);
 }
 
-.dp-slab-row.is-overdue .jetty-option-icon {
+.dp-plank-row.is-overdue .jetty-option-icon {
 	color: var(--rs-red-text);
 }
 
-.dp-slab-row.is-p5 .jetty-option-icon,
-.dp-slab-row.is-p4 .jetty-option-icon {
+.dp-plank-row.is-p5 .jetty-option-icon,
+.dp-plank-row.is-p4 .jetty-option-icon {
 	color: var(--rs-orange-text);
 }
 
-.dp-slab-box {
+.dp-plank-box {
 	cursor: var(--cursor);
 	border-radius: var(--radius-s);
 }
 
-.dp-slab-box:hover {
+.dp-plank-box:hover {
 	color: var(--rs-blue-text);
 	background: var(--rs-hover);
 }
@@ -1298,7 +1298,7 @@ body.is-touch .dp-week-note-btn {
 @media (prefers-reduced-motion: no-preference) {
 	.dp-block,
 	.dp-mini-cal-day,
-	.dp-slab-box,
+	.dp-plank-box,
 	.dp-month-cell,
 	.dp-week-col {
 		transition: background-color 100ms ease-out, color 100ms ease-out, border-color 100ms ease-out, box-shadow 100ms ease-out;

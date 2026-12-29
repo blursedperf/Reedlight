@@ -22,7 +22,7 @@ note's properties can choose its own: `bluebook-mode: bluepages`, `bluebook-emph
 ## Writing a footnote
 
 **Insert blank footnote** adds an empty footnote at the cursor, numbered in order, for you to write; one you type
-yourself, `[^4]`, is checked just the same. (**Insert footnote**, ⌥⌘F, opens the Jetty's Cite slab, which writes
+yourself, `[^4]`, is checked just the same. (**Insert footnote**, ⌥⌘F, opens the Jetty's Cite plank, which writes
 AGLC4 citations; its **Write it yourself** row adds a Bluebook blank footnote when AGLC4 is off.)
 
 **Return to footnote reference** goes back to your sentence, and **Jump between footnote and reference** moves

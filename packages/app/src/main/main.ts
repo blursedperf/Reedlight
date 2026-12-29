@@ -532,15 +532,15 @@ function registerIpc() {
 		const r = await dialog.showOpenDialog(t.win!, { title: create ? 'Create a trove in a folder' : 'Open a folder as a trove', properties: ['openDirectory', 'createDirectory'], ...(cloud ? { defaultPath: cloud } : {}) });
 		const p = r.filePaths[0];
 		if (r.canceled || !p) return false;
-		// One that is open already is only shown: its window has its own slabs and notes.
+		// One that is open already is only shown: its window has its own planks and notes.
 		const real = await realFolder(p);
 		if ([...troves].some((o) => o.real === real)) return openTrove(p, t);
-		// A new trove starts with the layout chosen (Generic by default, or a template; Legal leaves all built-in slabs shown).
-		// Opening a plain folder that has never been a Ragstone trove before also starts with Generic slabs.
+		// A new trove starts with the layout chosen (Generic by default, or a template; Legal leaves all built-in planks shown).
+		// Opening a plain folder that has never been a Ragstone trove before also starts with Generic planks.
 		if (create) {
 			const chosen = layout === undefined ? 'generic' : layout;
 			if (chosen === 'generic' || (!!chosen && typeof chosen === 'object')) await applyTroveLayout(p, chosen as Parameters<typeof applyTroveLayout>[1]);
-			// Generic starts with the Tasks and Daily slabs' plugins on.
+			// Generic starts with the Tasks and Daily planks' plugins on.
 			if (chosen === 'generic') await writeGenericPlugins(p).catch((e: unknown) => console.error('Could not turn on the starting plugins', e));
 			// Every new trove starts with a note on how to use Ragstone, open, unless its folder has notes already.
 			if (await writeWelcomeNote(p).catch((e: unknown) => { console.error('Could not write the welcome note', e); return false; })) {

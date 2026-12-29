@@ -36,19 +36,19 @@ I'm always on my laptop, where sidebars take up too much room, and I wanted a ke
 that lets me barely take my hands off the keyboard while creating and placing notes, editing and searching.
 Everything is reached through **the Jetty**, a tray that drops from the top of the window — or docks as a collapsible
 left or right sidebar (**⌘J** on macOS, **Ctrl+P** on Windows, **Super+J** on Linux): search across notes, commands,
-and slabs. New troves start with **Generic** slabs (*Files and Folders*, *Trove* and *Layout*), and slabs can
+and planks. New troves start with **Generic** planks (*Files and Folders*, *Trove* and *Layout*), and planks can
 be hidden, reordered, pinned to either window edge, and built from commands, file trees, note lists and built-in
 sections. Notes tile into panes from the keyboard.
 
 ## What is in it
 
-- **The Jetty**: search, commands and slabs in one tray or dockable sidebar, with prefixes (`>` commands, `+` new
+- **The Jetty**: search, commands and planks in one tray or dockable sidebar, with prefixes (`>` commands, `+` new
   note, `#` folders and tags, `/` headings, `~` outlines, `?` every shortcut). [Guide](https://blursedperf.github.io/ragstone/guide/jetty)
 - **Writing**: live preview, a `/` menu for headings, lists, tables, tasks, links, footnotes and a built-in calculator,
   properties, templates, offline spelling, PDFs with page quotes, audio recordings with timestamps, and export to PDF.
 - **Locking**: lock a note or a whole folder and it is encrypted on disk.
   [Guide](https://blursedperf.github.io/ragstone/guide/locking)
-- **Troves**: starts with a clean *Generic* slab layout by default, with an optional *Legal* preset (Trove,
+- **Troves**: starts with a clean *Generic* plank layout by default, with an optional *Legal* preset (Trove,
   Authorities, Outline, Cite and Layout) or templates saved from your own troves. On a computer each trove opens in its
   own window, kept apart from the others.
 
@@ -56,10 +56,10 @@ Seven optional plugins ship built in (turn on only what you want in Settings →
 
 | Plugin | What it does |
 |---|---|
-| **Daily Planner** (`plugins/daily-planner`) | Daily plain-Markdown notes with a **Daily** slab in the Jetty (mini calendar, schedule, tasks, recent notes) and a **Daily Planner** workspace tab with Day timeline, Week, and Month views, trove-wide due tasks, and task carry-over |
-| **Tasks** (`plugins/tasks`) | Every checkbox task in your trove in a Tasks slab in the Jetty, grouped by when it is due, and in a tab as a list or a kanban board |
+| **Daily Planner** (`plugins/daily-planner`) | Daily plain-Markdown notes with a **Daily** plank in the Jetty (mini calendar, schedule, tasks, recent notes) and a **Daily Planner** workspace tab with Day timeline, Week, and Month views, trove-wide due tasks, and task carry-over |
+| **Tasks** (`plugins/tasks`) | Every checkbox task in your trove in a Tasks plank in the Jetty, grouped by when it is due, and in a tab as a list or a kanban board |
 | **Whole-Tree Search** (`plugins/whole-tree-search`) | `~` in the Jetty finds words in structured notes and outlines, each match with the heading above it, its parents and what is nested under it |
-| **Pomodoro Flashcards** (`plugins/pomodoro-flashcards`) | Flashcards written in your notes (`Question :: Answer`, clozes, `Q:`/`A:` blocks), studied with spaced repetition beside a focus timer, with a Flashcards slab in the Jetty |
+| **Pomodoro Flashcards** (`plugins/pomodoro-flashcards`) | Flashcards written in your notes (`Question :: Answer`, clozes, `Q:`/`A:` blocks), studied with spaced repetition beside a focus timer, with a Flashcards plank in the Jetty |
 | **Database** (`plugins/database`) | The trove's notes in a table by their properties: filter by folder or value, group by a value or folder, sort by any column; saved as `.base` files, the same as Obsidian's Bases |
 | **AGLC4 Citations** (`plugins/aglc4`) | Optional legal citations to the *Australian Guide to Legal Citation*, checked as you write; Word, HTML and PDF export with a bibliography; version history |
 | **Bluebook Citations** (`plugins/bluebook`) | Optional US *Bluebook* (21st ed.) citations (Whitepages and Bluepages): checks and fixes as you write, a Table of Authorities, a paginated US Letter preview, and Word, HTML and PDF export |
@@ -71,7 +71,7 @@ Documents, whose *Start here* note is a tour and a checklist. Its source is in
 part. Every new trove starts with a *Welcome* note on how to use Ragstone.
 
 The [website](https://blursedperf.github.io/ragstone/) has the full user guide. For the design: [PLAN.md](PLAN.md)
-(the architecture, the plugin API and the roadmap) and [docs/jetty](docs/jetty) (the Jetty's design, its slabs
+(the architecture, the plugin API and the roadmap) and [docs/jetty](docs/jetty) (the Jetty's design, its planks
 and every shortcut).
 
 ## Install
@@ -95,7 +95,7 @@ each.
 - **Made for touch:** the Jetty rises from the bottom of the screen; a row of buttons sits above the keyboard; touch
   and hold opens the menus a right-click opens on a computer; exports (Word, HTML, PDF, Markdown) can be passed on
   with *Share…*; PDFs zoom with a pinch. A touch screen keeps its own Density (*Spacious* to start).
-- **Left on the computer:** splitting panes, arranging and making Jetty slabs, AGLC4's page preview, the Hotkeys
+- **Left on the computer:** splitting panes, arranging and making Jetty planks, AGLC4's page preview, the Hotkeys
   page and Vim key bindings.
 - **Locking:** leaving the app locks it, when locking is on (Settings → Security).
 - **iPad:** an iPad can run it as an iPhone app. An app made for the iPad comes later.
@@ -139,7 +139,7 @@ Releases are built by `.github/workflows/release.yml` when a `v*` tag is pushed:
 test first, then packages on Linux x64, Linux arm64, macOS and Windows, then a GitHub release with checksums and
 build attestations.
 
-`npm run smoke` prints a JSON report of its end-to-end checks (editing, links, the Jetty and its slabs, tiling,
+`npm run smoke` prints a JSON report of its end-to-end checks (editing, links, the Jetty and its planks, tiling,
 locking, every built-in plugin, export, settings, and that requests from both the page and the main process are
 refused) and saves a screenshot. Set `RAGSTONE_SMOKE_OUT` to choose where.
 
@@ -152,9 +152,9 @@ workflow publishes it to GitHub Pages on every release tag, so its download link
 | `packages/app` | Electron shell: `src/main` (main process, preload), `src/renderer` (core UI, theme, smoke test) |
 | `plugins/aglc4` | AGLC4 Citations |
 | `plugins/bluebook` | Bluebook Citations |
-| `plugins/tasks` | Tasks: the Tasks slab |
+| `plugins/tasks` | Tasks: the Tasks plank |
 | `plugins/whole-tree-search` | Whole-Tree Search: `~` in the Jetty searches outlines |
-| `plugins/pomodoro-flashcards` | Pomodoro Flashcards: flashcards, spaced repetition, a focus timer and the Flashcards slab |
+| `plugins/pomodoro-flashcards` | Pomodoro Flashcards: flashcards, spaced repetition, a focus timer and the Flashcards plank |
 | `plugins/database` | Database: `.base` files shown as tables of notes by their properties |
 | `packages/ios` | the iPhone app (a Swift shell around the same page), in testing |
 | `site` | the website: user guide and downloads |

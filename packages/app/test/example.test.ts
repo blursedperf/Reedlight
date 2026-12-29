@@ -144,8 +144,8 @@ describe('the example trove', async () => {
 		expect(broken).toEqual([]);
 	});
 
-	it('puts the Daily slab after Trove, then Tasks', () => {
-		expect(JSON.parse(readFileSync(join(out, '.ragstone/slabs.json'), 'utf8')).order.slice(0, 3)).toEqual(['core:trove', 'daily-planner:daily', 'tasks:tasks']);
+	it('puts the Daily plank after Trove, then Tasks', () => {
+		expect(JSON.parse(readFileSync(join(out, '.ragstone/planks.json'), 'utf8')).order.slice(0, 3)).toEqual(['core:trove', 'daily-planner:daily', 'tasks:tasks']);
 	});
 
 	it('opens on notes that exist', () => {
@@ -232,15 +232,15 @@ describe('the guide, from the website', () => {
 
 	it('makes links note links, pictures embeds and boxes quotes, and keeps code and pages it does not have as they are', () => {
 		const pages = new Map([
-			['/guide/troves', { note: '06 Troves', headings: new Map([['the-trove-slab', 'The **Trove** slab']]) }],
+			['/guide/troves', { note: '06 Troves', headings: new Map([['the-trove-plank', 'The **Trove** plank']]) }],
 		]);
 		const pictures = new Set<string>();
 		const page = [
-			'See [troves](./troves), [the slab](./troves#the-trove-slab) and [downloads](/download#checking).',
+			'See [troves](./troves), [the plank](./troves#the-trove-plank) and [downloads](/download#checking).',
 			'',
 			'Type `[x](./troves)` to link.',
 			'',
-			'![The slab](/screenshots/32-jetty-trove.png){.shot}',
+			'![The plank](/screenshots/32-jetty-trove.png){.shot}',
 			'',
 			'::: tip Try it',
 			'Press **⌘J**.',
@@ -257,7 +257,7 @@ describe('the guide, from the website', () => {
 			'```',
 		].join('\n');
 		expect(convertPage(page, '/guide/jetty', pages, pictures)).toBe([
-			`See [[06 Troves|troves]], [[06 Troves#The **Trove** slab|the slab]] and [downloads](${WEBSITE}/download#checking).`,
+			`See [[06 Troves|troves]], [[06 Troves#The **Trove** plank|the plank]] and [downloads](${WEBSITE}/download#checking).`,
 			'',
 			'Type `[x](./troves)` to link.',
 			'',

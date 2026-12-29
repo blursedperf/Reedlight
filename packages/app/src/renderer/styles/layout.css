@@ -37,7 +37,7 @@
 	padding: 0;
 	overflow: hidden;
 }
-/* Every row of tabs (a pane's, the Jetty's slabs, pinned slabs) has the same line along its foot: firm beside the
+/* Every row of tabs (a pane's, the Jetty's planks, pinned planks) has the same line along its foot: firm beside the
    shown tab, easing to a lighter one further along (placeTabLine in tab-frame.ts says where the shown tab stands). The
    colours are worked out here, not on body, so the Jetty's own colours reach them. */
 @property --tab-line-start { syntax: "<length>"; inherits: false; initial-value: -400px; }
@@ -110,7 +110,7 @@
 .workspace-tab-header > :not(.tab-frame) { position: relative; z-index: 1; }
 .workspace-tab-header:hover:not(.is-active)::before, .workspace-tab-header:hover:not(.is-active) + .workspace-tab-header::before { opacity: 0; }
 .workspace-tab-header.is-active { color: var(--text-normal); }
-/* The shown tab's frame (tab-frame.ts), for note tabs and slabs alike: the page's colour, framed on three sides, over
+/* The shown tab's frame (tab-frame.ts), for note tabs and planks alike: the page's colour, framed on three sides, over
    the row's line. It has a place in every tab and shows in one; it covers the tab's own (clear) border. */
 .tab-frame {
 	display: none; position: absolute; left: calc(-1 * var(--border-width)); right: calc(-1 * var(--border-width)); top: calc(-1 * var(--border-width)); bottom: 0;

@@ -1,63 +1,63 @@
 /**
- * Your own Jetty slabs, and the arrangement of all of them (see slabs-model.ts for the file). A slab is a list of
- * elements, each under its own heading: commands, a file tree, a note list, or a built-in slab's contents. Slabs
- * are built and arranged in the Jetty itself, from the keyboard: "Arrange the Jetty's slabs" lists every slab
- * (show or hide, move, edit yours, make a new one); "Customise this slab…" at the end of yours edits its contents.
+ * Your own Jetty planks, and the arrangement of all of them (see planks-model.ts for the file). A plank is a list of
+ * elements, each under its own heading: commands, a file tree, a note list, or a built-in plank's contents. Planks
+ * are built and arranged in the Jetty itself, from the keyboard: "Arrange the Jetty's planks" lists every plank
+ * (show or hide, move, edit yours, make a new one); "Customise this plank…" at the end of yours edits its contents.
  */
-import { type App, type JettySlab, Notice, commandLabel, type SearchResult, TFile, TFolder, formatHotkey, getAllTags } from '@ragstone/api';
+import { type App, type JettyPlank, Notice, commandLabel, type SearchResult, TFile, TFolder, formatHotkey, getAllTags } from '@ragstone/api';
 import type { Jetty } from './jetty';
 import { noteActions } from './actions';
 import { openFileIn } from './providers';
-import { filesTree } from './slabs/trove';
-import { empty, row, section } from './slabs/common';
-import { byName } from './slabs/common';
+import { filesTree } from './planks/trove';
+import { empty, row, section } from './planks/common';
+import { byName } from './planks/common';
 import { ConfirmModal, NameModal, placeName } from '../dialogs';
 import {
-	type CustomSlab, type NoteRule, type SlabElement, type SlabsConfig, describeElement, elementHeading, moveItem, newSlabId, slabId, parseSlabsConfig,
-} from './slabs-model';
+	type CustomPlank, type NoteRule, type PlankElement, type PlanksConfig, describeElement, elementHeading, moveItem, newPlankId, plankId, parsePlanksConfig,
+} from './planks-model';
 import { draggablePath } from './drag';
 import { promptSaveTemplate } from '../troves';
 
-const ELEMENT_ICONS: Record<SlabElement['type'], string> = { commands: 'terminal', files: 'folder-tree', notes: 'list', section: 'panel-top' };
+const ELEMENT_ICONS: Record<PlankElement['type'], string> = { commands: 'terminal', files: 'folder-tree', notes: 'list', section: 'panel-top' };
 
-export function registerCustomSlabs(app: App, jetty: Jetty): () => void {
-	let config: SlabsConfig = { slabs: [], order: [], hidden: [] };
+export function registerCustomPlanks(app: App, jetty: Jetty): () => void {
+	let config: PlanksConfig = { planks: [], order: [], hidden: [] };
 	let registered: (() => void)[] = [];
-	/** Open folders of each file tree element, by slab and element. */
+	/** Open folders of each file tree element, by plank and element. */
 	const treeOpen = new Map<string, Set<string>>();
-	const path = () => `${app.vault.configDir}/slabs.json`;
+	const path = () => `${app.vault.configDir}/planks.json`;
 
-	const title = (id: string) => app.jetty.slabs.get(id)?.title ?? null;
-	const find = (pid: string) => config.slabs.find((p) => p.id === pid);
+	const title = (id: string) => app.jetty.planks.get(id)?.title ?? null;
+	const find = (pid: string) => config.planks.find((p) => p.id === pid);
 
 	// -------------------------------------------------------------------------------------------
 	// Loading, saving and registering
 
 	const apply = () => {
-		// One redraw of the Jetty's tabs, not one for every slab removed and added again.
+		// One redraw of the Jetty's tabs, not one for every plank removed and added again.
 		app.jetty.batch(() => {
 			for (const r of registered) r();
-			registered = config.slabs.map((p) => app.jetty.addSlab(makeSlab(p)));
+			registered = config.planks.map((p) => app.jetty.addPlank(makePlank(p)));
 			app.jetty.setArrangement({ order: config.order, hidden: config.hidden });
 		});
 	};
 	const load = async () => {
 		try {
-			config = (await app.vault.adapter.exists(path())) ? parseSlabsConfig(await app.vault.adapter.read(path())) : { slabs: [], order: [], hidden: [] };
+			config = (await app.vault.adapter.exists(path())) ? parsePlanksConfig(await app.vault.adapter.read(path())) : { planks: [], order: [], hidden: [] };
 		} catch {
-			config = { slabs: [], order: [], hidden: [] };
+			config = { planks: [], order: [], hidden: [] };
 		}
 		apply();
 	};
-	const save = async (next: SlabsConfig) => {
+	const save = async (next: PlanksConfig) => {
 		config = next;
 		await app.vault.adapter.write(path(), JSON.stringify(config, null, '\t'));
 		apply();
 	};
-	const update = (pid: string, f: (p: CustomSlab) => CustomSlab) => save({ ...config, slabs: config.slabs.map((p) => (p.id === pid ? f(p) : p)) });
+	const update = (pid: string, f: (p: CustomPlank) => CustomPlank) => save({ ...config, planks: config.planks.map((p) => (p.id === pid ? f(p) : p)) });
 
 	// -------------------------------------------------------------------------------------------
-	// Drawing a slab
+	// Drawing a plank
 
 	const notesFor = (rule: NoteRule, limit: number): TFile[] => {
 		const ok = (f: TFile | null): f is TFile => !!f && f.extension === 'md' && !app.isLocked(f);
@@ -90,10 +90,10 @@ export function registerCustomSlabs(app: App, jetty: Jetty): () => void {
 		return files.slice(0, limit);
 	};
 
-	const drawElement = async (p: CustomSlab, e: SlabElement, i: number, sec: HTMLElement) => {
+	const drawElement = async (p: CustomPlank, e: PlankElement, i: number, sec: HTMLElement) => {
 		switch (e.type) {
 			case 'commands': {
-				if (!e.commands.length) empty(sec, 'No commands yet: choose some in “Customise this slab”.');
+				if (!e.commands.length) empty(sec, 'No commands yet: choose some in “Customise this plank”.');
 				for (const id of e.commands) {
 					const c = app.commands.findCommand(id);
 					if (!c) { empty(sec, `${id} (not available: its plugin may be off)`); continue; }
@@ -133,21 +133,21 @@ export function registerCustomSlabs(app: App, jetty: Jetty): () => void {
 				return;
 			}
 			case 'section': {
-				const slab = app.jetty.slabs.get(e.slab);
-				if (!slab || e.slab.startsWith('custom:')) { empty(sec, `${e.slab} is not available (its plugin may be off).`); return; }
-				await slab.render(sec, {});
+				const plank = app.jetty.planks.get(e.plank);
+				if (!plank || e.plank.startsWith('custom:')) { empty(sec, `${e.plank} is not available (its plugin may be off).`); return; }
+				await plank.render(sec, {});
 				return;
 			}
 		}
 	};
 
-	function makeSlab(p: CustomSlab): JettySlab {
+	function makePlank(p: CustomPlank): JettyPlank {
 		return {
-			id: slabId(p), title: p.title, icon: p.icon ?? 'layout-list', source: 'custom',
+			id: plankId(p), title: p.title, icon: p.icon ?? 'layout-list', source: 'custom',
 			render: async (el) => {
-				if (!p.elements.length) empty(el, 'This slab is empty: add commands, a file tree, a note list or a built-in section.');
+				if (!p.elements.length) empty(el, 'This plank is empty: add commands, a file tree, a note list or a built-in section.');
 				for (const [i, e] of p.elements.entries()) await drawElement(p, e, i, section(el, elementHeading(e, title)));
-				row(el, jetty, 'Customise this slab…', () => editContents(p.id), { icon: 'settings-2', cls: 'is-command', tip: 'Add, change, move or remove what it shows' });
+				row(el, jetty, 'Customise this plank…', () => editContents(p.id), { icon: 'settings-2', cls: 'is-command', tip: 'Add, change, move or remove what it shows' });
 			},
 		};
 	}
@@ -158,61 +158,61 @@ export function registerCustomSlabs(app: App, jetty: Jetty): () => void {
 	/** A list item: `tip` says what choosing it does (its tooltip); `detail`, shown beside it, is for a state worth seeing at a glance. */
 	const item = (id: string, type: string, t: string, icon: string, tip: string | undefined, run: () => unknown, detail?: string): SearchResult => ({ id, type, title: t, icon, tip, detail, open: () => { void run(); } });
 
-	/** Every slab: shown or hidden, in order; Enter on one for what to do with it. */
+	/** Every plank: shown or hidden, in order; Enter on one for what to do with it. */
 	const arrange = () => {
 		const hidden = new Set(config.hidden);
 		let n = 0;
-		const ids = app.jetty.allSlabs().map((p) => p.id);
-		const items = app.jetty.allSlabs().map((p, i) => {
+		const ids = app.jetty.allPlanks().map((p) => p.id);
+		const items = app.jetty.allPlanks().map((p, i) => {
 			const shown = !hidden.has(p.id);
 			if (shown) n++;
-			const it = item(`arrange:${p.id}`, 'Slabs', p.title, p.icon ?? 'panel-top', undefined, () => slabMenu(p.id), `${shown ? (n <= 9 ? `Tab ${n}` : 'Shown') : 'Hidden'}${p.id.startsWith('custom:') ? ' · yours' : ''}`);
-			// Drag a slab onto another to put it there.
-			it.reorder = { group: 'slabs', index: i, move: (to) => save({ ...config, order: moveItem(ids, i, to - i) }).then(arrange) };
+			const it = item(`arrange:${p.id}`, 'Planks', p.title, p.icon ?? 'panel-top', undefined, () => plankMenu(p.id), `${shown ? (n <= 9 ? `Tab ${n}` : 'Shown') : 'Hidden'}${p.id.startsWith('custom:') ? ' · yours' : ''}`);
+			// Drag a plank onto another to put it there.
+			it.reorder = { group: 'planks', index: i, move: (to) => save({ ...config, order: moveItem(ids, i, to - i) }).then(arrange) };
 			return it;
 		});
-		items.push(item('arrange:new', 'Change', 'New slab…', 'plus', 'Build one from commands, file trees, note lists and sections', newSlab));
-		items.push(item('arrange:template', 'Change', "Save these slabs as a template…", 'layout-list', 'Offered when you create a new trove', () => promptSaveTemplate(app)));
-		if (config.order.length || config.hidden.length) items.push(item('arrange:reset', 'Change', 'Show every slab in its usual order', 'rotate-ccw', 'Your own slabs stay', () => save({ ...config, order: [], hidden: [] }).then(arrange)));
-		jetty.showList("Arrange the Jetty's slabs", items, { stay: true });
+		items.push(item('arrange:new', 'Change', 'New plank…', 'plus', 'Build one from commands, file trees, note lists and sections', newPlank));
+		items.push(item('arrange:template', 'Change', "Save these planks as a template…", 'layout-list', 'Offered when you create a new trove', () => promptSaveTemplate(app)));
+		if (config.order.length || config.hidden.length) items.push(item('arrange:reset', 'Change', 'Show every plank in its usual order', 'rotate-ccw', 'Your own planks stay', () => save({ ...config, order: [], hidden: [] }).then(arrange)));
+		jetty.showList("Arrange the Jetty's planks", items, { stay: true });
 	};
 
-	const slabMenu = (id: string) => {
-		const p = app.jetty.slabs.get(id);
+	const plankMenu = (id: string) => {
+		const p = app.jetty.planks.get(id);
 		if (!p) { arrange(); return; }
 		const hidden = config.hidden.includes(id);
-		const ids = app.jetty.allSlabs().map((x) => x.id);
+		const ids = app.jetty.allPlanks().map((x) => x.id);
 		const at = ids.indexOf(id);
-		const move = (by: number) => save({ ...config, order: moveItem(ids, at, by) }).then(() => slabMenu(id));
+		const move = (by: number) => save({ ...config, order: moveItem(ids, at, by) }).then(() => plankMenu(id));
 		const items: SearchResult[] = [
 			hidden
-				? item('slab:show', p.title, 'Show it as a tab', 'eye', undefined, () => save({ ...config, hidden: config.hidden.filter((h) => h !== id) }).then(() => slabMenu(id)))
-				: item('slab:hide', p.title, 'Hide it', 'eye-off', 'It can still be opened by its command', () => save({ ...config, hidden: [...config.hidden, id] }).then(() => slabMenu(id))),
+				? item('plank:show', p.title, 'Show it as a tab', 'eye', undefined, () => save({ ...config, hidden: config.hidden.filter((h) => h !== id) }).then(() => plankMenu(id)))
+				: item('plank:hide', p.title, 'Hide it', 'eye-off', 'It can still be opened by its command', () => save({ ...config, hidden: [...config.hidden, id] }).then(() => plankMenu(id))),
 		];
-		if (at > 0) items.push(item('slab:earlier', p.title, 'Move it earlier', 'arrow-up', undefined, () => move(-1)));
-		if (at < ids.length - 1) items.push(item('slab:later', p.title, 'Move it later', 'arrow-down', undefined, () => move(1)));
+		if (at > 0) items.push(item('plank:earlier', p.title, 'Move it earlier', 'arrow-up', undefined, () => move(-1)));
+		if (at < ids.length - 1) items.push(item('plank:later', p.title, 'Move it later', 'arrow-down', undefined, () => move(1)));
 		const own = id.startsWith('custom:') ? find(id.slice('custom:'.length)) : undefined;
 		if (own) {
-			items.push(item('slab:edit', p.title, 'Change what it shows…', 'settings-2', `${own.elements.length} ${own.elements.length === 1 ? 'element' : 'elements'}`, () => editContents(own.id)));
-			items.push(item('slab:rename', p.title, 'Rename…', 'pencil', undefined, () => new NameModal(app, 'Rename slab', own.title, 'Rename', (name) => {
-				if (name.trim()) void update(own.id, (x) => ({ ...x, title: name.trim() })).then(() => slabMenu(id));
+			items.push(item('plank:edit', p.title, 'Change what it shows…', 'settings-2', `${own.elements.length} ${own.elements.length === 1 ? 'element' : 'elements'}`, () => editContents(own.id)));
+			items.push(item('plank:rename', p.title, 'Rename…', 'pencil', undefined, () => new NameModal(app, 'Rename plank', own.title, 'Rename', (name) => {
+				if (name.trim()) void update(own.id, (x) => ({ ...x, title: name.trim() })).then(() => plankMenu(id));
 			}).open()));
-			items.push(item('slab:delete', p.title, 'Delete this slab…', 'trash-2', 'Only the slab: no notes or files', () => new ConfirmModal(app, `Delete “${own.title}”?`, 'The slab goes; the notes, folders and commands it showed are not touched.', 'Delete', () => {
-				void save({ ...config, slabs: config.slabs.filter((x) => x.id !== own.id), order: config.order.filter((x) => x !== id), hidden: config.hidden.filter((x) => x !== id) }).then(arrange);
+			items.push(item('plank:delete', p.title, 'Delete this plank…', 'trash-2', 'Only the plank: no notes or files', () => new ConfirmModal(app, `Delete “${own.title}”?`, 'The plank goes; the notes, folders and commands it showed are not touched.', 'Delete', () => {
+				void save({ ...config, planks: config.planks.filter((x) => x.id !== own.id), order: config.order.filter((x) => x !== id), hidden: config.hidden.filter((x) => x !== id) }).then(arrange);
 			}).open()));
-		} else items.push(item('slab:open', p.title, 'Open it', 'arrow-right', undefined, () => jetty.showSlab(id)));
-		items.push(item('slab:back', p.title, 'Back to all slabs', 'arrow-left', undefined, arrange));
+		} else items.push(item('plank:open', p.title, 'Open it', 'arrow-right', undefined, () => jetty.showPlank(id)));
+		items.push(item('plank:back', p.title, 'Back to all planks', 'arrow-left', undefined, arrange));
 		jetty.showList(p.title, items, { onBack: arrange, stay: true });
 	};
 
-	const newSlab = () => new NameModal(app, 'New slab', '', 'Create', (name) => {
+	const newPlank = () => new NameModal(app, 'New plank', '', 'Create', (name) => {
 		const t = name.trim();
 		if (!t) return;
-		const id = newSlabId(t, config.slabs.map((p) => p.id));
-		void save({ ...config, slabs: [...config.slabs, { id, title: t, elements: [] }] }).then(() => editContents(id));
+		const id = newPlankId(t, config.planks.map((p) => p.id));
+		void save({ ...config, planks: [...config.planks, { id, title: t, elements: [] }] }).then(() => editContents(id));
 	}).open();
 
-	/** A slab's contents: Enter on an element for what to do with it; then ways to add one. */
+	/** A plank's contents: Enter on an element for what to do with it; then ways to add one. */
 	const editContents = (pid: string) => {
 		const p = find(pid);
 		if (!p) { arrange(); return; }
@@ -222,33 +222,33 @@ export function registerCustomSlabs(app: App, jetty: Jetty): () => void {
 			it.reorder = { group: 'elements', index: i, move: (to) => update(pid, (x) => ({ ...x, elements: moveItem(x.elements, i, to - i) })).then(() => editContents(pid)) };
 			return it;
 		});
-		const add = (e: SlabElement) => update(pid, (x) => ({ ...x, elements: [...x.elements, e] }));
+		const add = (e: PlankElement) => update(pid, (x) => ({ ...x, elements: [...x.elements, e] }));
 		items.push(item('add:commands', 'Add', 'Add commands…', 'terminal', 'Buttons for any command, a plugin\'s too', () => add({ type: 'commands', commands: [] }).then(() => pickCommands(pid, find(pid)!.elements.length - 1))));
 		items.push(item('add:files', 'Add', 'Add a file tree…', 'folder-tree', 'A folder and everything in it, or the whole trove', () => pickFolder('File tree of…', (folder) => add({ type: 'files', folder }).then(() => editContents(pid)), () => editContents(pid))));
 		items.push(item('add:notes', 'Add', 'Add a note list…', 'list', 'Notes in a folder, with a tag, recent, pinned, or matching words', () => pickRule((rule) => add({ type: 'notes', rule }).then(() => editContents(pid)), () => editContents(pid))));
-		items.push(item('add:section', 'Add', 'Add a built-in section…', 'panel-top', 'Outline, Authorities, Layout …', () => pickSection((slab) => add({ type: 'section', slab }).then(() => editContents(pid)), () => editContents(pid))));
-		items.push(item('done', 'Add', `Show “${p.title}”`, 'arrow-right', undefined, () => jetty.showSlab(slabId(p))));
-		jetty.showList(`${p.title}: what it shows`, items, { preserve: true, onBack: () => slabMenu(slabId(p)), stay: true });
+		items.push(item('add:section', 'Add', 'Add a built-in section…', 'panel-top', 'Outline, Authorities, Layout …', () => pickSection((plank) => add({ type: 'section', plank }).then(() => editContents(pid)), () => editContents(pid))));
+		items.push(item('done', 'Add', `Show “${p.title}”`, 'arrow-right', undefined, () => jetty.showPlank(plankId(p))));
+		jetty.showList(`${p.title}: what it shows`, items, { preserve: true, onBack: () => plankMenu(plankId(p)), stay: true });
 	};
 
 	const elementMenu = (pid: string, i: number) => {
 		const p = find(pid);
 		const e = p?.elements[i];
 		if (!p || !e) { editContents(pid); return; }
-		const set = (next: SlabElement) => update(pid, (x) => ({ ...x, elements: x.elements.map((y, j) => (j === i ? next : y)) }));
+		const set = (next: PlankElement) => update(pid, (x) => ({ ...x, elements: x.elements.map((y, j) => (j === i ? next : y)) }));
 		const name = describeElement(e, title);
 		const items: SearchResult[] = [];
 		if (e.type === 'commands') items.push(item('el:change', name, 'Choose its commands…', 'terminal', undefined, () => pickCommands(pid, i)));
 		if (e.type === 'files') items.push(item('el:change', name, 'Change its folder…', 'folder-tree', undefined, () => pickFolder('File tree of…', (folder) => set({ ...e, folder }).then(() => elementMenu(pid, i)), () => elementMenu(pid, i))));
 		if (e.type === 'notes') items.push(item('el:change', name, 'Change which notes…', 'list', undefined, () => pickRule((rule) => set({ ...e, rule }).then(() => elementMenu(pid, i)), () => elementMenu(pid, i))));
-		if (e.type === 'section') items.push(item('el:change', name, 'Change the section…', 'panel-top', undefined, () => pickSection((slab) => set({ ...e, slab }).then(() => elementMenu(pid, i)), () => elementMenu(pid, i))));
+		if (e.type === 'section') items.push(item('el:change', name, 'Change the section…', 'panel-top', undefined, () => pickSection((plank) => set({ ...e, plank }).then(() => elementMenu(pid, i)), () => elementMenu(pid, i))));
 		items.push(item('el:heading', name, `Heading: ${e.title ?? elementHeading(e, title)}…`, 'heading', 'Change the heading this shows under', () => new NameModal(app, 'Heading (empty for the usual one)', e.title ?? '', 'Save', (t) => {
 			const { title: _old, ...rest } = e;
-			void set(t.trim() ? { ...rest, title: t.trim() } as SlabElement : rest as SlabElement).then(() => elementMenu(pid, i));
+			void set(t.trim() ? { ...rest, title: t.trim() } as PlankElement : rest as PlankElement).then(() => elementMenu(pid, i));
 		}).open()));
 		if (i > 0) items.push(item('el:up', name, 'Move it up', 'arrow-up', undefined, () => update(pid, (x) => ({ ...x, elements: moveItem(x.elements, i, -1) })).then(() => elementMenu(pid, i - 1))));
 		if (i < p.elements.length - 1) items.push(item('el:down', name, 'Move it down', 'arrow-down', undefined, () => update(pid, (x) => ({ ...x, elements: moveItem(x.elements, i, 1) })).then(() => elementMenu(pid, i + 1))));
-		items.push(item('el:remove', name, 'Remove it', 'trash-2', 'From this slab only', () => update(pid, (x) => ({ ...x, elements: x.elements.filter((_, j) => j !== i) })).then(() => editContents(pid))));
+		items.push(item('el:remove', name, 'Remove it', 'trash-2', 'From this plank only', () => update(pid, (x) => ({ ...x, elements: x.elements.filter((_, j) => j !== i) })).then(() => editContents(pid))));
 		items.push(item('el:back', name, `Back to “${p.title}”`, 'arrow-left', undefined, () => editContents(pid)));
 		jetty.showList(name, items, { onBack: () => editContents(pid), stay: true });
 	};
@@ -258,11 +258,11 @@ export function registerCustomSlabs(app: App, jetty: Jetty): () => void {
 		const e = find(pid)?.elements[i];
 		if (!e || e.type !== 'commands') { editContents(pid); return; }
 		const chosen = new Set(e.commands);
-		const items: SearchResult[] = [item('cmd:done', 'Done', `Done (${chosen.size} chosen)`, 'check', 'Back to the slab', () => editContents(pid))];
-		const all = app.commands.listCommands().filter((c) => !c.id.startsWith('app:jetty-slab-')).sort((a, b) => a.name.localeCompare(b.name));
+		const items: SearchResult[] = [item('cmd:done', 'Done', `Done (${chosen.size} chosen)`, 'check', 'Back to the plank', () => editContents(pid))];
+		const all = app.commands.listCommands().filter((c) => !c.id.startsWith('app:jetty-plank-')).sort((a, b) => a.name.localeCompare(b.name));
 		for (const c of all) {
 			const on = chosen.has(c.id);
-			items.push(item(`cmd:${c.id}`, on ? 'In this slab' : 'Commands', commandLabel(c), on ? 'check-square' : (c.icon ?? 'square'), undefined, () => {
+			items.push(item(`cmd:${c.id}`, on ? 'In this plank' : 'Commands', commandLabel(c), on ? 'check-square' : (c.icon ?? 'square'), undefined, () => {
 				const commands = on ? e.commands.filter((x) => x !== c.id) : [...e.commands, c.id];
 				void update(pid, (x) => ({ ...x, elements: x.elements.map((y, j) => (j === i ? { ...e, commands } : y)) })).then(() => pickCommands(pid, i));
 			}));
@@ -299,31 +299,31 @@ export function registerCustomSlabs(app: App, jetty: Jetty): () => void {
 		jetty.showList('Notes tagged…', tags.map(([t, n]) => item(`tag:${t}`, 'Tags', `#${t}`, 'tag', undefined, () => then({ kind: 'tag', tag: t }), `${n} ${n === 1 ? 'note' : 'notes'}`)), { onBack, stay: true });
 	};
 
-	const pickSection = (then: (slab: string) => unknown, onBack?: () => void) => {
-		const slabs = app.jetty.allSlabs().filter((p) => !p.id.startsWith('custom:'));
-		jetty.showList('Show the contents of…', slabs.map((p) => item(`section:${p.id}`, 'Slabs', p.title, p.icon ?? 'panel-top', p.source && p.source !== 'core' ? 'From a plugin' : undefined, () => then(p.id))), { onBack, stay: true });
+	const pickSection = (then: (plank: string) => unknown, onBack?: () => void) => {
+		const planks = app.jetty.allPlanks().filter((p) => !p.id.startsWith('custom:'));
+		jetty.showList('Show the contents of…', planks.map((p) => item(`section:${p.id}`, 'Planks', p.title, p.icon ?? 'panel-top', p.source && p.source !== 'core' ? 'From a plugin' : undefined, () => then(p.id))), { onBack, stay: true });
 	};
 
 	// -------------------------------------------------------------------------------------------
 
-	// A Jetty tab dragged onto another: the dragged slab takes that place.
-	const tabMoved = app.workspace.on('jetty-move-slab', (id: string, target: string) => {
-		const ids = app.jetty.allSlabs().map((p) => p.id);
+	// A Jetty tab dragged onto another: the dragged plank takes that place.
+	const tabMoved = app.workspace.on('jetty-move-plank', (id: string, target: string) => {
+		const ids = app.jetty.allPlanks().map((p) => p.id);
 		const from = ids.indexOf(id);
 		const to = ids.indexOf(target);
 		if (from < 0 || to < 0 || from === to) return;
 		void save({ ...config, order: moveItem(ids, from, to - from) });
 	});
 
-	app.commands.addCommand({ id: 'app:arrange-slabs', name: "Arrange slabs", icon: 'layout-list', section: 'Jetty', aliases: ['Customise slabs', 'Hide slab', 'Reorder slabs', 'Edit slabs'], run: () => arrange() });
-	app.commands.addCommand({ id: 'app:new-slab', name: 'New slab…', icon: 'plus', section: 'Jetty', aliases: ['Custom slab', 'Make a slab'], run: () => newSlab() });
+	app.commands.addCommand({ id: 'app:arrange-planks', name: "Arrange planks", icon: 'layout-list', section: 'Jetty', aliases: ['Customise planks', 'Hide plank', 'Reorder planks', 'Edit planks'], run: () => arrange() });
+	app.commands.addCommand({ id: 'app:new-plank', name: 'New plank…', icon: 'plus', section: 'Jetty', aliases: ['Custom plank', 'Make a plank'], run: () => newPlank() });
 	void load();
 	return () => {
 		app.workspace.offref(tabMoved);
 		for (const r of registered) r();
 		registered = [];
 		app.jetty.setArrangement({ order: [], hidden: [] });
-		app.commands.removeCommand('app:arrange-slabs');
-		app.commands.removeCommand('app:new-slab');
+		app.commands.removeCommand('app:arrange-planks');
+		app.commands.removeCommand('app:new-plank');
 	};
 }

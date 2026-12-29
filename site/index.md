@@ -21,7 +21,7 @@ const shot = (name) => withBase(`/screenshots/${name}.png`);
 <div class="band after"><div class="in">
 <h2>One key away, then out of the way</h2>
 <div class="two">
-<p>Press <kbd>⌘J</kbd> (<kbd>Ctrl+P</kbd> on Windows, <kbd>Super+J</kbd> on Linux) and <b>the Jetty</b> comes down over your note. Find a note, a heading or a command, or open a slab: your files, tasks, outline or citations.</p>
+<p>Press <kbd>⌘J</kbd> (<kbd>Ctrl+P</kbd> on Windows, <kbd>Super+J</kbd> on Linux) and <b>the Jetty</b> comes down over your note. Find a note, a heading or a command, or open a plank: your files, tasks, outline or citations.</p>
 <p>Press <kbd>Esc</kbd> and you are back where you were writing. Pin the Jetty above your note, dock it at either side, or stretch it to the whole window. <a :href="withBase('/guide/jetty')">More about the Jetty</a></p>
 </div>
 <div class="pair flip">
@@ -32,12 +32,12 @@ const shot = (name) => withBase(`/screenshots/${name}.png`);
 </div>
 <div class="pair">
 <div><h2>Every task, from every note</h2>
-<p>Write a task as a check box in lecture notes, a reading or a draft. The Tasks slab gathers them all, overdue first, then today and the days ahead.</p>
+<p>Write a task as a check box in lecture notes, a reading or a draft. The Tasks plank gathers them all, overdue first, then today and the days ahead.</p>
 <p>Tick one off or change its date without opening its note. It stays in the note, as plain Markdown. <a :href="withBase('/guide/tasks')">Tasks</a></p></div>
-<div><img class="shot" :src="shot('44-jetty-tasks')" alt="The Tasks slab in the Jetty: tasks from across the trove, by when they are due"></div>
+<div><img class="shot" :src="shot('44-jetty-tasks')" alt="The Tasks plank in the Jetty: tasks from across the trove, by when they are due"></div>
 </div>
 <div class="pair flip">
-<div><img class="shot" :src="shot('26-jetty-authorities')" alt="The Authorities slab, listing the cases and statutes a note cites"></div>
+<div><img class="shot" :src="shot('26-jetty-authorities')" alt="The Authorities plank, listing the cases and statutes a note cites"></div>
 <div><h2>Legal citations, checked as you write</h2>
 <p>Turn on AGLC4 or Bluebook, and footnotes are checked against the guide. Export to Word or PDF with real footnotes and a bibliography.</p>
 <p>Leave them off and you will never see them. <a :href="withBase('/guide/aglc4')">AGLC4</a> and <a :href="withBase('/guide/bluebook')">Bluebook</a></p></div>

@@ -1,5 +1,5 @@
 /**
- * Every note in the trove as a database row, and the values one property takes across them (the Properties slab
+ * Every note in the trove as a database row, and the values one property takes across them (the Properties plank
  * and the database's filters and value lists).
  */
 import { type App, type DataViewSource, Notice, type PropertyType, type UndoChange, getAllTags } from '@ragstone/api';

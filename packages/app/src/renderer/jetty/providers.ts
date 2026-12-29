@@ -8,8 +8,8 @@ import {
 	commandLabel,
 } from '@ragstone/api';
 import type { Jetty } from './jetty';
-import { countNotes } from './slabs/common';
-import { revealInTroveFiles } from './slabs/trove';
+import { countNotes } from './planks/common';
+import { revealInTroveFiles } from './planks/trove';
 import { createNote, notePlaces, placeName } from '../dialogs';
 
 /** The best score of `q` against any of `texts` (the first counts most); word-wise for commands and settings. */
@@ -228,7 +228,7 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 						folders.push({
 							id: `folder:${folder.path}`, type: 'Folders', title: folder.name, icon: 'folder',
 							detail: `${folder.parent && !folder.parent.isRoot() ? `in ${placeName(folder.parent)} · ` : ''}${notes} note${notes === 1 ? '' : 's'} · Enter shows it in Trove › Files`,
-							score: s, open: () => { revealInTroveFiles(folder.path); ui.showSlab('core:trove'); },
+							score: s, open: () => { revealInTroveFiles(folder.path); ui.showPlank('core:trove'); },
 						});
 					}
 					totals.Folders = folders.length;
@@ -315,7 +315,7 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 					out.push({
 						id: folder.path, type: 'Folders', title: folder.name, detail: `${folder.path} · ${notes} note${notes === 1 ? '' : 's'}`,
 						icon: 'folder', score: s,
-						open: () => { revealInTroveFiles(folder.path); ui.showSlab('core:trove'); },
+						open: () => { revealInTroveFiles(folder.path); ui.showPlank('core:trove'); },
 					});
 				}
 				for (const [tag, n] of tagCounts()) {
@@ -338,14 +338,14 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 				const out: SearchResult[] = [];
 				const mod = Platform.isMacOS ? '⌘' : 'Ctrl+';
 				const fixed: [string, string, string][] = [
-					['In the Jetty', '↑ ↓', 'Move through results and slab rows (↑ at the top: back to the search)'],
-					['In the Jetty', '← →', 'Previous or next slab (with nothing typed)'],
+					['In the Jetty', '↑ ↓', 'Move through results and plank rows (↑ at the top: back to the search)'],
+					['In the Jetty', '← →', 'Previous or next plank (with nothing typed)'],
 					['In the Jetty', '↵', 'Open here'],
 					['In the Jetty', `${mod}↵`, 'Open to the right'],
 					['In the Jetty', Platform.isMacOS ? '⌥↵' : 'Alt+↵', 'Open below'],
 					['In the Jetty', Platform.isMacOS ? '⇧↵' : 'Shift+↵', 'Insert as a link at the cursor'],
 					['In the Jetty', `→ or ${mod}.`, 'More actions'],
-					['In the Jetty', 'Tab', 'Input, results or slab, slab tabs'],
+					['In the Jetty', 'Tab', 'Input, results or plank, plank tabs'],
 					['In the Jetty', 'Esc', 'Back one step, or close'],
 					['In Trove', 'N / F', 'New note / new folder in the selected folder'],
 					['In Trove', 'F2', 'Rename the selected note or folder'],

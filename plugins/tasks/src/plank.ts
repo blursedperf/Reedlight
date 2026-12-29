@@ -1,11 +1,11 @@
 /**
- * The Tasks slab in the Jetty: every task in the trove, grouped (by when it is due, by default) and
+ * The Tasks plank in the Jetty: every task in the trove, grouped (by when it is due, by default) and
  * sorted (by urgency). Rows move like the Jetty's own: ↑↓ choose, Enter opens the task in its note with the caret
  * at the end of its line (Mod+Enter: to the right), Space or a click on its box checks it off, → offers its actions
  * (check off, due today or tomorrow, a date, a priority). The row above the
  * tasks chooses what is shown (open, done, all), the sort and the grouping, or adds a task.
  */
-import type { JettySlab, JettySlabUI, OpenWhere } from "@ragstone/api";
+import type { JettyPlank, JettyPlankUI, OpenWhere } from "@ragstone/api";
 import type TasksPlugin from "./main";
 import { type GroupMode, type SortMode, type StatusFilter, addDays, dueLabel, filterTasks, groupTasks, isoDate, sortTasks, whenBucket } from "./arrange";
 import { GROUP_OPTIONS, SORT_OPTIONS } from "./settings";
@@ -28,7 +28,7 @@ export function plainText(text: string): string {
 		.trim();
 }
 
-export interface SlabState {
+export interface PlankState {
 	status: StatusFilter;
 	sort: SortMode;
 	group: GroupMode;
@@ -38,7 +38,7 @@ export interface SlabState {
 	expanded: Set<string>;
 }
 
-export function tasksSlab(plugin: TasksPlugin, state: SlabState): JettySlab {
+export function tasksPlank(plugin: TasksPlugin, state: PlankState): JettyPlank {
 	return {
 		id: "tasks",
 		title: "Tasks",
@@ -50,8 +50,8 @@ export function tasksSlab(plugin: TasksPlugin, state: SlabState): JettySlab {
 	};
 }
 
-function render(plugin: TasksPlugin, state: SlabState, el: HTMLElement, ui: JettySlabUI): void {
-	el.addClass("tasks-slab");
+function render(plugin: TasksPlugin, state: PlankState, el: HTMLElement, ui: JettyPlankUI): void {
+	el.addClass("tasks-plank");
 	const now = new Date();
 	const today = isoDate(now);
 	const minutes = now.getHours() * 60 + now.getMinutes();
@@ -102,7 +102,7 @@ function render(plugin: TasksPlugin, state: SlabState, el: HTMLElement, ui: Jett
 	}
 }
 
-function taskRow(plugin: TasksPlugin, ui: JettySlabUI, parent: HTMLElement, t: Task, today: string, group: GroupMode): void {
+function taskRow(plugin: TasksPlugin, ui: JettyPlankUI, parent: HTMLElement, t: Task, today: string, group: GroupMode): void {
 	const closed = t.status === "done" || t.status === "cancelled";
 	const bucket = whenBucket(t, today);
 	const note = t.path.split("/").pop()!.replace(/\.md$/i, "");

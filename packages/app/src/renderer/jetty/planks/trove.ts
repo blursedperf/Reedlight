@@ -1,8 +1,8 @@
 /**
- * Trove (Mod+1, the first slab in every layout): the trove's files. Its name at the top opens the trove menu
+ * Trove (Mod+1, the first plank in every layout): the trove's files. Its name at the top opens the trove menu
  * (troves.ts); then versions from other devices to settle, pinned and recent notes, and every file and folder.
  */
-import { type App, type JettySlab, Notice, TFile, TFolder, isMedia, setIcon } from '@ragstone/api';
+import { type App, type JettyPlank, Notice, TFile, TFolder, isMedia, setIcon } from '@ragstone/api';
 import type { ActionItem, Jetty } from '../jetty';
 import { archiveRoot, noteActions, pluginFileActions } from '../actions';
 import { NameModal, NewNoteModal, notePlaces, placeName } from '../../dialogs';
@@ -56,7 +56,7 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 			app.vault.createFolder(path).then(() => {
 				if (!folder.isRoot()) open.add(folder.path);
 				open.add(path);
-				void jetty.refreshSlab();
+				void jetty.refreshPlank();
 			}).catch((e: unknown) => new Notice(e instanceof Error ? e.message : String(e)));
 		}).open();
 	};
@@ -113,7 +113,7 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 		const files = folder.children.filter((c): c is TFile => c instanceof TFile).sort(byName);
 		for (const f of folders) {
 			const expanded = open.has(f.path);
-			const r = row(into, jetty, f.name, () => { if (expanded) open.delete(f.path); else open.add(f.path); void jetty.refreshSlab(); }, {
+			const r = row(into, jetty, f.name, () => { if (expanded) open.delete(f.path); else open.add(f.path); void jetty.refreshPlank(); }, {
 				icon: expanded ? 'chevron-down' : 'chevron-right', level, cls: 'jetty-folder', badge: `${app.lock.isFolderLocked(f) ? 'locked · ' : ''}${countFiles(f)}`,
 				actions: () => [
 					{ title: 'New note here (N)', icon: 'square-pen', run: () => newNote(f) },
@@ -160,12 +160,12 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 	draw(root, 0, parent);
 }
 
-export function troveSlab(app: App, jetty: Jetty): JettySlab {
+export function trovePlank(app: App, jetty: Jetty): JettyPlank {
 	const filesOpen = new Set<string>();
 	/** Recent notes are folded until asked for (kept while the app runs). */
 	let recentOpen = false;
 	const conflicts = conflictsStore(app);
-	conflicts.on('change', () => { if (jetty.isOpen) void jetty.refreshSlab(); });
+	conflicts.on('change', () => { if (jetty.isOpen) void jetty.refreshPlank(); });
 
 	/** A note in Pinned or Recent, with its folder beside it. */
 	const noteRow = (parent: HTMLElement, f: TFile) => {
@@ -188,7 +188,7 @@ export function troveSlab(app: App, jetty: Jetty): JettySlab {
 			const notes = app.vault.getMarkdownFiles().length;
 			const folders = app.vault.getAllFolders().length;
 			const count = (n: number, one: string) => `${n.toLocaleString()} ${n === 1 ? one : `${one}s`}`;
-			// The trove itself: Enter or a click opens the trove menu (switch, its folder, locking, slabs, settings).
+			// The trove itself: Enter or a click opens the trove menu (switch, its folder, locking, planks, settings).
 			const head = row(el, jetty, app.vault.getName(), () => {
 				const r = head.getBoundingClientRect();
 				showTroveMenu(app, { x: r.left, y: r.bottom }, () => jetty.close());
@@ -230,7 +230,7 @@ export function troveSlab(app: App, jetty: Jetty): JettySlab {
 			const recent = app.search.usage.recent('note', 12).map((p) => app.vault.getFileByPath(p)).filter((f): f is TFile => !!f && !app.isLocked(f) && !pinned.includes(f)).slice(0, 5);
 			if (recent.length) {
 				// A row that folds and unfolds them, as a folder does (Enter or a click).
-				const fold = row(el, jetty, 'Recent', () => { recentOpen = !recentOpen; void jetty.refreshSlab(); }, {
+				const fold = row(el, jetty, 'Recent', () => { recentOpen = !recentOpen; void jetty.refreshPlank(); }, {
 					icon: recentOpen ? 'chevron-down' : 'chevron-right', badge: String(recent.length), cls: 'jetty-folder jetty-fold',
 					label: recentOpen ? 'Recent notes: Enter folds them' : `Recent notes, ${recent.length}: Enter shows them`,
 				});

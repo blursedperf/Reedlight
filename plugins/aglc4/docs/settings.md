@@ -28,7 +28,7 @@ Open **Settings → AGLC4 Citations**. Many style settings can also be set for o
 
 ## Footnotes
 
-- **Write new footnotes in**: where a footnote you write yourself (**Write it yourself** in the Cite slab, or **Insert blank footnote**) is written: a pane below the note (default on desktop), or the note itself ([writing footnotes](writing-footnotes.md)).
+- **Write new footnotes in**: where a footnote you write yourself (**Write it yourself** in the Cite plank, or **Insert blank footnote**) is written: a pane below the note (default on desktop), or the note itself ([writing footnotes](writing-footnotes.md)).
 - **Return after a footnote**: Enter after the closing full stop, or Escape, returns to the reference.
 - **Close the footnote pane when done**: finishing with Enter in the pane also closes it, as does Escape in a footnote with nothing written in it.
 - **Keep footnotes at the bottom**: when you leave a note, move its footnotes to the bottom in reading order.

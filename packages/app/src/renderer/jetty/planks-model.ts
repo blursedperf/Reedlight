@@ -1,21 +1,21 @@
 /**
- * Your own Jetty slabs, and how all the slabs are arranged: kept in `.ragstone/slabs.json`.
+ * Your own Jetty planks, and how all the planks are arranged: kept in `.ragstone/planks.json`.
  *
  *   {
- *     "slabs": [
+ *     "planks": [
  *       { "id": "my-week", "title": "My week", "icon": "calendar",
  *         "elements": [
  *           { "type": "notes", "rule": { "kind": "tag", "tag": "week" } },
  *           { "type": "commands", "commands": ["app:new-note", "media:insert-timestamp"] },
  *           { "type": "files", "folder": "Torts" },
- *           { "type": "section", "slab": "core:outline" }
+ *           { "type": "section", "plank": "core:outline" }
  *         ] }
  *     ],
  *     "order": ["core:outline", "custom:my-week", "core:cite"],
  *     "hidden": ["core:cite"]
  *   }
  *
- * Pure (no app, no DOM): parsing and describing, tested on their own. custom-slabs.ts draws and edits them.
+ * Pure (no app, no DOM): parsing and describing, tested on their own. custom-planks.ts draws and edits them.
  */
 
 export type NoteRule =
@@ -25,18 +25,18 @@ export type NoteRule =
 	| { kind: 'pinned' }
 	| { kind: 'search'; query: string };
 
-export type SlabElement =
+export type PlankElement =
 	| { type: 'commands'; title?: string; commands: string[] }
 	| { type: 'files'; title?: string; folder: string }
 	| { type: 'notes'; title?: string; rule: NoteRule; limit?: number }
-	| { type: 'section'; title?: string; slab: string };
+	| { type: 'section'; title?: string; plank: string };
 
-export interface CustomSlab { id: string; title: string; icon?: string; elements: SlabElement[] }
+export interface CustomPlank { id: string; title: string; icon?: string; elements: PlankElement[] }
 
-export interface SlabsConfig { slabs: CustomSlab[]; order: string[]; hidden: string[] }
+export interface PlanksConfig { planks: CustomPlank[]; order: string[]; hidden: string[] }
 
-/** The id a custom slab has in the Jetty. */
-export const slabId = (p: { id: string }): string => `custom:${p.id}`;
+/** The id a custom plank has in the Jetty. */
+export const plankId = (p: { id: string }): string => `custom:${p.id}`;
 
 const str = (v: unknown): v is string => typeof v === 'string';
 
@@ -53,7 +53,7 @@ function parseRule(v: unknown): NoteRule | null {
 	}
 }
 
-function parseElement(v: unknown): SlabElement | null {
+function parseElement(v: unknown): PlankElement | null {
 	if (!v || typeof v !== 'object') return null;
 	const e = v as Record<string, unknown>;
 	const title = str(e.title) && e.title.trim() ? { title: e.title.trim() } : {};
@@ -66,27 +66,27 @@ function parseElement(v: unknown): SlabElement | null {
 			const limit = typeof e.limit === 'number' && e.limit > 0 ? Math.floor(e.limit) : undefined;
 			return { type: 'notes', ...title, rule, ...(limit ? { limit } : {}) };
 		}
-		case 'section': return str(e.slab) && !e.slab.startsWith('custom:') ? { type: 'section', ...title, slab: e.slab } : null;
+		case 'section': return str(e.plank) && !e.plank.startsWith('custom:') ? { type: 'section', ...title, plank: e.plank } : null;
 		default: return null;
 	}
 }
 
 /** Read the file's JSON. Anything not understood is left out rather than failing the rest. */
-export function parseSlabsConfig(json: string): SlabsConfig {
-	const out: SlabsConfig = { slabs: [], order: [], hidden: [] };
+export function parsePlanksConfig(json: string): PlanksConfig {
+	const out: PlanksConfig = { planks: [], order: [], hidden: [] };
 	let data: unknown;
 	try { data = JSON.parse(json); } catch { return out; }
 	if (!data || typeof data !== 'object' || Array.isArray(data)) return out;
 	const d = data as Record<string, unknown>;
 	const seen = new Set<string>();
-	for (const p of Array.isArray(d.slabs) ? d.slabs : []) {
+	for (const p of Array.isArray(d.planks) ? d.planks : []) {
 		if (!p || typeof p !== 'object') continue;
 		const q = p as Record<string, unknown>;
 		if (!str(q.id) || !/^[a-z0-9][a-z0-9-]*$/.test(q.id) || seen.has(q.id) || !str(q.title) || !q.title.trim()) continue;
 		seen.add(q.id);
-		out.slabs.push({
+		out.planks.push({
 			id: q.id, title: q.title.trim(), ...(str(q.icon) && q.icon ? { icon: q.icon } : {}),
-			elements: (Array.isArray(q.elements) ? q.elements : []).map(parseElement).filter((e): e is SlabElement => !!e),
+			elements: (Array.isArray(q.elements) ? q.elements : []).map(parseElement).filter((e): e is PlankElement => !!e),
 		});
 	}
 	out.order = Array.isArray(d.order) ? [...new Set(d.order.filter(str))] : [];
@@ -94,9 +94,9 @@ export function parseSlabsConfig(json: string): SlabsConfig {
 	return out;
 }
 
-/** An id for a new slab called `title`, not already used. */
-export function newSlabId(title: string, taken: string[]): string {
-	const base = title.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'slab';
+/** An id for a new plank called `title`, not already used. */
+export function newPlankId(title: string, taken: string[]): string {
+	const base = title.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'plank';
 	let id = base;
 	for (let n = 2; taken.includes(id); n++) id = `${base}-${n}`;
 	return id;
@@ -113,24 +113,24 @@ export function describeRule(r: NoteRule): string {
 	}
 }
 
-/** An element's heading in the slab: its own title, or one made from what it shows. */
-export function elementHeading(e: SlabElement, slabTitle: (id: string) => string | null): string {
+/** An element's heading in the plank: its own title, or one made from what it shows. */
+export function elementHeading(e: PlankElement, plankTitle: (id: string) => string | null): string {
 	if (e.title) return e.title;
 	switch (e.type) {
 		case 'commands': return 'Commands';
 		case 'files': return e.folder ? e.folder.split('/').pop()! : 'Files';
 		case 'notes': return describeRule(e.rule);
-		case 'section': return slabTitle(e.slab) ?? e.slab;
+		case 'section': return plankTitle(e.plank) ?? e.plank;
 	}
 }
 
 /** One line about an element, for the editor's list ("3 commands", "File tree: Torts"). */
-export function describeElement(e: SlabElement, slabTitle: (id: string) => string | null): string {
+export function describeElement(e: PlankElement, plankTitle: (id: string) => string | null): string {
 	switch (e.type) {
 		case 'commands': return `Commands: ${e.commands.length} ${e.commands.length === 1 ? 'command' : 'commands'}`;
 		case 'files': return `File tree: ${e.folder ? e.folder.replace(/\//g, ' › ') : 'the whole trove'}`;
 		case 'notes': return `Note list: ${describeRule(e.rule)}${e.limit ? ` (up to ${e.limit})` : ''}`;
-		case 'section': return `Section: ${slabTitle(e.slab) ?? e.slab}`;
+		case 'section': return `Section: ${plankTitle(e.plank) ?? e.plank}`;
 	}
 }
 
@@ -144,12 +144,12 @@ export function moveItem<T>(list: T[], i: number, by: number): T[] {
 	return out;
 }
 
-/** Layouts a new trove can start with: Generic (the default) or Legal (all built-in slabs). */
+/** Layouts a new trove can start with: Generic (the default) or Legal (all built-in planks). */
 export type TroveLayout = 'generic' | 'legal';
 
 /**
- * The plugins a new Generic trove starts with turned on: Tasks (the Tasks slab), Daily Planner (the Daily slab) and
- * Database (tables of notes, and the Properties slab).
+ * The plugins a new Generic trove starts with turned on: Tasks (the Tasks plank), Daily Planner (the Daily plank) and
+ * Database (tables of notes, and the Properties plank).
  */
 export const GENERIC_PLUGINS = ['tasks', 'daily-planner', 'database'];
 
@@ -160,24 +160,24 @@ export function genericPluginsFile(): string {
 
 /**
  * The Generic layout: Trove (first, as in every layout), Daily, Tasks, Properties and Layout. The others are hidden,
- * not removed: "Arrange the Jetty's slabs" shows them again.
+ * not removed: "Arrange the Jetty's planks" shows them again.
  */
-export function genericSlabs(): SlabsConfig {
+export function genericPlanks(): PlanksConfig {
 	return {
-		slabs: [],
+		planks: [],
 		order: ['core:trove', 'daily-planner:daily', 'tasks:tasks', 'database:properties', 'core:layout'],
 		hidden: ['core:authorities', 'core:outline', 'core:cite'],
 	};
 }
 
 // -------------------------------------------------------------------------------------------------
-// Trove templates: a trove's slabs, saved by name to start new troves with
+// Trove templates: a trove's planks, saved by name to start new troves with
 
 /**
- * A slab setup saved from a trove ("Save slabs as trove template…"), offered after Legal and Generic
+ * A plank setup saved from a trove ("Save planks as trove template…"), offered after Legal and Generic
  * when a trove is created. Kept in the app's settings (`troveTemplates`), not in any trove.
  */
-export interface TroveTemplate { name: string; slabs: SlabsConfig }
+export interface TroveTemplate { name: string; planks: PlanksConfig }
 
 /** The most templates kept, and the longest name. */
 export const MAX_TEMPLATES = 50;
@@ -193,7 +193,7 @@ export function parseTemplates(v: unknown): TroveTemplate[] {
 		const r = t as Record<string, unknown>;
 		const name = str(r.name) ? r.name.trim().slice(0, MAX_NAME) : '';
 		if (!name || out.some((o) => o.name.toLowerCase() === name.toLowerCase())) continue;
-		out.push({ name, slabs: parseSlabsConfig(JSON.stringify(r.slabs ?? {})) });
+		out.push({ name, planks: parsePlanksConfig(JSON.stringify(r.planks ?? {})) });
 		if (out.length >= MAX_TEMPLATES) break;
 	}
 	return out;
@@ -222,10 +222,10 @@ export function safeFolders(v: unknown): string[] {
 	return out;
 }
 
-/** The folders a setup's slabs show (file trees, notes in a folder): made in a new trove so they are not empty. */
-export function templateFolders(cfg: SlabsConfig): string[] {
+/** The folders a setup's planks show (file trees, notes in a folder): made in a new trove so they are not empty. */
+export function templateFolders(cfg: PlanksConfig): string[] {
 	const folders: string[] = [];
-	for (const p of cfg.slabs) {
+	for (const p of cfg.planks) {
 		for (const e of p.elements) {
 			if (e.type === 'files' && e.folder) folders.push(e.folder);
 			if (e.type === 'notes' && e.rule.kind === 'folder' && e.rule.folder) folders.push(e.rule.folder);
@@ -234,13 +234,13 @@ export function templateFolders(cfg: SlabsConfig): string[] {
 	return safeFolders(folders);
 }
 
-/** One line about a template, for the list it is chosen from ("Your slabs: My week, Torts · 2 hidden · makes 1 folder"). */
+/** One line about a template, for the list it is chosen from ("Your planks: My week, Torts · 2 hidden · makes 1 folder"). */
 export function describeTemplate(t: TroveTemplate): string {
 	const parts: string[] = [];
-	const own = t.slabs.slabs.map((p) => p.title);
-	parts.push(own.length ? `Your slabs: ${own.join(', ')}` : 'The built-in slabs');
-	if (t.slabs.hidden.length) parts.push(`${t.slabs.hidden.length} hidden`);
-	const n = templateFolders(t.slabs).length;
+	const own = t.planks.planks.map((p) => p.title);
+	parts.push(own.length ? `Your planks: ${own.join(', ')}` : 'The built-in planks');
+	if (t.planks.hidden.length) parts.push(`${t.planks.hidden.length} hidden`);
+	const n = templateFolders(t.planks).length;
 	if (n) parts.push(`makes ${n} ${n === 1 ? 'folder' : 'folders'}`);
 	return parts.join(' · ');
 }

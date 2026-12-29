@@ -2,12 +2,13 @@
 
 ## Unreleased
 
-- **Reedlight is now Ragstone.** The app has a new name, a new icon (a `#` carved in stone) and a new website. Planks are
-  now **slabs**; the Jetty and troves keep their names. Ragstone starts fresh, as a new app: it does not read Reedlight's
+- **Reedlight is now Ragstone.** The app has a new name, a new icon (a `#` carved in stone) and a new website. The
+  Jetty, planks and troves keep their names. Ragstone starts fresh, as a new app: it does not read Reedlight's
   settings, a trove's `.reedlight` folder, or notes Reedlight locked. **Unlock your locked notes in Reedlight before you
   move**, then follow *Moving from Reedlight* on the website.
-  For plugins: import from `@ragstone/api`; `registerJettyPlank` and `JettyPlank` are `registerJettySlab` and `JettySlab`;
-  the bridge is `window.ragstone`; CSS tokens are `--rs-*`; a trove's settings are in `.ragstone/`.
+  For plugins: import from `@ragstone/api`; the bridge is `window.ragstone`; CSS tokens are `--rs-*`; a trove's settings are in `.ragstone/`.
+- **Planks are planks again.** The first beta called them slabs. If you used it, arrange your planks again: that beta kept
+  them in a file Ragstone no longer reads (`.ragstone/slabs.json`).
 - **New default colours, Ragstone Light and Ragstone Dark**: pale limestone or dark slate, with moss green for links and the
   accent. Plain Light and Plain Dark are still there, under Settings › Appearance. Reedlight Day, Night and Young are now
   Reeds Day, Reeds Night and Reeds Young.

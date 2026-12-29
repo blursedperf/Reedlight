@@ -13,7 +13,7 @@ bluebook-toa: true
 
 %%
 Welcome to the Bluebook Citations example paper.
-- Open the page preview (**Preview** in the bottom bar, or the Cite slab) to see US Letter pagination with Whitepages Small Caps and real footnotes.
+- Open the page preview (**Preview** in the bottom bar, or the Cite plank) to see US Letter pagination with Whitepages Small Caps and real footnotes.
 - Switch between Whitepages (law review) and Bluepages (court brief / memo) with "Switch between Whitepages and Bluepages" — watch case-name checking adapt live.
 - Scroll to Part III ("Practice section") to hover underlined Bluebook mistakes and try one-click fixes or "Fix all fixable Bluebook problems".
 - Export to Word (.docx) or PDF/HTML to inspect real Word footnotes, 1-inch US Letter margins, Small Caps, and an automatic Table of Authorities.
