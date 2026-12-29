@@ -4,17 +4,15 @@
  *
  * Offline and locked down:
  * - The document is handed over as bytes (read through the trove bridge); pdf.js is never given a URL.
- * - It parses on this thread ("fake worker"), so the page's CSP keeps `worker-src 'none'`.
+ * - It is parsed in a worker (worker.ts), which has no way to the notes; the page's CSP allows only that worker. Each
+ *   document has its own, ended when it closes, so a PDF that never finishes cannot stop the app or reach another.
  * - Fonts and character maps come from the app through `readAsset` (an IPC call that only reads files
  *   shipped with the app), never fetched.
  * - No WebAssembly (it would need 'wasm-unsafe-eval'): JPEG 2000 and JBIG2 images use pdf.js's JavaScript
  *   decoders, imported from reedlight://app/pdf/wasm/.
  * - No scripting, no XFA forms, no annotation layer: links inside the PDF are not followed.
  */
-import { type PDFDocumentProxy, type PDFPageProxy, type PageViewport, type RenderTask, TextLayer, getDocument } from 'pdfjs-dist';
-import * as pdfjsWorker from 'pdfjs-dist/build/pdf.worker.mjs';
-
-(globalThis as { pdfjsWorker?: unknown }).pdfjsWorker = pdfjsWorker;
+import { type PDFDocumentProxy, type PDFPageProxy, PDFWorker, type PageViewport, type RenderTask, TextLayer, getDocument } from 'pdfjs-dist';
 
 export type AssetReader = (kind: 'standard_fonts' | 'cmaps', name: string) => Promise<Uint8Array>;
 
@@ -69,11 +67,27 @@ class AppBinaryData {
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 5;
 const PAGE_GAP = 12;
+/** A PDF can claim any number of pages, and each gets an element: more than this is not a real document. */
+const MAX_PAGES = 20_000;
+
+/** A worker for one document. `failed` rejects if it cannot start, which pdf.js would wait on for ever. */
+function startWorker(): { worker: PDFWorker; failed: Promise<never>; end(): void } {
+	const port = new Worker('/pdf/worker.js', { type: 'module' });
+	const failed = new Promise<never>((_resolve, reject) => {
+		port.addEventListener('error', () => reject(new Error('The PDF worker stopped')));
+	});
+	// Handled here too, for a failure after the document has opened.
+	failed.catch(() => undefined);
+	const worker = new PDFWorker({ port: port as never });
+	return { worker, failed, end: () => { worker.destroy(); port.terminate(); } };
+}
 
 export async function openPdf(container: HTMLElement, data: Uint8Array, opts: PdfOptions): Promise<PdfHandle> {
 	AppBinaryData.reader = opts.readAsset;
+	const { worker, failed, end } = startWorker();
 	const task = getDocument({
 		data,
+		worker,
 		BinaryDataFactory: AppBinaryData as never,
 		// Names only: the factory above reads them from the app. The wasm URL is where the JS decoders are.
 		cMapUrl: 'reedlight://app/pdf/cmaps/',
@@ -88,8 +102,10 @@ export async function openPdf(container: HTMLElement, data: Uint8Array, opts: Pd
 	});
 	let doc: PDFDocumentProxy;
 	try {
-		doc = await task.promise;
+		doc = await Promise.race([task.promise, failed]);
+		if (doc.numPages > MAX_PAGES) throw new Error('Too many pages');
 	} catch (e) {
+		end();
 		if ((e as { name?: string }).name === 'PasswordException') throw new PdfPasswordError('This PDF is protected by a password.');
 		throw e;
 	}
@@ -268,7 +284,9 @@ export async function openPdf(container: HTMLElement, data: Uint8Array, opts: Pd
 			container.removeEventListener('scroll', onScroll);
 			if (frame) cancelAnimationFrame(frame);
 			for (const s of slots) clear(s);
-			void task.destroy();
+			// Its worker goes with it at once, even one that is still busy and would not answer.
+			void task.destroy().catch(() => undefined);
+			end();
 			container.replaceChildren();
 		},
 	};

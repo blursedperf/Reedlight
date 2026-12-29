@@ -12,6 +12,8 @@ final class AppFilesTests: XCTestCase {
 		root = tmp.appendingPathComponent("app")
 		outside = tmp.appendingPathComponent("outside")
 		try write("renderer/csp.txt", "default-src 'none'\n")
+		try write("renderer/pdf/worker-csp.txt", "default-src 'none'; connect-src 'none'\n")
+		try write("renderer/pdf/worker.js", "w")
 		try write("renderer/index.html", "<!DOCTYPE html>")
 		try write("renderer/renderer.js", "1")
 		try write("renderer/fonts/a.woff2", "f")
@@ -62,6 +64,15 @@ final class AppFilesTests: XCTestCase {
 		try "  \n".write(to: root.appendingPathComponent("renderer/csp.txt"), atomically: true, encoding: .utf8)
 		XCTAssertNil(answer("reedlight://app/index.html").file)
 		XCTAssertNotEqual(answer("reedlight://app/index.html").status, 200)
+	}
+
+	func testThePDFWorkerCarriesItsOwnCSP() throws {
+		for url in ["reedlight://app/pdf/worker.js", "reedlight://app/pdf/worker.js?x"] {
+			XCTAssertEqual(answer(url).status, 200, url)
+			XCTAssertEqual(answer(url).headers["Content-Security-Policy"], "default-src 'none'; connect-src 'none'", url)
+		}
+		try FileManager.default.removeItem(at: root.appendingPathComponent("renderer/pdf/worker-csp.txt"))
+		XCTAssertNil(answer("reedlight://app/pdf/worker.js").file, "never without its policy")
 	}
 
 	func testRendererFilesHaveTypesAndNoSniff() {

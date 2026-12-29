@@ -93,7 +93,10 @@ const ALLOWED = [
 	['packages/app/src/renderer/pdf/view.ts', 'dynamic import()', 'loads the app\'s own PDF engine from reedlight://app/pdf/engine.js (the CSP allows scripts only from reedlight:)'],
 	['packages/app/dist/renderer/pdf/engine.js', 'fetch()', 'pdf.js: URL loaders it is never given a URL for, and xref.fetch (an object lookup inside the PDF)'],
 	['packages/app/dist/renderer/pdf/engine.js', 'XMLHttpRequest', 'pdf.js: URL loaders it is never given a URL for (see above)'],
-	['packages/app/dist/renderer/pdf/engine.js', 'dynamic import()', 'pdf.js: imports its JPEG 2000 and JBIG2 decoders from reedlight://app/pdf/wasm/; its worker loaders are unused (it runs without a worker)'],
+	['packages/app/dist/renderer/pdf/engine.js', 'dynamic import()', 'pdf.js: imports its JPEG 2000 and JBIG2 decoders from reedlight://app/pdf/wasm/; its own worker loaders are unused (engine.ts starts the worker)'],
+	['packages/app/dist/renderer/pdf/worker.js', 'fetch()', 'pdf.js\'s parser: xref.fetch (an object lookup inside the PDF); its policy (worker-csp.txt) allows no connections'],
+	['packages/app/dist/renderer/pdf/worker.js', 'XMLHttpRequest', 'pdf.js: a URL loader it is never given a URL for (see above)'],
+	['packages/app/dist/renderer/pdf/worker.js', 'dynamic import()', 'pdf.js\'s parser: its JPEG 2000 and JBIG2 decoders from reedlight://app/pdf/wasm/, all its policy allows'],
 ];
 
 function stripComments(code) {
@@ -208,17 +211,19 @@ if (built) {
 	}
 	for (const f of walk(join(dist, 'renderer'), ['.css'])) check(f, readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), CSS_RULES);
 	const csp = readFileSync(join(dist, 'renderer/csp.txt'), 'utf8');
-	for (const must of ["connect-src 'none'", "default-src 'none'", "worker-src 'none'", "object-src 'none'"]) {
+	for (const must of ["connect-src 'none'", "default-src 'none'", "worker-src reedlight://app/pdf/worker.js;", "object-src 'none'"]) {
 		if (!csp.includes(must)) problems.push(`packages/app/dist/renderer/csp.txt: missing ${must}`);
 	}
 	if (/unsafe-eval/.test(csp)) problems.push('packages/app/dist/renderer/csp.txt: allows unsafe-eval');
+	const workerCsp = readFileSync(join(dist, 'renderer/pdf/worker-csp.txt'), 'utf8');
+	if (workerCsp !== "default-src 'none'; script-src reedlight://app/pdf/wasm/; connect-src 'none'; worker-src 'none'") problems.push('packages/app/dist/renderer/pdf/worker-csp.txt: the PDF worker may load its picture decoders and nothing else');
 }
 
 // The PDF engine's allowances above hold only while pdf.js is set up this way.
 const engineFile = join(ROOT, 'packages/app/src/renderer/pdf/engine.ts');
 if (existsSync(engineFile)) {
 	const engine = stripComments(readFileSync(engineFile, 'utf8'));
-	for (const must of ['BinaryDataFactory: AppBinaryData', 'useWasm: false', 'useWorkerFetch: false', 'enableXfa: false', 'globalThis as { pdfjsWorker']) {
+	for (const must of ['BinaryDataFactory: AppBinaryData', 'useWasm: false', 'useWorkerFetch: false', 'enableXfa: false', "new Worker('/pdf/worker.js'"]) {
 		if (!engine.includes(must)) problems.push(`packages/app/src/renderer/pdf/engine.ts: pdf.js must be set up with ${must}`);
 	}
 	if (/getDocument\(\{[^}]*\burl\s*:/s.test(engine)) problems.push('packages/app/src/renderer/pdf/engine.ts: pdf.js must be given bytes, never a URL');

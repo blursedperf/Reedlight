@@ -86,15 +86,21 @@ struct AppFiles {
 	let root: URL
 	/** The Content-Security-Policy for index.html; without one, index.html is not served. */
 	let csp: String?
+	/** The PDF worker's own policy, which does not take the page's; without one, the worker is not served. */
+	let workerCSP: String?
 	/** The open trove, served under vault/ (nil when none is open). */
 	let vault: () -> TroveFS?
 
 	init(root: URL, vault: @escaping () -> TroveFS? = { nil }) {
 		self.root = root
 		self.vault = vault
-		let text = try? String(contentsOf: root.appendingPathComponent("renderer/csp.txt"), encoding: .utf8)
-		let trimmed = text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-		self.csp = trimmed.isEmpty ? nil : trimmed
+		let policy = { (name: String) -> String? in
+			let text = try? String(contentsOf: root.appendingPathComponent(name), encoding: .utf8)
+			let trimmed = text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+			return trimmed.isEmpty ? nil : trimmed
+		}
+		self.csp = policy("renderer/csp.txt")
+		self.workerCSP = policy("renderer/pdf/worker-csp.txt")
 	}
 
 	/** The answer for a request: `range` is its Range header, `method` GET or HEAD (trove files honour both). */
@@ -121,6 +127,10 @@ struct AppFiles {
 			// Not downloaded yet: ask iCloud for it; the page shows it once it arrives.
 			if fs.isPending(file) { fs.startDownload(file); return .error(404) }
 			return serveRanges(file: file, type: type, method: method, range: range)
+		}
+		if parts == ["pdf", "worker.js"] {
+			guard let workerCSP else { return .error(500) }
+			return serve(root.appendingPathComponent("renderer"), parts, extra: ["Content-Security-Policy": workerCSP])
 		}
 		return serve(root.appendingPathComponent("renderer"), parts)
 	}
