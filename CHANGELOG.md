@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.1.0
 
 - **Ragstone Light is greener.** Its bars, buttons and settings list are a soft moss green in place of grey stone. Notes
   stay near-white, and text is still at high contrast.
