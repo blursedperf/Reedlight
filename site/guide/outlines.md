@@ -1,30 +1,33 @@
 # Searching your outlines
 
-Exam outlines are trees: a heading, a topic, its elements, the cases under each. An ordinary search finds the one
-line with your word and loses the branch it sits on. **Whole-Tree Search**, built in to Ragstone, keeps the branch.
+An ordinary search shows the line that has your word. In an outline, you often need the lines around it too: the heading it
+is under and the points below it. The built-in **Whole-Tree Search** plugin shows them together.
 
-Type `~` in the Jetty and a few words:
+Type `~` in the Jetty, then a few words:
 
 ![Whole-tree search for "foresee"](/screenshots/46-jetty-whole-tree.png){.shot}
 
-Each match shows:
+Each result shows:
 
-- the **heading** above it, so you know which part of the note it is in;
-- its **parent** points;
-- the **line found**, with your words marked;
+- the **heading** above the line;
+- the **points it is nested under**;
+- the **line itself**, with your words marked;
 - everything **nested under it**.
 
-**Enter** opens the note at that line (⌘Enter to the right), and **Shift+Enter** inserts a link to it.
+Press **Enter** to open the note at that line, **⌘Enter** to open it to the right, or **Shift+Enter** to insert a link to it.
 
-## Words down a branch
+## Words on different levels
 
-Your words do not have to be on one line. `~causation breach` finds "breach" under a heading or point that says
-"causation", which is how outlines are written: the topic above, the detail below.
+Your words do not have to be on the same line. For example, `~causation breach` finds "breach" under a heading or point that
+says "causation".
 
 ## Settings
 
-Settings → Whole-Tree Search sets how many matches are listed, how many parent levels and nested levels are shown,
-whether case matters, folders to leave out (such as templates), and whether a blank line ends an outline (turn that
-off for lists with blank lines between their points).
+In Settings → Whole-Tree Search, you can choose:
 
-It stays quick in a large trove (only notes containing every word are read), and locked notes are never searched.
+- how many results to list, and how many levels to show above and below each one;
+- whether capital letters matter;
+- folders to leave out, such as templates;
+- whether a blank line ends an outline. Turn this off if your lists have blank lines between points.
+
+Locked notes are not searched.

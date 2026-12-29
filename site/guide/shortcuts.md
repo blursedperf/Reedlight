@@ -1,8 +1,9 @@
 # Keyboard shortcuts
 
-**⌘** is Command on a Mac and **Ctrl** on Windows and Linux, except in the Jetty's key, **⌘J**, which is **Ctrl+P**
-on Windows and **Super+J** on Linux. **⌥** is Option on a Mac and **Alt** on Windows and Linux. Every shortcut can be changed in **Settings → Hotkeys**, and the
-Jetty always lists the current ones: type `?` in it.
+**⌘** is Command on a Mac and **Ctrl** on Windows and Linux. The one exception is **⌘J**, which opens the Jetty: it is
+**Ctrl+P** on Windows and **Super+J** on Linux. **⌥** is Option on a Mac and **Alt** on Windows and Linux.
+
+You can change any shortcut in **Settings → Hotkeys**. To see the current ones, open the Jetty and type `?`.
 
 ## The Jetty
 
@@ -10,7 +11,7 @@ Jetty always lists the current ones: type `?` in it.
 |---|---|
 | **⌘J** | Open or close the Jetty |
 | **⇧⌘J** | Peek or pinned |
-| **⇧⌘/** | Show shortcuts available right here (context-aware tooltip) |
+| **⇧⌘/** | Show the shortcuts for what you are using |
 | **⌘1** … **⌘9** | Show a plank |
 | **⌥⌘↓ / ↑** | Taller / shorter |
 | **↑ ↓** | Move through results and rows |
@@ -34,8 +35,8 @@ Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings i
 | **/** | The insert menu (at the start of a line or after a space) |
 | **⇧⌘O** | Switch trove |
 | **⌘L** | Lock now |
-| **⇧F10** (or the menu key) | The right-click menu of what you're on: in the text, at the cursor, with spelling fixes for the word there |
-| *Preview the link at the cursor* (a command) | The link's preview, as hovering shows it; **Esc** closes it |
+| **⇧F10** (or the menu key) | Open the right-click menu for what is selected, or for the word at the cursor |
+| *Preview the link at the cursor* (a command) | Show the link's preview; **Esc** closes it |
 
 ## Panes
 
@@ -45,8 +46,8 @@ Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings i
 | **⌥⌘ arrows** | Go to the pane that way |
 | **⌥⇧⌘ arrows** | Move the tab that way |
 | **⌃⌘ arrows** (Mac) · **Ctrl+Alt+[ ] = -** (Windows, Linux) | Resize the pane |
-| **⇧⌘=** | Even the panes out |
-| **⇧⌘Enter** | Zoom the pane |
+| **⇧⌘=** | Make the panes the same size |
+| **⇧⌘Enter** | Make the pane fill the window, and back |
 | **⌘W** / **⇧⌘T** | Close the tab / reopen it |
 | **Ctrl+Tab** / **Ctrl+Shift+Tab** | Next / previous tab |
 | **⌥←** / **⌥→** on a tab | Move the tab one place along (also *Move tab one place left/right*) |
@@ -66,7 +67,7 @@ Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings i
 | **⌥J** / **⌥L** | Back / forward 5 seconds |
 | **⌥,** / **⌥.** | Slower / faster |
 | **⌥Q** | Quote the selected PDF text, with its page |
-| **Enter** on a PDF's pages | Choose the first word of the page; then **⇧** arrows (**⌥⇧** by words) to choose more, arrows alone to move on, **Esc** to let go |
+| **Enter** on a PDF's pages | Select the first word of the page; then **⇧** arrows (**⌥⇧** by words) to select more, and **Esc** to clear the selection |
 
 ## Files
 

@@ -1,7 +1,7 @@
 # Download and install
 
-Ragstone is free, for macOS, Windows and Linux. It needs no account and never connects to the internet, so it works the
-same on a plane, in a library or at home.
+Ragstone is free, for macOS, Windows and Linux. It needs no account and never connects to the
+internet.
 
 ::: danger Coming from Reedlight?
 Ragstone is Reedlight's new name, and it starts fresh. Read [Moving from Reedlight](/upgrading) first, and unlock your
@@ -9,15 +9,15 @@ locked notes in Reedlight: Ragstone cannot open them.
 :::
 
 ::: warning Ragstone is in alpha
-This is an early version, and it changes quickly: features may move, change or break from one release to the next. Your
-notes are ordinary files in your own folder, so nothing is locked in, but keep a backup of them. If something goes wrong,
+This is an early version, and it changes quickly: features may move, change or break between releases. Your
+notes are ordinary files that other apps can open, but keep a backup of them. If something goes wrong,
 please [report it on GitHub](https://github.com/blursedperf/ragstone/issues).
 :::
 
 ::: warning Using iCloud Drive for your trove?
 Set your trove folder to **Keep Downloaded** on **every device** (Finder on macOS: right-click → **Keep
-Downloaded**; Files on iPhone/iPad: long-press → **Keep Downloaded**) so iCloud never offloads your notes or settings
-to the cloud. See the [iCloud Drive guide](./guide/troves#your-notes-on-your-mac-and-iphone-icloud-drive).
+Downloaded**; Files on iPhone/iPad: long-press → **Keep Downloaded**) so iCloud does not remove the copies on
+your device to save space. See the [iCloud Drive guide](./guide/troves#your-notes-on-your-mac-and-iphone-icloud-drive).
 :::
 
 <DownloadButtons />
@@ -83,5 +83,5 @@ Get-FileHash .\Ragstone-*-win-x64.exe   # compare the Hash with the line for tha
 ## Updating
 
 Download the new version and install it over the old one. Your notes are in your own folder and your settings are
-kept: nothing is lost. Ragstone does not check for updates by itself (that would mean going online), so watch the
+kept. Ragstone does not check for updates, because it never goes online. Check the
 [releases page](https://github.com/blursedperf/ragstone/releases) or this site for new versions.

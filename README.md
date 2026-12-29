@@ -36,7 +36,7 @@ I'm always on my laptop, where sidebars take up too much room, and I wanted a ke
 that lets me barely take my hands off the keyboard while creating and placing notes, editing and searching.
 Everything is reached through **the Jetty**, a tray that drops from the top of the window — or docks as a collapsible
 left or right sidebar (**⌘J** on macOS, **Ctrl+P** on Windows, **Super+J** on Linux): search across notes, commands,
-and planks. New troves start with **Generic** planks (*Files and Folders*, *Trove* and *Layout*), and planks can
+and planks. New troves start with **Generic** planks (*Trove*, *Daily*, *Tasks*, *Properties* and *Layout*), and planks can
 be hidden, reordered, pinned to either window edge, and built from commands, file trees, note lists and built-in
 sections. Notes tile into panes from the keyboard.
 

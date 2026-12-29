@@ -2,117 +2,115 @@
 
 ## What a trove is
 
-A **trove** is a folder of notes: ordinary `.md` files and their attachments, which any other app can open. Keep
-one for everything, or one per year or subject. Ragstone keeps its own settings for a trove in a hidden `.ragstone`
-folder inside it, so a trove can be copied, backed up or synced (iCloud, Syncthing, a USB stick) as one folder.
+A **trove** is a folder of notes. It holds ordinary `.md` files and their attachments, which other apps can open. You can
+have one trove for everything, or one for each year or subject. You can open a folder of Markdown notes you already have as
+a trove.
 
-A folder of Markdown notes you already have opens as a trove as it is.
+Ragstone keeps its settings for a trove in a hidden `.ragstone` folder inside it. To copy, back up or sync a trove, copy the
+whole folder.
 
-| | |
-|---|---|
-| **⇧⌘O**, or the trove's name at the bottom left | Switch trove: your recent ones, *Open a folder*, *Create a new trove*, *Open the example trove*. Each opens in a window of its own |
-| *Remove a trove from this list* | Takes it off the list; the folder is not touched |
+To switch trove, press **⇧⌘O** or click the trove's name at the bottom left. You can open a recent trove, open a folder,
+create a new trove or open the example trove. *Remove a trove from this list* takes a trove off the list, but does not
+delete the folder.
 
 ### Several troves at once
 
-On a computer each trove has its own window: open a second with **⇧⌘O** and the first stays as it is. One that is open
-already comes to the front instead. When you quit, Ragstone remembers which troves were open and opens them again. A
-window can reach only its own trove, and [restricted mode](/plugins#restricted-mode) is set for each. On iPhone and iPad
-one trove is open at a time.
+On a computer, each trove opens in its own window. Ragstone remembers which troves were open when you quit, and opens them
+again next time.
+
+Each window can use only its own trove, and each trove has its own [restricted mode](/plugins#restricted-mode) setting. On
+iPhone and iPad, only one trove is open at a time.
 
 ### Starting a new trove
 
-**Create a new trove** asks which planks it should start with:
+**Create a new trove** asks which planks to start with:
 
-- **Generic** *(default)*: Trove, Daily, Tasks, Properties and Layout (the Tasks, Daily Planner and Database plugins start turned on). Other built-in planks (such as Outline or Cite) are hidden, not gone, and can be shown anytime in *Arrange the Jetty's planks*.
-- **Legal**: Trove, Authorities, Outline, Cite and Layout — an optional preset for law notes and legal citations.
-- **Your own templates**: set up a trove's planks the way you like them, then run **Save this trove's planks as
-  a template…**. Every new trove can then start the same way, with the folders its planks show already made.
+- **Generic** *(default)*: Trove, Daily, Tasks, Properties and Layout. The Tasks, Daily Planner and Database plugins are
+  turned on. You can show the other planks, such as Outline or Cite, with *Arrange the Jetty's planks*.
+- **Legal**: Trove, Authorities, Outline, Cite and Layout, for law notes and legal citations.
+- **Your own templates**: set up a trove's planks as you like them, then run **Save this trove's planks as a template…**. New
+  troves can then start with the same planks, and with the folders those planks show.
 
-Every new trove starts with a **Welcome** note: how to use Ragstone, with working examples of headings, text, lists, tasks,
-tables, links, properties and a database to edit and try. It is an ordinary note, so change it or delete it. A
-folder that already has notes in it is left as it is.
+A new trove has a **Welcome** note with examples of headings, lists, tasks, tables, links, properties and a database. You
+can change it or delete it. If the folder already has notes in it, nothing is added.
 
 ### The example trove
 
-**Open example trove** copies a term of sample study notes into *Ragstone example* in your Documents, with a working
-example of every part of Ragstone: Biology and History folders of topic notes, a lecture recording with timestamps, a
-PDF reading with page links and quotes, and a revision outline; a reading list and assignments, each gathered in a
-database; tasks, flashcards and templates. A **Law** section has case briefs, a database of cases and an essay with
-AGLC4 citations, for Ragstone's legal tools. Its **Start here** note is a tour, and a checklist: a row for each part of
-Ragstone, saying what to open and what should happen. Its tasks and deadlines are dated from the day you first open it.
+**Open example trove** copies a set of sample study notes to *Ragstone example* in your Documents. It uses every part of
+Ragstone:
 
-Change anything; opening it again opens your copy. When an update brings a new version of the example, your copy is
-left as it is and the new one is copied beside it. To start again from a fresh copy, rename or delete your *Ragstone
-example* folder, then open the example trove again.
+- Biology and History notes, a lecture recording with timestamps, a PDF reading with quotes, and a revision outline;
+- a reading list and assignments, each shown in a database;
+- tasks, flashcards and templates;
+- a **Law** section with case briefs, a database of cases, and an essay with AGLC4 citations.
+
+The **Start here** note is a checklist of things to try, and says what should happen for each. Tasks and deadlines are dated
+from the day you first open the trove.
+
+You can change anything in it. If an update brings a new version of the example, it is copied beside yours and yours is not
+changed. To start again, rename or delete the *Ragstone example* folder, then open the example trove again.
 
 ## Your notes on your Mac and iPhone (iCloud Drive)
 
 ::: warning Set your trove folder to Keep Downloaded on every device
-When your trove is saved in iCloud Drive, you **should set the trove folder to Keep Downloaded on every Mac,
-iPhone and iPad** that uses it:
+If your trove is in iCloud Drive, set its folder to **Keep Downloaded** on **every Mac, iPhone and iPad** that uses it:
 
-- **macOS (Finder):** right-click your trove folder → **Keep Downloaded**.
-- **iPhone and iPad (Files app):** long-press your trove folder → **Keep Downloaded**.
+- **Mac (Finder):** right-click the trove folder → **Keep Downloaded**.
+- **iPhone and iPad (Files app):** long-press the trove folder → **Keep Downloaded**.
 
-Otherwise, macOS and iOS may offload files to the cloud to save space, which can cause slow opening, incomplete search
-indexing, or unavailable notes when you are offline (such as on a plane or without signal).
+Otherwise, the device may remove files to save space. Notes may then open slowly, be missing from search, or not open at
+all when you are offline.
 :::
 
-To have the same notes on your Mac, iPhone and iPad, keep the trove in Ragstone's own folder in **iCloud Drive**
-(*iCloud Drive › Ragstone*, with the app's icon in Files and Finder). Apple's iCloud does the syncing, as it does for
-any file there; Ragstone itself never goes online.
+To have the same notes on your Mac, iPhone and iPad, keep the trove in the *Ragstone* folder in **iCloud Drive**. Apple's
+iCloud does the syncing. Ragstone itself never goes online.
 
-1. **On your iPhone or iPad:** *Create a new trove*, give it a name, and choose **Create**. It is made in
-   *iCloud Drive › Ragstone*. (*Choose Another Folder…* puts it anywhere else instead.)
-2. **On your Mac:** it appears in the list on the welcome screen, and in *Switch trove* (⇧⌘O), by itself:
-   open it. A trove made on the Mac goes in the same folder: *Create a new trove* opens it first.
-3. **Another iPhone or iPad** signed in to the same iCloud lists it in the same way.
-4. **On every device:** mark that trove folder as **Keep Downloaded** in Finder (Mac) and Files (iPhone/iPad).
+1. **Turn on iCloud Drive** on each device: Settings → your name → iCloud → iCloud Drive (System Settings on a Mac).
+2. **On your iPhone or iPad**, choose *Create a new trove*, enter a name, and choose **Create**. The trove is made in
+   *iCloud Drive › Ragstone*. To put it somewhere else, choose *Choose Another Folder…*.
+3. **On your Mac**, open the trove from the welcome screen or *Switch trove* (⇧⌘O). It is listed there automatically. If you
+   create a trove on the Mac, *Create a new trove* opens the same folder.
+4. **On other iPhones and iPads** signed in to the same iCloud account, the trove is listed in the same way.
+5. **On every device**, set the trove folder to **Keep Downloaded**.
 
-iCloud Drive must be on (Settings → your name → iCloud → iCloud Drive; on the Mac, System Settings). Notes you
-already keep elsewhere in iCloud Drive work too: *Open a folder as a trove* and choose them (and set that folder to
-**Keep Downloaded** on each device as well).
+You can also use notes that are already elsewhere in iCloud Drive. Choose *Open a folder as a trove* and pick the folder.
+Set that folder to **Keep Downloaded** too.
 
-What to expect:
+How syncing works:
 
-- **Changes arrive by themselves.** A note changed on one device appears on the other once iCloud has carried it
-  across, usually within seconds when both are online. Ragstone notices while it is open, and when you come back
-  to it.
-- **Keep files downloaded locally.** iCloud may otherwise keep some files only in the cloud to save space. Setting the
-  trove folder to **Keep Downloaded** on each device ensures every note, attachment and setting stays ready offline;
-  if any file was still offloaded, Ragstone asks iCloud for it when it sees it and indexes it once it arrives.
-- **Nothing is lost when a note changes in two places at once.** On iPhone and iPad, if a note changed on another
-  device while you were editing it, Ragstone saves yours beside it as *Note (conflict date)*; when iCloud has kept
-  two versions of a note, it shows you both and lets you choose which to keep. On the Mac, iCloud itself keeps the
-  other version as a separate file beside the note.
-- **Locked notes stay locked.** They are encrypted before they are saved, so iCloud only ever stores the encrypted
-  file. File and folder names are not encrypted.
-- **Settings travel with the trove**: its planks, templates and themes live in its hidden `.ragstone` folder, which
-  syncs with the notes. Each kind of device keeps its own arrangement of panes.
+- **Changes appear automatically.** When you change a note on one device, it changes on the others, usually within seconds
+  if both are online.
+- **If you change a note on two devices at once, both versions are kept.** On iPhone and iPad, Ragstone saves yours beside
+  the other as *Note (conflict date)*. If iCloud has kept two versions, Ragstone shows you both and you choose which to
+  keep. On a Mac, iCloud saves the other version as a separate file beside the note.
+- **Locked notes stay encrypted.** iCloud stores only the encrypted file. File and folder names are not encrypted.
+- **A trove's settings sync with it**, including its planks, templates and themes. Each kind of device keeps its own
+  arrangement of panes.
+- **If a file is not on the device**, Ragstone asks iCloud for it, and adds it to search when it arrives.
 
-Other sync services that keep a folder in step (Syncthing, Dropbox, OneDrive) work the same way on the Mac.
+On a Mac, you can use other sync services in the same way, such as Syncthing, Dropbox or OneDrive.
 
 ## The Trove plank
 
-The **Trove** plank (**⌘1**, the first plank in every layout) is your notes and files:
+The **Trove** plank (**⌘1**) shows your notes and files:
 
-- **The trove's name** at the top, with how many notes and folders it holds and a **Menu** button. Click it, or
-  press **Enter** on it, for the **trove menu**: switch trove, a new trove, open the trove folder, refresh, locking, arranging the planks,
-  and settings. The trove's name at the bottom left of the window opens the same menu.
-- **Pinned** notes (pin one with **→** on it, or *Pin in Trove*).
-- **Recent**: the few notes you opened last, folded away. Click it, or press **Enter** on it, to show them; again
-  to fold them.
-- **Files**: every file and folder, below.
+- **The trove's name**, and how many notes and folders it has. Click it, or press **Enter** on it, to open the **trove
+  menu**: switch trove, make a new one, open the folder, refresh, locking, arrange the planks, and settings. The trove's name at the
+  bottom left of the window opens the same menu.
+- **Pinned**: notes you have pinned. To pin a note, press **→** on it, or choose *Pin in Trove*.
+- **Recent**: the notes you opened last. Click it, or press **Enter** on it, to show or hide them.
+- **Files**: every file and folder.
 
 ![The Trove plank, opened to the folder of a locked note](/screenshots/37-trove-locked-note.png){.shot}
 
-The header of each note shows the folders it is in; clicking one opens Trove › Files there.
+Each note's header shows the folders it is in. Click one to see it in Trove › Files.
 
 ## Trove › Files
 
-The **Trove** plank shows every file and folder as a tree, with an icon for each kind (note, PDF, recording,
-picture). Folders open and close only when you open or close them (click, or **Enter**), so the tree is where you
-left it each time you come back; *Show in Trove* and a note's header open the way to a note. **N** and **F** make a
-note or folder where you are. Drag a file or folder onto a folder, or anywhere on an open folder's list of files, to
-move it there, and every link to it is updated.
+**Files** shows every file and folder, with an icon for each kind (note, PDF, recording or picture).
+
+- **Open or close a folder** by clicking it or pressing **Enter**. Folders stay as you left them. *Show in Trove*, and the
+  folders in a note's header, open the folders needed to show that note.
+- **Make a note or folder** with **N** or **F**.
+- **Move a file or folder** by dragging it onto a folder, or onto the list of files under an open folder. Links to it are
+  updated.

@@ -1,177 +1,207 @@
 # Databases
 
-The built-in **Database** plugin shows the trove's notes in a table, one row per note and a column per property:
-every case with its court and year, every reading with its week, every assignment with its due date. Turn it on in
-**Settings › Plugins**.
+A database shows your notes in a table, with a row for each note and a column for each property. For example, you can list
+every case with its court and year, or every assignment with its due date.
+
+Databases come from the built-in **Database** plugin. It is on in new troves. In other troves, turn it on in **Settings ›
+Plugins**.
 
 ![A database of cases grouped by topic](/screenshots/53-database.png){.shot}
 
 ## Making one
 
-Run **New database** from the Jetty and give it a name. It makes `<name>.base` in the folder of the note you have
-open and opens it, showing every note. Rename it as you would a note. Databases are found in the Jetty's search like notes
-(type part of the name), under **Databases**.
+Run **New database** from the Jetty and give it a name. Ragstone makes a file called `<name>.base` in the same folder as the
+note you have open. At first it shows every note.
+
+To find a database later, type part of its name in the Jetty. You can rename it as you would a note.
 
 ## Choosing what it shows
 
-- **Filter**: show only some notes. **Filter** opens a drop-down under the button, with a row for each filter that reads as a sentence: *Where*
-  [property] [test] [value]. The tests depend on what the property holds:
+Use the buttons in the toolbar. Changes are saved in the database's file straight away. If you change a note's properties,
+its row changes too.
 
-  | Property | Tests |
-  |---|---|
-  | Text | is, is not, contains, does not contain, starts with, ends with |
-  | Number | =, ≠, >, ≥, <, ≤ |
-  | Date (and *Modified*, *Created*) | is on, before, after, on or before, on or after, in the last … days, in the next … days, before today, today |
-  | List | has, does not have |
-  | Checkbox | is ticked, is not ticked |
-  | Folder, Tags, Links | is in (a folder and the folders inside it), has (a tag), link to (a note); and their opposites |
+### Filter
 
-  Every property can also be tested for *is empty* and *is not empty*. A value box offers the values the property
-  has in your notes, and the table follows as you type. **Add filter** adds another row: the second row's **and**
-  can be switched to **or**, to show the notes that match any one of the filters rather than all of them. **×**
-  removes a row; **Clear all** removes them all. Choose **Expression…** as the property to write a filter by hand
-  (see below). With filters set, the button shows how many. Escape, the button again, a click elsewhere, or moving
-  the keyboard out of it (Tab past it, or into the table) closes the drop-down.
-- **Group**: by **folder**, or by any property. A list puts its note under each of its items, so a case with the
-  topics *duty* and *breach* is listed under both. Notes without a value come last, under *No value*. Choose a group's
-  heading to fold it away.
-- **Columns**: tick the properties to show, listed by their kind (text, list, number, checkbox, date), and the
-  note's own details (folder, modified, created, tags …).
-- **Resize a column** by dragging the edge at the right of its heading (or **⌥←** / **⌥→** on the heading, or *Wider*
-  and *Narrower* in its menu); a value too long for it ends in …. Double-click
-  the edge, or choose *Fit the width to the values* from the heading's menu, to let it fit its values again. On a
-  touch screen each edge shows a short bar to drag. Long names, or a long first column, take at most about a third of the table's width (the
-  whole name shows when you point at it) until you resize their column.
-- **Move a column** by dragging its heading onto another (a line shows which side it goes), or choose *Move left* or
-  *Move right* from the heading's menu. The first column stays in view as the table scrolls sideways: it is the notes'
-  names until you put another column in front of them. This works in a database shown in a note too.
-- **Sort**: a drop-down under the button, with a row for each sort, *Sort by* a property and which way (A to Z, smallest or oldest first, or the
-  reverse), *then by* another, which puts in order the notes the first leaves equal. The arrows move a sort up or
-  down, × removes it, and **Then by…** adds one. With more than one sort, the button shows how many.
-- **The Filter and Sort drop-downs from the keyboard**: **↓** from the button goes in. **← →** move along a row (from a
-  text field, once the cursor reaches its end), and **↑ ↓** move between rows; **↑** from the first row goes back to
-  the button, and **↓** from **Add filter** or **Then by…** closes it and goes on into the notes. **Enter** or **Space** opens a choice's list. A number, a date, or a value with suggestions keeps the
-  arrows for itself: use **Tab** to move on.
-- **A column's heading** sorts by that column alone: choose it again to reverse, a third time to stop. **Shift**-click
-  a heading to sort by it as well, after the sorts there are (again to reverse it, a third time to take it out). With
-  more than one sort, each sorted heading shows its place in the order. Notes without a value stay at the end either
-  way. Right-click a heading (or press the menu key, or Shift+F10) to sort, group by it, filter by one of its values,
-  or hide it.
+**Filter** shows only some notes. Each filter is a row that reads as a sentence: *Where* [property] [test] [value]. The tests
+depend on the kind of property:
 
-- **Layout**: **Table**, or **Kanban** (see below). The same menu sets:
-  - **Lines in a cell**: *1 line* (the default) keeps each value on one line. Choose *2 lines* or *3 lines* to let
-    long values and names wrap, ending in … after that many lines, or *All lines* to show them whole.
-  - **Notes shown**: *All notes*, or only the first 10, 25, 50 or 100 in the view's order. The count then says how
-    many are shown of how many match (*10 of 42 notes*).
+| Property | Tests |
+|---|---|
+| Text | is, is not, contains, does not contain, starts with, ends with |
+| Number | =, ≠, >, ≥, <, ≤ |
+| Date (and *Modified*, *Created*) | is on, before, after, on or before, on or after, in the last … days, in the next … days, before today, today |
+| List | has, does not have |
+| Checkbox | is ticked, is not ticked |
+| Folder, Tags, Links | is in (a folder and the folders inside it), has (a tag), link to (a note); and their opposites |
 
-Every change is saved in the database's file at once. The table follows your notes: change a note's properties and
-its row changes with them.
+You can also test any property for *is empty* and *is not empty*.
+
+- **Add filter** adds a row. Change **and** to **or** in the second row to show notes that match any of the filters, not all of
+  them.
+- **×** removes a row. **Clear all** removes them all.
+- Choose **Expression…** as the property to write a filter by hand (see [The file](#the-file)).
+
+The button shows how many filters are set. To close the list, press Escape or click elsewhere.
+
+### Group
+
+**Group** puts notes in groups, by **folder** or by any property. If the property is a list, a note appears under each of its
+items. For example, a case with the topics *duty* and *breach* is listed under both. Notes without a value come last, under
+*No value*. Click a group's heading to fold it.
+
+### Columns
+
+**Columns** lists the properties you can show, and details of the note such as its folder, tags and dates. Tick the ones you
+want.
+
+- **To resize a column**, drag the right edge of its heading, or press **⌥←** or **⌥→** on the heading. To fit its values
+  again, double-click the edge.
+- **To move a column**, drag its heading onto another.
+- The heading's menu has the same choices: *Wider*, *Narrower*, *Fit the width to the values*, *Move left* and *Move right*.
+
+A value that is too long for its column ends in …. The first column stays in view when you scroll sideways.
+
+### Sort
+
+**Sort** puts notes in order by a property. Choose A to Z, or smallest or oldest first, or the reverse. **Then by…** adds
+another sort for notes that are equal in the first. The arrows change the order of the sorts, and × removes one.
+
+You can also click a column's heading:
+
+- Click once to sort by it, again to reverse the order, and a third time to stop.
+- **Shift**-click to add it to the sorts already there.
+- Right-click it (or press the menu key or Shift+F10) to sort, group, filter by one of its values, or hide it.
+
+Notes without a value always come last.
+
+### Layout
+
+**Layout** switches between **Table** and **Kanban** (see below). It also sets:
+
+- **Lines in a cell**: how many lines a long value can take: 1 (the default), 2, 3 or all.
+- **Notes shown**: all notes, or only the first 10, 25, 50 or 100. The count then shows both numbers (*10 of 42 notes*).
+
+### Using Filter and Sort from the keyboard
+
+| Keys | |
+|---|---|
+| **↓** from the button | Go into the list |
+| **← →** | Move along a row (in a text field, once the cursor is at its end) |
+| **↑ ↓** | Move between rows. **↑** from the first row goes back to the button. **↓** from the last closes the list and goes to the notes |
+| **Enter** or **Space** | Open a choice |
+| **Tab** | Move on from a number, a date or a value with suggestions, which use the arrow keys themselves |
 
 ## Kanban
 
-Choose **Kanban** from **Layout** in the toolbar to show a view's notes as cards on a board, with a column for each
-value of its **Group** property: *To do*, *Doing* and *Done*, say. A new board goes by a property named *status* if
-your notes have one, else by the first property shown; choose another with **Group**. There is a column for every
-value the database's notes have, even where this view's own filters leave it empty, and *No status* (for notes
-without one) comes last.
+Choose **Kanban** from **Layout** to show notes as cards on a board. There is a column for each value of the **Group**
+property, such as *To do*, *Doing* and *Done*. A new board uses a property named *status* if your notes have one. If not, it
+uses the first property shown. Choose another with **Group**.
+
+Every value in the database has a column, even if this view's filters leave it empty. Notes without a value are in the last
+column, *No status*.
 
 ![The cases on a board, a column for each court](/screenshots/58-database-kanban.png){.shot}
 
-- **A card** shows the note's name and the view's other columns that have a value (**Fields** chooses them). Choose
-  the name, or press **Enter** on a card, to open the note in a new tab (**⌘**-click or **⌘Enter** in the same tab;
-  Super on Linux, Ctrl on Windows).
-- **Drag a card** to another column, or right-click it (the menu key, Shift+F10) and choose **Move to…**: the note's
-  property becomes that column's value. A list keeps its other items; *No …* takes the property out. **⌘Z** (Ctrl+Z)
-  undoes it.
-- **From the keyboard**: the board is one Tab stop. **↑ ↓** move between cards in a column (**Home** and **End** to its
-  ends), **← →** to the next column with cards, and **↑** from the top card to the toolbar. **⌥←** and **⌥→**
-  (Alt+← and Alt+→) move the card to the column beside it, and you stay on it.
-- **Filter** and **Sort** work as they do for a table, sorting the cards within each column.
+- **To choose what cards show**, use **Fields**.
+- **To open a note**, click its name or press **Enter** on its card. It opens in a new tab. Use **⌘**-click or **⌘Enter** to
+  open it in the same tab (Super on Linux, Ctrl on Windows).
+- **To move a card**, drag it to another column, or right-click it and choose **Move to…**. This changes the property in the
+  note. If the property is a list, its other items are kept. Moving a card to *No …* removes the property. **⌘Z** (Ctrl+Z)
+  undoes the move.
 
-The board is saved as `type: kanban` in the file; choose **Table** to go back, still grouped. Obsidian shows a view
-type it does not know as it can.
+| Keys | |
+|---|---|
+| **↑ ↓** | Move between cards in a column. **Home** and **End** go to its ends. **↑** from the top card goes to the toolbar |
+| **← →** | Go to the next column with cards |
+| **⌥←** / **⌥→** (Alt+← / Alt+→) | Move the card to the next column |
+
+**Filter** works as it does in a table, and **Sort** orders the cards in each column.
+
+The board is saved as `type: kanban` in the file. Obsidian may not show this view as a board.
 
 ## Adding a note
 
-**New** in the toolbar opens the **New note** box: give the note a name (and a template, if you like) and press
-**Enter**. The note goes in the folder the database's filters name (*in Torts*), or else beside the database, and it
-starts with the values the filters ask for, so it shows up straight away: with the filter *court is HCA* it gets
-`court: HCA`, with *topics has duty* `topics: [duty]`, with *has tag exam* the tag. It also gets an empty property for
-each column shown. The note isn't opened: you stay in the table, on the new note's row, with its first empty value
-ready to type into, and **Tab** moves on to the next. When the filters must all match, each one is met where a value
-can meet it, whether or not that property is a column; with **or**, or a test such as *is not* or *before*, fill the rest in yourself. If the new note still
-doesn't match, a message says so.
+Click **New** in the toolbar, enter a name, and press **Enter**. You can choose a template too.
 
+- **Where it goes**: in the folder the filters name (*in Torts*), or beside the database if they don't name one.
+- **What it starts with**: the values the filters need, so that it appears in the database. For example, with the filter
+  *court is HCA*, it gets `court: HCA`. It also gets an empty property for each column.
+- **What happens next**: the note is not opened. You stay in the table, ready to type its first empty value. **Tab** moves to
+  the next one.
 
-Change a note's properties right in the table, without opening it:
+Some filters can't be met automatically, such as those joined with **or**, or tests such as *is not* or *before*. Fill those in
+yourself. If the new note does not match the filters, a message tells you.
 
-- **Arrow keys** move between cells (Tab goes into the table and out again; Home and End go to the ends of a row).
-  **↑** from the top row reaches the column headings, and **↑** again the toolbar, where **← →** move between its
-  buttons and **↓** goes back into the table.
-- **⌘N** (Ctrl+N) with the keyboard in a database is its **New**: the note is added to it, as above.
-- A **click** on a value (or **Enter**, or F2) edits the cell in a field: **Enter** keeps it, **Tab** keeps it and moves to
-  the next cell, **Esc** puts it back. Or just start typing on a cell to replace its value.
-- A **list** is edited as chips, as in a note's properties: type an item and press **Enter** (or a comma) to add it,
-  or choose one your notes already use from the suggestions; **Backspace** in the empty field removes the last chip,
-  **×** removes any. **Enter** in the empty field keeps the list.
-- A **date** gets a date picker; a **number** must be a number.
-- A **checkbox** ticks with **Space** or a click.
-- **Delete** clears a value.
-- **⌘Z** (Ctrl+Z) in the table undoes the last change made in it.
-- On a note's name, clicking or pressing **Enter** opens the note in a new tab (**⌘**-click or **⌘Enter** in the same
-  tab; Super on Linux, Ctrl on Windows).
+## Editing in the table
 
-Only the property you change is rewritten: the note's other properties keep their order, quoting and comments.
-Names, folders and dates of the file itself are shown but not edited here.
+You can change a note's properties in the table without opening the note.
+
+| Keys | |
+|---|---|
+| **Arrow keys** | Move between cells. **↑** from the top row goes to the headings, then the toolbar |
+| **Tab** | Go into the table, and out again |
+| **Home** / **End** | Go to the ends of a row |
+| **Enter**, F2 or a click | Edit the cell. You can also start typing to replace its value |
+| **Enter** / **Tab** / **Esc** while editing | Save / save and go to the next cell / cancel |
+| **Space** | Tick a checkbox |
+| **Delete** | Clear the value |
+| **⌘Z** (Ctrl+Z) | Undo the last change made in the table |
+| **⌘N** (Ctrl+N) | Add a note to this database |
+
+- **Lists** are edited as chips. Type an item and press **Enter** or a comma to add it, or choose one from the suggestions.
+  **×** removes an item, and so does **Backspace** in the empty field. Press **Enter** in the empty field to save.
+- **Dates** have a date picker. **Numbers** must be numbers.
+- **To open a note**, click its name or press **Enter** on it. It opens in a new tab. Use **⌘**-click or **⌘Enter** to open it
+  in the same tab (Super on Linux, Ctrl on Windows).
+
+Only the property you change is rewritten in the note. You can't edit a file's name, folder or dates here.
 
 ## Databases in notes
 
-A database can sit in a note, between your paragraphs:
+You can show a database inside a note:
 
 ![A database written in a note, listing cases still to brief](/screenshots/56-database-in-note.png){.shot}
 
-- **`![[Cases.base]]`** shows that database (its first view); **`![[Cases.base#To review]]`** shows the view named
-  *To review*. Its **Open** button opens the database in a pane.
-- A **```` ```base ```` block** holds a database of its own, written in the note in the same YAML as a `.base` file:
+Type one of these in the note:
 
-  ````markdown
-  ```base
-  filters: file.inFolder("Torts") && briefed == false
-  views:
-    - type: table
-      name: To brief
-      order: [file.name, note.court]
-  ```
-  ````
+- **/database** makes a new database file beside the note and shows it. It starts with the notes in the same folder.
+- **/embed a database** shows one of your existing databases.
+- **/database written in this note** writes the database in the note itself, without a separate file.
 
-Type **/database** in a note and give it a name: it makes `<name>.base` beside the note, a file of your trove like
-any other, and embeds it, showing the notes in the note's folder. The keyboard starts on its **Filter** button, as
-you'll usually want fewer notes than that. **/database written in this note** writes the same database as a block in
-the note, with no file of its own. **/embed a database** chooses one of your `.base` files and embeds it.
+You can also write them by hand. `![[Cases.base]]` shows a database's first view, and `![[Cases.base#To review]]` shows the
+view named *To review*. A database written in the note is a `base` block, in the same format as a `.base` file:
 
-Both work as a database in a pane does: filter, group, sort and edit values in the table. A change to the view is
-saved where it is written: in the `.base` file for an embed, in the block for a block, and the table stays as it
-was while it saves, with the keyboard where you left it. In live preview, put the cursor in the block (or choose the
-**</>** button on it) to see and edit its text.
+````markdown
+```base
+filters: file.inFolder("Torts") && briefed == false
+views:
+  - type: table
+    name: To brief
+    order: [file.name, note.court]
+```
+````
 
-The arrow keys move between a note's text and a database in it, as they do between lines. **↓** on the line above
-it goes to its toolbar, and **↑** on the line below goes to its last row. **↑** from the toolbar, or **↓** from the
-last row or card, takes you back to the text. If the database ends the note, a new line is added below it.
+You can filter, group, sort and edit it as you would in a pane. **Open** shows an embedded database in a pane. To edit the
+text of a block, put the cursor in it or click **</>**.
+
+The arrow keys move between the note's text and the database. **↓** from the line above goes to the toolbar, and **↑** from
+the line below goes to the last row.
 
 ## The Properties plank
 
 ![The Properties plank: court opened to its values, and HCA to its cases](/screenshots/55-jetty-properties.png){.shot}
 
-The Database plugin also adds a **Properties** plank to the Jetty: every property your notes use, under its kind
-(text, list, number, checkbox, date), with how many notes use it. **Enter** on a property shows its values, each with
-how many notes have it (a list's items each count); **Enter** on a value shows those notes with their folders, and
-**Enter** on a note opens it (**⌘Enter** to the right). **→** on a property offers **New database grouped by** it,
-which makes a database of the notes that have it, grouped by its values.
+The Database plugin adds a **Properties** plank to the Jetty. It lists every property your notes use, by kind, and how many
+notes use each one.
+
+- **Enter** on a property shows its values.
+- **Enter** on a value shows the notes that have it.
+- **Enter** on a note opens it (**⌘Enter** to the right).
+- **→** on a property offers **New database grouped by** it.
 
 ## The file
 
-A database is a small YAML file in your trove, the same format as Obsidian's Bases, so one made in either app opens
-in the other:
+A database is a small YAML file in your trove. It uses the same format as Obsidian's Bases, so you can open it in either app:
 
 ```yaml
 filters:
@@ -189,9 +219,16 @@ views:
       direction: ASC
 ```
 
-Filters can also be written by hand: `court == "HCA"`, `year >= 1990 && year < 2000`, `topics.contains("duty")`,
-`file.hasTag("case")`, `review < today() + "1 week"`, combined under `and`, `or` and `not`. A property whose name
-has spaces or dashes is written `note["hearing date"]`. Filters made with the **Filter** rows are saved this way
-too, so a file reads the same in Obsidian; a filter written by hand shows as a row where it is one of the tests above,
-and as its expression where it is not. A file with several `views` shows them as tabs. A filter Ragstone
-cannot read is named above the table, and every note is shown until it is fixed.
+You can write filters by hand and combine them under `and`, `or` and `not`. Some examples:
+
+- `court == "HCA"`
+- `year >= 1990 && year < 2000`
+- `topics.contains("duty")`
+- `file.hasTag("case")`
+- `review < today() + "1 week"`
+
+If a property's name has spaces or dashes, write it as `note["hearing date"]`.
+
+A filter you write by hand is shown as a **Filter** row if it is one of the tests above. If not, its expression is shown. If a
+file has several `views`, they are shown as tabs. If Ragstone cannot read a filter, it names the filter above the table and
+shows every note until you fix it.

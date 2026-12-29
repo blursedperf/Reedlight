@@ -1,70 +1,78 @@
 # Bluebook citations
 
-Ragstone comes with **Bluebook Citations**, which writes and checks footnotes to *The Bluebook: A Uniform System of
-Citation* (21st ed). It is off in a new trove: turn it on in **Settings → Plugins**. If you also use
-[AGLC4](./aglc4), keep each to its own notes (see [Which notes it checks](#which-notes-it-checks)).
+The built-in **Bluebook Citations** plugin helps you write and check footnotes that follow *The Bluebook: A Uniform System of
+Citation* (21st ed). It is off in a new trove. Turn it on in **Settings → Plugins**. If you also use [AGLC4](./aglc4), see
+[Which notes it checks](#which-notes-it-checks).
 
-::: tip Try it in two minutes
-Run **Create Bluebook example paper** (`>bluebook example` in the Jetty). It adds a paper on equal protection cited
-to the Bluebook, with a Table of Authorities, and a practice part with mistakes made on purpose to fix.
+::: tip Try the example
+Run **Create Bluebook example paper** (`>bluebook example` in the Jetty). It adds a paper on equal protection with a Table of
+Authorities, and a practice part with deliberate mistakes for you to fix.
+:::
+
+::: warning Check your citations
+The plugin can be wrong or out of date. Check anything you submit against the Bluebook itself.
 :::
 
 ## Two rule sets
 
-- **Whitepages** (Rules 1–21): law review and academic writing. Full case names in roman type in footnotes, and
-  Large and Small Caps for book authors, journal names and constitutions when you export.
-- **Bluepages** (Rules B1–B21): court documents and memoranda. Case names, signals and *Id.* in italics (or
-  underlined, if you prefer), and citations written in the text as well as in footnotes.
+- **Whitepages** (Rules 1–21) are for law reviews and academic writing. In footnotes, full case names are in roman type. When
+  you export, book authors, journal names and constitutions are in Large and Small Caps.
+- **Bluepages** (Rules B1–B21) are for court documents and memoranda. Case names, signals and *Id.* are in italics, or
+  underlined if you prefer. Citations can be in the text as well as in footnotes.
 
-**Switch between Whitepages and Bluepages** changes the rule set for the note, and the checking changes with it. A
-note's properties can choose its own: `bluebook-mode: bluepages`, `bluebook-emphasis: underline`.
+**Switch between Whitepages and Bluepages** changes the rules for the note. You can also set them in a note's properties:
+`bluebook-mode: bluepages`, `bluebook-emphasis: underline`.
 
 ## Writing a footnote
 
-**Insert blank footnote** adds an empty footnote at the cursor, numbered in order, for you to write; one you type
-yourself, `[^4]`, is checked just the same. (**Insert footnote**, ⌥⌘F, opens the Jetty's Cite plank, which writes
-AGLC4 citations; its **Write it yourself** row adds a Bluebook blank footnote when AGLC4 is off.)
+**Insert blank footnote** adds an empty footnote at the cursor for you to write. You can also type one yourself (`[^4]`), and it
+is checked in the same way.
 
-**Return to footnote reference** goes back to your sentence, and **Jump between footnote and reference** moves
-between the two. **Tidy and renumber footnotes** puts them back in reading order and keeps *supra*
-and *infra* cross-references pointing at the right footnote.
+**Insert footnote** (⌥⌘F) opens the Cite plank in the Jetty, which writes AGLC4 citations. If AGLC4 is off, its **Write it
+yourself** row adds a blank Bluebook footnote.
+
+- **Return to footnote reference** goes back to your sentence.
+- **Jump between footnote and reference** moves between the two.
+- **Tidy and renumber footnotes** puts footnotes in reading order and updates *supra* and *infra* cross-references.
 
 ## Checking
 
-Citations that do not follow the rules are **underlined** as you write. Rest the mouse on one to see what is wrong
-and the rule it breaks, with a **Fix** button where there is one. **List Bluebook problems** lists them all,
-and **Fix all fixable Bluebook problems** fixes every one it can at once.
+Citations that do not follow the rules are **underlined** as you write. Point at one to see what is wrong, the rule it breaks,
+and a **Fix** button if it can be fixed automatically.
 
-The checks are fixed rules. No AI is involved and nothing leaves your computer: the same text always gets the same
-answer.
+**List Bluebook problems** lists them all. **Fix all fixable Bluebook problems** fixes every one it can.
+
+The checks are fixed rules. They don't use AI, and nothing leaves your computer.
 
 ## Table of Authorities
 
-**Insert table of authorities** lists every case, statute, constitutional provision and secondary
-source the note cites, grouped as a court expects, with the footnotes or pages each appears on. Run it again after
-editing and it is brought up to date.
+**Insert table of authorities** lists every case, statute, constitutional provision and secondary source the note cites, in the
+groups courts expect, with the footnotes or pages each is on. Run it again to update it after you edit the note.
 
 ## Page preview and exporting
 
-**Show or hide Bluebook page preview** (or **Preview** in the bottom bar) opens the preview beside the note, or closes
-it. It shows the note as it will print, with embedded notes set in place and pictures drawn (as in the exports): US Letter pages with one-inch margins, numbered headings (I., A., 1., a.) and each footnote at the foot of its page.
-From a Bluebook note's menu or the Jetty:
+**Show or hide Bluebook page preview**, or **Preview** in the bottom bar, shows the note as it will print. It uses US Letter
+pages with one-inch margins, numbered headings (I., A., 1., a.) and footnotes at the foot of each page. Embedded notes and
+pictures are included, in the preview and in exports.
 
-- **Export to Word with Bluebook footnotes**: real Word footnotes, the Table of Authorities, and Small Caps in
-  Whitepages.
-- **Export to HTML with Bluebook footnotes** or **Export to PDF with Bluebook footnotes**, with the same footnotes and
-  table. In a Bluebook note this PDF export takes the place of Ragstone's own.
+To export, choose one of these from the note's menu or the Jetty:
 
-**Import Word document** brings a Word document in, footnotes and all. Paper size, font, text
-size and line spacing are in **Settings → Bluebook Citations**, and a note's properties can set its own
-(`bluebook-paper: a4`, `bluebook-spacing: 1.5`, `bluebook-toa: false`).
+- **Export to Word with Bluebook footnotes**: Word footnotes, the Table of Authorities, and Small Caps in Whitepages.
+- **Export to HTML with Bluebook footnotes** or **Export to PDF with Bluebook footnotes**: the same footnotes and table. In a
+  Bluebook note, this replaces Ragstone's usual PDF export.
+
+**Import Word document** imports a Word document with its footnotes.
+
+Set the paper size, font, text size and line spacing in **Settings → Bluebook Citations**. A note can have its own settings in
+its properties (`bluebook-paper: a4`, `bluebook-spacing: 1.5`, `bluebook-toa: false`).
 
 ## Which notes it checks
 
-At first, every note. To keep the plugin to your US work, choose **Selected folders only** under **Active notes** in
-its settings and list the folders. A note can always choose for itself with the property `bluebook: true` or
-`bluebook: false`. **Turn Bluebook on for this note** and **Turn Bluebook off for this note** set it for
-you.
+At first, the plugin checks every note. To limit it, choose **Selected folders only** under **Active notes** in its settings,
+and list the folders.
 
-AGLC4 works the same way, with the property `aglc`: give a US note `aglc: false`, and an Australian one
-`bluebook: false`, and each plugin leaves the other's notes alone.
+To turn it on or off for one note, use **Turn Bluebook on for this note** or **Turn Bluebook off for this note**, or set the
+property `bluebook: true` or `bluebook: false`.
+
+AGLC4 works in the same way, with the property `aglc`. If you use both plugins, set `aglc: false` in your US notes and
+`bluebook: false` in your Australian ones.

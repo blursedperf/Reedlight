@@ -9,9 +9,13 @@
   For plugins: import from `@ragstone/api`; the bridge is `window.ragstone`; CSS tokens are `--rs-*`; a trove's settings are in `.ragstone/`.
 - **Planks are planks again.** The first beta called them slabs. If you used it, arrange your planks again: that beta kept
   them in a file Ragstone no longer reads (`.ragstone/slabs.json`).
-- **New default colours, Ragstone Light and Ragstone Dark**: pale limestone or dark slate, with moss green for links and the
-  accent. Plain Light and Plain Dark are still there, under Settings › Appearance. Reedlight Day, Night and Young are now
+- **New default colours, Ragstone Light and Ragstone Dark**: near-white limestone or deep slate, with moss green for links
+  and the accent. Text has high contrast (over 15:1), and the bars stand clearly apart from the notes. Plain Light and Plain Dark are still there, under Settings › Appearance. Reedlight Day, Night and Young are now
   Reeds Day, Reeds Night and Reeds Young.
+- **Buttons look like buttons.** Things you press are slightly raised, things you type in are slightly set in, and the
+  properties table, database tables and popups stand out from the page behind them. This is the same in every palette.
+  For plugins: `--rs-shadow-raised`, `--rs-shadow-sunken` and `--rs-shadow-card`; a button drawn flat needs
+  `box-shadow: none`.
 - **An old copy says so.** Ragstone never goes online, so it can't tell you about a new version. On a computer, a copy
   more than 45 days old now says when it starts, and under Settings › About, that a newer one may have security fixes.
 - **Links open in a new tab.** Following a link no longer replaces the note you were reading: the note opens in a new tab,
@@ -31,6 +35,7 @@
   numbered 1, 1, 1.
 - **AGLC4: importing Word text that looks like Markdown** (`[[`, `^[`, a line with only `#` or `---`) keeps it as text.
   For plugins: `parseCallout` and `CALLOUT_KINDS`; `openLinkText` without `newLeaf` now follows the new setting.
+- **The guide is in plainer language**, on the website and in the example trove, with shorter sentences and more tables.
 - **How to report a security problem**, and which versions get fixes, are in `SECURITY.md`.
 - **PDFs are read apart from your notes.** The part of Ragstone that reads a PDF now runs on its own, with no way to your
   notes, the clipboard or the network, so a harmful PDF has much less to reach. One that never finishes loading no longer

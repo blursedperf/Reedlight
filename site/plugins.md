@@ -1,7 +1,7 @@
 # Writing plugins
 
-Plugins add commands, views, Jetty planks, searches, editor features and more. The four built-in plugins use the
-same API as any other, so they are complete examples of what a plugin can do.
+Plugins add commands, views, Jetty planks, searches, editor features and more. The built-in plugins use the same
+API, so you can use them as examples.
 
 ## A plugin
 
@@ -27,7 +27,7 @@ plugin on.
 
 ## Restricted mode
 
-Ragstone starts in **restricted mode**: only its built-in plugins run, and plugins kept in a trove are left alone. To use
+Ragstone starts in **restricted mode**: only its built-in plugins run, and plugins kept in a trove do not. To use
 others, turn it off under **Settings → Plugins**; your computer asks you to confirm. Each trove has its own switch:
 turning it off in one leaves it on in the rest.
 
@@ -65,10 +65,10 @@ plugins. On iPhone and iPad only the built-in plugins run.
 ## The rules
 
 A plugin cannot reach the network, but it can read every note in its trove and the clipboard, and write into the trove.
-If the trove is synced or shared, what a plugin writes travels with it, so a plugin must only ever write what its
-user would expect to find there.
+If the trove is synced or shared, so is anything a plugin writes. A plugin must write only what its user would expect to
+find there.
 
-**Offline is absolute.** A plugin cannot reach the network: requests are refused by the app whatever the code tries.
+**A plugin cannot reach the network.** The app refuses every request.
 Plugins should also respect locked notes: `app.isLocked(file)` says a note is locked, and the `lock-change` event
 says when that changes, so a plugin can avoid keeping a copy of what is in one.
 

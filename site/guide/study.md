@@ -1,13 +1,13 @@
 # Flashcards and the focus timer
 
-**Pomodoro Flashcards**, built in to Ragstone, turns what you write into flashcards and schedules them with spaced
-repetition, beside a Pomodoro focus timer. There is no separate card editor: your cards are lines in your notes.
+The built-in **Pomodoro Flashcards** plugin makes flashcards from your notes and helps you review them with spaced repetition.
+It also has a Pomodoro focus timer. Turn it on in **Settings → Plugins**.
 
 ![The study view: the focus timer above a card](/screenshots/48-study-view.png){.shot}
 
 ## Writing cards
 
-Write any of these in any note:
+You write cards as lines in any note:
 
 ```markdown
 What is the standard of proof in civil cases? :: On the balance of probabilities
@@ -15,7 +15,7 @@ What is the standard of proof in civil cases? :: On the balance of probabilities
 Estoppel ::: A rule preventing a party from going back on a representation
 ```
 
-`::` makes one card; `:::` makes two, one each way. Other forms:
+`::` makes one card. `:::` makes two, one in each direction. You can also write:
 
 ```markdown
 Q: What did Donoghue v Stevenson establish?
@@ -28,51 +28,59 @@ Duty, breach, causation and damage.
 Negligence requires {{c1::a duty of care}}, {{c2::breach}} and {{c3::damage::what kind of harm?}}.
 ```
 
-The last is a **cloze deletion**: each number becomes one card with that part blanked out (the text after a second
-`::` is a hint). **Wrap selection in cloze deletion** does the typing for you.
+The last one is a **cloze deletion**. Each number makes a card with that part hidden. Text after a second `::` is a hint. To make
+one from text you have written, select it and run **Wrap selection in cloze deletion**.
 
 ### Your case briefs become cards
 
-A case brief (from the / menu's *Case brief*, or any note with `type: case-brief`, a `case-brief` tag, or Facts,
-Issues, Held and Ratio headings) makes cards on its own from what you write under each heading:
+The plugin makes cards from case briefs automatically. A case brief is a note made from the *Case brief* template, or one with
+`type: case-brief`, a `case-brief` tag, or Facts, Issues, Held and Ratio headings. Its cards ask:
 
-- *What are the facts of Donoghue v Stevenson?*, and the reverse: *Which case had these facts?*
+- *What are the facts of Donoghue v Stevenson?*, and *Which case had these facts?*
 - *What was the issue in Donoghue v Stevenson?*
 - *What was held in Donoghue v Stevenson?*
-- *What is the ratio of Donoghue v Stevenson?*, and the reverse: *Which case established this principle?*
+- *What is the ratio of Donoghue v Stevenson?*, and *Which case established this principle?*
 
-Empty headings make no cards, so a new brief adds cards as you fill it in.
+Empty headings do not make cards.
 
 ### Decks
 
-Cards go into decks by the note's `deck:` property, a tag such as `#deck/Torts` on a heading or line, or the general
-deck. Renaming or moving a note keeps each card's review history.
+To put a note's cards in a deck, give the note a `deck:` property, or add a tag such as `#deck/Torts` to a heading or line. Other
+cards go in the general deck. If you rename or move a note, its cards keep their review history.
 
 ## Studying
 
-Open the **Flashcards** plank in the Jetty (or click the timer in the status bar):
+Open the **Flashcards** plank in the Jetty, or click the timer in the status bar:
 
 ![The Flashcards plank in the Jetty](/screenshots/47-jetty-flashcards.png){.shot}
 
-- **Enter** on a deck studies its due cards (or all of them, if none are due); **→** offers *Study the due* or
-  *Cram all*.
-- The chips at the top start or pause the timer, skip to the next phase, or make a new card: **← →** go along them.
+- **Enter** on a deck starts a review of the cards that are due, or of all of them if none are due.
+- **→** on a deck offers *Study the due* or *Cram all*. **Cram** goes through every card, due or not.
+- The buttons at the top start or pause the timer, skip to the next phase, or make a new card.
 - **So far** shows your streak and totals.
 
-In the study view, press **Space** (or tap the card) to see the answer, then rate how well you knew it: **1** Again,
-**2** Hard, **3** Good (or Space), **4** Easy. Each button shows when you will see the card next. Cards are scheduled
-with the SM-2 algorithm: the better you know one, the longer until it comes back. **Cram** goes through every card in
-a deck, due or not. The arrows move between the view's buttons and drop-downs, the timer's and the toolbar's
-included; a button reached that way takes Space and Enter itself.
+To review a card, press **Space** or tap it to see the answer. Then rate how well you knew it:
+
+| Key | Rating |
+|---|---|
+| **1** | Again |
+| **2** | Hard |
+| **3** or Space | Good |
+| **4** | Easy |
+
+Each button shows when you will see the card again. The better you know a card, the longer until you see it. Cards are scheduled
+with the SM-2 algorithm.
+
+You can use the arrow keys to move between the buttons, and Space or Enter to press one.
 
 ## The focus timer
 
-25 minutes of focus, then a 5-minute break, and a 15-minute break after every fourth session (all adjustable in
-Settings → Pomodoro Flashcards). During a break the cards are put away so you actually rest, with a button to keep going if you would
-rather. A chime marks each change, made by the app itself. The status bar shows the time left and how many cards are
-due.
+The timer runs for 25 minutes, then gives you a 5-minute break. After every fourth session, the break is 15 minutes. You can
+change these times in Settings → Pomodoro Flashcards.
+
+Cards are hidden during a break, but you can choose to keep going. A sound marks each change. The status bar shows the time left
+and how many cards are due.
 
 ## Locked notes
 
-Cards in a [locked note](./locking) are never read while it is locked: they leave the decks when it locks and come
-back when you unlock.
+Cards in a [locked note](./locking) are not shown while it is locked. They come back when you unlock it.
