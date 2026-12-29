@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.0.0
 
 - **Reedlight is now Ragstone.** The app has a new name, a new icon (a `#` carved in stone) and a new website. The
   Jetty, planks and troves keep their names. Ragstone starts fresh, as a new app: it does not read Reedlight's
