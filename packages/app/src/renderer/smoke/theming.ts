@@ -126,6 +126,32 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		await app.setConfig('colouredHeadings', was ?? true);
 		return problems.length === 0 || problems.join('; ');
 	});
+	await check('Depth: raised gives buttons, fields and keys a shadow, flat takes it away, in the note and in popups', async () => {
+		const was = app.config.depth;
+		const problems: string[] = [];
+		const page = document.body.createDiv();
+		const popup = document.body.createDiv({ cls: 'modal' });
+		const parts = [page, popup].flatMap((at) => [at.createEl('button', { text: 'x' }), at.createEl('input', { type: 'text' }), at.createSpan({ cls: 'keycap', text: 'K' })]);
+		// Buttons and fields fade from one shadow to the next: measured without that.
+		for (const el of parts) el.style.transition = 'none';
+		const chromeWas = app.config.chromeColours;
+		for (const chrome of ['theme', 'dark'] as const) {
+			await app.setConfig('chromeColours', chrome);
+			for (const depth of ['raised', 'flat'] as const) {
+				await app.setConfig('depth', depth);
+				for (const el of parts) {
+					const shadow = getComputedStyle(el).boxShadow;
+					if ((shadow === 'none') !== (depth === 'flat')) problems.push(`${depth}, ${chrome}: ${el.parentElement === popup ? 'popup' : 'page'} ${el.tagName.toLowerCase()} has ${shadow}`);
+				}
+				if (getComputedStyle(popup).getPropertyValue('--rs-shadow').trim() === '') problems.push(`${depth}, ${chrome}: popups have no shadow of their own`);
+			}
+		}
+		page.remove();
+		popup.remove();
+		await app.setConfig('chromeColours', chromeWas);
+		await app.setConfig('depth', was ?? 'raised');
+		return problems.length === 0 || problems.join('; ');
+	});
 	await check('density changes spacing', async () => {
 		// The density this screen uses (a touch screen has its own); put back as it was.
 		const key = app.densityKey();

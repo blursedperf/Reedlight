@@ -163,6 +163,12 @@ export async function runShots(app: App): Promise<void> {
 	await shot('57-jetty-dark');
 	jetty.close(true);
 	await app.setConfig('chromeColours', 'theme');
+	// Settings › Appearance › Depth: flat.
+	await app.setConfig('depth', 'flat');
+	jetty.open({ query: 'mabo' });
+	await shot('60-flat');
+	jetty.close(true);
+	await app.setConfig('depth', 'raised');
 	// Jetty and popups in dark mode: light.
 	await app.setConfig('theme', 'dark');
 	await app.setConfig('chromeColoursDark', 'light');
