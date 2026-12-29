@@ -32,26 +32,39 @@ export async function runShots(app: App): Promise<void> {
 	await app.setConfig('theme', 'light');
 	(app as unknown as { jettyUI: { dismissHint(): void } }).jettyUI.dismissHint();
 	await shot('01-main-light');
+	// A note only for its picture, in a tab of its own, closed and deleted afterwards, so the screens that follow are as
+	// they were.
+	const ownNote = async (name: string, text: string, picture: (el: HTMLElement) => Promise<void>) => {
+		const before = workspace.activeLeaf;
+		const note = await app.vault.create(name, text);
+		const leaf = workspace.getLeaf('tab');
+		await leaf.openFile(note);
+		await picture(leaf.view.containerEl);
+		leaf.detach();
+		await sleep(80);
+		if (before) workspace.setActiveLeaf(before, { focus: true });
+		await app.vault.delete(note);
+	};
+	// The numbers before an assignment's headings, one of each level.
+	const headings = ['## Introduction', '## Recognition of Native Title at Common Law', '### From Terra Nullius to Mabo', '### The Statutory Definition in the Native Title Act',
+		'#### Connection with Land or Waters', '#### Traditional Laws Acknowledged', '##### Continuity since Sovereignty', '## Extinguishment by Inconsistent Grant', '### Pastoral Leases and Coexisting Rights', '## Conclusion'];
+	await ownNote('Numbered headings.md', `---\naglc: true\n---\n\n# Numbered headings\n\nEach heading has its AGLC4 number.\n\n${headings.join('\n\n')}\n`, async (el) => {
+		await until(() => el.querySelectorAll('.aglc-heading-num').length === headings.length, 5000);
+		await shot('01-aglc-headings-light');
+	});
 	await app.setConfig('theme', 'dark');
 	await shot('01-main-dark');
-	// An AGLC4 problem's explanation, in dark mode: a short note with one mistaken citation, at its top, in a tab of
-	// its own (closed and deleted afterwards, so the screens that follow are as they were).
-	const before = workspace.activeLeaf;
-	const tipNote = await app.vault.create('Citation to fix.md', '# Citation to fix\n\nNative title can exist in the sea.[^1]\n\n[^1]: Commonwealth v Yarmirr [2001] 208 CLR 1.\n');
-	const tipLeaf = workspace.getLeaf('tab');
-	await tipLeaf.openFile(tipNote);
-	await until(() => !!tipLeaf.view.containerEl.querySelector('.aglc-issue'), 5000);
-	const issue = tipLeaf.view.containerEl.querySelector<HTMLElement>('.aglc-issue.aglc-error') ?? tipLeaf.view.containerEl.querySelector<HTMLElement>('.aglc-issue');
-	if (issue) {
-		const r = issue.getBoundingClientRect();
-		issue.dispatchEvent(new MouseEvent('mousemove', { clientX: r.left + Math.min(8, r.width / 2), clientY: r.top + r.height / 2, bubbles: true }));
-		await until(() => !!document.querySelector('.aglc-tooltip'), 3000);
-	}
-	await shot('01-aglc-tooltip-dark');
-	tipLeaf.detach();
-	await sleep(80);
-	if (before) workspace.setActiveLeaf(before, { focus: true });
-	await app.vault.delete(tipNote);
+	// An AGLC4 problem's explanation, in dark mode: a short note with one mistaken citation, at its top.
+	await ownNote('Citation to fix.md', '# Citation to fix\n\nNative title can exist in the sea.[^1]\n\n[^1]: Commonwealth v Yarmirr [2001] 208 CLR 1.\n', async (el) => {
+		await until(() => !!el.querySelector('.aglc-issue'), 5000);
+		const issue = el.querySelector<HTMLElement>('.aglc-issue.aglc-error') ?? el.querySelector<HTMLElement>('.aglc-issue');
+		if (issue) {
+			const r = issue.getBoundingClientRect();
+			issue.dispatchEvent(new MouseEvent('mousemove', { clientX: r.left + Math.min(8, r.width / 2), clientY: r.top + r.height / 2, bubbles: true }));
+			await until(() => !!document.querySelector('.aglc-tooltip'), 3000);
+		}
+		await shot('01-aglc-tooltip-dark');
+	});
 	await until(() => !document.querySelector('.aglc-tooltip'), 1500);
 	for (const p of ['reeds-night', 'crisp-dark', 'doom-one', 'dracula', 'tokyo-night', 'gruvbox', 'retro-terminal', 'cyberpunk']) {
 		await app.setConfig('darkPalette', p.replace(/^doom-/, ''));
