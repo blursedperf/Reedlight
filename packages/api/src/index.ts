@@ -82,7 +82,7 @@ export { VIDEO_EXTENSIONS, AUDIO_EXTENSIONS, mediaKind, isMedia, parseTimestamp,
 export { IMAGE_EXTENSIONS, isImage, attachmentFolder, availablePath, saveAttachment, attachFiles, embedMarkdown } from './attachments';
 
 /** This API's version. */
-export const apiVersion = '2.13.2';
+export const apiVersion = '3.0.0-beta.1';
 export { type TaskState, taskState, nextTaskState, TASK_CYCLE, createTaskBox } from './task-states';
 export { type Table, type Align, parseTable, formatTable, addRow, addColumn, deleteRow, deleteColumn, moveRow, moveColumn, duplicateRow, sortByColumn, tableAt, allTables } from './tables';
 export { type TableCells, tableCellsAt, wrapActiveTableCell } from './tables-editor';
