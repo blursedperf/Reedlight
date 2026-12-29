@@ -57,6 +57,13 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 			if (workspace.rootTabs().length !== before) problems.push('a split made a new pane');
 			leaf.detach();
 			await sleep(80);
+			// A link opens in the same tab, whatever Open links in a new tab says: Back returns.
+			const from = workspace.activeLeaf!;
+			const tabsBefore = workspace.rootTabs().reduce((n, t) => n + t.children.length, 0);
+			await workspace.openLinkText(second.basename, '');
+			if (workspace.activeLeaf !== from || workspace.rootTabs().reduce((n, t) => n + t.children.length, 0) !== tabsBefore) problems.push('a link did not open in the same tab');
+			if (workspace.getActiveFile() !== second) problems.push('a link did not open its note');
+			await from.openFile(welcome);
 			// Open tabs: every tab, in every pane; choosing one shows it.
 			const button = shown('.workspace-tabs.mod-active .view-action.mod-open-tabs')[0];
 			if (!button) problems.push('no Open tabs button');

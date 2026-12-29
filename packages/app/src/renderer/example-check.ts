@@ -117,6 +117,41 @@ export async function runExampleCheck(app: App): Promise<void> {
 		if (marked.length < 2) return `words spelt wrong not marked (${marked.join(', ')})`;
 		return wrong.length ? `also marked: ${wrong.join(', ')}` : true;
 	});
+	await check('Callouts: four boxes with their headings, as you write and in reading view', async () => {
+		const view = await open('Ragstone tour/Formatting.md');
+		if (!(view instanceof MarkdownView)) return 'Formatting did not open as a note';
+		const line = view.editor.getValue().split('\n').indexOf('## Callouts');
+		if (line < 0) return 'no Callouts section';
+		// The cursor on the section's heading, so every callout is drawn without its marks.
+		view.editor.setCursor({ line, ch: 0 });
+		const want = 'Learn the equation first|Warning|Where does the oxygen come from?|What a leaf needs';
+		const titles = (selector: string) => [...view.containerEl.querySelectorAll<HTMLElement>(selector)].map((t) => t.innerText.trim()).join('|');
+		const problems: string[] = [];
+		// The note goes back to where it was last read as it opens: keep the section in view until it stays there.
+		const onScreen = () => {
+			const at = view.containerEl.querySelector('.cm-lp-callout-title')?.getBoundingClientRect();
+			const pane = view.containerEl.getBoundingClientRect();
+			return !!at && at.top > pane.top && at.bottom < pane.bottom;
+		};
+		let steady = 0;
+		await until(() => {
+			steady = onScreen() ? steady + 1 : 0;
+			if (!steady) view.editor.scrollIntoView({ from: { line, ch: 0 }, to: { line, ch: 0 } }, true);
+			return steady >= 6;
+		}, 5000);
+		if (!onScreen()) problems.push('the callouts are not on screen');
+		if (!await until(() => titles('.cm-lp-callout-title') === want, 3000)) problems.push(`as you write: ${titles('.cm-lp-callout-title')}`);
+		await sleep(400);
+		const misspelt = [...view.containerEl.querySelectorAll('.cm-misspelled')].map((e) => e.textContent);
+		if (misspelt.length) problems.push(`marked as misspelt: ${misspelt.join(', ')}`);
+		await shot('callouts');
+		await view.setMode('preview');
+		if (!await until(() => titles('.callout-title') === want, 3000)) problems.push(`in reading view: ${titles('.callout-title')}`);
+		view.containerEl.querySelector('.callout')?.scrollIntoView({ block: 'start' });
+		await shot('callouts-reading');
+		await view.setMode('source');
+		return problems.length ? problems.join('; ') : true;
+	});
 	await check('Typing shortcuts', () => note('Ragstone tour/Typing shortcuts.md', 'typing-shortcuts'));
 	await check('Properties: a field for each kind', async () => {
 		const view = await open('Ragstone tour/Properties.md');

@@ -30,6 +30,23 @@ as it is here.
 
 That line above is a divider (`---` on a line of its own).
 
+## Callouts
+
+> [!tip] Learn the equation first
+> The rest of [[Photosynthesis]] follows from it.
+
+> [!warning]
+> With no title of its own, a callout is headed by its kind.
+
+> [!question] Where does the oxygen come from?
+
+> [!example] What a leaf needs
+> - Light
+> - Water
+> - Carbon dioxide
+
+A quotation that starts with a kind in brackets, `> [!tip] A title`, is a coloured box. The kinds are note, tip, question, warning, danger, example and quote; `/callout` starts one.
+
 ## Lists
 
 - A bullet

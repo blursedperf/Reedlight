@@ -67,6 +67,12 @@ export async function previewChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(50);
 		if (shown() !== 'Water early|and often|Warning|Mind the step') problems.push(`shown: ${shown()}`);
 		if (cm.contentDOM.querySelectorAll('.cm-lp-callout.mod-tip').length !== 2) problems.push('the tip has not its colour');
+		// A title written in the note looks as one that stands for the kind does: its text in the kind's colour, upright.
+		const title = cm.contentDOM.querySelector<HTMLElement>('.cm-lp-callout-title')!;
+		const words = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+		while (words.nextNode() && !words.currentNode.textContent?.includes('Water'));
+		const text = getComputedStyle(words.currentNode.parentElement!);
+		if (text.color !== getComputedStyle(title).color || text.fontStyle !== 'normal') problems.push(`the title is ${text.color}, ${text.fontStyle}`);
 		cm.dispatch({ selection: { anchor: cm.state.doc.line(3).from + 6 } });
 		await sleep(50);
 		if (!shown().startsWith('[!tip] Water early|')) problems.push(`at the cursor: ${shown()}`);

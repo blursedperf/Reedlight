@@ -23,6 +23,9 @@
 :is(.cm-lp-callout, .callout).mod-example { --callout-rgb: var(--rs-cyan-rgb); --callout-text: var(--rs-cyan-text, var(--rs-cyan)); }
 :is(.cm-lp-callout, .callout).mod-quote { --callout-rgb: var(--rs-blue-rgb); --callout-text: var(--rs-blue-text, var(--rs-blue)); }
 .cm-line.cm-lp-quote.cm-lp-callout { border-left-color: rgb(var(--callout-rgb)); background: rgba(var(--callout-rgb), 0.08); color: var(--text-normal); }
+/* The text itself, which a quotation makes grey and italic; a word in *italics* stays so. */
+.cm-line.cm-lp-callout .cm-quote { color: inherit; }
+.cm-line.cm-lp-callout .cm-quote:not(.cm-em) { font-style: normal; }
 .cm-line.cm-lp-callout.cm-lp-callout-title { color: var(--callout-text); font-weight: var(--font-semibold); }
 .markdown-rendered blockquote.callout { border-left-color: rgb(var(--callout-rgb)); background: rgba(var(--callout-rgb), 0.08); color: var(--text-normal); }
 .markdown-rendered .callout > .callout-title { margin: 0; color: var(--callout-text); font-weight: var(--font-semibold); }

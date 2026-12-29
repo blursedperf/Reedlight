@@ -14,7 +14,7 @@ import { LEGAL_WORDS } from './legal-words';
 import { findAuthorities } from './authorities';
 
 /** Ragstone's own words and the names of keys, which notes about Ragstone use: never marked as misspelt. */
-export const APP_WORDS = ['Ragstone', 'trove', 'troves', 'Ctrl', 'Cmd', 'Esc', 'Alt'];
+export const APP_WORDS = ['Ragstone', 'trove', 'troves', 'callout', 'callouts', 'Ctrl', 'Cmd', 'Esc', 'Alt'];
 
 export const SPELL_LANGUAGES: Record<string, string> = {
 	'en-AU': 'English (Australia)',

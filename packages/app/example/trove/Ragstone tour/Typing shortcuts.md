@@ -9,7 +9,7 @@ Try each on the empty lines below.
 Type `/` at the start of a line or after a space. A few letters narrow it, and Enter inserts:
 
 - `/h2`: a heading. `/tab`: a table. `/table 4x3`: a table of that size.
-- `/task`, `/quote`, `/code`, `/divider`, `/footnote`, `/date`.
+- `/task`, `/quote`, `/callout`, `/code`, `/divider`, `/footnote`, `/date`.
 - `/property`: a new property at the top of the note.
 - Your [[Templates/Book note|templates]], and scaffolds such as a case brief.
 - `/database`: a new database, named and saved beside the note, of the notes in this folder (`/database written` puts it in the note instead). `/embed a database`: one of the trove's `.base` files.
