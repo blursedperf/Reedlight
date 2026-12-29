@@ -26,6 +26,8 @@
   note blank.
 - **AGLC4: the explanation of a citation problem is easy to read again.** Since 2.5 its text and buttons had run together,
   with no space around them.
+- **AGLC4: the paragraph guide and heading numbers look like themselves again.** The guide above the paragraph you are
+  writing has its line, spacing and quieter text back, and heading numbers in the editor are faint, as they were before 2.5.
 
 ## v2.13.2
 
