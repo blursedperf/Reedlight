@@ -11,17 +11,17 @@
 - **New default colours, Ragstone Light and Ragstone Dark**: pale limestone or dark slate, with moss green for links and the
   accent. Plain Light and Plain Dark are still there, under Settings › Appearance. Reedlight Day, Night and Young are now
   Reeds Day, Reeds Night and Reeds Young.
-- **An old copy says so.** Reedlight never goes online, so it can't tell you about a new version. On a computer, a copy
+- **An old copy says so.** Ragstone never goes online, so it can't tell you about a new version. On a computer, a copy
   more than 45 days old now says when it starts, and under Settings › About, that a newer one may have security fixes.
 - **How to report a security problem**, and which versions get fixes, are in `SECURITY.md`.
-- **PDFs are read apart from your notes.** The part of Reedlight that reads a PDF now runs on its own, with no way to your
+- **PDFs are read apart from your notes.** The part of Ragstone that reads a PDF now runs on its own, with no way to your
   notes, the clipboard or the network, so a harmful PDF has much less to reach. One that never finishes loading no longer
   stops the app: close its tab.
 - **Word documents are checked before they are imported.** One that is damaged, or built to fill the computer's memory, is
   refused with a message. Both citation plugins now read Word files the same way.
   For plugins: `readWordPackage` and `parseWordXml` open a `.docx` file with these limits (`WORD_LIMITS`).
 - **A note made to be slow no longer holds up opening a trove.** Text such as thousands of open brackets in a row could
-  freeze Reedlight for minutes each time.
+  freeze the app for minutes each time.
 - **A tab closed while its file is still opening stays closed.** It used to become the active one, which on iPhone left the
   note blank.
 - **AGLC4: the explanation of a citation problem is easy to read again.** Since 2.5 its text and buttons had run together,

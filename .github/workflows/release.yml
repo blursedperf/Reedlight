@@ -211,7 +211,7 @@ jobs:
           # A beta (a tag with a hyphen, v0.27.0-beta.1) has no section of its own: its notes are what is Unreleased.
           if [ ! -s notes.md ] && [[ "$GITHUB_REF_NAME" == *-* ]]; then
             awk '$0 == "## Unreleased" {on=1; next} /^## / && on {exit} on' CHANGELOG.md > notes.md
-            { echo '**A beta, for trying what comes next**: the current release is the one marked Latest.'; echo; cat notes.md; } > notes.tmp && mv notes.tmp notes.md
+            { echo '**A beta, for trying what comes next**: the current release is the one marked Latest.'; echo "The website still describes that one. Coming from Reedlight? Read [Moving from Reedlight to Ragstone](https://github.com/${{ github.repository }}/blob/${GITHUB_REF_NAME}/site/upgrading.md) before you install this."; echo; cat notes.md; } > notes.tmp && mv notes.tmp notes.md
           fi
           cat >> notes.md <<'NOTES'
 

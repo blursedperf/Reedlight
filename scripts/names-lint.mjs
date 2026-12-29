@@ -20,6 +20,7 @@ const HISTORY = new Set(['CHANGELOG.md', 'REFACTOR_PLAN.md', 'SPLIT_PLAN.md', 'd
 const ALLOW = [
 	[/^site\/upgrading\.md$/, /./, 'tells people coming from Reedlight what each old name became'],
 	[/^(?:README\.md|site\/(?:download|index)\.md|site\/\.vitepress\/config\.mts)$/, /reedlight/i, 'the notice to people coming from Reedlight'],
+	[/^\.github\/workflows\/release\.yml$/, /Coming from Reedlight\?/, 'the same notice, in a beta\'s release notes'],
 	[/^packages\/ios\/Ragstone\/Ragstone\.xcodeproj\/xcshareddata\/xcodecloud\/manifest\.json$/, /./, 'Xcode Cloud\'s manifest, written by Xcode: the owner regenerates it'],
 	[/^plugins\/bluebook\//, /\bdocket\b/i, 'a court docket number, a Bluebook citation element'],
 	[/^docs\/(?:jetty|research)\//, /\bstash(?:es)?\b/i, 'design notes and research written while stashes existed (removed 2026-12-18)'],
