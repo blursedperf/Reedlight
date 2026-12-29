@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { EditorState } from '@codemirror/state';
 import { fixChange, fixLabel } from '../src/editor/extension';
@@ -24,5 +25,15 @@ describe('Fix button', () => {
 		expect(fixLabel(doc, { from: 6, to: 6, insert: ';' })).toBe('Add “;”');
 		expect(fixLabel(doc, { from: 8, to: 14, insert: '[1992]' })).toBe('Fix: “[1992]”');
 		expect(fixLabel(doc, { from: 8, to: 14, insert: '[1992]', label: 'Square brackets' })).toBe('Square brackets');
+	});
+});
+
+describe('Styles in the editor', () => {
+	// These were once removed with another feature's styles, which left their text and buttons run together.
+	const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+	it.each([
+		...['', '-item', '-head', '-severity', '-ref', '-rule', '-actions'].map((part) => `aglc-tooltip${part}`),
+	])('has %s', (cls) => {
+		expect(css).toMatch(new RegExp(`\\.${cls}(?![\\w-])[^{}]*\\{`));
 	});
 });

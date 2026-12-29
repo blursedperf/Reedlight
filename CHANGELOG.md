@@ -24,6 +24,8 @@
   freeze Reedlight for minutes each time.
 - **A tab closed while its file is still opening stays closed.** It used to become the active one, which on iPhone left the
   note blank.
+- **AGLC4: the explanation of a citation problem is easy to read again.** Since 2.5 its text and buttons had run together,
+  with no space around them.
 
 ## v2.13.2
 
