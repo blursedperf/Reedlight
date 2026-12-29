@@ -27,6 +27,7 @@ export const WIDE_ONLY: [string, string][] = [
 	['AGLC4: the footnote pane round trip', 'a phone writes footnotes in the note itself, and has no page preview'],
 	['AGLC4: the page preview follows', 'the page preview needs a page\'s width beside the note'],
 	['AGLC4: the page preview follows a note', 'the page preview needs a page\'s width beside the note'],
+	['AGLC4: the pages and the note scroll together', 'the page preview needs a page\'s width beside the note'],
 	['AGLC4: the bottom bar', 'the page preview needs a page\'s width beside the note'],
 	['header bands line up across columns', 'one column at a time'],
 	['custom slabs:', 'slabs are arranged and made on a wider window'],
@@ -44,6 +45,7 @@ export const WIDE_ONLY: [string, string][] = [
 	['menu key: Shift+F10', 'the tab bar is hidden, and a phone has no menu key'],
 	['tabs: ⌥← ⌥→ on a tab', 'the tab bar is hidden'],
 	['too many tabs to fit', 'the tab bar is hidden'],
+	['links: a note opens in a new tab', 'on a phone a link opens in the same tab (the compact layout\'s check)'],
 	['new tab: its choices are a row under the tabs', 'the tab bar is hidden'],
 	['a pane without the focus', 'one pane at a time'],
 ];

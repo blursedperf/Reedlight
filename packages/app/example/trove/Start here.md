@@ -20,6 +20,7 @@ Each row is one part of Ragstone: open the note and try what it says. After an u
 | Part | Open | What should happen |
 |---|---|---|
 | Writing | [[Formatting]] | Every kind of Markdown shown as you write: marks come back on the cursor's line |
+| Callouts | [[Formatting#Callouts]] | Four coloured boxes, each with a heading; the marks come back when the cursor is on them |
 | Typing shortcuts | [[Typing shortcuts]] | `/` opens the insert menu; `/12*3` offers `36`; `@fri` on a task sets its date |
 | Spelling | [[Formatting#Spelling]] | Two words spelt wrong are underlined |
 | Properties | [[Properties]] | A field for each kind: text, list, number, checkbox, date |
