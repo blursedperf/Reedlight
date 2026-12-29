@@ -71,9 +71,19 @@ export function formatPropertyDate(v: unknown): string {
 	return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
 
+/** Properties nested far past anything a note uses, which would take the YAML reader minutes. */
+function nestedTooDeep(yaml: string): boolean {
+	let depth = 0;
+	for (const c of yaml) {
+		if (c === '[' || c === '{') { if (++depth > 200) return true; }
+		else if ((c === ']' || c === '}') && depth) depth--;
+	}
+	return /(?:[-?][ \t]+){200}/.test(yaml);
+}
+
 export function parseFrontMatter(text: string): FrontMatterCache | undefined {
 	const { yaml } = splitFrontMatter(text);
-	if (yaml === null) return undefined;
+	if (yaml === null || nestedTooDeep(yaml)) return undefined;
 	try {
 		const v: unknown = parseYaml(yaml);
 		return v && typeof v === 'object' && !Array.isArray(v) ? (v as FrontMatterCache) : {};
@@ -117,6 +127,26 @@ function codeRanges(text: string): [number, number][] {
 	return ranges;
 }
 
+/** `ranges` in order, with those that overlap made one. */
+function joined(ranges: [number, number][]): [number, number][] {
+	const out: [number, number][] = [];
+	for (const [a, b] of [...ranges].sort((x, y) => x[0] - y[0])) {
+		const last = out[out.length - 1];
+		if (last && a <= last[1]) last[1] = Math.max(last[1], b);
+		else out.push([a, b]);
+	}
+	return out;
+}
+
+/** A heading's text without the spaces and closing #s after it (`## Facts ##`). */
+function headingText(line: string): string {
+	const back = (end: number, chars: string) => { while (end > 0 && chars.includes(line[end - 1]!)) end--; return end; };
+	const end = back(line.length, ' \t');
+	const hashes = back(end, '#');
+	const text = back(hashes, ' \t');
+	return line.slice(0, hashes < end && text < hashes ? text : end);
+}
+
 /** Parse a note's metadata. */
 export function parseMetadata(text: string): CachedMetadata {
 	const at = locator(text);
@@ -127,26 +157,36 @@ export function parseMetadata(text: string): CachedMetadata {
 		meta.frontmatter = parseFrontMatter(text);
 		meta.frontmatterPosition = pos(0, fm.end);
 	}
-	const code = codeRanges(text);
-	const inCode = (i: number) => i < fm.end || code.some(([a, b]) => i >= a && i < b);
+	const code = joined(codeRanges(text));
+	const inCode = (i: number) => {
+		if (i < fm.end) return true;
+		let lo = 0;
+		let hi = code.length;
+		while (lo < hi) {
+			const mid = (lo + hi) >> 1;
+			if (code[mid]![1] <= i) lo = mid + 1; else hi = mid;
+		}
+		return lo < code.length && code[lo]![0] <= i;
+	};
 
 	const headings: HeadingCache[] = [];
-	const hre = /^(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/gm;
+	const hre = /^(#{1,6})[ \t]+(.*)$/gm;
 	for (let m = hre.exec(text); m; m = hre.exec(text)) {
 		if (inCode(m.index)) continue;
-		headings.push({ heading: m[2] ?? '', level: m[1]!.length, position: pos(m.index, m.index + m[0].length) });
+		headings.push({ heading: headingText(m[2] ?? ''), level: m[1]!.length, position: pos(m.index, m.index + m[0].length) });
 	}
 	if (headings.length) meta.headings = headings;
 
 	const links: LinkCache[] = [];
 	const embeds: EmbedCache[] = [];
-	const wre = /(!?)\[\[([^\]\n|]+?)(?:\|([^\]\n]*))?\]\]/g;
+	// Lengths have limits (here and below), so a note made to be slow cannot hold up opening the trove.
+	const wre = /(!?)\[\[([^\]\n|]{1,1000})(?:\|([^\]\n]{0,1000}))?\]\]/g;
 	for (let m = wre.exec(text); m; m = wre.exec(text)) {
 		if (inCode(m.index)) continue;
 		const item = { link: (m[2] ?? '').trim(), original: m[0], displayText: m[3] ?? m[2], position: pos(m.index, m.index + m[0].length) };
 		(m[1] ? embeds : links).push(item);
 	}
-	const mre = /(!?)\[([^\]\n]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
+	const mre = /(!?)\[([^\]\n]{0,1000})\]\(([^)\s]{1,1000})(?:\s{1,1000}"[^"]{0,1000}")?\)/g;
 	for (let m = mre.exec(text); m; m = mre.exec(text)) {
 		if (inCode(m.index)) continue;
 		const target = m[3] ?? '';
@@ -181,11 +221,11 @@ export function parseMetadata(text: string): CachedMetadata {
 
 	const footnotes: FootnoteCache[] = [];
 	const refs: FootnoteRefCache[] = [];
-	const fre = /\[\^([^\]\s]+)\](:)?/g;
+	const fre = /\[\^([^\]\s]{1,1000})\](:)?/g;
 	for (let m = fre.exec(text); m; m = fre.exec(text)) {
 		if (inCode(m.index)) continue;
-		const lineStart = text.lastIndexOf('\n', m.index - 1) + 1;
-		const isDef = m[2] === ':' && /^ {0,3}$/.test(text.slice(lineStart, m.index));
+		const { col } = at(m.index);
+		const isDef = m[2] === ':' && col <= 3 && /^ *$/.test(text.slice(m.index - col, m.index));
 		const item = { id: m[1] ?? '', position: pos(m.index, m.index + m[0].length) };
 		(isDef ? footnotes : refs).push(item);
 	}
