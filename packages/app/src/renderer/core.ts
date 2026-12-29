@@ -12,7 +12,7 @@ import {
 } from '@reedlight/api';
 import { registerJetty } from './jetty';
 import { PrivacyPolicyModal } from './privacy-policy';
-import { WhatsNewModal } from './whats-new';
+import { WhatsNewModal, oldVersionNote } from './whats-new';
 import { isCompact, registerCompact } from './compact';
 import { registerKeyboardToolbar } from './keyboard-toolbar';
 import { registerContextKey } from './context-key';
@@ -573,7 +573,10 @@ class AboutTab extends SettingTab {
 	display(): void {
 		const el = this.containerEl;
 		new Setting(el).setName('Reedlight').setHeading();
-		new Setting(el).setName('Version').setDesc(this.app.host.appVersion)
+		// Test runs show the version alone, so their screens don't depend on the date.
+		const { isSmoke, isShots } = this.app.host.app;
+		const old = isSmoke || isShots ? null : oldVersionNote(this.app);
+		new Setting(el).setName('Version').setDesc(old ?? this.app.host.appVersion)
 			.addButton((b) => b.setButtonText("What's new").onClick(() => new WhatsNewModal(this.app).open()));
 		new Setting(el).setName('Trove').setDesc(this.app.host.vault?.path ?? '');
 		new Setting(el).setName('Offline').setDesc('Reedlight makes no network requests. Every request from the app or a plugin is blocked by the app itself, and there are no updates, accounts, telemetry or crash reports.');

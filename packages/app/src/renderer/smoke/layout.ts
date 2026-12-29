@@ -1,5 +1,6 @@
 /** Smoke checks: alignment across panes, settings and fonts. */
 import { type App, MarkdownView, Platform, topModal } from '@reedlight/api';
+import { showOldVersion } from '../whats-new';
 import { type CheckFn, sleep } from './harness';
 
 /** Alignment across panes, settings and fonts. */
@@ -66,6 +67,17 @@ export async function layoutChecks(app: App, check: CheckFn): Promise<void> {
 		topModal()?.close();
 		app.setting.close();
 		return ok || detail;
+	});
+	await check('an old copy says a newer version may have security fixes; a new one says nothing', () => {
+		if (Platform.isMobileApp) return { skip: 'iPhone and iPad get new versions from the system' };
+		const shown = () => [...document.querySelectorAll<HTMLElement>('.notice')].filter((e) => /may have security fixes/.test(e.textContent ?? ''));
+		// Before this version was made: the clock is wrong, and nothing is said.
+		showOldVersion(app, new Date('2020-01-01'));
+		const early = shown().length;
+		showOldVersion(app, new Date(Date.now() + 400 * 24 * 60 * 60 * 1000));
+		const late = shown();
+		for (const e of late) e.click();
+		return (early === 0 && late.length === 1) || `before ${early}, after ${late.length}`;
 	});
 	await check('the fonts shipped with Reedlight load, and are the defaults', async () => {
 		const families = ['Inter', 'JetBrains Mono', 'Source Serif 4'];
