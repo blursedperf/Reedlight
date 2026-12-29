@@ -15,6 +15,7 @@ export { readWordPackage, parseWordXml, WORD_LIMITS, type XmlElement, type XmlNo
 export { expandEmbeds, pagePicture, type PagePicture } from './expand-embeds';
 export { builtinTemplates, type BuiltinTemplate } from './builtin-templates';
 export { Component } from './component';
+export { CALLOUT_KINDS, parseCallout, type Callout, type CalloutKind } from './callouts';
 export { debounce, normalizePath, Platform, applyHostPlatform, layoutMode, COMPACT_WIDTH, escapeRegExp, pointerMoved, fuzzyScore, wordMatch, type Debouncer } from './util';
 export { setIcon, getIcon, addIcon, getIconIds, registerIconPack, getIconPacks, setIconPack, getActiveIconPack, type IconPack, type IconData } from './icons';
 export { CustomCss, cssProblems, accentVars, fontStack, type Palette } from './themes/manager';

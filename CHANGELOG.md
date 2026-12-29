@@ -13,6 +13,23 @@
   Reeds Day, Reeds Night and Reeds Young.
 - **An old copy says so.** Ragstone never goes online, so it can't tell you about a new version. On a computer, a copy
   more than 45 days old now says when it starts, and under Settings › About, that a newer one may have security fixes.
+- **Links open in a new tab.** Following a link no longer replaces the note you were reading: the note opens in a new tab,
+  or in the tab already showing it. Turn off **Open links in a new tab** in Settings › Files and links to have it as
+  before. On a phone nothing changes: links open in the same tab, and Back returns.
+- **Callouts.** A quote that starts `> [!tip] Water early` is drawn as a coloured box with a heading, as you write and in
+  reading view. The kinds are note, tip, question, warning, danger, example and quote, written as in Obsidian.
+  Type **/callout** to start one.
+- **A new tab offers more.** Beside New note and Go to file are New database, Today, Planner and Tasks, for the plugins
+  that are on.
+- **AGLC4: the pages and the note scroll together.** Scroll either one and the other keeps to the same paragraph.
+- **AGLC4: adding a footnote can no longer spoil another.** With the cursor in a footnote, or beside code or a `%%`
+  comment that is not closed, it could split that footnote or leave a stray number behind. It now says why it can't.
+- **AGLC4: two fixes no longer take out a letter or a comma.** Fixing “et al.,” also removed the comma, and spacing out
+  “word…” also removed the letter before the dots.
+- **AGLC4: numbered lists in Word start from the number you wrote.** A list with blank lines between its items was
+  numbered 1, 1, 1.
+- **AGLC4: importing Word text that looks like Markdown** (`[[`, `^[`, a line with only `#` or `---`) keeps it as text.
+  For plugins: `parseCallout` and `CALLOUT_KINDS`; `openLinkText` without `newLeaf` now follows the new setting.
 - **How to report a security problem**, and which versions get fixes, are in `SECURITY.md`.
 - **PDFs are read apart from your notes.** The part of Ragstone that reads a PDF now runs on its own, with no way to your
   notes, the clipboard or the network, so a harmful PDF has much less to reach. One that never finishes loading no longer

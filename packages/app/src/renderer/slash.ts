@@ -134,6 +134,7 @@ export const SLASH_ITEMS: SlashItem[] = [
 	{ id: 'numbered', name: 'Numbered list', icon: 'list-ordered', aliases: ['ol', 'ordered', 'numbers'], hint: '1.', kind: 'line', text: () => '1. ' },
 	{ id: 'task', name: 'Task', icon: 'check-square', aliases: ['todo', 'checkbox', 'checklist'], hint: '- [ ]', kind: 'line', text: () => '- [ ] ' },
 	{ id: 'quote', name: 'Quote', icon: 'quote', aliases: ['blockquote', 'excerpt'], hint: '>', kind: 'line', text: () => '> ' },
+	{ id: 'callout', name: 'Callout', icon: 'message-square', aliases: ['admonition', 'note', 'tip', 'warning', 'question', 'example', 'box'], hint: '> [!note]', kind: 'line', text: () => '> [!note] ' },
 	{ id: 'table', name: 'Table', icon: 'table', aliases: ['grid', 'columns'], hint: '3 × 2', kind: 'block', text: () => table(3, 2) },
 	{ id: 'table2', name: 'Table, two columns', icon: 'table', aliases: ['grid', 'compare', 'versus'], hint: '2 × 3', kind: 'block', text: () => table(2, 3) },
 	{ id: 'code', name: 'Code block', icon: 'code', aliases: ['fence', 'pre'], hint: '```', kind: 'block', text: () => `\`\`\`\n${CURSOR}\n\`\`\`` },

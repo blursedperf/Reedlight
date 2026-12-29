@@ -350,7 +350,7 @@ class Converter {
 				// that Word made part of the link).
 				text = shown;
 			} else {
-				return wrap(`[${escapeMd(text).replace(/[[\]]/g, '\\$&')}](${link.replace(/[()]/g, encodeURIComponent)})`, s.fmt);
+				return wrap(`[${escapeMd(text).replace(/\\[\s\S]|[[\]]/g, (c) => (c.length > 1 ? c : `\\${c}`))}](${link.replace(/[()]/g, encodeURIComponent)})`, s.fmt);
 			}
 		}
 		const lead = /^\s*/.exec(text)![0];
@@ -593,7 +593,8 @@ function wrap(s: string, f: Fmt): string {
 
 /**
  * Escape characters Markdown would read as formatting. Brackets are left alone so citations such as
- * "[2020] HCA 3" stay readable; only "[^", which would start a footnote, is escaped.
+ * "[2020] HCA 3" stay readable; only "[^" and "^[", which would start a footnote, and the second of "[[", which
+ * would start a link to a note, are escaped.
  */
 function escapeMd(s: string, before = ''): string {
 	let out = s
@@ -603,11 +604,17 @@ function escapeMd(s: string, before = ''): string {
 		.replace(/~~/g, '\\~~')
 		.replace(/==/g, '\\==')
 		.replace(/\[\^/g, '\\[^')
+		.replace(/\^\[/g, '^\\[')
+		.replace(/(?<=\[)\[/g, '\\[')
 		.replace(/%%/g, '\\%%');
 	// URLs keep their underscores.
 	out = out.replace(/https?:\/\/\S+/g, (u) => u.replace(/\\_/g, '_'));
-	if (/(^|\n)$/.test(before)) out = out.replace(/^(#{1,6}\s|>|[-+]\s|\d+[.)]\s)/, '\\$1');
-	if (before.endsWith('[') && out.startsWith('^')) out = `\\${out}`;
+	if (/(^|\n)$/.test(before)) {
+		// A mark alone on its line counts as well: "#" is an empty heading, "---" a rule.
+		out = out.replace(/^(#{1,6}(?=\s|$)|>|[-+](?=\s|$)|-{3,}\s*$)/, '\\$1').replace(/^(\d+)([.)])(?=\s|$)/, '$1\\$2');
+	}
+	if (before.endsWith('[') && /^[\^[]/.test(out)) out = `\\${out}`;
+	if (before.endsWith('^') && out.startsWith('[')) out = `\\${out}`;
 	return out;
 }
 

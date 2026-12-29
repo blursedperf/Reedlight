@@ -14,6 +14,19 @@
 .cm-lp-hr { display: inline-block; width: 100%; height: 0; vertical-align: middle; border-top: 1px solid var(--rs-border-strong); }
 .cm-line.cm-lp-quote { border-left: 3px solid var(--rs-blue); padding-left: var(--space-3) !important; color: var(--text-muted); background: rgba(var(--rs-blue-rgb), 0.04); }
 
+/* Callouts (callouts.ts), in the editor and as they read: a quote in its kind's colour, with a heading. */
+:is(.cm-lp-callout, .callout).mod-note { --callout-rgb: var(--rs-blue-rgb); --callout-text: var(--rs-blue-text, var(--rs-blue)); }
+:is(.cm-lp-callout, .callout).mod-tip { --callout-rgb: var(--rs-green-rgb); --callout-text: var(--rs-green-text, var(--rs-green)); }
+:is(.cm-lp-callout, .callout).mod-question { --callout-rgb: var(--rs-violet-rgb); --callout-text: var(--rs-violet-text, var(--rs-violet)); }
+:is(.cm-lp-callout, .callout).mod-warning { --callout-rgb: var(--rs-yellow-rgb); --callout-text: var(--rs-yellow-text, var(--rs-yellow)); }
+:is(.cm-lp-callout, .callout).mod-danger { --callout-rgb: var(--rs-red-rgb); --callout-text: var(--rs-red-text, var(--rs-red)); }
+:is(.cm-lp-callout, .callout).mod-example { --callout-rgb: var(--rs-cyan-rgb); --callout-text: var(--rs-cyan-text, var(--rs-cyan)); }
+:is(.cm-lp-callout, .callout).mod-quote { --callout-rgb: var(--rs-blue-rgb); --callout-text: var(--rs-blue-text, var(--rs-blue)); }
+.cm-line.cm-lp-quote.cm-lp-callout { border-left-color: rgb(var(--callout-rgb)); background: rgba(var(--callout-rgb), 0.08); color: var(--text-normal); }
+.cm-line.cm-lp-callout.cm-lp-callout-title { color: var(--callout-text); font-weight: var(--font-semibold); }
+.markdown-rendered blockquote.callout { border-left-color: rgb(var(--callout-rgb)); background: rgba(var(--callout-rgb), 0.08); color: var(--text-normal); }
+.markdown-rendered .callout > .callout-title { margin: 0; color: var(--callout-text); font-weight: var(--font-semibold); }
+
 /* ------------------------------------------------------------------ spelling */
 .cm-misspelled { text-decoration: underline dotted var(--rs-red); text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-skip-ink: none; }
 .modal.mod-notices { width: min(860px, 92vw); }

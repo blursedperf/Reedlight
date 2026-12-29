@@ -1,7 +1,10 @@
 import { ItemView, MarkdownView, type TFile, type WorkspaceLeaf, debounce } from '@ragstone/api';
+import type { EditorView } from '@codemirror/view';
 import type { ExportOptions } from '../export/docx';
+import { cmOf } from '../notes';
 import { PAGE } from './metrics';
 import { NotLaidOutError, type PreviewLayout, blockWords, layoutNote, renderPages } from './preview';
+import { ScrollSync } from './scroll-sync';
 import { type PreviewTarget, noteSource, paragraphSource, plainWords, previewTarget } from './sync';
 
 export const PAGE_PREVIEW_VIEW = 'aglc4-page-preview';
@@ -11,6 +14,8 @@ export interface PreviewHost {
 	forPages(file: TFile, markdown: string): Promise<{ markdown: string; options: ExportOptions }>;
 	/** Whether the plugin works in the note. */
 	enabled(file: TFile): boolean;
+	/** Whether `leaf` is the strip footnotes are written in, rather than the note's main pane. */
+	isFootnotePane(leaf: WorkspaceLeaf): boolean;
 	/** Go to `offset` in the note: in its footnote's text (in the footnote pane, if footnotes are written there) or in the body. */
 	open(file: TFile, offset: number, inNote: boolean): void;
 }
@@ -65,6 +70,7 @@ export class PagePreviewView extends ItemView {
 		this.pagesEl = scroller.createDiv({ cls: 'aglc-pv-pages' });
 		this.pagesEl.setAttribute('aria-label', 'Pages. Click a paragraph or footnote to go to it in the note.');
 		this.registerDomEvent(this.pagesEl, 'click', (e) => this.goTo(e));
+		this.register(new ScrollSync(scroller, this.pagesEl, () => this.noteEditor(), () => this.words).start());
 		// Paragraphs are measured off screen at the real page width.
 		this.measureEl = root.createDiv();
 
@@ -120,6 +126,17 @@ export class PagePreviewView extends ItemView {
 			this.file = next.file;
 			void this.render();
 		}
+	}
+
+	/** The editor of the note shown, in its main pane: the one used last, if it is open in several. */
+	private noteEditor(): EditorView | null {
+		let found: MarkdownView | null = null;
+		for (const leaf of this.app.workspace.getLeavesOfType('markdown')) {
+			const { view } = leaf;
+			if (!(view instanceof MarkdownView) || !view.file || view.file !== this.file || this.host.isFootnotePane(leaf) || !leaf.containerEl.isShown()) continue;
+			if (!found || leaf.activeTime > found.leaf.activeTime) found = view;
+		}
+		return found ? cmOf(found.editor) : null;
 	}
 
 	private isOpen(file: TFile): boolean {

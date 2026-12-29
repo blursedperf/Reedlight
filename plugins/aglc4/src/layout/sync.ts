@@ -85,3 +85,46 @@ export function paragraphSource(text: string, words: string, scan: FootnoteScan 
 	}
 	return null;
 }
+
+/** A paragraph's place in both: its offset in the note, and how far down the pages it is. */
+export interface Anchor {
+	offset: number;
+	y: number;
+}
+
+/**
+ * Where each paragraph of the pages is in the note, by its opening words: the start of its line, or null if it has
+ * none there (an embedded note's, say). Both are in reading order, so words used twice are matched in turn.
+ */
+export function paragraphSources(text: string, words: string[], scan: FootnoteScan = scanFootnotes(text)): (number | null)[] {
+	const lines: { at: number; words: string }[] = [];
+	let at = 0;
+	for (const line of text.split('\n')) {
+		const from = at;
+		at += line.length + 1;
+		if (scan.excluded.some(([a, b]) => from >= a && from < b) || scan.defs.some((d) => from >= d.from && from <= d.to)) continue;
+		const plain = plainWords(line);
+		if (plain) lines.push({ at: from, words: plain });
+	}
+	let next = 0;
+	return words.map((w) => {
+		const want = plainWords(w).slice(0, 60);
+		if (!want) return null;
+		const i = lines.findIndex((l, n) => n >= next && l.words.startsWith(want));
+		if (i < 0) return null;
+		next = i + 1;
+		return lines[i]!.at;
+	});
+}
+
+/** The value of `to` where `from` is `value`, in proportion between the anchors either side. Null with no anchors. */
+export function between(anchors: Anchor[], from: keyof Anchor, to: keyof Anchor, value: number): number | null {
+	const after = anchors.findIndex((a) => a[from] > value);
+	const last = anchors[anchors.length - 1];
+	if (!last) return null;
+	if (after < 0) return last[to];
+	const b = anchors[after]!;
+	const a = anchors[after - 1] ?? { offset: 0, y: 0 };
+	const span = b[from] - a[from];
+	return a[to] + (span > 0 ? (value - a[from]) / span : 0) * (b[to] - a[to]);
+}

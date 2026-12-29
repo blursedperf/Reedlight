@@ -197,3 +197,28 @@ describe('Word export: files Word opens', () => {
 		expect((await exportDocx('Code: `![[x]]` and [[a link]].\n', DEFAULT_EXPORT)).warnings).toEqual([]);
 	});
 });
+
+describe('numbered lists in Word', () => {
+	it('start from the number written, so one with blank lines between its items counts on', async () => {
+		const { data } = await exportDocx('1. one\n\n2. two\n\n3. three\n\nText.\n\n1. again\n2. more\n', { ...DEFAULT_EXPORT });
+		const zip = await JSZip.loadAsync(data as ArrayBuffer);
+		const body = await zip.file('word/document.xml')!.async('string');
+		const numbering = new DOMParserLite(await zip.file('word/numbering.xml')!.async('string'));
+		const ids = [...body.matchAll(/<w:numId w:val="(\d+)"\/>/g)].map((m) => m[1]!);
+		expect(ids.length).toBe(5);
+		expect(ids.map((id) => numbering.start(id))).toEqual([1, 2, 3, 1, 1]);
+		expect(ids[3]).toBe(ids[4]);
+	});
+});
+
+/** The number a list starts from, as Word reads numbering.xml. */
+class DOMParserLite {
+	constructor(private xml: string) {}
+	start(id: string): number {
+		const num = new RegExp(`<w:num w:numId="${id}"[^>]*>([\\s\\S]*?)</w:num>`).exec(this.xml)![1]!;
+		const override = /<w:startOverride w:val="(\d+)"\/>/.exec(num);
+		if (override) return Number(override[1]);
+		const abstract = /<w:abstractNumId w:val="(\d+)"\/>/.exec(num)![1]!;
+		return Number(new RegExp(`<w:abstractNum w:abstractNumId="${abstract}"[\\s\\S]*?<w:start w:val="(\\d+)"/>`).exec(this.xml)![1]);
+	}
+}

@@ -84,7 +84,20 @@ export function showTabBarMenu(ws: Workspace, tabs: WorkspaceTabs, e: MouseEvent
 	menu.showAtMouseEvent(e);
 }
 
-/** Open a [[link]] from the note at `sourcePath`, creating the note if it does not exist. */
+/** The tab already showing `file`: the one in use if it does, else the one used last. */
+function tabShowing(ws: Workspace, file: TFile): WorkspaceLeaf | null {
+	const showing = (l: WorkspaceLeaf | null) => !!l && !ws.floatingLeaves.has(l) && l.view instanceof FileView && l.view.file === file;
+	if (showing(ws.activeLeaf)) return ws.activeLeaf;
+	let found: WorkspaceLeaf | null = null;
+	ws.iterateAllLeaves((l) => { if (showing(l) && (!found || l.activeTime > found.activeTime)) found = l; });
+	return found;
+}
+
+/**
+ * Open a [[link]] from the note at `sourcePath`, creating the note if it does not exist. Unless `newLeaf` says where,
+ * it goes in the tab already showing the note, or else a new tab (Settings › Files and links, *Open links in a new
+ * tab*); with that off, or one pane at a time, in the tab in use.
+ */
 export async function openLinkText(ws: Workspace, linktext: string, sourcePath: string, newLeaf?: boolean | PaneType, openViewState?: OpenViewState): Promise<void> {
 	const { path, subpath } = parseLinktext(linktext);
 	let file = ws.app.metadataCache.getFirstLinkpathDest(path, sourcePath);
@@ -98,8 +111,11 @@ export async function openLinkText(ws: Workspace, linktext: string, sourcePath: 
 		const name = path.endsWith('.md') ? path : `${path}.md`;
 		file = await ws.app.vault.create(folder.isRoot() || name.includes('/') ? name : `${folder.path}/${name}`, '');
 	}
-	const leaf = ws.getLeaf(newLeaf);
-	await leaf.openFile(file, openViewState);
+	const tabs = !newLeaf && !ws.singlePane && ws.app.config.linksNewTab !== false;
+	const open = tabs ? tabShowing(ws, file) : null;
+	const leaf = open ?? ws.getLeaf(tabs ? 'tab' : newLeaf);
+	if (open) ws.setActiveLeaf(open, { focus: true });
+	else await leaf.openFile(file, openViewState);
 	if (subpath && leaf.view instanceof MarkdownView) leaf.view.scrollToSubpath(subpath);
 }
 

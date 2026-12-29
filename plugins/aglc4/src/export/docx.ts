@@ -123,6 +123,8 @@ class DocxBuilder {
 	}
 	private nextId = 1;
 	private listInstance = 0;
+	/** Numbered lists by the number they start from and how deep they are: Word needs a definition for each. */
+	private listStarts = new Map<string, { level: number; start: number }>();
 	readonly warnings: string[] = [];
 
 	private readonly st: Styles;
@@ -307,6 +309,7 @@ class DocxBuilder {
 				case 'list': {
 					const instance = ++this.listInstance;
 					const level = Math.min(8, Math.round(indent / 720));
+					const reference = b.ordered ? this.orderedList(level, b.start) : '';
 					b.items.forEach((item, n) => {
 						const task = b.tasks?.[n];
 						item.forEach((blk, k) => {
@@ -319,7 +322,7 @@ class DocxBuilder {
 							} else if (k === 0 && blk.t === 'para') {
 								out.push(this.para({
 									children: this.runs(blk.c, {}, inFootnote),
-									...(b.ordered ? { numbering: { reference: 'aglc-ordered', level, instance } } : { bullet: { level } }),
+									...(b.ordered ? { numbering: { reference, level, instance } } : { bullet: { level } }),
 								}));
 							} else {
 								for (const p of this.paragraphs([blk], inFootnote, indent + 720)) out.push(p);
@@ -340,6 +343,13 @@ class DocxBuilder {
 			}
 		}
 		return out;
+	}
+
+	/** The name of the numbering for a list at `level` whose first number is `start`. */
+	private orderedList(level: number, start: number): string {
+		const reference = start === 1 ? 'aglc-ordered' : `aglc-ordered-${level}-${start}`;
+		this.listStarts.set(reference, { level, start });
+		return reference;
 	}
 
 	build(): Document {
@@ -389,16 +399,18 @@ class DocxBuilder {
 				}],
 			},
 			numbering: {
-				config: [{
-					reference: 'aglc-ordered',
+				// Written after the text, so every list's start is known.
+				config: [...this.listStarts].map(([reference, list]) => ({
+					reference,
 					levels: Array.from({ length: 9 }, (_, level) => ({
 						level,
+						start: level === list.level ? list.start : 1,
 						format: [LevelFormat.DECIMAL, LevelFormat.LOWER_LETTER, LevelFormat.LOWER_ROMAN][level % 3]!,
 						text: `%${level + 1}.`,
 						alignment: AlignmentType.START,
 						style: { paragraph: { indent: { left: 720 * (level + 1), hanging: 360 } } },
 					})),
-				}],
+				})),
 			},
 			footnotes: this.footnotes,
 			sections: [{

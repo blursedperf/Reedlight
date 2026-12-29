@@ -1,6 +1,6 @@
 import { type Editor, MarkdownView, ask, type Menu, Notice, Platform, Plugin, type TAbstractFile, TFile } from '@ragstone/api';
 import { analyseDocument } from './aglc/document';
-import { footnoteKeys, remapCrossReferences, scanFootnotes, tidyFootnotes, withoutFootnotes } from './footnotes';
+import { addFootnote, scanFootnotes, withoutFootnotes } from './footnotes';
 import { type AglcHost, buildExtension, refreshEffect } from './editor/extension';
 import { guideExtension } from './editor/guide';
 import type { ExportOptions } from './export/docx';
@@ -85,6 +85,7 @@ export default class Aglc4Plugin extends Plugin {
 		this.registerView(PAGE_PREVIEW_VIEW, (leaf) => new PagePreviewView(leaf, {
 			forPages: (file, markdown) => this.forPages(file, markdown),
 			enabled: (file) => this.enabledFor(file),
+			isFootnotePane: (leaf) => leaf === this.pane.footnotePane,
 			open: (file, offset, inNote) => { void this.pane.openAt(file, offset, inNote); },
 		}));
 		this.addRibbonIcon('files', 'Show or hide AGLC4 page preview', () => { void togglePreview(this); });
@@ -157,30 +158,16 @@ export default class Aglc4Plugin extends Plugin {
 	/** Insert a footnote at the cursor and go to it; returns the editor it is written in. */
 	async insertFootnote(editor: Editor): Promise<Editor | null> {
 		const text = editor.getValue();
-		let at = editor.posToOffset(editor.getCursor());
-		// AGLC4 r 1.1.2: the footnote number follows punctuation.
-		while (at > 0 && /[ \t]/.test(text[at - 1]!)) at--;
-		while (at < text.length && /[.,;:!?’”'"]/.test(text[at]!)) at++;
-
-		const scan = scanFootnotes(text);
-		const used = new Set([...scan.defs.map((d) => d.label), ...scan.refs.map((r) => r.label)]);
-		let temp: string;
-		if (this.settings.renumber) {
-			temp = 'aglc-new';
-			while (used.has(temp)) temp += '-';
-		} else {
-			let n = 1;
-			while (used.has(String(n))) n++;
-			temp = String(n);
+		const added = addFootnote(text, editor.posToOffset(editor.getCursor()), this.settings);
+		if (added === 'in-footnote') {
+			new Notice('The cursor is in a footnote. Put it in the text where the new footnote belongs.');
+			return null;
 		}
-		let next = `${text.slice(0, at)}[^${temp}]${text.slice(at)}`;
-		next = `${next.replace(/\s+$/, '')}\n\n[^${temp}]: \n`;
-		if (this.settings.syncCrossRefs) {
-			next = remapCrossReferences(next, footnoteKeys(scan), footnoteKeys(scanFootnotes(next))).text;
+		if (added === 'open-comment') {
+			new Notice('No footnote was added: the cursor is in code or a comment, or the note has a %% comment that is not closed.');
+			return null;
 		}
-		const tidy = tidyFootnotes(next, { renumber: this.settings.renumber, convertInline: this.settings.convertInline });
-		next = tidy.text;
-		const label = tidy.relabelled.get(temp) ?? temp;
+		const { text: next, label } = added;
 
 		replaceText(editor, next);
 		const def = scanFootnotes(next).defs.find((d) => d.label === label);

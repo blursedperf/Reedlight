@@ -220,7 +220,8 @@ const RULES: LintRule[] = [
 	},
 	{
 		rule: 'ellipsis-space',
-		re: /(?:[\p{L}\p{N}](?<before>…)|…(?<target>)(?=[\p{L}\p{N}]))/gu,
+		// The letter before is only looked at: were it matched, the fix would take it out.
+		re: /(?:(?<=[\p{L}\p{N}])(?<before>…)|…(?<target>)(?=[\p{L}\p{N}]))/gu,
 		severity: 'warning',
 		message: 'Put a space on each side of an ellipsis.',
 		ref: 'r 1.5.3',

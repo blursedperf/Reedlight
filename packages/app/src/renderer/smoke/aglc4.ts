@@ -252,6 +252,41 @@ export async function aglc4Checks(app: App, check: CheckFn, notices: string[]): 
 		const ok = await until(() => document.querySelectorAll('.aglc-pv-page').length > 1, 15000);
 		return ok || document.querySelector('.aglc-pv-info')?.textContent || 'no preview';
 	});
+	await check('AGLC4: the pages and the note scroll together, whichever is scrolled by hand; scrolling by the app leads neither', async () => {
+		const main = workspace.getLeavesOfType('markdown').find((l) => (l.view as MarkdownView).file?.basename === 'AGLC4 example essay');
+		if (!main) return 'no essay open';
+		const note = (main.view as MarkdownView).editor.cm.scrollDOM;
+		const pages = document.querySelector<HTMLElement>('.aglc-pv-scroller')!;
+		const wheel = (el: HTMLElement) => el.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: 10 }));
+		const problems: string[] = [];
+		note.scrollTop = 0;
+		pages.scrollTop = 0;
+		await sleep(400);
+		note.scrollTop = 500;
+		await sleep(150);
+		if (pages.scrollTop !== 0) problems.push(`the pages moved to ${pages.scrollTop} without a hand on the note`);
+		wheel(note);
+		note.scrollTop = 700;
+		if (!await until(() => pages.scrollTop > 100, 1000)) problems.push(`the pages stayed at ${pages.scrollTop}`);
+		const first = pages.scrollTop;
+		await sleep(400);
+		if (Math.abs(note.scrollTop - 700) > 1) problems.push(`the note was moved back to ${note.scrollTop}`);
+		// Back the other way: the same place in the pages is the same place in the note.
+		note.scrollTop = 0;
+		await sleep(100);
+		pages.scrollTop = first - 40;
+		await sleep(400);
+		if (note.scrollTop !== 0) problems.push('the note moved without a hand on the pages');
+		wheel(pages);
+		pages.scrollTop = first;
+		if (!await until(() => Math.abs(note.scrollTop - 700) < 60, 1000)) problems.push(`the note is at ${note.scrollTop}, not about 700`);
+		await sleep(300);
+		wheel(pages);
+		pages.scrollTop = 0;
+		if (!await until(() => note.scrollTop === 0, 1000)) problems.push(`at the top of the pages the note is at ${note.scrollTop}`);
+		await sleep(300);
+		return problems.length === 0 || problems.join('; ');
+	});
 	await check('AGLC4: the page preview follows the cursor, a click goes to the note, and the command hides it', async () => {
 		const main = workspace.getLeavesOfType('markdown').find((l) => (l.view as MarkdownView).file?.basename === 'AGLC4 example essay');
 		if (!main) return 'no essay open';

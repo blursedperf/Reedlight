@@ -11,6 +11,7 @@ import { isImage } from './attachments';
 import { createPlayer, isMedia, timeFromSubpath } from './media';
 import { codeBlockProcessor, embedCreator } from './code-blocks';
 import { setIcon } from './icons';
+import { parseCallout } from './callouts';
 import { createTaskBox, taskState } from './task-states';
 
 export interface MarkdownPostProcessorContext {
@@ -69,6 +70,38 @@ function wikilinks(md: MarkdownItInstance) {
 	};
 }
 
+/** Callouts ("> [!tip] Title"): the quote in its kind's colour, its first line a heading. */
+export function callouts(md: MarkdownItInstance) {
+	md.core.ruler.after('block', 'callouts', (state) => {
+		const out: Token[] = [];
+		state.tokens.forEach((token, i) => {
+			const quote = state.tokens[i - 2];
+			const found = token.type === 'inline' && state.tokens[i - 1]?.type === 'paragraph_open' && quote?.type === 'blockquote_open' ? parseCallout(token.content.split('\n', 1)[0]!) : null;
+			if (!found) { out.push(token); return; }
+			quote!.attrJoin('class', `callout mod-${found.kind}`);
+			const [first = '', ...rest] = token.content.slice(found.length).split('\n');
+			// "[!tip]" alone on its line takes the line break with it, so what follows is the text and not a title.
+			const bare = /^\[![\w-]+\][-+]?[ \t]*(?:\n|$)/.test(token.content);
+			const title = bare ? '' : first;
+			const body = bare ? token.content.split('\n').slice(1).join('\n') : rest.join('\n');
+			state.tokens[i - 1]!.attrJoin('class', 'callout-title');
+			token.content = title.trim() || found.name;
+			out.push(token);
+			if (!body.trim()) return;
+			const close = new state.Token('paragraph_close', 'p', -1);
+			const open = new state.Token('paragraph_open', 'p', 1);
+			const text = new state.Token('inline', '', 0);
+			close.block = open.block = text.block = true;
+			text.content = body;
+			text.map = token.map;
+			text.level = token.level;
+			text.children = [];
+			out.push(close, open, text);
+		});
+		state.tokens = out;
+	});
+}
+
 let parser: MarkdownItInstance | null = null;
 
 function getParser(): MarkdownItInstance {
@@ -79,6 +112,7 @@ function getParser(): MarkdownItInstance {
 		parser.renderer.rules.footnote_caption = (tokens, idx) => String((tokens[idx]!.meta as { id: number }).id + 1);
 		parser.use(setextMinPlugin);
 		parser.use(wikilinks);
+		parser.use(callouts);
 		parser.enable(['table', 'strikethrough']);
 		// Allow explicit <br> line breaks (e.g. inside Markdown table cells) without enabling arbitrary HTML.
 		parser.inline.ruler.before('text', 'br_tag', (state: StateInline, silent: boolean) => {

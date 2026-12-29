@@ -362,6 +362,30 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('links: a note opens in a new tab, or the tab already showing it; with the setting off, in the tab in use', async () => {
+		const problems: string[] = [];
+		await single();
+		await workspace.getLeaf(false).openFile(essay);
+		const tabs = workspace.rootTabs()[0]!;
+		const from = workspace.activeLeaf!;
+		const count = tabs.children.length;
+		await workspace.openLinkText('Welcome', essay.path);
+		if (tabs.children.length !== count + 1 || workspace.activeLeaf === from) problems.push('the first link did not open a tab');
+		const opened = workspace.activeLeaf!;
+		workspace.setActiveLeaf(from, { focus: true });
+		await workspace.openLinkText('Welcome', essay.path);
+		if (tabs.children.length !== count + 1 || workspace.activeLeaf !== opened) problems.push('the second did not go to that tab');
+		opened.detach();
+		await sleep(80);
+		workspace.setActiveLeaf(from, { focus: true });
+		await app.setConfig('linksNewTab', false);
+		await workspace.openLinkText('Welcome', essay.path);
+		if (tabs.children.length !== count || workspace.getActiveFile()?.path !== 'Welcome.md') problems.push('with the setting off it did not use the same tab');
+		await app.setConfig('linksNewTab', true);
+		await workspace.getLeaf(false).openFile(essay);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('new tab: its choices are a row under the tabs, the keyboard on the first; ← → move round them, ↑ to the tab', async () => {
 		const problems: string[] = [];
 		await single();
@@ -373,7 +397,10 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		const buttons = [...leaf.containerEl.querySelectorAll<HTMLButtonElement>('.view-header .view-toolbar button.empty-state-action')];
 		const names = buttons.map((b) => b.querySelector('.toolbar-button-label')?.textContent).join(', ');
 		if (leaf.view.getViewType() !== 'empty') problems.push(`the new tab is ${leaf.view.getViewType()}`);
-		if (names !== 'New note, Go to file, Open the Jetty, Close') problems.push(`its row is: ${names}`);
+		const has = (id: string) => !!app.commands.findCommand(id);
+		const expected = ['New note', has('database:new') && 'New database', has('daily-planner:open-today') && 'Today', has('daily-planner:open-planner') && 'Planner', has('tasks:open-tab') && 'Tasks', 'Go to file', 'Open the Jetty', 'Close'].filter(Boolean);
+		const last = expected.length - 1;
+		if (names !== expected.join(', ')) problems.push(`its row is: ${names}`);
 		const tops = new Set(buttons.map((b) => Math.round(b.getBoundingClientRect().top)));
 		if (tops.size !== 1) problems.push('its choices are not in one row');
 		if (document.activeElement !== buttons[0]) problems.push(`the keyboard is on ${document.activeElement?.className}, not New note`);
@@ -383,14 +410,14 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		const above = leaf.tabHeaderEl.getBoundingClientRect().top - strip.top;
 		if (Math.abs(below - above) > 1) problems.push(`its buttons are ${below}px below the tab bar, the tabs ${above}px below its top`);
 		press('ArrowRight');
-		if (document.activeElement !== buttons[1]) problems.push('→ did not move to Go to file');
+		if (document.activeElement !== buttons[1]) problems.push('→ did not move to the second');
 		press('ArrowLeft');
 		press('ArrowLeft');
-		if (document.activeElement !== buttons[3]) problems.push('← from the first did not go round to Close');
+		if (document.activeElement !== buttons[last]) problems.push('← from the first did not go round to Close');
 		press('ArrowUp');
 		if (document.activeElement !== leaf.tabHeaderEl) problems.push('↑ did not go to the tab');
 		const count = tabs.children.length;
-		buttons[3]!.click();
+		buttons[last]!.click();
 		await sleep(80);
 		if (tabs.children.length !== count - 1) problems.push('Close did not close the tab');
 		return problems.length === 0 || problems.join('; ');
