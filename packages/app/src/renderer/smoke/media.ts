@@ -351,6 +351,45 @@ export async function mediaChecks(app: App, check: CheckFn): Promise<void> {
 		await vault.delete(pdf);
 		return problems.length === 0 || problems.join('; ');
 	});
+	await check('a hostile note and SVG picture run nothing, ask for nothing outside, and leave the app working', async () => {
+		const problems: string[] = [];
+		const w = window as unknown as { __hostile?: string };
+		delete w.__hostile;
+		const refused: string[] = [];
+		const onRefused = (e: SecurityPolicyViolationEvent) => { refused.push(`${e.effectiveDirective} ${e.blockedURI}`); };
+		document.addEventListener('securitypolicyviolation', onRefused);
+		const run = (from: string) => `window.__hostile='${from}'`;
+		const svg = await vault.create('Hostile.svg', `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="40" height="20" onload="top.__hostile='svg onload'"><script>top.__hostile='svg script'</script><image xlink:href="https://example.com/svg.png" width="9" height="9"/><foreignObject width="9" height="9"><iframe xmlns="http://www.w3.org/1999/xhtml" src="https://example.com/"></iframe></foreignObject><rect width="40" height="20"/></svg>`);
+		const text = [
+			'![[Hostile.svg]]', `<script>${run('script')}</script>`, `<img src="x" onerror="${run('onerror')}">`, `<svg onload="${run('inline svg')}"></svg>`,
+			'<iframe src="https://example.com/"></iframe>', `[click](javascript:${run('link')})`, `[click](<java\tscript:${run('tab link')}>)`, `![[x" onerror="${run('embed')}]]`,
+			`[[a" onclick="${run('wikilink')}|b]]`, `| a |\n|---|\n| <img src=x onerror=${run('table')}> |`, `==<img src=x onerror=${run('mark')}>==`, '![[Hostile note]]',
+			`${'>'.repeat(3000)} deep`, '['.repeat(20_000), 'The end.',
+			// Last: reading view leaves out what comes after a list this deep.
+			`${'- '.repeat(3000)}deep`,
+		].join('\n\n');
+		const note = await vault.create('Hostile note.md', `---\ntitle: "<img src=x onerror=${run('property')}>"\n---\n\n${text}\n`);
+		await workspace.getLeaf(false).openFile(note);
+		const view = workspace.getActiveViewOfType(MarkdownView)!;
+		if (!(await until(() => { const i = view.contentEl.querySelector<HTMLImageElement>('.cm-image-embed img'); return !!i && i.complete && i.naturalWidth === 40; }, 5000))) problems.push('the SVG is not shown as a picture');
+		await view.setMode('preview');
+		const reading = view.contentEl.querySelector<HTMLElement>('.markdown-reading-view')!;
+		if (!(await until(() => !!reading.textContent?.includes('The end.'), 8000))) problems.push('the note is not shown in reading view');
+		for (const el of view.contentEl.querySelectorAll('*')) {
+			if (/^(script|iframe|object|embed|foreignobject)$/i.test(el.tagName)) problems.push(`<${el.tagName}> in the note`);
+			for (const a of el.attributes) if (/^on/i.test(a.name) || (/^(href|src)$/i.test(a.name) && /^[\s\x00-\x20]*java\s*script:/i.test(a.value))) problems.push(`${a.name}="${a.value}" in the note`);
+		}
+		await sleep(200);
+		if (w.__hostile) problems.push(`ran: ${w.__hostile}`);
+		if (refused.length) problems.push(`asked for: ${refused.join(', ')}`);
+		document.removeEventListener('securitypolicyviolation', onRefused);
+		await view.setMode('source');
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		if (!view.editor.getValue()) problems.push('Welcome does not open after it');
+		await vault.delete(note);
+		await vault.delete(svg);
+		return problems.length === 0 || problems.join('; ');
+	});
 	await check('segments: one choice of several; ← → and Home/End choose and move, one Tab stop on the chosen one', async () => {
 		const host = document.body.createDiv();
 		const chosen: string[] = [];

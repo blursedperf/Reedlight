@@ -15,6 +15,8 @@
 - **Word documents are checked before they are imported.** One that is damaged, or built to fill the computer's memory, is
   refused with a message. Both citation plugins now read Word files the same way.
   For plugins: `readWordPackage` and `parseWordXml` open a `.docx` file with these limits (`WORD_LIMITS`).
+- **A note made to be slow no longer holds up opening a trove.** Text such as thousands of open brackets in a row could
+  freeze Reedlight for minutes each time.
 - **A tab closed while its file is still opening stays closed.** It used to become the active one, which on iPhone left the
   note blank.
 
