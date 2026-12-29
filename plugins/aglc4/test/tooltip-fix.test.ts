@@ -33,6 +33,8 @@ describe('Styles in the editor', () => {
 	const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
 	it.each([
 		...['', '-item', '-head', '-severity', '-ref', '-rule', '-actions'].map((part) => `aglc-tooltip${part}`),
+		...['', '-head', '-aim', '-nav', '-btn', '-count', '-other', '-sentences', '-sentence', '-more', '-role'].map((part) => `aglc-guide${part}`),
+		'aglc-heading-num',
 	])('has %s', (cls) => {
 		expect(css).toMatch(new RegExp(`\\.${cls}(?![\\w-])[^{}]*\\{`));
 	});

@@ -28,6 +28,104 @@
 	background-size: 4px 3px;
 }
 
+/* Paragraph guide, shown above the paragraph being written; never part of the note */
+.aglc-guide {
+	/* No margins: the editor does not count them in a block's height, so clicks would land on the wrong line. */
+	padding: 0.5em 0.7em;
+	border-left: 2px solid var(--rs-blue);
+	color: var(--rs-text-faint);
+	font-size: var(--font-ui-small);
+	line-height: 1.4;
+	user-select: none;
+	cursor: default;
+}
+
+.aglc-guide-head {
+	display: flex;
+	align-items: baseline;
+	gap: 0.6em;
+}
+
+.aglc-guide-aim {
+	color: var(--rs-text-muted);
+	font-weight: var(--font-semibold);
+}
+
+.aglc-guide-nav {
+	margin-left: auto;
+	white-space: nowrap;
+}
+
+.aglc-guide-btn {
+	display: inline-block;
+	padding: 0 0.35em;
+	border-radius: var(--radius-s);
+	color: var(--rs-text-faint);
+	cursor: pointer;
+}
+
+.aglc-guide-btn:hover {
+	color: var(--rs-blue-text);
+	background-color: var(--rs-hover);
+}
+
+.aglc-guide-count {
+	font-size: 0.9em;
+	color: var(--rs-text-faint);
+	margin: 0 0.2em;
+}
+
+.aglc-guide-other {
+	margin-left: 0.3em;
+}
+
+.aglc-guide-sentences li:not(.is-current) .aglc-guide-sentence {
+	cursor: pointer;
+}
+
+.aglc-guide-sentences li:not(.is-current) .aglc-guide-sentence:hover {
+	color: var(--rs-text-muted);
+}
+
+.aglc-guide .is-alternative .aglc-guide-sentence {
+	color: var(--rs-blue-text);
+}
+
+.aglc-guide-more {
+	margin: 0.2em 0 0 1.6em;
+	color: var(--rs-text-muted);
+}
+
+.aglc-guide-sentences {
+	margin: 0.2em 0 0;
+	padding-left: 1.6em;
+}
+
+.aglc-guide-sentences li {
+	margin: 0.05em 0;
+}
+
+.aglc-guide-sentences li.is-current {
+	color: var(--rs-fg);
+}
+
+.aglc-guide-sentences li.is-current::marker {
+	color: var(--rs-blue-text);
+}
+
+.aglc-guide-role {
+	font-style: italic;
+}
+
+/* AGLC4 heading numbers, shown before headings in the editor */
+.aglc-heading-num {
+	color: var(--rs-text-faint);
+	font-weight: normal;
+	font-style: normal;
+	margin-right: 0.6em;
+	user-select: none;
+}
+
 /* List rows (problems, versions, prompt sets) */
 .aglc-suggestion-top {
 	display: flex;
