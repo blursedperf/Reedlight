@@ -4,8 +4,8 @@ import type { Palette } from './palettes';
 const DOOM = 'From the DoomEsque theme.';
 
 const ABOUT: Record<string, string> = {
-	'ragstone-dark': 'Ragstone\'s own, the default: dark slate with pale stone text and a light moss accent.',
-	'ragstone-light': 'Ragstone\'s own, the default: pale limestone with soft black text and a moss green accent.',
+	'ragstone-dark': 'Ragstone\'s own, the default: deep slate with near-white text at high contrast and a light moss accent.',
+	'ragstone-light': 'Ragstone\'s own, the default: near-white limestone with black text at high contrast and a deep moss green accent.',
 	'plain-dark': 'Ragstone\'s own: very dark grey with light text at high contrast and a green accent.',
 	'plain-light': 'Ragstone\'s own: white with dark text at high contrast, very light chrome and a green accent.',
 	'reeds-night': 'Deep blue water by night, with a timber Jetty.',
