@@ -6,6 +6,8 @@
 
 - **The installers now carry Electron 45.8.2.** Since 2.12.1 they were meant to, but were still packaged with 45.7.0, so
   they missed the security fixes that version announced. A test now keeps the two the same.
+- **An old copy says so.** Reedlight never goes online, so it can't tell you about a new version. On a computer, a copy
+  more than 45 days old now says when it starts, and under Settings › About, that a newer one may have security fixes.
 
 ## v2.13.1
 

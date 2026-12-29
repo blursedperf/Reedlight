@@ -17,7 +17,7 @@ import * as lezerMarkdown from '@lezer/markdown';
 import { App, applyHostPlatform, getHost, setIcon, setIconPack } from '@reedlight/api';
 import { watchLayout } from './layout-mode';
 import { registerCore } from './core';
-import { showLaunchNotes } from './whats-new';
+import { showLaunchNotes, showOldVersion } from './whats-new';
 import { registerBundledIconPacks } from './icon-packs';
 import { LAYOUTS, createFromTemplate, loadTemplates } from './troves';
 import { describeTemplate } from './jetty/planks-model';
@@ -166,6 +166,7 @@ async function start() {
 	} else {
 		// The first launch after the app was replaced by a newer (or older) copy.
 		showLaunchNotes(app);
+		showOldVersion(app);
 	}
 }
 

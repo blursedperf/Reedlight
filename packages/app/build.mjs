@@ -15,6 +15,7 @@
  */
 import esbuild from 'esbuild';
 import { buildExample } from './example/build.mjs';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -82,6 +83,22 @@ const changelog = bundledText('changelog', 'CHANGELOG.md');
 const privacy = bundledText('privacy', 'site', 'privacy.md');
 
 /**
+ * When this version was made, for the note about an old copy (app-age.ts): the date of the commit it is built from, so
+ * building it again gives the same app. Outside a git checkout, now.
+ */
+const buildDate = {
+	name: 'build-date',
+	setup(build) {
+		build.onResolve({ filter: /^virtual:build-date$/ }, () => ({ path: 'build-date', namespace: 'build-date' }));
+		build.onLoad({ filter: /.*/, namespace: 'build-date' }, () => {
+			let date;
+			try { date = execFileSync('git', ['log', '-1', '--format=%cI'], { cwd: here, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { /* not a checkout */ }
+			return { contents: date || new Date().toISOString(), loader: 'text' };
+		});
+	},
+};
+
+/**
  * Build the app into `dist`. `target` is the browser the renderer runs in; `electron` adds the main process and
  * preload; `boot` is a module the page loads instead of renderer.js (it imports renderer.js itself).
  */
@@ -109,7 +126,7 @@ export async function buildApp({ dist = join(here, 'dist'), target = 'chrome130'
 			platform: 'browser',
 			format: 'esm',
 			target,
-			plugins: [phosphorIcons, changelog, privacy],
+			plugins: [phosphorIcons, changelog, privacy, buildDate],
 		}),
 		// The PDF engine: pdf.js in a module of its own, loaded the first time a PDF opens (pdf/view.ts).
 		esbuild.build({ ...common, entryPoints: [join(here, 'src/renderer/pdf/engine.ts')], outfile: join(rendererOut, 'pdf', 'engine.js'), platform: 'browser', format: 'esm', target }),

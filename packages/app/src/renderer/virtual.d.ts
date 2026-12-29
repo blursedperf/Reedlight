@@ -16,6 +16,12 @@ declare module 'virtual:privacy' {
 	export default text;
 }
 
+declare module 'virtual:build-date' {
+	/** The date of the commit this version is built from (ISO), written at build time. */
+	const text: string;
+	export default text;
+}
+
 declare module 'pdfjs-dist/build/pdf.worker.mjs' {
 	/** pdf.js's parser, run on the page's own thread (see pdf/engine.ts). */
 	export const WorkerMessageHandler: unknown;
