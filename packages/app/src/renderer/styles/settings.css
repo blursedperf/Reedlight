@@ -96,7 +96,8 @@ input.settings-search { margin: var(--space-2) var(--space-2) 0; }
 	height: 20px;
 	flex-shrink: 0;
 	border-radius: 999px;
-	background: var(--rs-base3);
+	background: var(--rs-base4);
+	box-shadow: var(--rs-shadow-sunken);
 	cursor: var(--cursor);
 	outline: none;
 }

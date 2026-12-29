@@ -326,7 +326,7 @@
 	border: var(--border-width) solid var(--rs-border-subtle);
 	border-radius: var(--radius-s);
 	background: var(--rs-bg);
-	box-shadow: none;
+	box-shadow: var(--button-depth, var(--rs-shadow-raised));
 	font: inherit;
 	font-size: var(--text-sm);
 	color: var(--rs-fg);
@@ -482,7 +482,7 @@
 	border: var(--border-width) solid var(--rs-line);
 	border-radius: var(--radius-s);
 	background: var(--rs-bg);
-	box-shadow: none;
+	box-shadow: var(--rs-shadow-sunken);
 	font: inherit;
 	font-size: var(--text-sm);
 	color: var(--rs-fg);
@@ -495,7 +495,7 @@
 .dp-view .dp-input:focus {
 	outline: none;
 	border-color: var(--rs-border-strong);
-	box-shadow: none;
+	box-shadow: var(--rs-shadow-sunken);
 }
 
 .dp-input-grow {

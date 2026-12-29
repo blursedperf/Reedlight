@@ -16,7 +16,7 @@
 	/* A palette can colour the button (Ragstone's is timber). */
 	font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--rs-jetty-button-fg, var(--text-muted));
 	background: var(--rs-jetty-button, var(--rs-bg)); border: var(--border-width) solid var(--rs-jetty-button-line, var(--rs-line));
-	box-shadow: none; cursor: var(--cursor);
+	cursor: var(--cursor);
 }
 .jetty-handle-button:hover, .jetty-handle-button:focus-visible {
 	/* A coloured button keeps its colour, a shade lighter (the shared button hover is the chrome's, pale on timber). */
@@ -131,8 +131,11 @@ body.theme-light:not(.light-chrome) .tooltip {
 	--text-highlight-bg: #3d3518;
 	--table-accent: var(--interactive-accent);
 	--table-hover: rgba(34, 211, 238, 0.08);
-	--rs-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55), 0 2px 6px -1px rgba(0, 0, 0, 0.35);
-	--rs-shadow-sm: 0 3px 8px -2px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.25);
+	--rs-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.75), 0 3px 8px -1px rgba(0, 0, 0, 0.5);
+	--rs-shadow-sm: 0 4px 10px -2px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.45);
+	--rs-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+	--rs-shadow-sunken: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+	--rs-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.5), 0 4px 10px -4px rgba(0, 0, 0, 0.45);
 	--shadow-s: var(--rs-shadow-sm);
 	--shadow-l: var(--rs-shadow);
 	--color-red: var(--rs-red); --color-orange: var(--rs-orange); --color-yellow: var(--rs-yellow);
@@ -152,7 +155,10 @@ body.plain-headings.theme-light:not(.light-chrome) :is(.jetty, .jetty-sidebar-ra
    themes/manager.ts; tokens.css works out the shared variables there). */
 body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
 	color-scheme: light;
-	--rs-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55), 0 2px 6px -1px rgba(0, 0, 0, 0.35);
+	--rs-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.75), 0 3px 8px -1px rgba(0, 0, 0, 0.5);
+	--rs-shadow-raised: 0 1px 2px rgba(11, 19, 25, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+	--rs-shadow-sunken: inset 0 1px 2px rgba(11, 19, 25, 0.13);
+	--rs-shadow-card: 0 1px 2px rgba(11, 19, 25, 0.1), 0 4px 10px -4px rgba(11, 19, 25, 0.16);
 	color: var(--text-normal);
 }
 .jetty[hidden] { display: none; }
@@ -698,8 +704,8 @@ textarea.inline-title:focus { border-bottom-color: var(--rs-blue); box-shadow: n
 .cm-table-widget :is(td, th).is-selected { background: var(--rs-text-selection); }
 .cm-table-widget.has-cell-range { user-select: none; }
 .cm-table-widget.has-cell-range ::selection { background: transparent; }
-.cm-table-keys { position: absolute; top: 0; left: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; resize: none; pointer-events: none; }
-.cm-table-add { position: absolute; display: flex; align-items: center; justify-content: center; padding: 0; border: var(--border-width) solid transparent; border-radius: var(--radius-m); background: none; color: var(--text-faint); cursor: var(--cursor); opacity: 0; }
+.cm-table-keys { position: absolute; top: 0; left: 0; width: 1px; height: 1px; padding: 0; border: 0; box-shadow: none; opacity: 0; resize: none; pointer-events: none; }
+.cm-table-add { position: absolute; display: flex; align-items: center; justify-content: center; padding: 0; border: var(--border-width) solid transparent; border-radius: var(--radius-m); background: none; box-shadow: none; color: var(--text-faint); cursor: var(--cursor); opacity: 0; }
 .cm-table-widget:is(:hover, .is-editing) .cm-table-add, .is-touch .cm-table-widget .cm-table-add { opacity: 0.5; }
 .cm-table-widget .cm-table-add:is(:hover, :focus-visible) { opacity: 1; color: var(--text-accent); border-color: var(--rs-border-subtle); background: var(--rs-base1); }
 .cm-table-add-column { top: 0; right: 0; bottom: var(--space-6); width: var(--space-4); }

@@ -547,7 +547,7 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 					if (lost.length) problems.push(`in view ${m.toUpperCase()} the arrows cannot reach: ${lost.slice(0, 5).join(', ')}`);
 				}
 				await key('d', root);
-				// Its text fields: the note's background, no accent or ring when typed in.
+				// Its text fields: the note's background, set in as every field is, no accent or ring when typed in.
 				const field = scope.querySelector<HTMLInputElement>('.dp-input-grow');
 				if (field) {
 					const probe = root.createDiv();
@@ -556,10 +556,11 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 					probe.style.color = 'var(--rs-blue)';
 					const accent = getComputedStyle(probe).color;
 					probe.remove();
+					const atRest = getComputedStyle(field).boxShadow;
 					field.focus();
 					const fs = getComputedStyle(field);
 					if (fs.backgroundColor !== page) problems.push(`a text field is ${fs.backgroundColor}, not the page's ${page}`);
-					if (fs.boxShadow !== 'none' || fs.borderTopColor === accent) problems.push(`a text field typed in is highlighted (${fs.borderTopColor}, ${fs.boxShadow})`);
+					if (fs.boxShadow !== atRest || fs.borderTopColor === accent) problems.push(`a text field typed in is highlighted (${fs.borderTopColor}, ${fs.boxShadow})`);
 				}
 				root.focus();
 				await key('ArrowDown', root);

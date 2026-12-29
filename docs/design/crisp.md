@@ -15,6 +15,21 @@ palettes all follow them. The values come from the palette's note background (`r
 | `--rs-hairline` | Minor separators: between tabs, menu dividers, table cell grids | 1.9:1 against `rs-bg` |
 | `--rs-chrome-hover` | Pointing at something on the chrome | `rs-chrome` 14% toward `rs-fg` (CSS) |
 
+**Depth** (2026-12-30) says what a thing is for. Each mode has its own values in `tokens.css`, and `jetty.css` has them for
+the Jetty and popups when those are the other way round:
+
+| Token | What | Used by |
+|---|---|---|
+| `--rs-shadow-raised` | A short shadow and a light top edge | Things you press: buttons, drop-downs, the Jetty button, the chosen part of a segmented switch |
+| `--rs-shadow-sunken` | A shadow inside the top edge | Things you type in or slide: text fields, switches, the track of a segmented switch, a button while it is pressed |
+| `--rs-shadow-card` | A soft shadow just below | Boxes in a page: the properties table, a database's table |
+| `--rs-shadow-sm` | A short, clear shadow | Cards that move or float a little: board cards, the planner's days, PDF pages, tooltips |
+| `--rs-shadow` | A deep shadow | What lies over everything: the Jetty, dialogs, menus |
+
+Rows, tabs that are not shown and icon buttons stay flat (`box-shadow: none`), and so does the text of a note. Shadows add
+to the lines and never replace them: every edge still has its line, so nothing depends on seeing a shadow. A key has a
+thicker foot, as a real one does.
+
 Text on them: muted text 7:1 on the note and popups and 6:1 on the chrome; faint text 4.5:1 everywhere
 (`CONTRAST_PAIRS`). The stylesheet's own Crisp defaults (`tokens.css`) and the dark Jetty and dialogs in light mode
 (`jetty.css`) carry the values the rules give; a unit test keeps `tokens.css` in step.
@@ -42,5 +57,6 @@ previews is exempt.
   have a firm line and a short shadow.
 - **Jetty and popups**: firm frame (`--rs-line`), small corners, short shadow; the Jetty's plank rows are connected tabs.
 - **Settings**: page list and title bar in the chrome, firm lines between rows, the current page marked by an accent bar.
-- **Controls**: buttons and menus filled with the chrome and framed by `--rs-line`; text fields a half step in.
+- **Controls**: buttons and menus filled with the chrome, framed by `--rs-line` and raised; text fields a half step in and
+  sunken.
 - **Icons**: heavier than drawn (`--icon-stroke` for Lucide, `--icon-fill-boost` for Phosphor's lighter weights).
