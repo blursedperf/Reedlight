@@ -43,7 +43,7 @@ git push -u origin my-change
 gh workflow run ci.yml --ref my-change        # tests and screenshots on GitHub
 gh workflow run release.yml --ref my-change   # installers; without a tag nothing is published
 gh run list --workflow release.yml --limit 1  # its id; watch it with: gh run watch <id>
-gh run download <id> -n ragstone-macos -D ~/Downloads/ragstone-test   # Linux: ragstone-linux-x64 or ragstone-linux-arm64
+gh run download <id> -n rs-macos -D ~/Downloads/ragstone-test   # or rs-windows, rs-linux-x64, rs-linux-arm64
 ```
 
 Open the `.dmg` from `~/Downloads/ragstone-test` and drag Ragstone to Applications as usual. It replaces the
