@@ -118,6 +118,8 @@
 	--tab-fill: var(--rs-bg);
 	background: var(--tab-fill); border: var(--border-width) solid var(--tab-line); border-bottom: none;
 	border-radius: var(--tab-radius) var(--tab-radius) 0 0;
+	/* It stands in front of the strip. */
+	box-shadow: 0 -1px 4px -1px var(--tab-shadow, rgba(0, 0, 0, 0.18));
 }
 .is-active > .tab-frame { display: block; }
 /* Its feet: at each bottom corner, a curve of the same radius as its top corners, turned the other way, so the tab
@@ -257,14 +259,17 @@ body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-con
 .segments {
 	display: inline-flex; align-items: stretch; gap: 2px; height: var(--toolbar-h, var(--control-h)); padding: 2px;
 	background: var(--rs-chrome); border: var(--border-width) solid var(--rs-line); border-radius: var(--radius-m);
+	box-shadow: var(--rs-shadow-sunken);
 }
 .segments > .segment, .view-toolbar .segments > .segment {
 	height: auto; gap: var(--space-1); padding: 0 var(--space-2); font-size: var(--text-sm); color: var(--text-muted);
 	background: transparent; border: var(--border-width) solid transparent; border-radius: var(--radius-s);
+	box-shadow: none;
 }
 .segments > .segment:hover { color: var(--text-normal); background: var(--rs-chrome-hover); border-color: transparent; }
 .segments > .segment.is-active, .view-toolbar .segments > .segment.is-active {
 	color: var(--rs-blue-text); font-weight: var(--font-medium); background: var(--rs-blue-wash); border-color: var(--rs-blue-line);
+	box-shadow: var(--rs-shadow-raised);
 }
 .segment-icon { display: flex; }
 .segment-icon .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }

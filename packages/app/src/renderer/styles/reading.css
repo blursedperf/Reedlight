@@ -62,6 +62,7 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 	font-family: var(--font-chrome); font-size: var(--text-sm); line-height: 1.2; font-variant-numeric: tabular-nums;
 	background: var(--background-primary);
 	border: var(--border-width) solid var(--rs-border-subtle); border-radius: var(--radius-m);
+	box-shadow: var(--rs-shadow-card);
 }
 .metadata-header {
 	display: flex; align-items: center; justify-content: space-between; gap: var(--space-1);

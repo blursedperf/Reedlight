@@ -133,8 +133,12 @@ body.theme-dark {
 	--rs-text-muted: #cbd7e0; --rs-text-faint: #8a9ba8; --rs-hairline: #42474c; --rs-border-subtle: #5f6469;
 	--rs-chrome: #142628; --rs-line: #5f6469;
 	--rs-border-strong: #6f8294; --rs-comment: #8fa1af; --rs-on-accent: #061a18; --rs-highlight-bg: #3d3518;
-	--rs-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55), 0 2px 6px -1px rgba(0, 0, 0, 0.35);
-	--rs-shadow-sm: 0 3px 8px -2px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.25);
+	/* Depth, by what it is for (docs/design/crisp.md): popups, things that float, then controls, fields and cards. */
+	--rs-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.75), 0 3px 8px -1px rgba(0, 0, 0, 0.5);
+	--rs-shadow-sm: 0 4px 10px -2px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.45);
+	--rs-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+	--rs-shadow-sunken: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+	--rs-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.5), 0 4px 10px -4px rgba(0, 0, 0, 0.45);
 	--rs-scrim: rgba(4, 10, 14, 0.52);
 	--rs-stack-shadow: -2px 0 6px -1px rgba(0, 0, 0, 0.4);
 }
@@ -155,8 +159,11 @@ body.theme-light {
 	--rs-text-muted: #2c3b45; --rs-text-faint: #4c5e68; --rs-hairline: #b8bbbc; --rs-border-subtle: #919597;
 	--rs-chrome: #e7eeee; --rs-line: #919597;
 	--rs-border-strong: #4c5e68; --rs-comment: #4c5e68; --rs-on-accent: #ffffff; --rs-highlight-bg: #fef08a;
-	--rs-shadow: 0 8px 20px -6px rgba(11, 19, 25, 0.18), 0 2px 6px -1px rgba(11, 19, 25, 0.08);
-	--rs-shadow-sm: 0 3px 8px -2px rgba(11, 19, 25, 0.12), 0 1px 2px rgba(11, 19, 25, 0.06);
+	--rs-shadow: 0 14px 34px -8px rgba(11, 19, 25, 0.32), 0 3px 8px -1px rgba(11, 19, 25, 0.16);
+	--rs-shadow-sm: 0 4px 10px -2px rgba(11, 19, 25, 0.18), 0 1px 2px rgba(11, 19, 25, 0.12);
+	--rs-shadow-raised: 0 1px 2px rgba(11, 19, 25, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+	--rs-shadow-sunken: inset 0 1px 2px rgba(11, 19, 25, 0.13);
+	--rs-shadow-card: 0 1px 2px rgba(11, 19, 25, 0.1), 0 4px 10px -4px rgba(11, 19, 25, 0.16);
 	--rs-scrim: rgba(11, 25, 29, 0.22);
 	--rs-stack-shadow: -2px 0 6px -1px rgba(11, 19, 25, 0.12);
 }

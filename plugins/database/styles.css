@@ -30,7 +30,7 @@
 .database-filter-lead { flex-shrink: 0; width: 4.5em; color: var(--rs-text-muted); }
 .database-filter :is(select, input) {
 	height: auto; min-height: 0; padding: 2px var(--space-2); border: var(--border-width) solid var(--rs-border-subtle);
-	border-radius: var(--radius-s); background-color: var(--rs-bg); box-shadow: none; font: inherit; color: var(--rs-fg);
+	border-radius: var(--radius-s); background-color: var(--rs-bg); font: inherit; color: var(--rs-fg);
 }
 .database-filter select { padding-right: var(--space-6); background-position: calc(100% - 14px) 55%, calc(100% - 9px) 55%; }
 .database-filter select:hover, .database-filter input:hover { border-color: var(--rs-border-strong); }
@@ -57,7 +57,7 @@ select.database-filter-lead { width: 4.5em; color: var(--rs-text-muted); }
 .database-table {
 	border-collapse: separate; border-spacing: 0; min-width: 100%; font-variant-numeric: tabular-nums;
 	font-size: var(--table-font-size, 1em); line-height: var(--table-line-height, 1.45);
-	background: var(--rs-bg); border: var(--border-width) solid var(--rs-border-subtle);
+	background: var(--rs-bg); border: var(--border-width) solid var(--rs-border-subtle); box-shadow: var(--rs-shadow-card);
 }
 .database-table th, .database-table td { padding: var(--table-pad-y, var(--space-1)) var(--table-pad-x, var(--space-3)); text-align: left; vertical-align: top; }
 /* Values keep to one line (the table scrolls sideways instead); a list's chips may wrap, within a sensible width. */
