@@ -1,10 +1,10 @@
 /**
  * Versions of notes from other devices that the sync service kept apart (iCloud's conflict versions, Syncthing's
  * `.sync-conflict-` files), for a host that lists them (HostFs.conflicts: iOS). They are shown at the top of the
- * Trove plank, compared side by side, and settled by keeping this device's version, the other one, or both.
+ * Trove slab, compared side by side, and settled by keeping this device's version, the other one, or both.
  * Nothing is removed until you choose.
  */
-import { type App, type HostConflict, Events, Modal, Notice, conflictCopyPath, debounce } from '@reedlight/api';
+import { type App, type HostConflict, Events, Modal, Notice, conflictCopyPath, debounce } from '@ragstone/api';
 
 /** "27 Nov, 9:05 am": when the other version was saved. */
 export function savedWhen(ms: number): string {

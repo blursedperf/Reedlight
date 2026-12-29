@@ -1,5 +1,5 @@
 /** The AGLC4 plugin's commands: checking, footnotes, tidying, the page preview, export, import, history and prompts. */
-import { Notice, ask } from '@reedlight/api';
+import { Notice, ask } from '@ragstone/api';
 import { analyseDocument, applyFixes } from './aglc/document';
 import { withBibliography } from './aglc/bibliography';
 import { tidyFootnotes } from './footnotes';
@@ -14,8 +14,8 @@ import type Aglc4Plugin from './main';
 import { cmOf, replaceText } from './notes';
 
 export function addCommands(plugin: Aglc4Plugin) {
-	// Footnotes are added from the Cite plank (Insert footnote, ⌥⌘F); this one is empty, numbered in order and written
-	// in the footnote pane, for a footnote you write yourself (the plank's "Write it yourself").
+	// Footnotes are added from the Cite slab (Insert footnote, ⌥⌘F); this one is empty, numbered in order and written
+	// in the footnote pane, for a footnote you write yourself (the slab's "Write it yourself").
 	plugin.addCommand({
 		id: 'insert-blank-footnote',
 		name: 'Insert blank footnote',

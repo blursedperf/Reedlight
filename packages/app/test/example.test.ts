@@ -15,7 +15,7 @@ import { readBase, run } from '../../../plugins/database/src/base';
 import type { Row } from '../../../plugins/database/src/expr';
 import { EXAMPLE_MARKER, EXAMPLE_NAME, exampleVersion, installExample } from '../src/main/example';
 
-const tmp = mkdtempSync(join(tmpdir(), 'reedlight-example-'));
+const tmp = mkdtempSync(join(tmpdir(), 'ragstone-example-'));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
 function files(dir: string, root = dir, out: string[] = []): string[] {
@@ -37,7 +37,7 @@ describe('the example trove', async () => {
 		for (const f of ['Start here.md', 'Biology/Cells/Photosynthesis.md', 'Biology/Cells/Week 3 lecture.wav',
 			'History/Industrial Revolution/Steam and the factory (sample reading).pdf', 'attachments/Sample picture.png', 'Tasks.md',
 			'Reading list/Books.base', 'Assignments/Assignments.base', 'Law/Cases.base', 'Law/Torts/Donoghue v Stevenson.md',
-			'.reedlight/example.json', '.reedlight/workspace.json', '.reedlight/plugins.json', '.reedlight/types.json']) {
+			'.ragstone/example.json', '.ragstone/workspace.json', '.ragstone/plugins.json', '.ragstone/types.json']) {
 			expect(all, f).toContain(f);
 		}
 	});
@@ -71,7 +71,7 @@ describe('the example trove', async () => {
 			else expect(() => frontmatter(text), f).not.toThrow();
 		}
 		expect(frontmatter(filled('Law/Torts/Caparo Industries v Dickman.md')).review).toBe('2026-12-09');
-		expect(frontmatter(filled('Reedlight tour/Properties.md')).due).toBe('2026-12-16');
+		expect(frontmatter(filled('Ragstone tour/Properties.md')).due).toBe('2026-12-16');
 	});
 
 	it('has databases whose views show the notes they say they do', () => {
@@ -115,20 +115,20 @@ describe('the example trove', async () => {
 		expect(frontmatter(memo).aglc).toBe(false);
 		const issues = analyseDocument(memo, { mode: 'bluepages', emphasis: 'italic', checkInline: true }).issues;
 		expect(issues.map((i) => [i.severity, memo.slice(i.from, i.to)])).toEqual([['error', 'v']]);
-		const settings = { ...BLUEBOOK_DEFAULTS, ...JSON.parse(readFileSync(join(out, '.reedlight/plugins/bluebook-citations/data.json'), 'utf8')) };
+		const settings = { ...BLUEBOOK_DEFAULTS, ...JSON.parse(readFileSync(join(out, '.ragstone/plugins/bluebook-citations/data.json'), 'utf8')) };
 		expect(bluebookIn(path, memo, settings)).toBe(true);
 		expect(bluebookIn('Law/Negligence essay.md', filled('Law/Negligence essay.md'), settings)).toBe(false);
-		const on = JSON.parse(readFileSync(join(out, '.reedlight/plugins.json'), 'utf8'));
+		const on = JSON.parse(readFileSync(join(out, '.ragstone/plugins.json'), 'utf8'));
 		expect(on).toEqual(expect.arrayContaining(['aglc-citations', 'bluebook-citations', 'tasks', 'daily-planner', 'pomodoro-flashcards', 'whole-tree-search', 'database']));
 	});
 
 	it("has the website's guide, every page in the website's order, its section links pointing at headings that exist", async () => {
 		const { notes: guide, pictures } = await guideNotes();
-		expect(guide[0].name).toBe('Reedlight guide');
-		// Reedlight shows a note's name as its title: no page repeats it as a heading.
+		expect(guide[0].name).toBe('Ragstone guide');
+		// Ragstone shows a note's name as its title: no page repeats it as a heading.
 		for (const g of guide) expect(g.text.startsWith('# '), g.name).toBe(false);
-		for (const g of guide) expect(all, g.name).toContain(`Reedlight guide/${g.name}.md`);
-		for (const p of pictures) expect(all, p).toContain(`Reedlight guide/pictures/${p}`);
+		for (const g of guide) expect(all, g.name).toContain(`Ragstone guide/${g.name}.md`);
+		for (const p of pictures) expect(all, p).toContain(`Ragstone guide/pictures/${p}`);
 		expect(guide.map((g: { name: string }) => g.name)).toEqual(expect.arrayContaining(['02 Getting started', '12 Daily planner', '17 Bluebook citations']));
 		const byName = new Map<string, string>(guide.map((g: { name: string; text: string }) => [g.name, g.text]));
 		const broken: string[] = [];
@@ -144,12 +144,12 @@ describe('the example trove', async () => {
 		expect(broken).toEqual([]);
 	});
 
-	it('puts the Daily plank after Trove, then Tasks', () => {
-		expect(JSON.parse(readFileSync(join(out, '.reedlight/planks.json'), 'utf8')).order.slice(0, 3)).toEqual(['core:trove', 'daily-planner:daily', 'tasks:tasks']);
+	it('puts the Daily slab after Trove, then Tasks', () => {
+		expect(JSON.parse(readFileSync(join(out, '.ragstone/slabs.json'), 'utf8')).order.slice(0, 3)).toEqual(['core:trove', 'daily-planner:daily', 'tasks:tasks']);
 	});
 
 	it('opens on notes that exist', () => {
-		const layout = readFileSync(join(out, '.reedlight/workspace.json'), 'utf8');
+		const layout = readFileSync(join(out, '.ragstone/workspace.json'), 'utf8');
 		for (const m of layout.matchAll(/"file": "([^"]+)"/g)) expect(all, m[1]).toContain(m[1]);
 	});
 
@@ -168,7 +168,7 @@ describe('the example trove', async () => {
 
 describe('installExample', () => {
 	const source = join(tmp, 'source');
-	mkdirSync(join(source, '.reedlight'), { recursive: true });
+	mkdirSync(join(source, '.ragstone'), { recursive: true });
 	writeFileSync(join(source, EXAMPLE_MARKER), JSON.stringify({ version: 3 }));
 	writeFileSync(join(source, 'Start here.md'), 'Hello');
 
@@ -195,7 +195,7 @@ describe('installExample', () => {
 	it('leaves an older example alone and copies the new one beside it', async () => {
 		expect(await exampleVersion(source)).toBeGreaterThan(1);
 		const docs = join(tmp, 'docs5');
-		mkdirSync(join(docs, EXAMPLE_NAME, '.reedlight'), { recursive: true });
+		mkdirSync(join(docs, EXAMPLE_NAME, '.ragstone'), { recursive: true });
 		writeFileSync(join(docs, EXAMPLE_NAME, EXAMPLE_MARKER), '{}');
 		writeFileSync(join(docs, EXAMPLE_NAME, 'Start here.md'), 'The old example');
 		const dest = await installExample(source, docs);
@@ -212,9 +212,9 @@ describe('installExample', () => {
 
 describe('the guide, from the website', () => {
 	it('reads the sidebar in order, and its anchors as VitePress makes them', () => {
-		const config = `sidebar: [ { text: 'Start', items: [ { text: 'Why Reedlight', link: '/why' }, ] }, { text: 'Using', items: [ { text: 'The Jetty', link: '/guide/jetty' } ] } ]`;
+		const config = `sidebar: [ { text: 'Start', items: [ { text: 'Why Ragstone', link: '/why' }, ] }, { text: 'Using', items: [ { text: 'The Jetty', link: '/guide/jetty' } ] } ]`;
 		expect(readSidebar(config)).toEqual([
-			{ title: 'Start', pages: [{ title: 'Why Reedlight', path: '/why' }] },
+			{ title: 'Start', pages: [{ title: 'Why Ragstone', path: '/why' }] },
 			{ title: 'Using', pages: [{ title: 'The Jetty', path: '/guide/jetty' }] },
 		]);
 		expect(slugify('Your notes on your Mac and iPhone (iCloud Drive)')).toBe('your-notes-on-your-mac-and-iphone-icloud-drive');
@@ -232,15 +232,15 @@ describe('the guide, from the website', () => {
 
 	it('makes links note links, pictures embeds and boxes quotes, and keeps code and pages it does not have as they are', () => {
 		const pages = new Map([
-			['/guide/troves', { note: '06 Troves', headings: new Map([['the-trove-plank', 'The **Trove** plank']]) }],
+			['/guide/troves', { note: '06 Troves', headings: new Map([['the-trove-slab', 'The **Trove** slab']]) }],
 		]);
 		const pictures = new Set<string>();
 		const page = [
-			'See [troves](./troves), [the plank](./troves#the-trove-plank) and [downloads](/download#checking).',
+			'See [troves](./troves), [the slab](./troves#the-trove-slab) and [downloads](/download#checking).',
 			'',
 			'Type `[x](./troves)` to link.',
 			'',
-			'![The plank](/screenshots/32-jetty-trove.png){.shot}',
+			'![The slab](/screenshots/32-jetty-trove.png){.shot}',
 			'',
 			'::: tip Try it',
 			'Press **⌘J**.',
@@ -257,7 +257,7 @@ describe('the guide, from the website', () => {
 			'```',
 		].join('\n');
 		expect(convertPage(page, '/guide/jetty', pages, pictures)).toBe([
-			`See [[06 Troves|troves]], [[06 Troves#The **Trove** plank|the plank]] and [downloads](${WEBSITE}/download#checking).`,
+			`See [[06 Troves|troves]], [[06 Troves#The **Trove** slab|the slab]] and [downloads](${WEBSITE}/download#checking).`,
 			'',
 			'Type `[x](./troves)` to link.',
 			'',

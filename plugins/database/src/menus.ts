@@ -1,5 +1,5 @@
 /** The database's menus (Group, Columns, Layout, a heading's), and a list to choose one thing from. */
-import { type App, FuzzySuggestModal, Menu, type PropertyType } from '@reedlight/api';
+import { type App, FuzzySuggestModal, Menu, type PropertyType } from '@ragstone/api';
 import {
 	type Layout, columnSizes, layoutOf, linesOf, moveColumn, propertyId, propertyName, setColumnSize, valueFilter, withLayout, withLimit, withLines,
 } from './base';

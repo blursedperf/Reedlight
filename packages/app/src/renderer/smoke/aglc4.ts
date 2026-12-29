@@ -1,5 +1,5 @@
 /** Smoke checks: the AGLC4 plugin. */
-import { type App, MarkdownView, type TFile, topModal, type WorkspaceLeaf } from '@reedlight/api';
+import { type App, MarkdownView, type TFile, topModal, type WorkspaceLeaf } from '@ragstone/api';
 import { EditorView } from '@codemirror/view';
 import { type CheckFn, sameSteps, sleep, until } from './harness';
 import { allTemplates, fillTemplate, templateSlashItems } from '../templates';
@@ -186,7 +186,7 @@ export async function aglc4Checks(app: App, check: CheckFn, notices: string[]): 
 		cm.dispatch({ changes: { from: at, to: cm.state.doc.length, insert: '' } });
 		return (!hint && !list && !next) || `inline hint ${hint}, list ${list}, status "next:" ${next}`;
 	});
-	await check('Insert footnote opens the Cite plank on the kinds of source; Write it yourself adds an empty footnote', async () => {
+	await check('Insert footnote opens the Cite slab on the kinds of source; Write it yourself adds an empty footnote', async () => {
 		const view = workspace.getActiveViewOfType(MarkdownView)!;
 		const before = (view.editor.getValue().match(/^\[\^\d+\]:/gm) ?? []).length;
 		view.editor.focus();
@@ -194,8 +194,8 @@ export async function aglc4Checks(app: App, check: CheckFn, notices: string[]): 
 		await sleep(150);
 		const tab = document.querySelector('.jetty-tab.is-active')?.textContent ?? '';
 		const on = (document.activeElement as HTMLElement | null)?.textContent ?? '';
-		const titles = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].map((r) => r.textContent ?? '');
-		const yourself = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((r) => r.textContent?.includes('Write it yourself'));
+		const titles = [...document.querySelectorAll<HTMLElement>('.jetty-slab .jetty-item')].map((r) => r.textContent ?? '');
+		const yourself = [...document.querySelectorAll<HTMLElement>('.jetty-slab .jetty-item')].find((r) => r.textContent?.includes('Write it yourself'));
 		const old = titles.some((t) => /suggestions as you type/.test(t));
 		yourself?.click();
 		await sleep(400);

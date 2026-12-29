@@ -1,6 +1,6 @@
 # Flashcards and the focus timer
 
-**Pomodoro Flashcards**, built in to Reedlight, turns what you write into flashcards and schedules them with spaced
+**Pomodoro Flashcards**, built in to Ragstone, turns what you write into flashcards and schedules them with spaced
 repetition, beside a Pomodoro focus timer. There is no separate card editor: your cards are lines in your notes.
 
 ![The study view: the focus timer above a card](/screenshots/48-study-view.png){.shot}
@@ -50,9 +50,9 @@ deck. Renaming or moving a note keeps each card's review history.
 
 ## Studying
 
-Open the **Flashcards** plank in the Jetty (or click the timer in the status bar):
+Open the **Flashcards** slab in the Jetty (or click the timer in the status bar):
 
-![The Flashcards plank in the Jetty](/screenshots/47-jetty-flashcards.png){.shot}
+![The Flashcards slab in the Jetty](/screenshots/47-jetty-flashcards.png){.shot}
 
 - **Enter** on a deck studies its due cards (or all of them, if none are due); **→** offers *Study the due* or
   *Cram all*.

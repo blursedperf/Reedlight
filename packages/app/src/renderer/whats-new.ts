@@ -2,7 +2,7 @@
  * "What's new": the changelog bundled with the app, shown once after it has been upgraded by hand and from
  * Settings → About. Nothing is fetched: the text is part of the build (virtual:changelog).
  */
-import { type App, Component, MarkdownRenderer, Modal, Notice, Platform } from '@reedlight/api';
+import { type App, Component, MarkdownRenderer, Modal, Notice, Platform } from '@ragstone/api';
 import buildDate from 'virtual:build-date';
 import changelogText from 'virtual:changelog';
 import { oldVersionText } from './app-age';
@@ -18,7 +18,7 @@ export class WhatsNewModal extends Modal {
 
 	override onOpen(): void {
 		const version = this.app.host.appVersion;
-		this.setTitle(`What's new in Reedlight ${version}`);
+		this.setTitle(`What's new in Ragstone ${version}`);
 		this.modalEl.addClass('mod-whats-new');
 		const el = this.contentEl;
 		if (this.intro) el.createEl('p', { cls: 'whats-new-intro', text: this.intro });
@@ -60,13 +60,13 @@ export function showLaunchNotes(app: App): void {
 	if (launch.kind === 'upgrade') {
 		const from = launch.from ? ` from ${launch.from}` : '';
 		const backup = launch.backup ? ' A copy of your settings from before is kept in the Backups folder beside them.' : '';
-		new WhatsNewModal(app, launch.from, `Reedlight has been upgraded${from}. Your notes weren't touched, and your settings came across as they were.${backup}`).open();
+		new WhatsNewModal(app, launch.from, `Ragstone has been upgraded${from}. Your notes weren't touched, and your settings came across as they were.${backup}`).open();
 		return;
 	}
 	const modal = new Modal(app);
-	modal.setTitle('This copy of Reedlight is older');
+	modal.setTitle('This copy of Ragstone is older');
 	modal.contentEl.createEl('p', {
-		text: `This is Reedlight ${version}, but ${launch.from ? `version ${launch.from}` : 'a newer version'} was used last. Your notes are fine. `
+		text: `This is Ragstone ${version}, but ${launch.from ? `version ${launch.from}` : 'a newer version'} was used last. Your notes are fine. `
 			+ 'Settings that only newer versions have are kept but not used here. To get them back, open the newer version again.',
 	});
 	modal.open();

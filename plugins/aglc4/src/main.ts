@@ -1,4 +1,4 @@
-import { type Editor, MarkdownView, ask, type Menu, Notice, Platform, Plugin, type TAbstractFile, TFile } from '@reedlight/api';
+import { type Editor, MarkdownView, ask, type Menu, Notice, Platform, Plugin, type TAbstractFile, TFile } from '@ragstone/api';
 import { analyseDocument } from './aglc/document';
 import { footnoteKeys, remapCrossReferences, scanFootnotes, tidyFootnotes, withoutFootnotes } from './footnotes';
 import { type AglcHost, buildExtension, refreshEffect } from './editor/extension';
@@ -114,7 +114,7 @@ export default class Aglc4Plugin extends Plugin {
 			}
 			if (!this.isMarkdown(file)) return;
 			menu.addItem((item) => item.setTitle('Version history').setIcon('history').onClick(() => { void openHistory(this, file); }));
-			// The exports are for notes AGLC4 is on for; there its PDF export stands in for Reedlight's own.
+			// The exports are for notes AGLC4 is on for; there its PDF export stands in for Ragstone's own.
 			if (!this.enabledFor(file)) return;
 			menu.addItem((item) => item.setTitle('Export to Word with AGLC4 footnotes').setIcon('file-output').onClick(() => { void exportFile(this, file, 'docx'); }));
 			menu.addItem((item) => item.setTitle('Export to HTML with AGLC4 footnotes').setIcon('file-code').onClick(() => { void exportFile(this, file, 'html'); }));

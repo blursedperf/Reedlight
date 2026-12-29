@@ -1,7 +1,7 @@
-# Student note-taking workflows: what Reedlight should support next
+# Student note-taking workflows: what Ragstone should support next
 
 Research notes, 2026-11-25. Scope: law scaffolds, essay-question research, PDF and lecture-video embeds.
-Each section says what students do, what Reedlight (0.7.1) already covers, where the gaps are, and what to build.
+Each section says what students do, what Ragstone (0.7.1) already covers, where the gaps are, and what to build.
 
 ## 1. The weekly cycle of an Australian law student
 
@@ -28,12 +28,12 @@ tutorial prep (problem question)            ─┘                              
 ## 2. Law scaffolds
 
 ### What exists
-| Reedlight today | Where |
+| Ragstone today | Where |
 |---|---|
 | Case-brief detection (`type: case-brief`, tag, or 3 of Facts/Issues/Held/Ratio/Obiter) and "add a missing field" | `packages/api/src/outline-edit.ts:93` |
-| Outline plank: move sections (Alt+↑/↓), change levels | Jetty → Outline |
+| Outline slab: move sections (Alt+↑/↓), change levels | Jetty → Outline |
 | Paragraph prompts for problem answers and essays (sentence-level IRAC guides, alternatives ⟳) | `plugins/aglc4/src/prompts/` |
-| Authorities plank (cases/legislation/secondary in the note), Cite plank, footnotes, Word export | Jetty, AGLC4 plugin |
+| Authorities slab (cases/legislation/secondary in the note), Cite slab, footnotes, Word export | Jetty, AGLC4 plugin |
 | Layout presets "Brief + Source", "Revision", "Exam" | Jetty → Layout |
 
 Your Obsidian suite already has the missing pieces, not yet ported: **Inline Schema Expander** (`#case-law`
@@ -52,7 +52,7 @@ ratio/held), **Legal Core** (shared authorities store across notes).
    still retypes the rule and authority they already have in their notes.
 
 ### Recommendations
-- **Scaffold types** (built-in, editable files in `.reedlight/scaffolds/`): Case brief (citation, court,
+- **Scaffold types** (built-in, editable files in `.ragstone/scaffolds/`): Case brief (citation, court,
   judges, procedural history, facts, issues, held, ratio, obiter, dissent, *significance / use for*),
   Statute section (text, elements, defined terms, interpreting cases), Principle (elements, each with
   authorities), Lecture note (date, recording link, slide link), **Exam issue** (trigger facts, rule,
@@ -60,7 +60,7 @@ ratio/held), **Legal Core** (shared authorities store across notes).
 - **Port Inline Schema Expander first.** It gives one-line records (`#case-law [court:: HCA] [ratio:: …]`)
   for fast lecture capture, a sortable table, and promote-to-note into the case-brief scaffold. It is also
   the data source for flashcards and for the authority store.
-- **Topic summary roll-up**: a Jetty plank (or embedded block) that lists every case/statute note under a
+- **Topic summary roll-up**: a Jetty slab (or embedded block) that lists every case/statute note under a
   stash or topic folder with its ratio/elements, refreshed live. This is the student's "outline by topic"
   generated from briefs.
 - **Problem-answer builder**: select issues from an Exam-issue scaffold (or tick them in a checklist),
@@ -81,14 +81,14 @@ ratio/held), **Legal Core** (shared authorities store across notes).
    sources × sub-questions).
 5. Draft, keep the thesis in view, manage the word budget, cite (AGLC4), check, export.
 
-### Reedlight coverage
-Step 5 is strong (AGLC4 underlining, Cite plank, prompts, page preview, Word export, history). Steps 1–4
+### Ragstone coverage
+Step 5 is strong (AGLC4 underlining, Cite slab, prompts, page preview, Word export, history). Steps 1–4
 are unsupported.
 
 ### Recommendations
 - **Essay project scaffold**: a folder with `Question.md` (question, sub-questions, thesis, word limit, due
-  date), `Sources/` (one note per source with AGLC4 fields from the Cite plank), `Outline.md`, `Draft.md`.
-- **Source notes = annotated bibliography**: Cite plank → "Save as source note" stores the structured
+  date), `Sources/` (one note per source with AGLC4 fields from the Cite slab), `Outline.md`, `Draft.md`.
+- **Source notes = annotated bibliography**: Cite slab → "Save as source note" stores the structured
   citation in frontmatter, so footnotes are inserted from the store rather than retyped. Generate the
   AGLC4 bibliography from the project's source notes.
 - **Excerpts with pinpoints** that link back to the PDF page/paragraph (see §4); quoting an excerpt into
@@ -102,8 +102,8 @@ are unsupported.
 
 ### Current state (verified in code)
 - Dropping a PDF stores it in `attachments/` and inserts `[[x.pdf]]` (smoke test covers this), but it
-  **cannot be opened in Reedlight**.
-- `reedlight://app/vault/…` serves **images only** (`packages/app/src/main/main.ts`, the `parts[0] === 'vault'`
+  **cannot be opened in Ragstone**.
+- `ragstone://app/vault/…` serves **images only** (`packages/app/src/main/main.ts`, the `parts[0] === 'vault'`
   branch) and `serve()` reads the whole file into memory.
 - CSP: `object-src 'none'`, `frame-src 'none'`, `worker-src 'none'`. Chromium's built-in PDF viewer is
   therefore unavailable (and should stay so: it is an extension surface outside the offline audit).
@@ -112,13 +112,13 @@ are unsupported.
 Read a judgment beside its brief ("Brief + Source" preset), highlight, and pull a quote with an **AGLC4
 pinpoint**: for judgments that is the **paragraph number** `[78]`, for books/articles the **printed page**
 (not the PDF page index). Obsidian users do this with PDF++ (links to a selection become highlights; notes
-stay plain Markdown, which matches Reedlight's plain-files rule).
+stay plain Markdown, which matches Ragstone's plain-files rule).
 
 ### Design
 - **Bundle pdf.js** (Apache-2.0, add to `THIRD_PARTY_NOTICES`) and add a `PdfView` tab: canvas + text
   layer, thumbnails, find, zoom.
-- **Security / offline**: serve `pdf.worker.mjs` from `reedlight://app` and relax CSP to
-  `worker-src 'self' reedlight://app` (or run without a worker for small files). Set `isEvalSupported: false`
+- **Security / offline**: serve `pdf.worker.mjs` from `ragstone://app` and relax CSP to
+  `worker-src 'self' ragstone://app` (or run without a worker for small files). Set `isEvalSupported: false`
   (CVE-2024-4367 path; recent pdf.js removed the eval) and `enableScripting: false`; no XFA; links inside
   the PDF go nowhere external. Extend `offline-audit.mjs` to scan the pdf.js bundle with an allow-list.
 - **Protocol**: allow `application/pdf` (and the media types below) on the vault route, streamed with Range
@@ -136,7 +136,7 @@ stay plain Markdown, which matches Reedlight's plain-files rule).
 ## 5. Lecture video (and audio) embeds
 
 ### Current state
-`media-src 'self' reedlight://app blob:` is already in the CSP, but the vault route refuses non-images and has
+`media-src 'self' ragstone://app blob:` is already in the CSP, but the vault route refuses non-images and has
 no Range support, so a 1–2 GB lecture recording would be read whole into memory and could not seek.
 Remote players (YouTube, Echo360 streams) are impossible by design and should stay so: **download first**.
 
@@ -144,7 +144,7 @@ Remote players (YouTube, Echo360 streams) are impossible by design and should st
 Watch at 1.5–2×, pause while typing, drop a timestamp into the note, jump back from the note, read and
 search the transcript, and link the slide that was on screen. Obsidian plugins in this space (Media
 Extended, Video Notes, Media Marker, Timestamp Notes) converge on the same features; "Video Notes" is an
-offline-only fork of the idea, which confirms demand for exactly Reedlight's constraints.
+offline-only fork of the idea, which confirms demand for exactly Ragstone's constraints.
 
 ### Design
 - **Protocol**: add `video/mp4`, `video/webm`, `audio/mp4` (m4a), `audio/mpeg`, `audio/ogg`, `text/vtt`;
@@ -172,7 +172,7 @@ offline-only fork of the idea, which confirms demand for exactly Reedlight's con
 | 4 | Scaffold types + new-note-from-scaffold; port Inline Schema Expander | Unlocks briefs, statute notes, exam issues | M |
 | 5 | Pinpoints: page labels and `[para]` detection; highlights as links | The law-specific edge over generic apps | M |
 | 6 | Transcript pane from VTT/SRT, indexed for search | Builds on 2 | M |
-| 7 | Topic roll-up plank; authority store across notes (Legal Core) | Generates the topic outline from briefs | M |
+| 7 | Topic roll-up slab; authority store across notes (Legal Core) | Generates the topic outline from briefs | M |
 | 8 | Problem-answer builder; port Outline to Draft; essay project scaffold | Connects notes to assessments | L |
 | 9 | Exam mode; flashcards port; whisper.cpp plugin | Polish and opt-ins | M–L |
 

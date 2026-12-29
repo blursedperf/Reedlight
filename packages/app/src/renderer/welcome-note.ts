@@ -1,7 +1,7 @@
 /**
- * The note every new trove starts with: how to use Reedlight, with working examples of headings, text, lists, tasks,
+ * The note every new trove starts with: how to use Ragstone, with working examples of headings, text, lists, tasks,
  * tables, links, templates, properties and a database. Written as `Welcome.md` when a trove is created in a folder with no notes
- * (by the main process on desktop, by native on iOS; Reedlight never overwrites a note).
+ * (by the main process on desktop, by native on iOS; Ragstone never overwrites a note).
  */
 
 /** The name of the note in a new trove. */
@@ -19,7 +19,7 @@ export function welcomeNote(today: string): string {
 		`started: ${today}`,
 		"---",
 		"",
-		"This trove is a folder of plain Markdown notes on your device. Nothing leaves it: Reedlight never goes online. This note shows how to use it, with working examples you can edit. Change it, or delete it when you no longer need it.",
+		"This trove is a folder of plain Markdown notes on your device. Nothing leaves it: Ragstone never goes online. This note shows how to use it, with working examples you can edit. Change it, or delete it when you no longer need it.",
 		"",
 		"**Turn on more in Settings › Plugins.** Tasks, Daily Planner and Database are already on. These wait until you want them:",
 		"",
@@ -41,11 +41,11 @@ export function welcomeNote(today: string): string {
 		"| `@` | Cases and other authorities your notes cite (AGLC4 or Bluebook) |",
 		"| `?` | Every keyboard shortcut |",
 		"",
-		"With nothing typed, **← →** moves between its planks: Trove, Daily, Tasks, Properties and Layout. **⌘N** makes a new note anywhere.",
+		"With nothing typed, **← →** moves between its slabs: Trove, Daily, Tasks, Properties and Layout. **⌘N** makes a new note anywhere.",
 		"",
 		"## Writing",
 		"",
-		"Reedlight shows a note as you write it: the marks (`**`, `#`, `[[`) come back only on the line the cursor is on.",
+		"Ragstone shows a note as you write it: the marks (`**`, `#`, `[[`) come back only on the line the cursor is on.",
 		"",
 		"### Headings",
 		"",
@@ -122,22 +122,22 @@ export function welcomeNote(today: string): string {
 		"    limit: 10",
 		"```",
 		"",
-		"**New database** (in the Jetty) makes one in a file of its own, and `/database` puts one in a note. Values can be edited in the table, and the Jetty's **Properties** plank lists every property and the notes with each value.",
+		"**New database** (in the Jetty) makes one in a file of its own, and `/database` puts one in a note. Values can be edited in the table, and the Jetty's **Properties** slab lists every property and the notes with each value.",
 		"",
 		"## Tasks and the Daily Planner",
 		"",
-		"- **Tasks**: every task in every note in the Jetty's Tasks plank, most urgent first.",
-		"- **Daily Planner**: a note for each day, with its schedule and tasks, in the Jetty's Daily plank, and **Open daily planner** shows the day, the week or the month.",
+		"- **Tasks**: every task in every note in the Jetty's Tasks slab, most urgent first.",
+		"- **Daily Planner**: a note for each day, with its schedule and tasks, in the Jetty's Daily slab, and **Open daily planner** shows the day, the week or the month.",
 		"",
 		"## Make it yours",
 		"",
 		"- **Split** a pane with ⌘\\\\ and drag tabs between panes.",
 		"- **Settings › Appearance** has palettes, fonts and density.",
 		"- **Lock** a note to encrypt it with a password (Settings › Security).",
-		"- **Save planks as trove template…** (in the Jetty) keeps this trove's planks, to start your next trove with.",
-		"- **Open example trove** (in the Jetty) opens a term of sample study notes with every part of Reedlight working, and the whole guide.",
+		"- **Save slabs as trove template…** (in the Jetty) keeps this trove's slabs, to start your next trove with.",
+		"- **Open example trove** (in the Jetty) opens a term of sample study notes with every part of Ragstone working, and the whole guide.",
 		"",
-		"The full guide is on Reedlight's website (blursedperf.github.io/Reedlight), and in the example trove's **Reedlight guide** folder, which works offline."
+		"The full guide is on Ragstone's website (blursedperf.github.io/ragstone), and in the example trove's **Ragstone guide** folder, which works offline."
 	].join('\n') + '\n';
 }
 
@@ -146,7 +146,7 @@ export function todayIso(d = new Date()): string {
 	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-/** A new trove's pane layout (`.reedlight/workspace.json`): the welcome note open, so it is the first thing shown. */
+/** A new trove's pane layout (`.ragstone/workspace.json`): the welcome note open, so it is the first thing shown. */
 export function welcomeLayoutFile(): string {
 	const tab = { type: 'markdown', state: { file: WELCOME_NOTE_NAME }, active: true };
 	return JSON.stringify({ main: { type: 'split', direction: 'vertical', children: [{ type: 'tabs', current: 0, children: [tab] }] } }, null, '\t');

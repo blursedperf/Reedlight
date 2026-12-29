@@ -1,5 +1,5 @@
 /** Smoke checks: notes, links and the chrome around them. */
-import { type App, MarkdownView } from '@reedlight/api';
+import { type App, MarkdownView } from '@ragstone/api';
 import { type CheckFn, enableSuitePlugins, sleep, SUITE_PLUGINS } from './harness';
 
 /** Notes, links and the chrome around them. */
@@ -29,7 +29,7 @@ export async function noteChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(50);
 		return (noHint && noFoot && noTabKeys) || `noHint=${noHint} noFoot=${noFoot} noTabKeys=${noTabKeys}`;
 	});
-	await check('context shortcuts tooltip: adapts to editor, citation, Jetty plank and tab bar', async () => {
+	await check('context shortcuts tooltip: adapts to editor, citation, Jetty slab and tab bar', async () => {
 		const tip = () => document.querySelector<HTMLElement>('.shortcuts-tooltip');
 		// 1. Editor caret on plain text
 		const f = vault.getFileByPath('Welcome.md')!;
@@ -42,12 +42,12 @@ export async function noteChecks(app: App, check: CheckFn): Promise<void> {
 		commands.executeCommandById('app:context-shortcuts');
 		const closedOnToggle = !tip();
 		// 2. Jetty open on Outline shows Jetty · Outline
-		const ui = (app as unknown as { jettyUI?: { open(o?: { plank?: string }): number; close(hide?: boolean): void } }).jettyUI;
-		ui?.open({ plank: 'core:outline' });
+		const ui = (app as unknown as { jettyUI?: { open(o?: { slab?: string }): number; close(hide?: boolean): void } }).jettyUI;
+		ui?.open({ slab: 'core:outline' });
 		await sleep(40);
 		commands.executeCommandById('app:context-shortcuts');
 		await sleep(30);
-		const jettyOk = tip()?.dataset.region === 'jetty-plank' && !!tip()?.textContent?.includes('Outline');
+		const jettyOk = tip()?.dataset.region === 'jetty-slab' && !!tip()?.textContent?.includes('Outline');
 		// Escape closes tooltip without error
 		window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
 		await sleep(20);

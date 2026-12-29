@@ -139,7 +139,7 @@ it('kanban: a board by the Group property, columns for other values, and what a 
 	const base = readBase({});
 	const v = base.views[0]!;
 	assert.strictEqual(layoutOf(v), 'table');
-	assert.strictEqual(layoutOf({ ...v, type: 'cards' }), 'table', 'a layout Reedlight does not draw is a table');
+	assert.strictEqual(layoutOf({ ...v, type: 'cards' }), 'table', 'a layout Ragstone does not draw is a table');
 	const k = withLayout(v, 'kanban', () => 'note.court');
 	assert.strictEqual(layoutOf(k), 'kanban');
 	assert.deepStrictEqual(k.groupBy, { property: 'note.court', direction: 'ASC' });

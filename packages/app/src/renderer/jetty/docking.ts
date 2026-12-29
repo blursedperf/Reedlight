@@ -1,5 +1,5 @@
 /** Where the Jetty docks: the top tray or a sidebar on the left or right, the folded side strip and its keys, and the dock menu. */
-import { Menu, Notice, setIcon, setTooltip } from '@reedlight/api';
+import { Menu, Notice, setIcon, setTooltip } from '@ragstone/api';
 import type { Jetty } from './jetty';
 import type { JettyDock } from './sidebars-model';
 import { applySidebarWidth, syncScrollFades } from './sizing';
@@ -23,7 +23,7 @@ export function applyDockFromConfig(jetty: Jetty): void {
 	if (jetty.isSidebar && jetty.app.config.jettySidebarOpen !== false && !jetty.opened) jetty.open({ focus: false });
 }
 
-/** Restore expanded sidebar if saved on launch (called after planks are registered). */
+/** Restore expanded sidebar if saved on launch (called after slabs are registered). */
 export function restoreSidebarIfOpen(jetty: Jetty): void {
 	if (jetty.isSidebar && jetty.app.config.jettySidebarOpen !== false && !jetty.opened) jetty.open({ focus: false });
 }
@@ -78,7 +78,7 @@ export function applyDock(jetty: Jetty, dock = jetty.dock): void {
 	jetty.onDockChange?.(dock);
 }
 
-/** The keyboard to the folded sidebar's strip: its open plank's button. */
+/** The keyboard to the folded sidebar's strip: its open slab's button. */
 export function focusRail(jetty: Jetty): void {
 	(jetty.railEl.querySelector<HTMLElement>('.jetty-sidebar-rail-tabs .is-active') ?? jetty.railBtn).focus();
 }
@@ -108,14 +108,14 @@ export function syncSidebarRail(jetty: Jetty): void {
 	else jetty.railEl.setAttribute('hidden', '');
 	jetty.railTabsEl.empty();
 	if (!showRail) return;
-	for (const p of jetty.app.jetty.orderedPlanks()) {
+	for (const p of jetty.app.jetty.orderedSlabs()) {
 		const b = jetty.railTabsEl.createEl('button', {
-			cls: `clickable-icon jetty-sidebar-rail-btn${p.id === jetty.plankId ? ' is-active' : ''}`,
-			attr: { type: 'button', 'aria-label': p.title, 'data-plank': p.id },
+			cls: `clickable-icon jetty-sidebar-rail-btn${p.id === jetty.slabId ? ' is-active' : ''}`,
+			attr: { type: 'button', 'aria-label': p.title, 'data-slab': p.id },
 		});
 		setTooltip(b, p.title);
 		setIcon(b, p.icon ?? 'layout-panel-left');
-		b.addEventListener('click', () => jetty.open({ plank: p.id }));
+		b.addEventListener('click', () => jetty.open({ slab: p.id }));
 	}
 }
 
@@ -143,7 +143,7 @@ export function showDockMenu(jetty: Jetty): void {
  * sidebar. Listened for on the document, and never removed (fixed after the moves: SPLIT_PLAN.md).
  */
 export function listenAtTabEdges(jetty: Jetty, handleBtn: HTMLElement): void {
-	document.addEventListener('reedlight-tabs-up', (e) => {
+	document.addEventListener('ragstone-tabs-up', (e) => {
 		// Docked as a sidebar: ↑ goes to its strip when folded, to its search field when open.
 		if (jetty.isSidebar) {
 			if (!jetty.opened && !jetty.railEl.hasAttribute('hidden')) { e.preventDefault(); focusRail(jetty); }
@@ -153,8 +153,8 @@ export function listenAtTabEdges(jetty: Jetty, handleBtn: HTMLElement): void {
 		if (jetty.opened) { e.preventDefault(); jetty.focusZone('input'); return; }
 		if (handleBtn.getClientRects().length) { e.preventDefault(); handleBtn.focus(); }
 	});
-	// ← (→ on the right) past the end of the tab bar beside the folded sidebar: to the strip's plank.
-	document.addEventListener('reedlight-tabs-edge', (e) => {
+	// ← (→ on the right) past the end of the tab bar beside the folded sidebar: to the strip's slab.
+	document.addEventListener('ragstone-tabs-edge', (e) => {
 		if (e.defaultPrevented || !jetty.isSidebar || jetty.opened || jetty.railEl.hasAttribute('hidden')) return;
 		const dir = (e as CustomEvent<number>).detail;
 		if ((jetty.dock === 'left') !== (dir < 0)) return;

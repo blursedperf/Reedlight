@@ -1,5 +1,5 @@
 /** Smoke checks: alignment across panes, settings and fonts. */
-import { type App, MarkdownView, Platform, topModal } from '@reedlight/api';
+import { type App, MarkdownView, Platform, topModal } from '@ragstone/api';
 import { showOldVersion } from '../whats-new';
 import { type CheckFn, sleep } from './harness';
 
@@ -79,7 +79,7 @@ export async function layoutChecks(app: App, check: CheckFn): Promise<void> {
 		for (const e of late) e.click();
 		return (early === 0 && late.length === 1) || `before ${early}, after ${late.length}`;
 	});
-	await check('the fonts shipped with Reedlight load, and are the defaults', async () => {
+	await check('the fonts shipped with Ragstone load, and are the defaults', async () => {
 		const families = ['Inter', 'JetBrains Mono', 'Source Serif 4'];
 		for (const f of families) { await document.fonts.load(`16px "${f}"`, 'Mabo ā'); await document.fonts.load(`italic 16px "${f}"`, 'Mabo'); }
 		const loaded = families.map((f) => [...document.fonts].filter((x) => x.family.replace(/"/g, '') === f && x.status === 'loaded').length);
@@ -88,7 +88,7 @@ export async function layoutChecks(app: App, check: CheckFn): Promise<void> {
 		return (loaded.every((n) => n >= 3) && /^\s*"Inter"/.test(ui) && /^\s*"JetBrains Mono"/.test(mono)) || `loaded=${loaded.join(',')} ui=${ui} mono=${mono}`;
 	});
 	await check('fonts are chosen from the installed fonts, with a sample', async () => {
-		if (Platform.isMobileApp) return { skip: 'iPhone and iPad offer only the fonts Reedlight ships' };
+		if (Platform.isMobileApp) return { skip: 'iPhone and iPad offer only the fonts Ragstone ships' };
 		const fonts = ((await app.host.app.fonts?.()) ?? []).filter((f) => !['Inter', 'JetBrains Mono', 'Source Serif 4'].includes(f.family));
 		app.setting.openTabById('appearance');
 		await sleep(100);

@@ -17,7 +17,7 @@ import type { ViewCreator } from './workspace';
 import type { Palette } from './themes/palettes';
 import type { KeyContext } from './keymap';
 import type { TFile } from './files';
-import type { JettyPlank, ResultAction, SearchProvider } from './jetty-registry';
+import type { JettySlab, ResultAction, SearchProvider } from './jetty-registry';
 
 export type PluginManifest = PluginManifestData;
 export type Modifier = 'Mod' | 'Ctrl' | 'Meta' | 'Shift' | 'Alt';
@@ -119,10 +119,10 @@ export abstract class Plugin extends Component {
 		return this.addCommand(command);
 	}
 
-	/** A plank in the Jetty (Mod+number). Removed when the plugin is unloaded. */
-	registerJettyPlank(plank: JettyPlank): JettyPlank {
-		const full: JettyPlank = { ...plank, id: `${this.manifest.id}:${plank.id}`, source: `plugin:${this.manifest.id}` };
-		this.register(this.app.jetty.addPlank(full));
+	/** A slab in the Jetty (Mod+number). Removed when the plugin is unloaded. */
+	registerJettySlab(slab: JettySlab): JettySlab {
+		const full: JettySlab = { ...slab, id: `${this.manifest.id}:${slab.id}`, source: `plugin:${this.manifest.id}` };
+		this.register(this.app.jetty.addSlab(full));
 		return full;
 	}
 
@@ -233,7 +233,7 @@ export abstract class Plugin extends Component {
 
 	/**
 	 * Say which notes this plugin exports to PDF itself: for them the file menu and the editor's menu show only
-	 * the plugin's PDF export, not Reedlight's own "Export to PDF" as well.
+	 * the plugin's PDF export, not Ragstone's own "Export to PDF" as well.
 	 */
 	registerPdfExport(claim: PdfExportClaim): void {
 		this.register(addPdfExportClaim(claim));

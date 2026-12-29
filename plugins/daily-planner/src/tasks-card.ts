@@ -1,5 +1,5 @@
 /** The Day view's tasks card: progress, carrying over yesterday's, adding a task, the day's tasks, and the trove's due or overdue. */
-import { Notice, setIcon } from '@reedlight/api';
+import { Notice, setIcon } from '@ragstone/api';
 import { relativeDayLabel } from './dates';
 import { dropTarget } from './drag';
 import type DailyPlannerPlugin from './main';

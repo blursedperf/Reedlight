@@ -1,5 +1,5 @@
 /**
- * Notes a plugin exports to PDF itself (Plugin.registerPdfExport): Reedlight's own "Export to PDF" leaves its menu
+ * Notes a plugin exports to PDF itself (Plugin.registerPdfExport): Ragstone's own "Export to PDF" leaves its menu
  * items out for them, so a menu has one PDF export, the plugin's (AGLC4's, say, with its footnotes).
  */
 import type { TFile } from './files';

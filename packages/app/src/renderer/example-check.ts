@@ -1,9 +1,9 @@
 /**
  * Checking the example trove (npm run check:example): the shots run, opened on a fresh copy of the example, goes
- * through its tour notes and planks, checks each draws what it should, and captures a screenshot of each to
- * REEDLIGHT_SMOKE_OUT. Its report lists the checks, as the smoke run's does.
+ * through its tour notes and slabs, checks each draws what it should, and captures a screenshot of each to
+ * RAGSTONE_SMOKE_OUT. Its report lists the checks, as the smoke run's does.
  */
-import { type App, MarkdownView, type TFile } from '@reedlight/api';
+import { type App, MarkdownView, type TFile } from '@ragstone/api';
 import { todayIso, welcomeNote } from './welcome-note';
 
 interface Check { name: string; ok: boolean; detail?: string; ms: number }
@@ -15,9 +15,9 @@ async function until(test: () => boolean, ms: number): Promise<boolean> {
 	return test();
 }
 
-type Jetty = { open(o?: { plank?: string; query?: string }): void; close(hide?: boolean): void; dismissHint(): void };
+type Jetty = { open(o?: { slab?: string; query?: string }): void; close(hide?: boolean): void; dismissHint(): void };
 
-/** Whether the open trove is Reedlight's example trove. */
+/** Whether the open trove is Ragstone's example trove. */
 export async function isExampleTrove(app: App): Promise<boolean> {
 	return app.vault.adapter.exists(`${app.vault.configDir}/example.json`);
 }
@@ -93,9 +93,9 @@ export async function runExampleCheck(app: App): Promise<void> {
 		return off.length ? `off: ${off.join(', ')}` : true;
 	});
 	await check('The guide: its contents, and a page with its pictures', async () => {
-		const r = await note('Reedlight guide/Reedlight guide.md', 'guide');
+		const r = await note('Ragstone guide/Ragstone guide.md', 'guide');
 		if (r !== true) return r;
-		const view = await open('Reedlight guide/10 Appearance.md');
+		const view = await open('Ragstone guide/10 Appearance.md');
 		const pictures = () => [...view.containerEl.querySelectorAll<HTMLImageElement>('img')].filter((i) => i.complete && i.naturalWidth > 0).length;
 		const ok = await until(() => pictures() >= 1, 4000);
 		await shot('guide-appearance');
@@ -103,7 +103,7 @@ export async function runExampleCheck(app: App): Promise<void> {
 	});
 	await check('Start here: the tour and checklist', () => note('Start here.md', 'start-here'));
 	await check('Formatting: every kind of Markdown, with two words spelt wrong marked', async () => {
-		const r = await note('Reedlight tour/Formatting.md', 'formatting', { reading: true });
+		const r = await note('Ragstone tour/Formatting.md', 'formatting', { reading: true });
 		if (r !== true) return r;
 		// Spelling is marked where the note is on screen: go to its Spelling section.
 		const view = leaf.view as MarkdownView;
@@ -117,9 +117,9 @@ export async function runExampleCheck(app: App): Promise<void> {
 		if (marked.length < 2) return `words spelt wrong not marked (${marked.join(', ')})`;
 		return wrong.length ? `also marked: ${wrong.join(', ')}` : true;
 	});
-	await check('Typing shortcuts', () => note('Reedlight tour/Typing shortcuts.md', 'typing-shortcuts'));
+	await check('Typing shortcuts', () => note('Ragstone tour/Typing shortcuts.md', 'typing-shortcuts'));
 	await check('Properties: a field for each kind', async () => {
-		const view = await open('Reedlight tour/Properties.md');
+		const view = await open('Ragstone tour/Properties.md');
 		const el = view.containerEl;
 		await until(() => el.querySelectorAll('.metadata-property').length >= 9, 3000);
 		const kinds = new Set([...el.querySelectorAll<HTMLElement>('.metadata-property')].map((p) => p.dataset.type ?? ''));
@@ -127,9 +127,9 @@ export async function runExampleCheck(app: App): Promise<void> {
 		const missing = ['text', 'list', 'number', 'checkbox', 'date'].filter((k) => !kinds.has(k));
 		return missing.length ? `no ${missing.join(', ')} field (saw ${[...kinds].join(', ')})` : true;
 	});
-	await check('Tables', () => note('Reedlight tour/Tables.md', 'tables'));
+	await check('Tables', () => note('Ragstone tour/Tables.md', 'tables'));
 	await check('Links and embeds: a note, a section, a picture, a recording, a PDF, a database', async () => {
-		const r = await note('Reedlight tour/Links and embeds.md', 'links-and-embeds', { databases: 1, reading: true });
+		const r = await note('Ragstone tour/Links and embeds.md', 'links-and-embeds', { databases: 1, reading: true });
 		const el = leaf.view.containerEl;
 		if (r !== true) return r;
 		await until(() => !!el.querySelector('img'), 3000);
@@ -145,7 +145,7 @@ export async function runExampleCheck(app: App): Promise<void> {
 		await app.host.app.pointerAt?.(1, 1);
 		return (pdf()!.querySelector('.pdf-embed-title')?.textContent ?? '').includes('p. 102') || `the PDF's title: ${pdf()!.querySelector('.pdf-embed-title')?.textContent}`;
 	});
-	await check('Databases: an embed and a block', () => note('Reedlight tour/Databases.md', 'databases', { databases: 2, reading: true }));
+	await check('Databases: an embed and a block', () => note('Ragstone tour/Databases.md', 'databases', { databases: 2, reading: true }));
 	await check('Books.base: four views, books grouped by status', async () => {
 		const view = await open('Reading list/Books.base');
 		const el = view.containerEl;
@@ -207,27 +207,27 @@ export async function runExampleCheck(app: App): Promise<void> {
 		await shot('lecture-tab');
 		return ok ? true : 'no player';
 	});
-	await check('Tasks: the plank lists them, overdue first', async () => {
+	await check('Tasks: the slab lists them, overdue first', async () => {
 		await open('Tasks.md');
-		jetty.open({ plank: 'tasks:tasks' });
-		const ok = await until(() => document.querySelectorAll('.jetty-plank .jetty-item').length >= 6, 4000);
-		await shot('tasks-plank');
-		const text = document.querySelector('.jetty-plank')?.textContent ?? '';
+		jetty.open({ slab: 'tasks:tasks' });
+		const ok = await until(() => document.querySelectorAll('.jetty-slab .jetty-item').length >= 6, 4000);
+		await shot('tasks-slab');
+		const text = document.querySelector('.jetty-slab')?.textContent ?? '';
 		jetty.close(true);
 		if (!ok) return 'fewer than 6 tasks listed';
 		return /overdue/i.test(text) ? true : 'no overdue group';
 	});
-	await check('Flashcards: the Flashcards plank has the Reedlight tour deck', async () => {
-		jetty.open({ plank: 'pomodoro-flashcards:flashcards' });
-		const ok = await until(() => (document.querySelector('.jetty-plank')?.textContent ?? '').includes('Reedlight tour'), 4000);
-		await shot('flashcards-plank');
+	await check('Flashcards: the Flashcards slab has the Ragstone tour deck', async () => {
+		jetty.open({ slab: 'pomodoro-flashcards:flashcards' });
+		const ok = await until(() => (document.querySelector('.jetty-slab')?.textContent ?? '').includes('Ragstone tour'), 4000);
+		await shot('flashcards-slab');
 		jetty.close(true);
-		return ok ? true : 'no Reedlight tour deck';
+		return ok ? true : 'no Ragstone tour deck';
 	});
-	await check('The Properties plank', async () => {
-		jetty.open({ plank: 'database:properties' });
-		const ok = await until(() => (document.querySelector('.jetty-plank')?.textContent ?? '').includes('genres'), 4000);
-		await shot('properties-plank');
+	await check('The Properties slab', async () => {
+		jetty.open({ slab: 'database:properties' });
+		const ok = await until(() => (document.querySelector('.jetty-slab')?.textContent ?? '').includes('genres'), 4000);
+		await shot('properties-slab');
 		jetty.close(true);
 		return ok ? true : 'genres is not listed';
 	});
@@ -238,18 +238,18 @@ export async function runExampleCheck(app: App): Promise<void> {
 		jetty.close(true);
 		return ok ? true : 'Biology outline not found';
 	});
-	await check("Daily planner: the Daily plank comes after Trove, has today's note, and the planner opens", async () => {
-		const first = app.jetty.orderedPlanks().slice(0, 3).map((p) => p.id).join(', ');
-		if (first !== 'core:trove, daily-planner:daily, tasks:tasks') return `the first planks are ${first}`;
-		jetty.open({ plank: 'daily-planner:daily' });
-		const ok = await until(() => (document.querySelector('.jetty-plank')?.textContent ?? '').includes('Torts tutorial'), 4000);
-		await shot('daily-plank');
-		if (!ok) { jetty.close(true); return "today's schedule is not in the Daily plank"; }
+	await check("Daily planner: the Daily slab comes after Trove, has today's note, and the planner opens", async () => {
+		const first = app.jetty.orderedSlabs().slice(0, 3).map((p) => p.id).join(', ');
+		if (first !== 'core:trove, daily-planner:daily, tasks:tasks') return `the first slabs are ${first}`;
+		jetty.open({ slab: 'daily-planner:daily' });
+		const ok = await until(() => (document.querySelector('.jetty-slab')?.textContent ?? '').includes('Torts tutorial'), 4000);
+		await shot('daily-slab');
+		if (!ok) { jetty.close(true); return "today's schedule is not in the Daily slab"; }
 		// Another day chosen: a Today button joins the calendar's header, and everything in it stays inside the calendar.
 		const other = [...document.querySelectorAll<HTMLElement>('.dp-mini-cal-day')].find((d) => !d.matches('.is-today, .is-outside') && d.offsetParent);
 		other?.click();
 		const away = await until(() => !!document.querySelector('.dp-mini-cal-today'), 3000);
-		await shot('daily-plank-another-day');
+		await shot('daily-slab-another-day');
 		const cal = document.querySelector('.dp-mini-cal')?.getBoundingClientRect();
 		const outside = [...document.querySelectorAll<HTMLElement>('.dp-mini-cal-head > *')]
 			.filter((b) => b.offsetParent && cal && (b.getBoundingClientRect().right > cal.right - 1 || b.getBoundingClientRect().left < cal.left))
@@ -269,8 +269,8 @@ export async function runExampleCheck(app: App): Promise<void> {
 		return opened ? true : 'the planner did not open';
 	});
 	await check('Trove: Biology, History and Law', async () => {
-		jetty.open({ plank: 'core:trove' });
-		const ok = await until(() => { const t = document.querySelector('.jetty-plank')?.textContent ?? ''; return ['Biology', 'History', 'Law'].every((n) => t.includes(n)); }, 4000);
+		jetty.open({ slab: 'core:trove' });
+		const ok = await until(() => { const t = document.querySelector('.jetty-slab')?.textContent ?? ''; return ['Biology', 'History', 'Law'].every((n) => t.includes(n)); }, 4000);
 		await shot('trove');
 		jetty.close(true);
 		return ok ? true : 'the folders are not listed';

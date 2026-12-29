@@ -45,7 +45,7 @@ describe('opt-in built-in plugins', () => {
 	const makeManager = async (initialPluginsJson?: string) => {
 		const { PluginManager } = await import('../src/app');
 		const files = new Map<string, string>();
-		if (initialPluginsJson !== undefined) files.set('.reedlight/plugins.json', initialPluginsJson);
+		if (initialPluginsJson !== undefined) files.set('.ragstone/plugins.json', initialPluginsJson);
 		const app = {
 			host: {
 				plugins: {
@@ -57,7 +57,7 @@ describe('opt-in built-in plugins', () => {
 				},
 			},
 			vault: {
-				configDir: '.reedlight',
+				configDir: '.ragstone',
 				adapter: {
 					exists: async (p: string) => files.has(p),
 					read: async (p: string) => files.get(p) ?? '',
@@ -75,7 +75,7 @@ describe('opt-in built-in plugins', () => {
 		const { pm, enabled, files } = await makeManager();
 		await pm.initialize();
 		expect(enabled).toEqual(['always-on']);
-		expect(JSON.parse(files.get('.reedlight/plugins.json')!)).toEqual(['always-on']);
+		expect(JSON.parse(files.get('.ragstone/plugins.json')!)).toEqual(['always-on']);
 	});
 
 	it('keeps an existing trove\'s chosen plugins without auto-enabling other built-ins', async () => {
@@ -89,7 +89,7 @@ describe("a trove's own plugins", () => {
 	/** A host as the desktop's is: restricted unless turned off, approvals kept by id, and `says` for its dialogs' answers. */
 	const makeManager = async (pluginsJson: string, start: { restricted?: boolean; approval?: 'approved' | 'new' | 'changed'; says?: boolean } = {}) => {
 		const { PluginManager } = await import('../src/app');
-		const files = new Map<string, string>([['.reedlight/plugins.json', pluginsJson]]);
+		const files = new Map<string, string>([['.ragstone/plugins.json', pluginsJson]]);
 		const state = { restricted: start.restricted ?? false, approval: start.approval ?? 'new', says: start.says ?? true, asked: [] as string[][] };
 		const app = {
 			host: {
@@ -105,7 +105,7 @@ describe("a trove's own plugins", () => {
 				},
 			},
 			vault: {
-				configDir: '.reedlight',
+				configDir: '.ragstone',
 				adapter: {
 					exists: async (p: string) => files.has(p),
 					read: async (p: string) => files.get(p) ?? '',
@@ -117,7 +117,7 @@ describe("a trove's own plugins", () => {
 		const pm = new PluginManager(app as never);
 		const enabled: string[] = [];
 		pm.enablePlugin = async (id: string) => { enabled.push(id); pm.enabledPlugins.add(id); return true; };
-		return { pm, enabled, state, saved: () => JSON.parse(files.get('.reedlight/plugins.json')!) as string[] };
+		return { pm, enabled, state, saved: () => JSON.parse(files.get('.ragstone/plugins.json')!) as string[] };
 	};
 
 	it('are not there in restricted mode, nothing is asked, and the plugins file keeps them for other devices', async () => {

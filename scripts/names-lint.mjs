@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
- * Old names stay gone (docs/names.md): fails on Quire, Docketeer, Caselore, Obiterism, Fen, docket, homebase, pond or stash
- * in any tracked text file, except the lines allowed below, each with its reason.
+ * Old names stay gone (docs/names.md): fails on Reedlight, plank, Quire, Docketeer, Caselore, Obiterism, Fen, docket,
+ * homebase, pond or stash in any tracked text file, except the lines allowed below, each with its reason.
  *
  *   node scripts/names-lint.mjs
  */
@@ -11,16 +11,16 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const OLD = /\b(?:quire|docketeer|caselore|obiterism|fen|docket|homebases?|ponds?|stash(?:es)?)\b/i;
+const OLD = /reedlight|plank|--rl-|(?<![-\w])rl-[a-z]|\b(?:quire|docketeer|caselore|obiterism|fen|docket|homebases?|ponds?|stash(?:es)?)\b/i;
 
 /** Files that tell the names' history, read whole. */
-const HISTORY = new Set(['CHANGELOG.md', 'REFACTOR_PLAN.md', 'docs/names.md', 'scripts/names-lint.mjs']);
+const HISTORY = new Set(['CHANGELOG.md', 'REFACTOR_PLAN.md', 'SPLIT_PLAN.md', 'docs/names.md', 'scripts/names-lint.mjs']);
 
 /** Lines allowed to keep an old name: [file pattern, line pattern, why]. */
 const ALLOW = [
-	[/^site\/upgrading\.md$/, /./, 'tells people coming from 1.x what each old name became'],
-	[/^(?:README\.md|site\/download\.md)$/, /ponds are now troves/i, 'the notice to people coming from 1.x'],
-	[/^packages\/ios\/Reedlight\/Reedlight\.xcodeproj\/xcshareddata\/xcodecloud\/manifest\.json$/, /./, 'Xcode Cloud\'s manifest, written by Xcode: the owner regenerates it'],
+	[/^site\/upgrading\.md$/, /./, 'tells people coming from Reedlight what each old name became'],
+	[/^(?:README\.md|site\/(?:download|index)\.md|site\/\.vitepress\/config\.mts)$/, /reedlight/i, 'the notice to people coming from Reedlight'],
+	[/^packages\/ios\/Ragstone\/Ragstone\.xcodeproj\/xcshareddata\/xcodecloud\/manifest\.json$/, /./, 'Xcode Cloud\'s manifest, written by Xcode: the owner regenerates it'],
 	[/^plugins\/bluebook\//, /\bdocket\b/i, 'a court docket number, a Bluebook citation element'],
 	[/^docs\/(?:jetty|research)\//, /\bstash(?:es)?\b/i, 'design notes and research written while stashes existed (removed 2026-12-18)'],
 ];

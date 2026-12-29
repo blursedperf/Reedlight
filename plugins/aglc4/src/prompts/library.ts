@@ -1,5 +1,5 @@
 /** Paragraph prompt sets: the built-in ones and those defined in notes, choosing one for a note, and new notes from one. */
-import { MarkdownView, Notice, type TFile, normalizePath } from '@reedlight/api';
+import { MarkdownView, Notice, type TFile, normalizePath } from '@ragstone/api';
 import { PromptModal } from '../history/view';
 import type Aglc4Plugin from '../main';
 import { ON_PROPERTY } from '../scope';

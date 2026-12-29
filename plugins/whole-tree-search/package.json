@@ -1,5 +1,5 @@
 {
-  "name": "@reedlight/plugin-whole-tree-search",
+  "name": "@ragstone/plugin-whole-tree-search",
   "version": "1.3.0",
   "private": true,
   "type": "module",

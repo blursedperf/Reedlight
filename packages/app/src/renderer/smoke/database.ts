@@ -1,7 +1,7 @@
 /**
  * Smoke checks: the Database plugin, in a tab and in notes.
  */
-import { type App, MarkdownView, Platform, type TFile, type WorkspaceLeaf } from '@reedlight/api';
+import { type App, MarkdownView, Platform, type TFile, type WorkspaceLeaf } from '@ragstone/api';
 import { type CheckFn, namesCovered, sameSteps, sleep, until } from './harness';
 import { input, jettyKit } from './jetty-kit';
 
@@ -188,14 +188,14 @@ export async function databaseChecks(app: App, check: CheckFn): Promise<void> {
 		await vault.modify(base, 'filters: "court =="\nviews:\n  - type: table\n    name: T\n');
 		await until(() => !!el.querySelector('.database-problem'), 2000);
 		if (!/not understood/.test(el.querySelector('.database-problem')?.textContent ?? '')) problems.push(`problem: ${el.querySelector('.database-problem')?.textContent}`);
-		// The Properties plank: properties by kind; Enter on one shows its values with counts, on a value its notes.
-		ui()?.open({ plank: 'database:properties' });
+		// The Properties slab: properties by kind; Enter on one shows its values with counts, on a value its notes.
+		ui()?.open({ slab: 'database:properties' });
 		await sleep(200);
-		const optRow = (title: string) => [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((o) => o.querySelector('.jetty-option-title')?.textContent === title);
+		const optRow = (title: string) => [...document.querySelectorAll<HTMLElement>('.jetty-slab .jetty-item')].find((o) => o.querySelector('.jetty-option-title')?.textContent === title);
 		const sectionOf = (o: HTMLElement | undefined) => o?.closest('.jetty-section-wrap')?.querySelector('.jetty-section-title')?.textContent ?? '';
-		if (!optRow('court') || !/^Text/.test(sectionOf(optRow('court')))) problems.push(`plank: court in "${sectionOf(optRow('court'))}"`);
-		if (!/^Number/.test(sectionOf(optRow('year')))) problems.push(`plank: year in "${sectionOf(optRow('year'))}"`);
-		if (!/^List/.test(sectionOf(optRow('topics')))) problems.push(`plank: topics in "${sectionOf(optRow('topics'))}"`);
+		if (!optRow('court') || !/^Text/.test(sectionOf(optRow('court')))) problems.push(`slab: court in "${sectionOf(optRow('court'))}"`);
+		if (!/^Number/.test(sectionOf(optRow('year')))) problems.push(`slab: year in "${sectionOf(optRow('year'))}"`);
+		if (!/^List/.test(sectionOf(optRow('topics')))) problems.push(`slab: topics in "${sectionOf(optRow('topics'))}"`);
 		optRow('court')?.click();
 		await until(() => !!optRow('PC') || !!optRow('HL'), 2000);
 		const hl = optRow('HL');
@@ -208,7 +208,7 @@ export async function databaseChecks(app: App, check: CheckFn): Promise<void> {
 		await until(() => workspace.getActiveFile()?.path === 'DB smoke/Donoghue.md', 2000);
 		if (workspace.getActiveFile()?.path !== 'DB smoke/Donoghue.md') problems.push(`the note did not open: ${workspace.getActiveFile()?.path}`);
 		ui()?.close();
-		// A database of one property, from the plank's → action: its notes grouped by its values.
+		// A database of one property, from the slab's → action: its notes grouped by its values.
 		await (app.plugins.getPlugin('database') as unknown as { databaseFor(k: string): Promise<void> }).databaseFor('court');
 		await until(() => !!vault.getFileByPath('DB smoke/court.base'), 2000);
 		const byCourt = workspace.activeLeaf?.view.containerEl;

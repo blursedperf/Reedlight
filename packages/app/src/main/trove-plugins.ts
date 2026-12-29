@@ -1,5 +1,5 @@
 /**
- * Plugins kept in a trove (`.reedlight/plugins/<id>/`), which are programs from whoever wrote them. Each runs only once
+ * Plugins kept in a trove (`.ragstone/plugins/<id>/`), which are programs from whoever wrote them. Each runs only once
  * the person approved it on this device, and the approval is for its files exactly as they were: it is kept as a hash of
  * them, so a plugin that is changed (by an update, or by someone else through sync) has to be approved again.
  *
@@ -8,7 +8,7 @@
 import { createHash } from 'node:crypto';
 import * as fsp from 'node:fs/promises';
 
-/** The files of a plugin that Reedlight reads; nothing else in its folder is ever loaded. */
+/** The files of a plugin that Ragstone reads; nothing else in its folder is ever loaded. */
 export const PLUGIN_FILES = ['manifest.json', 'main.js', 'styles.css'] as const;
 export type PluginFile = (typeof PLUGIN_FILES)[number];
 
@@ -50,7 +50,7 @@ export async function readTrovePlugin(folder: string, resolve: (rel: string) => 
 	const files: TrovePlugin['files'] = {};
 	try {
 		for (const name of PLUGIN_FILES) {
-			const abs = await resolve(`.reedlight/plugins/${folder}/${name}`);
+			const abs = await resolve(`.ragstone/plugins/${folder}/${name}`);
 			try {
 				files[name] = await fsp.readFile(abs);
 			} catch (e) {

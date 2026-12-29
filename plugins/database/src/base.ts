@@ -1,6 +1,6 @@
 /**
  * A database: a `.base` file saying which notes to show and how. The same YAML as Obsidian's Bases (filters,
- * formulas, properties, views), so a file reads the same in either app; Reedlight adds nothing it would not keep.
+ * formulas, properties, views), so a file reads the same in either app; Ragstone adds nothing it would not keep.
  *
  *   filters:
  *     and:
@@ -27,7 +27,7 @@ export interface ViewSpec {
 	groupBy?: { property: string; direction: Direction };
 	/** At most this many notes are shown (Obsidian Bases' own setting). */
 	limit?: number;
-	/** How many lines of text a cell shows before it is cut short with …: 1 (the default), more, or `all`. Reedlight's own. */
+	/** How many lines of text a cell shows before it is cut short with …: 1 (the default), more, or `all`. Ragstone's own. */
 	lines?: number | 'all';
 	/** Anything else a view keeps (another app's settings), saved back as it was. */
 	[key: string]: unknown;

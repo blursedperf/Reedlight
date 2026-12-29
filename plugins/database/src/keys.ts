@@ -1,5 +1,5 @@
 /** How this platform writes its modifier keys, in labels and tips. */
-import { Platform } from '@reedlight/api';
+import { Platform } from '@ragstone/api';
 
 /** The Alt key as this platform writes it. */
 export const ALT = Platform.isMacOS ? '⌥' : 'Alt+';

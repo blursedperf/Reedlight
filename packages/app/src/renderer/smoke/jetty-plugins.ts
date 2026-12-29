@@ -2,16 +2,16 @@
  * Smoke checks: the built-in plugins that live in the Jetty (Tasks, Whole-Tree Search, Pomodoro Flashcards,
  * Bluebook Citations, the Daily Planner).
  */
-import { type App, MarkdownView, type TFile } from '@reedlight/api';
+import { type App, MarkdownView, type TFile } from '@ragstone/api';
 import { type CheckFn, isCompact, sleep, until } from './harness';
 import { input, jettyKit, titles, type } from './jetty-kit';
-import { plankStops, unreachable, viewStops } from './arrows';
+import { slabStops, unreachable, viewStops } from './arrows';
 
 /** Tasks and Whole-Tree Search, in the Jetty. */
 export async function tasksAndOutlineChecks(app: App, check: CheckFn): Promise<void> {
 	const { vault, workspace } = app;
 	const { ui } = jettyKit(app);
-	await check('Tasks: a Tasks plank in the Jetty; tasks checked off and rescheduled from it', async () => {
+	await check('Tasks: a Tasks slab in the Jetty; tasks checked off and rescheduled from it', async () => {
 		const problems: string[] = [];
 		const plugin = app.plugins.getPlugin('tasks') as unknown as { index: { all(): { text: string }[] } } | null;
 		if (!plugin) return `not loaded: ${app.plugins.loadError('tasks')}`;
@@ -19,13 +19,13 @@ export async function tasksAndOutlineChecks(app: App, check: CheckFn): Promise<v
 		if (!(await until(() => plugin.index.all().some((t) => t.text.includes('Later smoke task')), 4000))) problems.push('not indexed');
 		app.commands.executeCommandById('tasks:open');
 		await sleep(200);
-		const shown = () => [...document.querySelectorAll<HTMLElement>('.tasks-plank .jetty-option-title')].map((e) => e.textContent ?? '');
+		const shown = () => [...document.querySelectorAll<HTMLElement>('.tasks-slab .jetty-option-title')].map((e) => e.textContent ?? '');
 		const t = shown();
 		if (!t.includes('Overdue smoke task') || !t.includes('Later smoke task') || t.includes('Done smoke task')) problems.push(`rows: ${t.join('|')}`);
-		const sections = [...document.querySelectorAll('.tasks-plank .jetty-section-title')].map((e) => e.firstChild?.textContent);
+		const sections = [...document.querySelectorAll('.tasks-slab .jetty-section-title')].map((e) => e.firstChild?.textContent);
 		if (sections[0] !== 'Overdue') problems.push(`sections: ${sections.join(',')}`);
 		// → on a row: its actions; "Check off" writes [x] into the note.
-		const rowOf = (title: string) => [...document.querySelectorAll<HTMLElement>('.tasks-plank .jetty-item')].find((e) => e.querySelector('.jetty-option-title')?.textContent === title);
+		const rowOf = (title: string) => [...document.querySelectorAll<HTMLElement>('.tasks-slab .jetty-item')].find((e) => e.querySelector('.jetty-option-title')?.textContent === title);
 		const action = (title: string) => [...document.querySelectorAll<HTMLElement>('.jetty-option')].find((e) => e.querySelector('.jetty-option-title')?.textContent === title);
 		rowOf('Later smoke task')?.dispatchEvent(new CustomEvent('jetty-actions'));
 		// The row's actions take a moment to show on a slow machine: wait for them, not a fixed time.
@@ -123,7 +123,7 @@ export async function tasksAndOutlineChecks(app: App, check: CheckFn): Promise<v
 export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): Promise<void> {
 	const { vault, workspace } = app;
 	const { ui } = jettyKit(app);
-	await check('Pomodoro Flashcards: a case brief makes cards; the Flashcards plank lists decks with what is due; the status bar has icons', async () => {
+	await check('Pomodoro Flashcards: a case brief makes cards; the Flashcards slab lists decks with what is due; the status bar has icons', async () => {
 		const problems: string[] = [];
 		type Fc = { cards: { question: string; deck: string }[] };
 		const fc = app.plugins.getPlugin('pomodoro-flashcards') as unknown as Fc | null;
@@ -132,10 +132,10 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 		const deck = await vault.create('Smoke deck.md', '---\ndeck: Smoke deck\n---\nSmoke question :: smoke answer\n');
 		const qs = () => fc.cards.map((c) => c.question);
 		if (!(await until(() => qs().includes('What is the ratio of *Smoke v Brief*?') && qs().includes('Smoke question'), 4000))) problems.push(`cards: ${qs().join(' | ')}`);
-		ui()?.open({ plank: 'pomodoro-flashcards:flashcards' });
+		ui()?.open({ slab: 'pomodoro-flashcards:flashcards' });
 		await sleep(200);
-		const rows = [...document.querySelectorAll<HTMLElement>('.pomo-fc-plank [data-jetty-item]')].map((r) => r.textContent ?? '');
-		if (!rows.some((r) => r.startsWith('Focus')) || !rows.some((r) => r.startsWith('Smoke deck') && r.includes('1 due')) || !rows.some((r) => r.startsWith('All decks'))) problems.push(`plank: ${rows.join(' | ')}`);
+		const rows = [...document.querySelectorAll<HTMLElement>('.pomo-fc-slab [data-jetty-item]')].map((r) => r.textContent ?? '');
+		if (!rows.some((r) => r.startsWith('Focus')) || !rows.some((r) => r.startsWith('Smoke deck') && r.includes('1 due')) || !rows.some((r) => r.startsWith('All decks'))) problems.push(`slab: ${rows.join(' | ')}`);
 		ui()?.close(true);
 		const bar = document.querySelector<HTMLElement>('.status-bar .pomo-fc-statusbar');
 		if (bar && (!bar.querySelector('svg') || /[\u{1F345}\u{1F5C2}\u{23F8}\u{2615}]/u.test(bar.textContent ?? ''))) problems.push(`status bar: ${bar.textContent}`);
@@ -269,15 +269,15 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 			start.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true, cancelable: true }));
 			await sleep(30);
 			if (hidden && !root.querySelector('.pomo-fc-show-answer-btn')) problems.push('Space on Start showed the answer');
-			// The Flashcards plank: every item within reach; → along its chips.
-			const jettyUI = (app as unknown as { jettyUI?: { open(o?: { plank?: string }): number; close(hide?: boolean): void } }).jettyUI;
-			jettyUI?.open({ plank: 'pomodoro-flashcards:flashcards' });
+			// The Flashcards slab: every item within reach; → along its chips.
+			const jettyUI = (app as unknown as { jettyUI?: { open(o?: { slab?: string }): number; close(hide?: boolean): void } }).jettyUI;
+			jettyUI?.open({ slab: 'pomodoro-flashcards:flashcards' });
 			try {
-				await until(() => !!document.querySelector('.pomo-fc-plank [data-jetty-item]'), 2000);
-				const body = document.querySelector<HTMLElement>('.pomo-fc-plank')!;
-				const items = plankStops(body);
+				await until(() => !!document.querySelector('.pomo-fc-slab [data-jetty-item]'), 2000);
+				const body = document.querySelector<HTMLElement>('.pomo-fc-slab')!;
+				const items = slabStops(body);
 				const out = items.length ? unreachable(items, items[0]!) : ['(no items)'];
-				if (out.length) problems.push(`in the Flashcards plank the arrows cannot reach: ${out.slice(0, 5).join(', ')}`);
+				if (out.length) problems.push(`in the Flashcards slab the arrows cannot reach: ${out.slice(0, 5).join(', ')}`);
 				const chips = [...body.querySelectorAll<HTMLElement>('.jetty-filter [data-jetty-item]')];
 				chips[0]?.focus();
 				chips[0]?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
@@ -359,7 +359,7 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 		}
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('Daily Planner: Daily plank in Jetty, planner tab (Day/Week/Month), time blocks, tasks and carry-over', async () => {
+	await check('Daily Planner: Daily slab in Jetty, planner tab (Day/Week/Month), time blocks, tasks and carry-over', async () => {
 		const problems: string[] = [];
 		const ok = await app.plugins.enablePlugin('daily-planner');
 		if (!ok) return `failed to enable daily-planner: ${app.plugins.loadError('daily-planner') ?? 'unknown'}`;
@@ -371,20 +371,20 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 		const yesterday = `${yDate.getFullYear()}-${pad(yDate.getMonth() + 1)}-${pad(yDate.getDate())}`;
 		const todayPath = `Daily/${today}.md`;
 		const yesterdayPath = `Daily/${yesterday}.md`;
-		const jettyUI = (app as unknown as { jettyUI?: { open(o?: { plank?: string }): number; close(hide?: boolean): void } }).jettyUI;
+		const jettyUI = (app as unknown as { jettyUI?: { open(o?: { slab?: string }): number; close(hide?: boolean): void } }).jettyUI;
 		try {
-			if (!app.jetty.planks.has('daily-planner:daily')) problems.push('Daily plank not registered');
+			if (!app.jetty.slabs.has('daily-planner:daily')) problems.push('Daily slab not registered');
 			if (!app.commands.findCommand('daily-planner:open-planner')) problems.push('missing open-planner command');
 			// Seed yesterday's daily note with an unfinished task for carry-over verification.
 			if (!vault.getAbstractFileByPath('Daily')) await vault.createFolder('Daily');
 			await vault.create(yesterdayPath, `# Yesterday\n\n## Tasks\n- [ ] Carry-over smoke task\n`);
 			await sleep(450);
 
-			// 1. Open the Daily plank in the Jetty and confirm mini calendar and actions render.
-			jettyUI?.open({ plank: 'daily-planner:daily' });
-			await until(() => !!document.querySelector('.daily-planner-plank .dp-mini-cal'), 3000);
-			if (!document.querySelector('.daily-planner-plank .dp-mini-cal')) problems.push('Daily plank mini calendar missing');
-			if (!document.querySelector('.daily-planner-plank .jetty-chip')) problems.push('Daily plank action chips missing');
+			// 1. Open the Daily slab in the Jetty and confirm mini calendar and actions render.
+			jettyUI?.open({ slab: 'daily-planner:daily' });
+			await until(() => !!document.querySelector('.daily-planner-slab .dp-mini-cal'), 3000);
+			if (!document.querySelector('.daily-planner-slab .dp-mini-cal')) problems.push('Daily slab mini calendar missing');
+			if (!document.querySelector('.daily-planner-slab .jetty-chip')) problems.push('Daily slab action chips missing');
 			jettyUI?.close(true);
 			await sleep(50);
 
@@ -551,9 +551,9 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 				const field = scope.querySelector<HTMLInputElement>('.dp-input-grow');
 				if (field) {
 					const probe = root.createDiv();
-					probe.style.background = 'var(--rl-bg)';
+					probe.style.background = 'var(--rs-bg)';
 					const page = getComputedStyle(probe).backgroundColor;
-					probe.style.color = 'var(--rl-blue)';
+					probe.style.color = 'var(--rs-blue)';
 					const accent = getComputedStyle(probe).color;
 					probe.remove();
 					field.focus();
@@ -575,14 +575,14 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 				if (!isCompact() && !at()?.classList.contains('workspace-tab-header')) problems.push(`↑ from the toolbar went to ${at()?.className}, not the tab`);
 			}
 
-			// The Daily plank, in the Jetty and pinned in a sidebar: the arrows reach every item, its calendar's buttons
+			// The Daily slab, in the Jetty and pinned in a sidebar: the arrows reach every item, its calendar's buttons
 			// and days too; → goes along the chips and the days, ↓ a week; Enter on a day keeps the keyboard on it.
 			{
 				const at = () => document.activeElement as HTMLElement | null;
 				const key = async (k: string, on: Element | null = at()) => { on?.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); await sleep(120); };
 				const dayAfter = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); const n = new Date(y!, m! - 1, d! + 1); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; };
-				const plankChecks = async (where: string, body: HTMLElement) => {
-					const items = plankStops(body);
+				const slabChecks = async (where: string, body: HTMLElement) => {
+					const items = slabStops(body);
 					if (!items.length) { problems.push(`${where}: no controls shown`); return; }
 					const lost = unreachable(items, items[0]!);
 					if (lost.length) problems.push(`${where}: the arrows cannot reach ${lost.slice(0, 5).join(', ')}`);
@@ -628,10 +628,10 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 						if (!shown().some((d) => d.matches('.is-today.is-selected'))) problems.push(`${where}: the month's name did not go back to today`);
 					}
 				};
-				jettyUI?.open({ plank: 'daily-planner:daily' });
-				await until(() => !!document.querySelector('.jetty-plank .dp-mini-cal'), 2000);
-				const jettyBody = document.querySelector<HTMLElement>('.dp-mini-cal')!.closest<HTMLElement>('.jetty-plank')!;
-				await plankChecks('the Daily plank', jettyBody);
+				jettyUI?.open({ slab: 'daily-planner:daily' });
+				await until(() => !!document.querySelector('.jetty-slab .dp-mini-cal'), 2000);
+				const jettyBody = document.querySelector<HTMLElement>('.dp-mini-cal')!.closest<HTMLElement>('.jetty-slab')!;
+				await slabChecks('the Daily slab', jettyBody);
 				jettyUI?.close(true);
 				await sleep(80);
 				const sb = (app as unknown as { jettySidebars?: { pin(id: string, side: 'left' | 'right'): void; unpin(id: string): void } }).jettySidebars;
@@ -641,8 +641,8 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 					try {
 						await until(() => !!document.querySelector('.jetty-pinned-body .dp-mini-cal'), 2000);
 						const pinned = document.querySelector<HTMLElement>('.jetty-pinned-body .dp-mini-cal')?.closest<HTMLElement>('.jetty-pinned-body');
-						if (!pinned) problems.push('the Daily plank did not show pinned in a sidebar');
-						else await plankChecks('the pinned Daily plank', pinned);
+						if (!pinned) problems.push('the Daily slab did not show pinned in a sidebar');
+						else await slabChecks('the pinned Daily slab', pinned);
 					} finally {
 						sb.unpin('daily-planner:daily');
 						await sleep(80);
@@ -935,7 +935,7 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 			{
 				const body = document.querySelector<HTMLElement>('.dp-body')!;
 				const probe = body.createDiv();
-				probe.style.background = 'var(--rl-bg)';
+				probe.style.background = 'var(--rs-bg)';
 				const page = getComputedStyle(probe).backgroundColor;
 				probe.remove();
 				if (getComputedStyle(body).backgroundColor !== page) problems.push(`the planner is ${getComputedStyle(body).backgroundColor}, not the page's ${page}`);

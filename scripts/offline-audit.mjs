@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /*
- * Offline audit for Reedlight: fails if anything that ships could make a network request, run generated
+ * Offline audit for Ragstone: fails if anything that ships could make a network request, run generated
  * code, or inject raw HTML. Applied to:
  *   - the app's source (packages/api/src, packages/app/src, packages/ios/src),
- *   - the iOS shell (Swift in packages/ios/Reedlight and ReedlightTests, its Info.plist and Xcode project),
+ *   - the iOS shell (Swift in packages/ios/Ragstone and RagstoneTests, its Info.plist and Xcode project),
  *   - the built app (packages/app/dist: main, preload, renderer bundle, shims, CSS),
  *   - every plugin, with the plugins' own rules (scripts/plugin-audit.mjs).
  *
@@ -63,21 +63,21 @@ const SWIFT_RULES = [
 const CSS_RULES = [
 	[/@import\b/i, '@import'],
 	// Allowed: inline data: URIs, #fragments, and the fonts shipped with the app (a relative path under fonts/, which
-	// loads from reedlight://app).
+	// loads from ragstone://app).
 	[/url\(\s*(?!["']?(?:data:|#|fonts\/[\w.-]+\.woff2["']?\s*\)))/i, 'url() that is not an inline data: URI or a shipped font'],
 	[/https?:\/\//i, 'remote URL'],
 ];
 
 /** Deliberate uses: [file (relative), label, reason]. */
 const ALLOWED = [
-	['packages/api/src/app.ts', 'dynamic import()', 'loads a plugin\'s main.js from reedlight://app/plugins/ (local files only; the CSP allows scripts only from reedlight:)'],
-	['packages/ios/Reedlight/App/PageViewController.swift', 'URLRequest', 'iOS: the WebView opens the app\'s own page, reedlight://app/index.html (served from the bundle by ReedlightSchemeHandler)'],
-	['packages/ios/Reedlight/App/PageViewController.swift', 'opening a URL in another app', 'iOS: "Show in folder" opens the Files app at a folder on the device (shareddocuments://, checked before it opens); never a web address'],
-	['packages/ios/ReedlightTests/AppFilesTests.swift', 'URLRequest', 'iOS test: builds reedlight://app/ requests for a stand-in WebKit task, to test the scheme handler; nothing is sent'],
-	['packages/ios/ReedlightTests/WebRTCTests.swift', 'URLRequest', 'iOS test: opens a stand-in page at reedlight://app/index.html, answered by the test itself; nothing is sent'],
-	['packages/ios/ReedlightTests/AppFilesTests.swift', 'a web address', 'iOS test: checks that the scheme handler refuses an https: address'],
-	['packages/ios/src/boot.ts', 'dynamic import()', 'iOS: loads the app\'s own renderer from reedlight://app/renderer.js once window.reedlight is in place (the CSP allows scripts only from reedlight:)'],
-	['packages/app/src/renderer/main.ts', 'dynamic import()', 'lazy-loads the smoke/shots/bench harness only in test runs (local chunk from reedlight://app)'],
+	['packages/api/src/app.ts', 'dynamic import()', 'loads a plugin\'s main.js from ragstone://app/plugins/ (local files only; the CSP allows scripts only from ragstone:)'],
+	['packages/ios/Ragstone/App/PageViewController.swift', 'URLRequest', 'iOS: the WebView opens the app\'s own page, ragstone://app/index.html (served from the bundle by RagstoneSchemeHandler)'],
+	['packages/ios/Ragstone/App/PageViewController.swift', 'opening a URL in another app', 'iOS: "Show in folder" opens the Files app at a folder on the device (shareddocuments://, checked before it opens); never a web address'],
+	['packages/ios/RagstoneTests/AppFilesTests.swift', 'URLRequest', 'iOS test: builds ragstone://app/ requests for a stand-in WebKit task, to test the scheme handler; nothing is sent'],
+	['packages/ios/RagstoneTests/WebRTCTests.swift', 'URLRequest', 'iOS test: opens a stand-in page at ragstone://app/index.html, answered by the test itself; nothing is sent'],
+	['packages/ios/RagstoneTests/AppFilesTests.swift', 'a web address', 'iOS test: checks that the scheme handler refuses an https: address'],
+	['packages/ios/src/boot.ts', 'dynamic import()', 'iOS: loads the app\'s own renderer from ragstone://app/renderer.js once window.ragstone is in place (the CSP allows scripts only from ragstone:)'],
+	['packages/app/src/renderer/main.ts', 'dynamic import()', 'lazy-loads the smoke/shots/bench harness only in test runs (local chunk from ragstone://app)'],
 	['packages/app/src/renderer/smoke.ts', 'fetch()', 'smoke test: checks that a request from the page is refused'],
 	['packages/app/src/renderer/smoke.ts', 'WebRTC', 'smoke test: checks that a WebRTC connection from the page has no way out'],
 	['packages/app/src/main/main.ts', 'fetch()', 'smoke test: checks that a request from the main process is refused'],
@@ -85,18 +85,18 @@ const ALLOWED = [
 	['packages/app/dist/renderer/smoke.js', 'fetch()', 'built from smoke.ts (see above)'],
 	['packages/app/dist/renderer/smoke.js', 'WebRTC', 'built from smoke.ts (see above)'],
 	['packages/app/dist/renderer/renderer.js', 'dynamic import()', 'built from main.ts (lazy-loads smoke.js in test runs)'],
-	['packages/app/dist/renderer/chunk.js', 'dynamic import()', 'built from app.ts and pdf/view.ts (loads local plugins and PDF engine from reedlight://app)'],
+	['packages/app/dist/renderer/chunk.js', 'dynamic import()', 'built from app.ts and pdf/view.ts (loads local plugins and PDF engine from ragstone://app)'],
 	// The PDF viewer (pdf.js), in a module of its own. The document is handed over as bytes and fonts and
 	// character maps come through pdf:asset (an IPC that reads only files shipped with the app), so pdf.js's
 	// URL loaders are never called; if they were, connect-src 'none' and the main process's block stop them.
 	['packages/app/src/renderer/pdf/engine.ts', 'fetch()', 'the asset factory pdf.js calls is a method named fetch: it reads app files through pdf:asset'],
-	['packages/app/src/renderer/pdf/view.ts', 'dynamic import()', 'loads the app\'s own PDF engine from reedlight://app/pdf/engine.js (the CSP allows scripts only from reedlight:)'],
+	['packages/app/src/renderer/pdf/view.ts', 'dynamic import()', 'loads the app\'s own PDF engine from ragstone://app/pdf/engine.js (the CSP allows scripts only from ragstone:)'],
 	['packages/app/dist/renderer/pdf/engine.js', 'fetch()', 'pdf.js: URL loaders it is never given a URL for, and xref.fetch (an object lookup inside the PDF)'],
 	['packages/app/dist/renderer/pdf/engine.js', 'XMLHttpRequest', 'pdf.js: URL loaders it is never given a URL for (see above)'],
-	['packages/app/dist/renderer/pdf/engine.js', 'dynamic import()', 'pdf.js: imports its JPEG 2000 and JBIG2 decoders from reedlight://app/pdf/wasm/; its own worker loaders are unused (engine.ts starts the worker)'],
+	['packages/app/dist/renderer/pdf/engine.js', 'dynamic import()', 'pdf.js: imports its JPEG 2000 and JBIG2 decoders from ragstone://app/pdf/wasm/; its own worker loaders are unused (engine.ts starts the worker)'],
 	['packages/app/dist/renderer/pdf/worker.js', 'fetch()', 'pdf.js\'s parser: xref.fetch (an object lookup inside the PDF); its policy (worker-csp.txt) allows no connections'],
 	['packages/app/dist/renderer/pdf/worker.js', 'XMLHttpRequest', 'pdf.js: a URL loader it is never given a URL for (see above)'],
-	['packages/app/dist/renderer/pdf/worker.js', 'dynamic import()', 'pdf.js\'s parser: its JPEG 2000 and JBIG2 decoders from reedlight://app/pdf/wasm/, all its policy allows'],
+	['packages/app/dist/renderer/pdf/worker.js', 'dynamic import()', 'pdf.js\'s parser: its JPEG 2000 and JBIG2 decoders from ragstone://app/pdf/wasm/, all its policy allows'],
 ];
 
 function stripComments(code) {
@@ -163,10 +163,10 @@ for (const f of walk(join(ROOT, 'packages/app/src'), ['.css'])) check(f, readFil
 /** Swift packages the shell may use. Empty: none so far. */
 const SWIFT_PACKAGES = [];
 
-/** Audit an iOS shell: `pkg` holds the app folder `Reedlight/` and `ReedlightTests/`. Returns the Swift files seen. */
+/** Audit an iOS shell: `pkg` holds the app folder `Ragstone/` and `RagstoneTests/`. Returns the Swift files seen. */
 function auditIos(pkg, sink = problems, allow = true) {
-	const appDir = join(pkg, 'Reedlight');
-	const swiftFiles = [...walk(appDir, ['.swift'], [], ['Resources', 'build']), ...walk(join(pkg, 'ReedlightTests'), ['.swift'])];
+	const appDir = join(pkg, 'Ragstone');
+	const swiftFiles = [...walk(appDir, ['.swift'], [], ['Resources', 'build']), ...walk(join(pkg, 'RagstoneTests'), ['.swift'])];
 	for (const f of swiftFiles) check(f, stripComments(readFileSync(f, 'utf8')), SWIFT_RULES, sink, allow);
 	for (const f of walk(appDir, ['.plist'], [], ['Resources', 'build'])) {
 		if (/NSAppTransportSecurity|NSAllows\w*Loads|NSExceptionDomains/.test(readFileSync(f, 'utf8'))) sink.push(`${rel(f)}: App Transport Security exceptions are not allowed`);
@@ -211,12 +211,12 @@ if (built) {
 	}
 	for (const f of walk(join(dist, 'renderer'), ['.css'])) check(f, readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), CSS_RULES);
 	const csp = readFileSync(join(dist, 'renderer/csp.txt'), 'utf8');
-	for (const must of ["connect-src 'none'", "default-src 'none'", "worker-src reedlight://app/pdf/worker.js;", "object-src 'none'"]) {
+	for (const must of ["connect-src 'none'", "default-src 'none'", "worker-src ragstone://app/pdf/worker.js;", "object-src 'none'"]) {
 		if (!csp.includes(must)) problems.push(`packages/app/dist/renderer/csp.txt: missing ${must}`);
 	}
 	if (/unsafe-eval/.test(csp)) problems.push('packages/app/dist/renderer/csp.txt: allows unsafe-eval');
 	const workerCsp = readFileSync(join(dist, 'renderer/pdf/worker-csp.txt'), 'utf8');
-	if (workerCsp !== "default-src 'none'; script-src reedlight://app/pdf/wasm/; connect-src 'none'; worker-src 'none'") problems.push('packages/app/dist/renderer/pdf/worker-csp.txt: the PDF worker may load its picture decoders and nothing else');
+	if (workerCsp !== "default-src 'none'; script-src ragstone://app/pdf/wasm/; connect-src 'none'; worker-src 'none'") problems.push('packages/app/dist/renderer/pdf/worker-csp.txt: the PDF worker may load its picture decoders and nothing else');
 }
 
 // The PDF engine's allowances above hold only while pdf.js is set up this way.

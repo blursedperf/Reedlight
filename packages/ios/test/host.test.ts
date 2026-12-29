@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { isConflict } from '@reedlight/api';
+import { isConflict } from '@ragstone/api';
 import { createHost, fromBase64, hostError, NativeEvents, nativeFs, toBase64, type HostInfo } from '../src/host';
-import { genericPlanks, genericPluginsFile, parsePlanksConfig } from '../../app/src/renderer/jetty/planks-model';
+import { genericSlabs, genericPluginsFile, parseSlabsConfig } from '../../app/src/renderer/jetty/slabs-model';
 import { todayIso, welcomeLayoutFile, welcomeNote } from '../../app/src/renderer/welcome-note';
 
 const info: HostInfo = { platform: 'ios', appVersion: '0.20.0', formFactor: 'tablet', vault: { path: 'iCloud Drive/Law', name: 'Law' } };
@@ -117,26 +117,26 @@ describe('createHost', () => {
 	it('asks native for recent troves, and to open, forget and choose them', async () => {
 		const recent = [{ path: 'iCloud Drive/Law', name: 'Law', time: 1, current: true }];
 		const { native, calls } = fakeNative({
-			'app:recent': recent, 'app:openVault': true, 'app:forgetVault': undefined, 'app:openExample': 'On My iPad/Reedlight/Reedlight example', 'app:chooseVault': true,
+			'app:recent': recent, 'app:openVault': true, 'app:forgetVault': undefined, 'app:openExample': 'On My iPad/Ragstone/Ragstone example', 'app:chooseVault': true,
 		});
 		const host = createHost(native, info, new NativeEvents());
 		expect(await host.app.recentVaults()).toEqual(recent);
 		expect(await host.app.openVault('iCloud Drive/Law')).toBe(true);
 		await host.app.forgetVault!('iCloud Drive/Old');
-		expect(await host.app.openExample!()).toBe('On My iPad/Reedlight/Reedlight example');
+		expect(await host.app.openExample!()).toBe('On My iPad/Ragstone/Ragstone example');
 		// A new trove also sends the welcome note, for native to write when the folder has no notes.
 		const welcome = welcomeNote(todayIso());
 		await host.app.chooseVault(false);
 		await host.app.chooseVault(true, 'legal');
 		await host.app.chooseVault(true, 'generic');
-		const planks = { planks: [{ id: 'week', title: 'My week', elements: [{ type: 'files', folder: 'Torts' }] }], order: [], hidden: ['core:cite'], junk: 1 };
-		await host.app.chooseVault(true, { planks: JSON.stringify(planks), folders: ['Torts', '../up', '.reedlight'] });
+		const slabs = { slabs: [{ id: 'week', title: 'My week', elements: [{ type: 'files', folder: 'Torts' }] }], order: [], hidden: ['core:cite'], junk: 1 };
+		await host.app.chooseVault(true, { slabs: JSON.stringify(slabs), folders: ['Torts', '../up', '.ragstone'] });
 		expect(calls.slice(1)).toEqual([
 			['app:openVault', ['iCloud Drive/Law']], ['app:forgetVault', ['iCloud Drive/Old']], ['app:openExample', []],
-			['app:chooseVault', [false, 'generic', JSON.stringify(genericPlanks(), null, '\t'), [], null, null, null]], ['app:chooseVault', [true, 'legal', null, [], welcome, null, welcomeLayoutFile()]],
-			['app:chooseVault', [true, 'generic', JSON.stringify(genericPlanks(), null, '\t'), [], welcome, genericPluginsFile(), welcomeLayoutFile()]],
-			// A template: its planks read again (only what Reedlight understands), and only safe folders.
-			['app:chooseVault', [true, 'template', JSON.stringify(parsePlanksConfig(JSON.stringify(planks)), null, '\t'), ['Torts'], welcome, null, welcomeLayoutFile()]],
+			['app:chooseVault', [false, 'generic', JSON.stringify(genericSlabs(), null, '\t'), [], null, null, null]], ['app:chooseVault', [true, 'legal', null, [], welcome, null, welcomeLayoutFile()]],
+			['app:chooseVault', [true, 'generic', JSON.stringify(genericSlabs(), null, '\t'), [], welcome, genericPluginsFile(), welcomeLayoutFile()]],
+			// A template: its slabs read again (only what Ragstone understands), and only safe folders.
+			['app:chooseVault', [true, 'template', JSON.stringify(parseSlabsConfig(JSON.stringify(slabs)), null, '\t'), ['Torts'], welcome, null, welcomeLayoutFile()]],
 		]);
 		expect(await host.app.fonts!()).toEqual([]);
 	});

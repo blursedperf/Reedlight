@@ -1,13 +1,13 @@
-# AGLC4 Citations for Reedlight
+# AGLC4 Citations for Ragstone
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy_me_a_coffee-lawfair-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/lawfair)
 
 If it saves you some footnote pain, **[buy me a coffee](https://buymeacoffee.com/lawfair)**...or don't, no presh. If you'd rather chip in a third of a coffee every month, I'm on [Patreon](https://patreon.com/Blursedperf) too.
 
-Write footnoted legal work in Reedlight to the *Australian Guide to Legal Citation* (4th ed). The plugin:
+Write footnoted legal work in Ragstone to the *Australian Guide to Legal Citation* (4th ed). The plugin:
 
 - **underlines incorrect or incomplete citations** as you write, explains the AGLC4 rule on hover and offers a one-click fix;
-- **writes the footnote for you** from Reedlight's Cite plank (**Insert footnote**, ⌥⌘F): choose a case, an Act, an article, a book, a government, law reform or Productivity Commission report, a web page or a treaty, fill in its fields, and it goes in in its AGLC4 form, as the full citation, *Ibid* or a later reference with "(n X)";
+- **writes the footnote for you** from Ragstone's Cite slab (**Insert footnote**, ⌥⌘F): choose a case, an Act, an article, a book, a government, law reform or Productivity Commission report, a web page or a treaty, fill in its fields, and it goes in in its AGLC4 form, as the full citation, *Ibid* or a later reference with "(n X)";
 - **keeps footnotes at the bottom of the note**, in reading order and renumbered, and keeps `(n X)` cross-references pointing at the right footnote;
 - **exports to Word with real footnotes** at the bottom of each page, with AGLC4 headings and a bibliography, and shows the pages in a **page preview** first;
 - **imports Word documents** with their footnotes;
@@ -39,17 +39,17 @@ Your writing never leaves your computer.
 
 See [Privacy](docs/privacy.md) for how this is checked, and how to verify that a release was built from this source.
 
-## In Reedlight
+## In Ragstone
 
-AGLC4 Citations (1.16.0) ships built in to Reedlight and is on in new troves (turn it off under
+AGLC4 Citations (1.16.0) ships built in to Ragstone and is on in new troves (turn it off under
 **Settings → Plugins**). Its commands are in the Jetty (type `>` and part of the name), and its settings under
 **Settings → AGLC4 Citations**.
 
 ## Development
 
 ```bash
-npm run build -w @reedlight/plugin-aglc4   # main.js (an ES module)
-npm test -w @reedlight/plugin-aglc4        # unit tests and the offline audit
+npm run build -w @ragstone/plugin-aglc4   # main.js (an ES module)
+npm test -w @ragstone/plugin-aglc4        # unit tests and the offline audit
 ```
 
 See [Development](docs/development.md) for the tests and the Word fidelity check.

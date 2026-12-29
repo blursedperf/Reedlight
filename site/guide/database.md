@@ -158,11 +158,11 @@ The arrow keys move between a note's text and a database in it, as they do betwe
 it goes to its toolbar, and **↑** on the line below goes to its last row. **↑** from the toolbar, or **↓** from the
 last row or card, takes you back to the text. If the database ends the note, a new line is added below it.
 
-## The Properties plank
+## The Properties slab
 
-![The Properties plank: court opened to its values, and HCA to its cases](/screenshots/55-jetty-properties.png){.shot}
+![The Properties slab: court opened to its values, and HCA to its cases](/screenshots/55-jetty-properties.png){.shot}
 
-The Database plugin also adds a **Properties** plank to the Jetty: every property your notes use, under its kind
+The Database plugin also adds a **Properties** slab to the Jetty: every property your notes use, under its kind
 (text, list, number, checkbox, date), with how many notes use it. **Enter** on a property shows its values, each with
 how many notes have it (a list's items each count); **Enter** on a value shows those notes with their folders, and
 **Enter** on a note opens it (**⌘Enter** to the right). **→** on a property offers **New database grouped by** it,
@@ -193,5 +193,5 @@ Filters can also be written by hand: `court == "HCA"`, `year >= 1990 && year < 2
 `file.hasTag("case")`, `review < today() + "1 week"`, combined under `and`, `or` and `not`. A property whose name
 has spaces or dashes is written `note["hearing date"]`. Filters made with the **Filter** rows are saved this way
 too, so a file reads the same in Obsidian; a filter written by hand shows as a row where it is one of the tests above,
-and as its expression where it is not. A file with several `views` shows them as tabs. A filter Reedlight
+and as its expression where it is not. A file with several `views` shows them as tabs. A filter Ragstone
 cannot read is named above the table, and every note is shown until it is fixed.

@@ -1,5 +1,5 @@
 /** A database's notes as a table: its headings, groups and rows, how its cells show their values, and the keys in it. */
-import { formatPropertyDate, setIcon } from '@reedlight/api';
+import { formatPropertyDate, setIcon } from '@ragstone/api';
 import { type Result, addSort, columnSizes, nextSort, propertyId, propertyName, valueOf } from './base';
 import type { BodyContext } from './body-context';
 import { columnDrag, resizeBy, resizeHandle, sizeCell } from './columns';

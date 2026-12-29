@@ -1,5 +1,5 @@
 /** The planner's mini calendar in the Day view's sidebar, and the keys every planner calendar's days answer to. */
-import { Platform, setIcon } from '@reedlight/api';
+import { Platform, setIcon } from '@ragstone/api';
 import { addDays, addMonths, formatLongDate, formatMonthYear, isoDate, monthGrid, parseIsoDate, weekdayHeaders } from './dates';
 import type { PlannerContext } from './planner-context';
 

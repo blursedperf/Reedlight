@@ -1,5 +1,5 @@
 {
-  "name": "reedlight-workspace",
+  "name": "ragstone-workspace",
   "private": true,
   "version": "2.13.2",
   "type": "module",
@@ -10,15 +10,15 @@
     "plugins/*"
   ],
   "scripts": {
-    "build": "npm run build -w plugins && npm run build -w @reedlight/app",
-    "start": "npm run build && npm start -w @reedlight/app",
-    "test": "npm run lint && npm test -w @reedlight/api && npm test -w @reedlight/app && npm test -w plugins && npm run build && npm test -w @reedlight/ios && node scripts/offline-audit.mjs",
+    "build": "npm run build -w plugins && npm run build -w @ragstone/app",
+    "start": "npm run build && npm start -w @ragstone/app",
+    "test": "npm run lint && npm test -w @ragstone/api && npm test -w @ragstone/app && npm test -w plugins && npm run build && npm test -w @ragstone/ios && node scripts/offline-audit.mjs",
     "lint": "npm run typecheck && node scripts/lint.mjs && node scripts/names-lint.mjs && node scripts/css-lint.mjs",
     "audit": "node scripts/offline-audit.mjs",
-    "smoke": "npm run build && npm run smoke -w @reedlight/app",
+    "smoke": "npm run build && npm run smoke -w @ragstone/app",
     "typecheck": "tsc -p packages/api --noEmit && tsc -p packages/app --noEmit && tsc -p packages/ios --noEmit && npm exec -w plugins -- tsc --noEmit",
-    "dist": "npm run build && npm run dist -w @reedlight/app",
-    "shots": "npm run build && npm run shots -w @reedlight/app",
+    "dist": "npm run build && npm run dist -w @ragstone/app",
+    "shots": "npm run build && npm run shots -w @ragstone/app",
     "lint:css": "node scripts/css-lint.mjs",
     "shots:diff": "node scripts/shots-diff.mjs",
     "check:example": "npm run build && node scripts/check-example.mjs",

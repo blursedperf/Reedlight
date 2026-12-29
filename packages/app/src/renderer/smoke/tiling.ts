@@ -1,5 +1,5 @@
 /** Smoke checks: tiling, from the keyboard only. */
-import { type App, MarkdownView, paneRects, Platform, type WorkspaceLeaf, type WorkspaceSplit, WorkspaceTabs } from '@reedlight/api';
+import { type App, MarkdownView, paneRects, Platform, type WorkspaceLeaf, type WorkspaceSplit, WorkspaceTabs } from '@ragstone/api';
 import { type CheckFn, press, sleep } from './harness';
 
 /** Tiling, from the keyboard only (Phase 5). */

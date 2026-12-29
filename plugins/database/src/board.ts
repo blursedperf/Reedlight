@@ -1,5 +1,5 @@
 /** A database as a kanban board: a column for each value of its Group property, a card for each note, moved by drag or keys. */
-import { Menu } from '@reedlight/api';
+import { Menu } from '@ragstone/api';
 import { type Group, type Result, boardColumns, propertyId, propertyName, run, valueOf } from './base';
 import type { BodyContext } from './body-context';
 import { type Row, isEmpty, rowId } from './expr';
@@ -32,7 +32,7 @@ export function board(ctx: BodyContext, parent: HTMLElement, result: Result): vo
 	const takes = (col: Group) => key !== null && (ctx.rows.accepts?.(key, col.key) ?? true);
 	const fields = result.columns.filter((c) => propertyId(c) !== 'file.name' && propertyId(c) !== pid);
 	const board = parent.createDiv({ cls: 'database-board', attr: { 'aria-label': `${ctx.source.name}, by ${propertyName(base, by)}` } });
-	const TYPE = 'application/x-reedlight-database-card';
+	const TYPE = 'application/x-ragstone-database-card';
 	let drawn = 0;
 	for (const col of columns) {
 		const column = board.createDiv({ cls: 'database-board-column', attr: { role: 'group', 'data-column': col.label } });

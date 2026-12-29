@@ -1,5 +1,5 @@
 /** Exporting a note to Word, HTML or PDF: where it goes, asking before replacing a changed file, and writing it. */
-import { Notice, TFile, expandEmbeds, exportedNotice, normalizePath, pagePicture } from '@reedlight/api';
+import { Notice, TFile, expandEmbeds, exportedNotice, normalizePath, pagePicture } from '@ragstone/api';
 import { analyseDocument } from '../aglc/document';
 import type Aglc4Plugin from '../main';
 import { ChoiceModal } from '../modals';
@@ -117,10 +117,10 @@ export async function writeExport(plugin: Aglc4Plugin, file: TFile, format: Expo
 			const r = exportHtml(pages.markdown, { ...pages.options, title: pages.options.title ?? file.basename });
 			footnotes = r.footnotes;
 			data = r.html;
-			// A PDF: the same page, printed by Reedlight (on white A4 pages; nothing is fetched).
+			// A PDF: the same page, printed by Ragstone (on white A4 pages; nothing is fetched).
 			if (format === 'pdf') {
 				const print = (plugin.app as unknown as { host?: { app?: { printToPdf?: (html: string) => Promise<ArrayBuffer> } } }).host?.app?.printToPdf;
-				if (!print) throw new Error('this version of Reedlight cannot print to PDF');
+				if (!print) throw new Error('this version of Ragstone cannot print to PDF');
 				data = await print(r.html);
 			}
 		}

@@ -14,7 +14,7 @@ function fakeApp() {
 	const files = new Map<string, string>();
 	const app: Record<string, unknown> = {
 		vault: {
-			configDir: '.reedlight',
+			configDir: '.ragstone',
 			adapter: {
 				exists: async (p: string) => files.has(p),
 				read: async (p: string) => files.get(p)!,
@@ -109,9 +109,9 @@ describe('conflicts and remapping', () => {
 		cmds.addCommand({ id: 'a:new', name: 'N', hotkeys: [def], callback: () => 0 });
 		await cmds.setHotkeys('a:new', [{ modifiers: ['Mod', 'Alt'], key: 'n' }]);
 		expect(cmds.hotkeysFor(cmds.findCommand('a:new')!)).toEqual([{ modifiers: ['Mod', 'Alt'], key: 'n' }]);
-		expect(JSON.parse(files.get('.reedlight/hotkeys.json')!)).toHaveProperty('a:new');
+		expect(JSON.parse(files.get('.ragstone/hotkeys.json')!)).toHaveProperty('a:new');
 		const fresh = fakeApp();
-		fresh.files.set('.reedlight/hotkeys.json', files.get('.reedlight/hotkeys.json')!);
+		fresh.files.set('.ragstone/hotkeys.json', files.get('.ragstone/hotkeys.json')!);
 		await fresh.cmds.loadHotkeys();
 		expect(fresh.cmds.isCustomised('a:new')).toBe(true);
 		await cmds.setHotkeys('a:new', null);
@@ -124,7 +124,7 @@ describe('conflicts and remapping', () => {
 		cmds.addCommand({ id: 'a:mixed', name: 'M', callback: () => 0 });
 		cmds.addCommand({ id: 'a:none', name: 'N', hotkeys: [def], callback: () => 0 });
 		cmds.addCommand({ id: 'a:f', name: 'F', callback: () => 0 });
-		files.set('.reedlight/hotkeys.json', JSON.stringify({
+		files.set('.ragstone/hotkeys.json', JSON.stringify({
 			'a:jetty': [{ modifiers: [], key: 'a' }, { modifiers: ['Hyper'], key: 'b' }, { key: 'c' }, 'd'],
 			'a:mixed': [{ modifiers: [], key: 'e' }, { modifiers: ['Alt'], key: 'e' }],
 			'a:none': [],
@@ -143,7 +143,7 @@ describe('plugins', () => {
 	class TestPlugin extends Plugin {
 		override onload(): void {
 			this.registerCommand({ id: 'go', name: 'Go', callback: () => 0 });
-			this.registerJettyPlank({ id: 'plank', title: 'Plank', render: () => undefined });
+			this.registerJettySlab({ id: 'slab', title: 'Slab', render: () => undefined });
 			this.registerSearchProvider({ id: 'prov', title: 'Prov', prefixes: [''], search: () => [] });
 			this.registerResultAction({ id: 'act', title: 'Act', appliesTo: () => true, run: () => undefined });
 		}
@@ -155,24 +155,24 @@ describe('plugins', () => {
 		p.load();
 		expect(cmds.findCommand('demo:go')?.source).toBe('plugin:demo');
 		expect(cmds.findCommand('demo:go')?.section).toBe('Demo');
-		expect([...jetty.planks.keys()]).toEqual(['demo:plank']);
+		expect([...jetty.slabs.keys()]).toEqual(['demo:slab']);
 		expect([...jetty.providers.keys()]).toEqual(['demo:prov']);
 		expect(jetty.actionsFor({ id: 'r', type: 'Notes', title: 't' }).map((a) => a.id)).toEqual(['demo:act']);
 		p.unload();
 		expect(cmds.findCommand('demo:go')).toBeUndefined();
-		expect(jetty.planks.size + jetty.providers.size + jetty.actions.size).toBe(0);
+		expect(jetty.slabs.size + jetty.providers.size + jetty.actions.size).toBe(0);
 	});
-	it('orders planks: numbered first, then the rest as added', () => {
+	it('orders slabs: numbered first, then the rest as added', () => {
 		const r = new JettyRegistry();
-		r.addPlank({ id: 'late', title: 'L', render: () => undefined });
-		r.addPlank({ id: 'two', title: '2', order: 2, render: () => undefined });
-		r.addPlank({ id: 'one', title: '1', order: 1, render: () => undefined });
-		expect(r.orderedPlanks().map((p) => p.id)).toEqual(['one', 'two', 'late']);
-		expect(() => r.addPlank({ id: 'one', title: 'again', render: () => undefined })).toThrow();
+		r.addSlab({ id: 'late', title: 'L', render: () => undefined });
+		r.addSlab({ id: 'two', title: '2', order: 2, render: () => undefined });
+		r.addSlab({ id: 'one', title: '1', order: 1, render: () => undefined });
+		expect(r.orderedSlabs().map((p) => p.id)).toEqual(['one', 'two', 'late']);
+		expect(() => r.addSlab({ id: 'one', title: 'again', render: () => undefined })).toThrow();
 	});
 });
 
-import { caseNameAt, clampHeight, consolidateNoteHits, contextPlank, groupResults, inFootnote, parsePrefix } from '../src/jetty-logic';
+import { caseNameAt, clampHeight, consolidateNoteHits, contextSlab, groupResults, inFootnote, parsePrefix } from '../src/jetty-logic';
 
 describe('jetty logic', () => {
 	it('reads prefixes', () => {
@@ -196,10 +196,10 @@ describe('jetty logic', () => {
 		expect(inFootnote('Text^[Ibid 4.] more', 8)).toBe(true);
 		expect(inFootnote('Text^[Ibid 4.] more', 17)).toBe(false);
 	});
-	it('chooses the plank from the context', () => {
-		expect(contextPlank('[^1]: Mabo v Queensland [No 2] (1992) 175 CLR 1.', 10)).toEqual({ plank: 'cite' });
-		expect(contextPlank('Mabo v Queensland [No 2] decided', 3)).toEqual({ plank: 'authorities', focus: 'Mabo v Queensland [No 2]' });
-		expect(contextPlank('Nothing here', 3)).toBeNull();
+	it('chooses the slab from the context', () => {
+		expect(contextSlab('[^1]: Mabo v Queensland [No 2] (1992) 175 CLR 1.', 10)).toEqual({ slab: 'cite' });
+		expect(contextSlab('Mabo v Queensland [No 2] decided', 3)).toEqual({ slab: 'authorities', focus: 'Mabo v Queensland [No 2]' });
+		expect(contextSlab('Nothing here', 3)).toBeNull();
 	});
 	it('groups and limits results', () => {
 		const g = groupResults([
@@ -317,16 +317,16 @@ describe('app-wide hotkeys (the Jetty key)', () => {
 	});
 });
 
-describe('plank arrangement', () => {
-	const plank = (id: string, order?: number) => ({ id, title: id, order, render: () => undefined });
-	it('orders the chosen planks first, hides the hidden ones, and keeps the rest in their default order', () => {
+describe('slab arrangement', () => {
+	const slab = (id: string, order?: number) => ({ id, title: id, order, render: () => undefined });
+	it('orders the chosen slabs first, hides the hidden ones, and keeps the rest in their default order', () => {
 		const r = new JettyRegistry();
-		for (const p of [plank('a', 1), plank('b', 2), plank('c', 3), plank('plugin')]) r.addPlank(p);
-		expect(r.orderedPlanks().map((p) => p.id)).toEqual(['a', 'b', 'c', 'plugin']);
+		for (const p of [slab('a', 1), slab('b', 2), slab('c', 3), slab('plugin')]) r.addSlab(p);
+		expect(r.orderedSlabs().map((p) => p.id)).toEqual(['a', 'b', 'c', 'plugin']);
 		r.setArrangement({ order: ['c', 'missing', 'a'], hidden: ['b'] });
-		expect(r.allPlanks().map((p) => p.id)).toEqual(['c', 'a', 'b', 'plugin']);
-		expect(r.orderedPlanks().map((p) => p.id)).toEqual(['c', 'a', 'plugin']);
-		expect(r.planks.has('b')).toBe(true);
+		expect(r.allSlabs().map((p) => p.id)).toEqual(['c', 'a', 'b', 'plugin']);
+		expect(r.orderedSlabs().map((p) => p.id)).toEqual(['c', 'a', 'plugin']);
+		expect(r.slabs.has('b')).toBe(true);
 	});
 });
 

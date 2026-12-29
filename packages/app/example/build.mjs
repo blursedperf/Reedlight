@@ -1,7 +1,7 @@
 /**
  * The example trove: the notes in ./trove, plus a sample recording, a sample reading and a sample picture made
- * here, so no audio, PDF or image is kept in the repository, and the website's guide as notes (guide.mjs), so Reedlight
- * can be learnt offline. build.mjs writes it to dist/example-trove; Reedlight copies it
+ * here, so no audio, PDF or image is kept in the repository, and the website's guide as notes (guide.mjs), so Ragstone
+ * can be learnt offline. build.mjs writes it to dist/example-trove; Ragstone copies it
  * into the user's Documents when they ask for it (src/main/example.ts).
  */
 import { cp, mkdir, writeFile } from 'node:fs/promises';
@@ -37,7 +37,7 @@ export function lectureWav(seconds = 80, chimes = [20, 45, 65]) {
 /** Text for the sample reading, page by page: an explanation written for the example, not a published work. */
 export const READING = [
 	[
-		'Sample reading for the Reedlight example trove',
+		'Sample reading for the Ragstone example trove',
 		'Steam and the factory',
 		'',
 		'[1] Steam power did not sweep the country at once. For decades after Watt',

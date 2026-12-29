@@ -35,7 +35,7 @@ const frontmatter: MarkdownConfig = {
 };
 
 /** Markdown syntax as CSS classes, styled by the theme. */
-export const reedlightHighlight = HighlightStyle.define([
+export const ragstoneHighlight = HighlightStyle.define([
 	{ tag: t.heading1, class: 'cm-header cm-header-1' },
 	{ tag: t.heading2, class: 'cm-header cm-header-2' },
 	{ tag: t.heading3, class: 'cm-header cm-header-3' },
@@ -272,9 +272,9 @@ export function baseExtensions(opts: SetupOptions): Extension[] {
 		highlightSelectionMatches(),
 		search({ top: true }),
 		markdown({ base: markdownLanguage, addKeymap: true, extensions: [frontmatter, setextMin, anyTaskState] }),
-		syntaxHighlighting(reedlightHighlight),
+		syntaxHighlighting(ragstoneHighlight),
 		EditorView.lineWrapping,
-		// The browser's spellchecker stays off: it would download dictionaries. Reedlight's own checks offline.
+		// The browser's spellchecker stays off: it would download dictionaries. Ragstone's own checks offline.
 		EditorView.contentAttributes.of({ spellcheck: 'false', autocorrect: 'off', autocapitalize: 'off' }),
 		inlineMarks,
 		markdownLinks,
@@ -296,7 +296,7 @@ export function baseExtensions(opts: SetupOptions): Extension[] {
 			},
 			drop(e, view) {
 				const pos = view.posAtCoords({ x: e.clientX, y: e.clientY }) ?? view.state.selection.main.head;
-				const path = e.dataTransfer?.getData('text/x-reedlight-path');
+				const path = e.dataTransfer?.getData('text/x-ragstone-path');
 				if (path && opts.onDropPath) { e.preventDefault(); return opts.onDropPath(path, pos); }
 				const files = [...(e.dataTransfer?.files ?? [])];
 				if (files.length === 0 || !opts.onFiles) return false;

@@ -1,4 +1,4 @@
-import { App, MarkdownView, Modal, Notice, Platform, Setting, TFile, setIcon } from "@reedlight/api";
+import { App, MarkdownView, Modal, Notice, Platform, Setting, TFile, setIcon } from "@ragstone/api";
 import PomodoroFlashcardsPlugin from "./main";
 import { formatFlashcardMarkdown } from "./parser";
 import { PomodoroTimer } from "./pomodoro";

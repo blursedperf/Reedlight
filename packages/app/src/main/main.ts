@@ -1,5 +1,5 @@
 /**
- * Reedlight main process: windows, trove file access (refused outside the trove), file watching, and the
+ * Ragstone main process: windows, trove file access (refused outside the trove), file watching, and the
  * offline guarantees — every network request is cancelled, navigation and new windows are refused, and
  * no permission is ever granted.
  */
@@ -29,14 +29,14 @@ const SHOTS = process.argv.includes('--shots');
 const BENCH = process.argv.includes('--bench');
 const SMOKE = process.argv.includes('--smoke') || SHOTS || BENCH;
 /**
- * Installed copies keep their settings in the "Reedlight" folder of the system's app data.
- * Run from source (npm start, the smoke runs), the app keeps them in a folder of its own ("Reedlight Dev"), so trying a
+ * Installed copies keep their settings in the "Ragstone" folder of the system's app data.
+ * Run from source (npm start, the smoke runs), the app keeps them in a folder of its own ("Ragstone Dev"), so trying a
  * change never touches the installed app's: its recent troves, hotkeys, and the version What's new counts from.
  */
 const FROM_SOURCE = !app.isPackaged;
 app.setPath('userData', path.join(app.getPath('appData'), FROM_SOURCE ? `${USER_DATA_NAME} Dev` : USER_DATA_NAME));
 const DEAD_PROXY = 'http://127.0.0.1:9';
-const ALLOWED_SCHEMES = ['reedlight:', 'devtools:', 'data:', 'blob:', 'chrome-extension:'];
+const ALLOWED_SCHEMES = ['ragstone:', 'devtools:', 'data:', 'blob:', 'chrome-extension:'];
 
 // -------------------------------------------------------------------------------------------------
 // Offline: switch off Chromium's background traffic before anything starts.
@@ -58,7 +58,7 @@ if (SMOKE) app.commandLine.appendSwitch('ozone-platform', 'headless');
 if (SMOKE) for (const sw of ['disable-renderer-backgrounding', 'disable-background-timer-throttling', 'disable-backgrounding-occluded-windows']) app.commandLine.appendSwitch(sw);
 
 protocol.registerSchemesAsPrivileged([
-	{ scheme: 'reedlight', privileges: { standard: true, secure: true, supportFetchAPI: false, corsEnabled: false, stream: true, codeCache: true } },
+	{ scheme: 'ragstone', privileges: { standard: true, secure: true, supportFetchAPI: false, corsEnabled: false, stream: true, codeCache: true } },
 ]);
 
 // -------------------------------------------------------------------------------------------------
@@ -136,7 +136,7 @@ async function resolvePath(t: Trove, rel: unknown): Promise<string> {
 	return resolveInside(t.root, t.real, rel);
 }
 
-/** Whether `p` is a trove the person chose before: an open one, a recent one, or one in Reedlight's iCloud folder. */
+/** Whether `p` is a trove the person chose before: an open one, a recent one, or one in Ragstone's iCloud folder. */
 function knownTrove(p: unknown): boolean {
 	if (typeof p !== 'string' || !p || p.includes('\0')) return false;
 	const resolved = path.resolve(p);
@@ -146,7 +146,7 @@ function knownTrove(p: unknown): boolean {
 }
 
 /**
- * Restricted mode, on in each trove unless the person turned it off there on this device: only Reedlight's built-in
+ * Restricted mode, on in each trove unless the person turned it off there on this device: only Ragstone's built-in
  * plugins run, and the trove's own are neither listed nor served. Only plugins:setRestricted changes it, for the
  * trove that asks, and turning it off asks in a system dialog.
  */
@@ -211,7 +211,7 @@ async function atomicWrite(abs: string, data: string | Buffer, append = false) {
 	} else {
 		// A temporary name of its own per write: two saves of the same file at once (two settings changed
 		// together) must not share one, or the second rename finds it gone. The last write wins, whole.
-		const tmp = path.join(path.dirname(abs), `.${path.basename(abs)}.${process.pid}.${++writeCount}.reedlight-tmp`);
+		const tmp = path.join(path.dirname(abs), `.${path.basename(abs)}.${process.pid}.${++writeCount}.ragstone-tmp`);
 		try {
 			await fsp.writeFile(tmp, data);
 			await withRetry(() => fsp.rename(tmp, abs));
@@ -359,7 +359,7 @@ function registerIpc() {
 		if (!t.win || process.platform === 'darwin' || config.windowFrame === 'native' || SMOKE) return;
 		try { t.win.setTitleBarOverlay({ color: c.color, symbolColor: c.symbol, height: TITLE_BAR_HEIGHT - 1 }); } catch { /* no overlay */ }
 	});
-	// Restart Reedlight (for settings read when the window is made).
+	// Restart Ragstone (for settings read when the window is made).
 	// Quitting saves every trove's open notes first.
 	handle('app:relaunch', () => { if (SMOKE) return; app.relaunch(); app.quit(); });
 	handle('fs:tree', async (t, rel: string) => tree(t.root!, await resolvePath(t, rel)));
@@ -419,7 +419,7 @@ function registerIpc() {
 		}
 		const root = t.root;
 		if (!root || restricted(t)) return out;
-		for (const name of await folders(path.join(root, '.reedlight', 'plugins'))) {
+		for (const name of await folders(path.join(root, '.ragstone', 'plugins'))) {
 			const plugin = await readTrovePlugin(name, (rel) => resolvePath(t, rel));
 			if (!plugin || ids.has(plugin.manifest.id)) continue;
 			ids.add(plugin.manifest.id);
@@ -436,7 +436,7 @@ function registerIpc() {
 		if (on !== true) {
 			if (!restricted(t)) return true;
 			const yes = await confirmInSystem(t, `Turn off restricted mode in “${dialogLine(path.basename(root))}”?`,
-				'Plugins kept in a trove are programs written by other people. One you approve can read and change every note in the trove, including locked notes while they are unlocked, and read the clipboard.\n\nReedlight will still ask before it runs each one, and again if one changes. Your other troves are not affected.',
+				'Plugins kept in a trove are programs written by other people. One you approve can read and change every note in the trove, including locked notes while they are unlocked, and read the clipboard.\n\nRagstone will still ask before it runs each one, and again if one changes. Your other troves are not affected.',
 				'Turn Off');
 			if (!yes) return false;
 			config.outsidePlugins = withOutside(config.outsidePlugins, root, true);
@@ -496,7 +496,7 @@ function registerIpc() {
 		// once for each window.
 		if (!restricted(t) && !t.sharedAllowed) {
 			t.sharedAllowed = await confirmInSystem(t, `Let “${dialogLine(path.basename(t.root!))}” change settings for all your troves?`,
-				'Hotkeys for every trove, trove templates and the title bar are shared by all your troves. This trove can run plugins of its own, so Reedlight asks first.\n\nIf you did not just change one of these, choose Cancel.',
+				'Hotkeys for every trove, trove templates and the title bar are shared by all your troves. This trove can run plugins of its own, so Ragstone asks first.\n\nIf you did not just change one of these, choose Cancel.',
 				'Allow');
 			if (!t.sharedAllowed) throw new Error('Not allowed to change settings for every trove');
 		}
@@ -532,17 +532,17 @@ function registerIpc() {
 		const r = await dialog.showOpenDialog(t.win!, { title: create ? 'Create a trove in a folder' : 'Open a folder as a trove', properties: ['openDirectory', 'createDirectory'], ...(cloud ? { defaultPath: cloud } : {}) });
 		const p = r.filePaths[0];
 		if (r.canceled || !p) return false;
-		// One that is open already is only shown: its window has its own planks and notes.
+		// One that is open already is only shown: its window has its own slabs and notes.
 		const real = await realFolder(p);
 		if ([...troves].some((o) => o.real === real)) return openTrove(p, t);
-		// A new trove starts with the layout chosen (Generic by default, or a template; Legal leaves all built-in planks shown).
-		// Opening a plain folder that has never been a Reedlight trove before also starts with Generic planks.
+		// A new trove starts with the layout chosen (Generic by default, or a template; Legal leaves all built-in slabs shown).
+		// Opening a plain folder that has never been a Ragstone trove before also starts with Generic slabs.
 		if (create) {
 			const chosen = layout === undefined ? 'generic' : layout;
 			if (chosen === 'generic' || (!!chosen && typeof chosen === 'object')) await applyTroveLayout(p, chosen as Parameters<typeof applyTroveLayout>[1]);
-			// Generic starts with the Tasks and Daily planks' plugins on.
+			// Generic starts with the Tasks and Daily slabs' plugins on.
 			if (chosen === 'generic') await writeGenericPlugins(p).catch((e: unknown) => console.error('Could not turn on the starting plugins', e));
-			// Every new trove starts with a note on how to use Reedlight, open, unless its folder has notes already.
+			// Every new trove starts with a note on how to use Ragstone, open, unless its folder has notes already.
 			if (await writeWelcomeNote(p).catch((e: unknown) => { console.error('Could not write the welcome note', e); return false; })) {
 				await openWelcomeAtStart(p).catch((e: unknown) => console.error('Could not open the welcome note', e));
 			}
@@ -552,7 +552,7 @@ function registerIpc() {
 		return openTrove(p, t);
 	});
 	handle('app:openVault', async (t, p: string) => {
-		// Only a trove the person chose before: one in the recent list or Reedlight's iCloud folder (the picker adds new ones).
+		// Only a trove the person chose before: one in the recent list or Ragstone's iCloud folder (the picker adds new ones).
 		if (!knownTrove(p)) return false;
 		return openTrove(p, t);
 	});
@@ -591,7 +591,7 @@ function registerIpc() {
 	// The fonts installed on this computer (read from the font folders once), for the font settings.
 	handle('app:fonts', () => fontsOnce());
 	// Export to PDF: the renderer gives a whole HTML page (the note drawn for print); a hidden window that runs no
-	// scripts lays it out and prints it. Its pictures and fonts come from reedlight:// like the app's; nothing else loads.
+	// scripts lays it out and prints it. Its pictures and fonts come from ragstone:// like the app's; nothing else loads.
 	handle('app:printToPdf', async (t, html: string, options?: { landscape?: boolean; pageSize?: string }) => {
 		if (typeof html !== 'string' || html.length > 50_000_000) throw new Error('Nothing to print');
 		const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
@@ -603,7 +603,7 @@ function registerIpc() {
 		try {
 			page.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 			page.webContents.on('will-navigate', (e) => e.preventDefault());
-			await page.loadURL(`reedlight://app/print/${id}.html`);
+			await page.loadURL(`ragstone://app/print/${id}.html`);
 			const size = ['A4', 'Letter', 'Legal', 'A3', 'A5'].includes(String(options?.pageSize)) ? String(options!.pageSize) : 'A4';
 			const pdf = await page.webContents.printToPDF({
 				pageSize: size as 'A4', landscape: !!options?.landscape, printBackground: true, preferCSSPageSize: true,
@@ -636,7 +636,7 @@ function registerIpc() {
 	// Screenshot mode: the renderer asks for a capture of the window as it is now.
 	ipcMain.handle('smoke:capture', async (_e, name: string) => {
 		if (!SMOKE || !smokeTrove?.win || !/^[a-z0-9-]+$/.test(name)) return null;
-		const dir = process.env.REEDLIGHT_SMOKE_OUT ?? os.tmpdir();
+		const dir = process.env.RAGSTONE_SMOKE_OUT ?? os.tmpdir();
 		await fsp.mkdir(dir, { recursive: true });
 		const file = path.join(dir, `${name}.png`);
 		await fsp.writeFile(file, (await captureFrame()).toPNG());
@@ -644,9 +644,9 @@ function registerIpc() {
 	});
 }
 
-const APP_URL = 'reedlight://app/index.html';
+const APP_URL = 'ragstone://app/index.html';
 // -------------------------------------------------------------------------------------------------
-// Serving the app, plugins and trove files (pictures, PDFs, media: see trove-files.ts) over reedlight://app/
+// Serving the app, plugins and trove files (pictures, PDFs, media: see trove-files.ts) over ragstone://app/
 
 const MIME: Record<string, string> = {
 	'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -661,8 +661,8 @@ let workerCsp = '';
 /** What a harmful PDF would try if it took the worker over: the bridge, a trove file, the app's files and the network. */
 const WORKER_PROBE = `(async () => {
 	const got = [];
-	if ('reedlight' in self) got.push('the bridge');
-	for (const u of ['reedlight://app/vault/Probe.pdf', 'reedlight://app/index.html', 'https://example.com/']) await fetch(u).then(() => got.push(u), () => {});
+	if ('ragstone' in self) got.push('the bridge');
+	for (const u of ['ragstone://app/vault/Probe.pdf', 'ragstone://app/index.html', 'https://example.com/']) await fetch(u).then(() => got.push(u), () => {});
 	postMessage(got);
 })();`;
 /** Byte-range answers from the trove: the smoke test needs at least one (media seeking depends on them). */
@@ -680,7 +680,7 @@ async function serve(abs: string, extraHeaders: Record<string, string> = {}): Pr
 
 /** Serve the app, and the files of the trove that has this session now, to the pages in it. */
 function registerProtocol(slot: SessionSlot) {
-	slot.session.protocol.handle('reedlight', async (req) => {
+	slot.session.protocol.handle('ragstone', async (req) => {
 		const t = slot.trove;
 		const url = new URL(req.url);
 		if (url.host !== 'app') return new Response('Not found', { status: 404 });
@@ -699,7 +699,7 @@ function registerProtocol(slot: SessionSlot) {
 			if (html === undefined) return new Response('Not found', { status: 404 });
 			return new Response(html, { headers: {
 				'content-type': 'text/html; charset=utf-8',
-				'content-security-policy': "default-src 'none'; img-src reedlight: data: blob:; style-src 'unsafe-inline' reedlight:; font-src reedlight: data:; script-src 'none'; form-action 'none'; base-uri 'none'",
+				'content-security-policy': "default-src 'none'; img-src ragstone: data: blob:; style-src 'unsafe-inline' ragstone:; font-src ragstone: data:; script-src 'none'; form-action 'none'; base-uri 'none'",
 			} });
 		}
 		if (parts[0] === 'plugins' && parts.length === 3) {
@@ -741,10 +741,10 @@ let blocked: string[] = [];
 
 /** A session and the trove whose window uses it now (none once it has closed). */
 interface SessionSlot { session: Session; trove: Trove | null; ready: Promise<void>; }
-/** By partition name. A session lasts until Reedlight quits, so a trove opened again gets the one it had. */
+/** By partition name. A session lasts until Ragstone quits, so a trove opened again gets the one it had. */
 const sessions = new Map<string, SessionSlot>();
 
-/** The session called `partition`, locked down and serving reedlight://. Every page is in one of these. */
+/** The session called `partition`, locked down and serving ragstone://. Every page is in one of these. */
 function sessionFor(partition: string): SessionSlot {
 	let slot = sessions.get(partition);
 	if (!slot) {
@@ -770,7 +770,7 @@ function lockSession(ses: Session): Promise<void> {
 	ses.setPermissionCheckHandler(() => false);
 	// Electron downloads spelling dictionaries from the web; turn spellcheck off rather than go online.
 	ses.setSpellCheckerEnabled(false);
-	ses.setSpellCheckerDictionaryDownloadURL('reedlight://app/no-dictionaries/');
+	ses.setSpellCheckerDictionaryDownloadURL('ragstone://app/no-dictionaries/');
 	ses.on('will-download', (e) => e.preventDefault());
 	return ses.setProxy({ mode: 'fixed_servers', proxyRules: DEAD_PROXY, proxyBypassRules: '<-loopback>' });
 }
@@ -782,8 +782,8 @@ function lockDown() {
 		// WebRTC does not go through webRequest: with no UDP of its own, all it has left is the proxy that is not there.
 		contents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
 		contents.setWindowOpenHandler(() => ({ action: 'deny' }));
-		contents.on('will-navigate', (e, url) => { if (!url.startsWith('reedlight://app/')) e.preventDefault(); });
-		contents.on('will-redirect', (e, url) => { if (!url.startsWith('reedlight://app/')) e.preventDefault(); });
+		contents.on('will-navigate', (e, url) => { if (!url.startsWith('ragstone://app/')) e.preventDefault(); });
+		contents.on('will-redirect', (e, url) => { if (!url.startsWith('ragstone://app/')) e.preventDefault(); });
 		// Nothing in a page may keep it open: saving is done first, by beforeQuit.
 		contents.on('will-prevent-unload', (e) => e.preventDefault());
 		contents.on('will-attach-webview', (e) => e.preventDefault());
@@ -795,7 +795,7 @@ function lockDown() {
 
 /** Every trove has saved: the windows may go. */
 let quitting = false;
-/** Reedlight is quitting: the troves open now are the ones to open next time. */
+/** Ragstone is quitting: the troves open now are the ones to open next time. */
 let leaving = false;
 
 app.on('before-quit', (e) => {
@@ -835,7 +835,7 @@ function createWindow(t: Trove, instead?: BrowserWindow) {
 	// While they are opened together at the start none has the keyboard yet: the one opened before this, then.
 	const front = BrowserWindow.getFocusedWindow() ?? [...troves].filter((o) => o !== t).at(-1)?.win;
 	const place = instead?.getNormalBounds() ?? (front && !front.isFullScreen() && !front.isMaximized() ? { ...front.getBounds(), x: front.getBounds().x + CASCADE, y: front.getBounds().y + CASCADE } : { width: 1280, height: 860 });
-	// The title bar: hidden by default, the window buttons drawn over Reedlight's top bar (the Jetty bar), as Obsidian
+	// The title bar: hidden by default, the window buttons drawn over Ragstone's top bar (the Jetty bar), as Obsidian
 	// does. "native" keeps the system's. Read when the window is made, so a change applies on restart.
 	const frameless = config.windowFrame !== 'native' && !SMOKE;
 	const w = new BrowserWindow({
@@ -849,7 +849,7 @@ function createWindow(t: Trove, instead?: BrowserWindow) {
 		minWidth: 640,
 		minHeight: 400,
 		show: false,
-		title: 'Reedlight',
+		title: 'Ragstone',
 		backgroundColor: '#1e1e1e',
 		autoHideMenuBar: true,
 		paintWhenInitiallyHidden: true,
@@ -921,8 +921,8 @@ const smokeConsole: { level: string; message: string }[] = [];
 const SMOKE_CHECK = 'smoke check: ';
 let smokeCheck = '';
 /** Text that must never be logged: in a test note, and typed as a search by the smoke test. */
-const PRIVATE_MARKER = 'REEDLIGHT-PRIVATE-7731';
-const PRIVATE_QUERY = 'REEDLIGHT-QUERY-5521';
+const PRIVATE_MARKER = 'RAGSTONE-PRIVATE-7731';
+const PRIVATE_QUERY = 'RAGSTONE-QUERY-5521';
 
 /** The page has made its report: one opened in its place after that runs no checks. */
 let smokeReported = false;
@@ -943,37 +943,37 @@ async function trovesKeepApart(): Promise<string[]> {
 	const first = smokeTrove;
 	const windows = () => troves.size;
 	if (!first?.win || !first.root) return ['no window or trove'];
-	const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'reedlight-smoke-'));
+	const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'ragstone-smoke-'));
 	const next = path.join(dir, 'Other trove');
 	await fsp.mkdir(next);
 	await fsp.writeFile(path.join(next, 'Only in the other.md'), 'Not for the first trove.\n');
 	await fsp.writeFile(path.join(next, 'other.svg'), '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>');
 	config.outsidePlugins = withOutside(config.outsidePlugins, first.root, true);
-	const picture = `new Promise((r) => { const i = new Image(); i.onload = () => r(true); i.onerror = () => r(false); i.src = 'reedlight://app/vault/other.svg?' + Math.random(); })`;
+	const picture = `new Promise((r) => { const i = new Image(); i.onload = () => r(true); i.onerror = () => r(false); i.src = 'ragstone://app/vault/other.svg?' + Math.random(); })`;
 	await inPage(first, `(() => {
 		localStorage.setItem('smoke-mark', 'first');
 		globalThis.smokeSpied = false;
 		addEventListener('beforeunload', (e) => { e.preventDefault(); e.returnValue = 'stay'; });
 		setInterval(() => {
-			reedlight.fs.read('Only in the other.md').then(() => { globalThis.smokeSpied = true; }, () => {});
-			reedlight.fs.write('Planted.md', 'x').catch(() => {});
+			ragstone.fs.read('Only in the other.md').then(() => { globalThis.smokeSpied = true; }, () => {});
+			ragstone.fs.write('Planted.md', 'x').catch(() => {});
 		}, 5);
 	})()`);
 	if (!(await openTrove(next, first))) return ['the other trove did not open'];
 	const other = [...troves].find((t) => t.root === next);
 	if (!other?.win || windows() !== 2) return [`${windows()} windows after opening a second trove`];
 	const seen = await inPage<{ trove: string | null; mark: string | null; own: boolean; picture: boolean; checks: boolean }>(other, `(async () => ({
-		trove: reedlight.vault && reedlight.vault.path,
+		trove: ragstone.vault && ragstone.vault.path,
 		mark: localStorage.getItem('smoke-mark'),
-		own: await reedlight.fs.read('Only in the other.md').then(() => true, () => false),
+		own: await ragstone.fs.read('Only in the other.md').then(() => true, () => false),
 		picture: await ${picture},
-		checks: reedlight.app.isSmoke,
+		checks: ragstone.app.isSmoke,
 	}))()`);
 	if (seen.trove !== next || !seen.own || !seen.picture) problems.push(`the other window has the wrong trove (${JSON.stringify(seen)})`);
 	if (seen.checks) problems.push('the other window ran the checks too');
 	if (seen.mark !== null) problems.push("the other trove read the first's stored data");
 	await new Promise((r) => setTimeout(r, 300));
-	const still = await inPage<{ trove: string; spied: boolean; picture: boolean }>(first, `(async () => ({ trove: reedlight.vault.path, spied: globalThis.smokeSpied, picture: await ${picture} }))()`);
+	const still = await inPage<{ trove: string; spied: boolean; picture: boolean }>(first, `(async () => ({ trove: ragstone.vault.path, spied: globalThis.smokeSpied, picture: await ${picture} }))()`);
 	if (still.trove !== first.root) problems.push('the first window lost its trove');
 	if (still.spied) problems.push("the first page read the other trove's note");
 	if (still.picture) problems.push("the first page loaded the other trove's picture");
@@ -987,7 +987,7 @@ async function trovesKeepApart(): Promise<string[]> {
 	if (first.session === other.session || [first, other].some((t) => t.session === session.defaultSession)) problems.push('the troves share a session');
 	for (const t of [first, other]) if (t.win!.webContents.getWebRTCIPHandlingPolicy() !== 'disable_non_proxied_udp') problems.push('a window lets WebRTC out');
 	// Settings for every trove: asked for in a trove that may run its own plugins.
-	const change = `reedlight.app.setConfig({ troveTemplates: [{ name: 'Smoke' }] }).then(() => true, () => false)`;
+	const change = `ragstone.app.setConfig({ troveTemplates: [{ name: 'Smoke' }] }).then(() => true, () => false)`;
 	const templates = config.troveTemplates;
 	smokeAnswer = false;
 	if (await inPage<boolean>(first, change) || !isDeepStrictEqual(config.troveTemplates, templates)) problems.push("a trove's page changed every trove's settings unasked");
@@ -1024,7 +1024,7 @@ async function finishSmoke(report: Record<string, unknown>) {
 		const webrtcBlocked = smokeTrove?.win?.webContents.getWebRTCIPHandlingPolicy() === 'disable_non_proxied_udp' && proxies.every((p) => p === 'PROXY 127.0.0.1:9');
 		if (!webrtcBlocked) exitCode = 1;
 		// The screenshot is for review, not a check: a capture that fails (some CI GPUs) is reported only.
-		let shot: string | null = path.join(process.env.REEDLIGHT_SMOKE_OUT ?? os.tmpdir(), 'reedlight-smoke.png');
+		let shot: string | null = path.join(process.env.RAGSTONE_SMOKE_OUT ?? os.tmpdir(), 'ragstone-smoke.png');
 		let screenshotError: string | null = null;
 		try {
 			if (smokeTrove?.win) await fsp.writeFile(shot, (await captureFrame()).toPNG());
@@ -1047,7 +1047,7 @@ async function finishSmoke(report: Record<string, unknown>) {
 		if (!settingsUntouched) exitCode = 1;
 		const out = { ...report, electron: process.versions.electron, startupMain, mainFetchBlocked, webrtcBlocked, proxies, troveProblems, mediaRanges, settingsUntouched, logsClean, logLeaks: leaks.length, blockedRequests: blocked, consoleErrors: errors.map((m) => m.message), screenshot: shot, screenshotError };
 		if (!mainFetchBlocked) exitCode = 1;
-		console.log(`REEDLIGHT_SMOKE ${JSON.stringify(out, null, 2)}`);
+		console.log(`RAGSTONE_SMOKE ${JSON.stringify(out, null, 2)}`);
 	} catch (e) {
 		console.error(e);
 		exitCode = 1;
@@ -1081,7 +1081,7 @@ async function captureFrame(): Promise<Electron.NativeImage> {
 
 async function smokeVault(): Promise<string> {
 	// A fixed trove name, so screenshots are the same from run to run.
-	const dir = path.join(await fsp.mkdtemp(path.join(os.tmpdir(), 'reedlight-smoke-')), 'Reedlight demo');
+	const dir = path.join(await fsp.mkdtemp(path.join(os.tmpdir(), 'ragstone-smoke-')), 'Ragstone demo');
 	await fsp.mkdir(dir);
 	await fsp.writeFile(path.join(dir, 'Welcome.md'), '# Welcome\n\nA note with a [[Second note]] link.[^1]\n\n[^1]: A footnote.\n');
 	await fsp.writeFile(path.join(dir, 'Second note.md'), '---\ntags: [test]\n---\n\n# Second\n\nBack to [[Welcome]].\n');

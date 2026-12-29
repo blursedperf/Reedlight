@@ -1,7 +1,7 @@
 // The App Store product page's header image, at the sizes App Store Connect accepts (5244 × 2950 and 3840 × 1646),
 // and its search results image (3840 × 2560 and 1920 × 1280; seen small, so with a larger icon and lettering):
-// the reeds icon, the name and a line about it on the left, the iPhone's case-brief screen on the right, on a pale
-// green mist, the name in the reeds' green. Everything that matters stays clear of the edges, where the store may lay
+// the carved # icon, the name and a line about it on the left, the iPhone's case-brief screen on the right, on pale
+// stone, the name in the wall's deep green. Everything that matters stays clear of the edges, where the store may lay
 // its own controls over the image.
 //   swift scripts/store-header.swift <icon.png> <phone-screen.png> <out-folder>
 import AppKit
@@ -11,10 +11,10 @@ let icon = NSImage(contentsOfFile: a[1])!
 let screen = NSImage(contentsOfFile: a[2])!
 let out = URL(fileURLWithPath: a[3], isDirectory: true)
 try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
-/// The reeds' green (the website's name and buttons), and a near-black green for the line.
-let accent = NSColor(srgbRed: 0x15 / 255, green: 0x80 / 255, blue: 0x3d / 255, alpha: 1)
-let glow = NSColor(srgbRed: 0x6f / 255, green: 0xd0 / 255, blue: 0x7a / 255, alpha: 1)
-let ink = NSColor(srgbRed: 0x1a / 255, green: 0x2e / 255, blue: 0x20 / 255, alpha: 1)
+/// The wall's deep green (the website's top bar), its moss for the glow, and the text's soft black for the line.
+let accent = NSColor(srgbRed: 0x23 / 255, green: 0x36 / 255, blue: 0x2f / 255, alpha: 1)
+let glow = NSColor(srgbRed: 0x7d / 255, green: 0xb8 / 255, blue: 0xa2 / 255, alpha: 1)
+let ink = NSColor(srgbRed: 0x2b / 255, green: 0x2d / 255, blue: 0x2a / 255, alpha: 1)
 
 func render(width: Int, height: Int, big: Bool = false) -> Data {
 	// Drawn with an alpha channel (AppKit needs one to draw into), then flattened: the store takes no transparency.
@@ -24,8 +24,8 @@ func render(width: Int, height: Int, big: Bool = false) -> Data {
 	NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
 	// One unit: a thousandth of the height, or less on a narrower image (as if it were 16:9), so the left block fits.
 	let W = CGFloat(width), H = CGFloat(height), u = min(H / 1000, W / 1778)
-	// Almost white in the middle, a soft green towards the edges.
-	let ground = NSGradient(colors: [NSColor(srgbRed: 0.972, green: 0.990, blue: 0.970, alpha: 1), NSColor(srgbRed: 0.810, green: 0.920, blue: 0.810, alpha: 1)])!
+	// Pale limestone in the middle, a deeper stone towards the edges.
+	let ground = NSGradient(colors: [NSColor(srgbRed: 0.969, green: 0.965, blue: 0.949, alpha: 1), NSColor(srgbRed: 0.882, green: 0.875, blue: 0.835, alpha: 1)])!
 	ground.draw(in: NSRect(x: 0, y: 0, width: W, height: H), relativeCenterPosition: NSPoint(x: -0.1, y: 0.15))
 	// Left: the icon, the name and the line, one block centred at a quarter of the width.
 	let k: CGFloat = big ? 1.3 : 1   // larger for search results, which are seen small
@@ -34,7 +34,7 @@ func render(width: Int, height: Int, big: Bool = false) -> Data {
 	let blockH = iconSize + gap + nameH + lineH
 	let cx = W * 0.27, top = (H + blockH) / 2
 	let iconC = NSPoint(x: cx, y: top - iconSize / 2)
-	// A soft green glow behind the reeds.
+	// A soft moss glow behind the stone.
 	NSGradient(colors: [glow.withAlphaComponent(0.30), glow.withAlphaComponent(0)])!
 		.draw(fromCenter: iconC, radius: 0, toCenter: iconC, radius: iconSize * 1.05, options: [])
 	// Rounded as iOS shows it (the file is full-bleed: iOS rounds it itself).
@@ -44,7 +44,7 @@ func render(width: Int, height: Int, big: Bool = false) -> Data {
 	icon.draw(in: iconRect)
 	NSGraphicsContext.restoreGraphicsState()
 	let centred = NSMutableParagraphStyle(); centred.alignment = .center
-	let name = NSAttributedString(string: "Reedlight", attributes: [.font: NSFont.systemFont(ofSize: 118 * u * k, weight: .bold), .foregroundColor: accent, .paragraphStyle: centred])
+	let name = NSAttributedString(string: "Ragstone", attributes: [.font: NSFont.systemFont(ofSize: 118 * u * k, weight: .bold), .foregroundColor: accent, .paragraphStyle: centred])
 	name.draw(in: NSRect(x: cx - W * 0.25, y: top - iconSize - gap - nameH, width: W * 0.5, height: nameH))
 	let line = NSAttributedString(string: "Law notes that stay on your device", attributes: [.font: NSFont.systemFont(ofSize: 52 * u, weight: .medium), .foregroundColor: ink, .paragraphStyle: centred])
 	line.draw(in: NSRect(x: cx - W * 0.27, y: top - iconSize - gap - nameH - lineH, width: W * 0.54, height: lineH))

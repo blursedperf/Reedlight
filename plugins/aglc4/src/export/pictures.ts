@@ -2,7 +2,7 @@
  * Pictures on the page: the preview, Word, HTML and PDF draw a picture embedded on a line of its own (`![[path]]`,
  * as expandEmbeds leaves it) at its own size, made smaller to fit the text's width and most of a page's height.
  */
-import type { PagePicture } from '@reedlight/api';
+import type { PagePicture } from '@ragstone/api';
 import { CONTENT_HEIGHT, CONTENT_WIDTH } from '../layout/metrics';
 
 /** Pictures by their path in the trove. */

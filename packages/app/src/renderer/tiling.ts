@@ -2,7 +2,7 @@
  * Tiling from the keyboard: split, move between panes, move tabs between panes, resize, equalise, zoom,
  * reopen a closed tab; layout presets and saved layouts. All are commands, so they are in the Jetty.
  */
-import { type App, type Direction, type Hotkey, Notice, PRESETS, Platform, type Preset, TFile, type WorkspaceLeaf } from '@reedlight/api';
+import { type App, type Direction, type Hotkey, Notice, PRESETS, Platform, type Preset, TFile, type WorkspaceLeaf } from '@ragstone/api';
 import { NameModal } from './dialogs';
 
 const ARROW: Record<Direction, string> = { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown' };
@@ -123,7 +123,7 @@ export function registerTiling(app: App): { applyPreset(p: Preset): Promise<void
 		workspace.onResized();
 		if (p.jetty) {
 			await app.setConfig('jettyMode', p.jetty.mode);
-			await app.setConfig('jettyPlank', p.jetty.plank);
+			await app.setConfig('jettySlab', p.jetty.slab);
 		}
 		app.trigger('layout-preset', p.id);
 		new Notice(`Layout: ${p.name}.`);

@@ -5,7 +5,7 @@
  */
 import {
 	type App, Component, type DataView, type DataViewSource, type TFolder, Notice, PROPERTY_TYPES, type PropertyType, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, stringifyYaml,
-} from '@reedlight/api';
+} from '@ragstone/api';
 import {
 	type Base, type ViewSpec, type Group, linesOf, layoutOf, movedValue, propertyId,
 	readBase, run,
@@ -96,7 +96,7 @@ export class DatabaseBody extends Component implements BodyContext, DataView {
 	override onload(): void {
 		const cache = this.app.metadataCache;
 		// In a note: ↑ or ↓ from the text comes in at the toolbar from above, at the last row from below.
-		if (this.opts.embedded) this.registerDomEvent(this.contentEl, 'reedlight-enter' as keyof HTMLElementEventMap, (e) => {
+		if (this.opts.embedded) this.registerDomEvent(this.contentEl, 'ragstone-enter' as keyof HTMLElementEventMap, (e) => {
 			const above = (e as CustomEvent<{ from?: string }>).detail?.from !== 'below';
 			if (above ? this.focusToolbar() : this.focusLast()) e.preventDefault();
 		});
@@ -131,7 +131,7 @@ export class DatabaseBody extends Component implements BodyContext, DataView {
 			this.registerEvent(this.app.vault.on('rename', () => this.redraw()));
 		}
 		// ⌘N (New note) with the focus in the database: a note for it, as New in the toolbar.
-		for (const where of this.parts()) this.registerDomEvent(where, 'reedlight-new-note' as keyof HTMLElementEventMap, (e) => {
+		for (const where of this.parts()) this.registerDomEvent(where, 'ragstone-new-note' as keyof HTMLElementEventMap, (e) => {
 			if (!this.base) return;
 			e.preventDefault();
 			this.newNote(this.shownColumns);
@@ -297,10 +297,10 @@ export class DatabaseBody extends Component implements BodyContext, DataView {
 		return !!b;
 	}
 
-	/** Out of a database in a note, into its text above or below (`reedlight-leave`); false where there is none (a pane). */
+	/** Out of a database in a note, into its text above or below (`ragstone-leave`); false where there is none (a pane). */
 	leave(down: boolean): boolean {
 		if (!this.opts.embedded) return false;
-		return !this.contentEl.dispatchEvent(new CustomEvent('reedlight-leave', { bubbles: true, cancelable: true, detail: { down } }));
+		return !this.contentEl.dispatchEvent(new CustomEvent('ragstone-leave', { bubbles: true, cancelable: true, detail: { down } }));
 	}
 
 	/**

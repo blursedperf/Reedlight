@@ -8,7 +8,7 @@ import { WorkspaceTabs } from './workspace-tabs';
 
 /**
  * Where the pane layout is kept: each kind of device has its own (an iPad's panes do not fit an iPhone, nor a
- * laptop's), and settings, pinned notes, hotkeys and planks stay shared. A device with none yet starts from the
+ * laptop's), and settings, pinned notes, hotkeys and slabs stay shared. A device with none yet starts from the
  * desktop's layout. `read` is in the order to try.
  */
 export function layoutFiles(configDir: string, formFactor: FormFactor = 'desktop'): { save: string; read: string[] } {
@@ -49,7 +49,7 @@ export async function loadLayout(ws: Workspace, layout: any): Promise<void> {
 			if (!ws.viewCreators.has(st.type) || st.type === 'empty') continue;
 			const file = typeof st.state?.file === 'string' ? st.state.file : null;
 			if (file !== null && !ws.app.vault.getAbstractFileByPath(file)) continue;
-			// Locked notes stay closed at start (Reedlight starts locked; no passphrase prompt on launch).
+			// Locked notes stay closed at start (Ragstone starts locked; no passphrase prompt on launch).
 			const f = file !== null ? ws.app.vault.getFileByPath(file) : null;
 			if (f && ws.app.isLocked(f)) continue;
 			const leaf = ws.createLeafInTabs(tabs, tabs.children.length);

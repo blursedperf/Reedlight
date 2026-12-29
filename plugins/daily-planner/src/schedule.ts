@@ -1,5 +1,5 @@
 /** The Day view's Schedule card: the quick-add form, the hours with their time blocks (drawn, dragged, resized, moved by keys) and the line at the time now. */
-import { setIcon } from '@reedlight/api';
+import { setIcon } from '@ragstone/api';
 import { addDays, minutesToTime, nowTime, timeToMinutes } from './dates';
 import { dragItem, dropTarget } from './drag';
 import { type TimeBlock, plainTaskText } from './parser';

@@ -1,6 +1,6 @@
 # Bluebook citations
 
-Reedlight comes with **Bluebook Citations**, which writes and checks footnotes to *The Bluebook: A Uniform System of
+Ragstone comes with **Bluebook Citations**, which writes and checks footnotes to *The Bluebook: A Uniform System of
 Citation* (21st ed). It is off in a new trove: turn it on in **Settings → Plugins**. If you also use
 [AGLC4](./aglc4), keep each to its own notes (see [Which notes it checks](#which-notes-it-checks)).
 
@@ -22,7 +22,7 @@ note's properties can choose its own: `bluebook-mode: bluepages`, `bluebook-emph
 ## Writing a footnote
 
 **Insert blank footnote** adds an empty footnote at the cursor, numbered in order, for you to write; one you type
-yourself, `[^4]`, is checked just the same. (**Insert footnote**, ⌥⌘F, opens the Jetty's Cite plank, which writes
+yourself, `[^4]`, is checked just the same. (**Insert footnote**, ⌥⌘F, opens the Jetty's Cite slab, which writes
 AGLC4 citations; its **Write it yourself** row adds a Bluebook blank footnote when AGLC4 is off.)
 
 **Return to footnote reference** goes back to your sentence, and **Jump between footnote and reference** moves
@@ -53,7 +53,7 @@ From a Bluebook note's menu or the Jetty:
 - **Export to Word with Bluebook footnotes**: real Word footnotes, the Table of Authorities, and Small Caps in
   Whitepages.
 - **Export to HTML with Bluebook footnotes** or **Export to PDF with Bluebook footnotes**, with the same footnotes and
-  table. In a Bluebook note this PDF export takes the place of Reedlight's own.
+  table. In a Bluebook note this PDF export takes the place of Ragstone's own.
 
 **Import Word document** brings a Word document in, footnotes and all. Paper size, font, text
 size and line spacing are in **Settings → Bluebook Citations**, and a note's properties can set its own

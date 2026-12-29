@@ -82,8 +82,8 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libarchive-tools
       # No install scripts here, where the signing secrets are: a compromised package most often runs its code at
-      # install. Nothing Reedlight packages needs them (esbuild's binary comes as an optional package; the others are for
-      # installers Reedlight does not make or for rebuilding what is prebuilt).
+      # install. Nothing Ragstone packages needs them (esbuild's binary comes as an optional package; the others are for
+      # installers Ragstone does not make or for rebuilding what is prebuilt).
       - run: npm ci --ignore-scripts
       - run: npm run build
       # macOS: signed with the Developer ID certificate and notarised by Apple when every secret is set, so Gatekeeper
@@ -129,7 +129,7 @@ jobs:
       - name: Signature (macOS)
         if: runner.os == 'macOS' && env.MAC_SIGNING == 'yes'
         run: |
-          for app in packages/app/release/mac/Reedlight.app packages/app/release/mac-arm64/Reedlight.app; do
+          for app in packages/app/release/mac/Ragstone.app packages/app/release/mac-arm64/Ragstone.app; do
             codesign --verify --deep --strict "$app"
             codesign -dv --verbose=2 "$app" 2>&1 | grep 'Authority=Developer ID Application'
             xcrun stapler validate "$app"
@@ -138,7 +138,7 @@ jobs:
         if: runner.os == 'Windows' && env.WIN_SIGNING == 'yes'
         shell: pwsh
         run: |
-          $files = @(Get-ChildItem packages/app/release/*.exe) + @(Get-ChildItem packages/app/release/win-unpacked/Reedlight.exe)
+          $files = @(Get-ChildItem packages/app/release/*.exe) + @(Get-ChildItem packages/app/release/win-unpacked/Ragstone.exe)
           foreach ($f in $files) {
             $s = Get-AuthenticodeSignature $f.FullName
             if ($s.Status -ne 'Valid') { throw "$($f.Name) is not signed: $($s.Status)" }
@@ -151,10 +151,10 @@ jobs:
         working-directory: packages/app/release
         run: |
           case "$RUNNER_OS" in
-            macOS) app=mac/Reedlight.app/Contents/MacOS/Reedlight ;;
-            Windows) app=win-unpacked/Reedlight.exe ;;
+            macOS) app=mac/Ragstone.app/Contents/MacOS/Ragstone ;;
+            Windows) app=win-unpacked/Ragstone.exe ;;
             Linux)
-              app=$(ls -d linux-*unpacked | head -1)/reedlight
+              app=$(ls -d linux-*unpacked | head -1)/ragstone
               sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
               sudo apt-get install -y xvfb > /dev/null
               ;;
@@ -173,7 +173,7 @@ jobs:
           grep -qF "\"electron\": \"$want\"" <<< "$out" || { echo "::error::The packaged app does not run on Electron $want"; exit 1; }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: rl-${{ matrix.name }}
+          name: rs-${{ matrix.name }}
           path: |
             packages/app/release/*.AppImage
             packages/app/release/*.deb
@@ -215,34 +215,34 @@ jobs:
           fi
           cat >> notes.md <<'NOTES'
 
-          **Reedlight is in alpha**: an early version that changes quickly. Keep a backup of
+          **Ragstone is in alpha**: an early version that changes quickly. Keep a backup of
           your notes, and please report problems in Issues.
 
           Provided as is, with no warranty of any kind, including fitness for any particular
-          purpose: see the [disclaimer](https://blursedperf.github.io/Reedlight/disclaimer).
+          purpose: see the [disclaimer](https://blursedperf.github.io/ragstone/disclaimer).
 
           ## Downloads
 
           | System | File |
           |---|---|
-          | macOS (Apple Silicon) | `Reedlight-*-mac-arm64.dmg` |
-          | macOS (Intel) | `Reedlight-*-mac-x64.dmg` |
-          | Windows 10 and 11 (most PCs) | `Reedlight-*-win-x64.exe` |
-          | Windows on ARM | `Reedlight-*-win-arm64.exe` |
-          | Linux, any distribution | `Reedlight-*-linux-x86_64.AppImage` / `…-arm64.AppImage` (make it executable, then run it) |
-          | Arch / Omarchy | `Reedlight-*-linux-x64.pacman` / `…-aarch64.pacman`: `sudo pacman -U <file>` |
-          | Debian / Ubuntu | `Reedlight-*-linux-amd64.deb` / `…-arm64.deb`: `sudo apt install ./<file>` |
+          | macOS (Apple Silicon) | `Ragstone-*-mac-arm64.dmg` |
+          | macOS (Intel) | `Ragstone-*-mac-x64.dmg` |
+          | Windows 10 and 11 (most PCs) | `Ragstone-*-win-x64.exe` |
+          | Windows on ARM | `Ragstone-*-win-arm64.exe` |
+          | Linux, any distribution | `Ragstone-*-linux-x86_64.AppImage` / `…-arm64.AppImage` (make it executable, then run it) |
+          | Arch / Omarchy | `Ragstone-*-linux-x64.pacman` / `…-aarch64.pacman`: `sudo pacman -U <file>` |
+          | Debian / Ubuntu | `Ragstone-*-linux-amd64.deb` / `…-arm64.deb`: `sudo apt install ./<file>` |
 
           **macOS:** signed with a Developer ID and notarised by Apple, so it opens without a warning.
 
           **Windows:** not code-signed yet, so Windows may say it protected your PC the first time: choose
-          **More info**, then **Run anyway**. The installer puts Reedlight in your user account (no administrator
+          **More info**, then **Run anyway**. The installer puts Ragstone in your user account (no administrator
           needed) and adds it to the Start menu.
 
           **Upgrading:** download the new version and replace the old one (on a Mac, drag it into Applications and
           choose **Replace**; on Windows, run the new installer). Your notes stay in your troves, and within a major version
           (the first number) your settings are kept: the first time the new version opens, it keeps a copy of your settings
-          from before and shows what changed. A new major version says in its notes above what to do first. Reedlight never
+          from before and shows what changed. A new major version says in its notes above what to do first. Ragstone never
           connects to the internet, so it won't tell you about new versions: check this page when you like.
 
           Verify a download with `SHA256SUMS.txt`.
@@ -257,7 +257,7 @@ jobs:
         # offering the last real one.
         run: |
           pre=""; [[ "$GITHUB_REF_NAME" == *-* ]] && pre="--prerelease --latest=false"
-          gh release create "$GITHUB_REF_NAME" dist/* --title "Reedlight ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag $pre
+          gh release create "$GITHUB_REF_NAME" dist/* --title "Ragstone ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag $pre
 
   # Last, so a release that fails leaves the website on the one before, whose downloads exist. Not for a beta.
   site:

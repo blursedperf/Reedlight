@@ -1,5 +1,5 @@
-/** What the user decided about unsure authorities (confirmed, merged), kept in .reedlight/authorities.json. */
-import type { App, AuthorityDecisions } from '@reedlight/api';
+/** What the user decided about unsure authorities (confirmed, merged), kept in .ragstone/authorities.json. */
+import type { App, AuthorityDecisions } from '@ragstone/api';
 
 export class AuthorityStore {
 	data: Required<AuthorityDecisions> = { confirmed: [], merges: {} };

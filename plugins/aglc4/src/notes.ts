@@ -1,5 +1,5 @@
 /** Helpers for a note open in an editor. */
-import type { Editor } from '@reedlight/api';
+import type { Editor } from '@ragstone/api';
 import type { EditorView } from '@codemirror/view';
 import { minimalChange } from './editor/context';
 

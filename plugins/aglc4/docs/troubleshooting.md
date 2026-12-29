@@ -48,4 +48,4 @@ Yes. The version history is kept in a hidden folder of the trove, and iCloud, Dr
 
 ## Reporting a problem
 
-Open an issue at [github.com/blursedperf/Reedlight/issues](https://github.com/blursedperf/Reedlight/issues). For a checking problem, include the footnote text and what you expected. Don't include anything private.
+Open an issue at [github.com/blursedperf/ragstone/issues](https://github.com/blursedperf/ragstone/issues). For a checking problem, include the footnote text and what you expected. Don't include anything private.

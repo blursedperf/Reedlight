@@ -69,7 +69,7 @@ export function resizeHandle(ctx: BodyContext, table: HTMLElement, th: HTMLEleme
  * first, it becomes the one that stays in view as the table scrolls sideways.
  */
 export function columnDrag(ctx: BodyContext, table: HTMLElement, th: HTMLElement, b: HTMLElement, col: string, columns: string[]): void {
-	const TYPE = 'application/x-reedlight-database-column';
+	const TYPE = 'application/x-ragstone-database-column';
 	b.draggable = true;
 	b.addEventListener('dragstart', (e) => {
 		e.dataTransfer?.setData(TYPE, col);

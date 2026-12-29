@@ -1,5 +1,5 @@
 /** Where the keyboard was before the Jetty took it: the editor with its cursor and selection, or the element. */
-import { MarkdownView } from '@reedlight/api';
+import { MarkdownView } from '@ragstone/api';
 import type { EditorSelection } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
 import type { Jetty } from './jetty';

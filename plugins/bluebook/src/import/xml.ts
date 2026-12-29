@@ -1,5 +1,5 @@
 /** Finding things in the XML of a .docx file. Reading it, with its limits, is the app's (parseWordXml). */
-import { type XmlElement as XmlNode, parseWordXml } from '@reedlight/api';
+import { type XmlElement as XmlNode, parseWordXml } from '@ragstone/api';
 
 export { type XmlNode, parseWordXml as parseXml };
 

@@ -1,5 +1,5 @@
 /** The footnote pane: a strip below a note where its footnotes are written, following the cursor in the note. */
-import { type Editor, MarkdownView, Notice, Platform, type TFile, type WorkspaceLeaf } from '@reedlight/api';
+import { type Editor, MarkdownView, Notice, Platform, type TFile, type WorkspaceLeaf } from '@ragstone/api';
 import type { EditorView } from '@codemirror/view';
 import { scanFootnotes } from '../footnotes';
 import { PAGE_PREVIEW_VIEW, PagePreviewView } from '../layout/view';

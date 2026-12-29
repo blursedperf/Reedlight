@@ -1,9 +1,9 @@
-// Renders the app icons from docs/design/app-icon-source.png (two bright green reeds on black; it is
-// docs/design/app-icon.svg drawn at 1024 px, with `qlmanage -t -s 1024 -o <dir> docs/design/app-icon.svg`):
+// Renders the app icons from docs/design/app-icon-source.png (a # carved in dark stone, 1024 px; its
+// rounded corners and bevel are part of the picture):
 //   swift scripts/app-icon.swift docs/design/app-icon-source.png \
-//     packages/ios/Reedlight/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png packages/app/packaging/icon.png 0,0,1024
-// The drawing already sizes the reeds for the tile (about 92% of its height), so the whole source is used. The
-// website's favicon.png (64 px) and logo.png (256 px) are the desktop icon made smaller, and apple-touch-icon.png
+//     packages/ios/Ragstone/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png packages/app/packaging/icon.png 62,62,900
+// The crop leaves out the stone's own corners, so nothing dark shows where iOS or the desktop rounds the icon. The
+// website's logo.png (256 px) and favicon.png (64 px) are the brighter Windows icon made smaller, and apple-touch-icon.png
 // (180 px) the iOS one (`sips -z`).
 // The iOS icon is full-bleed and opaque (iOS rounds the corners; App Store icons have no alpha). The desktop icon
 // is an 896 px rounded square with a soft shadow on a 1024 px transparent canvas. An optional fourth argument
@@ -17,7 +17,7 @@ let a = CommandLine.arguments
 let src = CGImageSourceCreateWithURL(URL(fileURLWithPath: a[1]) as CFURL, nil)!
 let raw = CGImageSourceCreateImageAtIndex(src, 0, nil)!
 // An optional fifth argument "exposure,gamma" brightens the source: exposure in stops, and a gamma below 1 lifting
-// the midtones (the dark teal ground) more than the already bright reeds.
+// the midtones (the stone) more than the already bright edges of the carving.
 let tone = a.count > 5 ? a[5].split(separator: ",").map { Double($0)! } : [0, 1]
 let img: CGImage = {
 	if tone[0] == 0 && tone[1] == 1 { return raw }

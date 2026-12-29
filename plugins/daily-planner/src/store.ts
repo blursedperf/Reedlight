@@ -2,7 +2,7 @@
  * Reactive vault index and plain-Markdown mutations for Daily Planner.
  * Strictly respects locked notes: never reads or displays content from locked files.
  */
-import { type App, TFile, nextTaskState, normalizePath } from '@reedlight/api';
+import { type App, TFile, nextTaskState, normalizePath } from '@ragstone/api';
 import { dailyNotePath, dateFromDailyNotePath, isoDate, minutesToTime, nowTime } from './dates';
 import {
 	type DailyHeadings,

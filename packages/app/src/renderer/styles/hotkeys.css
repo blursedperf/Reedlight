@@ -11,11 +11,11 @@
 .setting-item.mod-hotkeys:not(.mod-jetty-key) { padding: var(--space-1) 0; min-height: var(--header-band); }
 .is-recording-hotkey {
 	width: auto; padding: 0 var(--space-2); font-family: var(--font-chrome); font-size: var(--text-xs);
-	color: var(--rl-blue-text); background: rgba(var(--rl-blue-rgb), 0.16); border-color: var(--rl-blue); outline: none;
+	color: var(--rs-blue-text); background: rgba(var(--rs-blue-rgb), 0.16); border-color: var(--rs-blue); outline: none;
 }
 /* Vim: block cursor in the accent, and the ":" command line as a minibuffer. */
-.cm-editor .cm-fat-cursor { background: rgba(var(--rl-blue-rgb), 0.75) !important; color: var(--rl-on-accent) !important; outline: none !important; }
-.cm-editor:not(.cm-focused) .cm-fat-cursor { background: none !important; outline: 1px solid var(--rl-blue) !important; }
-.cm-vim-panel { padding: var(--space-1) var(--space-3); font-family: var(--font-monospace); font-size: var(--text-sm); background: var(--rl-base0); color: var(--text-normal); }
+.cm-editor .cm-fat-cursor { background: rgba(var(--rs-blue-rgb), 0.75) !important; color: var(--rs-on-accent) !important; outline: none !important; }
+.cm-editor:not(.cm-focused) .cm-fat-cursor { background: none !important; outline: 1px solid var(--rs-blue) !important; }
+.cm-vim-panel { padding: var(--space-1) var(--space-3); font-family: var(--font-monospace); font-size: var(--text-sm); background: var(--rs-base0); color: var(--text-normal); }
 .cm-vim-panel input { height: auto; padding: 0; border: none; background: transparent; box-shadow: none; font-family: inherit; color: inherit; }
 

@@ -1,7 +1,7 @@
 # Searching your outlines
 
 Exam outlines are trees: a heading, a topic, its elements, the cases under each. An ordinary search finds the one
-line with your word and loses the branch it sits on. **Whole-Tree Search**, built in to Reedlight, keeps the branch.
+line with your word and loses the branch it sits on. **Whole-Tree Search**, built in to Ragstone, keeps the branch.
 
 Type `~` in the Jetty and a few words:
 

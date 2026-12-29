@@ -1,5 +1,5 @@
 /** Smoke checks: the compact (phone) layout, the keyboard toolbar and long-press. */
-import { type App, MarkdownView, Platform } from '@reedlight/api';
+import { type App, MarkdownView, Platform } from '@ragstone/api';
 import { type CheckFn, keyboardAway, sleep, until } from './harness';
 import { TabsModal } from '../compact';
 import { applyKeyboard } from '../layout-mode';
@@ -143,9 +143,9 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
-	await check('compact layout: no tiling, plank editing, page preview or hotkey editor; touch screens keep a density of their own', async () => {
+	await check('compact layout: no tiling, slab editing, page preview or hotkey editor; touch screens keep a density of their own', async () => {
 		const problems: string[] = [];
-		const cmds = ['app:split-right', 'app:arrange-planks', 'app:new-plank', 'aglc-citations:page-preview'];
+		const cmds = ['app:split-right', 'app:arrange-slabs', 'app:new-slab', 'aglc-citations:page-preview'];
 		const available = (id: string) => { const c = app.commands.findCommand(id); return !!c && app.commands.isAvailable(c); };
 		const had = document.body.classList.contains('is-compact');
 		document.body.classList.remove('is-compact');
@@ -215,9 +215,9 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 			else {
 				if (b.height < 44) problems.push(`the Jetty button is ${Math.round(b.height)}px tall`);
 				if (b.bottom < window.innerHeight - 2) problems.push(`the Jetty button is not at the bottom (${Math.round(b.bottom)} of ${window.innerHeight})`);
-				// In the palette's Jetty button colours (timber in Reedlight's), as the desktop's button.
+				// In the palette's Jetty button colours (timber in Ragstone's), as the desktop's button.
 				const probe = document.body.createDiv();
-				probe.style.background = 'var(--rl-jetty-button, var(--rl-chrome))';
+				probe.style.background = 'var(--rs-jetty-button, var(--rs-chrome))';
 				const want = getComputedStyle(probe).backgroundColor;
 				probe.remove();
 				if (getComputedStyle(button).backgroundColor !== want) problems.push(`the Jetty button is ${getComputedStyle(button).backgroundColor}, not the Jetty button colour ${want}`);
@@ -225,7 +225,7 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 			button?.click();
 			await sleep(250);
 			if (!isOpen()) problems.push('the button did not open the Jetty');
-			// A touch screen: no cursor in the search field, so no keyboard covers the planks. A mouse: the cursor is there.
+			// A touch screen: no cursor in the search field, so no keyboard covers the slabs. A mouse: the cursor is there.
 			const typing = document.activeElement instanceof HTMLInputElement && jettyEl.contains(document.activeElement);
 			if (typing !== !document.body.classList.contains('is-touch')) problems.push(typing ? 'the search field took the keyboard on a touch screen' : 'no cursor in the search field with a mouse');
 			const d = jettyEl.getBoundingClientRect();
@@ -234,7 +234,7 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 			const pageW = document.documentElement.clientWidth;
 			if (d.left < -1 || d.right > pageW + 1) problems.push(`the sheet is ${Math.round(d.left)}..${Math.round(d.right)} of ${pageW}`);
 			const tabs = jettyEl.querySelector<HTMLElement>('.jetty-tabs')!.getBoundingClientRect();
-			if (tabs.right > pageW + 1) problems.push('the plank tabs run past the window');
+			if (tabs.right > pageW + 1) problems.push('the slab tabs run past the window');
 			for (const sel of ['.jetty-foot', '.jetty-resize', '.jetty-mode']) if (jettyEl.querySelector<HTMLElement>(sel)?.offsetParent) problems.push(`${sel} shows`);
 			if (!jettyEl.querySelector<HTMLElement>('.compact-jetty-grab')?.offsetParent) problems.push('no grab bar');
 			// A swipe down on its top closes it.

@@ -1,5 +1,5 @@
 /** Tidying the note being left, so its footnotes sit at the bottom (the Tidy on leave setting). */
-import { type Editor, MarkdownView } from '@reedlight/api';
+import { type Editor, MarkdownView } from '@ragstone/api';
 import { scanFootnotes, tidyFootnotes } from '../footnotes';
 import { backup } from '../history/actions';
 import type Aglc4Plugin from '../main';

@@ -50,14 +50,14 @@ describe('buildContextShortcuts', () => {
 		expect(res.groups[0]!.items.map((i) => i.keys)).toContain('⌘⇧H');
 	});
 
-	it('returns plank-specific shortcuts for Jetty and pinned sidebars', () => {
-		const outline = buildContextShortcuts({ region: 'jetty-plank', plankId: 'core:outline', plankTitle: 'Outline', isMac: true, jettyIsSidebar: true, keyOf });
+	it('returns slab-specific shortcuts for Jetty and pinned sidebars', () => {
+		const outline = buildContextShortcuts({ region: 'jetty-slab', slabId: 'core:outline', slabTitle: 'Outline', isMac: true, jettyIsSidebar: true, keyOf });
 		expect(outline.heading).toBe('Jetty · Outline');
 		expect(outline.groups[0]!.items.some((i) => i.label.includes('Move section'))).toBe(true);
 		// Peek/pin toggle is omitted when Jetty is docked as a sidebar.
 		expect(outline.groups[1]!.items.some((i) => i.keys === '⌘⇧J')).toBe(false);
 
-		const trove = buildContextShortcuts({ region: 'pinned-plank', plankId: 'core:trove', plankTitle: 'Trove', isMac: false, keyOf });
+		const trove = buildContextShortcuts({ region: 'pinned-slab', slabId: 'core:trove', slabTitle: 'Trove', isMac: false, keyOf });
 		expect(trove.heading).toBe('Sidebar · Trove');
 		expect(trove.groups[0]!.items.some((i) => i.keys === 'Del')).toBe(true);
 	});

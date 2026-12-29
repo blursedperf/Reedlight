@@ -9,14 +9,14 @@ Mod is Ctrl on Linux and Windows, ⌘ on macOS. All can be changed in Settings �
 |---|---|
 | Super+D (⌘D on macOS, Ctrl+P on Windows) | Open or close the Jetty (change it under Settings → Hotkeys → Jetty key; it applies to every trove) |
 | Super+Shift+D (⇧⌘D, Ctrl+Shift+P on Windows) | Switch between peek and pinned |
-| Mod+1 … Mod+9 | Show a plank (while the Jetty has the keyboard) |
+| Mod+1 … Mod+9 | Show a slab (while the Jetty has the keyboard) |
 | Mod+Alt+↓ / ↑ | Taller / shorter |
-| ↑ ↓ | Move through results and plank rows; ↑ at the top goes back to the search |
-| ← → (nothing typed) | Previous / next plank |
+| ↑ ↓ | Move through results and slab rows; ↑ at the top goes back to the search |
+| ← → (nothing typed) | Previous / next slab |
 | Enter / Mod+Enter / Alt+Enter | Open here / to the right / below |
 | Shift+Enter | Insert as a link at the cursor |
 | → or Mod+. | More actions for the result |
-| Tab / Shift+Tab | Input, results or plank, plank tabs |
+| Tab / Shift+Tab | Input, results or slab, slab tabs |
 | Esc | Back one step, or close |
 
 ## Prefixes
@@ -43,7 +43,7 @@ containing it: `negligence -contract`, `"duty of care" -"no duty"`.
 | Mod+Shift+T | Reopen the last closed tab |
 | Ctrl+Tab / Ctrl+Shift+Tab | Next / previous tab in the pane |
 
-Layouts: Layout plank (Mod+6) or `>layout`: Single, Brief + Source, Revision, Exam, and layouts you save.
+Layouts: Layout slab (Mod+6) or `>layout`: Single, Brief + Source, Revision, Exam, and layouts you save.
 
 ## Slash commands
 
@@ -106,7 +106,7 @@ In **Trove › Files**, N and F on a row make a new note or folder there, and op
 
 Stashes lists the folders marked as stashes and topics, with their notes; an opened stash ends with "+ New note" and "+ New topic". Mark a folder with → on it, here
 or in **Trove › Files**, which lists every file and folder in the trove. Marks are kept in
-`.reedlight/stashes.json`; the folders themselves are not changed.
+`.ragstone/stashes.json`; the folders themselves are not changed.
 
 | Keys | Action |
 |---|---|

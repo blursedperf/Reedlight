@@ -1,5 +1,5 @@
 /** The AGLC4 plugin's bottom bar: the problems count for the note (or AGLC4 off) and the Preview button. */
-import { MarkdownView, formatHotkey, setIcon } from '@reedlight/api';
+import { MarkdownView, formatHotkey, setIcon } from '@ragstone/api';
 import type { EditorView } from '@codemirror/view';
 import type { DocumentAnalysis } from './aglc/document';
 import type { Issue } from './aglc/types';

@@ -12,7 +12,7 @@ describe('a weakened lock file', () => {
 		await expect(recover(weak, recoveryKey, 'q', IT)).rejects.toBeInstanceOf(WeakLockError);
 		await expect(changePassphrase(weak, 'p', 'q', IT)).rejects.toBeInstanceOf(WeakLockError);
 		await expect(unlockWithPassphrase({ ...lock, kdf: { ...lock.kdf, iterations: '600000' as never } }, 'p', IT)).rejects.toBeInstanceOf(WeakLockError);
-		// Reedlight's own count is the floor outside tests.
+		// Ragstone's own count is the floor outside tests.
 		await expect(unlockWithPassphrase(lock, 'p')).rejects.toThrow(/at least 600,000/);
 	});
 });
@@ -54,7 +54,7 @@ describe('locking: sealed notes', () => {
 		const a = await seal(key, '# Client: Jane Example\n\nPrivileged.');
 		const b = await seal(key, '# Client: Jane Example\n\nPrivileged.');
 		expect(isSealed(a)).toBe(true);
-		expect(a).toContain('This note is encrypted by Reedlight');
+		expect(a).toContain('This note is encrypted by Ragstone');
 		expect(a).not.toContain('Jane');
 		expect(a).not.toBe(b);
 		expect(isSealed('# Plain note')).toBe(false);
@@ -64,7 +64,7 @@ describe('locking: sealed notes', () => {
 		const two = await createLock('p', IT);
 		const sealed = await seal(one.key, 'text');
 		await expect(open(two.key, sealed)).rejects.toBeInstanceOf(SealError);
-		const marker = 'reedlight-encrypted v1\n';
+		const marker = 'ragstone-encrypted v1\n';
 		expect(sealed).toContain(marker);
 		const i = sealed.indexOf(marker) + marker.length;
 		const tampered = sealed.slice(0, i) + (sealed[i] === 'A' ? 'B' : 'A') + sealed.slice(i + 1);

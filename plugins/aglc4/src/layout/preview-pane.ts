@@ -1,5 +1,5 @@
 /** Showing and hiding the page preview, in a pane of its own beside the note. */
-import { MarkdownView } from '@reedlight/api';
+import { MarkdownView } from '@ragstone/api';
 import type Aglc4Plugin from '../main';
 import { cmOf } from '../notes';
 import { PAGE_PREVIEW_VIEW } from './view';

@@ -1,9 +1,9 @@
 {
-	"name": "@reedlight/plugin-bluebook",
+	"name": "@ragstone/plugin-bluebook",
 	"version": "1.0.0",
 	"private": true,
 	"type": "module",
-	"description": "US Bluebook (21st ed.) Whitepages and Bluepages citation checking, Table of Authorities, US Letter page preview, and Word / HTML / PDF export for Reedlight.",
+	"description": "US Bluebook (21st ed.) Whitepages and Bluepages citation checking, Table of Authorities, US Letter page preview, and Word / HTML / PDF export for Ragstone.",
 	"scripts": {
 		"build": "node esbuild.config.mjs production",
 		"dev": "node esbuild.config.mjs",

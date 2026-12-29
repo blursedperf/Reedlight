@@ -1,5 +1,5 @@
 /** Editing a database's cells: a field for a value or a list, written to the note's properties, and undo. */
-import { InputSuggest, Menu, Notice, type PropertyType, type UndoChange, propertyType } from '@reedlight/api';
+import { InputSuggest, Menu, Notice, type PropertyType, type UndoChange, propertyType } from '@ragstone/api';
 import { linesOf, propertyId, propertyName } from './base';
 import type { BodyContext } from './body-context';
 import { isEmpty, text } from './expr';

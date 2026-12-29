@@ -1,30 +1,30 @@
-/* Tasks in Reedlight: the Tasks plank's rows (drawn by the Jetty; these only add the tasks' own marks). */
-.tasks-plank .tasks-row.is-done .jetty-option-title { color: var(--rl-text-muted); text-decoration: line-through; }
-.tasks-plank .tasks-row.is-overdue .jetty-badge { color: var(--rl-red-text); border-color: currentColor; }
-.tasks-plank .tasks-row.is-overdue .jetty-option-icon { color: var(--rl-red-text); }
-.tasks-plank .tasks-row.is-p5 .jetty-option-icon,
-.tasks-plank .tasks-row.is-p4 .jetty-option-icon { color: var(--rl-orange-text); }
-.tasks-plank .jetty-section-wrap.is-overdue .jetty-section-title { color: var(--rl-red-text); }
-.tasks-plank .jetty-section-wrap.is-today .jetty-section-title { color: var(--rl-blue-text); }
-.tasks-plank .tasks-more { color: var(--rl-text-muted); }
-.tasks-status.has-overdue { color: var(--rl-red-text); }
-.tasks-plank .tasks-box { cursor: var(--cursor); border-radius: var(--radius-s); }
-.tasks-plank .tasks-box:hover { color: var(--rl-blue-text); background: var(--rl-hover); }
+/* Tasks in Ragstone: the Tasks slab's rows (drawn by the Jetty; these only add the tasks' own marks). */
+.tasks-slab .tasks-row.is-done .jetty-option-title { color: var(--rs-text-muted); text-decoration: line-through; }
+.tasks-slab .tasks-row.is-overdue .jetty-badge { color: var(--rs-red-text); border-color: currentColor; }
+.tasks-slab .tasks-row.is-overdue .jetty-option-icon { color: var(--rs-red-text); }
+.tasks-slab .tasks-row.is-p5 .jetty-option-icon,
+.tasks-slab .tasks-row.is-p4 .jetty-option-icon { color: var(--rs-orange-text); }
+.tasks-slab .jetty-section-wrap.is-overdue .jetty-section-title { color: var(--rs-red-text); }
+.tasks-slab .jetty-section-wrap.is-today .jetty-section-title { color: var(--rs-blue-text); }
+.tasks-slab .tasks-more { color: var(--rs-text-muted); }
+.tasks-status.has-overdue { color: var(--rs-red-text); }
+.tasks-slab .tasks-box { cursor: var(--cursor); border-radius: var(--radius-s); }
+.tasks-slab .tasks-box:hover { color: var(--rs-blue-text); background: var(--rs-hover); }
 @media (prefers-reduced-motion: no-preference) {
-	.tasks-plank .tasks-box { transition: background-color 100ms ease-out, color 100ms ease-out; }
+	.tasks-slab .tasks-box { transition: background-color 100ms ease-out, color 100ms ease-out; }
 }
 
 /* Inline @ task property suggest & Priority modal rows. */
 .suggestion-item.tasks-suggestion { flex-direction: row; align-items: center; gap: var(--space-2); }
-.tasks-suggestion-icon { display: flex; flex-shrink: 0; color: var(--rl-text-muted); }
+.tasks-suggestion-icon { display: flex; flex-shrink: 0; color: var(--rs-text-muted); }
 .tasks-suggestion-icon .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .tasks-suggestion-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tasks-suggestion-detail { flex-shrink: 0; font-size: var(--text-xs); color: var(--rl-text-faint); }
+.tasks-suggestion-detail { flex-shrink: 0; font-size: var(--text-xs); color: var(--rs-text-faint); }
 
 /* The Tasks tab: the Database plugin's list and board, with the tasks' own marks. */
 .tasks-tab .database-box { cursor: var(--cursor); }
-.tasks-tab .is-closed .database-note { color: var(--rl-text-muted); text-decoration: line-through; }
-.tasks-tab .is-overdue [data-col="note.Due"] { color: var(--rl-red-text); }
+.tasks-tab .is-closed .database-note { color: var(--rs-text-muted); text-decoration: line-through; }
+.tasks-tab .is-overdue [data-col="note.Due"] { color: var(--rs-red-text); }
 /* Its toolbar is a long one: icons alone before the count and Add would not fit. */
 @container view-toolbar (max-width: 780px) { .tasks-toolbar .database-tool-label { display: none; } }
 /* A task's words need more room than a note's name. */

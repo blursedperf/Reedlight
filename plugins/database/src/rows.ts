@@ -1,8 +1,8 @@
 /**
- * Every note in the trove as a database row, and the values one property takes across them (the Properties plank
+ * Every note in the trove as a database row, and the values one property takes across them (the Properties slab
  * and the database's filters and value lists).
  */
-import { type App, type DataViewSource, Notice, type PropertyType, type UndoChange, getAllTags } from '@reedlight/api';
+import { type App, type DataViewSource, Notice, type PropertyType, type UndoChange, getAllTags } from '@ragstone/api';
 import { FILE_PROPERTIES } from './base';
 import { isEmpty, type Row, text } from './expr';
 

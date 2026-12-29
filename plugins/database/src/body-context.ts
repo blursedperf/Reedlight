@@ -2,7 +2,7 @@
  * What a database's parts (its toolbar, editors, table and board, in files of their own) use of the database they
  * are drawn in: its state and the things they ask it to do. DatabaseBody (view.ts) is the one that implements it.
  */
-import type { App, DataViewSource, PropertyType } from '@reedlight/api';
+import type { App, DataViewSource, PropertyType } from '@ragstone/api';
 import type { Base, Group, ViewSpec } from './base';
 import type { CellEditor } from './cell-editor';
 import type { FilterEditor } from './filter-editor';

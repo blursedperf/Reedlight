@@ -1,6 +1,6 @@
 # AGLC4 citations
 
-Reedlight comes with **AGLC4 Citations**, which writes and checks footnotes to the *Australian Guide to Legal
+Ragstone comes with **AGLC4 Citations**, which writes and checks footnotes to the *Australian Guide to Legal
 Citation* (4th ed). It is off in a new trove: turn it on in **Settings → Plugins**.
 
 ::: tip Try it in two minutes
@@ -11,7 +11,7 @@ cited to AGLC4 with every kind of source, plus a part with deliberate mistakes t
 ## Writing a footnote
 
 Put the cursor at the end of a sentence and press **⌥⌘F** (Win+Alt+F on Windows, Super+Alt+F on Linux), or choose
-*Footnote* in the [/ menu](./writing#the-menu). The Jetty opens on its **Cite** plank, with the keyboard on the kinds
+*Footnote* in the [/ menu](./writing#the-menu). The Jetty opens on its **Cite** slab, with the keyboard on the kinds
 of source: choose one, fill in its parts (Tab moves between them) and press **Enter**. The footnote goes in at your
 sentence, worked out as a full citation, *Ibid* or a short title with "(n X)" from the footnotes already there; the
 preview shows which before it goes in.
@@ -23,7 +23,7 @@ sentence. A footnote you type yourself, `[^4]`, is just as good: it is checked l
 Footnotes are kept in reading order at the bottom of the note and renumbered as you move text around, and `(n 3)`
 cross-references keep pointing at the right footnote.
 
-### The Cite plank
+### The Cite slab
 
 Each citation is also **copied, formatted**: paste it into Word, Pages or Google Docs and the case names and titles
 are in italics; paste it into a plain field and you get the words without Markdown's asterisks. **Copy** (beside
@@ -34,7 +34,7 @@ cite: Cases, Legislation, Treaties and Secondary sources, each in alphabetical o
 A source is listed once, however often you cite it; citing it from another note adds that note to its line. It is
 an ordinary note, so add to it or rearrange it as you like: Cite only adds lines.
 
-![The Cite plank, building a citation for a reported case](/screenshots/30-jetty-cite.png){.shot}
+![The Cite slab, building a citation for a reported case](/screenshots/30-jetty-cite.png){.shot}
 
 It covers cases, legislation, journal articles, books, treaties, government, Productivity Commission and law reform
 reports, and web pages.
@@ -54,12 +54,12 @@ same text always gets the same answer.
 
 ## Authorities
 
-The Jetty's **Authorities** plank lists every case, statute and secondary source the note cites, with its citation
+The Jetty's **Authorities** slab lists every case, statute and secondary source the note cites, with its citation
 and how many times it appears, filtered by jurisdiction if you like. Enter jumps to the next place it is cited; →
 finds every note that cites it, or cites it again. Opening the Jetty with the cursor on a case name goes straight
 to it, and `@` in the Jetty searches authorities.
 
-![The Authorities plank](/screenshots/26-jetty-authorities.png){.shot}
+![The Authorities slab](/screenshots/26-jetty-authorities.png){.shot}
 
 ## Page preview and exporting
 
@@ -70,7 +70,7 @@ at its size; the exports have them too. From an AGLC4 note's menu (or the Jetty'
 - **Export to Word with AGLC4 footnotes**: a `.docx` with real Word footnotes, AGLC4 headings and a bibliography on
   a new page, ready to hand in.
 - **Export to HTML with AGLC4 footnotes** or **Export to PDF with AGLC4 footnotes**, with the same footnotes and
-  bibliography. In an AGLC4 note this PDF export takes the place of Reedlight's own, so the menu has one.
+  bibliography. In an AGLC4 note this PDF export takes the place of Ragstone's own, so the menu has one.
 
 Word documents can be **imported** too, footnotes and all.
 
@@ -97,4 +97,4 @@ every one of these properties, each with the values it takes beside it.
 
 AGLC4 Citations has its own detailed guide: workflows from first draft to submission, every rule it checks, headings,
 the bibliography, settings and troubleshooting. It is in the
-[plugin's documentation](https://github.com/blursedperf/Reedlight/tree/master/plugins/aglc4/docs).
+[plugin's documentation](https://github.com/blursedperf/ragstone/tree/master/plugins/aglc4/docs).

@@ -2,7 +2,7 @@
  * Drawing the Jetty's lists: rows with their matches marked, outlines under a result, and keeping the selected row
  * in view (jetty.ts, sidebars.ts).
  */
-import type { SearchResult } from '@reedlight/api';
+import type { SearchResult } from '@ragstone/api';
 /**
  * Keep the selected row in view by scrolling its list only (never the window or the panes), with a fixed margin of
  * one row above and below it. A fixed margin, not "the next row", keeps the selection at the same place on screen

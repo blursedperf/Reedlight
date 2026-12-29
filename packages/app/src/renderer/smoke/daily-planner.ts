@@ -2,7 +2,7 @@
  * Smoke checks: the Daily Planner's calendars and cards, recorded step by step as they are now (SPLIT_PLAN.md,
  * step 0), so moving the planner's code into files of its own cannot change them unseen.
  */
-import { type App } from '@reedlight/api';
+import { type App } from '@ragstone/api';
 import { type CheckFn, modKeys, sameSteps, sleep, until } from './harness';
 
 type PlannerView = { setDate(iso: string): void; setMode(m: 'day' | 'week' | 'month'): void };

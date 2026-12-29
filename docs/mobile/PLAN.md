@@ -1,4 +1,4 @@
-# Reedlight for iPhone and iPad: implementation plan
+# Ragstone for iPhone and iPad: implementation plan
 
 This plan is written for a coding agent such as Claude Code. Work through it in order and check off tasks
 (`- [x]`) in this file as you finish them.
@@ -11,7 +11,7 @@ This plan is written for a coding agent such as Claude Code. Work through it in 
 
 Both run the same code. The layout depends on the window's width, not on the device.
 
-**Not in scope:** Android, sync built into Reedlight, and plugins loaded from the trove.
+**Not in scope:** Android, sync built into Ragstone, and plugins loaded from the trove.
 
 ---
 
@@ -19,15 +19,15 @@ Both run the same code. The layout depends on the window's width, not on the dev
 
 Read this section before every phase.
 
-1. **Offline is absolute.** Reedlight must never reach the network (see `PLAN.md` → *Offline guarantees*). Don't
+1. **Offline is absolute.** Ragstone must never reach the network (see `PLAN.md` → *Offline guarantees*). Don't
    add any dependency, SDK, Swift package or Capacitor plugin that uses the network. Don't use `URLSession`,
    `NWConnection`, `URLRequest` or web sockets in Swift. Don't add analytics or crash reporting. iCloud Drive
-   and Syncthing move files at the OS level, outside Reedlight.
+   and Syncthing move files at the OS level, outside Ragstone.
 2. **The desktop app must not change behaviour.** `npm test` and `npm run smoke` must stay green on Linux after
    every commit. Changes to `HostBridge` (`packages/api/src/host.ts`) are **additive and optional**, and you
    update the Electron host (`packages/app/src/main/preload.ts`, `main.ts`) in the same commit.
-3. **`host.ts` is the contract.** The renderer, `@reedlight/api` and the plugins talk to the system only through
-   `window.reedlight`. Keep it that way. Don't import platform code into the renderer.
+3. **`host.ts` is the contract.** The renderer, `@ragstone/api` and the plugins talk to the system only through
+   `window.ragstone`. Keep it that way. Don't import platform code into the renderer.
 4. **Match the house style.** Use tabs, TypeScript strict, and Australian/British spelling in UI text and docs
    ("colour", "licence"). Keep the short, plain doc comments used across the codebase.
 5. **Small commits.** Make one commit per task, with a message saying what changed and why. Don't push tags,
@@ -48,22 +48,22 @@ Read this section before every phase.
 
 | Path | What it is | Relevance |
 |---|---|---|
-| `packages/api/src/host.ts` | `HostBridge`, `HostFs`, `getHost()` (reads `globalThis.reedlight`) | The interface the iOS host implements |
-| `packages/app/src/main/preload.ts` | The desktop bridge: `window.reedlight` over Electron IPC (~25 calls) | Reference for every method's behaviour |
-| `packages/app/src/main/main.ts` | Main process: IPC handlers, the `reedlight://app/` protocol, `lockDown()` network block, CSP header | Port its responsibilities to Swift |
-| `packages/app/src/main/trove-files.ts` | Serves trove files over `reedlight://app/vault/` with Range support; `vaultType()` allow-list | Port to Swift |
+| `packages/api/src/host.ts` | `HostBridge`, `HostFs`, `getHost()` (reads `globalThis.ragstone`) | The interface the iOS host implements |
+| `packages/app/src/main/preload.ts` | The desktop bridge: `window.ragstone` over Electron IPC (~25 calls) | Reference for every method's behaviour |
+| `packages/app/src/main/main.ts` | Main process: IPC handlers, the `ragstone://app/` protocol, `lockDown()` network block, CSP header | Port its responsibilities to Swift |
+| `packages/app/src/main/trove-files.ts` | Serves trove files over `ragstone://app/vault/` with Range support; `vaultType()` allow-list | Port to Swift |
 | `packages/app/src/main/trove-layout.ts`, `example.ts`, `fonts.ts` | New-trove layout, example trove, system fonts | Port (fonts: bundled only) |
 | `packages/app/build.mjs` | Builds `dist/renderer/` (renderer.js, modules/ shims, import map, index.html, csp.txt, pdf/, fonts/), bundles plugins and the example | Reuse; add an iOS target |
-| `packages/app/src/renderer/main.ts` | Renderer entry; calls `getHost()` synchronously at start | Needs `window.reedlight` installed **before** it loads |
+| `packages/app/src/renderer/main.ts` | Renderer entry; calls `getHost()` synchronously at start | Needs `window.ragstone` installed **before** it loads |
 | `packages/api/src/util.ts` → `Platform` | Hard-coded desktop flags (`isMobile: false`, `isIosApp: false`, …); `isMacOS` from the UA | Must come from the host on iOS (an iPhone's UA also matches `/Mac OS X/`) |
-| `packages/api/src/workspace.ts:1359`, `app.ts:715` | Save and load `.reedlight/workspace.json` (pane layout) | Needs a separate file per device |
+| `packages/api/src/workspace.ts:1359`, `app.ts:715` | Save and load `.ragstone/workspace.json` (pane layout) | Needs a separate file per device |
 | `packages/app/src/renderer/tiling.ts`, `jetty/` | Panes and the Jetty | Compact layout on iPhone |
 | `packages/api/src/lock/` | Locked notes (Web Crypto) | Works in WKWebView; locking on background is new |
 | `plugins/aglc4`, `plugins/tasks` | Built-in plugins | Bundled. AGLC4 exports write into the trove with `vault.createBinary` |
 | `scripts/offline-audit.mjs` | Fails the build on network code | Extend to Swift and Xcode files |
 | `packages/app/src/renderer/smoke.ts` | End-to-end checks | Split into renderer checks and host checks; run on the simulator |
 
-Everything the renderer loads comes from **`reedlight://app/`**:
+Everything the renderer loads comes from **`ragstone://app/`**:
 
 - `index.html` (served with the CSP header)
 - `renderer.js`
@@ -83,7 +83,7 @@ The iOS shell must serve this same URL space.
 
 The earlier plan proposed Capacitor. The code points to something simpler:
 
-- The renderer needs a **single custom-scheme handler** that serves `reedlight://app/*`, including the trove
+- The renderer needs a **single custom-scheme handler** that serves `ragstone://app/*`, including the trove
   and plugins.
 - The bridge is about 25 calls.
 
@@ -91,12 +91,12 @@ A plain Swift app gives full control of both, with no third-party dependencies a
 It would have:
 
 - one `WKWebView`;
-- a `WKURLSchemeHandler` for `reedlight`;
+- a `WKURLSchemeHandler` for `ragstone`;
 - a `WKScriptMessageHandlerWithReply` for the bridge.
 
 Capacitor serves its own scheme from its own handler, which makes `/vault/` and `/plugins/` awkward to serve.
 
-- **Default:** a thin native shell (`ReedlightShell`), written in Swift with SwiftUI or UIKit for the app shell.
+- **Default:** a thin native shell (`RagstoneShell`), written in Swift with SwiftUI or UIKit for the app shell.
 - **Alternative:** Capacitor, only if Phase 0 shows a concrete benefit.
 - Record the choice and the reason in `docs/mobile/decisions.md`.
 
@@ -104,20 +104,20 @@ Capacitor serves its own scheme from its own handler, which makes `/vault/` and 
 
 ```
 packages/ios/
-  package.json            workspace "@reedlight/ios": scripts build, test (vitest for src/), build:xcode (macOS only)
-  build.mjs               runs packages/app's renderer build with an iOS target, copies output into Reedlight/Resources/app/
+  package.json            workspace "@ragstone/ios": scripts build, test (vitest for src/), build:xcode (macOS only)
+  build.mjs               runs packages/app's renderer build with an iOS target, copies output into Ragstone/Resources/app/
   src/
-    boot.ts               entry: asks native for host info, installs window.reedlight, then import('/renderer.js')
-    host.ts               HostBridge over webkit.messageHandlers.reedlight (request/reply), event subscriptions
+    boot.ts               entry: asks native for host info, installs window.ragstone, then import('/renderer.js')
+    host.ts               HostBridge over webkit.messageHandlers.ragstone (request/reply), event subscriptions
     host.test.ts          unit tests with a fake native side
-  Reedlight/              Xcode project (universal iPhone + iPad)
+  Ragstone/              Xcode project (universal iPhone + iPad)
     App/                  app lifecycle, scene, window, WKWebView setup
     Bridge/               message handler: dispatch by channel name, mirrors preload.ts
-    Scheme/               ReedlightSchemeHandler: reedlight://app/* (bundle, plugins, vault with Range, CSP header)
+    Scheme/               RagstoneSchemeHandler: ragstone://app/* (bundle, plugins, vault with Range, CSP header)
     Trove/             TroveFS (all HostFs calls), bookmarks, NSFileCoordinator, change watching, conflicts
     Lockdown/             WKContentRuleList, navigation and UI delegates
     Resources/app/        build output (git-ignored)
-  ReedlightTests/             XCTest: path safety, atomic writes, rename, tree, Range, conflicts
+  RagstoneTests/             XCTest: path safety, atomic writes, rename, tree, Range, conflicts
 ```
 
 Add `packages/ios` to the root `workspaces`. Root `npm test` must still pass on Linux, so iOS's own test
@@ -126,23 +126,23 @@ clear message off macOS.
 
 ### 2.3 Boot order
 
-`getHost()` must find `window.reedlight` the moment `renderer.js` runs, and the desktop preload fills it
+`getHost()` must find `window.ragstone` the moment `renderer.js` runs, and the desktop preload fills it
 synchronously (`sendSync('host:info')`). On iOS:
 
 1. `index.html` loads `/boot.js` before the renderer. This is an iOS-only `index.html`, generated by the build
    with the same CSP. `boot.js` is `'self'`, so the CSP already allows it.
 2. `boot.ts` awaits `native('host:info')`, which returns platform, appVersion, vault, flags and form factor.
-3. `boot.ts` sets `globalThis.reedlight` to the full bridge, then calls `await import('/renderer.js')`.
+3. `boot.ts` sets `globalThis.ragstone` to the full bridge, then calls `await import('/renderer.js')`.
 
 ### 2.4 Bridge protocol
 
-- **JavaScript to native:** `webkit.messageHandlers.reedlight.postMessage({ channel, args })` returns a promise
+- **JavaScript to native:** `webkit.messageHandlers.ragstone.postMessage({ channel, args })` returns a promise
   (`WKScriptMessageHandlerWithReply`). Channel names are the same as the desktop IPC (`fs:read`,
   `app:recent`, …), so `preload.ts` is the reference.
 - **Binary data:** base64 in both directions for `readBinary` and `writeBinary`. Large media is never sent over
-  the bridge: the renderer already loads it from `reedlight://app/vault/`.
+  the bridge: the renderer already loads it from `ragstone://app/vault/`.
 - **Native to JavaScript events** (`fs:events`, `app:system-lock`, `app:before-quit`): native calls
-  `evaluateJavaScript("window.__reedlightNative.emit(name, payload)")`. `boot.ts` defines that function, and it
+  `evaluateJavaScript("window.__ragstoneNative.emit(name, payload)")`. `boot.ts` defines that function, and it
   only calls handlers that were registered.
 - Every native handler validates its arguments' types and refuses unknown channels.
 
@@ -173,23 +173,23 @@ synchronously (`sendSync('host:info')`). On iOS:
   - Everywhere: a rescan by mtime when the app returns to the foreground.
   - Both send the existing `fs:events` shape.
 - **Conflicts:** iCloud keeps conflicting versions with `NSFileVersion` (unresolved conflict versions), and
-  Syncthing writes `*.sync-conflict-*` files. Add an optional `fs.conflicts()` and a Jetty notice or plank
+  Syncthing writes `*.sync-conflict-*` files. Add an optional `fs.conflicts()` and a Jetty notice or slab
   where the user picks "keep this" or "keep that".
 - **No silent overwrites:** native remembers the mtime it last served for each path. A write whose file
   changed on disk since then is refused with error code `conflict`. The renderer then saves the editor's text
   as `<name> (conflict <date>).md` and shows a notice.
 - **Per-device layout:** save the pane layout to `workspace.ipad.json` or `workspace.iphone.json` when
   `formFactor` is tablet or phone. On first open, fall back to reading `workspace.json`. Settings, pinned notes,
-  hotkeys and planks stay shared.
+  hotkeys and slabs stay shared.
 
 ### 2.7 Offline enforcement on iOS
 
 iOS apps always have network access, so enforcement is in layers:
 
 - A `WKContentRuleList` blocks every `http(s)`, `ws(s)` and `ftp` load, and blocked loads are logged.
-- The scheme handler serves only `reedlight://app/`.
+- The scheme handler serves only `ragstone://app/`.
 - The same CSP as desktop, served as a header on `index.html`.
-- `WKNavigationDelegate` refuses any navigation that isn't to `reedlight://app/`, and `WKUIDelegate` refuses new
+- `WKNavigationDelegate` refuses any navigation that isn't to `ragstone://app/`, and `WKUIDelegate` refuses new
   windows.
 - The `data:`/`blob:` rules match desktop.
 - Every permission request is refused.
@@ -202,7 +202,7 @@ What each thing is called is in [docs/names.md](../names.md); the rename history
 
 **Icons:**
 
-- Both icons come from `docs/design/app-icon-source.png` (the reeds), rendered by
+- Both icons come from `docs/design/app-icon-source.png` (the carved #), rendered by
   `scripts/app-icon.swift`: `packages/app/packaging/icon.png` (rounded, transparent corners) and the full-bleed,
   opaque 1024 px App Store icon in the Xcode asset catalogue (iOS applies its own mask).
 
@@ -215,7 +215,7 @@ the previous exit check has passed. Phases 0, 2 and 3 need a person to try the a
 
 ### Phase 0: Rename and spike (1 to 2 weeks)
 
-- [x] Rename (now Reedlight) and replace the icons (§2.8). `npm test` and `npm run smoke` must stay green, and
+- [x] Rename (now Ragstone) and replace the icons (§2.8). `npm test` and `npm run smoke` must stay green, and
       the screenshot baselines are updated for the new name.
 
 The question this phase answers: does CodeMirror 6 live preview feel right on an iPhone keyboard and an iPad
@@ -225,10 +225,10 @@ with a Magic Keyboard?
       still green on Linux.
 - [x] `packages/ios/build.mjs`: run the existing renderer build with an iOS target. This means
       `target: 'safari17'` instead of `chrome130`, the iOS `index.html` with `/boot.js` (§2.3), and output
-      to `Reedlight/Resources/app/`. Refactor `packages/app/build.mjs` into a reusable function rather than
+      to `Ragstone/Resources/app/`. Refactor `packages/app/build.mjs` into a reusable function rather than
       copying it.
-- [x] Swift shell: one scene, one `WKWebView`, and `ReedlightSchemeHandler` serving bundled files for
-      `reedlight://app/*` with the CSP header on `index.html`. Start the page at `reedlight://app/index.html`.
+- [x] Swift shell: one scene, one `WKWebView`, and `RagstoneSchemeHandler` serving bundled files for
+      `ragstone://app/*` with the CSP header on `index.html`. Start the page at `ragstone://app/index.html`.
 - [x] `src/boot.ts` and `src/host.ts`, with an **in-memory `HostFs`** seeded from the bundled example
       trove. Add enough of `app.*` to open it (`recentVaults`, `getConfig`/`setConfig` in
       `UserDefaults`, `dictionary`, `notices`). The Swift shell answers the channels listed in
@@ -269,9 +269,9 @@ that editing feels right, or decides what changes. Stop here and report.
       Also a file presenter and a 20-second rescan while open (decisions.md §5); to check on a device with iCloud.
 - [x] Conflicts: `fs.conflicts()`, the `conflict` write error, saving a conflict copy, and the Jetty UI
       (§2.6). iCloud's own conflict versions are to be checked on a device (the simulator has no iCloud).
-- [x] `reedlight://app/vault/<path>` with the `vaultType()` allow-list and HTTP Range (206) responses, ported from
+- [x] `ragstone://app/vault/<path>` with the `vaultType()` allow-list and HTTP Range (206) responses, ported from
       `trove-files.ts`. Seeking in a real recording is to be tried on a device.
-- [x] `reedlight://app/plugins/<id>/<file>`: built-in plugins only. `plugins.list()` returns the built-ins, and
+- [x] `ragstone://app/plugins/<id>/<file>`: built-in plugins only. `plugins.list()` returns the built-ins, and
       the loader skips manifests with `isDesktopOnly: true` on iOS.
 - [x] Assets:
       - `dictionary`, `notices` and `pdfAsset` read from the bundle.
@@ -286,7 +286,7 @@ that editing feels right, or decides what changes. Stop here and report.
 - [x] Per-device workspace file (§2.6), with a vitest test in `packages/api/test`. (`formFactor` is on
       `HostBridge` now; the `Platform` flags are the next task.)
 - [x] `Platform` and `formFactor` come from the host (§2.5), with a test.
-- [x] **XCTest suite** (`ReedlightTests/`) mirroring `packages/app/test/vault-files.test.ts`:
+- [x] **XCTest suite** (`RagstoneTests/`) mirroring `packages/app/test/vault-files.test.ts`:
       - path escapes, hidden files, atomic write, rename and copy;
       - Range responses;
       - conflict detection;
@@ -323,14 +323,14 @@ hidden. Items the iPad also needs (export with Share, the PDF viewer, settings) 
 - [x] The Jetty as a sheet (it is too wide for the iPhone now), **from the bottom** (decisions.md §9):
       - A full-width Jetty button at the bottom, away from the Dynamic Island and in reach of a thumb.
       - The search field gets focus and the keyboard opens; the sheet stays above the keyboard.
-      - Planks become tabs in the order set in `planks-model.ts`, scrolling within the sheet.
+      - Slabs become tabs in the order set in `slabs-model.ts`, scrolling within the sheet.
       - Dismiss by swiping down on its top or pressing Escape.
 - [x] Toolbar above the keyboard, positioned with `visualViewport`:
       - `[[` link, bold, task, heading, footnote, AGLC4 cite, slash menu (`slash.ts`), undo, and a button to
         hide the keyboard;
       - each button runs an existing command id.
 - [x] Touch: long-press opens the menus a right-click opens on desktop. Context menus are in `markdown-view.ts`,
-      `workspace.ts`, `embeds-editor.ts`, `jetty/jetty.ts`, `jetty/planks/common.ts` and `pdf/view.ts`.
+      `workspace.ts`, `embeds-editor.ts`, `jetty/jetty.ts`, `jetty/slabs/common.ts` and `pdf/view.ts`.
       Done in one place (`long-press.ts`): a still hold sends `contextmenu`; in note text only on a link, an
       embed or a misspelt word, so the system's cursor and selection hold stays.
 - [x] Export: AGLC4 Word, HTML and Markdown exports still write into the trove. Add an optional
@@ -344,7 +344,7 @@ hidden. Items the iPad also needs (export with Share, the PDF viewer, settings) 
 - [x] PDF viewer: pdf.js loads its engine, CMaps, standard fonts and wasm from the bundle, and opens a
       PDF from the trove. (The bundle and `pdf:asset` came in Phase 0; the WebKit smoke run opens one.) Added
       for the phone: two fingers zoom the PDF, since the page itself does not zoom (`maximum-scale=1`).
-- [x] Hide these in compact mode: tiling commands, the hotkey editor, vim mode, custom-plank editing and AGLC4
+- [x] Hide these in compact mode: tiling commands, the hotkey editor, vim mode, custom-slab editing and AGLC4
       page preview.
 - [x] Settings: hide desktop-only items, such as title bar colours and relaunch.
 - [x] Safe areas: `viewport-fit=cover` and `env(safe-area-inset-*)` in the app's stylesheet (`styles/`).
@@ -361,7 +361,7 @@ hidden. Items the iPad also needs (export with Share, the PDF viewer, settings) 
 - [x] The simulator smoke run on an iPhone-sized window as well as the iPad-sized one. (Checks of what a phone
       leaves out on purpose say they are skipped there: `WIDE_ONLY` in `smoke/harness.ts`.)
 - [x] Screenshots: iPhone viewports, portrait and with the keyboard up, with baselines in `test/visual/ios/`.
-      (`npm run shots:ios -w @reedlight/ios`, on a Mac: CI has no simulator. They found the tab menu offering splits,
+      (`npm run shots:ios -w @ragstone/ios`, on a Mac: CI has no simulator. They found the tab menu offering splits,
       settings in two cramped columns, and the tab's menu out of reach with the tab bar hidden: all fixed.)
 
 **Exit check:** all suites are green. **The user uses it daily on their iPhone for a week.** Stop and report.
@@ -415,7 +415,7 @@ until the owner asks for it.
       (install from TestFlight or the App Store, choosing a trove in iCloud Drive or Syncthing), a
       `CHANGELOG.md` entry, and an update to `PLAN.md` → *Phases*.
 - [x] Not in the original plan, also done: App Store screenshots and header images (`npm run shots:store -w
-      @reedlight/ios`), export encryption answered in App Store Connect, and a new build number for every version
+      @ragstone/ios`), export encryption answered in App Store Connect, and a new build number for every version
       (`scripts/set-version.mjs`).
 
 **Exit check:** a TestFlight build installs on the user's iPhone and iPad. Then stop. The steps the user does
@@ -445,5 +445,5 @@ are listed below.
 - [ ] Several windows on iPad (one trove per window), or later?
 - [x] Sync: the owner uses **iCloud Drive**, not Syncthing (2026-11-27). Phase 1 is tested with iCloud Drive;
       Syncthing's conflict files are still recognised, but no Syncthing client is tested.
-- [x] Bundle id **`io.github.blursedperf.reedlight`**, the same as the desktop app (2026-11-27, renamed
+- [x] Bundle id **`io.github.blursedperf.ragstone`**, the same as the desktop app (2026-11-27, renamed
       2026-12-16). The App Store name is still to settle in Phase 4.

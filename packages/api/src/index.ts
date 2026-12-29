@@ -1,5 +1,5 @@
 /**
- * @reedlight/api — the plugin API of Reedlight.
+ * @ragstone/api — the plugin API of Ragstone.
  *
  * Plugins import from here; at run time the import resolves to the app's own instance, so classes,
  * `instanceof` checks and CodeMirror state fields are shared with the app.
@@ -56,7 +56,7 @@ export { themedSelects, openSelectMenu } from './select-menu';
 export { moveByArrows, nearestInDirection, type ArrowKey, type ArrowKeyOptions } from './arrow-keys';
 export { Toolbar, Segments, type ToolbarButtonOptions, type SegmentOption, type SegmentsOptions } from './toolbar';
 export { type KeyContext, hotkeyString, eventString, isRecordableHotkey, parseHotkey, physicalKey, reservedFor, defaultJettyKey, defaultJettyModeKey } from './keymap';
-export { parsePrefix, isPluginPrefix, caseNameAt, inFootnote, contextPlank, groupResults, mergeResults, consolidateNoteHits, clampHeight, JETTY_PREFIXES, type ConsolidatedNoteHit, type ConsolidateNoteInput } from './jetty-logic';
+export { parsePrefix, isPluginPrefix, caseNameAt, inFootnote, contextSlab, groupResults, mergeResults, consolidateNoteHits, clampHeight, JETTY_PREFIXES, type ConsolidatedNoteHit, type ConsolidateNoteInput } from './jetty-logic';
 export { SearchIndex, tokenize, parseTextQuery, type TextQuery, type TextHit, type NameHit, type HeadingHit, type RankContext, type IndexedHeading } from './search-index';
 export { SearchService } from './search-service';
 export { findAuthorities, nextOccurrence, normaliseName, JURISDICTIONS, type Authority, type AuthorityKind, type AuthorityDecisions, type Jurisdiction, type Occurrence } from './authorities';
@@ -66,12 +66,12 @@ export { AUTHORITIES_FILE, type AuthorityGroup, addToAuthorities, authorityGroup
 export { Positions, type Position, resumeTime, trimPositions } from './positions';
 export { CITATION_STYLES, AGLC4, planCitation, footnoteChanges, noteFootnotes, type CitationStyle, type FieldDef, type Source, type SourceKind, type SourceKindDef } from './cite';
 export { Usage, frecency, type UsageEntry } from './usage';
-export { JettyRegistry, arrangePlanks, type PlankArrangement, type JettyPlank, type JettyPlankUI, type JettyAction, type JettyRowOptions, type SearchProvider, type SearchResult, type SearchResults, type SearchResultLine, type SearchQuery, type ResultAction, type OpenWhere } from './jetty-registry';
+export { JettyRegistry, arrangeSlabs, type SlabArrangement, type JettySlab, type JettySlabUI, type JettyAction, type JettyRowOptions, type SearchProvider, type SearchResult, type SearchResults, type SearchResultLine, type SearchQuery, type ResultAction, type OpenWhere } from './jetty-registry';
 export { canShare, shareFile, exportedNotice } from './share';
 export { App, Commands, PluginManager, DEFAULT_CONFIG, formatHotkey, type AppConfig } from './app';
 export { SettingsModal } from './settings-modal';
 export { getHost, isConflict, type FormFactor, type HostBridge, type HostFs, type HostStat, type HostEntry, type HostFsEvent, type HostConflict, type HostRefreshResult, type NewTroveLayout, type HostPluginInfo, type PluginManifestData } from './host';
-export { baseExtensions, reedlightHighlight, linkAt } from './cm-setup';
+export { baseExtensions, ragstoneHighlight, linkAt } from './cm-setup';
 export { addProperty, editFrontmatter } from './properties-editor';
 export { PROPERTY_TYPES } from './metadata';
 export { InputSuggest } from './input-suggest';

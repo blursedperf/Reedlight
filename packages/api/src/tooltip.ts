@@ -1,7 +1,7 @@
 import { type KeyLike, keyText, keycap } from './keycap';
 
 /**
- * Reedlight's own tooltip, in the Jetty's colours, for every button that shows only an icon (and anything else with a
+ * Ragstone's own tooltip, in the Jetty's colours, for every button that shows only an icon (and anything else with a
  * `title`): its name after a short wait under the pointer or when the keyboard reaches it, with its key when it has
  * one. The system's tooltip never shows: a `title` is taken over when the pointer first comes to it.
  *

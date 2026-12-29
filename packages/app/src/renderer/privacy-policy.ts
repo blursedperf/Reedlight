@@ -2,7 +2,7 @@
  * The privacy policy, from Settings → About: the website's privacy page, bundled with the app (virtual:privacy), as
  * nothing is fetched and web links do not open.
  */
-import { type App, Component, MarkdownRenderer, Modal } from '@reedlight/api';
+import { type App, Component, MarkdownRenderer, Modal } from '@ragstone/api';
 import privacyText from 'virtual:privacy';
 
 export class PrivacyPolicyModal extends Modal {

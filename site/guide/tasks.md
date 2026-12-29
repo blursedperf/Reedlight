@@ -1,9 +1,9 @@
 # Tasks
 
-Every checkbox in every note is a task, and the **Tasks** plank in the Jetty (from the built-in **Tasks**
+Every checkbox in every note is a task, and the **Tasks** slab in the Jetty (from the built-in **Tasks**
 plugin) lists them all in one place, most urgent first.
 
-![The Tasks plank in the Jetty](/screenshots/44-jetty-tasks.png){.shot}
+![The Tasks slab in the Jetty](/screenshots/44-jetty-tasks.png){.shot}
 
 ## Writing tasks
 
@@ -51,7 +51,7 @@ On a task line, type **`@`** to set a date or priority without leaving the keybo
 
 The `@…` becomes the date or priority, written in the format the line already uses.
 
-## The Tasks plank
+## The Tasks slab
 
 Tasks are grouped by when they are due (overdue, today, tomorrow, the next seven days, later, no date) and sorted by
 urgency, which weighs how soon a task is due against its priority. They can be grouped by priority, note or tag
@@ -67,7 +67,7 @@ overdue and due today; **Add task** puts a new one in your inbox note (`Tasks.md
 
 ## The Tasks tab
 
-The same tasks with more room, as a list or a board. Open it with **Open in tab** in the Tasks plank, by typing `/tasks`
+The same tasks with more room, as a list or a board. Open it with **Open in tab** in the Tasks slab, by typing `/tasks`
 in a note, or with **⌥⌘K** (Ctrl+Alt+K on Windows and Linux). It is drawn by the built-in **Database** plugin; if that is
 turned off, the tab offers to turn it on.
 

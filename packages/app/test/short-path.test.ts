@@ -7,6 +7,6 @@ describe('shortPath', () => {
 		expect(shortPath('/Users/me', '/Users/me')).toBe('~');
 		expect(shortPath('C:\\Users\\me\\Law', 'C:\\Users\\me')).toBe('~\\Law');
 		expect(shortPath('/Users/meg/Law', '/Users/me')).toBe('/Users/meg/Law');
-		expect(shortPath('iCloud Drive/Reedlight/Torts', null)).toBe('iCloud Drive/Reedlight/Torts');
+		expect(shortPath('iCloud Drive/Ragstone/Torts', null)).toBe('iCloud Drive/Ragstone/Torts');
 	});
 });

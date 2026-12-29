@@ -2,7 +2,7 @@
  * Export one note as Markdown or HTML into Exports/, with comments and properties left out and words blacked out as
  * chosen, after showing exactly what will happen. A command, and an item in the file menu beside Export to PDF.
  */
-import { type App, type Menu, Component, MarkdownRenderer, Modal, Setting, TAbstractFile, TFile, exportedNotice } from '@reedlight/api';
+import { type App, type Menu, Component, MarkdownRenderer, Modal, Setting, TAbstractFile, TFile, exportedNotice } from '@ragstone/api';
 
 export interface RedactOptions { comments: boolean; frontmatter: boolean; words: string[] }
 

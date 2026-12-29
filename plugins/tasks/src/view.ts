@@ -1,5 +1,5 @@
 /** The Tasks tab: every task in the trove as a list or a board, drawn by the Database plugin from the tasks (rows.ts). */
-import { type DataView, ItemView, type ViewStateResult, type WorkspaceLeaf, createDataView } from "@reedlight/api";
+import { type DataView, ItemView, type ViewStateResult, type WorkspaceLeaf, createDataView } from "@ragstone/api";
 import type TasksPlugin from "./main";
 import { DEFAULT_LAYOUT } from "./rows";
 

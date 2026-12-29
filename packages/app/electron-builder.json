@@ -1,6 +1,6 @@
 {
-  "appId": "io.github.blursedperf.reedlight",
-  "productName": "Reedlight",
+  "appId": "io.github.blursedperf.ragstone",
+  "productName": "Ragstone",
   "electronVersion": "45.8.2",
   "directories": {
     "output": "release",
@@ -29,13 +29,13 @@
       "deb"
     ],
     "category": "Office",
-    "executableName": "reedlight",
+    "executableName": "ragstone",
     "icon": "packaging/icon.png",
     "synopsis": "Offline Markdown notes with plugins",
     "maintainer": "blursedperf",
     "desktop": {
       "entry": {
-        "StartupWMClass": "Reedlight",
+        "StartupWMClass": "Ragstone",
         "Keywords": "notes;markdown;writing;offline;"
       }
     }
@@ -75,7 +75,7 @@
       }
     ],
     "icon": "packaging/icon-win.png",
-    "executableName": "Reedlight"
+    "executableName": "Ragstone"
   },
   "nsis": {
     "oneClick": true,
@@ -83,11 +83,11 @@
     "perMachine": false,
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
-    "shortcutName": "Reedlight",
+    "shortcutName": "Ragstone",
     "deleteAppDataOnUninstall": false
   },
   "dmg": {
-    "title": "Reedlight ${version}"
+    "title": "Ragstone ${version}"
   },
   "publish": null,
   "pacman": {
@@ -100,7 +100,7 @@
       "libnotify",
       "xdg-utils"
     ],
-    "packageName": "reedlight"
+    "packageName": "ragstone"
   },
   "deb": {
     "depends": [
@@ -112,6 +112,6 @@
       "libnotify4",
       "xdg-utils"
     ],
-    "packageName": "reedlight"
+    "packageName": "ragstone"
   }
 }

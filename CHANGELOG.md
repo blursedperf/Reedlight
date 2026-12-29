@@ -2,10 +2,15 @@
 
 ## Unreleased
 
-## v2.13.2
-
-- **The installers now carry Electron 45.8.2.** Since 2.12.1 they were meant to, but were still packaged with 45.7.0, so
-  they missed the security fixes that version announced. A test now keeps the two the same.
+- **Reedlight is now Ragstone.** The app has a new name, a new icon (a `#` carved in stone) and a new website. Planks are
+  now **slabs**; the Jetty and troves keep their names. Ragstone starts fresh, as a new app: it does not read Reedlight's
+  settings, a trove's `.reedlight` folder, or notes Reedlight locked. **Unlock your locked notes in Reedlight before you
+  move**, then follow *Moving from Reedlight* on the website.
+  For plugins: import from `@ragstone/api`; `registerJettyPlank` and `JettyPlank` are `registerJettySlab` and `JettySlab`;
+  the bridge is `window.ragstone`; CSS tokens are `--rs-*`; a trove's settings are in `.ragstone/`.
+- **New default colours, Ragstone Light and Ragstone Dark**: pale limestone or dark slate, with moss green for links and the
+  accent. Plain Light and Plain Dark are still there, under Settings › Appearance. Reedlight Day, Night and Young are now
+  Reeds Day, Reeds Night and Reeds Young.
 - **An old copy says so.** Reedlight never goes online, so it can't tell you about a new version. On a computer, a copy
   more than 45 days old now says when it starts, and under Settings › About, that a newer one may have security fixes.
 - **How to report a security problem**, and which versions get fixes, are in `SECURITY.md`.
@@ -19,6 +24,11 @@
   freeze Reedlight for minutes each time.
 - **A tab closed while its file is still opening stays closed.** It used to become the active one, which on iPhone left the
   note blank.
+
+## v2.13.2
+
+- **The installers now carry Electron 45.8.2.** Since 2.12.1 they were meant to, but were still packaged with 45.7.0, so
+  they missed the security fixes that version announced. A test now keeps the two the same.
 
 ## v2.13.1
 

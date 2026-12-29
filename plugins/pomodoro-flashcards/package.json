@@ -1,5 +1,5 @@
 {
-  "name": "@reedlight/plugin-pomodoro-flashcards",
+  "name": "@ragstone/plugin-pomodoro-flashcards",
   "version": "1.1.0",
   "private": true,
   "type": "module",

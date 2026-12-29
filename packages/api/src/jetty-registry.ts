@@ -1,5 +1,5 @@
 /**
- * What the Jetty shows: planks (Mod+number), search providers and result actions. Core and plugins add
+ * What the Jetty shows: slabs (Mod+number), search providers and result actions. Core and plugins add
  * to it; each `add…` returns a function that removes the entry again (plugins call it on unload).
  */
 import { Events } from './events';
@@ -102,52 +102,52 @@ export interface JettyRowOptions {
 }
 
 /**
- * What a plank draws with, so its rows look and move like the Jetty's own: ↑↓ between rows, Enter or a click
+ * What a slab draws with, so its rows look and move like the Jetty's own: ↑↓ between rows, Enter or a click
  * runs one (Mod+Enter: to the right; Shift+Enter: insert), → offers its actions.
  */
-export interface JettyPlankUI {
+export interface JettySlabUI {
 	row(parent: HTMLElement, title: string, run: (where: OpenWhere | 'insert') => unknown, options?: JettyRowOptions): HTMLElement;
 	/** A titled section; rows go in the element it returns. */
 	section(parent: HTMLElement, title: string, count?: number): HTMLElement;
 	/** A line saying there is nothing to show. */
 	empty(parent: HTMLElement, text: string): void;
-	/** Draw the plank again (keeping the selected row). */
+	/** Draw the slab again (keeping the selected row). */
 	refresh(): Promise<void>;
-	/** A list of actions in place of the plank (Escape goes back). */
+	/** A list of actions in place of the slab (Escape goes back). */
 	showActions(title: string, actions: JettyAction[]): void;
 	/** Close the Jetty (as Escape does). */
 	close(): void;
 }
 
-export interface JettyPlank {
+export interface JettySlab {
 	id: string;
 	title: string;
 	icon?: string;
 	/** Position for Mod+1 … Mod+9; plugins without one take the next free number, or none. */
 	order?: number;
 	/**
-	 * Fill `el` (called each time the plank is shown). `focus` is what the Jetty opened on, such as the
-	 * case name under the cursor for the Authorities plank. Items marked `data-jetty-item` can be reached
+	 * Fill `el` (called each time the slab is shown). `focus` is what the Jetty opened on, such as the
+	 * case name under the cursor for the Authorities slab. Items marked `data-jetty-item` can be reached
 	 * with the arrow keys, by where they are drawn (Enter sends one `jetty-choose`); one marked `data-jetty-key` is
-	 * found again by that key when the plank is drawn again.
+	 * found again by that key when the slab is drawn again.
 	 */
-	render(el: HTMLElement, opts: { focus?: string; ui?: JettyPlankUI }): void | Promise<void>;
-	/** Called when the plank is hidden. */
+	render(el: HTMLElement, opts: { focus?: string; ui?: JettySlabUI }): void | Promise<void>;
+	/** Called when the slab is hidden. */
 	hide?(): void;
 	source?: string;
 }
 
-/** How the user arranged the Jetty's tabs (saved by the app in .reedlight/planks.json). */
-export interface PlankArrangement { order: string[]; hidden: string[] }
+/** How the user arranged the Jetty's tabs (saved by the app in .ragstone/slabs.json). */
+export interface SlabArrangement { order: string[]; hidden: string[] }
 
-/** `planks` (in their default order) with those named in `order` first, in that order; the rest keep theirs. */
-export function arrangePlanks<T extends { id: string }>(planks: T[], order: string[]): T[] {
+/** `slabs` (in their default order) with those named in `order` first, in that order; the rest keep theirs. */
+export function arrangeSlabs<T extends { id: string }>(slabs: T[], order: string[]): T[] {
 	const at = new Map(order.map((id, i) => [id, i]));
-	return planks.map((p, i) => ({ p, key: at.has(p.id) ? at.get(p.id)! : order.length + i })).sort((a, b) => a.key - b.key).map((x) => x.p);
+	return slabs.map((p, i) => ({ p, key: at.has(p.id) ? at.get(p.id)! : order.length + i })).sort((a, b) => a.key - b.key).map((x) => x.p);
 }
 
 export class JettyRegistry extends Events {
-	planks = new Map<string, JettyPlank>();
+	slabs = new Map<string, JettySlab>();
 	providers = new Map<string, SearchProvider>();
 	actions = new Map<string, ResultAction>();
 
@@ -160,7 +160,7 @@ export class JettyRegistry extends Events {
 		else this.trigger('changed');
 	}
 
-	/** Make several changes (remove and add planks, rearrange them) that the Jetty redraws for once. */
+	/** Make several changes (remove and add slabs, rearrange them) that the Jetty redraws for once. */
 	batch(f: () => void): void {
 		this.batching++;
 		try { f(); } finally {
@@ -178,24 +178,24 @@ export class JettyRegistry extends Events {
 		};
 	}
 
-	addPlank(p: JettyPlank): () => void { return this.add(this.planks, p); }
+	addSlab(p: JettySlab): () => void { return this.add(this.slabs, p); }
 
-	/** Open the Jetty on the plank `id` (a plugin's full id: "plugin-id:plank"). */
-	showPlank(id: string): void { this.trigger('show-plank', id); }
+	/** Open the Jetty on the slab `id` (a plugin's full id: "plugin-id:slab"). */
+	showSlab(id: string): void { this.trigger('show-slab', id); }
 
 	/** Open the Jetty with `text` in its search ("~" for a plugin's own prefix, ready to type after). */
 	search(text: string): void { this.trigger('search', text); }
 
-	/** Draw the plank `id` again if it is the one shown (its data changed). */
-	refreshPlank(id: string): void { this.trigger('refresh-plank', id); }
+	/** Draw the slab `id` again if it is the one shown (its data changed). */
+	refreshSlab(id: string): void { this.trigger('refresh-slab', id); }
 	addSearchProvider(p: SearchProvider): () => void { return this.add(this.providers, p); }
 	addResultAction(a: ResultAction): () => void { return this.add(this.actions, a); }
 
-	/** Planks in Mod+number order: those with an order first, then the rest by when they were added. */
-	/** The user's arrangement of the tabs: plank ids in the order chosen, and the ids not shown as tabs. */
-	arrangement: PlankArrangement = { order: [], hidden: [] };
+	/** Slabs in Mod+number order: those with an order first, then the rest by when they were added. */
+	/** The user's arrangement of the tabs: slab ids in the order chosen, and the ids not shown as tabs. */
+	arrangement: SlabArrangement = { order: [], hidden: [] };
 
-	setArrangement(a: PlankArrangement): void {
+	setArrangement(a: SlabArrangement): void {
 		this.arrangement = {
 			order: [...new Set(a.order)],
 			hidden: [...new Set(a.hidden)],
@@ -203,17 +203,17 @@ export class JettyRegistry extends Events {
 		this.changed();
 	}
 
-	/** Every plank, shown or not: in the order chosen, then the rest in their default order. */
-	allPlanks(): JettyPlank[] {
-		const all = [...this.planks.values()];
+	/** Every slab, shown or not: in the order chosen, then the rest in their default order. */
+	allSlabs(): JettySlab[] {
+		const all = [...this.slabs.values()];
 		const byDefault = [...all.filter((p) => p.order !== undefined).sort((a, b) => a.order! - b.order!), ...all.filter((p) => p.order === undefined)];
-		return arrangePlanks(byDefault, this.arrangement.order);
+		return arrangeSlabs(byDefault, this.arrangement.order);
 	}
 
-	/** The planks shown as tabs (Mod+1 … Mod+9), in order. A hidden plank can still be opened by its id. */
-	orderedPlanks(): JettyPlank[] {
+	/** The slabs shown as tabs (Mod+1 … Mod+9), in order. A hidden slab can still be opened by its id. */
+	orderedSlabs(): JettySlab[] {
 		const hidden = new Set(this.arrangement.hidden);
-		return this.allPlanks().filter((p) => !hidden.has(p.id));
+		return this.allSlabs().filter((p) => !hidden.has(p.id));
 	}
 
 	actionsFor(r: SearchResult): ResultAction[] {

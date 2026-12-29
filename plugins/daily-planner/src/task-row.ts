@@ -1,5 +1,5 @@
 /** A task's row in the planner, and what every planner item has: its task box, its drag and its keyboard moves. */
-import { Notice, createTaskBox, setIcon, taskState } from '@reedlight/api';
+import { Notice, createTaskBox, setIcon, taskState } from '@ragstone/api';
 import { addDays, formatShortDate, isoDate, relativeDayLabel } from './dates';
 import { dragItem } from './drag';
 import { type PlannerTask, plainTaskText } from './parser';

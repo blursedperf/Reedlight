@@ -1,4 +1,4 @@
-# Reedlight for iPhone and iPad: decisions
+# Ragstone for iPhone and iPad: decisions
 
 Decisions made while working through [PLAN.md](PLAN.md), with the reason for each.
 
@@ -21,8 +21,8 @@ deleting the old app can remove its iCloud folder's local copy, so move them fir
 - **The example trove is sent to the page once** (`example:files`, about 0.9 MB as base64) and held in memory.
   *(Phase 0 only: from Phase 1 the trove is a folder on disk, and the example is copied into the app's
   Documents folder; `example:files` and the in-memory trove are gone.)*
-  The CSP's `connect-src 'none'` rules out fetching it from `reedlight://app/`. Media still loads from
-  `reedlight://app/vault/`, which the shell serves from the bundled example in Phase 0, so files added in memory
+  The CSP's `connect-src 'none'` rules out fetching it from `ragstone://app/`. Media still loads from
+  `ragstone://app/vault/`, which the shell serves from the bundled example in Phase 0, so files added in memory
   (an AGLC4 Word export, say) cannot be opened as media until Phase 1.
 - **Not in the host yet:** `formFactor` and the `Platform` flags (Phase 1 task), `openExample`, picking
   and opening troves, and `printToPdf`. Settings → Fonts lists only the shipped fonts.
@@ -36,7 +36,7 @@ PLAN §0 rule 8: the scheme handler is security-sensitive, so this was written b
 signed it off on 2026-11-26. It mirrors
 `registerProtocol()` and `lockDown()` in `packages/app/src/main/main.ts`.
 
-**`ReedlightSchemeHandler`** (`WKURLSchemeHandler` for `reedlight`):
+**`RagstoneSchemeHandler`** (`WKURLSchemeHandler` for `ragstone`):
 
 - Only the host `app`; anything else answers 404.
 - The path is split on `/` and each part percent-decoded. A part that is empty, `.`, `..`, or holds NUL, `\` or
@@ -57,9 +57,9 @@ signed it off on 2026-11-26. It mirrors
   sees them as it does on desktop.
 - Files are read off the main thread. A task that WebKit stopped is never answered (answering one crashes).
 
-**Bridge** (`WKScriptMessageHandlerWithReply`, name `reedlight`, in the page's content world):
+**Bridge** (`WKScriptMessageHandlerWithReply`, name `ragstone`, in the page's content world):
 
-- Messages are answered only from the main frame of `reedlight://app`; others are refused.
+- Messages are answered only from the main frame of `ragstone://app`; others are refused.
 - The message must be `{ channel: String, args: [Any] }`. Each channel checks its arguments' types. An unknown
   channel answers an error. The channels are the Phase 0 list in `packages/ios/README.md`.
 - `pdf:asset` and `spell:dictionary` take the desktop's checks unchanged (the kind and name pattern; the three
@@ -69,7 +69,7 @@ signed it off on 2026-11-26. It mirrors
 
 **Lockdown** (PLAN §2.7):
 
-- A `WKContentRuleList` that blocks every load, then lets through `^reedlight://app/`, `^data:` and `^blob:`
+- A `WKContentRuleList` that blocks every load, then lets through `^ragstone://app/`, `^data:` and `^blob:`
   (`ignore-previous-rules`). WebKit does not tell the app about loads a rule list blocks, so these are not
   logged; navigations refused by the delegate are.
 - WebRTC goes round both the rule list and the page's policy, and WebKit has no public setting for it. A script that runs
@@ -77,7 +77,7 @@ signed it off on 2026-11-26. It mirrors
   as a new frame has WebRTC before any script has run in it. It also turns custom elements off. It blocks the ways known
   (`WebRTCTests` tries them), rather than switching WebRTC off. Lockdown Mode (`isLockdownModeEnabled`) does switch it
   off, but WAV and FLAC then do not play and scripts run about four times slower (2026-12-26, iOS 27.2 simulator).
-- `WKNavigationDelegate` allows only `reedlight://app/`; nothing is handed to other apps (no `openURL`).
+- `WKNavigationDelegate` allows only `ragstone://app/`; nothing is handed to other apps (no `openURL`).
 - `WKUIDelegate` refuses new windows and denies camera, microphone and motion permission requests.
 - Off: Safari's fraudulent-website warning (it asks a server), link previews, data detectors.
 - No `NSAppTransportSecurity` exceptions in `Info.plist`, and no Swift packages.
@@ -93,9 +93,9 @@ and there is no third-party code for the offline audit to check.
 What else Phase 0 settled:
 
 - **The Xcode project uses synchronised folders** (Xcode 16 and later): `App/`, `Bridge/`, `Trove/`,
-  `Lockdown/`, `Scheme/` and `ReedlightTests/` are included whole, so a new Swift file needs no change to
+  `Lockdown/`, `Scheme/` and `RagstoneTests/` are included whole, so a new Swift file needs no change to
   `project.pbxproj`. No project generator is needed.
-- **Bundle id `io.github.blursedperf.reedlight`**, the same as the desktop app id (renamed 2026-12-16; the
+- **Bundle id `io.github.blursedperf.ragstone`**, the same as the desktop app id (renamed 2026-12-16; the
   App Store name is still open, PLAN §6). **iOS 17** is the minimum, as assumed in PLAN §6.
 - **The offline audit covers Swift** now: network APIs, web addresses, opening URLs, ATS exceptions, Swift
   packages and dependency managers. Its fixtures come with the rest of the Phase 1 audit task.
@@ -103,7 +103,7 @@ What else Phase 0 settled:
   from the command line. Release builds leave it out.
 - **First runs, on the iOS 27.2 simulators (iPhone 17, iPad Pro 11-inch):** the app boots into the example
   trove on both, with no console errors and no refused navigations. WebKit logs that it could not read
-  WebPrivacy's fingerprinting list; that is a list the system keeps, not a request from Reedlight.
+  WebPrivacy's fingerprinting list; that is a list the system keeps, not a request from Ragstone.
 - **Phone layout:** the iPhone shows the desktop layout squeezed (two panes, the first-run hint running off the
   side). That is expected until the compact layout in Phase 3 (now Phase 2, §8).
 
@@ -141,16 +141,16 @@ Drive (PLAN §6).
 ### Reading and writing
 
 - Every read and write goes through `NSFileCoordinator`, so iCloud is not halfway through changing a file
-  while Reedlight reads or replaces it.
+  while Ragstone reads or replaces it.
 - **Writes are atomic.** The new contents go to a temporary file beside the old one
-  (`.<name>.<uuid>.reedlight-tmp`, hidden, so `tree()` and watching skip it), which then replaces the old file.
+  (`.<name>.<uuid>.ragstone-tmp`, hidden, so `tree()` and watching skip it), which then replaces the old file.
   Missing parent folders are created. If anything fails, the temporary file is removed.
 - **`trash()`** uses `FileManager.trashItem`. Where the folder has no trash (some iCloud Drive and "On My iPad"
   folders), it moves the item to `<trove>/.trash/` with a unique name and returns `true`.
 - **Nothing is overwritten silently.** Native remembers the modification time it last served or wrote for each
   file. A `write` to a file that changed on disk since then is refused with the error code `conflict`. The
   renderer then saves the editor's text as `<name> (conflict <date>).md` and shows a notice, so neither version
-  is lost. This applies to notes and attachments; the settings in `.reedlight/` stay last-write-wins, as on desktop
+  is lost. This applies to notes and attachments; the settings in `.ragstone/` stay last-write-wins, as on desktop
   (the pane layout gets a file per device, PLAN §2.6).
 
 ### iCloud Drive
@@ -165,7 +165,7 @@ Drive (PLAN §6).
   listed by a new optional `fs.conflicts()`. The Jetty shows a notice and lets you keep one version or the other;
   the other version is removed only when you choose.
 
-### Serving trove files (`reedlight://app/vault/`)
+### Serving trove files (`ragstone://app/vault/`)
 
 - The same allow-list of types as desktop (`vaultType()`); everything else answers 403. Path checks as above.
 - **Byte ranges** (206, and 416 when unsatisfiable) ported from `parseRange()` with the same tests, so lecture
@@ -185,12 +185,12 @@ root, Range answers, conflict detection, a bookmark round trip.
 
 **What the folder picker work settled (Phase 1):**
 
-- **`vault.path` is where the folder is, in words** ("iCloud Drive/Law/Torts", "On My iPad/Reedlight/Reedlight
+- **`vault.path` is where the folder is, in words** ("iCloud Drive/Law/Torts", "On My iPad/Ragstone/Ragstone
   example"), because the start screen and the switcher show it. It is also the key of the folder's bookmark, so
   the page still never sees a real path.
-- **A new Generic trove's planks come from the page.** `genericPlanks()` lives in the renderer, so the iOS
+- **A new Generic trove's slabs come from the page.** `genericSlabs()` lives in the renderer, so the iOS
   bridge sends it as JSON with `app:chooseVault`; native checks it is JSON, under 1 MB, and writes
-  `.reedlight/planks.json` only if the folder has none (as `applyTroveLayout()` on desktop).
+  `.ragstone/slabs.json` only if the folder has none (as `applyTroveLayout()` on desktop).
 - **The app's Documents folder shows in Files** (`UIFileSharingEnabled`, `LSSupportsOpeningDocumentsInPlace`),
   so the example trove can be seen and backed up there. This was a Phase 4 item, brought forward.
 
@@ -217,7 +217,7 @@ root, Range answers, conflict detection, a bookmark round trip.
 - **Only notes download by themselves.** The design said every pending file starts downloading. Notes do, as soon
   as the trove is listed; pictures, PDFs and recordings download when they are opened (or shown), so a trove
   with gigabytes of lecture recordings does not fill the device. Until it arrives, such a file answers 404 from
-  `reedlight://app/vault/`.
+  `ragstone://app/vault/`.
 - **Reading waits.** Opening a note that is still downloading waits up to a minute, then says it is still on its
   way. The search and link index know pending notes by name only, and take them in when the watcher reports them
   (an arrival counts as a change even when the file's time is the same).
@@ -228,14 +228,14 @@ root, Range answers, conflict detection, a bookmark round trip.
   version is saved beside the note as a conflict copy (the same name as the guard's copies), so choosing never
   has to lose anything. The version not kept is removed only when you choose.
 - **Where they show:** a notice when one appears, and *Versions from other devices* at the top of the Trove
-  plank while any are there. A row opens Compare (both texts side by side); its actions settle it directly.
+  slab while any are there. A row opens Compare (both texts side by side); its actions settle it directly.
 - **How they are found:** iCloud's unresolved `NSFileVersion`s, asked only for files whose "has unresolved
   conflicts" flag is set, and Syncthing's `.sync-conflict-` files beside their note. An id names the note and the
   version; native finds the version again from it, through the usual path checks, and refuses anything else.
   *Changed after the owner's test:* the version was named by its saved time, which failed when several conflicts
   on one note were left unsettled (older ones could not be settled). It is now a token native keeps for iCloud's
   own `persistentIdentifier` of the version, stable while it is listed; a version whose contents are not on the
-  device says so. Settings in `.reedlight/` are not listed (they stay last-write-wins).
+  device says so. Settings in `.ragstone/` are not listed (they stay last-write-wins).
 - **Tested:** Syncthing completely in XCTests; for iCloud, refusing bad ids, since the simulator cannot make
   conflict versions. The first real iCloud conflict is part of the Phase 1 exit check.
 
@@ -292,7 +292,7 @@ would then run without AGLC4 or Tasks until it was restarted.
 
 - **The same checks, on the iOS host.** `SmokeTests` (XCTest) opens a `PageViewController` in smoke mode in an
   iPad-sized window (1194 × 834, told it is a tablet) on a throwaway copy of the desktop smoke test's trove
-  ("Reedlight demo") with throwaway settings (`SmokeRun`), so a run never touches the person's troves, recent
+  ("Ragstone demo") with throwaway settings (`SmokeRun`), so a run never touches the person's troves, recent
   list or settings. It requires every check to pass, no console errors, no refused navigations, and no note text
   in any log.
 - **The split is by what a check needs.** A check that tests a host feature returns `{ skip: reason }` when the host
@@ -314,7 +314,7 @@ are, in order, macOS, then the iPhone, with the iPad a distant third. So:
 
 - **Phase 2 is now the iPhone**, and it is more than a companion: reading, search, capture, tasks and citation
   checks, and comfortable for real writing (the toolbar above the keyboard, footnotes and AGLC4 citing, and
-  exports with the share sheet). Tiling, the hotkey editor, vim mode, custom-plank editing and the AGLC4 page
+  exports with the share sheet). Tiling, the hotkey editor, vim mode, custom-slab editing and the AGLC4 page
   preview stay hidden on a narrow window.
 - **Items the iPad also needs are done with the iPhone**, once: export and Share, Export to PDF, the PDF viewer,
   long-press menus, the settings to hide.
@@ -357,20 +357,20 @@ The plan had the Jetty pull down from the top. On the iPhone its handle sat just
 ## 11. A touch screen's density is its own (Phase 2)
 
 The plan said a touch screen defaults to "spacious" when no density has been saved. But app settings live in the
-trove (`.reedlight/app.json`), shared with the Mac through iCloud, and every change writes the whole file, so a
+trove (`.ragstone/app.json`), shared with the Mac through iCloud, and every change writes the whole file, so a
 trove used on a Mac always has a density saved, and the phone would never get its default. A touch screen
 (`pointer: coarse`) therefore reads and writes `touchDensity` instead, spacious until chosen; a computer keeps
 `density`. The Density setting edits whichever this screen uses (`app.densityKey()`).
 
 Left out of the compact layout as well as tiling (`COMPACT_HIDDEN` in `compact.ts`, through
-`app.commands.hidden`, which plugins' commands go through too): arranging and making Jetty planks, and AGLC4's
+`app.commands.hidden`, which plugins' commands go through too): arranging and making Jetty slabs, and AGLC4's
 page preview. The Hotkeys page (`SettingTab.shown()`), Vim key bindings, the Jetty's peek/pinned mode and, on a
 touch phone, hover preview are not shown while compact; the Window section and the developer-tools note are not
 shown on iPhone and iPad at all.
 
 ## Export compliance (encryption), 2026-11-29
 
-The owner declared in App Store Connect that Reedlight uses **standard encryption algorithms, in addition to Apple's
+The owner declared in App Store Connect that Ragstone uses **standard encryption algorithms, in addition to Apple's
 operating system's**: locked notes use AES-256-GCM and PBKDF2 through Web Crypto (WebKit, Apple's), and the bundled
 pdf.js has its own standard RC4 and AES code, used only to open encrypted PDFs. Nothing is proprietary.
 
@@ -384,7 +384,7 @@ build and the owner answers it there (as for build 1). If a code is issued, add 
 
 The app's iCloud folder stayed hidden: in Files and Finder the troves were only reachable under
 `~/Library/Mobile Documents/` and the container's id. iCloud reads an app's
-`NSUbiquitousContainers` settings (the folder is public, named Reedlight, shown with the app's icon) only when its
+`NSUbiquitousContainers` settings (the folder is public, named Ragstone, shown with the app's icon) only when its
 build number (`CFBundleVersion`) changes, and the project's had been 1 since Phase 0, before those settings were added.
 `scripts/set-version.mjs` now sets `CURRENT_PROJECT_VERSION` for every version, always higher: major × 1,000,000 +
 minor × 10,000 + patch × 100, plus 99 for a release or the beta's number for a beta (0.26.9 → 260999,
@@ -402,7 +402,7 @@ For App Review: the privacy policy is in Settings › About (`privacy-policy.ts`
 
 ## An alpha, through TestFlight first, 2026-12-28
 
-Reedlight changes too quickly to be offered as finished, so it calls itself an alpha (README, website). Apple's guideline
+Ragstone changes too quickly to be offered as finished, so it calls itself an alpha (README, website). Apple's guideline
 2.2 keeps demos, betas and trial versions off the App Store and sends them to TestFlight, so the first public iPhone
 version is to be a TestFlight build with a public link; the App Store comes once things settle. The version numbers stay as they
 are: Apple takes only digits and dots, and a lower number could stop existing copies from seeing updates.

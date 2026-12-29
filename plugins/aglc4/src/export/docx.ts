@@ -361,7 +361,7 @@ class DocxBuilder {
 			body.unshift(this.para({ heading: HeadingLevel.TITLE, children: [new TextRun(this.opts.title)] }));
 		}
 		return new Document({
-			creator: 'AGLC4 Citations for Reedlight',
+			creator: 'AGLC4 Citations for Ragstone',
 			title: this.opts.title,
 			styles: {
 				default: {

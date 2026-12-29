@@ -57,13 +57,13 @@ jobs:
         run: npx electron-builder --config electron-builder.json --publish never --win nsis --x64 --arm64
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: reedlight-windows
+          name: ragstone-windows
           path: packages/app/release/*.exe
           if-no-files-found: error
       - name: Start-up of the packaged app (app.asar, as installed)
         continue-on-error: true
         env:
-          REEDLIGHT_APP: ${{ github.workspace }}\packages\app\release\win-unpacked\Reedlight.exe
+          RAGSTONE_APP: ${{ github.workspace }}\packages\app\release\win-unpacked\Ragstone.exe
         run: node scripts/bench.mjs 1000
 
   screenshots:
@@ -78,7 +78,7 @@ jobs:
       - run: npm ci
       - name: Take screenshots
         env:
-          REEDLIGHT_SMOKE_OUT: ${{ runner.temp }}/shots
+          RAGSTONE_SMOKE_OUT: ${{ runner.temp }}/shots
         run: |
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           sudo apt-get update && sudo apt-get install -y xvfb
@@ -99,7 +99,7 @@ jobs:
     # that nothing in the page can reach WebRTC. Then the iPhone's screens, compared with test/visual/ios/
     # (npm run shots:ios); the screenshots and differences are kept for review, as the desktop's are. When the job fails,
     # the log says why each test failed and Xcode's reports are kept (ios-test-reports; open them in Xcode). The page's smoke
-    # checks in WebKit are not run here: npm run test:xcode -w @reedlight/ios, on a Mac.
+    # checks in WebKit are not run here: npm run test:xcode -w @ragstone/ios, on a Mac.
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -117,21 +117,21 @@ jobs:
           xcodebuild -version
           xcrun simctl list devices available | grep -i iphone || true
       - name: iOS unit tests
-        run: npm run test:unit -w @reedlight/ios
+        run: npm run test:unit -w @ragstone/ios
       - name: Take the iPhone screenshots and compare them
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: npm run shots:ios -w @reedlight/ios
+        run: npm run shots:ios -w @ragstone/ios
       - name: Keep the screenshots and differences for review
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-screenshots
-          path: packages/ios/Reedlight/build/shots
+          path: packages/ios/Ragstone/build/shots
           if-no-files-found: ignore
       - name: Why a test failed
         if: failure()
         run: |
-          for report in packages/ios/Reedlight/build/Logs/Test/*.xcresult; do
+          for report in packages/ios/Ragstone/build/Logs/Test/*.xcresult; do
             [ -e "$report" ] || continue
             xcrun xcresulttool get test-results summary --path "$report" | jq -r '.testFailures[]? | "\(.testIdentifierString): \(.failureText)"'
           done
@@ -140,5 +140,5 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-test-reports
-          path: packages/ios/Reedlight/build/Logs/Test/*.xcresult
+          path: packages/ios/Ragstone/build/Logs/Test/*.xcresult
           if-no-files-found: ignore

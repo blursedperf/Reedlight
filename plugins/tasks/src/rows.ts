@@ -2,12 +2,12 @@
  * The trove's tasks as rows of a database view (the Tasks tab): their properties, what each can be changed to, and the
  * changes, written to the task's own line in its note.
  */
-import { type DataRow, type DataViewSource, type PropertyType, type UndoChange, createTaskBox, nextTaskState } from "@reedlight/api";
+import { type DataRow, type DataViewSource, type PropertyType, type UndoChange, createTaskBox, nextTaskState } from "@ragstone/api";
 import type TasksPlugin from "./main";
 import { addDays, daysBetween, dueLabel, isoDate, urgency, whenBucket } from "./arrange";
 import { matchIds, type Known } from "./row-ids";
 import { PRIORITY_NAMES, type Priority, type Task } from "./task";
-import { plainText } from "./plank";
+import { plainText } from "./slab";
 
 /** Each state's name, and the character between the brackets. */
 const STATES: [name: string, mark: string, status: Task["status"]][] = [
@@ -133,7 +133,7 @@ export class TaskRows implements DataViewSource {
 
 	usual(key: string): unknown { return key === "Priority" ? "Normal" : undefined; }
 
-	/** A due date near today in the plank's words: "Yesterday", "Tomorrow", "Friday". */
+	/** A due date near today in the slab's words: "Yesterday", "Tomorrow", "Friday". */
 	dateLabel(key: string, date: string): string | null {
 		const label = key === "Due" ? dueLabel(date, isoDate(new Date())) : date;
 		return label === date ? null : label;

@@ -7,10 +7,10 @@ import {
 	type WorkspaceLeaf,
 	type WorkspaceTabs,
 	debounce,
-} from '@reedlight/api';
+} from '@ragstone/api';
 import { addDays, dateFromDailyNotePath, isoDate } from './dates';
 import { QuickAddModal, type QuickAddOptions } from './modals';
-import { DAILY_PLANK, createDailyPlankState, dailyPlank } from './plank';
+import { DAILY_SLAB, createDailySlabState, dailySlab } from './slab';
 import { DEFAULT_SETTINGS, DailyPlannerSettingTab, type DailyPlannerSettings } from './settings';
 import { DailyPlannerStore } from './store';
 import { DailyPlannerView, type PlannerViewState, VIEW_TYPE_DAILY_PLANNER } from './view';
@@ -18,15 +18,15 @@ import { DailyPlannerView, type PlannerViewState, VIEW_TYPE_DAILY_PLANNER } from
 export default class DailyPlannerPlugin extends Plugin {
 	public settings: DailyPlannerSettings = { ...DEFAULT_SETTINGS };
 	public store!: DailyPlannerStore;
-	private plankState = createDailyPlankState();
+	private slabState = createDailySlabState();
 	private pendingPaths = new Set<string>();
 
 	override async onload(): Promise<void> {
 		await this.loadSettings();
 		this.store = new DailyPlannerStore(this.app, () => this.settings);
 
-		// Register the Daily plank in the Jetty.
-		this.registerJettyPlank(dailyPlank(this, this.plankState));
+		// Register the Daily slab in the Jetty.
+		this.registerJettySlab(dailySlab(this, this.slabState));
 
 		// Register the Daily Planner workspace tab view.
 		this.registerView(VIEW_TYPE_DAILY_PLANNER, (leaf) => new DailyPlannerView(leaf, this));
@@ -45,10 +45,10 @@ export default class DailyPlannerPlugin extends Plugin {
 		});
 
 		this.addCommand({
-			id: 'open-plank',
-			name: 'Open Daily plank',
+			id: 'open-slab',
+			name: 'Open Daily slab',
 			icon: 'calendar-days',
-			callback: () => { this.app.jetty.showPlank(`${this.manifest.id}:${DAILY_PLANK}`); },
+			callback: () => { this.app.jetty.showSlab(`${this.manifest.id}:${DAILY_SLAB}`); },
 		});
 
 		this.addCommand({
@@ -182,7 +182,7 @@ export default class DailyPlannerPlugin extends Plugin {
 	}, 400, true);
 
 	public refreshAll(): void {
-		this.app.jetty.refreshPlank(`${this.manifest.id}:${DAILY_PLANK}`);
+		this.app.jetty.refreshSlab(`${this.manifest.id}:${DAILY_SLAB}`);
 		for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_DAILY_PLANNER)) {
 			if (leaf.view instanceof DailyPlannerView) {
 				leaf.view.refresh();
