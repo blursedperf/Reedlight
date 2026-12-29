@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The installers now carry Electron 45.8.2.** Since 2.12.1 they were meant to, but were still packaged with 45.7.0, so
+  they missed the security fixes that version announced. A test now keeps the two the same.
+
 ## v2.13.1
 
 - **The privacy policy is in the app**, under Settings › About. It says what it always has: Reedlight collects no data.

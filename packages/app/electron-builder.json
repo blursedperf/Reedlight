@@ -1,7 +1,7 @@
 {
   "appId": "io.github.blursedperf.reedlight",
   "productName": "Reedlight",
-  "electronVersion": "45.7.0",
+  "electronVersion": "45.8.2",
   "directories": {
     "output": "release",
     "buildResources": "packaging"
