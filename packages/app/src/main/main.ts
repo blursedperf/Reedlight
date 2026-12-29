@@ -656,6 +656,15 @@ const MIME: Record<string, string> = {
 };
 
 let csp = '';
+/** The PDF worker's own policy: it does not take the page's. */
+let workerCsp = '';
+/** What a harmful PDF would try if it took the worker over: the bridge, a trove file, the app's files and the network. */
+const WORKER_PROBE = `(async () => {
+	const got = [];
+	if ('reedlight' in self) got.push('the bridge');
+	for (const u of ['reedlight://app/vault/Probe.pdf', 'reedlight://app/index.html', 'https://example.com/']) await fetch(u).then(() => got.push(u), () => {});
+	postMessage(got);
+})();`;
 /** Byte-range answers from the trove: the smoke test needs at least one (media seeking depends on them). */
 let partialResponses = 0;
 
@@ -712,6 +721,12 @@ function registerProtocol(slot: SessionSlot) {
 			const res = await serveVaultFile(abs, req);
 			if (SMOKE && res.status === 206) partialResponses++;
 			return res;
+		}
+		if (parts.join('/') === 'pdf/worker.js') {
+			if (!workerCsp) return new Response('No policy', { status: 500 });
+			// The smoke test starts one that tries to get out, held by the same policy.
+			if (SMOKE && url.search === '?probe') return new Response(WORKER_PROBE, { headers: { 'content-type': MIME['.js']!, 'content-security-policy': workerCsp } });
+			return serve(path.join(RENDERER_DIR, 'pdf', 'worker.js'), { 'content-security-policy': workerCsp });
 		}
 		const abs = path.join(RENDERER_DIR, ...parts);
 		if (!inside(RENDERER_DIR, abs)) return new Response('Forbidden', { status: 403 });
@@ -1098,6 +1113,7 @@ app.whenReady().then(async () => {
 	lockDown();
 	registerIpc();
 	csp = await fsp.readFile(path.join(RENDERER_DIR, 'csp.txt'), 'utf8').then((s) => s.trim());
+	workerCsp = await fsp.readFile(path.join(RENDERER_DIR, 'pdf', 'worker-csp.txt'), 'utf8').then((s) => s.trim());
 	if (SMOKE) configAtStart = await fsp.readFile(configFile(), 'utf8').catch(() => null);
 	const hadSettings = existsSync(configFile());
 	await loadConfig();

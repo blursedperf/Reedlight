@@ -4,7 +4,8 @@
  *   renderer/renderer.js         the UI (ES module) with the single copy of @reedlight/api and CodeMirror
  *   renderer/modules/*.js        shims plugins import through the import map; they re-export the renderer's instances
  *   renderer/index.html          with the import map inline, and csp.txt with its hash
- *   renderer/pdf/engine.js       pdf.js (loaded when a PDF is first opened) and its JavaScript image decoders
+ *   renderer/pdf/engine.js       pdf.js (loaded when a PDF is first opened)
+ *   renderer/pdf/worker.js       its parser, run in a worker with the policy in worker-csp.txt, and its image decoders
  *   pdfjs/                       fonts and character maps for PDFs, read by the main process on demand
  *   renderer/fonts/              Inter, JetBrains Mono and Source Serif 4 (Latin), the app's own fonts
  *   example-trove/            the example trove (example/), with its sample recording and reading
@@ -130,6 +131,7 @@ export async function buildApp({ dist = join(here, 'dist'), target = 'chrome130'
 		}),
 		// The PDF engine: pdf.js in a module of its own, loaded the first time a PDF opens (pdf/view.ts).
 		esbuild.build({ ...common, entryPoints: [join(here, 'src/renderer/pdf/engine.ts')], outfile: join(rendererOut, 'pdf', 'engine.js'), platform: 'browser', format: 'esm', target }),
+		esbuild.build({ ...common, entryPoints: [join(here, 'src/renderer/pdf/worker.ts')], outfile: join(rendererOut, 'pdf', 'worker.js'), platform: 'browser', format: 'esm', target }),
 	];
 	if (electron) {
 		builds.push(
@@ -183,11 +185,15 @@ export async function buildApp({ dist = join(here, 'dist'), target = 'chrome130'
 		"connect-src 'none'",
 		"object-src 'none'",
 		"frame-src 'none'",
-		"worker-src 'none'",
+		// The PDF parser only (pdf/worker.ts).
+		'worker-src reedlight://app/pdf/worker.js',
 		"base-uri 'none'",
 		"form-action 'none'",
 	].join('; ');
 	await writeFile(join(rendererOut, 'csp.txt'), csp);
+	// A worker does not take the page's policy: this one is sent with it. Its picture decoders, and no connections (not
+	// even to the trove's own files at reedlight://app/vault/).
+	await writeFile(join(rendererOut, 'pdf', 'worker-csp.txt'), "default-src 'none'; script-src reedlight://app/pdf/wasm/; connect-src 'none'; worker-src 'none'");
 	// iOS: no zooming in on a field when it is tapped (iOS zooms to any text under 16px, and the zoomed page then
 	// pans sideways); text size is a setting. viewport-fit=cover: the page reaches the screen's edges and keeps
 	// clear of the home indicator and rounded corners itself (env(safe-area-inset-*) in app.css). Desktop as before.

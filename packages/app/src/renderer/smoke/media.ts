@@ -1,5 +1,5 @@
 /** Smoke checks: attachments and embeds: pictures, files, recordings and PDFs. */
-import { type App, MarkdownView, Segments } from '@reedlight/api';
+import { type App, MarkdownView, Segments, Platform } from '@reedlight/api';
 import { type CheckFn, silentWav, sleep, tinyPdf, until } from './harness';
 
 /** Attachments and embeds: pictures, files, recordings and PDFs. */
@@ -283,6 +283,54 @@ export async function mediaChecks(app: App, check: CheckFn): Promise<void> {
 		await noteView.save();
 		await vault.delete(note);
 		await vault.delete(pdf);
+		return problems.length === 0 || problems.join('; ');
+	});
+	await check('PDFs are read in a worker that cannot reach the notes or the network; no other worker starts', async () => {
+		const problems: string[] = [];
+		const ask = (url: string) => new Promise<unknown>((resolve) => {
+			let w: Worker;
+			try { w = new Worker(url, { type: 'module' }); } catch { resolve('refused'); return; }
+			const end = (v: unknown) => { w.terminate(); resolve(v); };
+			w.onmessage = (e) => end(e.data);
+			w.onerror = () => end('refused');
+			setTimeout(() => end('no answer'), 3000);
+		});
+		const other = await ask('/renderer.js');
+		if (other !== 'refused') problems.push(`another worker: ${String(other)}`);
+		// Desktop's test run serves a worker that tries to get out; on iPhone the policy sent with it is checked by AppFilesTests.
+		if (!Platform.isMobileApp) {
+			const pdf = await vault.createBinary('Probe.pdf', tinyPdf(['Private'], 1));
+			const got = await ask('/pdf/worker.js?probe');
+			if (!Array.isArray(got) || got.length) problems.push(`the worker reached: ${JSON.stringify(got)}`);
+			await vault.delete(pdf);
+		}
+		return problems.length === 0 || problems.join('; ');
+	});
+	await check('damaged and hostile PDFs are refused in words, and a sound one opens after them', async () => {
+		const problems: string[] = [];
+		const text = (s: string) => new TextEncoder().encode(s).buffer as ArrayBuffer;
+		const sound = tinyPdf(['A sound page'], 1);
+		// Its page tree holds itself; and one that says it has a thousand million pages.
+		const pages = (kids: string, count: number) => text(`%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[${kids}]/Count ${count}>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF`);
+		const bad: [string, ArrayBuffer][] = [['empty', new ArrayBuffer(0)], ['not a PDF', text('<html><script>alert(1)</script></html>')], ['a loop', pages('2 0 R', 1)], ['too many pages', pages('', 1_000_000_000)]];
+		type PdfLike = { pdf: { pageCount: number } | null; contentEl: HTMLElement };
+		for (const [name, data] of bad) {
+			const file = await vault.createBinary('Hostile.pdf', data);
+			const leaf = workspace.getLeaf('tab');
+			await leaf.openFile(file);
+			const view = leaf.view as unknown as PdfLike;
+			if (!(await until(() => /could not read this PDF/.test(view.contentEl.textContent ?? ''), 5000))) problems.push(`${name}: ${view.pdf ? `opened with ${view.pdf.pageCount} pages` : view.contentEl.textContent}`);
+			leaf.detach();
+			await sleep(80);
+			await vault.delete(file);
+		}
+		const file = await vault.createBinary('Sound.pdf', sound);
+		const leaf = workspace.getLeaf('tab');
+		await leaf.openFile(file);
+		if (!(await until(() => (leaf.view as unknown as PdfLike).pdf?.pageCount === 1, 8000))) problems.push('a sound PDF did not open after them');
+		leaf.detach();
+		await sleep(80);
+		await vault.delete(file);
 		return problems.length === 0 || problems.join('; ');
 	});
 	await check('a PDF tab closed while it is still opening stays closed: the note keeps the keyboard and stays in view', async () => {

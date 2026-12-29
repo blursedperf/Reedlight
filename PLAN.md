@@ -76,6 +76,8 @@ once the API is stable, because the renderer does not depend on Electron.)
    Each trove's window has a session of its own, so every session gets these rules before its first page (`sessionFor` in
    `main.ts`), and the main process takes the trove from the window that asks.
 2. **Content-Security-Policy** on the page: `connect-src 'none'`, scripts only from `reedlight://app` and the import map's hash, no `unsafe-eval`.
+   The one worker allowed is the PDF parser (`pdf/worker.js`), which has no bridge to the notes and a policy of its own:
+   its picture decoders, and no connections.
 3. **No navigation, no pop-up windows, no permissions:** `will-navigate` is prevented, `window.open` is
    denied, and every permission request (camera, geolocation, notifications…) is refused.
 4. **No auto-update, telemetry or crash upload.** Nothing is configured, and the audit fails if any is added.

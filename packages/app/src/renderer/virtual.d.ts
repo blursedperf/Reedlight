@@ -23,6 +23,6 @@ declare module 'virtual:build-date' {
 }
 
 declare module 'pdfjs-dist/build/pdf.worker.mjs' {
-	/** pdf.js's parser, run on the page's own thread (see pdf/engine.ts). */
+	/** pdf.js's parser, run in a worker (see pdf/worker.ts). */
 	export const WorkerMessageHandler: unknown;
 }

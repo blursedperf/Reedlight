@@ -9,6 +9,9 @@
 - **An old copy says so.** Reedlight never goes online, so it can't tell you about a new version. On a computer, a copy
   more than 45 days old now says when it starts, and under Settings › About, that a newer one may have security fixes.
 - **How to report a security problem**, and which versions get fixes, are in `SECURITY.md`.
+- **PDFs are read apart from your notes.** The part of Reedlight that reads a PDF now runs on its own, with no way to your
+  notes, the clipboard or the network, so a harmful PDF has much less to reach. One that never finishes loading no longer
+  stops the app: close its tab.
 - **Word documents are checked before they are imported.** One that is damaged, or built to fill the computer's memory, is
   refused with a message. Both citation plugins now read Word files the same way.
   For plugins: `readWordPackage` and `parseWordXml` open a `.docx` file with these limits (`WORD_LIMITS`).
