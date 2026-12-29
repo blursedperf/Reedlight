@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Ragstone Light is greener.** Its bars, buttons and settings list are a soft moss green in place of grey stone. Notes
+  stay near-white, and text is still at high contrast.
+- **Choose raised or flat.** Settings › Appearance › **Depth**: *Raised* (as in 3.0.0) lifts buttons, sets text fields in
+  and gives boxes a soft shadow; *Flat* draws them with lines alone, as before. It works with every palette.
+  For plugins: Flat sets `--rs-shadow-raised`, `--rs-shadow-sunken` and `--rs-shadow-card` to `none`, so use each as a
+  whole `box-shadow`, not in a list with others.
+
 ## v3.0.0
 
 - **Reedlight is now Ragstone.** The app has a new name, a new icon (a `#` carved in stone) and a new website. The

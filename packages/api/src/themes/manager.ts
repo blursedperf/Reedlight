@@ -209,6 +209,7 @@ export class CustomCss extends Events {
 		body.toggleClass('looseleaf-tab-strip', c.looseleafTabStrip === true);
 		body.toggleClass('light-chrome', c.chromeColours === 'theme');
 		body.toggleClass('light-chrome-in-dark', c.chromeColoursDark === 'light');
+		body.toggleClass('flat-depth', c.depth === 'flat');
 		const density = this.app.density();
 		for (const d of ['compact', 'comfortable', 'spacious']) body.toggleClass(`density-${d}`, density === d);
 		const tableDensity = c.tableDensity ?? 'compact';

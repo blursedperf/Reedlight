@@ -10,6 +10,7 @@ There are twenty-five colour palettes. Choose one for light mode and one for dar
 dark, or the same as your computer.
 
 The defaults, **Ragstone Light** and **Ragstone Dark**, have high contrast between text and background, and a green accent.
+Ragstone Light has moss green bars.
 **Plain Light** and **Plain Dark** have the highest contrast.
 
 - **Dark**: Ragstone Dark, Plain Dark, Reeds Night, Crisp Dark, Doom One, Doom Vibrant, Dracula, Tokyo Night, Gruvbox,
@@ -28,6 +29,9 @@ The defaults, **Ragstone Light** and **Ragstone Dark**, have high contrast betwe
 **Light, as the theme** (the default) or **Dark**. **Jetty and popups in dark mode** does the same for dark mode.
 
 ![The Jetty in the light palette's colours](/screenshots/57-jetty-light.png){.shot}
+
+**Depth** sets how buttons and boxes are drawn. **Raised** (the default) lifts buttons a little, sets text fields in and gives
+boxes a soft shadow. **Flat** uses lines alone.
 
 **Accent colour** changes the colour of links, buttons and the active tab.
 

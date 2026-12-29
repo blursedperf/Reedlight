@@ -84,7 +84,7 @@ button.mod-icon { padding: 0 var(--space-2); }
 	color: var(--text-muted); background: transparent;
 	border: var(--border-width) solid var(--rs-line); border-radius: var(--radius-s);
 	/* A thicker foot, as a real key has. */
-	box-shadow: inset 0 -1px 0 var(--rs-line);
+	box-shadow: var(--key-foot, inset 0 -1px 0 var(--rs-line));
 }
 /* On a highlighted or pointed-at row: in the text's own colour, which reads on the highlight. */
 :is(.jetty-option.is-selected, .jetty-item:focus-visible, .suggestion-item.is-selected, .menu-item:is(:hover, :focus, :focus-visible)) .keycap {

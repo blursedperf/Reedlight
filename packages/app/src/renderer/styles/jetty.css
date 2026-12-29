@@ -161,6 +161,22 @@ body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pin
 	--rs-shadow-card: 0 1px 2px rgba(11, 19, 25, 0.1), 0 4px 10px -4px rgba(11, 19, 25, 0.16);
 	color: var(--text-normal);
 }
+/* Settings › Appearance › Depth, set to Flat: lines alone. What lies over a note keeps a light shadow. */
+body.flat-depth:is(.theme-light, .theme-dark),
+body.flat-depth:is(.theme-light, .theme-dark) :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
+	--rs-shadow-raised: none; --rs-shadow-sunken: none; --rs-shadow-card: none;
+	--key-foot: none; --tab-shadow: transparent;
+}
+body.flat-depth.theme-light {
+	--rs-shadow: 0 8px 20px -6px rgba(11, 19, 25, 0.18), 0 2px 6px -1px rgba(11, 19, 25, 0.08);
+	--rs-shadow-sm: 0 3px 8px -2px rgba(11, 19, 25, 0.12), 0 1px 2px rgba(11, 19, 25, 0.06);
+}
+body.flat-depth.theme-dark,
+body.flat-depth.theme-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip),
+body.flat-depth.theme-light:not(.light-chrome) :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
+	--rs-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55), 0 2px 6px -1px rgba(0, 0, 0, 0.35);
+	--rs-shadow-sm: 0 3px 8px -2px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.25);
+}
 .jetty[hidden] { display: none; }
 .jetty.is-peek {
 	position: absolute; top: var(--space-6); left: 0; right: 0; z-index: 80;
