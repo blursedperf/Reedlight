@@ -79,7 +79,7 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		await app.setConfig('chromeColoursDark', 'light');
 		seen.push(surface());
 		await app.setConfig('chromeColoursDark', 'theme');
-		return seen.join(' ') === '#f7f6f2 #102026 #1f2221 #f7f6f2' || seen.join(' ');
+		return seen.join(' ') === '#fdfcfa #102026 #151817 #fdfcfa' || seen.join(' ');
 	});
 	await check('accent colour override', async () => {
 		await app.setConfig('accentColor', '#ff8800');

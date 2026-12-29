@@ -221,12 +221,21 @@ describe('contrast', () => {
 		for (const p of BUILTIN_PALETTES) {
 			const v = finishPalette(p.vars);
 			const [bg, chrome, line] = ['rs-bg', 'rs-chrome', 'rs-line'].map((t) => parseHex(resolveToken(v, t) ?? '')!);
-			// Ragstone's stone and Plain Light's near white are close to the note (the owner's choice): set apart from the note by its lines.
-			if (!['plain-light', 'ragstone-light', 'ragstone-dark'].includes(p.id)) expect(Math.abs(lightness(chrome!) - lightness(bg!)), p.id).toBeGreaterThanOrEqual(CHROME_STEP - 0.01);
+			// Plain Light's near white is close to the note (the owner's choice): set apart from the note by its lines.
+			if (p.id !== 'plain-light') expect(Math.abs(lightness(chrome!) - lightness(bg!)), p.id).toBeGreaterThanOrEqual(CHROME_STEP - 0.01);
 			else expect(Math.abs(lightness(chrome!) - lightness(bg!)), p.id).toBeGreaterThan(0);
 			expect(contrastRatio(line!, bg!), p.id).toBeGreaterThanOrEqual(LINE_CONTRAST - 0.01);
 			// Raised in a dark palette, set back in a light one.
 			expect(lightness(chrome!) > lightness(bg!), p.id).toBe(p.mode === 'dark');
+		}
+	});
+	it('keeps the default palettes at high contrast: text 14:1 on the note and 12:1 on the chrome, quiet text 7:1 on the note', () => {
+		for (const id of ['ragstone-light', 'ragstone-dark']) {
+			const v = finishPalette(BUILTIN_PALETTES.find((p) => p.id === id)!.vars);
+			const ratio = (a: string, b: string) => contrastRatio(parseHex(resolveToken(v, a)!)!, parseHex(resolveToken(v, b)!)!);
+			expect(ratio('rs-fg', 'rs-bg'), id).toBeGreaterThan(14);
+			expect(ratio('rs-fg', 'rs-chrome'), id).toBeGreaterThan(12);
+			expect(ratio('rs-text-faint', 'rs-bg'), id).toBeGreaterThan(7);
 		}
 	});
 	it("the stylesheet's own Crisp defaults are the surfaces worked out for them", () => {
