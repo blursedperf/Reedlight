@@ -5,7 +5,7 @@
  * (Zotero/EndNote citations, cross-references) keep the text Word displays. Tracked insertions are
  * accepted and deletions dropped.
  */
-import { strFromU8, unzipSync } from 'fflate';
+import { readWordPackage } from '@reedlight/api';
 import { hasTypedNumber, numberHeadings, stripTypedNumber } from '../layout/headings';
 import { type XmlElement, find, findAll, isElement, kid, kids, parseXml } from './xml';
 
@@ -83,7 +83,7 @@ function resolvePart(from: string, target: string): string {
 function relationships(files: Record<string, Uint8Array>, part: string): { type: string; target: string; id: string }[] {
 	const data = files[relsPath(part)];
 	if (!data) return [];
-	return kids(kid(parseXml(strFromU8(data)), 'Relationships'), 'Relationship').map((r) => ({
+	return kids(kid(parseXml(data), 'Relationships'), 'Relationship').map((r) => ({
 		type: (r.attrs.Type ?? '').replace(/^.*\//, ''),
 		target: r.attrs.Target ?? '',
 		id: r.attrs.Id ?? '',
@@ -126,7 +126,7 @@ class Converter {
 	numberedHeadings = 0;
 
 	constructor(files: Record<string, Uint8Array>, parts: Parts) {
-		const xml = (path: string | undefined) => (path && files[path] ? parseXml(strFromU8(files[path])) : undefined);
+		const xml = (path: string | undefined) => (path && files[path] ? parseXml(files[path]) : undefined);
 		const styles = xml(parts.styles);
 		for (const s of kids(kid(styles, W('styles')), W('style'))) {
 			const id = s.attrs['w:styleId'];
@@ -617,18 +617,12 @@ export function importDocx(data: Uint8Array): ImportResult {
 	if (data.length >= 8 && [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1].every((b, i) => data[i] === b)) {
 		throw new Error('This document is protected with a password, or is an old Word document (.doc). In Word, remove the password (File, Info, Protect Document) or use Save As to save it as a Word document (.docx), then import that.');
 	}
-	let files: Record<string, Uint8Array>;
-	try {
-		// The XML parts only: pictures and other media are not imported.
-		files = unzipSync(data, { filter: (f) => /\.(?:xml|rels)$/i.test(f.name) });
-	} catch {
-		throw new Error('This is not a Word document (.docx), or it is damaged.');
-	}
+	const files = readWordPackage(data);
 	const parts = findParts(files);
 	const main = files[parts.document];
 	if (!main) throw new Error('This file has no Word document inside it.');
 	const conv = new Converter(files, parts);
-	const body = find(parseXml(strFromU8(main)), W('body'));
+	const body = find(parseXml(main), W('body'));
 	if (!body) throw new Error('The Word document has no body.');
 	const markdown = conv.convert(body);
 	return { markdown, footnotes: conv.footnoteCount, warnings: [...conv.warnings], numberedHeadings: conv.numberedHeadings };

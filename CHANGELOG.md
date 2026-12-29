@@ -9,6 +9,9 @@
 - **An old copy says so.** Reedlight never goes online, so it can't tell you about a new version. On a computer, a copy
   more than 45 days old now says when it starts, and under Settings › About, that a newer one may have security fixes.
 - **How to report a security problem**, and which versions get fixes, are in `SECURITY.md`.
+- **Word documents are checked before they are imported.** One that is damaged, or built to fill the computer's memory, is
+  refused with a message. Both citation plugins now read Word files the same way.
+  For plugins: `readWordPackage` and `parseWordXml` open a `.docx` file with these limits (`WORD_LIMITS`).
 - **A tab closed while its file is still opening stays closed.** It used to become the active one, which on iPhone left the
   note blank.
 

@@ -1,9 +1,9 @@
 /**
- * Offline `.docx` importer using `fflate` + zero-dependency XML tree walker.
+ * Offline `.docx` importer. The app opens the file, with its limits (readWordPackage).
  * Preserves headings, paragraphs, italics, bold, underline, strikethrough, hyperlinks,
  * lists, tables, and Word footnotes/endnotes as Markdown footnotes (`[^1]`).
  */
-import { unzipSync } from 'fflate';
+import { readWordPackage } from '@reedlight/api';
 import { stripHeadingNumber } from '../layout/headings';
 import { type XmlNode, childNodes, firstChild, localName, parseXml, textContent } from './xml';
 
@@ -41,7 +41,7 @@ function renderRun(r: XmlNode, fnRef?: (id: string, kind: 'fn' | 'en') => string
 	let out = '';
 	for (const c of r.children) {
 		if (typeof c === 'string') continue;
-		const name = localName(c.tag);
+		const name = localName(c.name);
 		if (name === 't') out += textContent(c);
 		else if (name === 'tab') out += ' ';
 		else if (name === 'br') out += '<br>';
@@ -71,7 +71,7 @@ function renderParagraph(p: XmlNode, rels: Map<string, string>, fnRef?: (id: str
 	let out = '';
 	for (const c of p.children) {
 		if (typeof c === 'string') continue;
-		const name = localName(c.tag);
+		const name = localName(c.name);
 		if (name === 'r') out += renderRun(c, fnRef);
 		else if (name === 'ins') {
 			for (const ic of childNodes(c, 'r')) out += renderRun(ic, fnRef);
@@ -113,7 +113,7 @@ function readNotes(xml: string, tag: 'footnote' | 'endnote', rels: Map<string, s
 
 /** Convert a `.docx` file's raw bytes into Markdown with Bluebook-ready footnotes. */
 export function importDocx(bytes: Uint8Array): string {
-	const files = unzipSync(bytes);
+	const files = readWordPackage(bytes);
 	const docXml = decodeUtf8(files['word/document.xml']);
 	if (!docXml) throw new Error('Not a valid .docx file (missing word/document.xml).');
 
@@ -141,7 +141,7 @@ export function importDocx(bytes: Uint8Array): string {
 	const blocks: string[] = [];
 	for (const node of bodyEl.children) {
 		if (typeof node === 'string') continue;
-		const name = localName(node.tag);
+		const name = localName(node.name);
 		if (name === 'p') {
 			const h = headingLevel(node);
 			const text = renderParagraph(node, rels, fnRef).trim();
