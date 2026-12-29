@@ -77,7 +77,9 @@ publishes the installers and updates the website.
 
 The release workflow signs each platform's installers when that platform's secrets are all set in the repository
 (*Settings › Secrets and variables › Actions*). Without them it still builds, as before: the Mac app signed ad hoc,
-the Windows installers unsigned.
+the Windows installers unsigned. A version tag is stricter: `MAC_SIGNING_REQUIRED` and `WIN_SIGNING_REQUIRED` at the top
+of `release.yml` say which systems must be signed for a release to be published. macOS is on; turn Windows on once its
+secrets are set.
 
 **macOS** (Developer ID, then notarised by Apple), five secrets:
 
