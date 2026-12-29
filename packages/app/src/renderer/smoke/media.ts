@@ -285,6 +285,24 @@ export async function mediaChecks(app: App, check: CheckFn): Promise<void> {
 		await vault.delete(pdf);
 		return problems.length === 0 || problems.join('; ');
 	});
+	await check('a PDF tab closed while it is still opening stays closed: the note keeps the keyboard and stays in view', async () => {
+		const problems: string[] = [];
+		const pdf = await vault.createBinary('Closed early.pdf', tinyPdf(['One'], 1));
+		const note = await vault.create('Kept open.md', 'The note');
+		const noteLeaf = workspace.getLeaf(false);
+		await noteLeaf.openFile(note);
+		const leaf = workspace.getLeaf('tab');
+		const opened = leaf.openFile(pdf);
+		leaf.detach();
+		await opened;
+		await sleep(80);
+		if (workspace.activeLeaf === leaf) problems.push('the closed tab became the active one');
+		if (!noteLeaf.containerEl.getBoundingClientRect().width) problems.push('the note is hidden');
+		workspace.setActiveLeaf(noteLeaf);
+		await vault.delete(note);
+		await vault.delete(pdf);
+		return problems.length === 0 || problems.join('; ');
+	});
 	await check('segments: one choice of several; ← → and Home/End choose and move, one Tab stop on the chosen one', async () => {
 		const host = document.body.createDiv();
 		const chosen: string[] = [];

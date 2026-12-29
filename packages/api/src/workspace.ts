@@ -455,6 +455,8 @@ export class Workspace extends Events {
 
 	setActiveLeaf(leaf: WorkspaceLeaf, params: { focus?: boolean } | boolean = {}): void {
 		const focus = typeof params === 'boolean' ? params : params.focus ?? false;
+		// A tab closed while its file was opening: the pane in use stays as it is.
+		if (leaf.closed) return;
 		// Mark active before unhiding the tab so .view-header paints in its active colour on frame 0 (no dark flash).
 		this.markActive(leaf);
 		leaf.parent?.selectTab(leaf);
