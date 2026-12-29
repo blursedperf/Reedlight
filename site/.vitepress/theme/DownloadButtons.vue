@@ -62,9 +62,10 @@ const rest = computed(() => downloads.filter((d) => !primary.value.includes(d)))
 	background: #23362f; color: #fff; text-decoration: none;
 	transition: background 0.2s ease;
 }
-.dl-button:hover { background: #2f6655; }
+/* Its words keep their colour: a link's own hover colour is green, which could not be read on these. */
+.dl .dl-button:hover { background: #2f6655; color: #fff; }
 :global(.dark .dl-button) { background: #f3df9b; color: #23362f; }
-:global(.dark .dl-button:hover) { background: #fff; }
+:global(.dark .dl .dl-button:hover) { background: #fff; color: #23362f; }
 .dl-label { font-weight: 600; }
 .dl-detail { font-size: 13px; opacity: 0.85; }
 .dl-more { margin-top: 16px; }
