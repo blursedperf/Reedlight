@@ -4,6 +4,9 @@
  */
 import { StateField } from '@codemirror/state';
 
+/** The real thing: it needs no app. */
+export * from '../packages/api/src/word-package';
+
 export class TAbstractFile { constructor(public path: string) {} }
 export class TFile extends TAbstractFile {
 	get extension() { return this.path.split('.').pop()!; }
