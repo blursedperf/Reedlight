@@ -1,10 +1,10 @@
 /**
- * The Daily slab in the Jetty: quick actions, a responsive mini calendar (2-column beside today's
+ * The Daily plank in the Jetty: quick actions, a responsive mini calendar (2-column beside today's
  * agenda in the wide Jetty, compact week strip with month toggle in narrow sidebars), the selected
  * day's note, schedule blocks, tasks (from the daily note and due across the trove), and recent notes.
- * Rows use JettySlabUI so ↑↓, Enter, Mod+Enter, Space (check off) and → (actions) work natively.
+ * Rows use JettyPlankUI so ↑↓, Enter, Mod+Enter, Space (check off) and → (actions) work natively.
  */
-import { type JettyAction, type JettySlab, type JettySlabUI, Notice, type OpenWhere, createTaskBox, nextTaskState, setIcon, taskState } from '@ragstone/api';
+import { type JettyAction, type JettyPlank, type JettyPlankUI, Notice, type OpenWhere, createTaskBox, nextTaskState, setIcon, taskState } from '@ragstone/api';
 import {
 	addDays,
 	addMonths,
@@ -21,9 +21,9 @@ import {
 import { type PlannerTask, type TimeBlock, plainTaskText } from './parser';
 import type DailyPlannerPlugin from './main';
 
-export const DAILY_SLAB = 'daily';
+export const DAILY_PLANK = 'daily';
 
-export interface DailySlabState {
+export interface DailyPlankState {
 	selectedDate: string;
 	viewYear: number;
 	viewMonth: number;
@@ -33,25 +33,25 @@ export interface DailySlabState {
 	expandNarrowCalendar: boolean;
 }
 
-export function createDailySlabState(): DailySlabState {
+export function createDailyPlankState(): DailyPlankState {
 	const today = isoDate();
 	const p = parseIsoDate(today)!;
 	return { selectedDate: today, viewYear: p.year, viewMonth: p.month, stripDate: today, expandNarrowCalendar: false };
 }
 
-export function dailySlab(plugin: DailyPlannerPlugin, state: DailySlabState): JettySlab {
+export function dailyPlank(plugin: DailyPlannerPlugin, state: DailyPlankState): JettyPlank {
 	return {
-		id: DAILY_SLAB,
+		id: DAILY_PLANK,
 		title: 'Daily',
 		icon: 'calendar-days',
 		render: (el, { ui }) => {
 			if (!ui) return;
-			renderDailySlab(plugin, state, el, ui);
+			renderDailyPlank(plugin, state, el, ui);
 		},
 	};
 }
 
-function selectDate(state: DailySlabState, iso: string): void {
+function selectDate(state: DailyPlankState, iso: string): void {
 	state.selectedDate = iso;
 	state.stripDate = iso;
 	const p = parseIsoDate(iso);
@@ -61,14 +61,14 @@ function selectDate(state: DailySlabState, iso: string): void {
 	}
 }
 
-function renderDailySlab(
+function renderDailyPlank(
 	plugin: DailyPlannerPlugin,
-	state: DailySlabState,
+	state: DailyPlankState,
 	el: HTMLElement,
-	ui: JettySlabUI,
+	ui: JettyPlankUI,
 ): void {
-	el.addClass('daily-planner-slab');
-	const root = el.createDiv({ cls: 'daily-planner-slab' });
+	el.addClass('daily-planner-plank');
+	const root = el.createDiv({ cls: 'daily-planner-plank' });
 	const today = isoDate();
 	const selected = state.selectedDate || today;
 	const summary = plugin.store.getDaySummary(selected, today);
@@ -103,9 +103,9 @@ function renderDailySlab(
 	}
 
 	// Responsive 2-column split: calendar beside agenda in wide Jetty, stacked in narrow sidebars.
-	const split = root.createDiv({ cls: 'dp-slab-split' });
-	const calCol = split.createDiv({ cls: 'dp-slab-cal-col' });
-	const agendaCol = split.createDiv({ cls: 'dp-slab-agenda-col' });
+	const split = root.createDiv({ cls: 'dp-plank-split' });
+	const calCol = split.createDiv({ cls: 'dp-plank-cal-col' });
+	const agendaCol = split.createDiv({ cls: 'dp-plank-agenda-col' });
 
 	renderMiniCalendar(calCol, plugin, state, today, () => void ui.refresh(), (iso) => {
 		ui.close();
@@ -216,7 +216,7 @@ function renderDailySlab(
 					actions: () => [
 						{ title: 'Open daily note', icon: 'file-text', run: () => { ui.close(); void plugin.openDailyNote(d, 'current'); } },
 						{ title: 'Open in Daily Planner tab', icon: 'calendar-days', run: () => { ui.close(); void plugin.activatePlannerView({ date: d }); } },
-						{ title: 'Show in slab', icon: 'calendar', run: () => { selectDate(state, d); void ui.refresh(); } },
+						{ title: 'Show in plank', icon: 'calendar', run: () => { selectDate(state, d); void ui.refresh(); } },
 					],
 				},
 			);
@@ -226,8 +226,8 @@ function renderDailySlab(
 }
 
 /**
- * A calendar control as one of the slab's items, so the arrows reach it (by where it is drawn: along the month's
- * buttons, across and down the days) and Enter presses it; `key` finds it again when the slab is drawn again.
+ * A calendar control as one of the plank's items, so the arrows reach it (by where it is drawn: along the month's
+ * buttons, across and down the days) and Enter presses it; `key` finds it again when the plank is drawn again.
  */
 function calendarItem(btn: HTMLElement, key: string): void {
 	btn.dataset.jettyItem = '';
@@ -238,7 +238,7 @@ function calendarItem(btn: HTMLElement, key: string): void {
 function renderMiniCalendar(
 	parent: HTMLElement,
 	plugin: DailyPlannerPlugin,
-	state: DailySlabState,
+	state: DailyPlankState,
 	today: string,
 	onRefresh: () => void,
 	onOpenNote: (iso: string) => void,
@@ -335,7 +335,7 @@ function renderMiniCalendar(
 			state.viewMonth = p.month;
 			if (Array.from(grid.children).some((el) => !el.getClientRects().length)) state.stripDate = to;
 		}
-		// Drawing the slab again puts the keyboard back on the item with this key: the day gone to.
+		// Drawing the plank again puts the keyboard back on the item with this key: the day gone to.
 		btn.dataset.jettyKey = `cal:${to}`;
 		onRefresh();
 	};
@@ -392,7 +392,7 @@ function attachCheckboxBehaviour(
 ): void {
 	const box = row.querySelector<HTMLElement>('.jetty-option-icon');
 	if (box) {
-		box.addClass('dp-slab-box');
+		box.addClass('dp-plank-box');
 		box.empty();
 		const mk = box.appendChild(createTaskBox(mark, 'task-list-item-checkbox'));
 		const next = taskState(nextTaskState(mark)).name.toLowerCase();
@@ -416,7 +416,7 @@ function attachCheckboxBehaviour(
 
 function renderBlockRow(
 	plugin: DailyPlannerPlugin,
-	ui: JettySlabUI,
+	ui: JettyPlankUI,
 	parent: HTMLElement,
 	block: TimeBlock,
 ): void {
@@ -434,7 +434,7 @@ function renderBlockRow(
 	const row = ui.row(parent, plainTaskText(block.text), open, {
 		icon: block.isTask ? (closed ? 'check-square' : 'square') : 'clock',
 		detail: `${block.start}–${block.end}`,
-		cls: `dp-slab-row${closed ? ' is-done' : ''}`,
+		cls: `dp-plank-row${closed ? ' is-done' : ''}`,
 		actions: () => [
 			...(block.isTask ? [{ title: `Mark ${taskState(nextTaskState(block.mark)).name.toLowerCase()}`, icon: 'check-square', run: toggle }] : []),
 			{ title: 'Open in daily note', icon: 'file-text', run: () => open('current') },
@@ -447,7 +447,7 @@ function renderBlockRow(
 
 function renderTaskRow(
 	plugin: DailyPlannerPlugin,
-	ui: JettySlabUI,
+	ui: JettyPlankUI,
 	parent: HTMLElement,
 	task: PlannerTask,
 	selectedIso: string,
@@ -477,7 +477,7 @@ function renderTaskRow(
 		icon: closed ? 'check-square' : task.status === 'in-progress' ? 'circle-dot' : 'square',
 		detail: detailParts.join(' · ') || undefined,
 		badge: isOverdue ? 'overdue' : undefined,
-		cls: `dp-slab-row${closed ? ' is-done' : ''}${isOverdue ? ' is-overdue' : ''} is-p${task.priority}`,
+		cls: `dp-plank-row${closed ? ' is-done' : ''}${isOverdue ? ' is-overdue' : ''} is-p${task.priority}`,
 		actions: () => [
 			{ title: `Mark ${taskState(nextTaskState(task.mark)).name.toLowerCase()}`, icon: 'check-square', run: toggle },
 			{ title: 'Open in note', icon: 'file-text', run: () => open('current') },

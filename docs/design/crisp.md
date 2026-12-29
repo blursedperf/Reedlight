@@ -40,7 +40,7 @@ previews is exempt.
 - **Top bar**: chrome; the Jetty is a framed button in it. **Bottom bar**: chrome with a firm line on top.
 - **Looseleaf**: the strip keeps a tab for each page; spines are chrome with an accent edge on the shown page; pages
   have a firm line and a short shadow.
-- **Jetty and popups**: firm frame (`--rs-line`), small corners, short shadow; the Jetty's slab rows are connected tabs.
+- **Jetty and popups**: firm frame (`--rs-line`), small corners, short shadow; the Jetty's plank rows are connected tabs.
 - **Settings**: page list and title bar in the chrome, firm lines between rows, the current page marked by an accent bar.
 - **Controls**: buttons and menus filled with the chrome and framed by `--rs-line`; text fields a half step in.
 - **Icons**: heavier than drawn (`--icon-stroke` for Lucide, `--icon-fill-boost` for Phosphor's lighter weights).

@@ -1,7 +1,7 @@
 /**
  * The kinds of source AGLC4 covers, each with its form as a template (`${…}` marks what is filled in) and a correct
  * example: the checker is tested on every one (test/materials.test.ts), and they are the list to draw on when the
- * Cite slab, the way footnotes are added, gains a kind. The examples are generic: they show the form, not real
+ * Cite plank, the way footnotes are added, gains a kind. The examples are generic: they show the form, not real
  * sources.
  */
 
@@ -125,7 +125,7 @@ export const MATERIALS: Material[] = [
 		id: 'final-report', group: REPORTS, label: 'Final report',
 		hint: 'The final report of an inquiry, royal commission, commission or committee',
 		template: '${Name of Inquiry or Commission}, *${Title}* (Final Report, ${Month Year})',
-		example: 'Example Review Slab, *Review of the Example Act* (Final Report, September 2002) 3', ref: 'ch 7',
+		example: 'Example Review Plank, *Review of the Example Act* (Final Report, September 2002) 3', ref: 'ch 7',
 	},
 	{
 		id: 'royal-commission', group: REPORTS, label: 'Royal commission report',

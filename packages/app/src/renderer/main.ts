@@ -20,7 +20,7 @@ import { registerCore } from './core';
 import { showLaunchNotes, showOldVersion } from './whats-new';
 import { registerBundledIconPacks } from './icon-packs';
 import { LAYOUTS, createFromTemplate, loadTemplates } from './troves';
-import { describeTemplate } from './jetty/slabs-model';
+import { describeTemplate } from './jetty/planks-model';
 
 const sharedModules = {
 	'@ragstone/api': api,
@@ -62,9 +62,9 @@ async function welcome() {
 			? 'Troves made on your iPhone or iPad appear here by themselves, from iCloud Drive › Ragstone; make one there to have it on them too. macOS keeps it in sync; Ragstone itself never goes online.'
 			: null;
 	if (sync) box.createEl('p', { cls: 'welcome-note', text: sync });
-	// Creating: first which slabs it starts with, Generic (the default) or Legal.
-	const layouts = box.createDiv({ cls: 'welcome-layouts', attr: { hidden: '', role: 'group', 'aria-label': 'Slabs for the new trove' } });
-	layouts.createEl('p', { cls: 'welcome-layouts-title', text: 'Which slabs should it start with?' });
+	// Creating: first which planks it starts with, Generic (the default) or Legal.
+	const layouts = box.createDiv({ cls: 'welcome-layouts', attr: { hidden: '', role: 'group', 'aria-label': 'Planks for the new trove' } });
+	layouts.createEl('p', { cls: 'welcome-layouts-title', text: 'Which planks should it start with?' });
 	const layoutCard = (attr: Record<string, string>, icon: string, name: string, detail: string, run: () => unknown) => {
 		const card = layouts.createEl('button', { cls: 'welcome-layout', attr: { type: 'button', ...attr } });
 		setIcon(card.createDiv({ cls: 'welcome-layout-icon' }), icon);
@@ -74,7 +74,7 @@ async function welcome() {
 		card.addEventListener('click', () => { void run(); });
 	};
 	for (const l of LAYOUTS) layoutCard({ 'data-layout': l.id }, l.icon, l.title, l.detail, () => host.app.chooseVault(true, l.id));
-	// Templates saved from a trove ("Save slabs as trove template…").
+	// Templates saved from a trove ("Save planks as trove template…").
 	void loadTemplates(host).then((templates) => {
 		for (const t of templates) layoutCard({ 'data-template': t.name }, 'layout-list', t.name, describeTemplate(t), () => createFromTemplate(host, t));
 	}).catch((e: unknown) => console.error('Could not read the trove templates', e));

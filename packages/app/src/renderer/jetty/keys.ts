@@ -1,29 +1,29 @@
-/** The Jetty's keys: which zone has the keyboard (the search field, the results, the slab, the tabs), and every key in it. */
+/** The Jetty's keys: which zone has the keyboard (the search field, the results, the plank, the tabs), and every key in it. */
 import { Platform } from '@ragstone/api';
 import type { Jetty } from './jetty';
-import { slabItems, slabStep } from './slab-keys';
+import { plankItems, plankStep } from './plank-keys';
 import { revealInList } from './render';
 
-export type Zone = 'input' | 'results' | 'slab' | 'tabs';
+export type Zone = 'input' | 'results' | 'plank' | 'tabs';
 
 function currentZone(jetty: Jetty): Zone {
 	const a = document.activeElement;
 	if (a === jetty.inputEl) return 'input';
 	if (a && jetty.tabsEl.contains(a)) return 'tabs';
 	if (a && jetty.resultsEl.contains(a)) return 'results';
-	return 'slab';
+	return 'plank';
 }
 
 function zones(jetty: Jetty): Zone[] {
 	const showingResults = !jetty.resultsEl.hasAttribute('hidden');
-	return showingResults ? ['input', 'results', 'tabs'] : ['input', 'slab', 'tabs'];
+	return showingResults ? ['input', 'results', 'tabs'] : ['input', 'plank', 'tabs'];
 }
 
 export function focusZone(jetty: Jetty, z: Zone): void {
 	if (z === 'input') jetty.inputEl.focus();
 	else if (z === 'results') jetty.resultsEl.focus();
 	else if (z === 'tabs') jetty.tabsEl.querySelector<HTMLElement>('.jetty-tab.is-active')?.focus();
-	else (jetty.slabEl.querySelector<HTMLElement>('[data-jetty-item]') ?? jetty.slabEl).focus();
+	else (jetty.plankEl.querySelector<HTMLElement>('[data-jetty-item]') ?? jetty.plankEl).focus();
 }
 
 export function onKey(jetty: Jetty, e: KeyboardEvent): void {
@@ -45,23 +45,23 @@ export function onKey(jetty: Jetty, e: KeyboardEvent): void {
 			else jetty.close();
 			return;
 		case 'Tab': {
-			// In a slab form, Tab moves between its fields; only past the first or last does it leave.
-			if (zone === 'slab') {
-				const fields = Array.from(jetty.slabEl.querySelectorAll<HTMLElement>('input, select, textarea, button, [tabindex="0"]')).filter((x) => x.offsetParent !== null);
+			// In a plank form, Tab moves between its fields; only past the first or last does it leave.
+			if (zone === 'plank') {
+				const fields = Array.from(jetty.plankEl.querySelectorAll<HTMLElement>('input, select, textarea, button, [tabindex="0"]')).filter((x) => x.offsetParent !== null);
 				const at = fields.indexOf(document.activeElement as HTMLElement);
 				if (at >= 0 && fields.length > 1 && (e.shiftKey ? at > 0 : at < fields.length - 1) && document.activeElement?.closest('[data-jetty-form]')) return;
 			}
 			handled();
 			const zs = zones(jetty);
-			const i = zs.indexOf(zone === 'results' || zone === 'slab' ? zs[1]! : zone);
+			const i = zs.indexOf(zone === 'results' || zone === 'plank' ? zs[1]! : zone);
 			focusZone(jetty, zs[(i + (e.shiftKey ? -1 : 1) + zs.length) % zs.length]!);
 			return;
 		}
 		case 'ArrowDown':
 		case 'ArrowUp': {
 			const step = e.key === 'ArrowDown' ? 1 : -1;
-			if (zone === 'slab' && /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement as HTMLElement | null)?.tagName ?? '')) return;
-			if (zone === 'slab' && e.altKey) return; // slabs use Alt+arrows (moving sections)
+			if (zone === 'plank' && /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement as HTMLElement | null)?.tagName ?? '')) return;
+			if (zone === 'plank' && e.altKey) return; // planks use Alt+arrows (moving sections)
 			if (e.altKey && mod) return; // resize: a command
 			if (zone === 'tabs') {
 				handled();
@@ -70,13 +70,13 @@ export function onKey(jetty: Jetty, e: KeyboardEvent): void {
 				} else if (!jetty.resultsEl.hasAttribute('hidden')) {
 					focusZone(jetty, 'results');
 					jetty.results.select(Math.max(0, jetty.results.selected));
-				} else if (!jetty.slabEl.hasAttribute('hidden')) {
-					const first = jetty.slabEl.querySelector<HTMLElement>('[data-jetty-item], [data-jetty-form] input, [data-jetty-form] select, [data-jetty-form] textarea, [data-jetty-form] button');
+				} else if (!jetty.plankEl.hasAttribute('hidden')) {
+					const first = jetty.plankEl.querySelector<HTMLElement>('[data-jetty-item], [data-jetty-form] input, [data-jetty-form] select, [data-jetty-form] textarea, [data-jetty-form] button');
 					if (first) {
 						first.focus({ preventScroll: true });
-						if (first.dataset.jettyItem !== undefined) revealInList(jetty.slabEl, first);
+						if (first.dataset.jettyItem !== undefined) revealInList(jetty.plankEl, first);
 					} else {
-						jetty.slabEl.focus();
+						jetty.plankEl.focus();
 					}
 				}
 				return;
@@ -88,20 +88,20 @@ export function onKey(jetty: Jetty, e: KeyboardEvent): void {
 				jetty.results.select(Math.min(jetty.results.selected + step, (jetty.results.actions ? jetty.results.actions.length : jetty.results.items.length) - 1));
 				return;
 			}
-			if (zone === 'slab' || (zone === 'input' && step === 1 && !jetty.slabEl.hasAttribute('hidden'))) {
-				if (!slabItems(jetty.slabEl).length) return;
+			if (zone === 'plank' || (zone === 'input' && step === 1 && !jetty.plankEl.hasAttribute('hidden'))) {
+				if (!plankItems(jetty.plankEl).length) return;
 				handled();
-				// The item below or above, by where items are drawn (slab-keys.ts); up from the top row, the search input.
-				const next = slabStep(jetty.slabEl, zone === 'slab' ? document.activeElement as HTMLElement : null, e.key);
+				// The item below or above, by where items are drawn (plank-keys.ts); up from the top row, the search input.
+				const next = plankStep(jetty.plankEl, zone === 'plank' ? document.activeElement as HTMLElement : null, e.key);
 				if (!next) { if (step === -1) focusZone(jetty, 'input'); return; }
 				next.focus({ preventScroll: true });
-				revealInList(jetty.slabEl, next);
+				revealInList(jetty.plankEl, next);
 			}
 			return;
 		}
 		case 'ArrowRight':
 		case 'ArrowLeft':
-			if (zone === 'slab') {
+			if (zone === 'plank') {
 				const el = document.activeElement as HTMLElement | null;
 				if (el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
 				if (e.key === 'ArrowRight' && !e.altKey && el?.dataset.jettyActions !== undefined) { handled(); el.dispatchEvent(new CustomEvent('jetty-actions')); return; }
@@ -111,27 +111,27 @@ export function onKey(jetty: Jetty, e: KeyboardEvent): void {
 					const slash = path ? path.lastIndexOf('/') : -1;
 					if (slash > 0) {
 						const parentPath = path!.slice(0, slash);
-						const parentRow = Array.from(jetty.slabEl.querySelectorAll<HTMLElement>('[data-jetty-item][data-path]')).find((row) => row.dataset.path === parentPath);
-						if (parentRow) { handled(); parentRow.focus({ preventScroll: true }); revealInList(jetty.slabEl, parentRow); return; }
+						const parentRow = Array.from(jetty.plankEl.querySelectorAll<HTMLElement>('[data-jetty-item][data-path]')).find((row) => row.dataset.path === parentPath);
+						if (parentRow) { handled(); parentRow.focus({ preventScroll: true }); revealInList(jetty.plankEl, parentRow); return; }
 					}
 				}
 				// Otherwise the item beside it: along a row of chips, across a calendar's days, or into the next column.
 				if (!e.altKey && !e.shiftKey && !mod && el?.dataset.jettyItem !== undefined) {
-					const beside = slabStep(jetty.slabEl, el, e.key);
-					if (beside) { handled(); beside.focus({ preventScroll: true }); revealInList(jetty.slabEl, beside); }
+					const beside = plankStep(jetty.plankEl, el, e.key);
+					if (beside) { handled(); beside.focus({ preventScroll: true }); revealInList(jetty.plankEl, beside); }
 				}
 				return;
 			}
 			if (zone === 'tabs' && e.altKey && !mod && !e.shiftKey) {
-				// ⌥← ⌥→: the slab one place along, as dragging its tab would.
+				// ⌥← ⌥→: the plank one place along, as dragging its tab would.
 				handled();
 				const tabs = Array.from(jetty.tabsEl.querySelectorAll<HTMLElement>('.jetty-tab'));
 				const at = tabs.indexOf(document.activeElement as HTMLElement);
 				const beside = tabs[at + (e.key === 'ArrowRight' ? 1 : -1)];
-				const id = tabs[at]?.dataset.slab;
-				if (id && beside?.dataset.slab) {
-					jetty.app.workspace.trigger('jetty-move-slab', id, beside.dataset.slab);
-					window.setTimeout(() => jetty.tabsEl.querySelector<HTMLElement>(`.jetty-tab[data-slab="${CSS.escape(id)}"]`)?.focus(), 50);
+				const id = tabs[at]?.dataset.plank;
+				if (id && beside?.dataset.plank) {
+					jetty.app.workspace.trigger('jetty-move-plank', id, beside.dataset.plank);
+					window.setTimeout(() => jetty.tabsEl.querySelector<HTMLElement>(`.jetty-tab[data-plank="${CSS.escape(id)}"]`)?.focus(), 50);
 				}
 				return;
 			}
@@ -140,17 +140,17 @@ export function onKey(jetty: Jetty, e: KeyboardEvent): void {
 				const tabs = Array.from(jetty.tabsEl.querySelectorAll<HTMLElement>('.jetty-tab'));
 				const at = tabs.indexOf(document.activeElement as HTMLElement);
 				const next = tabs[(at + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
-				if (next) { jetty.showSlab(next.dataset.slab!); focusZone(jetty, 'tabs'); }
+				if (next) { jetty.showPlank(next.dataset.plank!); focusZone(jetty, 'tabs'); }
 				return;
 			}
 			if (e.key === 'ArrowLeft' && jetty.results.actions && (zone !== 'input' || jetty.inputEl.selectionStart === 0)) { handled(); jetty.results.leaveActions(); return; }
-			// With nothing typed, ← and → move to the previous or next slab.
-			if (zone === 'input' && !jetty.inputEl.value && !jetty.results.actions && !jetty.custom && !jetty.slabEl.hasAttribute('hidden') && !e.shiftKey && !mod && !e.altKey) {
+			// With nothing typed, ← and → move to the previous or next plank.
+			if (zone === 'input' && !jetty.inputEl.value && !jetty.results.actions && !jetty.custom && !jetty.plankEl.hasAttribute('hidden') && !e.shiftKey && !mod && !e.altKey) {
 				handled();
-				const slabs = jetty.app.jetty.orderedSlabs();
-				const at = slabs.findIndex((p) => p.id === jetty.slabId);
-				const next = slabs[(at + (e.key === 'ArrowRight' ? 1 : -1) + slabs.length) % slabs.length];
-				if (next) jetty.showSlab(next.id);
+				const planks = jetty.app.jetty.orderedPlanks();
+				const at = planks.findIndex((p) => p.id === jetty.plankId);
+				const next = planks[(at + (e.key === 'ArrowRight' ? 1 : -1) + planks.length) % planks.length];
+				if (next) jetty.showPlank(next.id);
 				return;
 			}
 			if (e.key === 'ArrowRight' && listy && !jetty.results.actions && !jetty.resultsEl.hasAttribute('hidden')) {
@@ -160,11 +160,11 @@ export function onKey(jetty: Jetty, e: KeyboardEvent): void {
 			return;
 		case '.':
 			if (mod && listy) { handled(); jetty.results.showActions(); }
-			else if (mod && zone === 'slab' && (document.activeElement as HTMLElement | null)?.dataset.jettyActions !== undefined) { handled(); document.activeElement!.dispatchEvent(new CustomEvent('jetty-actions')); }
+			else if (mod && zone === 'plank' && (document.activeElement as HTMLElement | null)?.dataset.jettyActions !== undefined) { handled(); document.activeElement!.dispatchEvent(new CustomEvent('jetty-actions')); }
 			return;
 		case 'Enter':
 			if (listy && !jetty.resultsEl.hasAttribute('hidden')) { handled(); jetty.results.choose(jetty.results.whereFor(e)); return; }
-			if (zone === 'slab' && document.activeElement instanceof HTMLElement && document.activeElement.dataset.jettyItem !== undefined) {
+			if (zone === 'plank' && document.activeElement instanceof HTMLElement && document.activeElement.dataset.jettyItem !== undefined) {
 				handled();
 				document.activeElement.dispatchEvent(new CustomEvent('jetty-choose', { detail: jetty.results.whereFor(e) }));
 			}

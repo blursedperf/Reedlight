@@ -3,7 +3,7 @@ tags: [tour]
 deck: Ragstone tour
 ---
 
-Every line written like these is a card, in the deck named by this note's `deck` property. Open the Jetty's **Flashcards** slab and press Enter on the **Ragstone tour** deck.
+Every line written like these is a card, in the deck named by this note's `deck` property. Open the Jetty's **Flashcards** plank and press Enter on the **Ragstone tour** deck.
 
 What does the nucleus hold? :: The cell's DNA
 

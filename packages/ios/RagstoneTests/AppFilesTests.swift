@@ -401,47 +401,47 @@ final class ChannelsTests: XCTestCase {
 		XCTAssertThrowsError(try result?.get())
 	}
 
-	func testChoosingAFolderOpensItAndANewGenericOneGetsItsSlabs() throws {
+	func testChoosingAFolderOpensItAndANewGenericOneGetsItsPlanks() throws {
 		let folder = root.appendingPathComponent("Picked/Law")
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 		let c = channels()
 		c.chooseFolder = { done in done(folder) }
-		let slabs = #"[{"id":"files"}]"#
+		let planks = #"[{"id":"files"}]"#
 		var result: Result<Any, Error>?
-		c.answerLater("app:chooseVault", [true, "generic", slabs]) { result = $0 }
+		c.answerLater("app:chooseVault", [true, "generic", planks]) { result = $0 }
 		XCTAssertEqual(try result?.get() as? Bool, true)
-		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".ragstone/slabs.json"), encoding: .utf8), slabs)
+		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".ragstone/planks.json"), encoding: .utf8), planks)
 		XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appendingPathComponent(".ragstone/plugins.json").path))
 		let recent = try c.answer("app:recent", []) as? [[String: Any]]
 		XCTAssertEqual(recent?.first?["name"] as? String, "Law")
 		XCTAssertEqual(recent?.first?["current"] as? Bool, true)
 
-		// An existing slabs file is left as it is; opening a fresh plain folder gets Generic slabs (existing troves are untouched); a cancelled picker answers false; bad slabs are refused.
+		// An existing planks file is left as it is; opening a fresh plain folder gets Generic planks (existing troves are untouched); a cancelled picker answers false; bad planks are refused.
 		c.answerLater("app:chooseVault", [true, "generic", #"[{"id":"other"}]"#]) { result = $0 }
-		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".ragstone/slabs.json"), encoding: .utf8), slabs)
+		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".ragstone/planks.json"), encoding: .utf8), planks)
 		let plain = root.appendingPathComponent("Picked/Plain")
 		try FileManager.default.createDirectory(at: plain, withIntermediateDirectories: true)
 		c.chooseFolder = { done in done(plain) }
-		c.answerLater("app:chooseVault", [false, "generic", slabs]) { result = $0 }
+		c.answerLater("app:chooseVault", [false, "generic", planks]) { result = $0 }
 		XCTAssertEqual(try result?.get() as? Bool, true)
-		XCTAssertEqual(try String(contentsOf: plain.appendingPathComponent(".ragstone/slabs.json"), encoding: .utf8), slabs)
+		XCTAssertEqual(try String(contentsOf: plain.appendingPathComponent(".ragstone/planks.json"), encoding: .utf8), planks)
 		c.chooseFolder = { done in done(nil) }
-		c.answerLater("app:chooseVault", [false, "generic", slabs]) { result = $0 }
+		c.answerLater("app:chooseVault", [false, "generic", planks]) { result = $0 }
 		XCTAssertEqual(try result?.get() as? Bool, false)
 		c.answerLater("app:chooseVault", [true, "generic", "{not json"]) { result = $0 }
 		XCTAssertThrowsError(try result?.get())
 	}
 
-	func testANewTroveFromATemplateGetsItsSlabsAndOnlySafeFolders() throws {
+	func testANewTroveFromATemplateGetsItsPlanksAndOnlySafeFolders() throws {
 		let folder = root.appendingPathComponent("Picked/Semester")
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 		let c = channels()
 		c.chooseFolder = { done in done(folder) }
-		let slabs = #"{"slabs":[],"order":[],"hidden":["core:cite"]}"#
+		let planks = #"{"planks":[],"order":[],"hidden":["core:cite"]}"#
 		var result: Result<Any, Error>?
-		c.answerLater("app:chooseVault", [true, "template", slabs, ["Torts/Cases", "Contracts", "../Outside", "/abs", ".ragstone/x", "a/./b"]]) { result = $0 }
+		c.answerLater("app:chooseVault", [true, "template", planks, ["Torts/Cases", "Contracts", "../Outside", "/abs", ".ragstone/x", "a/./b"]]) { result = $0 }
 		XCTAssertEqual(try result?.get() as? Bool, true)
-		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".ragstone/slabs.json"), encoding: .utf8), slabs)
+		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".ragstone/planks.json"), encoding: .utf8), planks)
 		var isDir: ObjCBool = false
 		XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appendingPathComponent("Torts/Cases").path, isDirectory: &isDir) && isDir.boolValue)
 		XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appendingPathComponent("Contracts").path))
@@ -465,7 +465,7 @@ final class ChannelsTests: XCTestCase {
 		let folder = root.appendingPathComponent("Picked/Share")
 		try FileManager.default.createDirectory(at: folder.appendingPathComponent(".ragstone"), withIntermediateDirectories: true)
 		try Data("# Essay".utf8).write(to: folder.appendingPathComponent("Essay.md"))
-		try Data("{}".utf8).write(to: folder.appendingPathComponent(".ragstone/slabs.json"))
+		try Data("{}".utf8).write(to: folder.appendingPathComponent(".ragstone/planks.json"))
 		try FileManager.default.createDirectory(at: folder.appendingPathComponent("Torts"), withIntermediateDirectories: true)
 		let c = channels()
 		c.chooseFolder = { done in done(folder) }
@@ -483,7 +483,7 @@ final class ChannelsTests: XCTestCase {
 		XCTAssertFalse(shared!.url.path.hasPrefix(folder.path), "the trove file itself was handed over")
 		XCTAssertFalse(FileManager.default.fileExists(atPath: shared!.url.path), "the copy stays after the sheet closed")
 		// Not Ragstone's own files, not a folder, nothing outside the trove.
-		for path in [".ragstone/slabs.json", "Torts", "../../escape.md", "Missing.md"] {
+		for path in [".ragstone/planks.json", "Torts", "../../escape.md", "Missing.md"] {
 			result = nil
 			c.answerLater("app:shareFile", [path]) { result = $0 }
 			XCTAssertThrowsError(try result?.get(), path)

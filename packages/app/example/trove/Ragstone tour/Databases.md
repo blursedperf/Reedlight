@@ -39,6 +39,6 @@ views:
         direction: ASC
 ```
 
-## The Properties slab
+## The Properties plank
 
-The Jetty's **Properties** slab lists every property in the trove by kind. → on a property shows its values with how many notes have each, and → on a value the notes. **New database grouped by…** makes a database from one.
+The Jetty's **Properties** plank lists every property in the trove by kind. → on a property shows its values with how many notes have each, and → on a value the notes. **New database grouped by…** makes a database from one.

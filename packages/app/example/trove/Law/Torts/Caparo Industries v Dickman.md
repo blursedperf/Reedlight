@@ -9,7 +9,7 @@ review: {{example-date:0}}
 tags: [law, case]
 ---
 
-*Caparo Industries plc v Dickman* [1990] 2 AC 605. A brief still being written: the Tasks slab has it due today, and the **To brief** view of [[Cases.base]] lists it.
+*Caparo Industries plc v Dickman* [1990] 2 AC 605. A brief still being written: the Tasks plank has it due today, and the **To brief** view of [[Cases.base]] lists it.
 
 ## Facts
 

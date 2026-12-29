@@ -764,7 +764,7 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		if (trail() !== 'Props smoke') problems.push(`header says "${trail()}"`);
 		leaf.view.containerEl.querySelector<HTMLElement>('.view-header-crumb')?.click();
 		await sleep(150);
-		const troveShown = app.jettyOpen && document.querySelector('.jetty-tab[aria-selected="true"]')?.getAttribute('data-slab') === 'core:trove';
+		const troveShown = app.jettyOpen && document.querySelector('.jetty-tab[aria-selected="true"]')?.getAttribute('data-plank') === 'core:trove';
 		if (!troveShown) problems.push('the header did not show the folder in Trove');
 		(app as unknown as { jettyUI?: { close(hide?: boolean): void } }).jettyUI?.close(true);
 		// Broken YAML stays as written, so it can be fixed.

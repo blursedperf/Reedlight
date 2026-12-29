@@ -31,9 +31,9 @@ tutorial prep (problem question)            ─┘                              
 | Ragstone today | Where |
 |---|---|
 | Case-brief detection (`type: case-brief`, tag, or 3 of Facts/Issues/Held/Ratio/Obiter) and "add a missing field" | `packages/api/src/outline-edit.ts:93` |
-| Outline slab: move sections (Alt+↑/↓), change levels | Jetty → Outline |
+| Outline plank: move sections (Alt+↑/↓), change levels | Jetty → Outline |
 | Paragraph prompts for problem answers and essays (sentence-level IRAC guides, alternatives ⟳) | `plugins/aglc4/src/prompts/` |
-| Authorities slab (cases/legislation/secondary in the note), Cite slab, footnotes, Word export | Jetty, AGLC4 plugin |
+| Authorities plank (cases/legislation/secondary in the note), Cite plank, footnotes, Word export | Jetty, AGLC4 plugin |
 | Layout presets "Brief + Source", "Revision", "Exam" | Jetty → Layout |
 
 Your Obsidian suite already has the missing pieces, not yet ported: **Inline Schema Expander** (`#case-law`
@@ -60,7 +60,7 @@ ratio/held), **Legal Core** (shared authorities store across notes).
 - **Port Inline Schema Expander first.** It gives one-line records (`#case-law [court:: HCA] [ratio:: …]`)
   for fast lecture capture, a sortable table, and promote-to-note into the case-brief scaffold. It is also
   the data source for flashcards and for the authority store.
-- **Topic summary roll-up**: a Jetty slab (or embedded block) that lists every case/statute note under a
+- **Topic summary roll-up**: a Jetty plank (or embedded block) that lists every case/statute note under a
   stash or topic folder with its ratio/elements, refreshed live. This is the student's "outline by topic"
   generated from briefs.
 - **Problem-answer builder**: select issues from an Exam-issue scaffold (or tick them in a checklist),
@@ -82,13 +82,13 @@ ratio/held), **Legal Core** (shared authorities store across notes).
 5. Draft, keep the thesis in view, manage the word budget, cite (AGLC4), check, export.
 
 ### Ragstone coverage
-Step 5 is strong (AGLC4 underlining, Cite slab, prompts, page preview, Word export, history). Steps 1–4
+Step 5 is strong (AGLC4 underlining, Cite plank, prompts, page preview, Word export, history). Steps 1–4
 are unsupported.
 
 ### Recommendations
 - **Essay project scaffold**: a folder with `Question.md` (question, sub-questions, thesis, word limit, due
-  date), `Sources/` (one note per source with AGLC4 fields from the Cite slab), `Outline.md`, `Draft.md`.
-- **Source notes = annotated bibliography**: Cite slab → "Save as source note" stores the structured
+  date), `Sources/` (one note per source with AGLC4 fields from the Cite plank), `Outline.md`, `Draft.md`.
+- **Source notes = annotated bibliography**: Cite plank → "Save as source note" stores the structured
   citation in frontmatter, so footnotes are inserted from the store rather than retyped. Generate the
   AGLC4 bibliography from the project's source notes.
 - **Excerpts with pinpoints** that link back to the PDF page/paragraph (see §4); quoting an excerpt into
@@ -172,7 +172,7 @@ offline-only fork of the idea, which confirms demand for exactly Ragstone's cons
 | 4 | Scaffold types + new-note-from-scaffold; port Inline Schema Expander | Unlocks briefs, statute notes, exam issues | M |
 | 5 | Pinpoints: page labels and `[para]` detection; highlights as links | The law-specific edge over generic apps | M |
 | 6 | Transcript pane from VTT/SRT, indexed for search | Builds on 2 | M |
-| 7 | Topic roll-up slab; authority store across notes (Legal Core) | Generates the topic outline from briefs | M |
+| 7 | Topic roll-up plank; authority store across notes (Legal Core) | Generates the topic outline from briefs | M |
 | 8 | Problem-answer builder; port Outline to Draft; essay project scaffold | Connects notes to assessments | L |
 | 9 | Exam mode; flashcards port; whisper.cpp plugin | Polish and opt-ins | M–L |
 

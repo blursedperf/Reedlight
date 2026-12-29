@@ -1,6 +1,6 @@
 /**
  * Checking the example trove (npm run check:example): the shots run, opened on a fresh copy of the example, goes
- * through its tour notes and slabs, checks each draws what it should, and captures a screenshot of each to
+ * through its tour notes and planks, checks each draws what it should, and captures a screenshot of each to
  * RAGSTONE_SMOKE_OUT. Its report lists the checks, as the smoke run's does.
  */
 import { type App, MarkdownView, type TFile } from '@ragstone/api';
@@ -15,7 +15,7 @@ async function until(test: () => boolean, ms: number): Promise<boolean> {
 	return test();
 }
 
-type Jetty = { open(o?: { slab?: string; query?: string }): void; close(hide?: boolean): void; dismissHint(): void };
+type Jetty = { open(o?: { plank?: string; query?: string }): void; close(hide?: boolean): void; dismissHint(): void };
 
 /** Whether the open trove is Ragstone's example trove. */
 export async function isExampleTrove(app: App): Promise<boolean> {
@@ -242,27 +242,27 @@ export async function runExampleCheck(app: App): Promise<void> {
 		await shot('lecture-tab');
 		return ok ? true : 'no player';
 	});
-	await check('Tasks: the slab lists them, overdue first', async () => {
+	await check('Tasks: the plank lists them, overdue first', async () => {
 		await open('Tasks.md');
-		jetty.open({ slab: 'tasks:tasks' });
-		const ok = await until(() => document.querySelectorAll('.jetty-slab .jetty-item').length >= 6, 4000);
-		await shot('tasks-slab');
-		const text = document.querySelector('.jetty-slab')?.textContent ?? '';
+		jetty.open({ plank: 'tasks:tasks' });
+		const ok = await until(() => document.querySelectorAll('.jetty-plank .jetty-item').length >= 6, 4000);
+		await shot('tasks-plank');
+		const text = document.querySelector('.jetty-plank')?.textContent ?? '';
 		jetty.close(true);
 		if (!ok) return 'fewer than 6 tasks listed';
 		return /overdue/i.test(text) ? true : 'no overdue group';
 	});
-	await check('Flashcards: the Flashcards slab has the Ragstone tour deck', async () => {
-		jetty.open({ slab: 'pomodoro-flashcards:flashcards' });
-		const ok = await until(() => (document.querySelector('.jetty-slab')?.textContent ?? '').includes('Ragstone tour'), 4000);
-		await shot('flashcards-slab');
+	await check('Flashcards: the Flashcards plank has the Ragstone tour deck', async () => {
+		jetty.open({ plank: 'pomodoro-flashcards:flashcards' });
+		const ok = await until(() => (document.querySelector('.jetty-plank')?.textContent ?? '').includes('Ragstone tour'), 4000);
+		await shot('flashcards-plank');
 		jetty.close(true);
 		return ok ? true : 'no Ragstone tour deck';
 	});
-	await check('The Properties slab', async () => {
-		jetty.open({ slab: 'database:properties' });
-		const ok = await until(() => (document.querySelector('.jetty-slab')?.textContent ?? '').includes('genres'), 4000);
-		await shot('properties-slab');
+	await check('The Properties plank', async () => {
+		jetty.open({ plank: 'database:properties' });
+		const ok = await until(() => (document.querySelector('.jetty-plank')?.textContent ?? '').includes('genres'), 4000);
+		await shot('properties-plank');
 		jetty.close(true);
 		return ok ? true : 'genres is not listed';
 	});
@@ -273,18 +273,18 @@ export async function runExampleCheck(app: App): Promise<void> {
 		jetty.close(true);
 		return ok ? true : 'Biology outline not found';
 	});
-	await check("Daily planner: the Daily slab comes after Trove, has today's note, and the planner opens", async () => {
-		const first = app.jetty.orderedSlabs().slice(0, 3).map((p) => p.id).join(', ');
-		if (first !== 'core:trove, daily-planner:daily, tasks:tasks') return `the first slabs are ${first}`;
-		jetty.open({ slab: 'daily-planner:daily' });
-		const ok = await until(() => (document.querySelector('.jetty-slab')?.textContent ?? '').includes('Torts tutorial'), 4000);
-		await shot('daily-slab');
-		if (!ok) { jetty.close(true); return "today's schedule is not in the Daily slab"; }
+	await check("Daily planner: the Daily plank comes after Trove, has today's note, and the planner opens", async () => {
+		const first = app.jetty.orderedPlanks().slice(0, 3).map((p) => p.id).join(', ');
+		if (first !== 'core:trove, daily-planner:daily, tasks:tasks') return `the first planks are ${first}`;
+		jetty.open({ plank: 'daily-planner:daily' });
+		const ok = await until(() => (document.querySelector('.jetty-plank')?.textContent ?? '').includes('Torts tutorial'), 4000);
+		await shot('daily-plank');
+		if (!ok) { jetty.close(true); return "today's schedule is not in the Daily plank"; }
 		// Another day chosen: a Today button joins the calendar's header, and everything in it stays inside the calendar.
 		const other = [...document.querySelectorAll<HTMLElement>('.dp-mini-cal-day')].find((d) => !d.matches('.is-today, .is-outside') && d.offsetParent);
 		other?.click();
 		const away = await until(() => !!document.querySelector('.dp-mini-cal-today'), 3000);
-		await shot('daily-slab-another-day');
+		await shot('daily-plank-another-day');
 		const cal = document.querySelector('.dp-mini-cal')?.getBoundingClientRect();
 		const outside = [...document.querySelectorAll<HTMLElement>('.dp-mini-cal-head > *')]
 			.filter((b) => b.offsetParent && cal && (b.getBoundingClientRect().right > cal.right - 1 || b.getBoundingClientRect().left < cal.left))
@@ -304,8 +304,8 @@ export async function runExampleCheck(app: App): Promise<void> {
 		return opened ? true : 'the planner did not open';
 	});
 	await check('Trove: Biology, History and Law', async () => {
-		jetty.open({ slab: 'core:trove' });
-		const ok = await until(() => { const t = document.querySelector('.jetty-slab')?.textContent ?? ''; return ['Biology', 'History', 'Law'].every((n) => t.includes(n)); }, 4000);
+		jetty.open({ plank: 'core:trove' });
+		const ok = await until(() => { const t = document.querySelector('.jetty-plank')?.textContent ?? ''; return ['Biology', 'History', 'Law'].every((n) => t.includes(n)); }, 4000);
 		await shot('trove');
 		jetty.close(true);
 		return ok ? true : 'the folders are not listed';

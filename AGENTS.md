@@ -1,7 +1,7 @@
 # AGENTS.md — Ragstone
 
 ## 1. Project Overview
-Ragstone is a local-first, strictly offline Markdown notes app for law students built around plain `.md` folders (*troves*), a CodeMirror 6 live-preview editor, the keyboard-first **Jetty** tray with its **slabs**, tiling panes, and an Obsidian-shaped plugin API. It runs as a desktop Electron app for macOS, Windows and Linux (`packages/app`) alongside an in-progress native Swift `WKWebView` iOS shell (`packages/ios`) and seven bundled plugins. Every old name is gone, and `npm run lint` keeps it that way: see [`docs/names.md`](docs/names.md).
+Ragstone is a local-first, strictly offline Markdown notes app for law students built around plain `.md` folders (*troves*), a CodeMirror 6 live-preview editor, the keyboard-first **Jetty** tray with its **planks**, tiling panes, and an Obsidian-shaped plugin API. It runs as a desktop Electron app for macOS, Windows and Linux (`packages/app`) alongside an in-progress native Swift `WKWebView` iOS shell (`packages/ios`) and seven bundled plugins. Every old name is gone, and `npm run lint` keeps it that way: see [`docs/names.md`](docs/names.md).
 
 ## 2. Tech Stack & Key Commands
 - **Monorepo & Language**: npm workspaces (`type: "module"`), TypeScript `^7.0.2` (`ESNext`/`ES2022`, `moduleResolution: "bundler"`, `strict`, `noUncheckedIndexedAccess`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `isolatedModules`).
@@ -26,14 +26,14 @@ npm run bench       # Build and run scripts/bench.mjs
 ## 3. Architecture & Directory Map
 - `packages/api/src/` — `@ragstone/api`: plugin API and renderer runtime (`app.ts`, `vault.ts`, `workspace*.ts`, `editor.ts`, `live-preview.ts`, `jetty-registry.ts`, `host.ts` contract for `window.ragstone`, `cite/`, `lock/`, `themes/`).
 - `packages/app/src/main/` — Electron main process (`main.ts`, `preload.ts`, `trove-files.ts`, `icloud.ts`, `user-data.ts`, `ragstone://app/` protocol, network lockdown).
-- `packages/app/src/renderer/` — Core UI (`main.ts`, `core.ts`, `styles/` (the stylesheet, joined into `app.css` by `build.mjs`), `tiling.ts`, `locking.ts`, `smoke.ts` (end-to-end checks, by area in `smoke/`), `jetty/` + `jetty/slabs/`, `pdf/`).
+- `packages/app/src/renderer/` — Core UI (`main.ts`, `core.ts`, `styles/` (the stylesheet, joined into `app.css` by `build.mjs`), `tiling.ts`, `locking.ts`, `smoke.ts` (end-to-end checks, by area in `smoke/`), `jetty/` + `jetty/planks/`, `pdf/`).
 - `packages/ios/` — Native Swift `WKWebView` shell (`Ragstone/{App,Bridge,Trove,Lockdown,Scheme}`, `RagstoneTests/`) and web host bridge (`src/{boot,host,start}.ts`).
 - `plugins/aglc4/src/` — Built-in AGLC4 citations plugin (`aglc/`, `editor/`, `export/`, `history/`, `import/`, `layout/`, `prompts/`).
-- `plugins/tasks/src/` — Built-in Tasks slab in the Jetty.
-- `plugins/pomodoro-flashcards/src/` — Built-in SM-2 flashcards, Pomodoro timer, and Study slab.
+- `plugins/tasks/src/` — Built-in Tasks plank in the Jetty.
+- `plugins/pomodoro-flashcards/src/` — Built-in SM-2 flashcards, Pomodoro timer, and Study plank.
 - `plugins/whole-tree-search/src/` — Built-in `~` outline search in the Jetty.
 - `plugins/database/src/` — Built-in Database: `.base` files (Obsidian Bases' format) shown as tables of notes by their properties.
-- `plugins/daily-planner/src/` — Built-in Daily Planner: daily plain-Markdown notes, a **Daily** slab in the Jetty, and a Day/Week/Month planner tab.
+- `plugins/daily-planner/src/` — Built-in Daily Planner: daily plain-Markdown notes, a **Daily** plank in the Jetty, and a Day/Week/Month planner tab.
 - `scripts/` — `offline-audit.mjs`, `plugin-build.mjs` and `plugin-audit.mjs` (shared by every plugin), `css-lint.mjs`, `shots-diff.mjs`, `set-version.mjs`, `bench.mjs`.
 - `test/visual/` — Screenshot baselines (`linux/`, `ios/`); `docs/` — design & platform plans (`DEVELOPING.md`, `jetty/`, `mobile/`); `site/` — static docs site.
 

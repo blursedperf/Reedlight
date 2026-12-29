@@ -169,7 +169,7 @@ export const SLASH_ITEMS: SlashItem[] = [
 	{ id: 'embed', name: 'Embed a recording, PDF or picture', icon: 'paperclip', aliases: ['attachment', 'image', 'audio', 'video', 'pdf'], hint: '![[', kind: 'inline', text: () => `![[${CURSOR}]]` },
 	{
 		id: 'footnote', name: 'Footnote', icon: 'superscript', aliases: ['citation', 'cite', 'aglc'], hint: '[^1]', kind: 'inline',
-		// The Cite slab, where footnotes are written (Insert footnote); without the Jetty, a plain footnote.
+		// The Cite plank, where footnotes are written (Insert footnote); without the Jetty, a plain footnote.
 		run: (app, editor) => {
 			if (app.commands.findCommand('app:insert-footnote')) { app.commands.executeCommandById('app:insert-footnote'); return; }
 			const used = [...editor.getValue().matchAll(/\[\^(\d+)\]/g)].map((m) => Number(m[1]));

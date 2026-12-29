@@ -1,5 +1,5 @@
 /**
- * The frame around the shown tab, in every row of tabs (a pane's tab bar, the Jetty's slabs, pinned slabs). Each tab
+ * The frame around the shown tab, in every row of tabs (a pane's tab bar, the Jetty's planks, pinned planks). Each tab
  * holds one, showing only on the shown tab, so it scrolls, narrows and is dragged with its tab. When another tab is
  * shown, that tab's frame starts where the last one was and glides home, so one frame seems to move along the row.
  */

@@ -1,6 +1,6 @@
 /**
  * The app's own features, built on the same API plugins use: core commands, settings pages, the mode
- * badge and word count. Search, navigation and slabs are the Jetty's (./jetty).
+ * badge and word count. Search, navigation and planks are the Jetty's (./jetty).
  */
 import { EditorSelection } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
@@ -353,7 +353,7 @@ class AppearanceTab extends SettingTab {
 		const c = this.app.config;
 		new Setting(el).setName('Jetty').setHeading();
 		new Setting(el).setName('Position')
-			.setDesc('Top tray (default) or a collapsible sidebar on the left or right. Drag any Jetty slab tab to a window edge to pin that slab as its own sidebar.')
+			.setDesc('Top tray (default) or a collapsible sidebar on the left or right. Drag any Jetty plank tab to a window edge to pin that plank as its own sidebar.')
 			.addDropdown((d) => d.addOption('top', 'Top tray').addOption('left', 'Left sidebar').addOption('right', 'Right sidebar')
 				.setValue(c.jettyDock === 'left' || c.jettyDock === 'right' ? c.jettyDock : 'top')
 				.onChange((v) => { void this.app.setConfig('jettyDock', v as 'top' | 'left' | 'right'); }));

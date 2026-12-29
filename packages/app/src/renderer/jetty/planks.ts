@@ -1,28 +1,28 @@
 /**
- * The core Jetty slabs, Mod+1 to Mod+6, and the "@" search over the open note's authorities.
+ * The core Jetty planks, Mod+1 to Mod+6, and the "@" search over the open note's authorities.
  */
 import { type App, findAuthorities, nextOccurrence } from '@ragstone/api';
 import type { Jetty } from './jetty';
 import { AuthorityStore } from './authority-store';
 import { registerMentionAction } from './actions';
-import { authoritiesSlab } from './slabs/authorities';
-import { citeSlab } from './slabs/cite';
-import { currentNote, jumpTo } from './slabs/common';
-import { troveSlab } from './slabs/trove';
-import { layoutSlab } from './slabs/layout';
-import { outlineSlab } from './slabs/outline';
+import { authoritiesPlank } from './planks/authorities';
+import { citePlank } from './planks/cite';
+import { currentNote, jumpTo } from './planks/common';
+import { trovePlank } from './planks/trove';
+import { layoutPlank } from './planks/layout';
+import { outlinePlank } from './planks/outline';
 
-export function registerCoreSlabs(app: App, jetty: Jetty): () => void {
+export function registerCorePlanks(app: App, jetty: Jetty): () => void {
 	const store = new AuthorityStore(app);
-	const cite = citeSlab(app, jetty);
+	const cite = citePlank(app, jetty);
 	const removers = [
 		registerMentionAction(app, jetty),
-		app.jetty.addSlab(authoritiesSlab(app, jetty, store, (s) => cite.prefill(s))),
-		app.jetty.addSlab(outlineSlab(app, jetty)),
-		app.jetty.addSlab(cite),
-		app.jetty.addSlab(troveSlab(app, jetty)),
-		app.jetty.addSlab(layoutSlab(app, jetty)),
-		// The way to add a footnote: the Cite slab, at its kinds of source, for the note being written.
+		app.jetty.addPlank(authoritiesPlank(app, jetty, store, (s) => cite.prefill(s))),
+		app.jetty.addPlank(outlinePlank(app, jetty)),
+		app.jetty.addPlank(cite),
+		app.jetty.addPlank(trovePlank(app, jetty)),
+		app.jetty.addPlank(layoutPlank(app, jetty)),
+		// The way to add a footnote: the Cite plank, at its kinds of source, for the note being written.
 		(() => {
 			app.commands.addCommand({
 				id: 'app:insert-footnote', name: 'Insert footnote', icon: 'superscript', section: 'Notes',

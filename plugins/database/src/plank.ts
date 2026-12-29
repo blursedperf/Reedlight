@@ -1,28 +1,28 @@
 /**
- * The Properties slab in the Jetty: every property the trove's notes use, by its kind; open one for the values it
+ * The Properties plank in the Jetty: every property the trove's notes use, by its kind; open one for the values it
  * has (with how many notes each), and a value for its notes (with their folders). Enter opens and closes a level
- * as in the Trove slab; → on a property makes a database of it.
+ * as in the Trove plank; → on a property makes a database of it.
  */
-import { type App, type JettySlab, type JettySlabUI, type OpenWhere, PROPERTY_TYPES, type TFile, formatPropertyDate } from '@ragstone/api';
+import { type App, type JettyPlank, type JettyPlankUI, type OpenWhere, PROPERTY_TYPES, type TFile, formatPropertyDate } from '@ragstone/api';
 import { isEmpty, text } from './expr';
 import { troveRows, propertyValues } from './rows';
 
 /** Values listed under a property before the rest are left to a database. */
 const MAX_VALUES = 60;
 
-export interface SlabState {
+export interface PlankState {
 	/** Open properties ("p:key") and values ("v:key\u0000value"). */
 	expanded: Set<string>;
 }
 
-export interface SlabHost {
+export interface PlankHost {
 	app: App;
 	/** A database of the notes with `key`, grouped by its values. */
 	databaseFor(key: string): Promise<void>;
 	open(file: TFile, where: OpenWhere): Promise<void>;
 }
 
-export function propertiesSlab(host: SlabHost, state: SlabState): JettySlab {
+export function propertiesPlank(host: PlankHost, state: PlankState): JettyPlank {
 	return {
 		id: 'properties',
 		title: 'Properties',
@@ -33,7 +33,7 @@ export function propertiesSlab(host: SlabHost, state: SlabState): JettySlab {
 	};
 }
 
-/** How a value reads in the slab: dates as people write them, a checkbox as Yes or No, a link as its note's name. */
+/** How a value reads in the plank: dates as people write them, a checkbox as Yes or No, a link as its note's name. */
 function valueLabel(v: unknown, type: string): string {
 	if (type === 'checkbox' || typeof v === 'boolean') return v === true || v === 'true' ? 'Yes' : 'No';
 	const s = text(v);
@@ -42,7 +42,7 @@ function valueLabel(v: unknown, type: string): string {
 	return link ? link[2] ?? link[1]!.slice(link[1]!.lastIndexOf('/') + 1) : s;
 }
 
-function render(host: SlabHost, state: SlabState, el: HTMLElement, ui: JettySlabUI): void {
+function render(host: PlankHost, state: PlankState, el: HTMLElement, ui: JettyPlankUI): void {
 	const { app } = host;
 	const props = app.metadataCache.getPropertyKeys();
 	if (!props.length) {

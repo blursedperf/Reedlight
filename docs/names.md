@@ -8,7 +8,8 @@ The one place that says what each thing is called. `CLAUDE.md` and `AGENTS.md` l
 old names: the owner is the only user and starts fresh (decided 2026-12-16), so a stored name (a folder, a file, a
 settings key, a command id, a file format, an app id) is renamed like any other.
 
-Reedlight became Ragstone, and planks became slabs, on 2026-12-29; the Jetty and troves kept their names. Every rename
+Reedlight became Ragstone on 2026-12-29; the Jetty, planks and troves kept their names. (Planks were called slabs for
+a day, in 3.0.0-beta.1, and were changed back on 2026-12-30.) Every rename
 before that is done ([`REFACTOR_PLAN.md`](../REFACTOR_PLAN.md), Phases 1 to 5). What is left outside the repo
 (registering the new ids with Apple, moving troves to the new iCloud folder, uninstalling the old apps) is listed in
 the plan's Phase 5.
@@ -26,9 +27,9 @@ listed there with its reason; a new one needs a reason too.
 | A folder of notes | trove | `trove` (`app.trove`, `troves.ts`, `TroveFS`, `--trove=`) | | homebase, pond | 4.4 | done (2.0.0's notes and the 2.0 website tell 1.x users) |
 | Its config folder | | `.ragstone/` | | `.reedlight/`, `.fen/`, `.obiterism/`, `.quire/` | 2.2, 4.6, 2026-12-29 | done |
 | The tray | Jetty | `jetty` (`Jetty`, `jetty/`, `jetty-*` CSS, `app:jetty*`) | | Docket | 4.1 | done |
-| Its sections | slab | `slab` (`JettySlab`, `registerJettySlab`, `slabs.json`) | | plank, panel | 4.2, 2026-12-29 | done |
+| Its sections | plank | `plank` (`JettyPlank`, `registerJettyPlank`, `planks.json`) | | slab, panel | 4.2, 2026-12-30 | done |
 | Top folders you mark | (removed 2026-12-18: folders are folders, in Trove › Files) | | | stash, topic (`stashes.json`, `core:stashes`, `STASH_LABELS`), subject, unit | 2.2, 4.3 | removed |
-| The tasks plugin | Tasks | `tasks` (`plugins/tasks`, slab `tasks:tasks`) | | Task Docket | 4.5 | done |
+| The tasks plugin | Tasks | `tasks` (`plugins/tasks`, plank `tasks:tasks`) | | Task Docket | 4.5 | done |
 | Locked notes | | `ragstone-locked`, `ragstone-encrypted v1`, AAD `ragstone-note-v1` | | `reedlight-*`, `fen-locked` and the earlier formats | 2.3, 4.6, 2026-12-29 | done |
 | Linux package and command | | `ragstone` | | `reedlight`, `fen`, `quire`, `docketeer`, `caselore`, `obiterism` | 2.6, 5.2, 2026-12-29 | done (no replaces list: uninstall `fen` by hand) |
 | Desktop app id | | `io.github.blursedperf.ragstone` | | `io.github.blursedperf.reedlight`, `io.github.blursedperf.fen` | 5.3, 2026-12-29 | done (Windows: uninstall the old app first) |

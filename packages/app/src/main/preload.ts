@@ -64,7 +64,7 @@ const bridge = {
 		setConfig: (patch: Record<string, unknown>) => call('app:setConfig', patch),
 		onConfigChanged: (cb: () => void) => { ipcRenderer.on('app:config-changed', () => cb()); },
 		recentVaults: () => call('app:recent'),
-		chooseVault: (create?: boolean, layout?: 'legal' | 'generic' | { slabs: string; folders?: string[] }) => call('app:chooseVault', !!create, layout ?? 'generic'),
+		chooseVault: (create?: boolean, layout?: 'legal' | 'generic' | { planks: string; folders?: string[] }) => call('app:chooseVault', !!create, layout ?? 'generic'),
 		openVault: (p: string) => call('app:openVault', p),
 		refreshVault: (p?: string) => call('app:refreshVault', p),
 		forgetVault: (p: string) => call('app:forgetVault', p),

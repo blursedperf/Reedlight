@@ -12,10 +12,10 @@ The High Court rejected terra nullius.[^1] It was applied again later.[^2]
 ## Inserting a footnote
 
 Press **Super+Alt+F** (⌥⌘F on a Mac), or run **Insert footnote**, with the cursor where the footnote belongs. The
-Jetty opens on its **Cite** slab, at the kinds of source: a reported case, a case by its medium neutral citation,
+Jetty opens on its **Cite** plank, at the kinds of source: a reported case, a case by its medium neutral citation,
 legislation, a journal article, a book, a government, Productivity Commission or law reform report, a web page or a
 treaty. Choose one, fill in its fields and press **Enter**: the citation goes in as a footnote at the cursor, in its
-AGLC4 form. The slab works out whether it should be the full citation, *Ibid* or a later reference with "(n X)" from
+AGLC4 form. The plank works out whether it should be the full citation, *Ibid* or a later reference with "(n X)" from
 the footnotes already in the note, and shows you which before it goes in. The source is listed in the trove's
 *Authorities*, and the citation is copied too, ready to paste into a word processor.
 

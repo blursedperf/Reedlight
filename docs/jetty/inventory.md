@@ -96,42 +96,42 @@ suggestions; Enter/Escape footnote return (AGLC4).
   hotkeys), `registerView`, `addRibbonIcon`, `addStatusBarItem`, `addSettingTab`, `registerEditorExtension`,
   `registerEditorSuggest`, `registerMarkdownPostProcessor`, `registerPalette`, events (`file-menu`,
   `editor-menu`, `active-leaf-change`, `file-open`, `editor-change`, `editor-cursor`…). Everything registered is
-  undone on unload (`Component`). No `registerJettySlab`, `registerSearchProvider` or `registerResultAction` yet.
+  undone on unload (`Component`). No `registerJettyPlank`, `registerSearchProvider` or `registerResultAction` yet.
 
 ## 6. Parity table
 
 | Existing feature | Where it lives now | New home | Planned improvement |
 |---|---|---|---|
-| File tree, open, new note/folder | Files sidebar | **Stashes** slab (Mod+3) + commands | Stashes → topics → notes; recent and pinned; all from the keyboard |
-| Rename, move, copy, delete, show in folder | Files context menu, commands | Stashes slab actions (→ / Mod+.) + `core.note.*` commands | Same actions on any search result |
-| Drag to move, drag into editor to link | Files sidebar | Stashes slab "move to…" action; Shift+Enter "insert link" | Keyboard equivalent for both |
+| File tree, open, new note/folder | Files sidebar | **Stashes** plank (Mod+3) + commands | Stashes → topics → notes; recent and pinned; all from the keyboard |
+| Rename, move, copy, delete, show in folder | Files context menu, commands | Stashes plank actions (→ / Mod+.) + `core.note.*` commands | Same actions on any search result |
+| Drag to move, drag into editor to link | Files sidebar | Stashes plank "move to…" action; Shift+Enter "insert link" | Keyboard equivalent for both |
 | Plugin file actions (version history, export, import Word) | `file-menu` event in Files | Result actions (`registerResultAction`) | Available from search results, not only the tree |
 | Full-text search | Search sidebar | Jetty input (no prefix) | Indexed, ranked, grouped by type; locked notes excluded |
-| Tags | Tags sidebar | `#` prefix and Stashes slab | Combined with stashes and topics |
+| Tags | Tags sidebar | `#` prefix and Stashes plank | Combined with stashes and topics |
 | Backlinks, unlinked mentions | Right sidebar | Result actions on a note ("Show links to…") + Stashes/Authorities | Also "every note citing this authority" |
-| Outgoing links | Right sidebar | Result action; Outline slab section | — |
-| Outline | Right sidebar | **Outline** slab (Mod+2) and `/` prefix | Move sections, promote/demote; case-brief fields |
-| Page preview | AGLC4 view (right) | **Cite** slab (Mod+4) action or a pane (it is a view, so it can tile) | Open in a split from the Jetty |
-| Version history | AGLC4 view (right) | Vault slab (Mod+5) section or a pane | Reachable from the keyboard |
-| AGLC4 problems list, fixes | Status bar + command | **Cite** slab | Inline in the slab |
-| Cite a kind of source, next element | AGLC4 commands + editor | **Cite** slab | Builder UI; formatter module per edition |
-| Bibliography, export Word/HTML | AGLC4 commands | Cite slab + Vault slab (export with confirm/redact) | Confirmation; redaction option |
+| Outgoing links | Right sidebar | Result action; Outline plank section | — |
+| Outline | Right sidebar | **Outline** plank (Mod+2) and `/` prefix | Move sections, promote/demote; case-brief fields |
+| Page preview | AGLC4 view (right) | **Cite** plank (Mod+4) action or a pane (it is a view, so it can tile) | Open in a split from the Jetty |
+| Version history | AGLC4 view (right) | Vault plank (Mod+5) section or a pane | Reachable from the keyboard |
+| AGLC4 problems list, fixes | Status bar + command | **Cite** plank | Inline in the plank |
+| Cite a kind of source, next element | AGLC4 commands + editor | **Cite** plank | Builder UI; formatter module per edition |
+| Bibliography, export Word/HTML | AGLC4 commands | Cite plank + Vault plank (export with confirm/redact) | Confirmation; redaction option |
 | Command palette | Modal (Mod+P) | `>` prefix | Shortcuts shown; context-aware |
 | Quick switcher | Modal (Mod+O) | Jetty input (no prefix) | Ranked by recency/frequency |
 | Settings search | Settings dialog | Settings search provider | Settings reachable from the Jetty |
 | Ribbon buttons | Left strip | Commands (and the Jetty handle) | Ribbon removed in Phase 6 |
 | Toggle sidebars | Commands, status bar | Retired with the sidebars | — |
-| Splits, tabs | Tab strip, context menu, 2 commands | **Layout** slab (Mod+6) + tiling commands | Focus/move/resize/zoom/equalise from the keyboard; presets; reopen closed tab |
-| Open another trove | Ribbon, command | Vault slab + command | — |
+| Splits, tabs | Tab strip, context menu, 2 commands | **Layout** plank (Mod+6) + tiling commands | Focus/move/resize/zoom/equalise from the keyboard; presets; reopen closed tab |
+| Open another trove | Ribbon, command | Vault plank + command | — |
 | Status bar | Bottom | Stays (not a sidebar) | Unchanged |
-| — (new) | — | **Authorities** slab (Mod+1) | Cases, legislation, secondary sources in the note; every note citing one |
-| — (new) | — | **Vault** slab: lock status, lock/unlock, encryption | Needs locking and encryption, which do not exist yet |
+| — (new) | — | **Authorities** plank (Mod+1) | Cases, legislation, secondary sources in the note; every note citing one |
+| — (new) | — | **Vault** plank: lock status, lock/unlock, encryption | Needs locking and encryption, which do not exist yet |
 
 ## 7. Findings that affect the plan
 
 1. **Shortcut clash:** Mod+K is "Insert internal link" today. The plan wants Mod+K for the Jetty.
 2. **No locking or encryption exists.** The plan's security rules (locked notes hidden from search,
-   Authorities and previews; encrypted index) and the Vault slab need a design first: what is encrypted
+   Authorities and previews; encrypted index) and the Vault plank need a design first: what is encrypted
    (single notes, folders, the whole trove), key handling, and what "locked" means for files on disk that
    other apps can read. This is the largest piece of new work and should be its own phase.
 3. **Logs contain file paths** in two places: `metadata.ts:188` (indexing errors) and `themes/manager.ts:192`
@@ -153,8 +153,8 @@ suggestions; Enter/Escape footnote return (AGLC4).
 9. **The command interface is Obsidian-shaped** (`callback`/`checkCallback`/`editorCallback`). The plan's
    registry fields (`when`, `run`, `section`, `requiresUnlocked`, `confirm`, `source`) can be added on top
    without breaking plugins (see decisions.md).
-10. **"Vault" vs "trove":** the app calls the folder a trove; the plan's Vault slab would be the
-    Trove slab (or the plan keeps "Vault" for the lock/encryption slab only — question below).
+10. **"Vault" vs "trove":** the app calls the folder a trove; the plan's Vault plank would be the
+    Trove plank (or the plan keeps "Vault" for the lock/encryption plank only — question below).
 
 ## 8. Open questions for Checkpoint 0
 
@@ -165,14 +165,14 @@ From the plan:
    folders for stashes/topics, since notes already live in folders and it maps cleanly to clients/matters
    later, with a frontmatter override.)
 4. Is the **"Classic sidebars"** fallback needed? (Only you use Ragstone so far.)
-5. Which slabs may plugins add, and may plugins search locked content once unlocked?
+5. Which planks may plugins add, and may plugins search locked content once unlocked?
 
 Raised by the inventory:
 6. **Locking and encryption**: scope (note, folder, whole trove), passphrase only or OS keychain, and
-   whether to schedule it as its own phase before the Vault slab.
+   whether to schedule it as its own phase before the Vault plank.
 7. **Where Authorities and Cite live**: in core (always there) or provided by the AGLC4 plugin through
-   `registerJettySlab` (keeps the core general for the later lawyers' app; Cite already lives in the plugin)?
-8. **Naming**: "Vault" slab, or "Trove" to match the rest of the app?
+   `registerJettyPlank` (keeps the core general for the later lawyers' app; Cite already lives in the plugin)?
+8. **Naming**: "Vault" plank, or "Trove" to match the rest of the app?
 9. **macOS signing**: still pending your Apple Developer account (separate from this plan).
 
 ## 9. Parity status at Checkpoint 4
@@ -189,20 +189,20 @@ Every row of the parity table (§6), and where it is now reachable from the Jett
 | Full-text search | ✓ | Jetty input: "In notes" group, matched words marked (Phase 3) |
 | Tags | ✓ | `#` prefix (tags and folders); Enter opens the tag search |
 | Backlinks, unlinked mentions | ✓ | → "Notes linking here" lists each linking line; → "Mentions (not linked)" lists each mention, and → on one turns it into a link (after Checkpoint 4) |
-| Outgoing links | ✓ | → "Links from this note"; Outline slab "Links" row; unresolved links create the note on Enter |
+| Outgoing links | ✓ | → "Links from this note"; Outline plank "Links" row; unresolved links create the note on Enter |
 | Outline | ✓ | Outline (Mod+2): jump, Alt+↑/↓ move section, Alt+←/→ promote/demote, case-brief fields (add missing) |
-| Page preview | ✓ | Cite slab → "Page preview"; opens as a normal tab (Phase 6), Mod+Alt+Shift+→ puts it beside the note |
-| Version history | ✓ | Trove slab → "Version history of this note"; → on a note (plugin action) |
-| AGLC4 problems list, fixes | ✓ | Cite slab → "List citation problems", "Fix all fixable problems", "Tidy footnotes" |
-| Cite a kind of source, next element | ✓ | Cite slab: builder for cases (reported, MNC), legislation, articles, books, government, Productivity Commission and law reform reports, web pages and treaties; full / Ibid / (n X) chosen automatically. The plugin's as-you-type suggestions stay via "Insert a footnote" |
-| Bibliography, export Word/HTML | ✓ | Cite slab → "Insert a bibliography"; plugin exports via → on a note; Trove → "Export…" (Markdown/HTML, confirm, redaction) |
+| Page preview | ✓ | Cite plank → "Page preview"; opens as a normal tab (Phase 6), Mod+Alt+Shift+→ puts it beside the note |
+| Version history | ✓ | Trove plank → "Version history of this note"; → on a note (plugin action) |
+| AGLC4 problems list, fixes | ✓ | Cite plank → "List citation problems", "Fix all fixable problems", "Tidy footnotes" |
+| Cite a kind of source, next element | ✓ | Cite plank: builder for cases (reported, MNC), legislation, articles, books, government, Productivity Commission and law reform reports, web pages and treaties; full / Ibid / (n X) chosen automatically. The plugin's as-you-type suggestions stay via "Insert a footnote" |
+| Bibliography, export Word/HTML | ✓ | Cite plank → "Insert a bibliography"; plugin exports via → on a note; Trove → "Export…" (Markdown/HTML, confirm, redaction) |
 | Command palette | ✓ | `>` prefix, shortcuts shown (Phase 2) |
 | Quick switcher | ✓ | Jetty input, ranked by use (Phase 3) |
 | Settings search | ✓ | "Settings" group in the Jetty (Phase 3) |
 | Ribbon buttons | ✓ | Every ribbon button is a command (`>`), plugins' too; the ribbon is gone (Phase 6) |
 | Toggle sidebars | ✓ | Gone with the sidebars (Phase 6); the status bar button opens the Jetty |
 | Splits, tabs | ✓ | Tiling commands (Mod+\, Mod+Alt+arrows, move, resize, equalise, zoom, reopen closed tab: Phase 5); Layout (Mod+6): presets, saved layouts, open panes |
-| Open another trove | ✓ | Trove slab; command |
+| Open another trove | ✓ | Trove plank; command |
 | Status bar | ✓ | Unchanged (not a sidebar) |
 | Authorities (new) | ✓ | Authorities (Mod+1): cases, legislation (with sections), secondary sources; counts; Enter → next place; → every note citing it, cite it, confirm, merge; jurisdiction filter; `@` prefix |
 | Trove / lock (new) | → Locking phase | Trove (Mod+5) shows "Not locked"; locking and encryption are their own phase (decision 10) |

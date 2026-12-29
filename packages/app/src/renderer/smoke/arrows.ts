@@ -1,6 +1,6 @@
 /**
- * Smoke helpers: whether the arrow keys reach every control of a view or slab. They move by where things are drawn
- * (`nearestInDirection`, as `moveByArrows` and the slabs do), so from a start control this walks every arrow from
+ * Smoke helpers: whether the arrow keys reach every control of a view or plank. They move by where things are drawn
+ * (`nearestInDirection`, as `moveByArrows` and the planks do), so from a start control this walks every arrow from
  * every control reached and lists what was never reached.
  */
 import { type ArrowKey, nearestInDirection } from '@ragstone/api';
@@ -14,8 +14,8 @@ export function viewStops(scope: HTMLElement): HTMLElement[] {
 		&& el.getClientRects().length > 0 && !el.closest('[inert], [aria-hidden="true"]'));
 }
 
-/** A slab's items that are drawn (as the Jetty's arrows take them). */
-export function slabStops(body: HTMLElement): HTMLElement[] {
+/** A plank's items that are drawn (as the Jetty's arrows take them). */
+export function plankStops(body: HTMLElement): HTMLElement[] {
 	return Array.from(body.querySelectorAll<HTMLElement>('[data-jetty-item]')).filter((el) => el.getClientRects().length > 0);
 }
 

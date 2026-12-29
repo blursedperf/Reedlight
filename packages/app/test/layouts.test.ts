@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { applyTroveLayout, hasTroveConfigDir, openWelcomeAtStart, writeGenericPlugins, writeWelcomeNote } from '../src/main/trove-layout';
 import { welcomeLayoutFile, welcomeNote } from '../src/renderer/welcome-note';
-import { type SlabsConfig, describeTemplate, genericSlabs, parseSlabsConfig, parseTemplates, safeFolders, templateFolders, withTemplate } from '../src/renderer/jetty/slabs-model';
+import { type PlanksConfig, describeTemplate, genericPlanks, parsePlanksConfig, parseTemplates, safeFolders, templateFolders, withTemplate } from '../src/renderer/jetty/planks-model';
 import { moveTarget } from '../src/renderer/jetty/drag-paths';
 
 const tmp = mkdtempSync(join(tmpdir(), 'ragstone-layout-'));
@@ -12,25 +12,25 @@ afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
 describe('trove layouts', () => {
 	it('Generic: Trove, Daily, Tasks, Properties and Layout, the rest hidden; it reads back as written', () => {
-		const g = genericSlabs();
+		const g = genericPlanks();
 		expect(g.order).toEqual(['core:trove', 'daily-planner:daily', 'tasks:tasks', 'database:properties', 'core:layout']);
 		expect(g.hidden.sort()).toEqual(['core:authorities', 'core:cite', 'core:outline']);
-		expect(parseSlabsConfig(JSON.stringify(g))).toEqual(g);
+		expect(parsePlanksConfig(JSON.stringify(g))).toEqual(g);
 	});
 	it('an order chosen by hand is kept', () => {
-		const mine = { ...genericSlabs(), order: ['core:layout', 'custom:files-and-folders', 'core:trove'] };
-		expect(parseSlabsConfig(JSON.stringify(mine)).order).toEqual(['core:layout', 'custom:files-and-folders', 'core:trove']);
+		const mine = { ...genericPlanks(), order: ['core:layout', 'custom:files-and-folders', 'core:trove'] };
+		expect(parsePlanksConfig(JSON.stringify(mine)).order).toEqual(['core:layout', 'custom:files-and-folders', 'core:trove']);
 	});
-	it('writes the Generic slabs into a new trove, never over slabs already there; Legal writes nothing', async () => {
+	it('writes the Generic planks into a new trove, never over planks already there; Legal writes nothing', async () => {
 		const generic = join(tmp, 'generic');
 		mkdirSync(generic);
 		expect(await applyTroveLayout(generic, 'generic')).toBe(true);
-		expect(parseSlabsConfig(readFileSync(join(generic, '.ragstone', 'slabs.json'), 'utf8'))).toEqual(genericSlabs());
+		expect(parsePlanksConfig(readFileSync(join(generic, '.ragstone', 'planks.json'), 'utf8'))).toEqual(genericPlanks());
 		const own = join(tmp, 'own');
 		mkdirSync(join(own, '.ragstone'), { recursive: true });
-		writeFileSync(join(own, '.ragstone', 'slabs.json'), '{"hidden":["core:cite"]}');
+		writeFileSync(join(own, '.ragstone', 'planks.json'), '{"hidden":["core:cite"]}');
 		expect(await applyTroveLayout(own, 'generic')).toBe(false);
-		expect(readFileSync(join(own, '.ragstone', 'slabs.json'), 'utf8')).toBe('{"hidden":["core:cite"]}');
+		expect(readFileSync(join(own, '.ragstone', 'planks.json'), 'utf8')).toBe('{"hidden":["core:cite"]}');
 		const legal = join(tmp, 'legal');
 		mkdirSync(legal);
 		expect(await applyTroveLayout(legal, 'legal')).toBe(false);
@@ -40,8 +40,8 @@ describe('trove layouts', () => {
 	});
 });
 
-const week: SlabsConfig = {
-	slabs: [
+const week: PlanksConfig = {
+	planks: [
 		{ id: 'week', title: 'My week', elements: [{ type: 'files', folder: 'Torts/Cases' }, { type: 'notes', rule: { kind: 'folder', folder: 'Contracts' } }, { type: 'notes', rule: { kind: 'tag', tag: 'week' } }] },
 		{ id: 'all', title: 'Everything', elements: [{ type: 'files', folder: '' }, { type: 'files', folder: 'Torts/Cases' }] },
 	],
@@ -95,38 +95,38 @@ describe('a new Generic trove', () => {
 
 describe('trove templates', () => {
 	it('reads the setting, leaving out what it does not understand and later names that repeat', () => {
-		const list = parseTemplates([{ name: ' Semester ', slabs: week }, { name: 'semester', slabs: {} }, { name: '' }, null, 'x', { name: 'Bare' }]);
+		const list = parseTemplates([{ name: ' Semester ', planks: week }, { name: 'semester', planks: {} }, { name: '' }, null, 'x', { name: 'Bare' }]);
 		expect(list.map((t) => t.name)).toEqual(['Semester', 'Bare']);
-		expect(list[0]!.slabs).toEqual(week);
-		expect(list[1]!.slabs).toEqual({ slabs: [], order: [], hidden: [] });
+		expect(list[0]!.planks).toEqual(week);
+		expect(list[1]!.planks).toEqual({ planks: [], order: [], hidden: [] });
 		expect(parseTemplates(undefined)).toEqual([]);
 	});
 	it('replaces a template of the same name where it was, or adds one at the end', () => {
-		const a = { name: 'A', slabs: genericSlabs() };
-		const b = { name: 'B', slabs: week };
-		expect(withTemplate([a, b], { name: 'a', slabs: week }).map((t) => [t.name, t.slabs === week])).toEqual([['a', true], ['B', true]]);
+		const a = { name: 'A', planks: genericPlanks() };
+		const b = { name: 'B', planks: week };
+		expect(withTemplate([a, b], { name: 'a', planks: week }).map((t) => [t.name, t.planks === week])).toEqual([['a', true], ['B', true]]);
 		expect(withTemplate([a], b).map((t) => t.name)).toEqual(['A', 'B']);
 	});
-	it("makes the folders its slabs show, once each, and only safe ones", () => {
+	it("makes the folders its planks show, once each, and only safe ones", () => {
 		expect(templateFolders(week)).toEqual(['Torts/Cases', 'Contracts']);
-		expect(templateFolders(genericSlabs())).toEqual([]);
+		expect(templateFolders(genericPlanks())).toEqual([]);
 		expect(safeFolders(['Torts', '/abs', '../up', 'a/../b', '.ragstone', 'a/.hidden', 'C:\\x', 'a\\b', ' ', 'Torts', 'Week/', 3])).toEqual(['Torts', 'Week']);
 	});
 	it('says what a template holds', () => {
-		expect(describeTemplate({ name: 'S', slabs: week })).toBe('Your slabs: My week, Everything · 2 hidden · makes 2 folders');
-		expect(describeTemplate({ name: 'L', slabs: { slabs: [], order: [], hidden: [] } })).toBe('The built-in slabs');
+		expect(describeTemplate({ name: 'S', planks: week })).toBe('Your planks: My week, Everything · 2 hidden · makes 2 folders');
+		expect(describeTemplate({ name: 'L', planks: { planks: [], order: [], hidden: [] } })).toBe('The built-in planks');
 	});
-	it("writes a template's slabs and folders into a new trove, never over slabs already there", async () => {
+	it("writes a template's planks and folders into a new trove, never over planks already there", async () => {
 		const dir = join(tmp, 'template');
 		mkdirSync(dir);
-		expect(await applyTroveLayout(dir, { slabs: JSON.stringify({ ...week, extra: 1 }), folders: ['Torts/Cases', 'Contracts', '../outside', '.ragstone/x'] })).toBe(true);
-		expect(parseSlabsConfig(readFileSync(join(dir, '.ragstone', 'slabs.json'), 'utf8'))).toEqual(week);
+		expect(await applyTroveLayout(dir, { planks: JSON.stringify({ ...week, extra: 1 }), folders: ['Torts/Cases', 'Contracts', '../outside', '.ragstone/x'] })).toBe(true);
+		expect(parsePlanksConfig(readFileSync(join(dir, '.ragstone', 'planks.json'), 'utf8'))).toEqual(week);
 		expect(existsSync(join(dir, 'Torts', 'Cases')) && existsSync(join(dir, 'Contracts'))).toBe(true);
 		expect(existsSync(join(tmp, 'outside')) || existsSync(join(dir, '.ragstone', 'x'))).toBe(false);
 		const own = join(tmp, 'own-template');
 		mkdirSync(join(own, '.ragstone'), { recursive: true });
-		writeFileSync(join(own, '.ragstone', 'slabs.json'), '{}');
-		expect(await applyTroveLayout(own, { slabs: JSON.stringify(week), folders: ['Torts'] })).toBe(false);
+		writeFileSync(join(own, '.ragstone', 'planks.json'), '{}');
+		expect(await applyTroveLayout(own, { planks: JSON.stringify(week), folders: ['Torts'] })).toBe(false);
 		expect(existsSync(join(own, 'Torts'))).toBe(false);
 		expect(await applyTroveLayout(join(tmp, 'none'), null as never)).toBe(false);
 	});

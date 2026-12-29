@@ -17,7 +17,7 @@ export interface JettyParts {
 	closeBtn: HTMLElement;
 	tabsEl: HTMLElement;
 	resultsEl: HTMLElement;
-	slabEl: HTMLElement;
+	plankEl: HTMLElement;
 	resizeEl: HTMLElement;
 	liveEl: HTMLElement;
 	handleBtn: HTMLElement;
@@ -39,8 +39,8 @@ export function buildJetty(): JettyParts {
 	const railTop = railEl.createDiv({ cls: 'jetty-sidebar-rail-top' });
 	const railBtn = railTop.createEl('button', { cls: 'clickable-icon jetty-sidebar-rail-btn', attr: { type: 'button', 'aria-label': 'Expand Jetty sidebar', title: 'Expand Jetty sidebar' } });
 	setIcon(railBtn, 'panel-left');
-	// Below it, a button for each slab: one opens the sidebar at its slab.
-	const railTabsEl = railEl.createDiv({ cls: 'jetty-sidebar-rail-tabs', attr: { role: 'toolbar', 'aria-label': 'Slabs', 'aria-orientation': 'vertical' } });
+	// Below it, a button for each plank: one opens the sidebar at its plank.
+	const railTabsEl = railEl.createDiv({ cls: 'jetty-sidebar-rail-tabs', attr: { role: 'toolbar', 'aria-label': 'Planks', 'aria-orientation': 'vertical' } });
 
 	const el = createDiv({ cls: 'jetty', attr: { role: 'dialog', 'aria-label': 'Jetty', hidden: '' } });
 	const head = el.createDiv({ cls: 'jetty-head' });
@@ -58,11 +58,11 @@ export function buildJetty(): JettyParts {
 	const closeBtn = headControls.createEl('button', { cls: 'clickable-icon jetty-close', attr: { type: 'button', 'aria-label': 'Close the Jetty (Esc)' } });
 	setIcon(closeBtn, 'x');
 
-	const tabsEl = el.createDiv({ cls: 'jetty-tabs', attr: { role: 'tablist', 'aria-label': 'Slabs' } });
+	const tabsEl = el.createDiv({ cls: 'jetty-tabs', attr: { role: 'tablist', 'aria-label': 'Planks' } });
 	const body = el.createDiv({ cls: 'jetty-body' });
 	const resultsEl = body.createDiv({ cls: 'jetty-results', attr: { id: 'jetty-results', role: 'listbox', 'aria-label': 'Results', tabindex: '-1', hidden: '' } });
-	const slabEl = body.createDiv({ cls: 'jetty-slab', attr: { role: 'tabpanel', tabindex: '-1' } });
+	const plankEl = body.createDiv({ cls: 'jetty-plank', attr: { role: 'tabpanel', tabindex: '-1' } });
 	const resizeEl = el.createDiv({ cls: 'jetty-resize', attr: { role: 'separator', tabindex: '0', 'aria-orientation': 'horizontal', 'aria-label': 'Jetty height', 'aria-valuemin': '20', 'aria-valuemax': '80' } });
 	const liveEl = el.createDiv({ cls: 'sr-only', attr: { 'aria-live': 'polite', role: 'status' } });
-	return { containerEl, handleEl, handleIconEl, railEl, railBtn, railTabsEl, el, prefixEl, inputEl, dockBtn, modeBtn, closeBtn, tabsEl, resultsEl, slabEl, resizeEl, liveEl, handleBtn, handleKeyEl };
+	return { containerEl, handleEl, handleIconEl, railEl, railBtn, railTabsEl, el, prefixEl, inputEl, dockBtn, modeBtn, closeBtn, tabsEl, resultsEl, plankEl, resizeEl, liveEl, handleBtn, handleKeyEl };
 }

@@ -115,7 +115,7 @@ export interface HostRefreshResult {
 }
 
 /** How a new trove's Jetty starts (see HostBridge.app.chooseVault). */
-export type NewTroveLayout = 'legal' | 'generic' | { slabs: string; folders?: string[] };
+export type NewTroveLayout = 'legal' | 'generic' | { planks: string; folders?: string[] };
 
 export interface HostBridge {
 	platform: string;
@@ -157,8 +157,8 @@ export interface HostBridge {
 		openExample?(): Promise<string>;
 		/**
 		 * Ask for a folder and open it as a trove (as openVault does). Creating one, `layout` is how its Jetty
-		 * starts: 'legal' (the slabs as they come), 'generic' (Files and Folders, Trove, Layout), or a saved
-		 * template: `slabs`, the text of its `.ragstone/slabs.json`, and `folders` to make (trove paths).
+		 * starts: 'legal' (the planks as they come), 'generic' (Files and Folders, Trove, Layout), or a saved
+		 * template: `planks`, the text of its `.ragstone/planks.json`, and `folders` to make (trove paths).
 		 */
 		chooseVault(create?: boolean, layout?: NewTroveLayout): Promise<boolean>;
 		/**

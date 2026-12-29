@@ -1,6 +1,6 @@
 # The Jetty
 
-The Jetty is the way out to everything in Ragstone: one tray of search, commands and slabs that comes down from the top
+The Jetty is the way out to everything in Ragstone: one tray of search, commands and planks that comes down from the top
 of the window, as wide as a line of your note (or docks as a collapsible, resizable left or right sidebar). Press
 **⌘J**, do what you came for, press **Esc**, and you are back in your note with the cursor where you left it.
 
@@ -18,17 +18,17 @@ when a row has more to say, hovering it shows a tooltip.
 | **⌥⌘↓ / ⌥⌘↑** | Make it taller or shorter (or drag its lower edge) |
 | **Esc** | Back one step: actions, then results, then clear the search, then close |
 
-Where it opens depends on where you are: it opens on the slab you used last (and in the Legal layout, with the cursor on a citation or footnote, it can open on Authorities or Cite). Its mode, height, width and last slab are remembered.
+Where it opens depends on where you are: it opens on the plank you used last (and in the Legal layout, with the cursor on a citation or footnote, it can open on Authorities or Cite). Its mode, height, width and last plank are remembered.
 
-Pinned, **Esc** gives the keyboard back to your note but leaves the Jetty in view, so a slab (the outline, say)
+Pinned, **Esc** gives the keyboard back to your note but leaves the Jetty in view, so a plank (the outline, say)
 can stay beside your writing. **⌘J** takes the keyboard again.
 
 Pinnable sidebars and position: click the layout chooser in the Jetty bar (or **Settings → Appearance → Jetty**)
 to move the Jetty between the **top tray**, **left sidebar**, or **right sidebar** (drag the sidebar edge to resize,
-and drag slab tabs to reorder them). Folded away, the sidebar leaves a narrow strip at the window's edge with a
-button for each slab: click one to open the sidebar at that slab. From the keyboard, ↑ from a tab (from **New tab** in
-looseleaf tabs), or ← past the first tab or spine beside it (→ for a right sidebar), goes to the strip; ↑ and ↓ move along it, Enter opens a slab, and → (←) goes back to your notes. When the Jetty is at the top, drag any slab tab to the left or right edge of
-the window to pin that slab as its own collapsible sidebar beside your notes.
+and drag plank tabs to reorder them). Folded away, the sidebar leaves a narrow strip at the window's edge with a
+button for each plank: click one to open the sidebar at that plank. From the keyboard, ↑ from a tab (from **New tab** in
+looseleaf tabs), or ← past the first tab or spine beside it (→ for a right sidebar), goes to the strip; ↑ and ↓ move along it, Enter opens a plank, and → (←) goes back to your notes. When the Jetty is at the top, drag any plank tab to the left or right edge of
+the window to pin that plank as its own collapsible sidebar beside your notes.
 
 At the top, the Jetty comes down 70% of the window's height and as wide as a line of a note, centred over your work.
 For more room, choose **Window width** in the same layout chooser (or **Settings → Appearance → Jetty → Width**, or
@@ -54,7 +54,7 @@ best few, with **Show all**.
 | **⌘Enter** / **⌥Enter** | Open to the right / below |
 | **Shift+Enter** | Insert a link to it at your cursor |
 | **→** or **⌘.** | Its actions |
-| **Tab / Shift+Tab** | Between the search box, the results or slab, and the slab tabs |
+| **Tab / Shift+Tab** | Between the search box, the results or plank, and the plank tabs |
 
 ### Prefixes
 
@@ -77,34 +77,34 @@ next place, every note citing it, and citing it again; a task offers checking it
 
 **←** or **Esc** comes back.
 
-## Slabs
+## Planks
 
-The tabs under the search box are slabs. New troves start with **Generic** slabs (**Trove**, **Daily**, **Tasks**, **Properties** and **Layout**); **Trove** comes first in every layout. Any other built-in or plugin slab can be shown with **Arrange slabs**. **⌘1** to **⌘9** jump to one; with nothing typed, **←** and **→** step
-through them. Inside a slab, **↑ ↓** move and **Enter** acts, as with results.
+The tabs under the search box are planks. New troves start with **Generic** planks (**Trove**, **Daily**, **Tasks**, **Properties** and **Layout**); **Trove** comes first in every layout. Any other built-in or plugin plank can be shown with **Arrange planks**. **⌘1** to **⌘9** jump to one; with nothing typed, **←** and **→** step
+through them. Inside a plank, **↑ ↓** move and **Enter** acts, as with results.
 
-| Slab | What it holds |
+| Plank | What it holds |
 |---|---|
-| **Trove** | Pinned notes, recent ones (folded), then the whole trove as a tree of files and folders; its name opens the trove menu. See [Troves](./troves#the-trove-slab). |
+| **Trove** | Pinned notes, recent ones (folded), then the whole trove as a tree of files and folders; its name opens the trove menu. See [Troves](./troves#the-trove-plank). |
 | **Layout** | Ready-made and saved pane layouts. See [Panes](./panes). |
 | **Outline** | The note's headings. Enter jumps to one; **⌥↑ ↓** moves a section, **⌥← →** changes its level. (Hidden by default in Generic; show it anytime.) |
 | **Tasks** | Every checkbox task in the trove, by when it is due (Tasks plugin, on in new troves). See [Tasks](./tasks). |
 | **Flashcards** | The focus timer and your flashcard decks (optional Pomodoro Flashcards plugin). See [Study](./study). |
-| **Properties** | Every property your notes use, by kind; open one for its values, a value for its notes (Database plugin, on in new troves). See [Databases](./database#the-properties-slab). |
-| **Authorities** | Optional legal slab: cases, legislation and secondary sources cited in the note. See [AGLC4](./aglc4). |
-| **Cite** | Optional legal slab, and where **Insert footnote** (⌥⌘F) goes: build an AGLC4 citation from a form, insert it as a footnote and copy it formatted; each source is listed in *Authorities.md*. |
+| **Properties** | Every property your notes use, by kind; open one for its values, a value for its notes (Database plugin, on in new troves). See [Databases](./database#the-properties-plank). |
+| **Authorities** | Optional legal plank: cases, legislation and secondary sources cited in the note. See [AGLC4](./aglc4). |
+| **Cite** | Optional legal plank, and where **Insert footnote** (⌥⌘F) goes: build an AGLC4 citation from a form, insert it as a footnote and copy it formatted; each source is listed in *Authorities.md*. |
 
-### Your own slabs
+### Your own planks
 
-Slabs can be hidden, put in another order, and made from scratch. Run **Arrange slabs** (also in the
-Trove slab) to show or hide each one and move it earlier or later. **New slab…** makes a slab of your
+Planks can be hidden, put in another order, and made from scratch. Run **Arrange planks** (also in the
+Trove plank) to show or hide each one and move it earlier or later. **New plank…** makes a plank of your
 own from any mix of:
 
 - **Commands**: the ones you use most, each with its key;
 - **A file tree**: a folder and everything in it;
 - **A note list**: notes in a folder, with a tag, recent, pinned, or matching a search;
-- **A built-in section**: what another slab shows, such as the Outline.
+- **A built-in section**: what another plank shows, such as the Outline.
 
-Everything is chosen from lists, so it all works from the keyboard. With a mouse you can drag tabs, slabs and
+Everything is chosen from lists, so it all works from the keyboard. With a mouse you can drag tabs, planks and
 elements into a new order instead.
 
 ## Drag and drop

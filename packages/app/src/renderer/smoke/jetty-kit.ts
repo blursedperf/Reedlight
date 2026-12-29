@@ -10,8 +10,8 @@ export const type = async (text: string) => { input().value = text; input().disp
 export const titles = () => [...document.querySelectorAll('.jetty-option-title')].map((e) => e.textContent);
 // A row's full name: its label when the title leans on its indent ("New note" in Torts is "New note in Torts").
 export const rowName = (x: Element) => x.getAttribute('aria-label') ?? x.querySelector('.jetty-option-title')?.textContent ?? '';
-export const rowsText = () => [...document.querySelectorAll('.jetty-slab .jetty-item')].map(rowName);
-export const focusRow = (title: string) => { const r = [...document.querySelectorAll<HTMLElement>('.jetty-slab .jetty-item')].find((x) => rowName(x) === title || x.querySelector('.jetty-option-title')?.textContent === title); r?.focus(); return r; };
+export const rowsText = () => [...document.querySelectorAll('.jetty-plank .jetty-item')].map(rowName);
+export const focusRow = (title: string) => { const r = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((x) => rowName(x) === title || x.querySelector('.jetty-option-title')?.textContent === title); r?.focus(); return r; };
 
 /** The helpers that need the app: its Jetty, how many panes it has, and putting the keyboard back in the note. */
 export function jettyKit(app: App) {

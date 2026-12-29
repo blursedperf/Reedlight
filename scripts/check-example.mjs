@@ -1,6 +1,6 @@
 /**
  * Check the example trove in the app (npm run check:example): a fresh copy of it is built in a temporary folder and
- * opened in a test run of the app, which goes through its tour notes and slabs (example-check.ts), and saves a
+ * opened in a test run of the app, which goes through its tour notes and planks (example-check.ts), and saves a
  * screenshot of each. Screenshots go to RAGSTONE_SMOKE_OUT, or node_modules/.cache/example-check.
  *
  * Run `npm run build` first (check:example does).

@@ -14,10 +14,10 @@ type `?` in it.
 A **trove** is the folder your notes live in: plain Markdown (`.md`) files you can open in any other app, back up
 or sync however you like. The first time Ragstone opens, it asks for one:
 
-- **Open a folder as a trove**: use a folder of Markdown notes you already have (brand-new folders start with Generic slabs).
-- **Create a new trove**: make an empty folder, starting with the slabs you choose, and a *Welcome* note on how to use Ragstone, open and ready to read:
+- **Open a folder as a trove**: use a folder of Markdown notes you already have (brand-new folders start with Generic planks).
+- **Create a new trove**: make an empty folder, starting with the planks you choose, and a *Welcome* note on how to use Ragstone, open and ready to read:
   - **Generic** *(default)*: Trove, Daily, Tasks, Properties and Layout, with the Tasks, Daily Planner and Database
-    plugins on; any other slab can be shown or built later.
+    plugins on; any other plank can be shown or built later.
   - **Legal**: Trove, Authorities, Outline, Cite and Layout, an optional preset for law notes and legal citations.
 - **Try the example trove**: a term of study notes with a working example of every part of Ragstone (a recording, a reading, tasks, flashcards, databases, and a law section with AGLC4 citations), copied into *Ragstone example* in your Documents. Its *Start here* note is a tour.
 
@@ -65,14 +65,14 @@ Start with one of these to search for one kind of thing:
 | `~` | Search inside your outlines, with the points around each match (with the Whole-Tree Search plugin) |
 | `?` | See every shortcut |
 
-### Slabs
+### Planks
 
-Under the search box are the **slabs**: by default **Trove**, **Daily**, **Tasks**, **Properties** and **Layout** —
-plus any other built-in slabs (such as Outline or Cite), custom slabs you build, or plugin slabs (Study) you turn
+Under the search box are the **planks**: by default **Trove**, **Daily**, **Tasks**, **Properties** and **Layout** —
+plus any other built-in planks (such as Outline or Cite), custom planks you build, or plugin planks (Study) you turn
 on. **⌘1** to **⌘9** jump to one, or press **←** and **→** with nothing typed. **↑ ↓** and
-**Enter** work in a slab as they do in the results.
+**Enter** work in a plank as they do in the results.
 
-**⇧⌘J** pins the Jetty open above your note, for when you want a slab in view while you write.
+**⇧⌘J** pins the Jetty open above your note, for when you want a plank in view while you write.
 
 ## 3. Write
 
@@ -91,7 +91,7 @@ own templates (plus a built-in calculator like `/15% of 80`).
 ## 4. Arrange your screen
 
 Notes tile into panes from the keyboard: **⌘\\** splits to the right, **⇧⌘\\** splits down, **⌥⌘ arrows** move
-between panes, and **⇧⌘Enter** zooms one pane to fill the window. The **Layout** slab has ready-made layouts
+between panes, and **⇧⌘Enter** zooms one pane to fill the window. The **Layout** plank has ready-made layouts
 (Single, Brief + Source, Revision, Exam) and saves your own.
 
 ## 5. Make it look right
@@ -104,7 +104,7 @@ position (top tray or left/right sidebar), its width (readable or the whole wind
 
 ## Next
 
-- [The Jetty](./jetty) in depth: actions, every slab, and making slabs of your own.
+- [The Jetty](./jetty) in depth: actions, every plank, and making planks of your own.
 - Optional built-in plugins (turn on in Settings → Plugins): [tasks](./tasks), [flashcards](./study),
   [searching outlines](./outlines), and [AGLC4 citations](./aglc4).
 - [Keyboard shortcuts](./shortcuts), all on one page.

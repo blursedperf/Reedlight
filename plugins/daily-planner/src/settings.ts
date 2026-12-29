@@ -230,7 +230,7 @@ export class DailyPlannerSettingTab extends PluginSettingTab {
 
 		new Setting(containerEl)
 			.setName('Stamp completion date on checked tasks')
-			.setDesc('Append ✅ YYYY-MM-DD when checking off a task from the planner or slab.')
+			.setDesc('Append ✅ YYYY-MM-DD when checking off a task from the planner or plank.')
 			.addToggle((t) =>
 				t.setValue(s.stampDoneDate).onChange(async (value) => {
 					s.stampDoneDate = value;

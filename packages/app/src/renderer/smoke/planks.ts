@@ -1,17 +1,17 @@
 /**
- * Smoke checks: the Jetty's slabs, from the keyboard (docs/jetty/PLAN.md, Phase 4).
+ * Smoke checks: the Jetty's planks, from the keyboard (docs/jetty/PLAN.md, Phase 4).
  */
 import { type App, MarkdownView, Menu, Platform, topModal, type WorkspaceLeaf } from '@ragstone/api';
 import { type CheckFn, isCompact, press, pressJettyKey, sleep, splitCells, until } from './harness';
-import { genericSlabs } from '../jetty/slabs-model';
+import { genericPlanks } from '../jetty/planks-model';
 import { openFileIn } from '../jetty/providers';
 import { focusRow, jettyKit, type JettyUI, rowName, rowsText, titles, type } from './jetty-kit';
 
-/** The slabs (Phase 4 of docs/jetty/PLAN.md): authorities, outline, cite, trove files, custom slabs, drag and drop, and the fixes that followed. */
-export async function slabChecks(app: App, check: CheckFn): Promise<void> {
+/** The planks (Phase 4 of docs/jetty/PLAN.md): authorities, outline, cite, trove files, custom planks, drag and drop, and the fixes that followed. */
+export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 	const { vault, workspace, commands } = app;
 	const { ui, focusEditorOrBody } = jettyKit(app);
-	// ---- Phase 4: the slabs ------------------------------------------------------------------------
+	// ---- Phase 4: the planks ------------------------------------------------------------------------
 	const essayFile = vault.getFileByPath('AGLC4 example essay.md');
 	const openEssay = async () => { if (essayFile) await workspace.getLeaf(false).openFile(essayFile); await sleep(150); const v = workspace.getActiveViewOfType(MarkdownView)!; if (v.getMode() !== 'source') await v.setMode('source'); return v.editor.cm; };
 
@@ -22,9 +22,9 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 		pressJettyKey();
 		press('2', { mod: true });
 		await sleep(150);
-		const groups = [...document.querySelectorAll('.jetty-slab .jetty-section-title')].map((e) => e.firstChild?.textContent);
+		const groups = [...document.querySelectorAll('.jetty-plank .jetty-section-title')].map((e) => e.firstChild?.textContent);
 		const r = focusRow(rowsText().find((t) => t.startsWith('Mabo v Queensland')) ?? '');
-		const chips = document.querySelectorAll('.jetty-slab .jetty-chip').length;
+		const chips = document.querySelectorAll('.jetty-plank .jetty-chip').length;
 		press('Enter');
 		await sleep(50);
 		const sel = ed.state.sliceDoc(ed.state.selection.main.from, ed.state.selection.main.to);
@@ -63,12 +63,12 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(100);
 		const fields = rowsText().slice(0, 5).join('|');
 		focusRow('Facts');
-		const facts = [...document.querySelectorAll<HTMLElement>('.jetty-slab .jetty-outline-item')].find((x) => x.textContent?.includes('Facts'))!;
+		const facts = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-outline-item')].find((x) => x.textContent?.includes('Facts'))!;
 		facts.focus();
 		facts.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, bubbles: true, cancelable: true }));
 		await sleep(100);
 		const moved = /## Held[\s\S]*## Facts/.test(ed.state.doc.toString());
-		const again = [...document.querySelectorAll<HTMLElement>('.jetty-slab .jetty-outline-item')].find((x) => x.textContent?.includes('Facts'))!;
+		const again = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-outline-item')].find((x) => x.textContent?.includes('Facts'))!;
 		again.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true, bubbles: true, cancelable: true }));
 		await sleep(100);
 		const demoted = ed.state.doc.toString().includes('### Facts');
@@ -79,7 +79,7 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 		return (fields === 'Facts|Issues|Held|Ratio|Obiter' && moved && demoted && added) || `fields=${fields} moved=${moved} demoted=${demoted} added=${added}`;
 	});
 
-	await check('outline: a heading clicked in the Outline slab is at the top of the editor, going down the note and back up', async () => {
+	await check('outline: a heading clicked in the Outline plank is at the top of the editor, going down the note and back up', async () => {
 		const problems: string[] = [];
 		const body = Array.from({ length: 10 }, (_, i) => `## Section ${i + 1}\n\n${Array.from({ length: 30 }, (_, j) => `Line ${j + 1} of section ${i + 1}.`).join('\n\n')}\n`).join('\n');
 		const long = await vault.create('Outline jump test.md', `# Long note\n\n${body}`);
@@ -94,8 +94,8 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 			pressJettyKey();
 			press('3', { mod: true });
 			await sleep(100);
-			const item = [...document.querySelectorAll<HTMLElement>('.jetty-slab .jetty-outline-item')].find((x) => x.textContent?.trim() === name);
-			if (!item) { problems.push(`no ${name} in the Outline slab`); ui()?.close(true); continue; }
+			const item = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-outline-item')].find((x) => x.textContent?.trim() === name);
+			if (!item) { problems.push(`no ${name} in the Outline plank`); ui()?.close(true); continue; }
 			item.click();
 			await sleep(120);
 			if (app.jettyOpen) ui()?.close(true);
@@ -148,7 +148,7 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 		pressJettyKey();
 		press('4', { mod: true });
 		await sleep(80);
-		const kinds = [...document.querySelectorAll('.jetty-slab .jetty-item')].map((r) => r.textContent ?? '');
+		const kinds = [...document.querySelectorAll('.jetty-plank .jetty-item')].map((r) => r.textContent ?? '');
 		const listed = ['Government report', 'Productivity Commission report', 'Law reform commission', 'Web page', 'Treaty'].every((k) => kinds.some((t) => t.includes(k)));
 		press('Escape'); press('Escape');
 		const file = await vault.create('Treaty cite.md', 'Children have rights.\n');
@@ -224,40 +224,40 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 		pressJettyKey();
 		press('1', { mod: true });
 		await sleep(120);
-		const sections = [...document.querySelectorAll('.jetty-slab .jetty-section-title')].map((e) => e.firstChild?.textContent ?? '');
+		const sections = [...document.querySelectorAll('.jetty-plank .jetty-section-title')].map((e) => e.firstChild?.textContent ?? '');
 		for (const gone of ['Lock', 'This trove']) if (sections.includes(gone)) problems.push(`a "${gone}" section is still there`);
 		if (!sections.includes('Files')) problems.push(`sections: ${sections.join(' | ')}`);
 		// Recent is folded: one row that shows its notes on Enter and hides them on Enter again.
-		const recent = document.querySelector<HTMLElement>('.jetty-slab .jetty-fold');
+		const recent = document.querySelector<HTMLElement>('.jetty-plank .jetty-fold');
 		if (!recent || !/^Recent/.test(recent.textContent ?? '')) problems.push(`no Recent row: ${rowsText().slice(0, 6).join(' | ')}`);
 		else {
 			const notesShown = () => recent.nextElementSibling?.matches('.jetty-section[aria-label="Recent"]') ?? false;
 			if (recent.getAttribute('aria-expanded') !== 'false' || notesShown()) problems.push('Recent is open before it is asked for');
 			recent.focus(); press('Enter'); await sleep(120);
-			const open = document.querySelector<HTMLElement>('.jetty-slab .jetty-fold');
+			const open = document.querySelector<HTMLElement>('.jetty-plank .jetty-fold');
 			if (open?.getAttribute('aria-expanded') !== 'true' || !open.nextElementSibling?.querySelector('.jetty-item')) problems.push('Enter on Recent did not show its notes');
 			if (document.activeElement !== open) problems.push('the keyboard left the Recent row');
 			open?.focus(); press('Enter'); await sleep(120);
-			if (document.querySelector('.jetty-slab .jetty-fold')?.getAttribute('aria-expanded') !== 'false') problems.push('Enter again did not fold Recent');
+			if (document.querySelector('.jetty-plank .jetty-fold')?.getAttribute('aria-expanded') !== 'false') problems.push('Enter again did not fold Recent');
 		}
 		// The trove's name says it opens a menu.
-		const hint = document.querySelector('.jetty-slab .jetty-trove-name .jetty-trove-menu-hint');
+		const hint = document.querySelector('.jetty-plank .jetty-trove-name .jetty-trove-menu-hint');
 		if (hint?.textContent !== 'Menu') problems.push(`the trove name shows no "Menu" (${hint?.textContent ?? 'none'})`);
-		if (rowsText().some((t) => /^(Set up locking|Switch trove|Settings)/.test(t))) problems.push('trove tools are still rows in the slab');
+		if (rowsText().some((t) => /^(Set up locking|Switch trove|Settings)/.test(t))) problems.push('trove tools are still rows in the plank');
 		// Everything, attachments and other files too.
 		const files = rowsText();
 		if (!files.includes('attachments') || !files.includes('Welcome') || !files.includes('Folder')) problems.push(`Files: ${files.slice(0, 12).join(' | ')}`);
 		focusRow('attachments'); press('Enter'); await sleep(120);
 		if (!rowsText().some((t) => t.endsWith('.pdf'))) problems.push('a PDF is not listed in Files');
 		// The trove's name: Enter opens the trove menu.
-		const head = document.querySelector<HTMLElement>('.jetty-slab .jetty-trove-name');
+		const head = document.querySelector<HTMLElement>('.jetty-plank .jetty-trove-name');
 		if (!head) problems.push('no trove name at the top');
 		else {
 			head.focus();
 			press('Enter');
 			await sleep(100);
 			const items = [...document.querySelectorAll('.menu .menu-item-title')].map((t) => t.textContent ?? '');
-			for (const want of ['Switch trove…', 'New trove…', 'Open the trove folder', ...(isCompact() ? [] : ['Arrange slabs…']), 'Settings']) if (!items.includes(want)) problems.push(`the trove menu has no "${want}" (${items.join(', ')})`);
+			for (const want of ['Switch trove…', 'New trove…', 'Open the trove folder', ...(isCompact() ? [] : ['Arrange planks…']), 'Settings']) if (!items.includes(want)) problems.push(`the trove menu has no "${want}" (${items.join(', ')})`);
 			if (!items.some((t) => /^(Set up locking…|Lock now|Unlock…)$/.test(t))) problems.push('the trove menu has nothing for locking');
 			window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
 			await sleep(30);
@@ -282,7 +282,7 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 		pressJettyKey();
 		press('1', { mod: true });
 		await sleep(150);
-		const folderRow = () => document.querySelector<HTMLElement>('.jetty-slab [data-path="Drop A"]');
+		const folderRow = () => document.querySelector<HTMLElement>('.jetty-plank [data-path="Drop A"]');
 		if (folderRow()?.getAttribute('aria-expanded') !== 'false') problems.push('a folder opened by itself to follow the open note');
 		folderRow()?.focus(); press('Enter'); await sleep(120);
 		const list = folderRow()?.nextElementSibling as HTMLElement | null;
@@ -294,7 +294,7 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 			dt.setData('text/x-ragstone-path', 'Dropped.md');
 			inside.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
 			if (!list.hasClass('is-drop-target') || !folderRow()!.hasClass('is-drop-target')) problems.push('dragging over the folder\'s list does not highlight it and its folder');
-			if (document.querySelector('.jetty-slab .jetty-section.is-drop-target')) problems.push('the whole Files list is highlighted too');
+			if (document.querySelector('.jetty-plank .jetty-section.is-drop-target')) problems.push('the whole Files list is highlighted too');
 			inside.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
 			await sleep(250);
 			if (!vault.getFileByPath('Drop A/Dropped.md')) problems.push('the dropped note did not move into the folder');
@@ -314,7 +314,7 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 		pressJettyKey();
 		press('1', { mod: true });
 		await sleep(150);
-		const hints = Array.from(document.querySelectorAll<HTMLElement>('.jetty-slab .jetty-tree-hint'));
+		const hints = Array.from(document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-tree-hint'));
 		if (hints.map((h) => h.textContent).join(' ') !== 'Nnote Ffolder') problems.push(`hints beside Files: ${hints.map((h) => h.textContent).join(' | ')}`);
 		if (rowsText().some((t) => /^New (note|folder)/.test(t))) problems.push('"+ New" rows still in the tree');
 		const typeName = async (name: string) => {
@@ -332,10 +332,10 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(100);
 		if (!(await typeName('Sub'))) problems.push('F did not ask for a folder name');
 		if (!vault.getFolderByPath('Folder/Sub')) problems.push('Folder/Sub not made');
-		if (!rowsText().includes('Sub') || document.querySelector<HTMLElement>('.jetty-slab [data-path="Folder/Sub"]')?.getAttribute('aria-expanded') !== 'true') problems.push(`Sub not shown opened: ${rowsText().slice(0, 14).join(' | ')}`);
+		if (!rowsText().includes('Sub') || document.querySelector<HTMLElement>('.jetty-plank [data-path="Folder/Sub"]')?.getAttribute('aria-expanded') !== 'true') problems.push(`Sub not shown opened: ${rowsText().slice(0, 14).join(' | ')}`);
 		// The heading's folder hint, with Sub highlighted: a folder in Sub.
 		focusRow('Sub');
-		document.querySelectorAll<HTMLElement>('.jetty-slab .jetty-tree-hint')[1]?.click();
+		document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-tree-hint')[1]?.click();
 		await sleep(100);
 		if (!(await typeName('Hinted'))) problems.push('the folder hint did not ask for a name');
 		if (!vault.getFolderByPath('Folder/Sub/Hinted')) problems.push('the folder hint did not make Folder/Sub/Hinted');
@@ -346,7 +346,7 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 		await typeName('A/B');
 		if (vault.getFolderByPath('Folder/A')) problems.push('a name with / was accepted');
 		// N on a folder: the new-note dialog, in that folder.
-		(app as unknown as { jettyUI?: { showSlab(id: string): void } }).jettyUI?.showSlab('core:trove');
+		(app as unknown as { jettyUI?: { showPlank(id: string): void } }).jettyUI?.showPlank('core:trove');
 		await sleep(150);
 		if (!focusRow('Sub')) problems.push(`no Sub row: ${rowsText().slice(0, 14).join(' | ')}`);
 		press('n');
@@ -362,9 +362,9 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(100);
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('custom slabs: build one in the Jetty from commands, a file tree, a note list and a section; hide and reorder slabs', async () => {
+	await check('custom planks: build one in the Jetty from commands, a file tree, a note list and a section; hide and reorder planks', async () => {
 		const problems: string[] = [];
-		const ui = (app as unknown as { jettyUI?: { close(hide?: boolean): void; showSlab(id: string): void } }).jettyUI!;
+		const ui = (app as unknown as { jettyUI?: { close(hide?: boolean): void; showPlank(id: string): void } }).jettyUI!;
 		const visible = () => titles().filter((t): t is string => !!t);
 		/** Choose the list item called `title` (or starting with it), with the keys. */
 		const pick = async (title: string) => {
@@ -390,7 +390,7 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 			input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
 			await sleep(250);
 		};
-		commands.executeCommandById('app:new-slab');
+		commands.executeCommandById('app:new-plank');
 		await sleep(100);
 		await typeName('My week');
 		if (await pick('Add commands…')) {
@@ -403,24 +403,24 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 		if (await pick('Add a built-in section…')) await pick('Outline');
 		await pick('Show “My week”');
 		await sleep(200);
-		const tabs = () => [...document.querySelectorAll<HTMLElement>('.jetty-tab')].map((t) => t.getAttribute('data-slab'));
+		const tabs = () => [...document.querySelectorAll<HTMLElement>('.jetty-tab')].map((t) => t.getAttribute('data-plank'));
 		if (!tabs().includes('custom:my-week')) problems.push(`no tab: ${tabs().join(',')}`);
-		const headings = [...document.querySelectorAll('.jetty-slab .jetty-section-title')].map((e) => e.firstChild?.textContent);
+		const headings = [...document.querySelectorAll('.jetty-plank .jetty-section-title')].map((e) => e.firstChild?.textContent);
 		for (const h of ['Commands', 'Folder', 'Recent notes', 'Outline']) if (!headings.includes(h)) problems.push(`no "${h}" heading: ${headings.join(' | ')}`);
 		if (!rowsText().includes('Inside')) problems.push('the file tree does not show Folder\'s note');
-		if (!rowsText().includes('Customise this slab…')) problems.push('no way to customise it');
-		const saved = await vault.adapter.read('.ragstone/slabs.json').catch(() => '');
-		if (!saved.includes('"id": "my-week"') || !saved.includes('"type": "files"') || !saved.includes('"kind": "recent"')) problems.push(`slabs.json: ${saved.slice(0, 200)}`);
+		if (!rowsText().includes('Customise this plank…')) problems.push('no way to customise it');
+		const saved = await vault.adapter.read('.ragstone/planks.json').catch(() => '');
+		if (!saved.includes('"id": "my-week"') || !saved.includes('"type": "files"') || !saved.includes('"kind": "recent"')) problems.push(`planks.json: ${saved.slice(0, 200)}`);
 		// Hide Cite: it leaves the tabs (and Mod+number), but can still be opened.
-		commands.executeCommandById('app:arrange-slabs');
+		commands.executeCommandById('app:arrange-planks');
 		await sleep(150);
 		// Choosing in these lists keeps the Jetty down: it does not close and drop again (a flash).
 		const jetty = document.querySelector<HTMLElement>('.jetty')!;
 		let closed = 0;
 		const watch = new MutationObserver(() => { if (jetty.classList.contains('is-closing') || jetty.hidden) closed++; });
 		watch.observe(jetty, { attributes: true, attributeFilter: ['class', 'hidden'] });
-		const plain = [...document.querySelectorAll('.jetty-option')].filter((o) => o.textContent?.includes('New slab…') && o.querySelector('.jetty-option-detail')).length;
-		if (plain) problems.push('"New slab…" still shows its description beside it');
+		const plain = [...document.querySelectorAll('.jetty-option')].filter((o) => o.textContent?.includes('New plank…') && o.querySelector('.jetty-option-detail')).length;
+		if (plain) problems.push('"New plank…" still shows its description beside it');
 		if (await pick('Cite')) {
 			const hideTip = [...document.querySelectorAll<HTMLElement>('.jetty-option')].find((o) => o.textContent?.includes('Hide it'))?.title ?? '';
 			if (!hideTip.includes('opened by its command')) problems.push(`"Hide it" tooltip: ${hideTip}`);
@@ -430,24 +430,24 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 		watch.disconnect();
 		if (closed) problems.push(`the Jetty closed ${closed}× while choosing`);
 		if (tabs().includes('core:cite')) problems.push('Cite still a tab');
-		if (app.jetty.orderedSlabs().some((p) => p.id === 'core:cite')) problems.push('Cite still in the order');
-		if (!app.jetty.slabs.has('core:cite')) problems.push('Cite unregistered');
-		// Put things back: every slab in its usual order, and the slab deleted.
-		await pick('Back to all slabs');
-		await pick('Show every slab in its usual order');
+		if (app.jetty.orderedPlanks().some((p) => p.id === 'core:cite')) problems.push('Cite still in the order');
+		if (!app.jetty.planks.has('core:cite')) problems.push('Cite unregistered');
+		// Put things back: every plank in its usual order, and the plank deleted.
+		await pick('Back to all planks');
+		await pick('Show every plank in its usual order');
 		await pick('My week');
-		await pick('Delete this slab…');
+		await pick('Delete this plank…');
 		document.querySelector<HTMLElement>('.modal .mod-cta, .modal button.mod-warning')?.click();
 		await sleep(250);
-		if (app.jetty.slabs.has('custom:my-week')) problems.push('slab not deleted');
-		if (!app.jetty.orderedSlabs().some((p) => p.id === 'core:cite')) problems.push('Cite not back');
+		if (app.jetty.planks.has('custom:my-week')) problems.push('plank not deleted');
+		if (!app.jetty.orderedPlanks().some((p) => p.id === 'core:cite')) problems.push('Cite not back');
 		ui.close(true);
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('drag and drop: files and folders onto folders and into notes; tabs, slabs and elements into order; the Generic layout', async () => {
+	await check('drag and drop: files and folders onto folders and into notes; tabs, planks and elements into order; the Generic layout', async () => {
 		const problems: string[] = [];
 		// Looked up each time: turning the Jetty off and on again makes a new one.
-		const ui = { showSlab: (id: string) => (app as unknown as { jettyUI?: { showSlab(id: string): void } }).jettyUI?.showSlab(id) };
+		const ui = { showPlank: (id: string) => (app as unknown as { jettyUI?: { showPlank(id: string): void } }).jettyUI?.showPlank(id) };
 		const drag = async (from: Element | null | undefined, to: Element | null | undefined) => {
 			if (!from || !to) { problems.push(`nothing to drag (${!!from}) or to drop on (${!!to})`); return; }
 			const dt = new DataTransfer();
@@ -457,22 +457,22 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 			from.dispatchEvent(new DragEvent('dragend', { dataTransfer: dt, bubbles: true }));
 			await sleep(300);
 		};
-		const rowEl = (title: string) => [...document.querySelectorAll<HTMLElement>('.jetty-slab .jetty-item')].find((x) => rowName(x) === title);
+		const rowEl = (title: string) => [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((x) => rowName(x) === title);
 		const optEl = (title: string) => [...document.querySelectorAll<HTMLElement>('.jetty-option')].find((x) => x.querySelector('.jetty-option-title')?.textContent === title);
-		const tabEl = (id: string) => document.querySelector<HTMLElement>(`.jetty-tab[data-slab="${id}"]`);
+		const tabEl = (id: string) => document.querySelector<HTMLElement>(`.jetty-tab[data-plank="${id}"]`);
 		// Files: a note onto a folder, then back to the top; a folder onto itself is refused.
 		await vault.create('Drag me.md', 'x');
-		ui.showSlab('core:trove');
+		ui.showPlank('core:trove');
 		await sleep(150);
 		await drag(rowEl('Drag me'), rowEl('Folder'));
 		if (!vault.getFileByPath('Folder/Drag me.md')) problems.push('the note did not move into Folder');
-		ui.showSlab('core:trove');
+		ui.showPlank('core:trove');
 		await sleep(150);
 		await drag(rowEl('Folder'), rowEl('Folder'));
 		if (!vault.getFolderByPath('Folder')) problems.push('Folder moved into itself');
 		const moved = vault.getFileByPath('Folder/Drag me.md');
 		if (moved) {
-			const top = document.querySelector<HTMLElement>('.jetty-slab .jetty-tree-hints')!.parentElement!;
+			const top = document.querySelector<HTMLElement>('.jetty-plank .jetty-tree-hints')!.parentElement!;
 			const src = createDiv();
 			src.draggable = true;
 			src.addEventListener('dragstart', (e) => e.dataTransfer?.setData('text/x-ragstone-path', 'Folder/Drag me.md'));
@@ -484,7 +484,7 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 		// A file dragged from the Jetty into a note: a link.
 		const essay = workspace.getLeavesOfType('markdown').find((l) => (l.view as MarkdownView).file?.basename === 'AGLC4 example essay');
 		if (essay) {
-			ui.showSlab('core:trove');
+			ui.showPlank('core:trove');
 			await sleep(150);
 			const view = essay.view as MarkdownView;
 			const before = view.editor.getValue();
@@ -496,46 +496,46 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 		}
 		await vault.delete(vault.getFileByPath('Drag me.md')!);
 		// Tabs: Layout dragged onto the first tab takes its place.
-		ui.showSlab('core:trove');
+		ui.showPlank('core:trove');
 		await sleep(150);
-		const first = app.jetty.orderedSlabs()[0]!.id;
+		const first = app.jetty.orderedPlanks()[0]!.id;
 		await drag(tabEl('core:layout'), tabEl(first));
-		if (app.jetty.orderedSlabs()[0]?.id !== 'core:layout') problems.push(`tab order: ${app.jetty.orderedSlabs().map((p) => p.id).join(',')}`);
+		if (app.jetty.orderedPlanks()[0]?.id !== 'core:layout') problems.push(`tab order: ${app.jetty.orderedPlanks().map((p) => p.id).join(',')}`);
 		// The Arrange list: Trove dragged onto Outline.
-		commands.executeCommandById('app:arrange-slabs');
+		commands.executeCommandById('app:arrange-planks');
 		await sleep(150);
-		const outlineAt = app.jetty.allSlabs().findIndex((p) => p.id === 'core:outline');
+		const outlineAt = app.jetty.allPlanks().findIndex((p) => p.id === 'core:outline');
 		await drag(optEl('Trove'), optEl('Outline'));
-		if (app.jetty.allSlabs().findIndex((p) => p.id === 'core:trove') !== outlineAt) problems.push(`arranged: ${app.jetty.allSlabs().map((p) => p.id).join(',')}`);
-		// A slab's elements: the second dragged onto the first.
-		await vault.adapter.write('.ragstone/slabs.json', JSON.stringify({ slabs: [{ id: 'drag-test', title: 'Drag test', elements: [{ type: 'commands', commands: [] }, { type: 'files', folder: '' }] }] }));
+		if (app.jetty.allPlanks().findIndex((p) => p.id === 'core:trove') !== outlineAt) problems.push(`arranged: ${app.jetty.allPlanks().map((p) => p.id).join(',')}`);
+		// A plank's elements: the second dragged onto the first.
+		await vault.adapter.write('.ragstone/planks.json', JSON.stringify({ planks: [{ id: 'drag-test', title: 'Drag test', elements: [{ type: 'commands', commands: [] }, { type: 'files', folder: '' }] }] }));
 		await app.setConfig('jetty', false);
 		await app.setConfig('jetty', true);
-		await until(() => app.jetty.slabs.has('custom:drag-test'), 2000);
-		ui.showSlab('custom:drag-test');
+		await until(() => app.jetty.planks.has('custom:drag-test'), 2000);
+		ui.showPlank('custom:drag-test');
 		await sleep(150);
-		rowEl('Customise this slab…')?.click();
+		rowEl('Customise this plank…')?.click();
 		await sleep(250);
 		await drag(optEl('File tree: the whole trove'), optEl('Commands: 0 commands'));
-		const saved = await vault.adapter.read('.ragstone/slabs.json');
+		const saved = await vault.adapter.read('.ragstone/planks.json');
 		if (!(saved.indexOf('"files"') >= 0 && saved.indexOf('"files"') < saved.indexOf('"commands"'))) problems.push(`elements: ${saved.slice(0, 160)}`);
 		// The Generic layout: Trove, Daily, Tasks, Properties and Layout, first and in that order (those whose plugin is on).
-		const generic = genericSlabs();
-		await vault.adapter.write('.ragstone/slabs.json', JSON.stringify(generic));
+		const generic = genericPlanks();
+		await vault.adapter.write('.ragstone/planks.json', JSON.stringify(generic));
 		await app.setConfig('jetty', false);
 		await app.setConfig('jetty', true);
 		// Trove was first before as well: wait for the whole order, or the check can run before the layout loads.
-		const want = generic.order.filter((id) => app.jetty.slabs.has(id));
-		const firstTabs = () => app.jetty.orderedSlabs().slice(0, want.length).map((p) => p.id).join(',');
+		const want = generic.order.filter((id) => app.jetty.planks.has(id));
+		const firstTabs = () => app.jetty.orderedPlanks().slice(0, want.length).map((p) => p.id).join(',');
 		await until(() => firstTabs() === want.join(','), 3000);
-		const own = () => app.jetty.orderedSlabs().filter((p) => !p.source?.startsWith('plugin:'));
+		const own = () => app.jetty.orderedPlanks().filter((p) => !p.source?.startsWith('plugin:'));
 		const tabs = firstTabs();
 		if (tabs !== want.join(',')) problems.push(`generic tabs: ${tabs}, not ${want.join(',')}`);
 		if (!want.includes('tasks:tasks') || !want.includes('database:properties')) problems.push(`Tasks or Properties not on: ${want.join(',')}`);
-		const shownHidden = generic.hidden.filter((id) => app.jetty.orderedSlabs().some((p) => p.id === id));
-		if (shownHidden.length) problems.push(`hidden slabs shown: ${shownHidden.join(',')}`);
+		const shownHidden = generic.hidden.filter((id) => app.jetty.orderedPlanks().some((p) => p.id === id));
+		if (shownHidden.length) problems.push(`hidden planks shown: ${shownHidden.join(',')}`);
 		// Back as it was.
-		await vault.adapter.remove('.ragstone/slabs.json');
+		await vault.adapter.remove('.ragstone/planks.json');
 		await app.setConfig('jetty', false);
 		await app.setConfig('jetty', true);
 		await sleep(150);
@@ -1051,7 +1051,7 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 		pressJettyKey();
 		press('1', { mod: true });
 		await sleep(100);
-		const sections = [...document.querySelectorAll('.jetty-slab .jetty-section-title')].map((e) => e.firstChild?.textContent);
+		const sections = [...document.querySelectorAll('.jetty-plank .jetty-section-title')].map((e) => e.firstChild?.textContent);
 		// Closed to begin with: an earlier check may have left it open.
 		const wasOpen = focusRow('Folder')?.getAttribute('aria-expanded') === 'true';
 		if (wasOpen) { press('Enter'); await until(() => !rowsText().includes('Inside'), 1000); }
@@ -1060,7 +1060,7 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 		press('Enter');
 		await sleep(80);
 		const expanded = await until(() => rowsText().includes('Inside'), 1000);
-		const now = [...document.querySelectorAll<HTMLElement>('.jetty-slab .jetty-folder')].find((r) => r.querySelector('.jetty-option-title')?.textContent === 'Folder');
+		const now = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-folder')].find((r) => r.querySelector('.jetty-option-title')?.textContent === 'Folder');
 		const after = expanded ? '' : ` (the keyboard was ${focused ? 'on the folder' : `on ${(document.activeElement as HTMLElement | null)?.className}`}; it is ${now ? `aria-expanded=${now.getAttribute('aria-expanded')}` : 'gone'}; the keyboard now on ${(document.activeElement as HTMLElement | null)?.className}; it was ${wasOpen ? 'open' : 'closed'} at the start)`;
 		press('Escape'); press('Escape');
 		commands.executeCommandById('app:archive-note', { file: brief });
@@ -1099,8 +1099,8 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 		pressJettyKey();
 		press('5', { mod: true });
 		await sleep(80);
-		const panes = [...document.querySelectorAll('.jetty-slab .jetty-section-title')].map((e) => e.firstChild?.textContent).filter((t) => t?.startsWith('Pane')).length;
-		const rows = [...document.querySelectorAll<HTMLElement>('.jetty-slab .jetty-section[aria-label^="Pane"] .jetty-item')];
+		const panes = [...document.querySelectorAll('.jetty-plank .jetty-section-title')].map((e) => e.firstChild?.textContent).filter((t) => t?.startsWith('Pane')).length;
+		const rows = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-section[aria-label^="Pane"] .jetty-item')];
 		const other = rows.find((r) => !r.classList.contains('is-focus'));
 		other?.focus();
 		press('Enter');
@@ -1211,17 +1211,17 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 		press('Enter');
 		await sleep(50);
 		if (!workspace.getActiveViewOfType(MarkdownView)!.editor.getValue().includes('## Held')) steps.push('add Held');
-		// 2. An essay citing it, with an AGLC footnote from the Cite slab.
+		// 2. An essay citing it, with an AGLC footnote from the Cite plank.
 		pressJettyKey();
 		await type('Journey essay');
 		if (!choose('Create note “Journey essay”')) steps.push('create essay');
 		await sleep(200);
 		const essayEd = typeInEditor('The duty was settled.');
-		// Insert footnote (Super+Alt+F): the Cite slab, the keyboard on its first kind of source, a reported case.
+		// Insert footnote (Super+Alt+F): the Cite plank, the keyboard on its first kind of source, a reported case.
 		document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', code: 'KeyF', metaKey: true, altKey: true, bubbles: true, cancelable: true }));
 		await sleep(120);
 		const onKind = (document.activeElement as HTMLElement | null)?.textContent ?? '';
-		if (!onKind.includes('Case (reported)') || !document.querySelector('.jetty-tab.is-active[data-slab="core:cite"], .jetty-tab.is-active')?.textContent?.includes('Cite')) steps.push(`Insert footnote (on "${onKind}")`);
+		if (!onKind.includes('Case (reported)') || !document.querySelector('.jetty-tab.is-active[data-plank="core:cite"], .jetty-tab.is-active')?.textContent?.includes('Cite')) steps.push(`Insert footnote (on "${onKind}")`);
 		press('Enter');
 		await sleep(80);
 		const set = (name: string, v: string) => { const i = document.querySelector<HTMLInputElement>(`.jetty-form [name="${name}"]`)!; i.value = v; i.dispatchEvent(new Event('input')); };
@@ -1253,14 +1253,14 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 		const citing = titles().sort().join('|');
 		if (!citing.includes('Journey brief') || !citing.includes('Journey essay')) steps.push(`citing (${citing})`);
 		press('Escape'); press('Escape'); press('Escape');
-		// 5. Locking the trove comes with the locking phase: the Trove slab says so.
+		// 5. Locking the trove comes with the locking phase: the Trove plank says so.
 		for (const t of [...workspace.rootTabs()].slice(1)) for (const l of [...t.children]) l.detach();
 		for (const n of ['Journey brief', 'Journey essay']) { const f = vault.getMarkdownFiles().find((x) => x.basename === n); if (f) await vault.trash(f, true); }
 		await sleep(100);
 		return steps.length === 0 || steps.join('; ');
 	});
 
-	await check('mouse: clicking slab tabs and rows keeps the Jetty open; clicking outside closes it (peek)', async () => {
+	await check('mouse: clicking plank tabs and rows keeps the Jetty open; clicking outside closes it (peek)', async () => {
 		// As a real click: mousedown focuses the element, then click runs it.
 		const click = async (el: HTMLElement | null | undefined) => { if (!el) return false; el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); el.focus(); el.click(); el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); await sleep(60); return true; };
 		const jettyOpen = () => !!document.querySelector('.jetty.is-open');
@@ -1272,8 +1272,8 @@ export async function slabChecks(app: App, check: CheckFn): Promise<void> {
 		await click(tabs()[1]); // Authorities
 		await click(tabs()[0]); // Trove again
 		const afterTabs = jettyOpen();
-		const folder = [...document.querySelectorAll<HTMLElement>('.jetty-slab .jetty-item')].find((r) => r.querySelector('.jetty-option-title')?.textContent === 'Folder');
-		await click(folder); // redraws the slab
+		const folder = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((r) => r.querySelector('.jetty-option-title')?.textContent === 'Folder');
+		await click(folder); // redraws the plank
 		const afterRow = jettyOpen();
 		await click(document.querySelector<HTMLElement>('.status-bar'));
 		const outsideStatus = !jettyOpen();

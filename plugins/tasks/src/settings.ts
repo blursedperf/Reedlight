@@ -75,7 +75,7 @@ export class TasksSettingTab extends PluginSettingTab {
 		el.empty();
 		const s = this.plugin.settings;
 		new Setting(el).setName("Tasks").setHeading();
-		new Setting(el).setName("Inbox note").setDesc("Where tasks added from the Tasks slab are written. Made if it does not exist.")
+		new Setting(el).setName("Inbox note").setDesc("Where tasks added from the Tasks plank are written. Made if it does not exist.")
 			.addText((t) => t.setPlaceholder("Tasks.md").setValue(s.inboxPath).onChange((v) => void this.set("inboxPath", v)));
 		new Setting(el).setName("Excluded folders").setDesc("Tasks in these folders (and their folders) are not collected. One folder path per line.")
 			.addTextArea((t) => t.setPlaceholder("Templates\nArchive").setValue(s.excludedFolders).onChange((v) => void this.set("excludedFolders", v)));
@@ -91,7 +91,7 @@ export class TasksSettingTab extends PluginSettingTab {
 			.addText((t) => t.setPlaceholder("@").setValue(s.inlineTrigger).onChange((v) => void this.set("inlineTrigger", v)));
 		new Setting(el).setName("Task actions in the editor menu").setDesc("Right-click a checklist line to set its due date or priority.")
 			.addToggle((t) => t.setValue(s.editorMenu).onChange((v) => void this.set("editorMenu", v)));
-		new Setting(el).setName("Tasks slab").setHeading();
+		new Setting(el).setName("Tasks plank").setHeading();
 		new Setting(el).setName("Default sort").setDesc("How tasks are ordered when Ragstone starts.")
 			.addDropdown((d) => d.addOptions(SORT_OPTIONS).setValue(s.defaultSort).onChange((v) => void this.set("defaultSort", v as SortMode)));
 		new Setting(el).setName("Default grouping").setDesc("How tasks are grouped when Ragstone starts.")
@@ -100,7 +100,7 @@ export class TasksSettingTab extends PluginSettingTab {
 		new Setting(el).setName("Views, filters and columns").setDesc("Put the Tasks tab's list and board back as they first came.")
 			.addButton((b) => b.setButtonText("Reset").onClick(() => void this.set("tabLayout", "").then(() => this.plugin.redrawTabs())));
 		new Setting(el).setName("Status bar").setHeading();
-		new Setting(el).setName("Show due counts in the status bar").setDesc("Overdue and due-today counts at the bottom of the window. Click them to open the Tasks slab.")
+		new Setting(el).setName("Show due counts in the status bar").setDesc("Overdue and due-today counts at the bottom of the window. Click them to open the Tasks plank.")
 			.addToggle((t) => t.setValue(s.showStatusBar).onChange((v) => void this.set("showStatusBar", v)));
 	}
 }

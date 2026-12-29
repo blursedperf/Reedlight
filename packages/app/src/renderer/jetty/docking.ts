@@ -23,7 +23,7 @@ export function applyDockFromConfig(jetty: Jetty): void {
 	if (jetty.isSidebar && jetty.app.config.jettySidebarOpen !== false && !jetty.opened) jetty.open({ focus: false });
 }
 
-/** Restore expanded sidebar if saved on launch (called after slabs are registered). */
+/** Restore expanded sidebar if saved on launch (called after planks are registered). */
 export function restoreSidebarIfOpen(jetty: Jetty): void {
 	if (jetty.isSidebar && jetty.app.config.jettySidebarOpen !== false && !jetty.opened) jetty.open({ focus: false });
 }
@@ -78,7 +78,7 @@ export function applyDock(jetty: Jetty, dock = jetty.dock): void {
 	jetty.onDockChange?.(dock);
 }
 
-/** The keyboard to the folded sidebar's strip: its open slab's button. */
+/** The keyboard to the folded sidebar's strip: its open plank's button. */
 export function focusRail(jetty: Jetty): void {
 	(jetty.railEl.querySelector<HTMLElement>('.jetty-sidebar-rail-tabs .is-active') ?? jetty.railBtn).focus();
 }
@@ -108,14 +108,14 @@ export function syncSidebarRail(jetty: Jetty): void {
 	else jetty.railEl.setAttribute('hidden', '');
 	jetty.railTabsEl.empty();
 	if (!showRail) return;
-	for (const p of jetty.app.jetty.orderedSlabs()) {
+	for (const p of jetty.app.jetty.orderedPlanks()) {
 		const b = jetty.railTabsEl.createEl('button', {
-			cls: `clickable-icon jetty-sidebar-rail-btn${p.id === jetty.slabId ? ' is-active' : ''}`,
-			attr: { type: 'button', 'aria-label': p.title, 'data-slab': p.id },
+			cls: `clickable-icon jetty-sidebar-rail-btn${p.id === jetty.plankId ? ' is-active' : ''}`,
+			attr: { type: 'button', 'aria-label': p.title, 'data-plank': p.id },
 		});
 		setTooltip(b, p.title);
 		setIcon(b, p.icon ?? 'layout-panel-left');
-		b.addEventListener('click', () => jetty.open({ slab: p.id }));
+		b.addEventListener('click', () => jetty.open({ plank: p.id }));
 	}
 }
 
@@ -153,7 +153,7 @@ export function listenAtTabEdges(jetty: Jetty, handleBtn: HTMLElement): void {
 		if (jetty.opened) { e.preventDefault(); jetty.focusZone('input'); return; }
 		if (handleBtn.getClientRects().length) { e.preventDefault(); handleBtn.focus(); }
 	});
-	// ← (→ on the right) past the end of the tab bar beside the folded sidebar: to the strip's slab.
+	// ← (→ on the right) past the end of the tab bar beside the folded sidebar: to the strip's plank.
 	document.addEventListener('ragstone-tabs-edge', (e) => {
 		if (e.defaultPrevented || !jetty.isSidebar || jetty.opened || jetty.railEl.hasAttribute('hidden')) return;
 		const dir = (e as CustomEvent<number>).detail;

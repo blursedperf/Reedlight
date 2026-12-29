@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Old names stay gone (docs/names.md): fails on Reedlight, plank, Quire, Docketeer, Caselore, Obiterism, Fen, docket,
+ * Old names stay gone (docs/names.md): fails on Reedlight, slab, Quire, Docketeer, Caselore, Obiterism, Fen, docket,
  * homebase, pond or stash in any tracked text file, except the lines allowed below, each with its reason.
  *
  *   node scripts/names-lint.mjs
@@ -11,7 +11,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const OLD = /reedlight|plank|--rl-|(?<![-\w])rl-[a-z]|\b(?:quire|docketeer|caselore|obiterism|fen|docket|homebases?|ponds?|stash(?:es)?)\b/i;
+// (?<!i): setIsLabel, Obsidian's, is not a slab.
+const OLD = /reedlight|(?<!i)slab|--rl-|(?<![-\w])rl-[a-z]|\b(?:quire|docketeer|caselore|obiterism|fen|docket|homebases?|ponds?|stash(?:es)?)\b/i;
 
 /** Files that tell the names' history, read whole. */
 const HISTORY = new Set(['CHANGELOG.md', 'REFACTOR_PLAN.md', 'SPLIT_PLAN.md', 'docs/names.md', 'scripts/names-lint.mjs']);

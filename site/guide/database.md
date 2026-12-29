@@ -158,11 +158,11 @@ The arrow keys move between a note's text and a database in it, as they do betwe
 it goes to its toolbar, and **↑** on the line below goes to its last row. **↑** from the toolbar, or **↓** from the
 last row or card, takes you back to the text. If the database ends the note, a new line is added below it.
 
-## The Properties slab
+## The Properties plank
 
-![The Properties slab: court opened to its values, and HCA to its cases](/screenshots/55-jetty-properties.png){.shot}
+![The Properties plank: court opened to its values, and HCA to its cases](/screenshots/55-jetty-properties.png){.shot}
 
-The Database plugin also adds a **Properties** slab to the Jetty: every property your notes use, under its kind
+The Database plugin also adds a **Properties** plank to the Jetty: every property your notes use, under its kind
 (text, list, number, checkbox, date), with how many notes use it. **Enter** on a property shows its values, each with
 how many notes have it (a list's items each count); **Enter** on a value shows those notes with their folders, and
 **Enter** on a note opens it (**⌘Enter** to the right). **→** on a property offers **New database grouped by** it,

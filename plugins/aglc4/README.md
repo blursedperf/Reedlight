@@ -7,7 +7,7 @@ If it saves you some footnote pain, **[buy me a coffee](https://buymeacoffee.com
 Write footnoted legal work in Ragstone to the *Australian Guide to Legal Citation* (4th ed). The plugin:
 
 - **underlines incorrect or incomplete citations** as you write, explains the AGLC4 rule on hover and offers a one-click fix;
-- **writes the footnote for you** from Ragstone's Cite slab (**Insert footnote**, ⌥⌘F): choose a case, an Act, an article, a book, a government, law reform or Productivity Commission report, a web page or a treaty, fill in its fields, and it goes in in its AGLC4 form, as the full citation, *Ibid* or a later reference with "(n X)";
+- **writes the footnote for you** from Ragstone's Cite plank (**Insert footnote**, ⌥⌘F): choose a case, an Act, an article, a book, a government, law reform or Productivity Commission report, a web page or a treaty, fill in its fields, and it goes in in its AGLC4 form, as the full citation, *Ibid* or a later reference with "(n X)";
 - **keeps footnotes at the bottom of the note**, in reading order and renumbered, and keeps `(n X)` cross-references pointing at the right footnote;
 - **exports to Word with real footnotes** at the bottom of each page, with AGLC4 headings and a bibliography, and shows the pages in a **page preview** first;
 - **imports Word documents** with their footnotes;
