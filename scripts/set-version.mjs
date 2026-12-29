@@ -45,8 +45,13 @@ const pkg = `"version": "${esc(current)}"`;
 for (const rel of ['package.json', 'packages/api/package.json', 'packages/app/package.json', 'packages/ios/package.json']) {
 	edit(rel, pkg, `"version": "${next}"`, 1);
 }
-// The root and the three workspaces' entries in the lock file.
-edit('package-lock.json', pkg, `"version": "${next}"`);
+// The root and the three workspaces' entries in the lock file, by name: another package can have the same version.
+const lockFile = join(root, 'package-lock.json');
+const lock = JSON.parse(readFileSync(lockFile, 'utf8'));
+lock.version = next;
+for (const entry of ['', 'packages/api', 'packages/app', 'packages/ios']) lock.packages[entry].version = next;
+writeFileSync(lockFile, `${JSON.stringify(lock, null, 2)}\n`);
+console.log('package-lock.json: 5 changed');
 edit('packages/api/src/index.ts', `apiVersion = '${esc(current)}'`, `apiVersion = '${next}'`, 1);
 edit('packages/ios/Ragstone/Ragstone.xcodeproj/project.pbxproj', `MARKETING_VERSION = ${esc(current.split('-')[0])};`, `MARKETING_VERSION = ${appleVersion};`, 2);
 const [major, minor, patch] = appleVersion.split('.').map(Number);
