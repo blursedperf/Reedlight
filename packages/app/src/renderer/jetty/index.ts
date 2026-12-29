@@ -3,13 +3,13 @@
  * went (Phase 6): its key (Super+J, ⌘J on macOS, Ctrl+P on Windows) opens it; the old palette, switcher and sidebar commands open it where their
  * feature now lives. The `jetty` setting exists only so tests can take it down and build it again.
  */
-import { type App, Platform, defaultJettyKey, defaultJettyModeKey } from '@reedlight/api';
+import { type App, Platform, defaultJettyKey, defaultJettyModeKey } from '@ragstone/api';
 import { Jetty } from './jetty';
-import { registerCorePlanks } from './planks';
+import { registerCoreSlabs } from './slabs';
 import { registerCoreProviders } from './providers';
 import { registerNoteCommands, showLinksFrom, showLinksTo, showMentions } from './actions';
-import { revealInTroveFiles } from './planks/trove';
-import { registerCustomPlanks } from './custom-planks';
+import { revealInTroveFiles } from './slabs/trove';
+import { registerCustomSlabs } from './custom-slabs';
 import { JettySidebars } from './sidebars';
 import { ShortcutsTooltip } from '../shortcuts-tooltip';
 
@@ -37,14 +37,14 @@ export function registerJetty(app: App): { start(): void; get(): Jetty | null } 
 	add({ id: 'app:jetty-dock-right', name: 'Jetty on right', icon: 'panel-right', aliases: ['Jetty sidebar right', 'Collapsible sidebar'], when: on, run: () => jetty?.setDock('right') });
 	const topOnly = () => !!jetty && !!sidebars && !jetty.isSidebar;
 	add({
-		id: 'app:jetty-pin-plank-left', name: 'Pin plank on left', icon: 'panel-left',
-		aliases: ['Pin plank left', 'Sidebar plank left'], when: topOnly,
-		run: () => { if (jetty) sidebars?.pin(jetty.activePlankId, 'left'); },
+		id: 'app:jetty-pin-slab-left', name: 'Pin slab on left', icon: 'panel-left',
+		aliases: ['Pin slab left', 'Sidebar slab left'], when: topOnly,
+		run: () => { if (jetty) sidebars?.pin(jetty.activeSlabId, 'left'); },
 	});
 	add({
-		id: 'app:jetty-pin-plank-right', name: 'Pin plank on right', icon: 'panel-right',
-		aliases: ['Pin plank right', 'Sidebar plank right'], when: topOnly,
-		run: () => { if (jetty) sidebars?.pin(jetty.activePlankId, 'right'); },
+		id: 'app:jetty-pin-slab-right', name: 'Pin slab on right', icon: 'panel-right',
+		aliases: ['Pin slab right', 'Sidebar slab right'], when: topOnly,
+		run: () => { if (jetty) sidebars?.pin(jetty.activeSlabId, 'right'); },
 	});
 	add({
 		id: 'app:jetty-toggle-left-sidebar', name: 'Toggle left sidebar', icon: 'panel-left',
@@ -60,17 +60,17 @@ export function registerJetty(app: App): { start(): void; get(): Jetty | null } 
 	add({ id: 'app:jetty-shorter', name: 'Make Jetty shorter', context: 'jetty', hotkeys: [{ modifiers: ['Mod', 'Alt'], key: 'ArrowUp' }], when: () => !!jetty?.isOpen, run: () => jetty?.resize(-0.05) });
 	for (let n = 1; n <= 9; n++) {
 		add({
-			id: `app:jetty-plank-${n}`, name: `Show plank ${n}`, hotkeys: [{ modifiers: ['Mod'], key: String(n) }],
-			when: () => !!jetty?.isOpen && app.jetty.orderedPlanks().length >= n,
-			run: () => jetty?.showPlankNumber(n),
+			id: `app:jetty-slab-${n}`, name: `Show slab ${n}`, hotkeys: [{ modifiers: ['Mod'], key: String(n) }],
+			when: () => !!jetty?.isOpen && app.jetty.orderedSlabs().length >= n,
+			run: () => jetty?.showSlabNumber(n),
 		});
 	}
 
 	registerNoteCommands(app);
 
-	/** The note or folder of the focused Jetty row, if any (rows in Trove and other planks set data-path). */
+	/** The note or folder of the focused Jetty row, if any (rows in Trove and other slabs set data-path). */
 	const rowTarget = () => {
-		const el = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('.jetty-plank [data-path]');
+		const el = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('.jetty-slab [data-path]');
 		const path = el?.dataset.path;
 		return path ? app.vault.getAbstractFileByPath(path) : null;
 	};
@@ -90,13 +90,13 @@ export function registerJetty(app: App): { start(): void; get(): Jetty | null } 
 	 * still work) and now opening the Jetty where each feature lives.
 	 */
 	const note = () => app.workspace.getActiveFile();
-	const open = (o?: { query?: string; plank?: string }) => { if (jetty) { if (o?.plank) jetty.showPlank(o.plank); else jetty.open(o); } };
+	const open = (o?: { query?: string; slab?: string }) => { if (jetty) { if (o?.slab) jetty.showSlab(o.slab); else jetty.open(o); } };
 	add({ id: 'app:command-palette', name: 'Commands', icon: 'terminal', section: 'Search', aliases: ['Command palette'], when: () => !!jetty, run: () => open({ query: '>' }) });
 	add({ id: 'app:quick-switcher', name: 'Find a note', icon: 'search', section: 'Search', aliases: ['Quick switcher', 'Open note', 'Go to file'], hotkeys: [{ modifiers: ['Mod'], key: 'o' }], when: () => !!jetty, run: () => open() });
 	add({ id: 'app:search', name: 'Search notes', icon: 'search', section: 'Search', aliases: ['Find in notes', 'Full-text search'], hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'f' }], when: () => !!jetty, run: () => open() });
-	add({ id: 'app:show-outline', name: 'Show outline', icon: 'list-tree', section: 'View', when: () => !!jetty, run: () => open({ plank: 'core:outline' }) });
+	add({ id: 'app:show-outline', name: 'Show outline', icon: 'list-tree', section: 'View', when: () => !!jetty, run: () => open({ slab: 'core:outline' }) });
 	add({ id: 'app:show-tags', name: 'Show tags', icon: 'tags', section: 'View', when: () => !!jetty, run: () => open({ query: '#' }) });
-	add({ id: 'app:reveal-file', name: 'Show in Trove', icon: 'folders', section: 'Notes', aliases: ['Reveal current file in navigation'], when: () => !!jetty && !!note(), run: () => { const f = note(); if (f) revealInTroveFiles(f.path); open({ plank: 'core:trove' }); } });
+	add({ id: 'app:reveal-file', name: 'Show in Trove', icon: 'folders', section: 'Notes', aliases: ['Reveal current file in navigation'], when: () => !!jetty && !!note(), run: () => { const f = note(); if (f) revealInTroveFiles(f.path); open({ slab: 'core:trove' }); } });
 	add({ id: 'app:show-backlinks', name: 'Show backlinks', icon: 'link', section: 'View', aliases: ['Backlinks'], when: () => !!jetty && !!note(), run: () => { const f = note(); if (f && jetty) { jetty.open(); void showLinksTo(app, jetty, f); } } });
 	add({ id: 'app:show-outgoing-links', name: 'Show outgoing links', icon: 'arrow-up-right', section: 'View', aliases: ['Outgoing links'], when: () => !!jetty && !!note(), run: () => { const f = note(); if (f && jetty) { jetty.open(); showLinksFrom(app, jetty, f); } } });
 	add({ id: 'app:show-mentions', name: 'Show mentions', icon: 'text-search', section: 'View', aliases: ['Unlinked mentions'], when: () => !!jetty && !!note(), run: () => { const f = note(); if (f && jetty) { jetty.open(); void showMentions(app, jetty, f); } } });
@@ -113,7 +113,7 @@ export function registerJetty(app: App): { start(): void; get(): Jetty | null } 
 		if (on() && !jetty) {
 			jetty = new Jetty(app);
 			(app as unknown as { jettyUI?: Jetty }).jettyUI = jetty;
-			cleanup = [registerCoreProviders(app, jetty), registerCorePlanks(app, jetty), registerCustomPlanks(app, jetty)];
+			cleanup = [registerCoreProviders(app, jetty), registerCoreSlabs(app, jetty), registerCustomSlabs(app, jetty)];
 			sidebars = new JettySidebars(app, jetty);
 			(app as unknown as { jettySidebars?: JettySidebars }).jettySidebars = sidebars;
 			shortcutsTip = new ShortcutsTooltip(app, jetty);
@@ -133,22 +133,22 @@ export function registerJetty(app: App): { start(): void; get(): Jetty | null } 
 			cleanup = [];
 		}
 	};
-	// A plugin asking to show its plank.
-	app.jetty.on('show-plank', (id: string) => { if (!jetty) return; jetty.showPlank(id); });
+	// A plugin asking to show its slab.
+	app.jetty.on('show-slab', (id: string) => { if (!jetty) return; jetty.showSlab(id); });
 	app.jetty.on('search', (text: string) => { jetty?.open({ query: text }); });
-	app.jetty.on('refresh-plank', (id: string) => { if (jetty?.isOpen && jetty.shownPlankId === id) void jetty.refreshPlank(); });
+	app.jetty.on('refresh-slab', (id: string) => { if (jetty?.isOpen && jetty.shownSlabId === id) void jetty.refreshSlab(); });
 	// A folder clicked in a note's header band: show it in Trove › Files.
 	app.workspace.on('reveal-folder', (path: string) => {
 		if (!jetty) return;
 		revealInTroveFiles(path);
-		jetty.showPlank('core:trove');
+		jetty.showSlab('core:trove');
 	});
 	// Notes and folders made, renamed, moved or deleted: what the Jetty shows follows (once things settle).
 	let pending = 0;
 	const follow = () => { if (!jetty?.isOpen) return; window.clearTimeout(pending); pending = window.setTimeout(() => { void jetty?.refresh(); }, 120); };
 	for (const ev of ['create', 'delete', 'rename'] as const) app.vault.on(ev, follow);
-	// Locking or unlocking changes what planks may show.
-	app.on('lock-change', () => { if (jetty?.isOpen) void jetty.refreshPlank(); });
+	// Locking or unlocking changes what slabs may show.
+	app.on('lock-change', () => { if (jetty?.isOpen) void jetty.refreshSlab(); });
 	app.on('config-changed', (key: string) => {
 		if (key === 'jetty') apply();
 		if (key === 'jettyMode') jetty?.applyModeFromConfig();
@@ -156,6 +156,6 @@ export function registerJetty(app: App): { start(): void; get(): Jetty | null } 
 		if (key === 'jettyWidth') jetty?.applyWidth();
 	});
 	// A layout preset that brings the Jetty (Revision: pinned on Authorities).
-	app.on('layout-preset', () => { if (jetty && app.config.jettyMode === 'pinned') jetty.open({ plank: String(app.config.jettyPlank) }); });
+	app.on('layout-preset', () => { if (jetty && app.config.jettyMode === 'pinned') jetty.open({ slab: String(app.config.jettySlab) }); });
 	return { start: apply, get: () => jetty };
 }

@@ -1,5 +1,5 @@
 /** The planner's Week view: a column for each day of the week, with its blocks and tasks, a day opening in Day. */
-import { setIcon } from '@reedlight/api';
+import { setIcon } from '@ragstone/api';
 import { dayOfWeek, formatLongDate, parseIsoDate, weekDates } from './dates';
 import { dropTarget } from './drag';
 import { plainTaskText } from './parser';

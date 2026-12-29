@@ -6,7 +6,7 @@
 import type { PlannerItem } from './store';
 
 /** The type that marks a planner drag, so other drop targets (notes, the Jetty) leave it alone. */
-export const ITEM_TYPE = 'text/x-reedlight-planner-item';
+export const ITEM_TYPE = 'text/x-ragstone-planner-item';
 
 let dragging: PlannerItem | null = null;
 

@@ -56,10 +56,10 @@ export function accentVars(hex: string): Record<string, string> | null {
 	const onAccent = luminance(rgb) > 0.45 ? '#0b1018' : '#ffffff';
 	const c = `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 	return {
-		'rl-blue': c, 'rl-blue-rgb': rgb.join(', '), 'rl-blue-text': c, 'rl-blue-fill': c,
-		'reedlight-accent-h': h.toFixed(1), 'reedlight-accent-s': `${s.toFixed(1)}%`, 'reedlight-accent-l': `${l.toFixed(1)}%`,
-		'rl-on-accent': onAccent, 'rl-modeline-bar': c, 'rl-modeline-badge-bg': c, 'rl-modeline-badge-fg': onAccent,
-		'reedlight-table-header-text': c,
+		'rs-blue': c, 'rs-blue-rgb': rgb.join(', '), 'rs-blue-text': c, 'rs-blue-fill': c,
+		'ragstone-accent-h': h.toFixed(1), 'ragstone-accent-s': `${s.toFixed(1)}%`, 'ragstone-accent-l': `${l.toFixed(1)}%`,
+		'rs-on-accent': onAccent, 'rs-modeline-bar': c, 'rs-modeline-badge-bg': c, 'rs-modeline-badge-fg': onAccent,
+		'ragstone-table-header-text': c,
 	};
 }
 
@@ -71,7 +71,7 @@ export function accentVars(hex: string): Record<string, string> | null {
 export const CHROME_SURFACES = ['.jetty', '.jetty-sidebar-rail', '.jetty-pinned-sidebar', '.modal', '.menu', '.suggestion-container', '.notice', '.hover-popover', '.cm-tooltip', '.jetty-hint', '.shortcuts-tooltip', '.tooltip'] as const;
 /** Light mode's dark Jetty and floating surfaces (the app's stylesheet gives them their own dark tokens), unless they take the theme's colours. */
 const DARK_CHROME = `body.theme-light:not(.light-chrome) :is(${CHROME_SURFACES.join(', ')})`;
-/** In dark mode, where a dark palette's own chrome (Reedlight Night's timber) goes. */
+/** In dark mode, where a dark palette's own chrome (Reeds Night's timber) goes. */
 const DARK_MODE_CHROME = `body.theme-dark :is(${CHROME_SURFACES.join(', ')})`;
 /** In dark mode, the same surfaces in the light palette's colours, when Settings asks for them light. */
 const LIGHT_CHROME_IN_DARK = `body.theme-dark.light-chrome-in-dark :is(${CHROME_SURFACES.join(', ')})`;
@@ -88,8 +88,8 @@ export function darkChromeAccentVars(hex: string, surface: [number, number, numb
 	const on = luminance(fill) > 0.45 ? '#061b1e' : '#ffffff';
 	const [f, t, h] = [toHex(fill), toHex(text), toHex(hover)];
 	return {
-		'rl-blue': f, 'rl-blue-rgb': fill.map(Math.round).join(', '), 'rl-blue-fill': f, 'rl-blue-text': t,
-		'rl-on-accent': on, 'text-on-accent': on, 'text-accent': t, 'text-accent-hover': h,
+		'rs-blue': f, 'rs-blue-rgb': fill.map(Math.round).join(', '), 'rs-blue-fill': f, 'rs-blue-text': t,
+		'rs-on-accent': on, 'text-on-accent': on, 'text-accent': t, 'text-accent-hover': h,
 		'interactive-accent': f, 'interactive-accent-hover': h,
 	};
 }
@@ -103,7 +103,7 @@ function block(selector: string, vars: Record<string, string>): string {
 /**
  * The app's appearance: light or dark, the palette for each, accent colour, fonts, icon set, an
  * installed CSS theme and CSS snippets. Settings are kept in the trove's app.json; themes and
- * snippets are files in `.reedlight/themes/<name>/theme.css` and `.reedlight/snippets/<name>.css`.
+ * snippets are files in `.ragstone/themes/<name>/theme.css` and `.ragstone/snippets/<name>.css`.
  */
 /** CSS generic families, used as they are ("system-ui" is the system's font, not a font named so). */
 const GENERIC_FONTS = new Set(['system-ui', 'ui-sans-serif', 'ui-serif', 'ui-monospace', 'sans-serif', 'serif', 'monospace']);
@@ -168,27 +168,27 @@ export class CustomCss extends Events {
 		body.toggleClass('theme-dark', dark);
 		body.toggleClass('theme-light', !dark);
 
-		const darkP = this.getPalette(String(c.darkPalette)) ?? this.getPalette('plain-dark')!;
-		const lightP = this.getPalette(String(c.lightPalette)) ?? this.getPalette('plain-light')!;
+		const darkP = this.getPalette(String(c.darkPalette)) ?? this.getPalette('ragstone-dark')!;
+		const lightP = this.getPalette(String(c.lightPalette)) ?? this.getPalette('ragstone-light')!;
 		const accent = c.accentColor ? accentVars(String(c.accentColor)) : null;
 		// Each mode's tokens, with the accent and the shared surfaces, then nudged where a pairing would fall short of WCAG AA.
 		const finish = (vars: Record<string, string>) => finishPalette({ ...vars, ...(accent ?? {}) });
 		const light = finish(lightP.vars);
 		// The dark chrome in light mode takes the light mode's accent too (yours, or the palette's).
-		// A palette may bring its own chrome for the Jetty and dialogs (Reedlight's timber), with an accent of its own
+		// A palette may bring its own chrome for the Jetty and dialogs (Ragstone's timber), with an accent of its own
 		// (gold); a chosen accent colour wins. The accent is measured against that chrome.
 		const ownChrome = (p: typeof lightP, fallback: string): Record<string, string> => {
 			const own = p.chrome ?? {};
-			const surface = parseHex(own['rl-bg'] ?? '') ?? DARK_CHROME_SURFACE;
-			return { ...own, ...(darkChromeAccentVars(String(c.accentColor || own['rl-blue'] || fallback), surface) ?? {}) };
+			const surface = parseHex(own['rs-bg'] ?? '') ?? DARK_CHROME_SURFACE;
+			return { ...own, ...(darkChromeAccentVars(String(c.accentColor || own['rs-blue'] || fallback), surface) ?? {}) };
 		};
-		const chrome = ownChrome(lightP, resolveToken(light, 'rl-blue') ?? '');
+		const chrome = ownChrome(lightP, resolveToken(light, 'rs-blue') ?? '');
 		const darkChrome = darkP.chrome ? ownChrome(darkP, '') : null;
 		const css = block('body.theme-dark', finish(darkP.vars)) + block('body.theme-light', light)
 			+ (Object.keys(chrome).length ? block(DARK_CHROME, chrome) : '') + (darkChrome ? block(DARK_MODE_CHROME, darkChrome) : '')
 			// Light Jetty and dialogs in dark mode: the light palette as it is, with its accent (tokens.css works out the rest there).
 			+ block(LIGHT_CHROME_IN_DARK, light);
-		if (!this.paletteEl) this.paletteEl = document.head.createEl('style', { attr: { id: 'reedlight-palette' } });
+		if (!this.paletteEl) this.paletteEl = document.head.createEl('style', { attr: { id: 'ragstone-palette' } });
 		this.paletteEl.textContent = css;
 		body.dataset.paletteDark = darkP.id;
 		body.dataset.paletteLight = lightP.id;
@@ -265,7 +265,7 @@ export class CustomCss extends Events {
 		this.refused.delete(`${kind}:${name}`);
 		if (problems.length) {
 			this.refused.set(`${kind}:${name}`, problems);
-			new Notice(`The ${kind} “${name}” was not loaded: it refers to something outside the app (${problems.join(', ')}), which Reedlight does not allow.`, 10000);
+			new Notice(`The ${kind} “${name}” was not loaded: it refers to something outside the app (${problems.join(', ')}), which Ragstone does not allow.`, 10000);
 			return null;
 		}
 		return css;
@@ -335,25 +335,25 @@ export class CustomCss extends Events {
 }
 
 const THEME_TEMPLATE = `/*
- * A Reedlight theme. It is loaded after the app's stylesheet, so anything here wins.
+ * A Ragstone theme. It is loaded after the app's stylesheet, so anything here wins.
  *
  * Quickest change: override the palette tokens for dark and/or light mode. Every colour in the app
  * comes from these (see packages/api/src/themes/palettes.ts for the full list):
- *   --rl-bg, --rl-bg-alt, --rl-base0 … --rl-base8        surfaces, darkest to lightest (dark mode)
- *   --rl-fg, --rl-text-muted, --rl-text-faint             text
- *   --rl-blue (accent), --rl-red, --rl-orange, --rl-yellow, --rl-green,
- *   --rl-teal, --rl-cyan, --rl-violet, --rl-magenta      and their *-rgb and *-text forms
- *   --rl-hairline, --rl-border-subtle, --rl-border-strong
+ *   --rs-bg, --rs-bg-alt, --rs-base0 … --rs-base8        surfaces, darkest to lightest (dark mode)
+ *   --rs-fg, --rs-text-muted, --rs-text-faint             text
+ *   --rs-blue (accent), --rs-red, --rs-orange, --rs-yellow, --rs-green,
+ *   --rs-teal, --rs-cyan, --rs-violet, --rs-magenta      and their *-rgb and *-text forms
+ *   --rs-hairline, --rs-border-subtle, --rs-border-strong
  *   --h1-color … --h6-color                                  heading colours
  *
  * Themes cannot load anything from outside the app: @import and url() other than data: are refused.
  */
 
 body.theme-dark {
-	/* --rl-bg: #101010; */
+	/* --rs-bg: #101010; */
 }
 
 body.theme-light {
-	/* --rl-bg: #fffdf7; */
+	/* --rs-bg: #fffdf7; */
 }
 `;

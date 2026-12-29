@@ -1,5 +1,5 @@
 /**
- * The bridge the desktop shell gives the renderer (window.reedlight). Every path is relative to the vault
+ * The bridge the desktop shell gives the renderer (window.ragstone). Every path is relative to the vault
  * root, with forward slashes; the shell refuses any path outside the vault.
  */
 export interface HostStat {
@@ -36,7 +36,7 @@ export interface HostFs {
 	/** Move to the system trash. */
 	trash(path: string): Promise<boolean>;
 	/**
-	 * The host refuses to overwrite a file that changed on disk since Reedlight last read or wrote it (iOS, where
+	 * The host refuses to overwrite a file that changed on disk since Ragstone last read or wrote it (iOS, where
 	 * iCloud brings changes from other devices): `write` and `writeBinary` then reject with an error whose `code`
 	 * is 'conflict' (see isConflict). Desktop leaves it out.
 	 */
@@ -115,7 +115,7 @@ export interface HostRefreshResult {
 }
 
 /** How a new trove's Jetty starts (see HostBridge.app.chooseVault). */
-export type NewTroveLayout = 'legal' | 'generic' | { planks: string; folders?: string[] };
+export type NewTroveLayout = 'legal' | 'generic' | { slabs: string; folders?: string[] };
 
 export interface HostBridge {
 	platform: string;
@@ -157,8 +157,8 @@ export interface HostBridge {
 		openExample?(): Promise<string>;
 		/**
 		 * Ask for a folder and open it as a trove (as openVault does). Creating one, `layout` is how its Jetty
-		 * starts: 'legal' (the planks as they come), 'generic' (Files and Folders, Trove, Layout), or a saved
-		 * template: `planks`, the text of its `.reedlight/planks.json`, and `folders` to make (trove paths).
+		 * starts: 'legal' (the slabs as they come), 'generic' (Files and Folders, Trove, Layout), or a saved
+		 * template: `slabs`, the text of its `.ragstone/slabs.json`, and `folders` to make (trove paths).
 		 */
 		chooseVault(create?: boolean, layout?: NewTroveLayout): Promise<boolean>;
 		/**
@@ -167,14 +167,14 @@ export interface HostBridge {
 		 */
 		openVault(path: string): Promise<boolean>;
 		/**
-		 * Nudge cloud sync (on Windows, writes a hidden marker in `.reedlight/`) and touch-read text/config files
+		 * Nudge cloud sync (on Windows, writes a hidden marker in `.ragstone/`) and touch-read text/config files
 		 * to hydrate placeholders in the open trove, or in a known trove at `path`. Desktop only.
 		 */
 		refreshVault?(path?: string): Promise<HostRefreshResult>;
 		showItemInFolder(path: string): Promise<void>;
 		/** Offer a trove file to other apps: the share sheet (iPhone, iPad). Desktop leaves it out. */
 		shareFile?(path: string): Promise<void>;
-		/** A whole HTML page printed to PDF (pictures and fonts from reedlight:// only; no scripts run). */
+		/** A whole HTML page printed to PDF (pictures and fonts from ragstone:// only; no scripts run). */
 		printToPdf?(html: string, options?: { landscape?: boolean; pageSize?: string }): Promise<ArrayBuffer>;
 		/** Smoke-test mode: report results and exit. */
 		smokeReport?(report: unknown): void;
@@ -187,7 +187,7 @@ export interface HostBridge {
 		frameless?: boolean;
 		/** Colour the window buttons drawn over the top bar (Windows and Linux). */
 		setTitleBarColors?(color: string, symbol: string): Promise<void>;
-		/** Restart Reedlight. */
+		/** Restart Ragstone. */
 		relaunch?(): Promise<void>;
 		/**
 		 * Set on the first launch of a version that replaced another by hand: `upgrade` (newer than the last one
@@ -236,7 +236,7 @@ export interface HostBridge {
 }
 
 export function getHost(): HostBridge {
-	const h = (globalThis as { reedlight?: HostBridge }).reedlight;
-	if (!h) throw new Error('Reedlight host bridge is not available');
+	const h = (globalThis as { ragstone?: HostBridge }).ragstone;
+	if (!h) throw new Error('Ragstone host bridge is not available');
 	return h;
 }

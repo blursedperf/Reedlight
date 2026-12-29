@@ -4,14 +4,14 @@ import { defineConfig } from 'vitepress';
 /** The version the download links point at: the app's, as released from this commit. */
 const version: string = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version;
 /** Follow the GitHub repository automatically in CI (works both before and after a repo rename). */
-const repoSlug = process.env.GITHUB_REPOSITORY || 'blursedperf/Reedlight';
+const repoSlug = process.env.GITHUB_REPOSITORY || 'blursedperf/ragstone';
 const [owner, repoName] = repoSlug.split('/');
 const repo = `https://github.com/${repoSlug}`;
 const base = `/${repoName}/`;
 
 export default defineConfig({
-	title: 'Reedlight',
-	description: 'A quiet, offline place to keep your notes: plain Markdown in a folder of your own, the Jetty one key away, tiling panes, encryption, and optional plugins for tasks, flashcards, outlines and citations. Free for macOS, Windows and Linux.',
+	title: 'Ragstone',
+	description: 'Notes that stay on your computer: plain Markdown in a folder of your own, the Jetty one key away, tiling panes, encryption, and optional plugins for tasks, flashcards, outlines and citations. Free for Windows, macOS and Linux.',
 	lang: 'en-AU',
 	base,
 	cleanUrls: true,
@@ -20,7 +20,7 @@ export default defineConfig({
 		['link', { rel: 'icon', type: 'image/png', href: `${base}favicon.png` }],
 		// On an iPhone's home screen: the app's own full-bleed icon (iOS rounds it).
 		['link', { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png` }],
-		['meta', { property: 'og:title', content: 'Reedlight — a quiet, offline place to keep your notes' }],
+		['meta', { property: 'og:title', content: 'Ragstone: notes that stay on your computer' }],
 		['meta', { property: 'og:description', content: 'Plain Markdown in a folder of your own, the Jetty one key away, tiling panes, local encryption and optional plugins for tasks, flashcards, outlines and citations. Nothing goes online.' }],
 		['meta', { property: 'og:image', content: `https://${owner}.github.io${base}screenshots/01-main-light.png` }],
 	],
@@ -31,14 +31,14 @@ export default defineConfig({
 		// Beside the site's name, so it says nothing more to a screen reader.
 		logo: { src: '/logo.png', alt: '' },
 		nav: [
-			{ text: 'Why Reedlight', link: '/why' },
+			{ text: 'Why Ragstone', link: '/why' },
 			{ text: 'Guide', link: '/guide/getting-started' },
 			{ text: 'Privacy', link: '/privacy' },
 			{ text: 'Support', link: '/support' },
 			{ text: 'Download', link: '/download' },
-			{ text: `v${version} beta`, items: [
+			{ text: `v${version} alpha`, items: [
 				{ text: 'What’s new', link: `${repo}/blob/master/CHANGELOG.md` },
-				{ text: 'Moving to Reedlight 2', link: '/upgrading' },
+				{ text: 'Moving from Reedlight', link: '/upgrading' },
 				{ text: 'All releases', link: `${repo}/releases` },
 			] },
 		],
@@ -46,14 +46,14 @@ export default defineConfig({
 			{
 				text: 'Start here',
 				items: [
-					{ text: 'Why Reedlight', link: '/why' },
+					{ text: 'Why Ragstone', link: '/why' },
 					{ text: 'Download and install', link: '/download' },
 					{ text: 'Getting started', link: '/guide/getting-started' },
 					{ text: 'Keyboard shortcuts', link: '/guide/shortcuts' },
 				],
 			},
 			{
-				text: 'Using Reedlight',
+				text: 'Using Ragstone',
 				items: [
 					{ text: 'The Jetty', link: '/guide/jetty' },
 					{ text: 'Writing notes', link: '/guide/writing' },
@@ -82,7 +82,7 @@ export default defineConfig({
 					{ text: 'Privacy', link: '/privacy' },
 					{ text: 'No warranty', link: '/disclaimer' },
 					{ text: 'Writing plugins', link: '/plugins' },
-					{ text: 'Support Reedlight', link: '/support' },
+					{ text: 'Support Ragstone', link: '/support' },
 				],
 			},
 		],
@@ -90,7 +90,7 @@ export default defineConfig({
 		search: { provider: 'local' },
 		editLink: { pattern: `${repo}/edit/master/site/:path`, text: 'Suggest a change to this page' },
 		footer: {
-			message: 'Reedlight runs entirely offline. This website is the only part of it on the internet.',
+			message: 'Ragstone runs entirely offline. This website is the only part of it on the internet.',
 			copyright: `Free and open source, under the MIT licence. Provided as is, with no warranty: <a href="${base}disclaimer">see the disclaimer</a>.`,
 		},
 	},

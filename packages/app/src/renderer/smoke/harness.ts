@@ -1,5 +1,5 @@
 /** What every smoke check set shares: the check type, the checks a narrow window skips, waiting, key presses and test files. */
-import { type App, defaultJettyKey, Platform } from '@reedlight/api';
+import { type App, defaultJettyKey, Platform } from '@ragstone/api';
 
 export const splitCells = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|');
 
@@ -29,8 +29,8 @@ export const WIDE_ONLY: [string, string][] = [
 	['AGLC4: the page preview follows a note', 'the page preview needs a page\'s width beside the note'],
 	['AGLC4: the bottom bar', 'the page preview needs a page\'s width beside the note'],
 	['header bands line up across columns', 'one column at a time'],
-	['custom planks:', 'planks are arranged and made on a wider window'],
-	['drag and drop:', 'planks are arranged on a wider window'],
+	['custom slabs:', 'slabs are arranged and made on a wider window'],
+	['drag and drop:', 'slabs are arranged on a wider window'],
 	['list fixes:', 'it closes a split'],
 	['Back and Forward in a pane', 'looseleaf tabs need several panes'],
 	['layout: open panes listed', 'one pane at a time'],
@@ -50,7 +50,7 @@ export const WIDE_ONLY: [string, string][] = [
 
 export const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 
-/** A narrow window (a phone): one pane, no tab bar, and none of what COMPACT_HIDDEN leaves out (arranging planks, splits). */
+/** A narrow window (a phone): one pane, no tab bar, and none of what COMPACT_HIDDEN leaves out (arranging slabs, splits). */
 export const isCompact = () => document.body.classList.contains('is-compact');
 
 /**
@@ -189,8 +189,8 @@ export async function enableSuitePlugins(app: App): Promise<void> {
 
 /** When each start-up step ended, in ms after the page began to load (the marks App.start makes). */
 export function startupTimes(): Record<string, number> {
-	const marks = performance.getEntriesByType('mark').filter((m) => m.name.startsWith('reedlight:'));
-	return Object.fromEntries(marks.map((m) => [m.name.slice('reedlight:'.length), Math.round(m.startTime)]));
+	const marks = performance.getEntriesByType('mark').filter((m) => m.name.startsWith('ragstone:'));
+	return Object.fromEntries(marks.map((m) => [m.name.slice('ragstone:'.length), Math.round(m.startTime)]));
 }
 
 export type CheckFn = (name: string, fn: () => Promise<CheckResult> | CheckResult) => Promise<void>;

@@ -1,12 +1,12 @@
 # Commands
 
-Run commands from the Jetty (Super+J: ⌘J on a Mac, Ctrl+P on Windows; type "AGLC4" to list them). Footnotes are added with Reedlight's **Insert footnote**, **Super+Alt+F** (⌥⌘F on a Mac), which opens the Jetty's Cite plank ([writing footnotes](writing-footnotes.md)); give the others you use most a hotkey in **Settings → Hotkeys**.
+Run commands from the Jetty (Super+J: ⌘J on a Mac, Ctrl+P on Windows; type "AGLC4" to list them). Footnotes are added with Ragstone's **Insert footnote**, **Super+Alt+F** (⌥⌘F on a Mac), which opens the Jetty's Cite slab ([writing footnotes](writing-footnotes.md)); give the others you use most a hotkey in **Settings → Hotkeys**.
 
 ## Writing
 
 | Command | What it does |
 | --- | --- |
-| **Insert blank footnote** | Adds an empty footnote at the cursor (after any punctuation) and takes you to it, for a footnote you write yourself: the Cite plank's **Write it yourself** ([writing footnotes](writing-footnotes.md)) |
+| **Insert blank footnote** | Adds an empty footnote at the cursor (after any punctuation) and takes you to it, for a footnote you write yourself: the Cite slab's **Write it yourself** ([writing footnotes](writing-footnotes.md)) |
 | **Return to footnote reference** | Goes back from the footnote at the cursor to its number in the text |
 | **Jump between footnote and reference** | Moves between a footnote and its number: with the footnote pane in use, to the footnote in the pane and back to the number in the note |
 | **Close footnote pane** | Closes the pane below the note where footnotes are written, and puts the cursor back in the note |
@@ -26,7 +26,7 @@ Run commands from the Jetty (Super+J: ⌘J on a Mac, Ctrl+P on Windows; type "AG
 | **Show or hide AGLC4 page preview** | Shows the pages as Word will print them beside the note, or hides them (**Super+Alt+P**, ⌥⌘P on a Mac; also **Preview** in the bottom bar) ([page preview](page-preview.md)) |
 | **Export to Word with AGLC4 footnotes** | Writes a `.docx` with real footnotes (also: right-click a note) ([export](export.md)) |
 | **Export to HTML with AGLC4 footnotes** | Writes a standalone web page with the footnotes at the end |
-| **Export to PDF with AGLC4 footnotes** | Prints that web page to a PDF (in Reedlight): `Note name.pdf`, beside the Word and HTML files |
+| **Export to PDF with AGLC4 footnotes** | Prints that web page to a PDF (in Ragstone): `Note name.pdf`, beside the Word and HTML files |
 | **Insert bibliography** | Adds the bibliography at the end of the note, where you can edit it ([bibliography](bibliography.md)) |
 | **Import Word document** | Turns a `.docx` into a note with its footnotes (also: right-click a `.docx`) ([import](import.md)) |
 

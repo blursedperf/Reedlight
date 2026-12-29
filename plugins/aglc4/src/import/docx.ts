@@ -5,7 +5,7 @@
  * (Zotero/EndNote citations, cross-references) keep the text Word displays. Tracked insertions are
  * accepted and deletions dropped.
  */
-import { readWordPackage } from '@reedlight/api';
+import { readWordPackage } from '@ragstone/api';
 import { hasTypedNumber, numberHeadings, stripTypedNumber } from '../layout/headings';
 import { type XmlElement, find, findAll, isElement, kid, kids, parseXml } from './xml';
 

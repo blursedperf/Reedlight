@@ -355,7 +355,7 @@ export class WorkspaceTabs extends WorkspaceItem {
 
 	/**
 	 * ← → from `from` to the next stop along the tab bar (round from the last to the first). Past either end it first
-	 * sends `reedlight-tabs-edge` (detail: the direction), so something beside the bar (the folded Jetty sidebar's
+	 * sends `ragstone-tabs-edge` (detail: the direction), so something beside the bar (the folded Jetty sidebar's
 	 * strip) can take the keyboard instead, by cancelling it.
 	 */
 	stepStrip(from: HTMLElement, dir: 1 | -1): void {
@@ -364,7 +364,7 @@ export class WorkspaceTabs extends WorkspaceItem {
 		const at = stops.indexOf(from);
 		const next = at + dir;
 		if (next < 0 || next >= stops.length) {
-			const edge = new CustomEvent('reedlight-tabs-edge', { bubbles: true, cancelable: true, detail: dir });
+			const edge = new CustomEvent('ragstone-tabs-edge', { bubbles: true, cancelable: true, detail: dir });
 			from.dispatchEvent(edge);
 			if (edge.defaultPrevented) return;
 		}
@@ -402,7 +402,7 @@ export class WorkspaceTabs extends WorkspaceItem {
 			e.preventDefault();
 			if (!(this.stacked && this.focusStrip(leaf))) leaf.focusFromStrip();
 		} else if (e.key === 'ArrowUp') {
-			const up = new CustomEvent('reedlight-tabs-up', { bubbles: true, cancelable: true });
+			const up = new CustomEvent('ragstone-tabs-up', { bubbles: true, cancelable: true });
 			button.dispatchEvent(up);
 			if (up.defaultPrevented) e.preventDefault();
 		}

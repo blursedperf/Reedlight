@@ -1,33 +1,33 @@
 /**
- * The layout a trove starts with. Generic (the default): its planks (see genericPlanks) in `.reedlight/planks.json`.
- * Legal: nothing to write (all built-in planks shown). A template: its planks there, and the folders its planks show.
- * A folder that already has a planks file keeps it, and then nothing is written or made.
+ * The layout a trove starts with. Generic (the default): its slabs (see genericSlabs) in `.ragstone/slabs.json`.
+ * Legal: nothing to write (all built-in slabs shown). A template: its slabs there, and the folders its slabs show.
+ * A folder that already has a slabs file keeps it, and then nothing is written or made.
  *
  * Kept free of Electron so it can be tested with plain Node.
  */
 import { existsSync } from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as path from 'node:path';
-import { type TroveLayout, genericPlanks, genericPluginsFile, parsePlanksConfig, safeFolders } from '../renderer/jetty/planks-model';
+import { type TroveLayout, genericSlabs, genericPluginsFile, parseSlabsConfig, safeFolders } from '../renderer/jetty/slabs-model';
 import { WELCOME_NOTE_NAME, todayIso, wantsWelcome, welcomeLayoutFile, welcomeNote } from '../renderer/welcome-note';
 
-/** A saved template, as the page sends it: its planks file's text, and folders to make. */
-export interface TemplateLayout { planks: unknown; folders?: unknown }
+/** A saved template, as the page sends it: its slabs file's text, and folders to make. */
+export interface TemplateLayout { slabs: unknown; folders?: unknown }
 
-/** Whether a folder already has a config directory (`.reedlight`). */
+/** Whether a folder already has a config directory (`.ragstone`). */
 export function hasTroveConfigDir(dir: string): boolean {
-	return existsSync(path.join(dir, '.reedlight'));
+	return existsSync(path.join(dir, '.ragstone'));
 }
 
 export async function applyTroveLayout(dir: string, layout: TroveLayout | TemplateLayout): Promise<boolean> {
 	if (layout !== 'generic' && (!layout || typeof layout !== 'object')) return false;
-	const file = path.join(dir, '.reedlight', 'planks.json');
+	const file = path.join(dir, '.ragstone', 'slabs.json');
 	if (existsSync(file)) return false;
 	const template = typeof layout === 'object' ? layout : null;
-	// The page's planks are read again here, so only what Reedlight understands is written.
-	const planks = template ? parsePlanksConfig(typeof template.planks === 'string' ? template.planks : '') : genericPlanks();
+	// The page's slabs are read again here, so only what Ragstone understands is written.
+	const slabs = template ? parseSlabsConfig(typeof template.slabs === 'string' ? template.slabs : '') : genericSlabs();
 	await fsp.mkdir(path.dirname(file), { recursive: true });
-	await fsp.writeFile(file, JSON.stringify(planks, null, '\t'));
+	await fsp.writeFile(file, JSON.stringify(slabs, null, '\t'));
 	for (const f of template ? safeFolders(template.folders) : []) {
 		const abs = path.resolve(dir, f);
 		if (abs.startsWith(path.resolve(dir) + path.sep)) await fsp.mkdir(abs, { recursive: true });
@@ -35,11 +35,11 @@ export async function applyTroveLayout(dir: string, layout: TroveLayout | Templa
 	return true;
 }
 
-/** Write `name` into the trove's `.reedlight` folder unless it is already there. */
+/** Write `name` into the trove's `.ragstone` folder unless it is already there. */
 async function writeConfigOnce(dir: string, name: string, text: string): Promise<boolean> {
-	if (existsSync(path.join(dir, '.reedlight', name))) return false;
-	await fsp.mkdir(path.join(dir, '.reedlight'), { recursive: true });
-	await fsp.writeFile(path.join(dir, '.reedlight', name), text);
+	if (existsSync(path.join(dir, '.ragstone', name))) return false;
+	await fsp.mkdir(path.join(dir, '.ragstone'), { recursive: true });
+	await fsp.writeFile(path.join(dir, '.ragstone', name), text);
 	return true;
 }
 

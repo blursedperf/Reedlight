@@ -1,5 +1,5 @@
 /** The Jetty's size: its height along the top or width as a sidebar, changed by dragging its edge or by the keys, and the fades at the ends of its scrolling lists. */
-import { DEFAULT_CONFIG, clampHeight } from '@reedlight/api';
+import { DEFAULT_CONFIG, clampHeight } from '@ragstone/api';
 import type { Jetty } from './jetty';
 import { DEFAULT_JETTY_SIDEBAR_WIDTH, clampSidebarWidth } from './sidebars-model';
 
@@ -36,7 +36,7 @@ export function updateScrollFade(_jetty: Jetty, el: HTMLElement): void {
 export function syncScrollFades(jetty: Jetty): void {
 	requestAnimationFrame(() => {
 		updateScrollFade(jetty, jetty.resultsEl);
-		updateScrollFade(jetty, jetty.plankEl);
+		updateScrollFade(jetty, jetty.slabEl);
 	});
 }
 

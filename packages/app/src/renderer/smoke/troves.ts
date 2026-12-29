@@ -1,5 +1,5 @@
 /** Smoke checks: troves: the Jetty key, switching, refreshing, and trove templates. */
-import { type App, defaultJettyKey, formatHotkey, type HostBridge, Platform } from '@reedlight/api';
+import { type App, defaultJettyKey, formatHotkey, type HostBridge, Platform } from '@ragstone/api';
 import { type CheckFn, isCompact, pressJettyKey, sameJSON, sleep, until } from './harness';
 import { jettyKeyProblem, setJettyKey } from '../core';
 import { createFromTemplate, createTrove, loadTemplates, removeTemplate, saveTemplate } from '../troves';
@@ -59,8 +59,8 @@ export async function troveChecks(app: App, check: CheckFn): Promise<void> {
 		const menu = document.querySelector<HTMLElement>('.menu');
 		const items = [...document.querySelectorAll<HTMLElement>('.menu .menu-item')];
 		const itemTitles = items.map((i) => i.querySelector('.menu-item-title')?.textContent ?? '');
-		// Planks are arranged on a wider window: a narrow one leaves Arrange planks out.
-		const menuMissing = ['Switch trove…', 'New trove…', 'Open the trove folder', ...(isCompact() ? [] : ['Arrange planks…']), 'Settings'].filter((w) => !itemTitles.includes(w));
+		// Slabs are arranged on a wider window: a narrow one leaves Arrange slabs out.
+		const menuMissing = ['Switch trove…', 'New trove…', 'Open the trove folder', ...(isCompact() ? [] : ['Arrange slabs…']), 'Settings'].filter((w) => !itemTitles.includes(w));
 		if (!menu || menuMissing.length) { document.querySelectorAll('.menu').forEach((m) => m.remove()); return `the trove menu lacks ${menuMissing.join(', ')}`; }
 		// Above the status bar; on a phone menus are a sheet along the bottom instead (Menu, mod-sheet).
 		if (!menu.classList.contains('mod-sheet') && menu.getBoundingClientRect().bottom > bar.getBoundingClientRect().top + 1) { document.querySelectorAll('.menu').forEach((m) => m.remove()); return 'the trove menu covers the status bar'; }
@@ -84,19 +84,19 @@ export async function troveChecks(app: App, check: CheckFn): Promise<void> {
 		if (diff.added !== 0 || diff.modified !== 0 || diff.removed !== 0) return `rescan saw unexpected diff: ${JSON.stringify(diff)}`;
 		return true;
 	});
-	await check("trove templates: this trove's planks saved by name, offered when creating one, with the folders they show", async () => {
+	await check("trove templates: this trove's slabs saved by name, offered when creating one, with the folders they show", async () => {
 		const problems: string[] = [];
-		const file = '.reedlight/planks.json';
+		const file = '.ragstone/slabs.json';
 		const before = (await vault.adapter.exists(file)) ? await vault.adapter.read(file) : null;
 		const settingBefore = (await app.host.app.getConfig()).troveTemplates;
 		try {
-			const planks = { planks: [{ id: 'semester', title: 'Semester', elements: [{ type: 'files', folder: 'Template smoke/Cases' }] }], order: ['custom:semester'], hidden: ['core:cite'] };
-			await vault.adapter.write(file, JSON.stringify(planks));
+			const slabs = { slabs: [{ id: 'semester', title: 'Semester', elements: [{ type: 'files', folder: 'Template smoke/Cases' }] }], order: ['custom:semester'], hidden: ['core:cite'] };
+			await vault.adapter.write(file, JSON.stringify(slabs));
 			await saveTemplate(app, 'Smoke template');
 			await saveTemplate(app, 'smoke TEMPLATE'); // the same name: replaced, not added
 			const saved = (await loadTemplates(app.host)).filter((t) => t.name.toLowerCase() === 'smoke template');
-			if (saved.length !== 1 || JSON.stringify(saved[0]!.planks) !== JSON.stringify(planks)) problems.push(`saved: ${JSON.stringify(saved)}`);
-			// Creating a trove lists it after Legal and Generic; choosing it sends its planks and folders (to a
+			if (saved.length !== 1 || JSON.stringify(saved[0]!.slabs) !== JSON.stringify(slabs)) problems.push(`saved: ${JSON.stringify(saved)}`);
+			// Creating a trove lists it after Legal and Generic; choosing it sends its slabs and folders (to a
 			// stand-in for the host, as the real one would show the folder picker).
 			createTrove(app);
 			const text = () => document.querySelector('.jetty')?.textContent ?? '';
@@ -104,12 +104,12 @@ export async function troveChecks(app: App, check: CheckFn): Promise<void> {
 			for (const w of ['Legal', 'Generic', 'Remove a template…']) if (!text().includes(w)) problems.push(`missing ${w}`);
 			// What a template holds is its tooltip.
 			const tips = [...document.querySelectorAll<HTMLElement>('.jetty-option')].map((o) => o.title).join(' | ');
-			if (!tips.includes('Your planks: Semester · 1 hidden · makes 1 folder')) problems.push(`template tooltip: ${tips}`);
+			if (!tips.includes('Your slabs: Semester · 1 hidden · makes 1 folder')) problems.push(`template tooltip: ${tips}`);
 			const chosen: unknown[] = [];
 			const stand = { app: { chooseVault: async (...args: unknown[]) => { chosen.push(args); return false; } } } as unknown as Pick<HostBridge, 'app'>;
 			await createFromTemplate(stand, saved[0]!);
-			const [create, layout] = (chosen[0] as [boolean, { planks: string; folders: string[] }] | undefined) ?? [];
-			if (create !== true || !layout || JSON.parse(layout.planks).planks?.[0]?.id !== 'semester' || layout.folders.join() !== 'Template smoke/Cases') problems.push(`chose ${JSON.stringify(chosen)}`);
+			const [create, layout] = (chosen[0] as [boolean, { slabs: string; folders: string[] }] | undefined) ?? [];
+			if (create !== true || !layout || JSON.parse(layout.slabs).slabs?.[0]?.id !== 'semester' || layout.folders.join() !== 'Template smoke/Cases') problems.push(`chose ${JSON.stringify(chosen)}`);
 			await removeTemplate(app, 'Smoke Template');
 			if ((await loadTemplates(app.host)).some((t) => t.name.toLowerCase() === 'smoke template')) problems.push('not removed');
 		} finally {

@@ -61,7 +61,7 @@ export class WorkspaceLeaf extends Events {
 			this.spineEl.addEventListener('dragstart', (e) => {
 				if (!e.dataTransfer) return;
 				e.dataTransfer.effectAllowed = 'move';
-				e.dataTransfer.setData('application/x-reedlight-tab', this.getDisplayText());
+				e.dataTransfer.setData('application/x-ragstone-tab', this.getDisplayText());
 				this.workspace.startTabDrag(this);
 			});
 			this.spineEl.addEventListener('dragend', () => this.workspace.endTabDrag());
@@ -120,7 +120,7 @@ export class WorkspaceLeaf extends Events {
 		this.tabHeaderEl.addEventListener('dragstart', (e) => {
 			if (!e.dataTransfer) return;
 			e.dataTransfer.effectAllowed = 'move';
-			e.dataTransfer.setData('application/x-reedlight-tab', this.getDisplayText());
+			e.dataTransfer.setData('application/x-ragstone-tab', this.getDisplayText());
 			this.workspace.startTabDrag(this);
 		});
 		this.tabHeaderEl.addEventListener('dragend', () => this.workspace.endTabDrag());
@@ -162,7 +162,7 @@ export class WorkspaceLeaf extends Events {
 					e.preventDefault();
 					this.focusFromStrip();
 				} else {
-					const up = new CustomEvent('reedlight-tabs-up', { bubbles: true, cancelable: true });
+					const up = new CustomEvent('ragstone-tabs-up', { bubbles: true, cancelable: true });
 					this.tabHeaderEl.dispatchEvent(up);
 					if (up.defaultPrevented) e.preventDefault();
 				}

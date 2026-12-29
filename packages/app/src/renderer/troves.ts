@@ -3,13 +3,13 @@
  * recent troves, then opening a folder, creating one, and the example trove. A trove whose folder
  * has gone is marked as missing; "Remove a trove from this list" takes entries off without touching folders.
  *
- * Templates: "Save this trove's planks as a template…" keeps its Jetty planks (`.reedlight/planks.json`) by name in the
+ * Templates: "Save this trove's slabs as a template…" keeps its Jetty slabs (`.ragstone/slabs.json`) by name in the
  * app's settings; creating a trove then offers them after Legal and Generic.
  */
-import { type App, type HostBridge, Menu, Notice, type SearchResult, setIcon, setTooltip } from '@reedlight/api';
+import { type App, type HostBridge, Menu, Notice, type SearchResult, setIcon, setTooltip } from '@ragstone/api';
 import type { Jetty } from './jetty/jetty';
 import { ConfirmModal, NameModal } from './dialogs';
-import { type TroveTemplate, MAX_TEMPLATES, describeTemplate, parsePlanksConfig, parseTemplates, templateFolders, withTemplate } from './jetty/planks-model';
+import { type TroveTemplate, MAX_TEMPLATES, describeTemplate, parseSlabsConfig, parseTemplates, templateFolders, withTemplate } from './jetty/slabs-model';
 
 type Recent = Awaited<ReturnType<App['host']['app']['recentVaults']>>[number];
 
@@ -132,8 +132,8 @@ export async function switcherItems(app: App): Promise<SearchResult[]> {
 	}
 	const action = (id: string, title: string, icon: string, tip: string, run: () => unknown): SearchResult => ({ id, type: 'Open', icon, title, tip, open: () => { void run(); } });
 	items.push(action('trove:open-folder', 'Open folder as trove…', 'folder-open', 'Any folder; its Markdown files become notes', () => app.host.app.chooseVault(false)));
-	items.push(action('trove:create', 'New trove…', 'folder-plus', 'Generic or legal planks, then a folder', () => createTrove(app)));
-	if (app.host.app.openExample) items.push(action('trove:example', 'Open example trove', 'graduation-cap', 'Sample notes in “Reedlight example” in your Documents', () => openExample(app)));
+	items.push(action('trove:create', 'New trove…', 'folder-plus', 'Generic or legal slabs, then a folder', () => createTrove(app)));
+	if (app.host.app.openExample) items.push(action('trove:example', 'Open example trove', 'graduation-cap', 'Sample notes in “Ragstone example” in your Documents', () => openExample(app)));
 	if (app.host.app.refreshVault && current) {
 		items.push(action(
 			'trove:refresh', 'Refresh trove', 'refresh-cw',
@@ -154,7 +154,7 @@ export async function switcherItems(app: App): Promise<SearchResult[]> {
 
 /** The two layouts a new trove can start with, in words. */
 export const LAYOUTS = [
-	{ id: 'generic' as const, title: 'Generic', icon: 'folder-tree', detail: 'Trove, Daily, Tasks, Properties and Layout (default); other planks can be shown later' },
+	{ id: 'generic' as const, title: 'Generic', icon: 'folder-tree', detail: 'Trove, Daily, Tasks, Properties and Layout (default); other slabs can be shown later' },
 	{ id: 'legal' as const, title: 'Legal', icon: 'scale', detail: 'Trove, Authorities, Outline, Cite and Layout: for law notes and legal citations' },
 ];
 
@@ -166,20 +166,20 @@ export async function loadTemplates(host: Pick<HostBridge, 'app'>): Promise<Trov
 	return parseTemplates((await host.app.getConfig()).troveTemplates);
 }
 
-/** Create a trove from a template: the folder, then its planks and the folders they show. */
+/** Create a trove from a template: the folder, then its slabs and the folders they show. */
 export function createFromTemplate(host: Pick<HostBridge, 'app'>, t: TroveTemplate): Promise<boolean> {
-	return host.app.chooseVault(true, { planks: JSON.stringify(t.planks), folders: templateFolders(t.planks) });
+	return host.app.chooseVault(true, { slabs: JSON.stringify(t.slabs), folders: templateFolders(t.slabs) });
 }
 
-/** This trove's planks, as its planks file has them (the built-in planks when it has none). */
-async function currentPlanks(app: App) {
-	const path = `${app.vault.configDir}/planks.json`;
-	return parsePlanksConfig((await app.vault.adapter.exists(path)) ? await app.vault.adapter.read(path) : '{}');
+/** This trove's slabs, as its slabs file has them (the built-in slabs when it has none). */
+async function currentSlabs(app: App) {
+	const path = `${app.vault.configDir}/slabs.json`;
+	return parseSlabsConfig((await app.vault.adapter.exists(path)) ? await app.vault.adapter.read(path) : '{}');
 }
 
-/** Keep this trove's planks as the template `name`, replacing one of that name. */
+/** Keep this trove's slabs as the template `name`, replacing one of that name. */
 export async function saveTemplate(app: App, name: string): Promise<TroveTemplate> {
-	const t: TroveTemplate = { name: name.trim(), planks: await currentPlanks(app) };
+	const t: TroveTemplate = { name: name.trim(), slabs: await currentSlabs(app) };
 	await app.host.app.setConfig({ troveTemplates: withTemplate(await loadTemplates(app.host), t) });
 	return t;
 }
@@ -197,7 +197,7 @@ function notSaved(e: unknown): void {
 
 /** Ask for a name, then save (asking first before replacing a template of that name). */
 export function promptSaveTemplate(app: App): void {
-	new NameModal(app, "Save this trove's planks as a template", app.host.vault?.name ?? 'My template', 'Save', (name) => {
+	new NameModal(app, "Save this trove's slabs as a template", app.host.vault?.name ?? 'My template', 'Save', (name) => {
 		if (!name) return;
 		void (async () => {
 			const list = await loadTemplates(app.host);
@@ -206,7 +206,7 @@ export function promptSaveTemplate(app: App): void {
 				const t = await saveTemplate(app, name);
 				new Notice(`Saved the template “${t.name}”. Choose it when you create a new trove.`);
 			};
-			if (same) new ConfirmModal(app, 'Replace the template?', `There is a template called “${same.name}” already. Replace it with this trove's planks?`, 'Replace', () => { void save().catch(notSaved); }).open();
+			if (same) new ConfirmModal(app, 'Replace the template?', `There is a template called “${same.name}” already. Replace it with this trove's slabs?`, 'Replace', () => { void save().catch(notSaved); }).open();
 			else if (list.length >= MAX_TEMPLATES) new Notice(`There are ${MAX_TEMPLATES} templates already: remove one first.`);
 			else await save();
 		})().catch(notSaved);
@@ -216,10 +216,10 @@ export function promptSaveTemplate(app: App): void {
 async function showRemoveTemplate(app: App): Promise<void> {
 	const jetty = jettyOf(app);
 	const list = await loadTemplates(app.host);
-	if (!list.length) { new Notice("There are no templates yet. Save one with “Save this trove's planks as a template…”."); return; }
+	if (!list.length) { new Notice("There are no templates yet. Save one with “Save this trove's slabs as a template…”."); return; }
 	if (!jetty) return;
 	jetty.showList('Remove a trove template', list.map((t) => ({
-		id: `template-remove:${t.name}`, type: 'Your templates', icon: 'trash-2', title: t.name, tip: `${describeTemplate(t)} · troves made from it keep their planks`,
+		id: `template-remove:${t.name}`, type: 'Your templates', icon: 'trash-2', title: t.name, tip: `${describeTemplate(t)} · troves made from it keep their slabs`,
 		open: () => { void removeTemplate(app, t.name).then(() => { new Notice(`Removed the template “${t.name}”.`); void showRemoveTemplate(app); }, notSaved); },
 	})));
 }
@@ -236,9 +236,9 @@ export function createTrove(app: App): void {
 		for (const t of templates) {
 			items.push({ id: `template:${t.name}`, type: 'Your templates', icon: 'layout-list', title: t.name, tip: describeTemplate(t), open: () => { void createFromTemplate(app.host, t); } });
 		}
-		if (templates.length) items.push({ id: 'template:remove', type: 'Change', icon: 'trash-2', title: 'Remove a template…', tip: 'Troves made from it keep their planks', open: () => { void showRemoveTemplate(app); } });
-		else items.push({ id: 'template:save', type: 'Change', icon: 'layout-list', title: "Save planks as trove template…", tip: 'Then it is offered here', open: () => promptSaveTemplate(app) });
-		jetty.showList('New trove: which planks should it start with?', items);
+		if (templates.length) items.push({ id: 'template:remove', type: 'Change', icon: 'trash-2', title: 'Remove a template…', tip: 'Troves made from it keep their slabs', open: () => { void showRemoveTemplate(app); } });
+		else items.push({ id: 'template:save', type: 'Change', icon: 'layout-list', title: "Save slabs as trove template…", tip: 'Then it is offered here', open: () => promptSaveTemplate(app) });
+		jetty.showList('New trove: which slabs should it start with?', items);
 	});
 }
 
@@ -275,8 +275,8 @@ export async function showSwitcher(app: App): Promise<void> {
 }
 
 /**
- * The trove menu: what is done to the trove as a whole (switching, its folder, locking, its planks, settings). Opened
- * from the trove's name in the status bar and at the top of the Trove plank; `before` runs first (the Jetty closes).
+ * The trove menu: what is done to the trove as a whole (switching, its folder, locking, its slabs, settings). Opened
+ * from the trove's name in the status bar and at the top of the Trove slab; `before` runs first (the Jetty closes).
  */
 export function showTroveMenu(app: App, at: { x: number; y: number }, before?: () => void): Menu {
 	const menu = new Menu();
@@ -296,8 +296,8 @@ export function showTroveMenu(app: App, at: { x: number; y: number }, before?: (
 		cmd('app:change-passphrase', 'Change passphrase…');
 	} else cmd('app:lock-setup', 'Set up locking…');
 	menu.addSeparator();
-	cmd('app:arrange-planks', 'Arrange planks…');
-	cmd('app:save-trove-template', 'Save planks as trove template…');
+	cmd('app:arrange-slabs', 'Arrange slabs…');
+	cmd('app:save-trove-template', 'Save slabs as trove template…');
 	cmd('app:open-settings', 'Settings');
 	return menu.showAtPosition(at);
 }
@@ -323,12 +323,12 @@ export function registerTroves(app: App): void {
 	add({ id: 'app:create-trove', name: 'New trove…', icon: 'folder-plus', aliases: ['New trove', 'New vault', 'Generic trove', 'Legal trove'], run: () => createTrove(app) });
 	add({ id: 'app:open-example-trove', name: 'Open example trove', icon: 'graduation-cap', aliases: ['Sample notes', 'Demo', 'Tutorial'], when: () => !!app.host.app.openExample, run: () => { void openExample(app); } });
 	add({ id: 'app:forget-trove', name: 'Forget a recent trove…', icon: 'list-x', run: () => { void showForget(app); } });
-	add({ id: 'app:save-trove-template', name: "Save planks as trove template…", icon: 'layout-list', aliases: ['Trove template', 'Save layout as template'], run: () => promptSaveTemplate(app) });
+	add({ id: 'app:save-trove-template', name: "Save slabs as trove template…", icon: 'layout-list', aliases: ['Trove template', 'Save layout as template'], run: () => promptSaveTemplate(app) });
 	add({ id: 'app:remove-trove-template', name: 'Remove trove template…', icon: 'trash-2', aliases: ['Delete template'], run: () => { void showRemoveTemplate(app); } });
 
 	// The trove's name at the left of the status bar, after the mode badge: the trove menu, above it.
 	const el = createDiv({ cls: 'status-bar-item mod-clickable mod-trove', attr: { role: 'button', tabindex: '0', 'aria-haspopup': 'menu' } });
-	setTooltip(el, 'Trove: switch, its folder, locking, planks');
+	setTooltip(el, 'Trove: switch, its folder, locking, slabs');
 	const badge = app.statusBarEl.querySelector('.status-bar-badge');
 	if (badge) badge.after(el);
 	else app.statusBarEl.prepend(el);

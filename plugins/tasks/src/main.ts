@@ -1,6 +1,6 @@
-import { type Editor, Menu, Notice, Plugin, TFile, type UndoChange, debounce, normalizePath, setIcon } from "@reedlight/api";
+import { type Editor, Menu, Notice, Plugin, TFile, type UndoChange, debounce, normalizePath, setIcon } from "@ragstone/api";
 import { TaskIndex } from "./index";
-import { type PlankState, tasksPlank } from "./plank";
+import { type SlabState, tasksSlab } from "./slab";
 import { DEFAULT_SETTINGS, TasksSettingTab, TasksSettings } from "./settings";
 import { AddTaskModal, DueDateModal, NewTask, PriorityModal } from "./modals";
 import { TaskPropertySuggest, inCodeOrFrontmatter, rewriteTaskLine, taskOnLine } from "./suggest";
@@ -15,8 +15,8 @@ export default class TasksPlugin extends Plugin {
 	/** The tasks as the Tasks tab's rows. */
 	rows!: TaskRows;
 	private statusEl: HTMLElement | null = null;
-	/** What the Tasks plank shows (kept while Reedlight runs; it starts from the settings' defaults). */
-	plankState!: PlankState;
+	/** What the Tasks slab shows (kept while Ragstone runs; it starts from the settings' defaults). */
+	slabState!: SlabState;
 
 	requestRebuild = debounce(() => void this.index.rebuild(), 600, true);
 
@@ -24,10 +24,10 @@ export default class TasksPlugin extends Plugin {
 		await this.loadSettings();
 
 		this.index = this.addChild(new TaskIndex(this.app, () => this.excludedFolders()));
-		this.plankState = { status: "open", sort: this.settings.defaultSort, group: this.settings.defaultGroup, expanded: new Set() };
-		this.registerJettyPlank(tasksPlank(this, this.plankState));
-		// The plank follows the trove's tasks while it is shown.
-		this.register(this.index.onChange(() => this.app.jetty.refreshPlank(`${this.manifest.id}:tasks`)));
+		this.slabState = { status: "open", sort: this.settings.defaultSort, group: this.settings.defaultGroup, expanded: new Set() };
+		this.registerJettySlab(tasksSlab(this, this.slabState));
+		// The slab follows the trove's tasks while it is shown.
+		this.register(this.index.onChange(() => this.app.jetty.refreshSlab(`${this.manifest.id}:tasks`)));
 
 		// The Tasks tab: the same tasks as a list or a board.
 		this.rows = new TaskRows(this);
@@ -118,9 +118,9 @@ export default class TasksPlugin extends Plugin {
 
 	/* ---------- view ---------- */
 
-	/** Open the Jetty on the Tasks plank. */
+	/** Open the Jetty on the Tasks slab. */
 	async activateView(): Promise<void> {
-		this.app.jetty.showPlank(`${this.manifest.id}:tasks`);
+		this.app.jetty.showSlab(`${this.manifest.id}:tasks`);
 	}
 
 	/** Show the Tasks tab: the one already open, else a new one. */

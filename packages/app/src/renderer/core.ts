@@ -1,6 +1,6 @@
 /**
  * The app's own features, built on the same API plugins use: core commands, settings pages, the mode
- * badge and word count. Search, navigation and planks are the Jetty's (./jetty).
+ * badge and word count. Search, navigation and slabs are the Jetty's (./jetty).
  */
 import { EditorSelection } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
@@ -9,7 +9,7 @@ import {
 	type App, type AppConfig, type Command, type CommandContext, fontStack, TAbstractFile, WorkspaceLeaf, FuzzySuggestModal, type FuzzyMatch, MarkdownView, Notice, type Palette, Setting, SettingTab,
 	TFile, TFolder, canShare, shareFile, formatHotkey, installTooltips, themedSelects, getIconPacks, defaultJettyKey, physicalKey, setIcon, type Hotkey, type Modifier, Platform, Modal, SPELL_LANGUAGES, type Menu, type TableOp, tableHere, tableOp, wrapActiveTableCell, addProperty, HoverPreview, HOVER_DELAY, HOVER_DELAY_RANGE,
 	commandLabel, isRecordableHotkey, countWords, countableText, paletteAbout,
-} from '@reedlight/api';
+} from '@ragstone/api';
 import { registerJetty } from './jetty';
 import { PrivacyPolicyModal } from './privacy-policy';
 import { WhatsNewModal, oldVersionNote } from './whats-new';
@@ -78,7 +78,7 @@ class EditorTab extends SettingTab {
 		new Setting(el).setName('Auto-pair brackets').setDesc('Type the closing bracket or quote with the opening one.')
 			.addToggle((t) => t.setValue(c.autoPairBrackets).onChange((v) => { void this.app.setConfig('autoPairBrackets', v); }));
 		new Setting(el).setName('Spelling').setHeading();
-		new Setting(el).setName('Check spelling').setDesc('Mark misspelled words as you write; right-click one for suggestions, to add it to your dictionary, or to ignore it. The dictionaries ship with Reedlight and checking happens on this computer.')
+		new Setting(el).setName('Check spelling').setDesc('Mark misspelled words as you write; right-click one for suggestions, to add it to your dictionary, or to ignore it. The dictionaries ship with Ragstone and checking happens on this computer.')
 			.addToggle((t) => t.setValue(c.spellcheck).onChange((v) => { void this.app.setConfig('spellcheck', v); }));
 		new Setting(el).setName('Language')
 			.addDropdown((d) => d.addOptions(SPELL_LANGUAGES).setValue(c.spellcheckLanguage).onChange((v) => { void this.app.setConfig('spellcheckLanguage', v); }));
@@ -89,7 +89,7 @@ class EditorTab extends SettingTab {
 		new Setting(el).setName('Check footnotes').setDesc('Also check footnotes. Off by default: citations (case names, report series, abbreviations) would be marked throughout.')
 			.addToggle((t) => t.setValue(c.spellcheckFootnotes).onChange((v) => { void this.app.setConfig('spellcheckFootnotes', v); }));
 		const words = this.app.spellchecker.personalWords();
-		new Setting(el).setName('Your dictionary').setDesc(`Words you added, one per line (${words.length}). Saved in this trove (.reedlight/dictionary.txt).`)
+		new Setting(el).setName('Your dictionary').setDesc(`Words you added, one per line (${words.length}). Saved in this trove (.ragstone/dictionary.txt).`)
 			.addTextArea((t) => {
 				t.setValue(words.join('\n'));
 				t.inputEl.rows = 5;
@@ -127,7 +127,7 @@ class FilesTab extends SettingTab {
 
 function paletteColor(palette: Palette | null, token: string): string | undefined {
 	if (!palette) return undefined;
-	return palette.vars[`rl-${token}`];
+	return palette.vars[`rs-${token}`];
 }
 
 /** A row of colour chips showing a palette. */
@@ -135,7 +135,7 @@ function swatch(parent: HTMLElement, palette: Palette | null) {
 	const row = parent.createDiv({ cls: 'palette-swatch' });
 	if (!palette) return;
 	for (const k of ['bg', 'base2', 'fg', 'blue', 'magenta', 'violet', 'orange', 'green', 'teal', 'red', 'yellow']) {
-		const chip = row.createSpan({ cls: 'palette-chip', attr: { title: `--rl-${k}` } });
+		const chip = row.createSpan({ cls: 'palette-chip', attr: { title: `--rs-${k}` } });
 		chip.setCssStyles({ background: paletteColor(palette, k) ?? 'transparent' });
 	}
 }
@@ -199,7 +199,7 @@ class AppearanceTab extends SettingTab {
 
 		new Setting(el).setName('Type and spacing').setHeading();
 		/**
-		 * A font: one that ships with Reedlight (Inter, JetBrains Mono, Source Serif 4: the same on every computer), the
+		 * A font: one that ships with Ragstone (Inter, JetBrains Mono, Source Serif 4: the same on every computer), the
 		 * system's, one installed on this computer (monospaced ones first for the monospace font), or typed (Other…).
 		 * A line of sample text shows it.
 		 */
@@ -216,7 +216,7 @@ class AppearanceTab extends SettingTab {
 					const current = String(c[key] ?? '');
 					sel.empty();
 					sel.createEl('option', { value: '', text: empty });
-					const shipped = sel.createEl('optgroup', { attr: { label: 'Built into Reedlight' } });
+					const shipped = sel.createEl('optgroup', { attr: { label: 'Built into Ragstone' } });
 					for (const [value, label] of builtIn) shipped.createEl('option', { value, text: label });
 					const group = (label: string, list: { family: string }[]) => {
 						if (!list.length) return;
@@ -333,7 +333,7 @@ class AppearanceTab extends SettingTab {
 		const { app } = this;
 		new Setting(el).setName('Window').setHeading();
 		const frame = new Setting(el).setName('Title bar')
-			.setDesc('Hidden: the window buttons sit in Reedlight\'s top bar, which moves the window. System: the title bar your system draws. For every trove on this computer; applies when Reedlight restarts.');
+			.setDesc('Hidden: the window buttons sit in Ragstone\'s top bar, which moves the window. System: the title bar your system draws. For every trove on this computer; applies when Ragstone restarts.');
 		frame.settingEl.addClass('mod-title-bar');
 		void app.host.app.getConfig().then((saved) => {
 			const chosen = saved.windowFrame === 'native' ? 'native' : 'hidden';
@@ -341,7 +341,7 @@ class AppearanceTab extends SettingTab {
 				.onChange((v) => { void app.host.app.setConfig({ windowFrame: v }).catch(notChanged).then(() => this.display()); }));
 			// What the window has now differs from what is chosen: it applies on restart.
 			if ((chosen !== 'native') !== !!app.host.app.frameless && !app.host.app.isSmoke && app.host.app.relaunch) {
-				frame.addButton((b) => b.setButtonText('Restart').setTooltip('Restart Reedlight to apply').onClick(() => { void app.host.app.relaunch?.(); }));
+				frame.addButton((b) => b.setButtonText('Restart').setTooltip('Restart Ragstone to apply').onClick(() => { void app.host.app.relaunch?.(); }));
 			}
 		});
 	}
@@ -351,7 +351,7 @@ class AppearanceTab extends SettingTab {
 		const c = this.app.config;
 		new Setting(el).setName('Jetty').setHeading();
 		new Setting(el).setName('Position')
-			.setDesc('Top tray (default) or a collapsible sidebar on the left or right. Drag any Jetty plank tab to a window edge to pin that plank as its own sidebar.')
+			.setDesc('Top tray (default) or a collapsible sidebar on the left or right. Drag any Jetty slab tab to a window edge to pin that slab as its own sidebar.')
 			.addDropdown((d) => d.addOption('top', 'Top tray').addOption('left', 'Left sidebar').addOption('right', 'Right sidebar')
 				.setValue(c.jettyDock === 'left' || c.jettyDock === 'right' ? c.jettyDock : 'top')
 				.onChange((v) => { void this.app.setConfig('jettyDock', v as 'top' | 'left' | 'right'); }));
@@ -437,7 +437,7 @@ class HotkeysTab extends SettingTab {
 		el.empty();
 		new Setting(el).setName('Hotkeys').setHeading();
 		this.renderJettyKey(el.createDiv());
-		new Setting(el).setName('Find a command').setDesc('Click + and press the keys to add a hotkey; × removes one; the arrow goes back to the default. Saved in this trove (.reedlight/hotkeys.json).')
+		new Setting(el).setName('Find a command').setDesc('Click + and press the keys to add a hotkey; × removes one; the arrow goes back to the default. Saved in this trove (.ragstone/hotkeys.json).')
 			.addSearch((s) => {
 				s.setPlaceholder('Filter commands…').setValue(this.filter).onChange((v) => { this.filter = v; this.renderList(list); });
 				window.setTimeout(() => s.inputEl.focus(), 0);
@@ -528,18 +528,18 @@ class PluginsTab extends SettingTab {
 		new Setting(el).setName('Plugins').setHeading();
 		el.createEl('p', {
 			cls: 'setting-item-description',
-			text: 'Built-in plugins start off in new troves so you only turn on what you use. They run inside Reedlight with the same offline protections as the app.',
+			text: 'Built-in plugins start off in new troves so you only turn on what you use. They run inside Ragstone with the same offline protections as the app.',
 		});
 		const pm = this.app.plugins;
 		const mode = new Setting(el).setName('Restricted mode');
 		if (this.app.host.plugins.setRestricted) {
-			mode.setDesc(`Only Reedlight's built-in plugins run. Turn this off to add others, kept in this trove's ${this.app.vault.configDir}/plugins/ folder: Reedlight asks before it runs each one, and again if one changes. This is for this trove, on this device; turning it back on reloads the window and forgets what you approved here.`)
+			mode.setDesc(`Only Ragstone's built-in plugins run. Turn this off to add others, kept in this trove's ${this.app.vault.configDir}/plugins/ folder: Ragstone asks before it runs each one, and again if one changes. This is for this trove, on this device; turning it back on reloads the window and forgets what you approved here.`)
 				.addToggle((t) => t.setValue(pm.restricted).onChange(async (on) => {
 					await pm.setRestricted(on);
 					this.display();
 				}));
 		} else {
-			mode.setDesc('On iPhone and iPad, only Reedlight\'s built-in plugins run.');
+			mode.setDesc('On iPhone and iPad, only Ragstone\'s built-in plugins run.');
 		}
 		const ids = Object.keys(pm.manifests).sort((a, b) => pm.manifests[a]!.name.localeCompare(pm.manifests[b]!.name));
 		if (ids.length === 0) el.createEl('p', { text: 'No plugins found.' });
@@ -549,7 +549,7 @@ class PluginsTab extends SettingTab {
 				.setDesc(`${m.version}${m.author ? ` · by ${m.author}` : ''} · ${pm.source(id) === 'builtin' ? 'built in' : 'in this trove'}${m.description ? `\n${m.description}` : ''}`);
 			s.descEl.addClass('mod-pre-wrap');
 			const approval = pm.approval(id);
-			if (approval === 'changed') s.descEl.createDiv({ cls: 'mod-warning', text: pm.enabledPlugins.has(id) ? 'Its files have changed since you approved it: Reedlight asks again the next time the trove opens.' : 'Its files have changed since you approved it: turn it on to approve it again.' });
+			if (approval === 'changed') s.descEl.createDiv({ cls: 'mod-warning', text: pm.enabledPlugins.has(id) ? 'Its files have changed since you approved it: Ragstone asks again the next time the trove opens.' : 'Its files have changed since you approved it: turn it on to approve it again.' });
 			else if (approval === 'new' && pm.waiting.includes(id)) s.descEl.createDiv({ cls: 'mod-warning', text: 'Set to run in this trove, but not approved on this device: turn it on to approve it.' });
 			const err = pm.loadError(id);
 			if (err) s.descEl.createDiv({ cls: 'mod-warning', text: `Failed to load: ${err}` });
@@ -572,19 +572,19 @@ class AboutTab extends SettingTab {
 	override name = 'About';
 	display(): void {
 		const el = this.containerEl;
-		new Setting(el).setName('Reedlight').setHeading();
+		new Setting(el).setName('Ragstone').setHeading();
 		// Test runs show the version alone, so their screens don't depend on the date.
 		const { isSmoke, isShots } = this.app.host.app;
 		const old = isSmoke || isShots ? null : oldVersionNote(this.app);
 		new Setting(el).setName('Version').setDesc(old ?? this.app.host.appVersion)
 			.addButton((b) => b.setButtonText("What's new").onClick(() => new WhatsNewModal(this.app).open()));
 		new Setting(el).setName('Trove').setDesc(this.app.host.vault?.path ?? '');
-		new Setting(el).setName('Offline').setDesc('Reedlight makes no network requests. Every request from the app or a plugin is blocked by the app itself, and there are no updates, accounts, telemetry or crash reports.');
-		new Setting(el).setName('Privacy policy').setDesc('Reedlight collects no data.')
+		new Setting(el).setName('Offline').setDesc('Ragstone makes no network requests. Every request from the app or a plugin is blocked by the app itself, and there are no updates, accounts, telemetry or crash reports.');
+		new Setting(el).setName('Privacy policy').setDesc('Ragstone collects no data.')
 			.addButton((b) => b.setButtonText('Read it').onClick(() => new PrivacyPolicyModal(this.app).open()));
 		if (!Platform.isMobileApp) new Setting(el).setName('Upgrading').setDesc('To upgrade, download the new version and replace this one (on a Mac, drag it into Applications and choose Replace). Your notes stay in your troves and your settings are kept. The first time the new version opens, it keeps a copy of your settings from before and shows what changed.');
 		if (!Platform.isMobileApp) new Setting(el).setName('Developer tools').setDesc('F12 or Ctrl+Shift+I opens the developer tools, for plugin authors.');
-		new Setting(el).setName('Licences').setDesc('Reedlight is MIT-licensed. It includes libraries, icons and spelling dictionaries under their own licences.')
+		new Setting(el).setName('Licences').setDesc('Ragstone is MIT-licensed. It includes libraries, icons and spelling dictionaries under their own licences.')
 			.addButton((b) => b.setButtonText('Show licences').onClick(() => { void showNotices(this.app); }));
 	}
 }
@@ -608,9 +608,9 @@ function modeBadge(app: App) {
 	app.statusBarEl.prepend(el);
 	const update = () => {
 		const view = app.workspace.activeLeaf?.view;
-		let mode = 'reedlight';
+		let mode = 'ragstone';
 		if (view instanceof MarkdownView) mode = view.getMode() === 'preview' ? 'read' : view.vimMode ?? 'edit';
-		else if (view && view.getViewType() !== 'empty') mode = view.getViewType().replace(/-view$/, '').split('-').pop() ?? 'reedlight';
+		else if (view && view.getViewType() !== 'empty') mode = view.getViewType().replace(/-view$/, '').split('-').pop() ?? 'ragstone';
 		el.setText(mode);
 		el.setAttribute('aria-label', `Mode: ${mode}`);
 	};
@@ -682,7 +682,7 @@ export function registerCore(app: App): { reveal(): void } {
 	Vim.defineEx('xit', 'x', () => { const v = vimView(); void v?.save().then(() => v.leaf.detach()); });
 	modeBadge(app);
 	wordCount(app);
-	// Reedlight's own tooltips, in place of the system's, for icon buttons and anything with a title.
+	// Ragstone's own tooltips, in place of the system's, for icon buttons and anything with a title.
 	installTooltips();
 	// And its own drop-down lists, in place of the system's (macOS's grey one).
 	themedSelects();
@@ -712,10 +712,10 @@ export function registerCore(app: App): { reveal(): void } {
 			const folder = ctx.args.folder instanceof TFolder ? ctx.args.folder : app.fileManager.getNewFileParent(workspace.getActiveFile()?.path ?? '');
 			if (typeof ctx.args.name === 'string') return createNote(app, folder, ctx.args.name);
 			// Plain ⌘N: what has the keyboard may make the note its own way (a database adds one to itself), by
-			// cancelling a "reedlight-new-note" event sent from it.
+			// cancelling a "ragstone-new-note" event sent from it.
 			const at = document.activeElement;
 			if (!(ctx.args.folder instanceof TFolder) && !ctx.args.note && at && at !== document.body
-				&& !at.dispatchEvent(new CustomEvent('reedlight-new-note', { bubbles: true, cancelable: true }))) return undefined;
+				&& !at.dispatchEvent(new CustomEvent('ragstone-new-note', { bubbles: true, cancelable: true }))) return undefined;
 			// For a plugin's "new note" (a database's New): properties to start with, a title, and whether to open it.
 			const opts = (ctx.args.note && typeof ctx.args.note === 'object' ? ctx.args.note : undefined) as NewNoteOptions | undefined;
 			new NewNoteModal(app, folder, notePlaces(app, String(app.config.archiveFolder || 'Archive')), opts).open();

@@ -13,7 +13,7 @@ export function partitionOf(real: string | null, keep: boolean): string {
 }
 
 /**
- * The troves to open at the start: the one asked for, or those open when Reedlight last quit, or the last one opened.
+ * The troves to open at the start: the one asked for, or those open when Ragstone last quit, or the last one opened.
  * The settings are as the file has them, so anything.
  */
 export function trovesAtStart(config: { open?: unknown; last?: unknown }, asked?: string): string[] {

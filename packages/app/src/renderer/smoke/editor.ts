@@ -1,5 +1,5 @@
 /** Smoke checks: the editor and properties. */
-import { type App, MarkdownView, Platform } from '@reedlight/api';
+import { type App, MarkdownView, Platform } from '@ragstone/api';
 import { type CheckFn, silentWav, sleep, until } from './harness';
 
 /** The editor and properties. */
@@ -139,7 +139,7 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		if (!row('status')?.querySelector('input[type="date"]')) problems.push('status not shown as a date');
 		// Kinds are kept for the trove, as Obsidian keeps them.
 		await sleep(100);
-		const types = (await vault.adapter.exists('.reedlight/types.json')) ? JSON.parse(await vault.adapter.read('.reedlight/types.json')) as { types?: Record<string, string> } : {};
+		const types = (await vault.adapter.exists('.ragstone/types.json')) ? JSON.parse(await vault.adapter.read('.ragstone/types.json')) as { types?: Record<string, string> } : {};
 		if (types.types?.status !== 'date' || types.types?.topics !== 'multitext') problems.push(`types.json: ${JSON.stringify(types)}`);
 		if (app.metadataCache.getPropertyKeys().find((k) => k.key === 'status')?.type !== 'date') problems.push('the saved kind is not offered for new status properties');
 		// Renamed in place.
@@ -321,8 +321,8 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 	await check("a trove's own plugin is out of reach in restricted mode, then runs only as it was approved", async () => {
 		const problems: string[] = [];
 		const dir = `${app.vault.configDir}/plugins/approval-check`;
-		const code = (n: number) => `import { Plugin } from '@reedlight/api';\nexport default class extends Plugin { onload() { globalThis.__reedlightApprovalCheck = ${n}; } }\n`;
-		const ran = () => (globalThis as { __reedlightApprovalCheck?: number }).__reedlightApprovalCheck;
+		const code = (n: number) => `import { Plugin } from '@ragstone/api';\nexport default class extends Plugin { onload() { globalThis.__ragstoneApprovalCheck = ${n}; } }\n`;
+		const ran = () => (globalThis as { __ragstoneApprovalCheck?: number }).__ragstoneApprovalCheck;
 		await app.vault.adapter.mkdir(dir);
 		await app.vault.adapter.write(`${dir}/manifest.json`, JSON.stringify({ id: 'approval-check', name: 'Approval check', version: '1.0.0', minAppVersion: '0.1.0' }));
 		await app.vault.adapter.write(`${dir}/main.js`, code(1));
@@ -340,7 +340,7 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		}
 		// The main process serves its files to no one until it is approved, whatever the page asks for.
 		const served = (): Promise<boolean> => new Promise((resolve) => {
-			const link = document.head.createEl('link', { attr: { rel: 'stylesheet', href: `reedlight://app/plugins/approval-check/styles.css?${Date.now()}-${Math.random()}` } });
+			const link = document.head.createEl('link', { attr: { rel: 'stylesheet', href: `ragstone://app/plugins/approval-check/styles.css?${Date.now()}-${Math.random()}` } });
 			link.onload = () => { link.remove(); resolve(true); };
 			link.onerror = () => { link.remove(); resolve(false); };
 		});
@@ -764,7 +764,7 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		if (trail() !== 'Props smoke') problems.push(`header says "${trail()}"`);
 		leaf.view.containerEl.querySelector<HTMLElement>('.view-header-crumb')?.click();
 		await sleep(150);
-		const troveShown = app.jettyOpen && document.querySelector('.jetty-tab[aria-selected="true"]')?.getAttribute('data-plank') === 'core:trove';
+		const troveShown = app.jettyOpen && document.querySelector('.jetty-tab[aria-selected="true"]')?.getAttribute('data-slab') === 'core:trove';
 		if (!troveShown) problems.push('the header did not show the folder in Trove');
 		(app as unknown as { jettyUI?: { close(hide?: boolean): void } }).jettyUI?.close(true);
 		// Broken YAML stays as written, so it can be fixed.

@@ -1,9 +1,9 @@
 # Icons: choosing a set that is not Obsidian's
 
-Obsidian draws its interface with [Lucide](https://lucide.dev). Reedlight used Lucide too, which made it look
+Obsidian draws its interface with [Lucide](https://lucide.dev). Ragstone used Lucide too, which made it look
 like Obsidian at a glance. This compares the alternatives and records the choice.
 
-## What Reedlight needs
+## What Ragstone needs
 
 - **34 icons** used by the app and the AGLC4 plugin (file, folder, search, history, book-open, settings,
   zoom, split, terminal, trash …).
@@ -16,7 +16,7 @@ like Obsidian at a glance. This compares the alternatives and records the choice
 
 All are on npm; each was downloaded and checked against the 34 icons ([sheet below](#comparison)).
 
-| Set | Licence | Icons | Covers Reedlight's 34 | Style | Notes |
+| Set | Licence | Icons | Covers Ragstone's 34 | Style | Notes |
 |---|---|---|---|---|---|
 | **Lucide** (current) | ISC | 1,700+ | 34 | 2px round stroke, 24 grid | Obsidian's set. |
 | **Tabler** | MIT | 5,491 | 34 | 2px round stroke, 24 grid | Feather lineage like Lucide: changing to it changes almost nothing visible. |
@@ -37,7 +37,7 @@ All are on npm; each was downloaded and checked against the 34 icons ([sheet bel
 
 ## Comparison
 
-Each row draws the same 34 Reedlight icons (Lucide names on top):
+Each row draws the same 34 Ragstone icons (Lucide names on top):
 
 ![Icon sets compared](icon-sets.png)
 
@@ -54,7 +54,7 @@ does not have.
 
 ### How it works
 
-- `@reedlight/api` keeps a registry of icon sets (`registerIconPack`, `setIconPack`). `setIcon(el, name)`
+- `@ragstone/api` keeps a registry of icon sets (`registerIconPack`, `setIconPack`). `setIcon(el, name)`
   records the name on the element (`data-icon`), so switching set or weight redraws every icon on screen.
 - `packages/app/src/renderer/icon-packs.ts` holds the Lucide → Phosphor alias table (220 names, all checked
   to exist) and registers the set.
@@ -66,4 +66,4 @@ does not have.
 
 - Size: Phosphor's regular weight looks lighter than Lucide at 18px. The polish plan sets icon sizes per
   context (16 / 18 / 20) rather than one size everywhere.
-- The app icon (`docs/design/app-icon.svg`, two bright green reeds on black, drawn to `app-icon-source.png` and rendered by `scripts/app-icon.swift`) uses no icon set.
+- The app icon (`docs/design/app-icon-source.png`, a # carved in dark stone, rendered by `scripts/app-icon.swift`) uses no icon set.

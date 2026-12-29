@@ -1,5 +1,5 @@
 /** Live US Letter / A4 paginated Bluebook Page Preview pane (`ItemView`). */
-import { ItemView, MarkdownView, type TFile, type WorkspaceLeaf, debounce } from '@reedlight/api';
+import { ItemView, MarkdownView, type TFile, type WorkspaceLeaf, debounce } from '@ragstone/api';
 import type { EffectiveExportStyle } from '../scope';
 import { pageGeometry } from './metrics';
 import { type PreviewLayout, layoutNote, renderPages } from './preview';

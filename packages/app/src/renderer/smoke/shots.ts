@@ -1,14 +1,14 @@
 /** Screenshot runs: desktop (npm run shots), iPhone (npm run shots:ios) and App Store screens. */
-import { type App, MarkdownView, Platform, saveAttachment, type TFile, topModal, WorkspaceTabs } from '@reedlight/api';
+import { type App, MarkdownView, Platform, saveAttachment, type TFile, topModal, WorkspaceTabs } from '@ragstone/api';
 import { isExampleTrove, runExampleCheck } from '../example-check';
 import { enableSuitePlugins, sleep, until } from './harness';
-import { revealInTroveFiles } from '../jetty/planks/trove';
+import { revealInTroveFiles } from '../jetty/slabs/trove';
 import { applyKeyboard } from '../layout-mode';
 import { LongPress } from '../long-press';
 
 /**
  * Screenshot tour (npm run shots): the main surfaces in several palettes, densities and icon sets,
- * for design review. Files go to REEDLIGHT_SMOKE_OUT.
+ * for design review. Files go to RAGSTONE_SMOKE_OUT.
  */
 export async function runShots(app: App): Promise<void> {
 	if (app.host.app.isStoreShots) { await runStoreShots(app); return; }
@@ -53,17 +53,17 @@ export async function runShots(app: App): Promise<void> {
 	if (before) workspace.setActiveLeaf(before, { focus: true });
 	await app.vault.delete(tipNote);
 	await until(() => !document.querySelector('.aglc-tooltip'), 1500);
-	for (const p of ['reedlight-night', 'crisp-dark', 'doom-one', 'dracula', 'tokyo-night', 'gruvbox', 'retro-terminal', 'cyberpunk']) {
+	for (const p of ['reeds-night', 'crisp-dark', 'doom-one', 'dracula', 'tokyo-night', 'gruvbox', 'retro-terminal', 'cyberpunk']) {
 		await app.setConfig('darkPalette', p.replace(/^doom-/, ''));
 		await shot(`02-palette-${p}`);
 	}
-	await app.setConfig('darkPalette', 'plain-dark');
+	await app.setConfig('darkPalette', 'ragstone-dark');
 	await app.setConfig('theme', 'light');
-	for (const p of ['reedlight-day', 'crisp-light', 'solarized-light', 'nord-light', 'gruvbox-light']) {
+	for (const p of ['reeds-day', 'crisp-light', 'solarized-light', 'nord-light', 'gruvbox-light']) {
 		await app.setConfig('lightPalette', p);
 		await shot(`03-palette-${p}`);
 	}
-	await app.setConfig('lightPalette', 'plain-light');
+	await app.setConfig('lightPalette', 'ragstone-light');
 	for (const d of ['compact', 'spacious'] as const) {
 		await app.setConfig('density', d);
 		await shot(`04-density-${d}`);
@@ -78,7 +78,7 @@ export async function runShots(app: App): Promise<void> {
 	const view = workspace.getActiveViewOfType(MarkdownView);
 	if (view) { await view.setMode('preview'); await shot('06-reading-view'); await view.setMode('source'); }
 	// The Jetty replaces the palette, the switcher and the file menu (Phase 6).
-	type Ui = { open(o?: { query?: string; plank?: string }): number; close(hide?: boolean): void };
+	type Ui = { open(o?: { query?: string; slab?: string }): number; close(hide?: boolean): void };
 	const dock = () => (app as unknown as { jettyUI: Ui }).jettyUI;
 	dock().open({ query: '>' });
 	await shot('07-jetty-commands');
@@ -133,7 +133,7 @@ export async function runShots(app: App): Promise<void> {
 	document.querySelector('.menu')?.detach();
 	// The Jetty (preview).
 	await app.setConfig('jetty', true);
-	type JettyUI = { open(o?: { plank?: string; query?: string }): number; close(hide?: boolean): void; toggleMode(): void };
+	type JettyUI = { open(o?: { slab?: string; query?: string }): number; close(hide?: boolean): void; toggleMode(): void };
 	const jetty = (app as unknown as { jettyUI: JettyUI }).jettyUI;
 	const essay = app.vault.getFileByPath('AGLC4 example essay.md');
 	if (essay) await workspace.getLeaf(false).openFile(essay);
@@ -173,7 +173,7 @@ export async function runShots(app: App): Promise<void> {
 	await shot('26-jetty-authorities');
 	jetty.close(true);
 	jetty.toggleMode();
-	jetty.open({ plank: 'core:outline' });
+	jetty.open({ slab: 'core:outline' });
 	await shot('27-jetty-pinned-outline');
 	jetty.toggleMode();
 	jetty.close(true);
@@ -200,13 +200,13 @@ export async function runShots(app: App): Promise<void> {
 	await sleep(300);
 	await shot('46-jetty-whole-tree');
 	jetty.close(true);
-	// Pomodoro Flashcards: the Flashcards plank, then the study view on a case brief's cards.
+	// Pomodoro Flashcards: the Flashcards slab, then the study view on a case brief's cards.
 	await app.vault.create('Donoghue v Stevenson brief.md', '---\ntype: case-brief\n---\n# Donoghue v Stevenson\n\n## Facts\n\nA snail in a bottle of ginger beer.\n\n## Held\n\nFor the pursuer, by a majority.\n\n## Ratio\n\nA manufacturer owes a duty of care to the ultimate consumer.\n');
 	await app.vault.create('Torts cards.md', '---\ndeck: Torts\n---\nWhat are the elements of negligence? :: Duty, breach, damage.\n\nNegligence needs {{c1::a duty of care}}, {{c2::breach}} and {{c3::damage}}.\n');
 	const pf = app.plugins.getPlugin('pomodoro-flashcards') as unknown as { cards: unknown[]; studyDeck(d: string, m: string): Promise<void> } | null;
 	if (pf) {
 		await until(() => pf.cards.length >= 6, 4000);
-		jetty.open({ plank: 'pomodoro-flashcards:flashcards' });
+		jetty.open({ slab: 'pomodoro-flashcards:flashcards' });
 		await sleep(250);
 		await shot('47-jetty-flashcards');
 		jetty.close(true);
@@ -227,15 +227,15 @@ export async function runShots(app: App): Promise<void> {
 		if (before?.view) app.workspace.setActiveLeaf(before, { focus: true });
 		await sleep(100);
 	}
-	type Planks = { showPlank(id: string): void; refreshPlank(i?: number): Promise<void> };
-	const dp = jetty as unknown as Planks;
+	type Slabs = { showSlab(id: string): void; refreshSlab(i?: number): Promise<void> };
+	const dp = jetty as unknown as Slabs;
 	if (ecm) { ecm.dispatch({ selection: { anchor: 0 } }); ecm.focus(); }
-	jetty.open({ plank: 'core:authorities' });
+	jetty.open({ slab: 'core:authorities' });
 	await sleep(200);
 	await shot('29-jetty-authorities-all');
-	dp.showPlank('core:cite');
+	dp.showSlab('core:cite');
 	await sleep(100);
-	[...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((r) => r.textContent?.includes('Case (reported)'))?.click();
+	[...document.querySelectorAll<HTMLElement>('.jetty-slab .jetty-item')].find((r) => r.textContent?.includes('Case (reported)'))?.click();
 	await sleep(150);
 	const setField = (name: string, v: string) => { const i = document.querySelector<HTMLInputElement>(`.jetty-form [name="${name}"]`); if (i) { i.value = v; i.dispatchEvent(new Event('input')); } };
 	setField('name', 'Example v Commonwealth'); setField('year', '1999'); setField('volume', '200'); setField('report', 'CLR'); setField('page', '10'); setField('short', 'Example'); setField('pinpoint', '15');
@@ -245,7 +245,7 @@ export async function runShots(app: App): Promise<void> {
 	await app.vault.createFolder('Torts/Negligence').catch(() => undefined);
 	await app.vault.create('Torts/Negligence/Week 2 duty.md', '').catch(() => undefined);
 	await app.vault.create('Torts/Negligence/Week 10 breach.md', '').catch(() => undefined);
-	dp.showPlank('core:trove');
+	dp.showSlab('core:trove');
 	await sleep(150);
 	await shot('32-jetty-trove');
 	jetty.close(true);
@@ -266,7 +266,7 @@ export async function runShots(app: App): Promise<void> {
 		workspace.setActiveLeaf(leaf, { focus: true });
 		await sleep(150);
 	}
-	// Tiling: three panes, then the Layout plank over them.
+	// Tiling: three panes, then the Layout slab over them.
 	const first = workspace.activeLeaf!;
 	const right = await workspace.duplicateLeaf(first, 'vertical');
 	const below = workspace.createLeafBySplit(right, 'horizontal');
@@ -274,7 +274,7 @@ export async function runShots(app: App): Promise<void> {
 	workspace.setActiveLeaf(first, { focus: true });
 	await sleep(300);
 	await shot('33-tiling-three-panes');
-	jetty.open({ plank: 'core:layout' });
+	jetty.open({ slab: 'core:layout' });
 	await sleep(150);
 	await shot('34-jetty-layout');
 	jetty.close(true);
@@ -324,7 +324,7 @@ export async function runShots(app: App): Promise<void> {
 		workspace.activeLeaf?.detach();
 		await app.vault.delete(note);
 	}
-	// Properties edited in place, a hover preview, and the Tasks plank.
+	// Properties edited in place, a hover preview, and the Tasks slab.
 	{
 		// Due yesterday, today and tomorrow: labels that read the same whichever day the screenshots are taken.
 		const day = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -370,7 +370,7 @@ export async function runShots(app: App): Promise<void> {
 		if (was) app.workspace.setActiveLeaf(was, { focus: true });
 		// Not the pane used last, or the screens after this one would open there.
 		if (beside && besideUsed !== undefined) beside.activeTime = besideUsed;
-		// The note exported to PDF, opened in Reedlight's PDF viewer.
+		// The note exported to PDF, opened in Ragstone's PDF viewer.
 		app.commands.executeCommandById('app:export-pdf', { file: note });
 		if (await until(() => !!app.vault.getFileByPath('Properties and links.pdf'), 15000)) {
 			const pdfLeaf = workspace.getLeaf('tab');
@@ -508,10 +508,10 @@ export async function runShots(app: App): Promise<void> {
 		await shot('54-database-editing');
 		field?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
 		await sleep(100);
-		// The Properties plank in the Jetty: court opened to its values, HCA to its notes.
-		jetty.open({ plank: 'database:properties' });
+		// The Properties slab in the Jetty: court opened to its values, HCA to its notes.
+		jetty.open({ slab: 'database:properties' });
 		await sleep(200);
-		const item = (t: string) => [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((o) => o.querySelector('.jetty-option-title')?.textContent === t);
+		const item = (t: string) => [...document.querySelectorAll<HTMLElement>('.jetty-slab .jetty-item')].find((o) => o.querySelector('.jetty-option-title')?.textContent === t);
 		item('court')?.click();
 		await sleep(150);
 		item('HCA')?.click();
@@ -547,9 +547,9 @@ export async function runShots(app: App): Promise<void> {
 	// Trove › Files, opened to the folder the locked note is in.
 	revealInTroveFiles('Torts/Negligence');
 	document.querySelectorAll('.notice').forEach((n) => n.detach());
-	jetty.open({ plank: 'core:trove' });
+	jetty.open({ slab: 'core:trove' });
 	await sleep(150);
-	[...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((r) => r.textContent?.startsWith('Client matter'))?.scrollIntoView({ block: 'center' });
+	[...document.querySelectorAll<HTMLElement>('.jetty-slab .jetty-item')].find((r) => r.textContent?.startsWith('Client matter'))?.scrollIntoView({ block: 'center' });
 	await shot('37-trove-locked-note');
 	jetty.close(true);
 	void app.lock.requestUnlock();
@@ -564,13 +564,13 @@ export async function runShots(app: App): Promise<void> {
 /**
  * The iPhone's screens (docs/mobile/PLAN.md, Phase 2), in an iPhone-sized window: portrait, the Jetty's sheet,
  * writing with the keyboard up (its room left empty: a snapshot of the page does not show the system keyboard),
- * Open tabs, a long-press menu and settings. References in test/visual/ios/ (npm run shots:ios -w @reedlight/ios).
+ * Open tabs, a long-press menu and settings. References in test/visual/ios/ (npm run shots:ios -w @ragstone/ios).
  */
 async function runPhoneShots(app: App): Promise<void> {
 	const shot = async (name: string) => { await sleep(400); await app.host.app.capture?.(name); };
 	const { workspace, commands } = app;
 	await enableSuitePlugins(app);
-	const jetty = (app as unknown as { jettyUI: { open(o?: { plank?: string; query?: string }): void; close(hide?: boolean): void; dismissHint(): void } }).jettyUI;
+	const jetty = (app as unknown as { jettyUI: { open(o?: { slab?: string; query?: string }): void; close(hide?: boolean): void; dismissHint(): void } }).jettyUI;
 	await until(() => app.spellchecker.ready, 15000);
 	// Light mode, as the desktop screens.
 	await app.setConfig('theme', 'light');
@@ -585,7 +585,7 @@ async function runPhoneShots(app: App): Promise<void> {
 	await sleep(250);
 	(document.activeElement as HTMLElement | null)?.blur();
 	await shot('02-phone-jetty');
-	jetty.open({ plank: 'core:trove' });
+	jetty.open({ slab: 'core:trove' });
 	await sleep(250);
 	(document.activeElement as HTMLElement | null)?.blur();
 	await shot('03-phone-jetty-trove');
@@ -636,7 +636,7 @@ async function runPhoneShots(app: App): Promise<void> {
 }
 
 /**
- * The App Store's screenshots (npm run shots:store -w @reedlight/ios): a small law trove (Torts as a
+ * The App Store's screenshots (npm run shots:store -w @ragstone/ios): a small law trove (Torts as a
  * folder, a case brief, an outline with flashcards, the AGLC4 example essay) shown at its best, in light mode. Each
  * screen is taken at the store's sizes by the native test; nothing here is compared with references.
  */
@@ -645,7 +645,7 @@ async function runStoreShots(app: App): Promise<void> {
 	const blur = () => (document.activeElement as HTMLElement | null)?.blur();
 	const { workspace, vault, commands } = app;
 	await enableSuitePlugins(app);
-	const jetty = (app as unknown as { jettyUI: { open(o?: { plank?: string; query?: string }): void; close(hide?: boolean): void; dismissHint(): void } }).jettyUI;
+	const jetty = (app as unknown as { jettyUI: { open(o?: { slab?: string; query?: string }): void; close(hide?: boolean): void; dismissHint(): void } }).jettyUI;
 	await until(() => app.spellchecker.ready, 15000);
 	await app.setConfig('theme', 'light');
 	jetty.dismissHint();
@@ -684,7 +684,7 @@ async function runStoreShots(app: App): Promise<void> {
 	await shot('01-store-case-brief');
 	// 2. The Jetty: the trove's notes and folders.
 	revealInTroveFiles('Torts/Negligence');
-	jetty.open({ plank: 'core:trove' });
+	jetty.open({ slab: 'core:trove' });
 	await sleep(400);
 	blur();
 	await shot('02-store-trove');
@@ -692,7 +692,7 @@ async function runStoreShots(app: App): Promise<void> {
 	// 3. Citations: the essay's authorities.
 	if (essay) await workspace.getLeaf(false).openFile(essay);
 	await sleep(400);
-	jetty.open({ plank: 'core:authorities' });
+	jetty.open({ slab: 'core:authorities' });
 	await sleep(400);
 	blur();
 	await shot('03-store-authorities');

@@ -1,4 +1,4 @@
-import { ItemView, MarkdownView, type TFile, type WorkspaceLeaf, debounce } from '@reedlight/api';
+import { ItemView, MarkdownView, type TFile, type WorkspaceLeaf, debounce } from '@ragstone/api';
 import type { ExportOptions } from '../export/docx';
 import { PAGE } from './metrics';
 import { NotLaidOutError, type PreviewLayout, blockWords, layoutNote, renderPages } from './preview';

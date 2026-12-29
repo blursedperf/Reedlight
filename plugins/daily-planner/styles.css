@@ -1,20 +1,20 @@
 /* ==========================================================================
-   Daily Planner for Reedlight: the Daily plank in the Jetty and the workspace tab.
-   All spacing and font sizes use Reedlight's design tokens (--space-*, --text-*,
+   Daily Planner for Ragstone: the Daily slab in the Jetty and the workspace tab.
+   All spacing and font sizes use Ragstone's design tokens (--space-*, --text-*,
    --setting-pad, --control-h, --row-h, --tree-pad-x) so the plugin follows
    Density, themes, dark/light Jetty chrome, and touch layouts.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   1. Shared mini calendar (Daily plank & Day view sidebar)
+   1. Shared mini calendar (Daily slab & Day view sidebar)
    -------------------------------------------------------------------------- */
 
 .dp-mini-cal {
 	margin: 0 var(--tree-pad-x, var(--space-2)) var(--space-2);
 	padding: var(--space-2);
-	border: var(--border-width) solid var(--rl-border-subtle);
+	border: var(--border-width) solid var(--rs-border-subtle);
 	border-radius: var(--radius-m);
-	background: var(--rl-bg);
+	background: var(--rs-bg);
 	font-family: var(--font-interface);
 }
 
@@ -54,32 +54,32 @@
 	font: inherit;
 	font-size: var(--text-sm);
 	font-weight: var(--font-semibold);
-	color: var(--rl-fg);
+	color: var(--rs-fg);
 	cursor: var(--cursor);
 	white-space: nowrap;
 }
 
 .dp-mini-cal-title:hover {
-	background: var(--rl-hover);
-	color: var(--rl-blue-text);
+	background: var(--rs-hover);
+	color: var(--rs-blue-text);
 }
 
 .dp-mini-cal-today {
 	height: auto;
 	min-height: 0;
 	padding: 2px var(--space-2);
-	border: var(--border-width) solid var(--rl-border-subtle);
+	border: var(--border-width) solid var(--rs-border-subtle);
 	border-radius: var(--radius-s);
 	background: none;
 	box-shadow: none;
 	font-size: var(--text-xs);
-	color: var(--rl-text-muted);
+	color: var(--rs-text-muted);
 	cursor: var(--cursor);
 }
 
 .dp-mini-cal-today:hover {
-	background: var(--rl-hover);
-	color: var(--rl-fg);
+	background: var(--rs-hover);
+	color: var(--rs-fg);
 }
 
 /* Only narrow sidebars have the week strip it opens (as specific as .dp-icon-btn's display, which comes later). */
@@ -98,7 +98,7 @@
 	padding: 2px 0;
 	font-size: var(--text-xs);
 	font-weight: var(--font-medium);
-	color: var(--rl-text-faint);
+	color: var(--rs-text-faint);
 }
 
 .dp-mini-cal-day {
@@ -117,29 +117,29 @@
 	box-shadow: none;
 	font-size: var(--text-xs);
 	font-variant-numeric: tabular-nums;
-	color: var(--rl-fg);
+	color: var(--rs-fg);
 	cursor: var(--cursor);
 }
 
 .dp-mini-cal-day:hover {
-	background: var(--rl-hover);
+	background: var(--rs-hover);
 }
 
 .dp-mini-cal-day.is-outside {
-	color: var(--rl-text-faint);
+	color: var(--rs-text-faint);
 	opacity: 0.5;
 }
 
 .dp-mini-cal-day.is-today:not(.is-selected) {
-	border-color: var(--rl-blue);
-	color: var(--rl-blue-text);
+	border-color: var(--rs-blue);
+	color: var(--rs-blue-text);
 	font-weight: var(--font-semibold);
 }
 
 .dp-mini-cal-day.is-selected {
-	background: var(--rl-blue-fill, var(--rl-blue-fill));
+	background: var(--rs-blue-fill, var(--rs-blue-fill));
 	border-color: transparent;
-	color: var(--rl-on-accent, var(--rl-on-accent));
+	color: var(--rs-on-accent, var(--rs-on-accent));
 	font-weight: var(--font-semibold);
 }
 
@@ -148,11 +148,11 @@
 }
 
 .dp-mini-cal-day.is-selected .dp-dot.is-note {
-	background: var(--rl-on-accent, var(--rl-on-accent));
+	background: var(--rs-on-accent, var(--rs-on-accent));
 }
 
 .dp-mini-cal-day.is-selected .dp-dot.is-task {
-	background: var(--rl-on-accent, var(--rl-on-accent));
+	background: var(--rs-on-accent, var(--rs-on-accent));
 	opacity: 0.72;
 }
 
@@ -172,45 +172,45 @@
 }
 
 .dp-dot.is-note {
-	background: var(--rl-blue);
+	background: var(--rs-blue);
 }
 
 .dp-dot.is-task {
-	background: var(--rl-orange);
+	background: var(--rs-orange);
 }
 
 /* --------------------------------------------------------------------------
-   2. Daily plank (Jetty tray & pinned sidebars)
+   2. Daily slab (Jetty tray & pinned sidebars)
    -------------------------------------------------------------------------- */
 
-.daily-planner-plank {
+.daily-planner-slab {
 	container-type: inline-size;
 }
 
-.dp-plank-split {
+.dp-slab-split {
 	display: flex;
 	flex-direction: column;
 	min-width: 0;
 }
 
-.dp-plank-cal-col,
-.dp-plank-agenda-col {
+.dp-slab-cal-col,
+.dp-slab-agenda-col {
 	min-width: 0;
 }
 
 /* Wide Jetty tray: place the month calendar beside today's agenda so both sit above the fold. */
 @container (min-width: 540px) {
-	.dp-plank-split {
+	.dp-slab-split {
 		display: grid;
 		grid-template-columns: 224px minmax(0, 1fr);
 		gap: var(--space-2);
 		align-items: start;
 	}
-	.dp-plank-cal-col {
+	.dp-slab-cal-col {
 		position: sticky;
 		top: 0;
 	}
-	.dp-plank-cal-col .dp-mini-cal {
+	.dp-slab-cal-col .dp-mini-cal {
 		margin-right: 0;
 	}
 }
@@ -226,59 +226,59 @@
 }
 
 .jetty-item.jetty-chip.dp-chip-warn {
-	color: var(--rl-orange-text);
-	background: color-mix(in srgb, var(--rl-orange) 14%, transparent);
+	color: var(--rs-orange-text);
+	background: color-mix(in srgb, var(--rs-orange) 14%, transparent);
 }
 
 .jetty-item.jetty-chip.dp-chip-warn .jetty-option-icon {
-	color: var(--rl-orange-text);
+	color: var(--rs-orange-text);
 }
 
-.daily-planner-plank .jetty-section-wrap.is-today .jetty-section-title {
-	color: var(--rl-blue-text);
+.daily-planner-slab .jetty-section-wrap.is-today .jetty-section-title {
+	color: var(--rs-blue-text);
 }
 
-.daily-planner-plank .jetty-section-wrap.is-overdue .jetty-section-title {
-	color: var(--rl-red-text);
+.daily-planner-slab .jetty-section-wrap.is-overdue .jetty-section-title {
+	color: var(--rs-red-text);
 }
 
-.dp-plank-row.is-done .jetty-option-title {
+.dp-slab-row.is-done .jetty-option-title {
 	text-decoration: line-through;
-	color: var(--rl-text-muted);
+	color: var(--rs-text-muted);
 }
 
-.dp-plank-row.is-overdue .jetty-badge {
-	color: var(--rl-red-text);
+.dp-slab-row.is-overdue .jetty-badge {
+	color: var(--rs-red-text);
 }
 
-.dp-plank-row.is-overdue .jetty-option-icon {
-	color: var(--rl-red-text);
+.dp-slab-row.is-overdue .jetty-option-icon {
+	color: var(--rs-red-text);
 }
 
-.dp-plank-row.is-p5 .jetty-option-icon,
-.dp-plank-row.is-p4 .jetty-option-icon {
-	color: var(--rl-orange-text);
+.dp-slab-row.is-p5 .jetty-option-icon,
+.dp-slab-row.is-p4 .jetty-option-icon {
+	color: var(--rs-orange-text);
 }
 
-.dp-plank-box {
+.dp-slab-box {
 	cursor: var(--cursor);
 	border-radius: var(--radius-s);
 }
 
-.dp-plank-box:hover {
-	color: var(--rl-blue-text);
-	background: var(--rl-hover);
+.dp-slab-box:hover {
+	color: var(--rs-blue-text);
+	background: var(--rs-hover);
 }
 
 .daily-planner-setting-preview {
 	margin-top: var(--space-1);
 	font-family: var(--font-monospace);
 	font-size: var(--text-xs);
-	color: var(--rl-blue-text);
+	color: var(--rs-blue-text);
 }
 
 /* --------------------------------------------------------------------------
-   3. Daily Planner workspace tab & quiet Reedlight toolbar
+   3. Daily Planner workspace tab & quiet Ragstone toolbar
    -------------------------------------------------------------------------- */
 
 .dp-view {
@@ -298,7 +298,7 @@
 .dp-toolbar .dp-toolbar-title {
 	flex-shrink: 1;
 	font-weight: var(--font-semibold);
-	color: var(--rl-fg);
+	color: var(--rs-fg);
 }
 
 .dp-pill {
@@ -306,13 +306,13 @@
 	border-radius: var(--radius-s);
 	font-size: var(--text-xs);
 	font-weight: var(--font-medium);
-	background: var(--rl-bg-alt);
-	color: var(--rl-text-muted);
+	background: var(--rs-bg-alt);
+	color: var(--rs-text-muted);
 }
 
 .dp-pill.is-today {
-	background: var(--rl-blue-wash);
-	color: var(--rl-blue-text);
+	background: var(--rs-blue-wash);
+	color: var(--rs-blue-text);
 }
 
 .dp-btn {
@@ -323,32 +323,32 @@
 	height: auto;
 	min-height: var(--control-h);
 	padding: 2px var(--space-2);
-	border: var(--border-width) solid var(--rl-border-subtle);
+	border: var(--border-width) solid var(--rs-border-subtle);
 	border-radius: var(--radius-s);
-	background: var(--rl-bg);
+	background: var(--rs-bg);
 	box-shadow: none;
 	font: inherit;
 	font-size: var(--text-sm);
-	color: var(--rl-fg);
+	color: var(--rs-fg);
 	cursor: var(--cursor);
 	white-space: nowrap;
 }
 
 .dp-btn:hover {
-	background: var(--rl-hover);
-	border-color: var(--rl-border-strong);
+	background: var(--rs-hover);
+	border-color: var(--rs-border-strong);
 }
 
 .dp-btn-accent {
-	border-color: var(--rl-blue-line);
-	background: var(--rl-blue-wash);
-	color: var(--rl-blue-text);
+	border-color: var(--rs-blue-line);
+	background: var(--rs-blue-wash);
+	color: var(--rs-blue-text);
 	font-weight: var(--font-medium);
 }
 
 .dp-btn-accent:hover {
-	background: var(--rl-blue-wash-strong);
-	border-color: var(--rl-blue-line-strong);
+	background: var(--rs-blue-wash-strong);
+	border-color: var(--rs-blue-line-strong);
 }
 
 .dp-btn-glyph {
@@ -374,13 +374,13 @@
 	border-radius: var(--radius-s);
 	background: none;
 	box-shadow: none;
-	color: var(--rl-text-muted);
+	color: var(--rs-text-muted);
 	cursor: var(--cursor);
 }
 
 .dp-icon-btn:hover {
-	background: var(--rl-hover);
-	color: var(--rl-fg);
+	background: var(--rs-hover);
+	color: var(--rs-fg);
 }
 
 .dp-body {
@@ -388,7 +388,7 @@
 	overflow: auto;
 	padding: var(--setting-pad) var(--space-4) var(--space-8);
 	/* White, as the note pages are: the cards stand out by their lines. */
-	background: var(--rl-bg);
+	background: var(--rs-bg);
 	scrollbar-gutter: stable;
 }
 
@@ -418,10 +418,10 @@
 	flex-direction: column;
 	gap: var(--space-2);
 	padding: var(--setting-pad);
-	border: var(--border-width) solid var(--rl-border-subtle);
+	border: var(--border-width) solid var(--rs-border-subtle);
 	border-radius: var(--radius-m);
-	background: var(--rl-bg);
-	box-shadow: var(--rl-shadow-sm);
+	background: var(--rs-bg);
+	box-shadow: var(--rs-shadow-sm);
 }
 
 .dp-card-head {
@@ -437,17 +437,17 @@
 	gap: var(--space-1);
 	font-size: var(--text-md);
 	font-weight: var(--font-semibold);
-	color: var(--rl-fg);
+	color: var(--rs-fg);
 }
 
 .dp-card-icon {
 	display: flex;
-	color: var(--rl-text-muted);
+	color: var(--rs-text-muted);
 }
 
 .dp-card-meta {
 	font-size: var(--text-xs);
-	color: var(--rl-text-muted);
+	color: var(--rs-text-muted);
 	font-variant-numeric: tabular-nums;
 }
 
@@ -479,22 +479,22 @@
 	height: var(--control-h);
 	min-height: 0;
 	padding: 2px var(--space-2);
-	border: var(--border-width) solid var(--rl-line);
+	border: var(--border-width) solid var(--rs-line);
 	border-radius: var(--radius-s);
-	background: var(--rl-bg);
+	background: var(--rs-bg);
 	box-shadow: none;
 	font: inherit;
 	font-size: var(--text-sm);
-	color: var(--rl-fg);
+	color: var(--rs-fg);
 }
 
 .dp-view .dp-input:hover {
-	border-color: var(--rl-border-strong);
+	border-color: var(--rs-border-strong);
 }
 
 .dp-view .dp-input:focus {
 	outline: none;
-	border-color: var(--rl-border-strong);
+	border-color: var(--rs-border-strong);
 	box-shadow: none;
 }
 
@@ -510,7 +510,7 @@
 }
 
 .dp-time-sep {
-	color: var(--rl-text-faint);
+	color: var(--rs-text-faint);
 	font-size: var(--text-sm);
 }
 
@@ -521,13 +521,13 @@
 	flex-direction: column;
 	gap: var(--space-1);
 	padding-bottom: var(--space-2);
-	border-bottom: var(--border-width) solid var(--rl-hairline);
+	border-bottom: var(--border-width) solid var(--rs-hairline);
 }
 
 .dp-out-of-range-label {
 	font-size: var(--text-xs);
 	font-weight: var(--font-semibold);
-	color: var(--rl-text-faint);
+	color: var(--rs-text-faint);
 	text-transform: uppercase;
 	letter-spacing: 0.04em;
 }
@@ -557,7 +557,7 @@
 	padding-right: var(--space-2);
 	text-align: right;
 	font-size: var(--text-xs);
-	color: var(--rl-text-faint);
+	color: var(--rs-text-faint);
 	font-variant-numeric: tabular-nums;
 	line-height: 1;
 	transform: translateY(-0.45em);
@@ -572,7 +572,7 @@
 	position: relative;
 	flex: 1;
 	height: 100%;
-	border-top: var(--border-width) solid var(--rl-hairline);
+	border-top: var(--border-width) solid var(--rs-hairline);
 	cursor: var(--cursor);
 }
 
@@ -583,16 +583,16 @@
 	left: 0;
 	right: 0;
 	top: 50%;
-	border-top: var(--border-width) dashed color-mix(in srgb, var(--rl-hairline) 65%, transparent);
+	border-top: var(--border-width) dashed color-mix(in srgb, var(--rs-hairline) 65%, transparent);
 	pointer-events: none;
 }
 
 .dp-hour-track:hover {
-	background: var(--rl-hover);
+	background: var(--rs-hover);
 }
 
 .dp-hour-track.is-picked {
-	background: var(--rl-blue-wash);
+	background: var(--rs-blue-wash);
 }
 
 .dp-blocks-layer {
@@ -611,11 +611,11 @@
 	gap: var(--space-1);
 	min-height: 22px;
 	padding: var(--space-1) var(--space-2);
-	border: var(--border-width) solid var(--rl-blue-line);
-	border-left: 3px solid var(--rl-blue);
+	border: var(--border-width) solid var(--rs-blue-line);
+	border-left: 3px solid var(--rs-blue);
 	border-radius: var(--radius-s);
 	/* Mixed with the page, not see-through: the hour lines don't show through a block. */
-	background: linear-gradient(var(--rl-blue-wash), var(--rl-blue-wash)), var(--rl-bg);
+	background: linear-gradient(var(--rs-blue-wash), var(--rs-blue-wash)), var(--rs-bg);
 	box-sizing: border-box;
 	overflow: hidden;
 	pointer-events: auto;
@@ -623,8 +623,8 @@
 }
 
 .dp-block:hover {
-	background: linear-gradient(var(--rl-blue-wash-strong), var(--rl-blue-wash-strong)), var(--rl-bg);
-	border-color: var(--rl-blue-line-strong);
+	background: linear-gradient(var(--rs-blue-wash-strong), var(--rs-blue-wash-strong)), var(--rs-bg);
+	border-color: var(--rs-blue-line-strong);
 }
 
 .dp-block.is-short {
@@ -637,16 +637,16 @@
 }
 
 .dp-block.is-done {
-	border-color: var(--rl-border-subtle);
-	border-left-color: var(--rl-text-faint);
-	background: var(--rl-bg-alt);
+	border-color: var(--rs-border-subtle);
+	border-left-color: var(--rs-text-faint);
+	background: var(--rs-bg-alt);
 }
 /* Faded by its text, not by opacity (which let the hour lines through). */
 .dp-block.is-done .dp-block-time, .dp-block.is-done .dp-checkbox { opacity: 0.65; }
 
 .dp-block.is-done .dp-block-title {
 	text-decoration: line-through;
-	color: var(--rl-text-muted);
+	color: var(--rs-text-muted);
 }
 
 .dp-block-info {
@@ -666,7 +666,7 @@
 
 .dp-block-time {
 	font-size: var(--text-xs);
-	color: var(--rl-blue-text);
+	color: var(--rs-blue-text);
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
 }
@@ -674,7 +674,7 @@
 .dp-block-title {
 	font-size: var(--text-sm);
 	font-weight: var(--font-semibold);
-	color: var(--rl-fg);
+	color: var(--rs-fg);
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -685,7 +685,7 @@
 	left: 48px;
 	right: 0;
 	height: 2px;
-	background: var(--rl-red);
+	background: var(--rs-red);
 	pointer-events: none;
 	z-index: 2;
 }
@@ -697,8 +697,8 @@
 	transform: translateY(-50%);
 	padding: 1px var(--space-1);
 	border-radius: var(--radius-s);
-	background: var(--rl-red);
-	color: var(--rl-on-accent);
+	background: var(--rs-red);
+	color: var(--rs-on-accent);
 	font-size: var(--text-xs);
 	font-weight: var(--font-semibold);
 	font-variant-numeric: tabular-nums;
@@ -712,7 +712,7 @@
 	width: 8px;
 	height: 8px;
 	border-radius: 50%;
-	background: var(--rl-red);
+	background: var(--rs-red);
 }
 
 /* Tasks & notes cards */
@@ -720,17 +720,17 @@
 .dp-progress {
 	height: 4px;
 	border-radius: 2px;
-	background: var(--rl-bg-alt);
+	background: var(--rs-bg-alt);
 	overflow: hidden;
 }
 
 .dp-progress-fill {
 	height: 100%;
-	background: var(--rl-blue);
+	background: var(--rs-blue);
 }
 
 .dp-progress-fill.is-complete {
-	background: var(--rl-green);
+	background: var(--rs-green);
 }
 
 .dp-rollover-banner {
@@ -739,11 +739,11 @@
 	justify-content: space-between;
 	gap: var(--space-2);
 	padding: var(--space-1) var(--space-2);
-	border-left: 2px solid var(--rl-orange);
+	border-left: 2px solid var(--rs-orange);
 	border-radius: var(--radius-s);
-	background: color-mix(in srgb, var(--rl-orange) 12%, transparent);
+	background: color-mix(in srgb, var(--rs-orange) 12%, transparent);
 	font-size: var(--text-xs);
-	color: var(--rl-fg);
+	color: var(--rs-fg);
 }
 
 .dp-rollover-lead {
@@ -755,7 +755,7 @@
 
 .dp-rollover-icon {
 	display: flex;
-	color: var(--rl-orange-text);
+	color: var(--rs-orange-text);
 	flex-shrink: 0;
 }
 
@@ -774,7 +774,7 @@
 }
 
 .dp-task-row:hover {
-	background: var(--rl-hover);
+	background: var(--rs-hover);
 }
 
 .dp-checkbox {
@@ -782,7 +782,7 @@
 	height: 14px;
 	margin: 3px 0 0;
 	flex-shrink: 0;
-	accent-color: var(--rl-blue);
+	accent-color: var(--rs-blue);
 	cursor: var(--cursor);
 }
 
@@ -809,7 +809,7 @@
 	box-shadow: none;
 	font: inherit;
 	font-size: var(--text-sm);
-	color: var(--rl-fg);
+	color: var(--rs-fg);
 	text-align: left;
 	line-height: 1.4;
 	cursor: var(--cursor);
@@ -832,7 +832,7 @@
 
 .dp-task-row.is-done .dp-task-link {
 	text-decoration: line-through;
-	color: var(--rl-text-muted);
+	color: var(--rs-text-muted);
 }
 
 .dp-task-row.is-p5 .dp-task-link,
@@ -842,11 +842,11 @@
 
 .dp-task-meta {
 	font-size: var(--text-xs);
-	color: var(--rl-text-muted);
+	color: var(--rs-text-muted);
 }
 
 .dp-task-row.is-overdue .dp-task-meta {
-	color: var(--rl-red-text);
+	color: var(--rs-red-text);
 }
 
 .dp-task-defer {
@@ -863,23 +863,23 @@ body.is-touch .dp-task-defer {
 .dp-time-badge {
 	font-variant-numeric: tabular-nums;
 	font-size: var(--text-xs);
-	color: var(--rl-blue-text);
+	color: var(--rs-blue-text);
 	white-space: nowrap;
 }
 
 .dp-subhead {
 	margin-top: var(--space-1);
 	padding-top: var(--space-2);
-	border-top: var(--border-width) solid var(--rl-hairline);
+	border-top: var(--border-width) solid var(--rs-hairline);
 	font-size: var(--text-xs);
 	font-weight: var(--font-semibold);
-	color: var(--rl-text-muted);
+	color: var(--rs-text-muted);
 	text-transform: uppercase;
 	letter-spacing: 0.04em;
 }
 
 .dp-subhead.is-overdue {
-	color: var(--rl-red-text);
+	color: var(--rs-red-text);
 }
 
 .dp-empty {
@@ -891,7 +891,7 @@ body.is-touch .dp-task-defer {
 	overflow: auto;
 	padding: var(--space-2);
 	border-radius: var(--radius-s);
-	background: var(--rl-bg-alt);
+	background: var(--rs-bg-alt);
 	font-size: var(--text-sm);
 	line-height: 1.5;
 }
@@ -924,23 +924,23 @@ body.is-touch .dp-task-defer {
 	gap: var(--space-2);
 	min-height: 340px;
 	padding: var(--space-2);
-	border: var(--border-width) solid var(--rl-border-subtle);
+	border: var(--border-width) solid var(--rs-border-subtle);
 	border-radius: var(--radius-m);
-	background: var(--rl-bg);
-	box-shadow: var(--rl-shadow-sm);
+	background: var(--rs-bg);
+	box-shadow: var(--rs-shadow-sm);
 }
 
 .dp-week-col.is-weekend {
-	background: color-mix(in srgb, var(--rl-base0) 35%, var(--rl-bg));
+	background: color-mix(in srgb, var(--rs-base0) 35%, var(--rs-bg));
 }
 
 .dp-week-col.is-selected {
-	border-color: var(--rl-blue-line-strong);
+	border-color: var(--rs-blue-line-strong);
 }
 
 .dp-week-col.is-today {
-	border-color: var(--rl-blue);
-	box-shadow: var(--rl-selected-ring), var(--rl-shadow-sm);
+	border-color: var(--rs-blue);
+	box-shadow: var(--rs-selected-ring), var(--rs-shadow-sm);
 }
 
 .dp-week-head {
@@ -949,7 +949,7 @@ body.is-touch .dp-task-defer {
 	justify-content: space-between;
 	gap: var(--space-1);
 	padding-bottom: var(--space-1);
-	border-bottom: var(--border-width) solid var(--rl-hairline);
+	border-bottom: var(--border-width) solid var(--rs-hairline);
 }
 
 .dp-week-day-btn {
@@ -965,12 +965,12 @@ body.is-touch .dp-task-defer {
 	background: none;
 	box-shadow: none;
 	font: inherit;
-	color: var(--rl-fg);
+	color: var(--rs-fg);
 	cursor: var(--cursor);
 }
 
 .dp-week-day-btn:hover {
-	background: var(--rl-hover);
+	background: var(--rs-hover);
 }
 
 .dp-week-dow {
@@ -978,11 +978,11 @@ body.is-touch .dp-task-defer {
 	font-weight: var(--font-semibold);
 	text-transform: uppercase;
 	letter-spacing: 0.04em;
-	color: var(--rl-text-faint);
+	color: var(--rs-text-faint);
 }
 
 .dp-week-col.is-today .dp-week-dow {
-	color: var(--rl-blue-text);
+	color: var(--rs-blue-text);
 }
 
 .dp-week-num-wrap {
@@ -1004,8 +1004,8 @@ body.is-touch .dp-task-defer {
 }
 
 .dp-week-col.is-today .dp-week-num {
-	background: var(--rl-blue-fill, var(--rl-blue-fill));
-	color: var(--rl-on-accent, var(--rl-on-accent));
+	background: var(--rs-blue-fill, var(--rs-blue-fill));
+	color: var(--rs-on-accent, var(--rs-on-accent));
 }
 
 .dp-week-head-right {
@@ -1016,7 +1016,7 @@ body.is-touch .dp-task-defer {
 
 .dp-week-count {
 	font-size: var(--text-xs);
-	color: var(--rl-text-faint);
+	color: var(--rs-text-faint);
 	font-variant-numeric: tabular-nums;
 }
 
@@ -1048,12 +1048,12 @@ body.is-touch .dp-week-note-btn {
 }
 
 .dp-week-task:hover {
-	background: var(--rl-hover);
+	background: var(--rs-hover);
 }
 
 .dp-week-block {
-	background: var(--rl-blue-wash);
-	border-left: 2px solid var(--rl-blue);
+	background: var(--rs-blue-wash);
+	border-left: 2px solid var(--rs-blue);
 }
 
 .dp-week-block.is-done,
@@ -1064,7 +1064,7 @@ body.is-touch .dp-week-note-btn {
 .dp-week-block.is-done .dp-task-link,
 .dp-week-task.is-done .dp-task-link {
 	text-decoration: line-through;
-	color: var(--rl-text-muted);
+	color: var(--rs-text-muted);
 }
 
 .dp-week-item-body {
@@ -1084,7 +1084,7 @@ body.is-touch .dp-week-note-btn {
 .dp-week-time {
 	font-variant-numeric: tabular-nums;
 	font-size: var(--text-xs);
-	color: var(--rl-blue-text);
+	color: var(--rs-blue-text);
 }
 
 .dp-week-add {
@@ -1121,7 +1121,7 @@ body.is-touch .dp-week-note-btn {
 	font-weight: var(--font-semibold);
 	text-transform: uppercase;
 	letter-spacing: 0.04em;
-	color: var(--rl-text-muted);
+	color: var(--rs-text-muted);
 }
 
 .dp-month-grid {
@@ -1136,33 +1136,33 @@ body.is-touch .dp-week-note-btn {
 	gap: var(--space-1);
 	min-height: 92px;
 	padding: var(--space-1) var(--space-2);
-	border: var(--border-width) solid var(--rl-border-subtle);
+	border: var(--border-width) solid var(--rs-border-subtle);
 	border-radius: var(--radius-s);
-	background: var(--rl-bg);
+	background: var(--rs-bg);
 	cursor: var(--cursor);
 	overflow: hidden;
 }
 
 .dp-month-cell.is-weekend {
-	background: color-mix(in srgb, var(--rl-base0) 35%, var(--rl-bg));
+	background: color-mix(in srgb, var(--rs-base0) 35%, var(--rs-bg));
 }
 
 .dp-month-cell:hover {
-	border-color: var(--rl-border-strong);
+	border-color: var(--rs-border-strong);
 }
 
 .dp-month-cell.is-outside {
 	opacity: 0.45;
-	background: var(--rl-bg-alt);
+	background: var(--rs-bg-alt);
 }
 
 .dp-month-cell.is-today {
-	border-color: var(--rl-blue);
+	border-color: var(--rs-blue);
 }
 
 .dp-month-cell.is-selected {
-	background: var(--rl-blue-wash);
-	box-shadow: var(--rl-selected-ring);
+	background: var(--rs-blue-wash);
+	box-shadow: var(--rs-selected-ring);
 }
 
 .dp-month-cell-head {
@@ -1186,13 +1186,13 @@ body.is-touch .dp-week-note-btn {
 	font-size: var(--text-sm);
 	font-weight: var(--font-semibold);
 	font-variant-numeric: tabular-nums;
-	color: var(--rl-fg);
+	color: var(--rs-fg);
 	cursor: var(--cursor);
 }
 
 .dp-month-cell.is-today .dp-month-day-num {
-	background: var(--rl-blue-fill, var(--rl-blue-fill));
-	color: var(--rl-on-accent, var(--rl-on-accent));
+	background: var(--rs-blue-fill, var(--rs-blue-fill));
+	color: var(--rs-on-accent, var(--rs-on-accent));
 }
 
 .dp-month-cell-meta {
@@ -1203,7 +1203,7 @@ body.is-touch .dp-week-note-btn {
 
 .dp-month-count {
 	font-size: var(--text-xs);
-	color: var(--rl-text-faint);
+	color: var(--rs-text-faint);
 	font-variant-numeric: tabular-nums;
 }
 
@@ -1238,7 +1238,7 @@ body.is-touch .dp-week-note-btn {
 	align-items: baseline;
 	gap: var(--space-1);
 	font-size: var(--text-xs);
-	color: var(--rl-fg);
+	color: var(--rs-fg);
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -1246,18 +1246,18 @@ body.is-touch .dp-week-note-btn {
 
 .dp-month-item.is-block {
 	padding-left: var(--space-1);
-	border-left: 2px solid var(--rl-blue);
+	border-left: 2px solid var(--rs-blue);
 	border-radius: 2px;
 }
 
 .dp-month-item.is-done {
 	text-decoration: line-through;
-	color: var(--rl-text-muted);
+	color: var(--rs-text-muted);
 }
 
 .dp-month-item-time {
 	font-variant-numeric: tabular-nums;
-	color: var(--rl-blue-text);
+	color: var(--rs-blue-text);
 	flex-shrink: 0;
 }
 
@@ -1268,7 +1268,7 @@ body.is-touch .dp-week-note-btn {
 
 .dp-month-more {
 	font-size: var(--text-xs);
-	color: var(--rl-text-faint);
+	color: var(--rs-text-faint);
 }
 
 /* --------------------------------------------------------------------------
@@ -1278,14 +1278,14 @@ body.is-touch .dp-week-note-btn {
 .dp-view :is(button, .dp-block):focus-visible,
 .dp-mini-cal button:focus-visible {
 	outline: none;
-	box-shadow: var(--rl-selected-ring);
-	background: var(--rl-selected);
-	color: var(--rl-blue-text);
+	box-shadow: var(--rs-selected-ring);
+	background: var(--rs-selected);
+	color: var(--rs-blue-text);
 }
 
 .dp-mini-cal-day.is-selected:focus-visible {
-	background: var(--rl-blue-fill, var(--rl-blue-fill));
-	color: var(--rl-on-accent, var(--rl-on-accent));
+	background: var(--rs-blue-fill, var(--rs-blue-fill));
+	color: var(--rs-on-accent, var(--rs-on-accent));
 	outline: var(--focus-ring);
 	outline-offset: 1px;
 }
@@ -1298,7 +1298,7 @@ body.is-touch .dp-week-note-btn {
 @media (prefers-reduced-motion: no-preference) {
 	.dp-block,
 	.dp-mini-cal-day,
-	.dp-plank-box,
+	.dp-slab-box,
 	.dp-month-cell,
 	.dp-week-col {
 		transition: background-color 100ms ease-out, color 100ms ease-out, border-color 100ms ease-out, box-shadow 100ms ease-out;
@@ -1383,14 +1383,14 @@ body.is-touch .dp-mini-cal-day {
 /* What is being dragged steps back; where it would go is ringed as today is. */
 .dp-view .is-dragging { opacity: 0.45; }
 .dp-view .dp-drop-target:not(.dp-timeline, .dp-task-list) {
-	box-shadow: inset 0 0 0 2px var(--rl-blue);
+	box-shadow: inset 0 0 0 2px var(--rs-blue);
 	border-radius: var(--radius-s);
 }
-.dp-view .dp-toolbar .dp-drop-target { box-shadow: 0 0 0 2px var(--rl-blue); }
+.dp-view .dp-toolbar .dp-drop-target { box-shadow: 0 0 0 2px var(--rs-blue); }
 
 /* Between tasks: a line where the task will go. */
-.dp-view .dp-task-row.is-drop-before { box-shadow: inset 0 2px 0 var(--rl-blue); }
-.dp-view .dp-task-row.is-drop-after { box-shadow: inset 0 -2px 0 var(--rl-blue); }
+.dp-view .dp-task-row.is-drop-before { box-shadow: inset 0 2px 0 var(--rs-blue); }
+.dp-view .dp-task-row.is-drop-after { box-shadow: inset 0 -2px 0 var(--rs-blue); }
 
 /* On the schedule: a faint box at the time it will take, with that time (a drop, or a new block being drawn). */
 .dp-drop-ghost,
@@ -1401,10 +1401,10 @@ body.is-touch .dp-mini-cal-day {
 	min-height: 18px;
 	box-sizing: border-box;
 	padding: 2px var(--space-2);
-	border: 2px dashed var(--rl-blue);
+	border: 2px dashed var(--rs-blue);
 	border-radius: var(--radius-s);
-	background: var(--rl-blue-wash);
-	color: var(--rl-blue-text);
+	background: var(--rs-blue-wash);
+	color: var(--rs-blue-text);
 	font-size: var(--text-xs);
 	font-variant-numeric: tabular-nums;
 	pointer-events: none;
@@ -1430,14 +1430,14 @@ body.is-touch .dp-mini-cal-day {
 	width: 18px;
 	height: 2px;
 	border-radius: 1px;
-	background: var(--rl-blue);
+	background: var(--rs-blue);
 	opacity: 0;
 }
 .dp-block-resize.is-top::after { top: 1px; }
 .dp-block-resize.is-bottom::after { bottom: 1px; }
 .dp-block-resize:hover::after,
 .dp-block.is-resizing .dp-block-resize::after { opacity: 0.8; }
-.dp-block.is-resizing { z-index: 3; box-shadow: var(--rl-shadow-sm); }
+.dp-block.is-resizing { z-index: 3; box-shadow: var(--rs-shadow-sm); }
 
 /* Touch screens: a finger holds still on the hours to draw a block, so a long press there selects no text and brings
    up no callout; and the new-block form stays at the top of the Schedule card while the hours scroll under it, so the
@@ -1454,5 +1454,5 @@ body.is-touch .dp-mini-cal-day {
 	top: calc(-1 * var(--setting-pad));
 	z-index: 3;
 	padding: var(--space-2) 0;
-	background: var(--rl-bg);
+	background: var(--rs-bg);
 }

@@ -7,7 +7,7 @@ declare const __VERSION__: string;
 declare const __REPO__: string;
 const v = __VERSION__;
 /** The installers' name. */
-const n = 'Reedlight';
+const n = 'Ragstone';
 const base = `${__REPO__}/releases/download/v${v}`;
 
 interface Download { os: 'mac' | 'win' | 'linux'; label: string; detail: string; file: string }
@@ -36,7 +36,7 @@ const rest = computed(() => downloads.filter((d) => !primary.value.includes(d)))
 
 <template>
 	<div class="dl">
-		<p v-if="os === 'other'" class="dl-note">Reedlight is for macOS, Windows and Linux. The iPhone app is in testing.</p>
+		<p v-if="os === 'other'" class="dl-note">Ragstone is for macOS, Windows and Linux. The iPhone app is in testing.</p>
 		<div class="dl-primary">
 			<a v-for="d in primary" :key="d.file" class="dl-button" :href="`${base}/${d.file}`">
 				<span class="dl-label">Download for {{ d.label }}</span>
@@ -58,12 +58,13 @@ const rest = computed(() => downloads.filter((d) => !primary.value.includes(d)))
 .dl { margin: 24px 0; }
 .dl-primary { display: flex; flex-wrap: wrap; gap: 12px; }
 .dl-button {
-	display: flex; flex-direction: column; padding: 12px 20px; border-radius: 10px;
-	background: var(--vp-c-brand-3); color: var(--vp-c-white); text-decoration: none;
-	transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+	display: flex; flex-direction: column; padding: 12px 20px; border-radius: 8px;
+	background: #23362f; color: #fff; text-decoration: none;
+	transition: background 0.2s ease;
 }
-.dl-button:hover { background: #176326; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(28, 116, 48, 0.25); }
-:global(.dark) .dl-button:hover { background: #2b8f3f; box-shadow: 0 6px 18px rgba(74, 222, 128, 0.22); }
+.dl-button:hover { background: #2f6655; }
+:global(.dark .dl-button) { background: #f3df9b; color: #23362f; }
+:global(.dark .dl-button:hover) { background: #fff; }
 .dl-label { font-weight: 600; }
 .dl-detail { font-size: 13px; opacity: 0.85; }
 .dl-more { margin-top: 16px; }

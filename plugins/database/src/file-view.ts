@@ -1,7 +1,7 @@
 /**
  * A .base file opened in a tab: the DatabaseBody (view.ts) over the file, saved back to it.
  */
-import { type App, FileView, type TFile } from '@reedlight/api';
+import { type App, FileView, type TFile } from '@ragstone/api';
 import { type BaseSource, DatabaseBody } from './view';
 
 export const DATABASE_VIEW = 'database';

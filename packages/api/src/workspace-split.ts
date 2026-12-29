@@ -128,7 +128,7 @@ export class WorkspaceSplit extends WorkspaceItem {
 }
 
 /**
- * What plugins written for sidebars find at `workspace.leftSplit` / `rightSplit`. Reedlight has no sidebars
+ * What plugins written for sidebars find at `workspace.leftSplit` / `rightSplit`. Ragstone has no sidebars
  * (the Jetty replaces them): always collapsed, and expanding does nothing. Views such plugins open in a
  * sidebar open as tabs instead (`getRightLeaf`).
  */

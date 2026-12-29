@@ -1,4 +1,4 @@
-# Working on Reedlight without publishing
+# Working on Ragstone without publishing
 
 Changes are made on a branch and tried at three levels, quickest first. Nothing reaches the public downloads or the
 website until a version tag (`v0.27.0`) is pushed: a branch, a test build or a beta never changes them.
@@ -17,11 +17,11 @@ cd ~/directory-containing-git-clone
 git checkout master && git pull
 git checkout -b my-change          # one branch per feature or fix
 
-npm start                          # build and open Reedlight from source
-npm start -- --trove="$HOME/Reedlight test"   # or open a trove kept for testing
+npm start                          # build and open Ragstone from source
+npm start -- --trove="$HOME/Ragstone test"   # or open a trove kept for testing
 ```
 
-- **Settings of its own.** Run from source, Reedlight keeps its settings in a separate *Reedlight Dev* folder, so
+- **Settings of its own.** Run from source, Ragstone keeps its settings in a separate *Ragstone Dev* folder, so
   your installed copy's recent troves, hotkeys and What's new are never touched.
 - **Your notes are real files.** A change being tried can edit any trove it opens, so try risky changes in a
   test trove: *Try the example trove*, or a copy of a real one.
@@ -43,11 +43,11 @@ git push -u origin my-change
 gh workflow run ci.yml --ref my-change        # tests and screenshots on GitHub
 gh workflow run release.yml --ref my-change   # installers; without a tag nothing is published
 gh run list --workflow release.yml --limit 1  # its id; watch it with: gh run watch <id>
-gh run download <id> -n reedlight-macos -D ~/Downloads/reedlight-test   # Linux: reedlight-linux-x64 or reedlight-linux-arm64
+gh run download <id> -n ragstone-macos -D ~/Downloads/ragstone-test   # Linux: ragstone-linux-x64 or ragstone-linux-arm64
 ```
 
-Open the `.dmg` from `~/Downloads/reedlight-test` and drag Reedlight to Applications as usual. It replaces the
-installed copy and uses your normal settings (Reedlight keeps a backup of them whenever the version changes); your
+Open the `.dmg` from `~/Downloads/ragstone-test` and drag Ragstone to Applications as usual. It replaces the
+installed copy and uses your normal settings (Ragstone keeps a backup of them whenever the version changes); your
 notes are untouched. To go back, install the latest release from the website.
 
 If CI's screenshots job fails because screens changed on purpose, update the references as `CLAUDE.md` describes.
@@ -61,7 +61,7 @@ last real release, and its notes are the changelog's *Unreleased* section. Share
 node scripts/set-version.mjs 0.27.0-beta.1   # every place the version is written (iOS gets 0.27.0)
 git commit -am "Beta 0.27.0-beta.1"
 git push
-git tag -a v0.27.0-beta.1 -m "Reedlight 0.27.0 beta 1"
+git tag -a v0.27.0-beta.1 -m "Ragstone 0.27.0 beta 1"
 git push origin v0.27.0-beta.1
 ```
 
@@ -118,11 +118,11 @@ to package and sign without publishing: the release step runs only for a tag.
 Builds go to TestFlight, which only the testers you add can install (the steps only the owner can do are in
 `docs/mobile/PLAN.md` §4). The App Store version changes only when a build is submitted and passes review.
 
-**Xcode Cloud** builds with `packages/ios/Reedlight/ci_scripts/ci_post_clone.sh`, which it runs after cloning: the
-page the app serves (`Reedlight/Resources/app/`) is git-ignored, so the script installs Node 24 if need be, then builds
+**Xcode Cloud** builds with `packages/ios/Ragstone/ci_scripts/ci_post_clone.sh`, which it runs after cloning: the
+page the app serves (`Ragstone/Resources/app/`) is git-ignored, so the script installs Node 24 if need be, then builds
 the plugins and the page. Its workflow (which branch or tag starts a build, and the upload to TestFlight) is set up in
 App Store Connect, not in the repository.
 
-**From this Mac**, without Xcode Cloud: `npm run build`, then `npm run build -w @reedlight/ios`, then archive and upload
-with the Xcode account signed in (`xcodebuild archive -scheme Reedlight -destination 'generic/platform=iOS'
+**From this Mac**, without Xcode Cloud: `npm run build`, then `npm run build -w @ragstone/ios`, then archive and upload
+with the Xcode account signed in (`xcodebuild archive -scheme Ragstone -destination 'generic/platform=iOS'
 -allowProvisioningUpdates`, then `xcodebuild -exportArchive` with `method` app-store-connect and `destination` upload).

@@ -1,5 +1,5 @@
 /** Smoke checks: vim mode, hotkeys, menu actions, completion, slash commands and Export to PDF. */
-import { type App, canShare, defaultJettyKey, MarkdownView, Menu, Platform, topModal } from '@reedlight/api';
+import { type App, canShare, defaultJettyKey, MarkdownView, Menu, Platform, topModal } from '@ragstone/api';
 import { getCM, Vim } from '@replit/codemirror-vim';
 import { type CheckFn, modKeys, silentWav, sleep, until } from './harness';
 
@@ -58,7 +58,7 @@ export async function commandChecks(app: App, check: CheckFn): Promise<void> {
 		const toggled = app.config.livePreview !== before;
 		if (toggled) await app.setConfig('livePreview', before);
 		const clash = cmds.conflicts(defaultJettyKey(Platform)).map((c) => c.id).includes('app:jetty');
-		const saved = (await vault.adapter.read('.reedlight/hotkeys.json')).includes('app:toggle-live-preview');
+		const saved = (await vault.adapter.read('.ragstone/hotkeys.json')).includes('app:toggle-live-preview');
 		await cmds.setHotkeys('app:toggle-live-preview', null);
 		const reset = !cmds.isCustomised('app:toggle-live-preview');
 		app.setting.openTabById('hotkeys');
@@ -206,7 +206,7 @@ export async function commandChecks(app: App, check: CheckFn): Promise<void> {
 		g.fillStyle = '#a00'; g.fillRect(0, 0, 8, 8); g.fillStyle = '#00a'; g.fillRect(0, 0, 4, 4);
 		const pngBytes = Uint8Array.from(atob(canvas.toDataURL('image/png').split(',')[1]!), (c) => c.charCodeAt(0));
 		const png = await vault.createBinary('PDF smoke/dot.png', pngBytes.buffer);
-		// AGLC4 is off for this note, so its menus offer Reedlight's own export.
+		// AGLC4 is off for this note, so its menus offer Ragstone's own export.
 		const note = await vault.create('PDF smoke/PDF smoke.md', '---\ncourse: Torts\naglc: false\n---\n\n# Duty of care\n\nSome **bold** text and a [[Welcome]] link.\n\n![[dot.png]]\n\n- [x] done\n- [ ] to do\n\n| a | b |\n| --- | --- |\n| 1 | 2 |\n');
 		await until(() => app.metadataCache.getFileCache(note)?.frontmatter?.aglc === false, 3000);
 		const leaf = workspace.getLeaf(false);

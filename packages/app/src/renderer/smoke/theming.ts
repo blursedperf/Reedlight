@@ -1,5 +1,5 @@
 /** Smoke checks: theming: icons, palettes, snippets, themes and density. */
-import { type App, MarkdownView } from '@reedlight/api';
+import { type App, MarkdownView } from '@ragstone/api';
 import { type CheckFn, sleep } from './harness';
 
 /** Theming: icons, palettes, snippets, themes and density. */
@@ -21,22 +21,22 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		await app.setConfig('iconWeight', 'regular');
 		return (lucide === '0 0 24 24' && back === '0 0 256 256') || `${lucide} / ${back}`;
 	});
-	await check('palettes: 23 built in, switching applies', async () => {
-		if (app.customCss.getPalettes().length !== 23) return `${app.customCss.getPalettes().length} palettes`;
+	await check('palettes: 25 built in, switching applies', async () => {
+		if (app.customCss.getPalettes().length !== 25) return `${app.customCss.getPalettes().length} palettes`;
 		await app.setConfig('theme', 'dark');
 		await app.setConfig('darkPalette', 'dracula');
-		const bg = cssVar('--rl-bg');
+		const bg = cssVar('--rs-bg');
 		const primary = cssVar('--background-primary');
-		await app.setConfig('darkPalette', 'plain-dark');
+		await app.setConfig('darkPalette', 'ragstone-dark');
 		return (bg === '#282a36' && primary === '#282a36') || `${bg} ${primary}`;
 	});
 	await check('light mode uses the light palette', async () => {
 		await app.setConfig('theme', 'light');
 		await app.setConfig('lightPalette', 'solarized-light');
-		const ok = document.body.hasClass('theme-light') && cssVar('--rl-bg') === '#fdf6e3';
-		await app.setConfig('lightPalette', 'plain-light');
+		const ok = document.body.hasClass('theme-light') && cssVar('--rs-bg') === '#fdf6e3';
+		await app.setConfig('lightPalette', 'ragstone-light');
 		await app.setConfig('theme', 'dark');
-		return ok || cssVar('--rl-bg');
+		return ok || cssVar('--rs-bg');
 	});
 	await check('light mode: the dark Jetty and dialogs have hover colours of their own, readable under their text', async () => {
 		await app.setConfig('theme', 'light');
@@ -52,7 +52,7 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		for (const cls of ['modal', 'jetty']) {
 			const host = document.body.createDiv({ cls });
 			const probe = host.createDiv();
-			probe.style.background = 'var(--rl-chrome-hover)';
+			probe.style.background = 'var(--rs-chrome-hover)';
 			probe.style.color = 'var(--text-normal)';
 			const { backgroundColor: back, color: text } = getComputedStyle(probe);
 			const [bg, fg] = [rgb(back), rgb(text)];
@@ -67,7 +67,7 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length ? problems.join('; ') : true;
 	});
 	await check('Jetty and popups: light in light mode and dark in dark mode by default; each can be changed', async () => {
-		const surface = () => { const m = document.body.createDiv({ cls: 'modal' }); const bg = getComputedStyle(m).getPropertyValue('--rl-bg').trim(); m.remove(); return bg; };
+		const surface = () => { const m = document.body.createDiv({ cls: 'modal' }); const bg = getComputedStyle(m).getPropertyValue('--rs-bg').trim(); m.remove(); return bg; };
 		const seen: string[] = [];
 		await app.setConfig('theme', 'light');
 		seen.push(surface());
@@ -79,13 +79,13 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		await app.setConfig('chromeColoursDark', 'light');
 		seen.push(surface());
 		await app.setConfig('chromeColoursDark', 'theme');
-		return seen.join(' ') === '#ffffff #102026 #121212 #ffffff' || seen.join(' ');
+		return seen.join(' ') === '#f7f6f2 #102026 #1f2221 #f7f6f2' || seen.join(' ');
 	});
 	await check('accent colour override', async () => {
 		await app.setConfig('accentColor', '#ff8800');
-		const ok = cssVar('--rl-blue') === '#ff8800' && cssVar('--interactive-accent') === '#ff8800';
+		const ok = cssVar('--rs-blue') === '#ff8800' && cssVar('--interactive-accent') === '#ff8800';
 		await app.setConfig('accentColor', '');
-		return ok || `${cssVar('--rl-blue')} ${cssVar('--interactive-accent')}`;
+		return ok || `${cssVar('--rs-blue')} ${cssVar('--interactive-accent')}`;
 	});
 	await check('CSS snippet applies; one that loads from the web is refused', async () => {
 		const css = app.customCss;
@@ -104,17 +104,17 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 	await check('CSS theme from a starter template', async () => {
 		const css = app.customCss;
 		const name = await css.createThemeTemplate();
-		await vault.adapter.write(`${css.themesFolder}/${name}/theme.css`, 'body.theme-dark { --rl-bg: #010203; }');
+		await vault.adapter.write(`${css.themesFolder}/${name}/theme.css`, 'body.theme-dark { --rs-bg: #010203; }');
 		await css.load();
 		await css.setTheme(name);
-		const ok = cssVar('--rl-bg') === '#010203';
+		const ok = cssVar('--rs-bg') === '#010203';
 		await css.setTheme('');
-		return ok || cssVar('--rl-bg');
+		return ok || cssVar('--rs-bg');
 	});
 	await check('headings: the default palettes colour each level; Coloured headings off puts them in the text colour', async () => {
 		const was = app.config.colouredHeadings;
 		const h = (n: number) => cssVar(`--h${n}-color`);
-		const fg = cssVar('--rl-fg');
+		const fg = cssVar('--rs-fg');
 		const problems: string[] = [];
 		await app.setConfig('colouredHeadings', true);
 		const on = [1, 2, 3, 4, 5, 6].map(h);
@@ -221,7 +221,7 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 			|| `compact=${compactPad}(${hasCompact}) spacious=${spaciousPad}(${hasSpacious})`;
 	});
 
-	await check("tooltips: an icon button shows Reedlight's own, in the Jetty's colours, with its key; never the system's", async () => {
+	await check("tooltips: an icon button shows Ragstone's own, in the Jetty's colours, with its key; never the system's", async () => {
 		const point = (el: Element) => el.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
 		const gear = document.querySelector<HTMLElement>('.status-bar-item.mod-settings');
 		if (!gear) return 'no settings gear';

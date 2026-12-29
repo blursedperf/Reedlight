@@ -1,8 +1,8 @@
 /* ==========================================================================================
-   Reedlight — stylesheet, one file for each part in styles/, joined in build.mjs's APP_STYLES order
+   Ragstone — stylesheet, one file for each part in styles/, joined in build.mjs's APP_STYLES order
    One layer, built on the tokens below (docs/design/polish-plan.md §2). Components use tokens
    only: spacing on a 4px grid, four UI text sizes, fixed row / control / band heights, three
-   icon sizes. Colours come from the --rl-* palette tokens (packages/api/src/themes), which
+   icon sizes. Colours come from the --rs-* palette tokens (packages/api/src/themes), which
    the app sets per mode; the shared variables plugins use are derived from them.
    ========================================================================================== */
 
@@ -30,7 +30,7 @@ body {
 	--line-height-tight: 1.35;
 
 	/* Font roles: clean sans UI chrome; monospace reserved for code, key caps and tabular figures. */
-	/* Inter and JetBrains Mono ship with Reedlight (see build.mjs), so it looks the same on every computer. */
+	/* Inter and JetBrains Mono ship with Ragstone (see build.mjs), so it looks the same on every computer. */
 	--font-interface: "Inter", system-ui, -apple-system, "Segoe UI", "Cantarell", "Noto Sans", sans-serif;
 	--font-monospace: "JetBrains Mono", "Iosevka", "Fira Code", "Source Code Pro", "Cascadia Code", ui-monospace, monospace;
 	--font-chrome: var(--font-interface);
@@ -116,49 +116,49 @@ body.table-density-spacious {
 
 /* ------------------------------------------------------------------- palette (defaults)
    Crisp Dark and Crisp Light, so the welcome screen looks right before the app applies the
-   chosen palettes (which come later in the document and win). --rl-chrome, --rl-line, --rl-hairline and
-   --rl-border-subtle are what surfaceVars (packages/api/src/themes/contrast.ts) works out for them. */
+   chosen palettes (which come later in the document and win). --rs-chrome, --rs-line, --rs-hairline and
+   --rs-border-subtle are what surfaceVars (packages/api/src/themes/contrast.ts) works out for them. */
 body.theme-dark {
 	color-scheme: dark;
-	--rl-bg: #11161b; --rl-bg-alt: #141a20; --rl-base0: #0d1216; --rl-base1: #1a222a; --rl-base2: #222c36;
-	--rl-base3: #2e3b47; --rl-base4: #485867; --rl-base5: #6f8294; --rl-fg: #f1f6f9;
-	--rl-red: #f87171; --rl-orange: #fb923c; --rl-green: #4ade80; --rl-teal: #2dd4bf; --rl-yellow: #fbbf24;
-	--rl-blue: #2dd4bf; --rl-magenta: #f472b6; --rl-violet: #a78bfa; --rl-cyan: #38bdf8;
-	--rl-blue-rgb: 45, 212, 191; --rl-red-rgb: 248, 113, 113; --rl-orange-rgb: 251, 146, 60; --rl-yellow-rgb: 251, 191, 36;
-	--rl-green-rgb: 74, 222, 128; --rl-cyan-rgb: 56, 189, 248; --rl-violet-rgb: 167, 139, 250; --rl-magenta-rgb: 244, 114, 182;
-	--rl-blue-text: #2dd4bf; --rl-magenta-text: #f472b6; --rl-violet-text: #a78bfa; --rl-orange-text: #fb923c;
-	--rl-green-text: #4ade80; --rl-teal-text: #2dd4bf; --rl-red-text: #f87171; --rl-yellow-text: #fbbf24; --rl-cyan-text: #38bdf8;
-	--rl-blue-fill: #2dd4bf;
-	--rl-modeline-bg: #0e1419; --rl-modeline-fg: #f1f6f9; --rl-modeline-bar: #2dd4bf; --rl-modeline-badge-bg: #2dd4bf; --rl-modeline-badge-fg: #061a18;
-	--rl-text-muted: #cbd7e0; --rl-text-faint: #8a9ba8; --rl-hairline: #42474c; --rl-border-subtle: #5f6469;
-	--rl-chrome: #142628; --rl-line: #5f6469;
-	--rl-border-strong: #6f8294; --rl-comment: #8fa1af; --rl-on-accent: #061a18; --rl-highlight-bg: #3d3518;
-	--rl-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55), 0 2px 6px -1px rgba(0, 0, 0, 0.35);
-	--rl-shadow-sm: 0 3px 8px -2px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.25);
-	--rl-scrim: rgba(4, 10, 14, 0.52);
-	--rl-stack-shadow: -2px 0 6px -1px rgba(0, 0, 0, 0.4);
+	--rs-bg: #11161b; --rs-bg-alt: #141a20; --rs-base0: #0d1216; --rs-base1: #1a222a; --rs-base2: #222c36;
+	--rs-base3: #2e3b47; --rs-base4: #485867; --rs-base5: #6f8294; --rs-fg: #f1f6f9;
+	--rs-red: #f87171; --rs-orange: #fb923c; --rs-green: #4ade80; --rs-teal: #2dd4bf; --rs-yellow: #fbbf24;
+	--rs-blue: #2dd4bf; --rs-magenta: #f472b6; --rs-violet: #a78bfa; --rs-cyan: #38bdf8;
+	--rs-blue-rgb: 45, 212, 191; --rs-red-rgb: 248, 113, 113; --rs-orange-rgb: 251, 146, 60; --rs-yellow-rgb: 251, 191, 36;
+	--rs-green-rgb: 74, 222, 128; --rs-cyan-rgb: 56, 189, 248; --rs-violet-rgb: 167, 139, 250; --rs-magenta-rgb: 244, 114, 182;
+	--rs-blue-text: #2dd4bf; --rs-magenta-text: #f472b6; --rs-violet-text: #a78bfa; --rs-orange-text: #fb923c;
+	--rs-green-text: #4ade80; --rs-teal-text: #2dd4bf; --rs-red-text: #f87171; --rs-yellow-text: #fbbf24; --rs-cyan-text: #38bdf8;
+	--rs-blue-fill: #2dd4bf;
+	--rs-modeline-bg: #0e1419; --rs-modeline-fg: #f1f6f9; --rs-modeline-bar: #2dd4bf; --rs-modeline-badge-bg: #2dd4bf; --rs-modeline-badge-fg: #061a18;
+	--rs-text-muted: #cbd7e0; --rs-text-faint: #8a9ba8; --rs-hairline: #42474c; --rs-border-subtle: #5f6469;
+	--rs-chrome: #142628; --rs-line: #5f6469;
+	--rs-border-strong: #6f8294; --rs-comment: #8fa1af; --rs-on-accent: #061a18; --rs-highlight-bg: #3d3518;
+	--rs-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55), 0 2px 6px -1px rgba(0, 0, 0, 0.35);
+	--rs-shadow-sm: 0 3px 8px -2px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.25);
+	--rs-scrim: rgba(4, 10, 14, 0.52);
+	--rs-stack-shadow: -2px 0 6px -1px rgba(0, 0, 0, 0.4);
 }
 body.theme-light {
 	color-scheme: light;
 	/* Accent tints read stronger on white: tables ease them so text stays crisp. */
 	--table-hover-mix: 5%;
-	--rl-bg: #ffffff; --rl-bg-alt: #fafcfc; --rl-base0: #f2f6f6; --rl-base1: #eaf1f1; --rl-base2: #dde7e7;
-	--rl-base3: #ccd9d9; --rl-base4: #93a5ab; --rl-base5: #4c5e68; --rl-fg: #0b1319;
-	--rl-red: #c81e1e; --rl-orange: #b24308; --rl-green: #11743a; --rl-teal: #00747b; --rl-yellow: #7a5200;
-	--rl-blue: #0097a0; --rl-magenta: #a41c64; --rl-violet: #6428cc; --rl-cyan: #066694;
-	--rl-blue-rgb: 0, 151, 160; --rl-red-rgb: 200, 30, 30; --rl-orange-rgb: 178, 67, 8; --rl-yellow-rgb: 122, 82, 0;
-	--rl-green-rgb: 17, 116, 58; --rl-cyan-rgb: 6, 102, 148; --rl-violet-rgb: 100, 40, 204; --rl-magenta-rgb: 164, 28, 100;
-	--rl-blue-text: #00747b; --rl-magenta-text: #a41c64; --rl-violet-text: #6428cc; --rl-orange-text: #b24308;
-	--rl-green-text: #11743a; --rl-teal-text: #00747b; --rl-red-text: #c81e1e; --rl-yellow-text: #7a5200; --rl-cyan-text: #066694;
-	--rl-blue-fill: #008289;
-	--rl-modeline-bg: #f6fafa; --rl-modeline-fg: #0b1319; --rl-modeline-bar: #0097a0; --rl-modeline-badge-bg: #008289; --rl-modeline-badge-fg: #ffffff;
-	--rl-text-muted: #2c3b45; --rl-text-faint: #4c5e68; --rl-hairline: #b8bbbc; --rl-border-subtle: #919597;
-	--rl-chrome: #e7eeee; --rl-line: #919597;
-	--rl-border-strong: #4c5e68; --rl-comment: #4c5e68; --rl-on-accent: #ffffff; --rl-highlight-bg: #fef08a;
-	--rl-shadow: 0 8px 20px -6px rgba(11, 19, 25, 0.18), 0 2px 6px -1px rgba(11, 19, 25, 0.08);
-	--rl-shadow-sm: 0 3px 8px -2px rgba(11, 19, 25, 0.12), 0 1px 2px rgba(11, 19, 25, 0.06);
-	--rl-scrim: rgba(11, 25, 29, 0.22);
-	--rl-stack-shadow: -2px 0 6px -1px rgba(11, 19, 25, 0.12);
+	--rs-bg: #ffffff; --rs-bg-alt: #fafcfc; --rs-base0: #f2f6f6; --rs-base1: #eaf1f1; --rs-base2: #dde7e7;
+	--rs-base3: #ccd9d9; --rs-base4: #93a5ab; --rs-base5: #4c5e68; --rs-fg: #0b1319;
+	--rs-red: #c81e1e; --rs-orange: #b24308; --rs-green: #11743a; --rs-teal: #00747b; --rs-yellow: #7a5200;
+	--rs-blue: #0097a0; --rs-magenta: #a41c64; --rs-violet: #6428cc; --rs-cyan: #066694;
+	--rs-blue-rgb: 0, 151, 160; --rs-red-rgb: 200, 30, 30; --rs-orange-rgb: 178, 67, 8; --rs-yellow-rgb: 122, 82, 0;
+	--rs-green-rgb: 17, 116, 58; --rs-cyan-rgb: 6, 102, 148; --rs-violet-rgb: 100, 40, 204; --rs-magenta-rgb: 164, 28, 100;
+	--rs-blue-text: #00747b; --rs-magenta-text: #a41c64; --rs-violet-text: #6428cc; --rs-orange-text: #b24308;
+	--rs-green-text: #11743a; --rs-teal-text: #00747b; --rs-red-text: #c81e1e; --rs-yellow-text: #7a5200; --rs-cyan-text: #066694;
+	--rs-blue-fill: #008289;
+	--rs-modeline-bg: #f6fafa; --rs-modeline-fg: #0b1319; --rs-modeline-bar: #0097a0; --rs-modeline-badge-bg: #008289; --rs-modeline-badge-fg: #ffffff;
+	--rs-text-muted: #2c3b45; --rs-text-faint: #4c5e68; --rs-hairline: #b8bbbc; --rs-border-subtle: #919597;
+	--rs-chrome: #e7eeee; --rs-line: #919597;
+	--rs-border-strong: #4c5e68; --rs-comment: #4c5e68; --rs-on-accent: #ffffff; --rs-highlight-bg: #fef08a;
+	--rs-shadow: 0 8px 20px -6px rgba(11, 19, 25, 0.18), 0 2px 6px -1px rgba(11, 19, 25, 0.08);
+	--rs-shadow-sm: 0 3px 8px -2px rgba(11, 19, 25, 0.12), 0 1px 2px rgba(11, 19, 25, 0.06);
+	--rs-scrim: rgba(11, 25, 29, 0.22);
+	--rs-stack-shadow: -2px 0 6px -1px rgba(11, 19, 25, 0.12);
 }
 
 /* --------------------------------------------- shared variables, derived from the palette */
@@ -166,82 +166,82 @@ body.theme-light {
    derived on body keeps body's dark value inside. */
 body.theme-dark, body.theme-light,
 body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
-	--background-primary: var(--rl-bg);
-	--background-primary-alt: var(--rl-bg-alt);
-	--background-secondary: var(--rl-bg-alt);
-	--background-secondary-alt: var(--rl-base0);
-	--background-modifier-hover: rgba(var(--rl-blue-rgb), 0.12);
+	--background-primary: var(--rs-bg);
+	--background-primary-alt: var(--rs-bg-alt);
+	--background-secondary: var(--rs-bg-alt);
+	--background-secondary-alt: var(--rs-base0);
+	--background-modifier-hover: rgba(var(--rs-blue-rgb), 0.12);
 	/* Highlights, one of each kind everywhere: pointing at a row or tab (a tint, no edge), and the chosen one (the
 	   keyboard's row, the open tab, the selected item: a stronger tint with an accent hairline). Where you already
 	   are (the open note in a list) is not highlighted; its icon is the accent colour. */
-	--rl-hover: rgba(var(--rl-blue-rgb), 0.09);
+	--rs-hover: rgba(var(--rs-blue-rgb), 0.09);
 	/* Pointing at something that sits on the chrome (a tab, a bottom-bar item, a settings page): a step toward the text. */
-	--rl-chrome-hover: color-mix(in srgb, var(--rl-chrome) 86%, var(--rl-fg));
-	--rl-selected: linear-gradient(90deg, rgba(var(--rl-blue-rgb), 0.2), rgba(var(--rl-blue-rgb), 0.11));
-	--rl-selected-ring: inset 0 0 0 var(--border-width) rgba(var(--rl-blue-rgb), 0.32);
-	--background-modifier-active-hover: rgba(var(--rl-blue-rgb), 0.18);
-	--background-modifier-border: var(--rl-border-subtle);
-	--background-modifier-border-hover: var(--rl-border-strong);
-	--background-modifier-border-focus: var(--rl-blue);
+	--rs-chrome-hover: color-mix(in srgb, var(--rs-chrome) 86%, var(--rs-fg));
+	--rs-selected: linear-gradient(90deg, rgba(var(--rs-blue-rgb), 0.2), rgba(var(--rs-blue-rgb), 0.11));
+	--rs-selected-ring: inset 0 0 0 var(--border-width) rgba(var(--rs-blue-rgb), 0.32);
+	--background-modifier-active-hover: rgba(var(--rs-blue-rgb), 0.18);
+	--background-modifier-border: var(--rs-border-subtle);
+	--background-modifier-border-hover: var(--rs-border-strong);
+	--background-modifier-border-focus: var(--rs-blue);
 	/* Text fields: set a little into the surface, a step from the chrome-filled buttons beside them. */
-	--rl-field: color-mix(in srgb, var(--rl-chrome) 45%, var(--rl-bg));
-	--background-modifier-form-field: var(--rl-field);
-	--background-modifier-error: rgba(var(--rl-red-rgb), 0.18);
-	--background-modifier-success: rgba(var(--rl-green-rgb), 0.18);
-	--text-normal: var(--rl-fg);
-	--text-muted: var(--rl-text-muted);
-	--text-faint: var(--rl-text-faint);
-	--text-on-accent: var(--rl-on-accent);
-	--text-accent: var(--rl-blue-text);
+	--rs-field: color-mix(in srgb, var(--rs-chrome) 45%, var(--rs-bg));
+	--background-modifier-form-field: var(--rs-field);
+	--background-modifier-error: rgba(var(--rs-red-rgb), 0.18);
+	--background-modifier-success: rgba(var(--rs-green-rgb), 0.18);
+	--text-normal: var(--rs-fg);
+	--text-muted: var(--rs-text-muted);
+	--text-faint: var(--rs-text-faint);
+	--text-on-accent: var(--rs-on-accent);
+	--text-accent: var(--rs-blue-text);
 	/* Hover: the accent, a little deeper (it was cyan, which no accent suits). */
-	--text-accent-hover: color-mix(in srgb, var(--rl-blue-text) 82%, var(--rl-fg));
-	--text-error: var(--rl-red-text);
-	--text-warning: var(--rl-orange-text);
-	--text-success: var(--rl-green-text);
-	--text-selection: var(--rl-text-selection);
+	--text-accent-hover: color-mix(in srgb, var(--rs-blue-text) 82%, var(--rs-fg));
+	--text-error: var(--rs-red-text);
+	--text-warning: var(--rs-orange-text);
+	--text-success: var(--rs-green-text);
+	--text-selection: var(--rs-text-selection);
 	/* The accent wash a properties row takes when pointed at. */
 	--table-accent: var(--interactive-accent);
 	--table-hover: color-mix(in srgb, var(--table-accent) var(--table-hover-mix, 7%), transparent);
 	/* One level of a list, in reading view and live preview alike. */
 	--list-indent: 1.6em;
-	--text-highlight-bg: var(--rl-highlight-bg);
-	--interactive-accent: var(--rl-blue-fill, var(--rl-blue));
+	--text-highlight-bg: var(--rs-highlight-bg);
+	--interactive-accent: var(--rs-blue-fill, var(--rs-blue));
 	--interactive-accent-hover: color-mix(in srgb, var(--interactive-accent) 85%, black);
-	--code-background: var(--rl-base1);
-	--shadow-s: var(--rl-shadow-sm);
-	--shadow-l: var(--rl-shadow);
-	--color-red-rgb: var(--rl-red-rgb); --color-orange-rgb: var(--rl-orange-rgb); --color-yellow-rgb: var(--rl-yellow-rgb);
-	--color-green-rgb: var(--rl-green-rgb); --color-cyan-rgb: var(--rl-cyan-rgb); --color-blue-rgb: var(--rl-blue-rgb);
-	--color-purple-rgb: var(--rl-violet-rgb); --color-pink-rgb: var(--rl-magenta-rgb);
-	--color-red: var(--rl-red); --color-orange: var(--rl-orange); --color-yellow: var(--rl-yellow);
-	--color-green: var(--rl-green); --color-cyan: var(--rl-cyan); --color-blue: var(--rl-blue);
-	--color-purple: var(--rl-violet); --color-pink: var(--rl-magenta);
-	--h1-color: var(--rl-blue-text);
-	--h2-color: var(--rl-magenta-text);
-	--h3-color: var(--rl-violet-text);
-	--h4-color: var(--rl-orange-text);
-	--h5-color: var(--rl-green-text);
-	--h6-color: var(--rl-teal-text);
-	--focus-ring: 2px solid var(--rl-blue);
+	--code-background: var(--rs-base1);
+	--shadow-s: var(--rs-shadow-sm);
+	--shadow-l: var(--rs-shadow);
+	--color-red-rgb: var(--rs-red-rgb); --color-orange-rgb: var(--rs-orange-rgb); --color-yellow-rgb: var(--rs-yellow-rgb);
+	--color-green-rgb: var(--rs-green-rgb); --color-cyan-rgb: var(--rs-cyan-rgb); --color-blue-rgb: var(--rs-blue-rgb);
+	--color-purple-rgb: var(--rs-violet-rgb); --color-pink-rgb: var(--rs-magenta-rgb);
+	--color-red: var(--rs-red); --color-orange: var(--rs-orange); --color-yellow: var(--rs-yellow);
+	--color-green: var(--rs-green); --color-cyan: var(--rs-cyan); --color-blue: var(--rs-blue);
+	--color-purple: var(--rs-violet); --color-pink: var(--rs-magenta);
+	--h1-color: var(--rs-blue-text);
+	--h2-color: var(--rs-magenta-text);
+	--h3-color: var(--rs-violet-text);
+	--h4-color: var(--rs-orange-text);
+	--h5-color: var(--rs-green-text);
+	--h6-color: var(--rs-teal-text);
+	--focus-ring: 2px solid var(--rs-blue);
 }
-/* Accent and red tints, by what they are for. Plugins use these, never rgba(var(--rl-blue-rgb), …) of their own
+/* Accent and red tints, by what they are for. Plugins use these, never rgba(var(--rs-blue-rgb), …) of their own
    (scripts/css-lint.mjs). Worked out again on each surface with colours of its own (the Jetty, dialogs, popups):
    a tint mixed on body would keep the page's accent there. */
 body.theme-dark, body.theme-light,
 .jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip {
-	--rl-blue-wash: rgba(var(--rl-blue-rgb), 0.12);        /* a chosen chip, a time block, the current day */
-	--rl-blue-wash-strong: rgba(var(--rl-blue-rgb), 0.2);  /* the same, pointed at or pressed */
-	--rl-blue-line: rgba(var(--rl-blue-rgb), 0.35);        /* the edge of something chosen */
-	--rl-blue-line-strong: rgba(var(--rl-blue-rgb), 0.55); /* the edge of what has the keyboard, or a drop target */
-	--rl-red-wash: rgba(var(--rl-red-rgb), 0.18);          /* behind an error */
-	--rl-green-wash: rgba(var(--rl-green-rgb), 0.18);      /* behind something added */
+	--rs-blue-wash: rgba(var(--rs-blue-rgb), 0.12);        /* a chosen chip, a time block, the current day */
+	--rs-blue-wash-strong: rgba(var(--rs-blue-rgb), 0.2);  /* the same, pointed at or pressed */
+	--rs-blue-line: rgba(var(--rs-blue-rgb), 0.35);        /* the edge of something chosen */
+	--rs-blue-line-strong: rgba(var(--rs-blue-rgb), 0.55); /* the edge of what has the keyboard, or a drop target */
+	--rs-red-wash: rgba(var(--rs-red-rgb), 0.18);          /* behind an error */
+	--rs-green-wash: rgba(var(--rs-green-rgb), 0.18);      /* behind something added */
 }
 
 /* Coloured headings off (Settings → Appearance): every level in the note's text colour, over any palette's own. */
 body.plain-headings.theme-dark, body.plain-headings.theme-light,
 body.plain-headings.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
-	--h1-color: var(--rl-fg); --h2-color: var(--rl-fg); --h3-color: var(--rl-fg);
-	--h4-color: var(--rl-fg); --h5-color: var(--rl-fg); --h6-color: var(--rl-fg);
+	--h1-color: var(--rs-fg); --h2-color: var(--rs-fg); --h3-color: var(--rs-fg);
+	--h4-color: var(--rs-fg); --h5-color: var(--rs-fg); --h6-color: var(--rs-fg);
 }
 
 /* Windows: notes in Segoe UI, which Windows draws crisply. Inter (the default elsewhere) comes as a variable font

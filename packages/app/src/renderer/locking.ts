@@ -2,9 +2,9 @@
  * Locking, as the user meets it: setting up (passphrase, then the recovery key shown once), unlocking
  * (or recovering with the recovery key), changing the passphrase, the commands, the lock in the status
  * bar, the Security settings page, and auto-locking after idle time and when the computer sleeps or its
- * screen locks. The keys and the encryption are in @reedlight/api (lock/service.ts). See docs/jetty/locking.md.
+ * screen locks. The keys and the encryption are in @ragstone/api (lock/service.ts). See docs/jetty/locking.md.
  */
-import { type App, Menu, Modal, Notice, Setting, SettingTab, Platform, TFile, TFolder, setIcon, setTooltip } from '@reedlight/api';
+import { type App, Menu, Modal, Notice, Setting, SettingTab, Platform, TFile, TFolder, setIcon, setTooltip } from '@ragstone/api';
 
 const MIN_PASSPHRASE = 10;
 
@@ -35,7 +35,7 @@ class RecoveryKeyModal extends Modal {
 	}
 	override onOpen(): void {
 		const { contentEl } = this;
-		contentEl.createEl('p', { text: 'If you forget your passphrase, this key is the only way to open your locked notes. Write it down or print it, and keep it somewhere safe, away from this computer. Reedlight will not show it again.' });
+		contentEl.createEl('p', { text: 'If you forget your passphrase, this key is the only way to open your locked notes. Write it down or print it, and keep it somewhere safe, away from this computer. Ragstone will not show it again.' });
 		contentEl.createDiv({ cls: 'lock-recovery-key', text: this.recoveryKey, attr: { 'aria-label': `Recovery key: ${this.recoveryKey.split('').join(' ')}` } });
 		new Setting(contentEl).addButton((b) => b.setButtonText('Copy').onClick(() => { this.app.host.clipboard.writeText(this.recoveryKey); new Notice('Recovery key copied. Paste it somewhere safe, then clear your clipboard.'); }));
 		let kept = false;
@@ -218,9 +218,9 @@ class SecurityTab extends SettingTab {
 				t.inputEl.insertAdjacentElement('afterend', createSpan({ cls: 'setting-unit', text: 'minutes' }));
 				t.setValue(String(this.app.config.lockIdleMinutes ?? 15)).onChange((v) => { const n = Math.max(0, Math.round(Number(v) || 0)); void this.app.setConfig('lockIdleMinutes', n); });
 			});
-		new Setting(el).setName(Platform.isMobileApp ? 'When you leave Reedlight or the screen locks' : 'When the computer sleeps or its screen locks')
+		new Setting(el).setName(Platform.isMobileApp ? 'When you leave Ragstone or the screen locks' : 'When the computer sleeps or its screen locks')
 			.addToggle((t) => t.setValue(this.app.config.lockOnSleep !== false).onChange((v) => { void this.app.setConfig('lockOnSleep', v); }));
-		new Setting(el).setName('When Reedlight closes').setDesc('Always: the key is never written to disk, so Reedlight starts locked.');
+		new Setting(el).setName('When Ragstone closes').setDesc('Always: the key is never written to disk, so Ragstone starts locked.');
 	}
 }
 

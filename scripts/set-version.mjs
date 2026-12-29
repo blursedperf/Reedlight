@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Set Reedlight's version everywhere it is written, for a release or a beta:
+ * Set Ragstone's version everywhere it is written, for a release or a beta:
  *
  *   node scripts/set-version.mjs 0.27.0          a release
  *   node scripts/set-version.mjs 0.27.0-beta.1   a beta (its tag, v0.27.0-beta.1, makes a GitHub pre-release)
@@ -9,7 +9,7 @@
  * the iOS project's MARKETING_VERSION, which Apple allows only digits and dots in: a beta's is its release number,
  * and its build number (CURRENT_PROJECT_VERSION, the app's CFBundleVersion), new and higher for every version:
  * 0.26.10 → 261099, 0.27.0-beta.2 → 270002 (a beta's is below its release's). iCloud reads the app's iCloud Drive
- * folder (its NSUbiquitousContainers settings: public, named Reedlight, with the app's icon) only when the build
+ * folder (its NSUbiquitousContainers settings: public, named Ragstone, with the app's icon) only when the build
  * number changes, and TestFlight takes each upload only with a higher one.
  * It changes nothing else (the changelog and CLAUDE.md are edited by hand) and prints what it changed.
  */
@@ -48,10 +48,10 @@ for (const rel of ['package.json', 'packages/api/package.json', 'packages/app/pa
 // The root and the three workspaces' entries in the lock file.
 edit('package-lock.json', pkg, `"version": "${next}"`);
 edit('packages/api/src/index.ts', `apiVersion = '${esc(current)}'`, `apiVersion = '${next}'`, 1);
-edit('packages/ios/Reedlight/Reedlight.xcodeproj/project.pbxproj', `MARKETING_VERSION = ${esc(current.split('-')[0])};`, `MARKETING_VERSION = ${appleVersion};`, 2);
+edit('packages/ios/Ragstone/Ragstone.xcodeproj/project.pbxproj', `MARKETING_VERSION = ${esc(current.split('-')[0])};`, `MARKETING_VERSION = ${appleVersion};`, 2);
 const [major, minor, patch] = appleVersion.split('.').map(Number);
 const betaNumber = next.includes('-') ? Math.min(98, Number(/(\d+)$/.exec(next)?.[1] ?? 0)) : 99;
 const build = major * 1_000_000 + minor * 10_000 + patch * 100 + betaNumber;
-edit('packages/ios/Reedlight/Reedlight.xcodeproj/project.pbxproj', 'CURRENT_PROJECT_VERSION = \\d+;', `CURRENT_PROJECT_VERSION = ${build};`, 2);
+edit('packages/ios/Ragstone/Ragstone.xcodeproj/project.pbxproj', 'CURRENT_PROJECT_VERSION = \\d+;', `CURRENT_PROJECT_VERSION = ${build};`, 2);
 console.log(`iOS build number: ${build}`);
 console.log(`${current} → ${next}${appleVersion !== next ? ` (iOS ${appleVersion})` : ''}`);

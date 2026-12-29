@@ -1,6 +1,6 @@
 /**
  * Windows refuses to rename over, or delete, a file another program holds open for a moment (an antivirus scan,
- * the search indexer, OneDrive, Reedlight's own file watcher) with EPERM, EACCES or EBUSY. Those clear in a moment,
+ * the search indexer, OneDrive, Ragstone's own file watcher) with EPERM, EACCES or EBUSY. Those clear in a moment,
  * so a save or delete that meets one waits and tries again rather than failing. Elsewhere, and for any other error,
  * the first failure stands.
  */

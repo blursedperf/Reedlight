@@ -210,12 +210,12 @@ const T = (raw: string, line = 0) => {
 
 console.log("All Tasks tests passed!");
 
-// Reedlight's Tasks plank: a task's title without its Markdown or tags.
+// Ragstone's Tasks slab: a task's title without its Markdown or tags.
 {
-	const { plainText } = require("../src/plank") as typeof import("../src/plank");
+	const { plainText } = require("../src/slab") as typeof import("../src/slab");
 	assert.strictEqual(plainText("Read *Donoghue v Stevenson* and [[Duty|the duty]] #torts"), "Read Donoghue v Stevenson and the duty");
 	assert.strictEqual(plainText("**Moot** `code` [web](https://x.y) snake_case_word"), "Moot code web snake_case_word");
-	console.log("Plank text tests passed.");
+	console.log("Slab text tests passed.");
 }
 
 // The Tasks tab: states, which task is which, and what a view sees of one.

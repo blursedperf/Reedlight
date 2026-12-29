@@ -1,5 +1,5 @@
 /** Smoke checks: the keyboard reaches everything a click does. */
-import { type App, MarkdownView } from '@reedlight/api';
+import { type App, MarkdownView } from '@ragstone/api';
 import { type CheckFn, isCompact, sleep, until } from './harness';
 
 /** What a click works on: buttons and tabs, resize edges, clickable icons and status bar items. */
@@ -36,7 +36,7 @@ export async function keyboardChecks(app: App, check: CheckFn): Promise<void> {
 		const second = await workspace.duplicateLeaf(first, 'vertical');
 		await sleep(150);
 		audit('two panes');
-		const d = (app as unknown as { jettyUI?: { open(o?: { plank?: string }): void; close(hide?: boolean): void } }).jettyUI!;
+		const d = (app as unknown as { jettyUI?: { open(o?: { slab?: string }): void; close(hide?: boolean): void } }).jettyUI!;
 		d.open();
 		await sleep(150);
 		audit('the Jetty');
@@ -105,20 +105,20 @@ export async function keyboardChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
-	await check('keyboard: ⌥← ⌥→ move a plank tab and a looseleaf page; a link previews from the cursor', async () => {
+	await check('keyboard: ⌥← ⌥→ move a slab tab and a looseleaf page; a link previews from the cursor', async () => {
 		const problems: string[] = [];
-		// A plank tab, one place along.
-		const d = (app as unknown as { jettyUI?: { open(o?: { plank?: string }): void; close(hide?: boolean): void } }).jettyUI!;
+		// A slab tab, one place along.
+		const d = (app as unknown as { jettyUI?: { open(o?: { slab?: string }): void; close(hide?: boolean): void } }).jettyUI!;
 		d.open();
 		await sleep(150);
-		const ids = () => [...document.querySelectorAll<HTMLElement>('.jetty-tab')].map((t) => t.dataset.plank);
+		const ids = () => [...document.querySelectorAll<HTMLElement>('.jetty-tab')].map((t) => t.dataset.slab);
 		const order = ids();
 		const tab = document.querySelector<HTMLElement>('.jetty-tab');
 		tab?.focus();
 		key(tab, 'ArrowRight', { altKey: true });
 		await until(() => ids()[1] === order[0], 2000);
-		if (ids()[1] !== order[0]) problems.push(`⌥→ on the first plank tab: ${ids().slice(0, 3).join(', ')}`);
-		const moved = document.querySelector<HTMLElement>(`.jetty-tab[data-plank="${order[0]}"]`);
+		if (ids()[1] !== order[0]) problems.push(`⌥→ on the first slab tab: ${ids().slice(0, 3).join(', ')}`);
+		const moved = document.querySelector<HTMLElement>(`.jetty-tab[data-slab="${order[0]}"]`);
 		moved?.focus();
 		key(moved, 'ArrowLeft', { altKey: true });
 		await until(() => ids()[0] === order[0], 2000);

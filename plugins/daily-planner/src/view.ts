@@ -2,7 +2,7 @@
  * Daily Planner workspace tab (ItemView): Day timeline + tasks + notes preview, Week planner grid,
  * and Month calendar overview. Every edit writes directly to plain Markdown daily notes (or source trove notes).
  */
-import { ItemView, type ViewStateResult, WorkspaceLeaf, setTooltip } from '@reedlight/api';
+import { ItemView, type ViewStateResult, WorkspaceLeaf, setTooltip } from '@ragstone/api';
 import {
 	addDays,
 	addMonths,

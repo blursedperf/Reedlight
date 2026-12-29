@@ -11,14 +11,14 @@ Jetty always lists the current ones: type `?` in it.
 | **⌘J** | Open or close the Jetty |
 | **⇧⌘J** | Peek or pinned |
 | **⇧⌘/** | Show shortcuts available right here (context-aware tooltip) |
-| **⌘1** … **⌘9** | Show a plank |
+| **⌘1** … **⌘9** | Show a slab |
 | **⌥⌘↓ / ↑** | Taller / shorter |
 | **↑ ↓** | Move through results and rows |
-| **← →** (nothing typed) | Previous / next plank |
+| **← →** (nothing typed) | Previous / next slab |
 | **Enter** / **⌘Enter** / **⌥Enter** | Open here / to the right / below |
 | **Shift+Enter** | Insert as a link |
 | **→** or **⌘.** | Actions |
-| **Tab / Shift+Tab** | Search box, results or plank, plank tabs |
+| **Tab / Shift+Tab** | Search box, results or slab, slab tabs |
 | **Esc** | Back one step, or close |
 
 Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings in this note · `@` authorities ·
@@ -30,7 +30,7 @@ Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings i
 |---|---|
 | **⌘N** | New note |
 | **⌘;** | Add a property |
-| **⌥⌘F** (Win+Alt+F on Windows, Super+Alt+F on Linux) | Insert footnote: the Cite plank, at the kinds of source |
+| **⌥⌘F** (Win+Alt+F on Windows, Super+Alt+F on Linux) | Insert footnote: the Cite slab, at the kinds of source |
 | **/** | The insert menu (at the start of a line or after a space) |
 | **⇧⌘O** | Switch trove |
 | **⌘L** | Lock now |
@@ -55,7 +55,7 @@ Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings i
 | Looseleaf **spines** | The tabs: **↑** from a page's **Back** to its spine, **↑** again to **New tab**; **←** **→** along them; **⌥←** **⌥→** move the page |
 | **←** **→** **↑** **↓** on a pane's divider or the Jetty's edge | Resize it (**⇧** in bigger steps); **Tab** reaches them |
 | The **status bar** | **Tab** reaches its buttons, **←** **→** go between them, **Enter** presses one |
-| **⌥←** / **⌥→** on a plank's tab in the Jetty | Move the plank one place along |
+| **⌥←** / **⌥→** on a slab's tab in the Jetty | Move the slab one place along |
 
 ## Recordings and PDFs
 
@@ -82,5 +82,5 @@ Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings i
 |---|---|
 | **Space** | Show the answer |
 | **1** **2** **3** **4** | Again, Hard, Good, Easy (Space is Good) |
-| **Space** in the Tasks plank | Check a task off |
+| **Space** in the Tasks slab | Check a task off |
 | **⌥⌘K** (**Ctrl+Alt+K** on Windows and Linux) | Open every task in a tab, as a list or a board |

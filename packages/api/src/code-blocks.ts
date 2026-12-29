@@ -204,9 +204,9 @@ const caretBesideBlock = ViewPlugin.fromClass(class {
 
 /**
  * ↑ and ↓ in the text, at a code block or an embed a plugin draws, ask what it drew to take the keyboard: a
- * `reedlight-enter` event (cancellable, `detail.from` 'above' or 'below') on the element the plugin was given. Cancel it
+ * `ragstone-enter` event (cancellable, `detail.from` 'above' or 'below') on the element the plugin was given. Cancel it
  * to take the keyboard; left alone, the cursor moves on as it would have. To give the keyboard back, dispatch a
- * bubbling, cancellable `reedlight-leave` event (`detail.down`) from inside: the cursor goes to the line after (or before).
+ * bubbling, cancellable `ragstone-leave` event (`detail.down`) from inside: the cursor goes to the line after (or before).
  */
 export const embedArrowKeys: Extension = [
 	Prec.high(keymap.of([
@@ -312,16 +312,16 @@ function enterDrawn(view: EditorView, down: boolean): boolean {
 		})
 		.sort((a, b) => (down ? a.from - b.from : b.to - a.to));
 	for (const d of crossed) {
-		const ask = new CustomEvent('reedlight-enter', { cancelable: true, detail: { from: down ? 'above' : 'below' } });
+		const ask = new CustomEvent('ragstone-enter', { cancelable: true, detail: { from: down ? 'above' : 'below' } });
 		if (!d.content.dispatchEvent(ask)) return true;
 		break;
 	}
 	return false;
 }
 
-/** `reedlight-leave` from inside `wrap`: the cursor to the line after it (or before), made if the note ends there. */
+/** `ragstone-leave` from inside `wrap`: the cursor to the line after it (or before), made if the note ends there. */
 export function listenForLeave(view: EditorView, wrap: HTMLElement): void {
-	wrap.addEventListener('reedlight-leave', (e) => {
+	wrap.addEventListener('ragstone-leave', (e) => {
 		const down = !!(e as CustomEvent<{ down?: boolean }>).detail?.down;
 		let pos: number;
 		try { pos = view.posAtDOM(wrap); } catch { return; }

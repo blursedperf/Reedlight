@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, Setting } from '@reedlight/api';
+import { App, PluginSettingTab, Setting } from '@ragstone/api';
 import { dailyNotePath, isoDate, type WeekStart } from './dates';
 import type DailyPlannerPlugin from './main';
 
@@ -230,7 +230,7 @@ export class DailyPlannerSettingTab extends PluginSettingTab {
 
 		new Setting(containerEl)
 			.setName('Stamp completion date on checked tasks')
-			.setDesc('Append ✅ YYYY-MM-DD when checking off a task from the planner or plank.')
+			.setDesc('Append ✅ YYYY-MM-DD when checking off a task from the planner or slab.')
 			.addToggle((t) =>
 				t.setValue(s.stampDoneDate).onChange(async (value) => {
 					s.stampDoneDate = value;

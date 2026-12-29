@@ -95,10 +95,10 @@ async function importKey(raw: Bytes): Promise<CryptoKey> {
 	return subtle().importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
 }
 
-/** A lock file that asks for a weaker key than Reedlight makes: changed by something other than Reedlight, so it is not used. */
+/** A lock file that asks for a weaker key than Ragstone makes: changed by something other than Ragstone, so it is not used. */
 export class WeakLockError extends Error {
 	constructor(iterations: unknown) {
-		super(`This trove's lock file asks for a weaker key than Reedlight ever makes (${String(iterations)} rounds instead of at least ${PBKDF2_ITERATIONS.toLocaleString('en-AU')}), so it may have been changed by someone else. Reedlight will not use it.`);
+		super(`This trove's lock file asks for a weaker key than Ragstone ever makes (${String(iterations)} rounds instead of at least ${PBKDF2_ITERATIONS.toLocaleString('en-AU')}), so it may have been changed by someone else. Ragstone will not use it.`);
 		this.name = 'WeakLockError';
 	}
 }
@@ -143,11 +143,11 @@ export async function changePassphrase(lock: LockFile, oldPassphrase: string, ne
 // -------------------------------------------------------------------------------------------------
 // Sealed notes
 
-const ENVELOPE_START = '<!-- reedlight-encrypted v1\n';
+const ENVELOPE_START = '<!-- ragstone-encrypted v1\n';
 const ENVELOPE_END = '\n-->';
-const HEADER_PREFIX = '---\nreedlight-locked: 1\n---\n';
-const HEADER = `${HEADER_PREFIX}This note is encrypted by Reedlight. Open it in Reedlight to read it.\n\n`;
-const AAD = enc.encode('reedlight-note-v1');
+const HEADER_PREFIX = '---\nragstone-locked: 1\n---\n';
+const HEADER = `${HEADER_PREFIX}This note is encrypted by Ragstone. Open it in Ragstone to read it.\n\n`;
+const AAD = enc.encode('ragstone-note-v1');
 
 /** Whether a note's text on disk is sealed. */
 export function isSealed(text: string): boolean {
@@ -177,6 +177,6 @@ export async function open(key: CryptoKey, sealed: string): Promise<string> {
 		const plain = await subtle().decrypt({ name: 'AES-GCM', iv: both.slice(0, 12), additionalData: AAD }, key, both.slice(12));
 		return dec.decode(plain);
 	} catch {
-		throw new SealError('This locked note cannot be opened with this trove\'s key, or it was changed outside Reedlight.');
+		throw new SealError('This locked note cannot be opened with this trove\'s key, or it was changed outside Ragstone.');
 	}
 }

@@ -2,10 +2,10 @@
  * Database: the trove's notes in a table, by their properties. A database is a `.base` file (the same YAML as
  * Obsidian's Bases) saying which notes to show, the columns, the sort and the grouping; it opens in a pane.
  */
-import { type App, Modal, Notice, type OpenWhere, Plugin, type SearchResult, Setting, TFile, debounce, normalizePath, stringifyYaml } from '@reedlight/api';
+import { type App, Modal, Notice, type OpenWhere, Plugin, type SearchResult, Setting, TFile, debounce, normalizePath, stringifyYaml } from '@ragstone/api';
 import { replaceBlock } from './blocks';
 import { type Base, newBase } from './base';
-import { type PlankState, propertiesPlank } from './plank';
+import { type SlabState, propertiesSlab } from './slab';
 import { type BaseSource, DatabaseBody } from './view';
 import { DATABASE_VIEW, DatabaseView, fileSource } from './file-view';
 
@@ -28,8 +28,8 @@ export default class DatabasePlugin extends Plugin {
 		this.registerMarkdownCodeBlockProcessor('base', (source, el, ctx) => {
 			const box = el.createDiv({ cls: 'database-embed' });
 			// The arrow keys from the note's text ask the element the block was given: the table takes it.
-			el.addEventListener('reedlight-enter', (e) => {
-				if (!box.dispatchEvent(new CustomEvent('reedlight-enter', { cancelable: true, detail: (e as CustomEvent).detail }))) e.preventDefault();
+			el.addEventListener('ragstone-enter', (e) => {
+				if (!box.dispatchEvent(new CustomEvent('ragstone-enter', { cancelable: true, detail: (e as CustomEvent).detail }))) e.preventDefault();
 			});
 			ctx.addChild(new DatabaseBody(this.app, box, this.blockSource(ctx.sourcePath, source, ctx.keepDrawn), { embedded: true }));
 		});
@@ -38,10 +38,10 @@ export default class DatabasePlugin extends Plugin {
 		this.registerDataViews((el, { name, rows, read, write, toolbar, viewName, onViewChange }) =>
 			new DatabaseBody(this.app, el, { name, read, write }, { rows, toolbar, viewName, onViewChange }));
 
-		// The Properties plank in the Jetty, drawn again as notes' properties change.
-		const state: PlankState = { expanded: new Set() };
-		this.registerJettyPlank(propertiesPlank({ app: this.app, databaseFor: (key) => this.databaseFor(key), open: (f, where) => this.open(f, where) }, state));
-		const refresh = debounce(() => this.app.jetty.refreshPlank(`${this.manifest.id}:properties`), 300, true);
+		// The Properties slab in the Jetty, drawn again as notes' properties change.
+		const state: SlabState = { expanded: new Set() };
+		this.registerJettySlab(propertiesSlab({ app: this.app, databaseFor: (key) => this.databaseFor(key), open: (f, where) => this.open(f, where) }, state));
+		const refresh = debounce(() => this.app.jetty.refreshSlab(`${this.manifest.id}:properties`), 300, true);
 		this.registerEvent(this.app.metadataCache.on('changed', () => refresh()));
 		this.registerEvent(this.app.metadataCache.on('deleted', () => refresh()));
 
@@ -81,7 +81,7 @@ export default class DatabasePlugin extends Plugin {
 		if (name !== null) await this.make(name, newBase());
 	}
 
-	/** A database of the notes that have `key`, grouped by its values (from the Properties plank). */
+	/** A database of the notes that have `key`, grouped by its values (from the Properties slab). */
 	async databaseFor(key: string): Promise<void> {
 		const id = `note.${key}`;
 		await this.make(key, {

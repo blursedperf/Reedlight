@@ -9,7 +9,7 @@ import {
 	keycap,
 	setIcon,
 	setTooltip,
-} from "@reedlight/api";
+} from "@ragstone/api";
 import PomodoroFlashcardsPlugin from "./main";
 import { Flashcard, PomodoroPhase, PomodoroState, Rating } from "./types";
 import { isCardDue, previewIntervals } from "./srs";
@@ -148,7 +148,7 @@ export class FlashcardStudyView extends ItemView {
 		this.contentEl.empty();
 	}
 
-	/** Study `deck` ("ALL" for every deck): its due cards, or all of them (cram). From the Jetty's Flashcards plank. */
+	/** Study `deck` ("ALL" for every deck): its due cards, or all of them (cram). From the Jetty's Flashcards slab. */
 	public startSession(deck: string, mode: "due" | "cram"): void {
 		this.selectedDeck = deck;
 		this.studyMode = mode;
@@ -628,7 +628,7 @@ export class FlashcardStudyView extends ItemView {
 			)}`,
 		});
 
-		// The note's name, as Reedlight shows notes (no folders or ".md"); the full path and line are in the tooltip.
+		// The note's name, as Ragstone shows notes (no folders or ".md"); the full path and line are in the tooltip.
 		const displaySource = (card.sourcePath.split("/").pop() || card.sourcePath).replace(/\.md$/i, "");
 		const sourceBtn = headerRight.createEl("button", {
 			cls: "pomo-fc-source-link",

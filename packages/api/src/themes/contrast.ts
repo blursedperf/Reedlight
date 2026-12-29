@@ -7,36 +7,36 @@
 
 /** [text token, surface token, minimum ratio, where it is used]. */
 export const CONTRAST_PAIRS: [string, string, number, string][] = [
-	['rl-fg', 'rl-bg', 7, 'note text'],
-	['rl-fg', 'rl-bg-alt', 7, 'file tree, popups'],
-	['rl-fg', 'rl-base1', 7, 'buttons'],
-	['rl-fg', 'rl-chrome', 4.5, 'controls, menus on the chrome'],
-	['rl-text-muted', 'rl-bg', 7, 'header line, breadcrumbs'],
-	['rl-text-muted', 'rl-bg-alt', 7, 'descriptions, popups'],
-	['rl-text-muted', 'rl-chrome', 6, 'tabs, bottom bar, settings navigation'],
-	['rl-text-faint', 'rl-chrome', 4.5, 'unfocused tabs, prompt instructions'],
-	['rl-text-faint', 'rl-bg', 4.5, 'placeholders, counts'],
-	['rl-text-faint', 'rl-bg-alt', 4.5, 'suggestion notes, command prefixes'],
-	['rl-blue-text', 'rl-bg', 4.5, 'active tab, links'],
-	['rl-blue-text', 'rl-bg-alt', 4.5, 'folders, selected rows'],
-	['rl-blue-text', 'rl-base0', 4.5, 'prompt label, key hints'],
-	['rl-blue-text', 'rl-chrome', 4.5, "the iPhone's Jetty button, key hints in the top bar"],
-	['rl-magenta-text', 'rl-bg-alt', 4.5, 'trove title'],
-	['rl-magenta-text', 'rl-base0', 4.5, 'settings group titles'],
-	['rl-magenta-text', 'rl-base1', 4.5, 'property keys'],
-	['rl-comment', 'rl-bg', 4.5, '%% comments'],
-	['rl-comment', 'rl-base1', 4.5, 'frontmatter'],
-	['rl-teal-text', 'rl-base1', 4.5, 'inline code'],
-	['rl-yellow-text', 'rl-base2', 4.5, 'hotkeys, file-type tags'],
-	['rl-yellow-text', 'rl-bg-alt', 4.5, 'search highlights in popups'],
-	['rl-orange-text', 'rl-bg', 4.5, 'bold'],
-	['rl-orange-text', 'rl-bg-alt', 4.5, 'warnings in popups'],
-	['rl-red-text', 'rl-bg', 4.5, 'errors'],
-	['rl-red-text', 'rl-bg-alt', 4.5, 'errors in popups'],
-	['rl-green-text', 'rl-bg', 4.5, 'italic'],
-	['rl-violet-text', 'rl-bg', 4.5, 'footnotes'],
-	['rl-modeline-badge-fg', 'rl-modeline-badge-bg', 4.5, 'modeline badge'],
-	['rl-on-accent', 'rl-blue-fill', 4.5, 'primary buttons'],
+	['rs-fg', 'rs-bg', 7, 'note text'],
+	['rs-fg', 'rs-bg-alt', 7, 'file tree, popups'],
+	['rs-fg', 'rs-base1', 7, 'buttons'],
+	['rs-fg', 'rs-chrome', 4.5, 'controls, menus on the chrome'],
+	['rs-text-muted', 'rs-bg', 7, 'header line, breadcrumbs'],
+	['rs-text-muted', 'rs-bg-alt', 7, 'descriptions, popups'],
+	['rs-text-muted', 'rs-chrome', 6, 'tabs, bottom bar, settings navigation'],
+	['rs-text-faint', 'rs-chrome', 4.5, 'unfocused tabs, prompt instructions'],
+	['rs-text-faint', 'rs-bg', 4.5, 'placeholders, counts'],
+	['rs-text-faint', 'rs-bg-alt', 4.5, 'suggestion notes, command prefixes'],
+	['rs-blue-text', 'rs-bg', 4.5, 'active tab, links'],
+	['rs-blue-text', 'rs-bg-alt', 4.5, 'folders, selected rows'],
+	['rs-blue-text', 'rs-base0', 4.5, 'prompt label, key hints'],
+	['rs-blue-text', 'rs-chrome', 4.5, "the iPhone's Jetty button, key hints in the top bar"],
+	['rs-magenta-text', 'rs-bg-alt', 4.5, 'trove title'],
+	['rs-magenta-text', 'rs-base0', 4.5, 'settings group titles'],
+	['rs-magenta-text', 'rs-base1', 4.5, 'property keys'],
+	['rs-comment', 'rs-bg', 4.5, '%% comments'],
+	['rs-comment', 'rs-base1', 4.5, 'frontmatter'],
+	['rs-teal-text', 'rs-base1', 4.5, 'inline code'],
+	['rs-yellow-text', 'rs-base2', 4.5, 'hotkeys, file-type tags'],
+	['rs-yellow-text', 'rs-bg-alt', 4.5, 'search highlights in popups'],
+	['rs-orange-text', 'rs-bg', 4.5, 'bold'],
+	['rs-orange-text', 'rs-bg-alt', 4.5, 'warnings in popups'],
+	['rs-red-text', 'rs-bg', 4.5, 'errors'],
+	['rs-red-text', 'rs-bg-alt', 4.5, 'errors in popups'],
+	['rs-green-text', 'rs-bg', 4.5, 'italic'],
+	['rs-violet-text', 'rs-bg', 4.5, 'footnotes'],
+	['rs-modeline-badge-fg', 'rs-modeline-badge-bg', 4.5, 'modeline badge'],
+	['rs-on-accent', 'rs-blue-fill', 4.5, 'primary buttons'],
 ];
 
 type RGB = [number, number, number];
@@ -135,16 +135,16 @@ export const HAIRLINE_CONTRAST = 1.9;
  * one, toward the text colour so it keeps the palette's tint), and lines at fixed contrasts against the note.
  */
 export function surfaceVars(vars: Record<string, string>): Record<string, string> {
-	const bg = parseHex(resolveToken(vars, 'rl-bg') ?? '');
-	const fg = parseHex(resolveToken(vars, 'rl-fg') ?? '');
+	const bg = parseHex(resolveToken(vars, 'rs-bg') ?? '');
+	const fg = parseHex(resolveToken(vars, 'rs-fg') ?? '');
 	if (!bg || !fg) return {};
 	const base = lightness(bg);
 	const chrome = stepToward(bg, fg, (c) => Math.abs(lightness(c) - base) >= CHROME_STEP);
 	const line = stepToward(bg, fg, (c) => contrastRatio(c, bg) >= LINE_CONTRAST);
 	const hairline = stepToward(bg, fg, (c) => contrastRatio(c, bg) >= HAIRLINE_CONTRAST);
 	return {
-		// A palette may choose its own chrome (Reedlight's deeper blue); lines are worked out for every palette.
-		'rl-chrome': parseHex(vars['rl-chrome'] ?? '') ? vars['rl-chrome']! : toHex(chrome), 'rl-line': toHex(line), 'rl-hairline': toHex(hairline), 'rl-border-subtle': toHex(line),
+		// A palette may choose its own chrome (Ragstone's deeper blue); lines are worked out for every palette.
+		'rs-chrome': parseHex(vars['rs-chrome'] ?? '') ? vars['rs-chrome']! : toHex(chrome), 'rs-line': toHex(line), 'rs-hairline': toHex(hairline), 'rs-border-subtle': toHex(line),
 	};
 }
 
@@ -152,6 +152,6 @@ export function surfaceVars(vars: Record<string, string>): Record<string, string
 export function finishPalette(vars: Record<string, string>): Record<string, string> {
 	const v = { ...vars, ...surfaceVars(vars) };
 	// Every palette has a fill for primary buttons and chosen chips: its accent, unless it brings one of its own.
-	if (!v['rl-blue-fill'] && v['rl-blue']) v['rl-blue-fill'] = v['rl-blue'];
+	if (!v['rs-blue-fill'] && v['rs-blue']) v['rs-blue-fill'] = v['rs-blue'];
 	return { ...v, ...contrastFixes(v) };
 }

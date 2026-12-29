@@ -1,5 +1,5 @@
 /** What the plugin does with version history: keep a note's text before a change, restore a note, an export or a deleted note, and show the history. */
-import { type Editor, MarkdownView, Notice, TFile } from '@reedlight/api';
+import { type Editor, MarkdownView, Notice, TFile } from '@ragstone/api';
 import { freePath, recordWritten } from '../export/export-file';
 import type Aglc4Plugin from '../main';
 import { DeletedModal } from '../modals';

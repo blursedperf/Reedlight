@@ -7,17 +7,17 @@
 .workspace-split { display: flex; min-width: 0; min-height: 0; }
 .workspace-split.mod-vertical { flex-direction: row; }
 .workspace-split.mod-horizontal { flex-direction: column; }
-.workspace-split.mod-root { flex: 1; background: var(--rl-bg); }
+.workspace-split.mod-root { flex: 1; background: var(--rs-bg); }
 /* Panes keep a usable minimum; the 1px dividers between them must not (they would widen into a band). */
 .workspace-split.mod-root > :not(.workspace-leaf-resize-handle), .workspace-split > .workspace-split, .workspace-split > .workspace-tabs { min-width: 120px; min-height: 80px; }
-.workspace-tabs .workspace-leaf-content { background: var(--rl-bg); }
-.workspace-leaf-resize-handle { flex: 0 0 1px; background: var(--rl-line); position: relative; z-index: 4; touch-action: none; }
+.workspace-tabs .workspace-leaf-content { background: var(--rs-bg); }
+.workspace-leaf-resize-handle { flex: 0 0 1px; background: var(--rs-line); position: relative; z-index: 4; touch-action: none; }
 .mod-vertical > .workspace-leaf-resize-handle { cursor: col-resize; }
 /* With the keyboard on it (the arrows move it): a blue line, as when it is dragged. */
-.workspace-leaf-resize-handle:focus-visible { outline: none; background: var(--rl-blue); box-shadow: 0 0 0 1px var(--rl-blue); }
+.workspace-leaf-resize-handle:focus-visible { outline: none; background: var(--rs-blue); box-shadow: 0 0 0 1px var(--rs-blue); }
 .mod-horizontal > .workspace-leaf-resize-handle { cursor: row-resize; }
 .workspace-leaf-resize-handle::after { content: ""; position: absolute; inset: -3px; }
-.workspace-leaf-resize-handle:hover, .workspace-leaf-resize-handle.is-dragging { background: var(--rl-blue); }
+.workspace-leaf-resize-handle:hover, .workspace-leaf-resize-handle.is-dragging { background: var(--rs-blue); }
 /* The divider lights up only when the pointer rests on it, not as it passes over on the way somewhere else. */
 @media (prefers-reduced-motion: no-preference) {
 	.workspace-leaf-resize-handle { transition: background-color 120ms ease-out; }
@@ -37,16 +37,16 @@
 	padding: 0;
 	overflow: hidden;
 }
-/* Every row of tabs (a pane's, the Jetty's planks, pinned planks) has the same line along its foot: firm beside the
+/* Every row of tabs (a pane's, the Jetty's slabs, pinned slabs) has the same line along its foot: firm beside the
    shown tab, easing to a lighter one further along (placeTabLine in tab-frame.ts says where the shown tab stands). The
    colours are worked out here, not on body, so the Jetty's own colours reach them. */
 @property --tab-line-start { syntax: "<length>"; inherits: false; initial-value: -400px; }
 @property --tab-line-end { syntax: "<length>"; inherits: false; initial-value: -400px; }
 .workspace-tab-header-container, .jetty-tabs, .jetty-pinned-head {
-	--tab-line: color-mix(in srgb, var(--rl-line) 80%, var(--rl-chrome));
-	--tab-line-far: color-mix(in srgb, var(--rl-line) 50%, var(--rl-chrome));
-	--tab-divider: color-mix(in srgb, var(--rl-hairline) 75%, var(--rl-chrome));
-	background: linear-gradient(to right, var(--tab-line-far) calc(var(--tab-line-start) - 160px), var(--tab-line) var(--tab-line-start), var(--tab-line) var(--tab-line-end), var(--tab-line-far) calc(var(--tab-line-end) + 160px)) left bottom / 100% var(--border-width) no-repeat var(--rl-chrome);
+	--tab-line: color-mix(in srgb, var(--rs-line) 80%, var(--rs-chrome));
+	--tab-line-far: color-mix(in srgb, var(--rs-line) 50%, var(--rs-chrome));
+	--tab-divider: color-mix(in srgb, var(--rs-hairline) 75%, var(--rs-chrome));
+	background: linear-gradient(to right, var(--tab-line-far) calc(var(--tab-line-start) - 160px), var(--tab-line) var(--tab-line-start), var(--tab-line) var(--tab-line-end), var(--tab-line-far) calc(var(--tab-line-end) + 160px)) left bottom / 100% var(--border-width) no-repeat var(--rs-chrome);
 }
 /* The rows are what the tabs' frames are placed in and drawn over: frames under every tab's text, so one can glide by. */
 .workspace-tab-header-container-inner, .jetty-tabs, .jetty-pinned-tabs { position: relative; isolation: isolate; }
@@ -101,21 +101,21 @@
 .workspace-tab-header::after, .workspace-tab-header-new-tab::after {
 	/* Just inside where the shown tab's frame would be: 2px in from its top and sides, and clear of the strip's line. */
 	content: ''; position: absolute; inset: 2px 2px calc(var(--border-width) + 2px); z-index: 0; pointer-events: none;
-	background: var(--rl-chrome-hover); border-radius: var(--radius-m); opacity: 0;
+	background: var(--rs-chrome-hover); border-radius: var(--radius-m); opacity: 0;
 }
 .workspace-tab-header:hover:not(.is-active)::after, .workspace-tab-header-new-tab:hover::after { opacity: 1; }
 /* Pressed, the pill darkens a little. A tab is shown as soon as it is pressed, so there the pill lies on the note's colour. */
-.workspace-tab-header-new-tab:active::after { background: color-mix(in srgb, var(--rl-chrome-hover) 92%, var(--rl-fg)); }
-.workspace-tab-header.is-active:active:not(:has(.workspace-tab-header-inner-close-button:active))::after { opacity: 1; background: color-mix(in srgb, var(--rl-bg) 94%, var(--rl-fg)); }
+.workspace-tab-header-new-tab:active::after { background: color-mix(in srgb, var(--rs-chrome-hover) 92%, var(--rs-fg)); }
+.workspace-tab-header.is-active:active:not(:has(.workspace-tab-header-inner-close-button:active))::after { opacity: 1; background: color-mix(in srgb, var(--rs-bg) 94%, var(--rs-fg)); }
 .workspace-tab-header > :not(.tab-frame) { position: relative; z-index: 1; }
 .workspace-tab-header:hover:not(.is-active)::before, .workspace-tab-header:hover:not(.is-active) + .workspace-tab-header::before { opacity: 0; }
 .workspace-tab-header.is-active { color: var(--text-normal); }
-/* The shown tab's frame (tab-frame.ts), for note tabs and planks alike: the page's colour, framed on three sides, over
+/* The shown tab's frame (tab-frame.ts), for note tabs and slabs alike: the page's colour, framed on three sides, over
    the row's line. It has a place in every tab and shows in one; it covers the tab's own (clear) border. */
 .tab-frame {
 	display: none; position: absolute; left: calc(-1 * var(--border-width)); right: calc(-1 * var(--border-width)); top: calc(-1 * var(--border-width)); bottom: 0;
 	z-index: 0; box-sizing: border-box; pointer-events: none;
-	--tab-fill: var(--rl-bg);
+	--tab-fill: var(--rs-bg);
 	background: var(--tab-fill); border: var(--border-width) solid var(--tab-line); border-bottom: none;
 	border-radius: var(--tab-radius) var(--tab-radius) 0 0;
 }
@@ -134,7 +134,7 @@
 /* A title too long for its tab fades out at its end. Only those are masked: a mask draws text a little less sharp. */
 .tab-title { min-width: 0; overflow: hidden; white-space: nowrap; }
 .tab-title.is-long { mask-image: linear-gradient(to right, #000 calc(100% - var(--space-4)), transparent); }
-.workspace-tab-header.is-active .workspace-tab-header-inner-icon { color: var(--rl-blue-text); }
+.workspace-tab-header.is-active .workspace-tab-header-inner-icon { color: var(--rs-blue-text); }
 /* The panes you are not in step back: their tabs and header line in fainter text, the shown tab's accent gone. */
 .workspace-tabs:not(.mod-active) .workspace-tab-header { color: var(--text-faint); }
 .workspace-tabs:not(.mod-active) .workspace-tab-header.is-active { color: var(--text-muted); }
@@ -168,7 +168,7 @@ body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-con
 @keyframes tab-in { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
 @keyframes tab-out { from { opacity: 1; } to { opacity: 0; min-width: 0; max-width: 0; padding-left: 0; padding-right: 0; } }
 .workspace-tab-header-inner-close-button .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
-.workspace-tab-header.is-pinned .workspace-tab-header-inner-close-button { color: var(--rl-blue-text); }
+.workspace-tab-header.is-pinned .workspace-tab-header-inner-close-button { color: var(--rs-blue-text); }
 /* New tab (+): drawn as a tab that is not shown, square: the same height on the strip's line, the same divider
    beside a tab that is not shown, and the same hover shape (above). */
 .workspace-tab-header-new-tab {
@@ -196,7 +196,7 @@ body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-con
 	height: calc(var(--subheader-band) + var(--space-1));
 	flex-shrink: 0;
 	padding: 0 var(--space-1) 0 var(--space-3);
-	background: var(--rl-bg);
+	background: var(--rs-bg);
 }
 .view-header-title { flex: 1; min-width: 0; font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mod-root .view-header { display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; padding: 0 var(--space-1); }
@@ -208,7 +208,7 @@ body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-con
 /* A note's header band: where it is (folder › folder), each part a way into Trove › Files. */
 .view-header-title.mod-trail { font-weight: var(--font-normal); }
 .view-header-crumb { cursor: var(--cursor); border-radius: var(--radius-s); padding: 0 var(--space-1); }
-.view-header-crumb:hover { color: var(--rl-blue-text); background: var(--rl-base2); }
+.view-header-crumb:hover { color: var(--rs-blue-text); background: var(--rs-base2); }
 .view-header-crumb-sep { color: var(--text-faint); }
 .workspace-tabs:not(.mod-active) .view-header-title,
 .workspace-tabs.mod-stacked .workspace-leaf:not(.mod-active) .view-header-title { color: var(--text-faint); }
@@ -242,10 +242,10 @@ body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-con
 .toolbar-button:hover .toolbar-button-icon { color: var(--text-normal); }
 .toolbar-button.mod-cta .toolbar-button-icon { color: inherit; }
 .toolbar-button-icon .svg-icon { width: var(--icon-md); height: var(--icon-md); }
-.toolbar-button.is-active { color: var(--rl-blue-text); background: var(--rl-blue-wash); border-color: var(--rl-blue-line); }
+.toolbar-button.is-active { color: var(--rs-blue-text); background: var(--rs-blue-wash); border-color: var(--rs-blue-line); }
 .toolbar-button.is-active .toolbar-button-icon { color: inherit; }
 .toolbar-button.is-disabled { opacity: 0.45; cursor: default; }
-.toolbar-button.is-disabled:hover { background: var(--rl-chrome); border-color: var(--rl-line); }
+.toolbar-button.is-disabled:hover { background: var(--rs-chrome); border-color: var(--rs-line); }
 @container view-toolbar (max-width: 520px) {
 	.toolbar-button:has(.toolbar-button-icon) { min-width: var(--toolbar-h); padding: 0 var(--space-1); }
 	.toolbar-button:has(.toolbar-button-icon) .toolbar-button-label { display: none; }
@@ -256,15 +256,15 @@ body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-con
 /* One choice of several, side by side (toolbar.ts Segments): a framed group; the chosen one in the accent's wash. */
 .segments {
 	display: inline-flex; align-items: stretch; gap: 2px; height: var(--toolbar-h, var(--control-h)); padding: 2px;
-	background: var(--rl-chrome); border: var(--border-width) solid var(--rl-line); border-radius: var(--radius-m);
+	background: var(--rs-chrome); border: var(--border-width) solid var(--rs-line); border-radius: var(--radius-m);
 }
 .segments > .segment, .view-toolbar .segments > .segment {
 	height: auto; gap: var(--space-1); padding: 0 var(--space-2); font-size: var(--text-sm); color: var(--text-muted);
 	background: transparent; border: var(--border-width) solid transparent; border-radius: var(--radius-s);
 }
-.segments > .segment:hover { color: var(--text-normal); background: var(--rl-chrome-hover); border-color: transparent; }
+.segments > .segment:hover { color: var(--text-normal); background: var(--rs-chrome-hover); border-color: transparent; }
 .segments > .segment.is-active, .view-toolbar .segments > .segment.is-active {
-	color: var(--rl-blue-text); font-weight: var(--font-medium); background: var(--rl-blue-wash); border-color: var(--rl-blue-line);
+	color: var(--rs-blue-text); font-weight: var(--font-medium); background: var(--rs-blue-wash); border-color: var(--rs-blue-line);
 }
 .segment-icon { display: flex; }
 .segment-icon .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }

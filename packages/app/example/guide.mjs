@@ -1,7 +1,7 @@
 /**
- * The website's guide (site/), as notes in the example trove, so Reedlight can be learnt without going online. Built from
+ * The website's guide (site/), as notes in the example trove, so Ragstone can be learnt without going online. Built from
  * the same pages as the website every time the app is built, in the website's order (its sidebar), so the two never
- * drift apart. VitePress's extras become plain Markdown Reedlight shows: links between pages become note links (an anchor
+ * drift apart. VitePress's extras become plain Markdown Ragstone shows: links between pages become note links (an anchor
  * becomes its heading), screenshots become embedded pictures, and tip, warning and details boxes become quotes.
  */
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -13,11 +13,11 @@ const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, '..', '..', '..');
 export const SITE = join(ROOT, 'site');
 export const SCREENSHOTS = join(ROOT, 'test', 'visual', 'linux');
-export const WEBSITE = 'https://blursedperf.github.io/Reedlight';
-export const GUIDE_FOLDER = 'Reedlight guide';
+export const WEBSITE = 'https://blursedperf.github.io/ragstone';
+export const GUIDE_FOLDER = 'Ragstone guide';
 export const PICTURES = 'pictures';
 
-/** Pages that are about getting Reedlight or giving to it, not using it: they stay on the website. */
+/** Pages that are about getting Ragstone or giving to it, not using it: they stay on the website. */
 const ONLINE_ONLY = new Set(['/download', '/support']);
 
 /** The website's sidebar: its groups, each with its pages' titles and paths ('/guide/jetty'), in order. */
@@ -46,7 +46,7 @@ function plainHeading(text) {
 	return text.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '').trim();
 }
 
-/** Each heading of a page by its anchor, as written (Reedlight matches a [[Note#Heading]] by the heading's text). */
+/** Each heading of a page by its anchor, as written (Ragstone matches a [[Note#Heading]] by the heading's text). */
 export function headings(markdown) {
 	const out = new Map();
 	let fenced = false;
@@ -119,7 +119,7 @@ export function convertPage(markdown, from, pages, pictures) {
 		const text = convertLine(line, from, pages, pictures);
 		out.push(box && box !== 'v-pre' ? (text ? `> ${text}` : '>') : text);
 	}
-	// The page's title: Reedlight shows the note's name above it already.
+	// The page's title: Ragstone shows the note's name above it already.
 	return out.join('\n').replace(/\n{3,}/g, '\n\n').trim().replace(/^# [^\n]*\n+/, '');
 }
 
@@ -167,13 +167,13 @@ export async function guideNotes(site = SITE) {
 		notes.push({ name: pages.get(p.path).note, text: `${body}\n\n---\n\n${nav}\n` });
 	}
 	const contents = [
-		`How to use Reedlight: the guide from Reedlight's website (${WEBSITE}), kept here so it is with you offline. It is the guide for the version of Reedlight that made this trove. These are ordinary notes: search them from the Jetty, link to them, or delete the folder when you no longer need them.`,
+		`How to use Ragstone: the guide from Ragstone's website (${WEBSITE}), kept here so it is with you offline. It is the guide for the version of Ragstone that made this trove. These are ordinary notes: search them from the Jetty, link to them, or delete the folder when you no longer need them.`,
 		'',
 		...groups.flatMap((g) => {
 			const own = g.pages.filter((p) => pages.has(p.path));
 			return own.length ? [`## ${g.title}`, '', ...own.map((p) => `- [[${pages.get(p.path).note}|${p.title}]]`), ''] : [];
 		}),
-		`Downloads and ways to support Reedlight are on the website: ${WEBSITE}.`,
+		`Downloads and ways to support Ragstone are on the website: ${WEBSITE}.`,
 		'',
 	].join('\n');
 	notes.unshift({ name: GUIDE_FOLDER, text: contents });

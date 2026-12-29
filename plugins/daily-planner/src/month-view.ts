@@ -1,5 +1,5 @@
 /** The planner's Month view: a calendar of the month, each day with its first items, a day opening in Day. */
-import { setIcon } from '@reedlight/api';
+import { setIcon } from '@ragstone/api';
 import { dayOfWeek, formatLongDate, monthGrid, parseIsoDate, weekdayHeaders } from './dates';
 import { dragItem, dropTarget } from './drag';
 import { plainTaskText } from './parser';

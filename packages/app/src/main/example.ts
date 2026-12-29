@@ -1,6 +1,6 @@
 /**
  * Installing the example trove (built into dist/example-trove) where the user can find it: a folder
- * "Reedlight example" in their Documents. A copy made earlier is opened again as it is, with the user's changes, unless the
+ * "Ragstone example" in their Documents. A copy made earlier is opened again as it is, with the user's changes, unless the
  * app has a newer version of the example (`version` in its marker): then the old copy is left alone and the new one
  * copied beside it, under the next free name. A folder of that name that is not the example is left alone too.
  *
@@ -10,9 +10,9 @@ import { existsSync } from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as path from 'node:path';
 
-export const EXAMPLE_NAME = 'Reedlight example';
-/** The file that marks a folder as Reedlight's example trove. */
-export const EXAMPLE_MARKER = path.join('.reedlight', 'example.json');
+export const EXAMPLE_NAME = 'Ragstone example';
+/** The file that marks a folder as Ragstone's example trove. */
+export const EXAMPLE_MARKER = path.join('.ragstone', 'example.json');
 
 const hasMarker = (dir: string) => existsSync(path.join(dir, EXAMPLE_MARKER));
 

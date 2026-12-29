@@ -7,7 +7,7 @@
  *   topics.contains("duty")          !file.hasTag("draft")       year >= 1990 && court == "HCA"
  */
 
-import type { DataRow } from '@reedlight/api';
+import type { DataRow } from '@ragstone/api';
 
 /** What an expression sees of one note (or another source's row). */
 export type Row = DataRow;

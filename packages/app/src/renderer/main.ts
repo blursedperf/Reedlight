@@ -1,9 +1,9 @@
 /**
  * Renderer entry. Publishes the app's single copy of the API and CodeMirror for plugins (their bare
- * imports resolve through the page's import map to shims that read `__reedlightModules`), then starts the app
+ * imports resolve through the page's import map to shims that read `__ragstoneModules`), then starts the app
  * or, with no vault open, the welcome screen.
  */
-import * as api from '@reedlight/api';
+import * as api from '@ragstone/api';
 import * as cmState from '@codemirror/state';
 import * as cmView from '@codemirror/view';
 import * as cmLanguage from '@codemirror/language';
@@ -14,16 +14,16 @@ import * as cmMarkdown from '@codemirror/lang-markdown';
 import * as lezerCommon from '@lezer/common';
 import * as lezerHighlight from '@lezer/highlight';
 import * as lezerMarkdown from '@lezer/markdown';
-import { App, applyHostPlatform, getHost, setIcon, setIconPack } from '@reedlight/api';
+import { App, applyHostPlatform, getHost, setIcon, setIconPack } from '@ragstone/api';
 import { watchLayout } from './layout-mode';
 import { registerCore } from './core';
 import { showLaunchNotes, showOldVersion } from './whats-new';
 import { registerBundledIconPacks } from './icon-packs';
 import { LAYOUTS, createFromTemplate, loadTemplates } from './troves';
-import { describeTemplate } from './jetty/planks-model';
+import { describeTemplate } from './jetty/slabs-model';
 
 const sharedModules = {
-	'@reedlight/api': api,
+	'@ragstone/api': api,
 	'@codemirror/state': cmState,
 	'@codemirror/view': cmView,
 	'@codemirror/language': cmLanguage,
@@ -35,21 +35,21 @@ const sharedModules = {
 	'@lezer/highlight': lezerHighlight,
 	'@lezer/markdown': lezerMarkdown,
 };
-(globalThis as Record<string, unknown>).__reedlightModules = sharedModules;
+(globalThis as Record<string, unknown>).__ragstoneModules = sharedModules;
 
 registerBundledIconPacks();
 setIconPack('phosphor');
 
 async function welcome() {
 	const host = getHost();
-	document.title = 'Reedlight';
+	document.title = 'Ragstone';
 	const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 	document.body.addClass(dark ? 'theme-dark' : 'theme-light');
 	const root = document.body.createDiv({ cls: 'welcome' });
 	const box = root.createDiv({ cls: 'welcome-box' });
 	const logo = box.createDiv({ cls: 'welcome-logo' });
 	setIcon(logo, 'notebook-pen');
-	box.createEl('h1', { text: 'Reedlight' });
+	box.createEl('h1', { text: 'Ragstone' });
 	box.createEl('p', { cls: 'welcome-tagline', text: 'Notes in plain Markdown files, kept on your device. Nothing goes online.' });
 	const actions = box.createDiv({ cls: 'welcome-actions' });
 	const b1 = actions.createEl('button', { cls: 'mod-cta', text: 'Open a folder as a trove' });
@@ -57,14 +57,14 @@ async function welcome() {
 	const b2 = actions.createEl('button', { text: 'Create a new trove' });
 	// Where to keep notes to have them on both the Mac and the iPhone: iCloud Drive, synced by the system.
 	const sync = host.platform === 'ios'
-		? 'A new trove goes in iCloud Drive › Reedlight, so it is on your Mac, iPhone and iPad too. iOS keeps it in sync; Reedlight itself never goes online.'
+		? 'A new trove goes in iCloud Drive › Ragstone, so it is on your Mac, iPhone and iPad too. iOS keeps it in sync; Ragstone itself never goes online.'
 		: host.platform === 'darwin'
-			? 'Troves made on your iPhone or iPad appear here by themselves, from iCloud Drive › Reedlight; make one there to have it on them too. macOS keeps it in sync; Reedlight itself never goes online.'
+			? 'Troves made on your iPhone or iPad appear here by themselves, from iCloud Drive › Ragstone; make one there to have it on them too. macOS keeps it in sync; Ragstone itself never goes online.'
 			: null;
 	if (sync) box.createEl('p', { cls: 'welcome-note', text: sync });
-	// Creating: first which planks it starts with, Generic (the default) or Legal.
-	const layouts = box.createDiv({ cls: 'welcome-layouts', attr: { hidden: '', role: 'group', 'aria-label': 'Planks for the new trove' } });
-	layouts.createEl('p', { cls: 'welcome-layouts-title', text: 'Which planks should it start with?' });
+	// Creating: first which slabs it starts with, Generic (the default) or Legal.
+	const layouts = box.createDiv({ cls: 'welcome-layouts', attr: { hidden: '', role: 'group', 'aria-label': 'Slabs for the new trove' } });
+	layouts.createEl('p', { cls: 'welcome-layouts-title', text: 'Which slabs should it start with?' });
 	const layoutCard = (attr: Record<string, string>, icon: string, name: string, detail: string, run: () => unknown) => {
 		const card = layouts.createEl('button', { cls: 'welcome-layout', attr: { type: 'button', ...attr } });
 		setIcon(card.createDiv({ cls: 'welcome-layout-icon' }), icon);
@@ -74,7 +74,7 @@ async function welcome() {
 		card.addEventListener('click', () => { void run(); });
 	};
 	for (const l of LAYOUTS) layoutCard({ 'data-layout': l.id }, l.icon, l.title, l.detail, () => host.app.chooseVault(true, l.id));
-	// Templates saved from a trove ("Save planks as trove template…").
+	// Templates saved from a trove ("Save slabs as trove template…").
 	void loadTemplates(host).then((templates) => {
 		for (const t of templates) layoutCard({ 'data-template': t.name }, 'layout-list', t.name, describeTemplate(t), () => createFromTemplate(host, t));
 	}).catch((e: unknown) => console.error('Could not read the trove templates', e));
@@ -84,7 +84,7 @@ async function welcome() {
 	});
 	if (host.app.openExample) {
 		const b3 = actions.createEl('button', { text: 'Try the example trove' });
-		b3.setAttr('title', 'Sample notes, copied into “Reedlight example” in your Documents');
+		b3.setAttr('title', 'Sample notes, copied into “Ragstone example” in your Documents');
 		b3.addEventListener('click', () => { void host.app.openExample!().catch((e: unknown) => { status.setText(`Could not open the example trove: ${e instanceof Error ? e.message : String(e)}`); }); });
 	}
 	const status = box.createEl('p', { cls: 'welcome-status', attr: { role: 'status' } });
@@ -125,8 +125,8 @@ function frameless(host: ReturnType<typeof getHost>, app?: App): void {
 	document.body.addClass('is-frameless');
 	const color = () => {
 		const s = getComputedStyle(document.body);
-		const bg = s.getPropertyValue('--rl-base0').trim() || '#0e1116';
-		const fg = s.getPropertyValue('--rl-text-muted').trim() || '#d4dce7';
+		const bg = s.getPropertyValue('--rs-base0').trim() || '#0e1116';
+		const fg = s.getPropertyValue('--rs-text-muted').trim() || '#d4dce7';
 		void host.app.setTitleBarColors?.(bg, fg);
 	};
 	color();
@@ -145,7 +145,7 @@ async function start() {
 		await welcome();
 		return;
 	}
-	document.title = `${host.vault.name} - Reedlight`;
+	document.title = `${host.vault.name} - Ragstone`;
 	const app = new App(host, document.body);
 	(globalThis as Record<string, unknown>).app = app;
 	const core = registerCore(app);
@@ -171,9 +171,9 @@ async function start() {
 }
 
 start().catch((e: unknown) => {
-	console.error('Reedlight failed to start', e);
+	console.error('Ragstone failed to start', e);
 	const el = document.body.createDiv({ cls: 'fatal-error' });
-	el.createEl('h2', { text: 'Reedlight failed to start' });
+	el.createEl('h2', { text: 'Ragstone failed to start' });
 	el.createEl('pre', { text: e instanceof Error ? `${e.message}\n\n${e.stack ?? ''}` : String(e) });
 	if (getHost().app.isSmoke) getHost().app.smokeReport?.({ ok: false, error: String(e) });
 });

@@ -2,7 +2,7 @@
  * What the planner's parts (its cards, calendars and views, in files of their own) use of the planner tab: its state
  * and the few things they ask it to do. The tab (DailyPlannerView in view.ts) is the one that implements it.
  */
-import type { App } from '@reedlight/api';
+import type { App } from '@ragstone/api';
 import type DailyPlannerPlugin from './main';
 import type { PlannerViewMode } from './view';
 

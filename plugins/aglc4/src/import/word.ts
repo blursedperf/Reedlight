@@ -1,5 +1,5 @@
 /** Importing a Word document as a note: choose the file, then say whether it is an AGLC4 assignment. */
-import { Notice, normalizePath } from '@reedlight/api';
+import { Notice, normalizePath } from '@ragstone/api';
 import { analyseDocument } from '../aglc/document';
 import type Aglc4Plugin from '../main';
 import { ChoiceModal } from '../modals';

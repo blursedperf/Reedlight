@@ -1,5 +1,5 @@
 /** The plugin's dialogs: a choice of actions, a deleted note to restore, and the problems in a note. */
-import { type App, type Editor, Modal, Setting, SuggestModal } from '@reedlight/api';
+import { type App, type Editor, Modal, Setting, SuggestModal } from '@ragstone/api';
 import type { Issue } from './aglc/types';
 import type { Entry } from './history/store';
 import { formatDay, formatTime } from './history/view';

@@ -1,5 +1,5 @@
 /** Smoke checks: the Tasks tab, every task as a list or a board (the Tasks plugin's rows, the Database plugin's drawing). */
-import { type App, defaultJettyKey, formatHotkey, MarkdownView, Platform } from '@reedlight/api';
+import { type App, defaultJettyKey, formatHotkey, MarkdownView, Platform } from '@ragstone/api';
 import { type CheckFn, isCompact, sleep, until } from './harness';
 
 const TYPE = 'tasks-view';
@@ -36,7 +36,7 @@ export async function tasksTabChecks(app: App, check: CheckFn): Promise<void> {
 		if (folder) await vault.delete(folder, true);
 	};
 
-	await check('Tasks tab: opened by its command, hotkey, /tasks and the plank’s button, always the one tab', async () => {
+	await check('Tasks tab: opened by its command, hotkey, /tasks and the slab’s button, always the one tab', async () => {
 		const problems: string[] = [];
 		const command = commands.findCommand('tasks:open-tab');
 		if (!command) return `not loaded: ${app.plugins.loadError('tasks')}`;
@@ -67,11 +67,11 @@ export async function tasksTabChecks(app: App, check: CheckFn): Promise<void> {
 		if (count() !== 1) problems.push(`the command made ${count()} tabs`);
 		workspace.setActiveLeaf(leaf, { focus: true });
 		commands.executeCommandById('tasks:open');
-		const button = () => [...document.querySelectorAll<HTMLElement>('.tasks-plank .jetty-chip')].find((b) => b.textContent?.includes('Open in tab'));
+		const button = () => [...document.querySelectorAll<HTMLElement>('.tasks-slab .jetty-chip')].find((b) => b.textContent?.includes('Open in tab'));
 		await until(() => !!button(), 2000);
 		button()?.click();
 		await until(() => workspace.activeLeaf?.view.getViewType() === TYPE, 2000);
-		if (count() !== 1 || workspace.activeLeaf?.view.getViewType() !== TYPE) problems.push('the plank’s button did not go to the tab');
+		if (count() !== 1 || workspace.activeLeaf?.view.getViewType() !== TYPE) problems.push('the slab’s button did not go to the tab');
 		if (vault.getFiles().some((f) => f.path.startsWith('Tasks') && f.extension === 'base')) problems.push('a .base file was made');
 		// Its tab goes before the note does, so no empty tab is left.
 		leaf.detach();

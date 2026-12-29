@@ -68,7 +68,7 @@ export abstract class ItemView extends View {
 		this._backEl = nav('arrow-left', 'Back', () => this.leaf.goBack());
 		this._forwardEl = nav('arrow-right', 'Forward', () => this.leaf.goForward());
 		// ↑ from the top of the view (a note's title): its Back button, or the tab when it has none.
-		this.containerEl.addEventListener('reedlight-header-up', (e) => { if (this.focusHeader()) e.preventDefault(); });
+		this.containerEl.addEventListener('ragstone-header-up', (e) => { if (this.focusHeader()) e.preventDefault(); });
 		this._titleEl = this._headerEl.createDiv({ cls: 'view-header-title' });
 		this._actionsEl = this._headerEl.createDiv({ cls: 'view-actions' });
 		this.contentEl = this.containerEl.createDiv({ cls: 'view-content' });
@@ -260,7 +260,7 @@ export class FileInfoView extends FileView {
 		const box = this.contentEl.createDiv({ cls: 'empty-state-container' });
 		box.createDiv({ cls: 'empty-state-title', text: file.name });
 		box.createDiv({ text: `${(file.stat.size / 1024).toFixed(1)} KB · changed ${new Date(file.stat.mtime).toLocaleString()}` });
-		box.createDiv({ cls: 'u-muted', text: 'Reedlight cannot show this kind of file.' });
+		box.createDiv({ cls: 'u-muted', text: 'Ragstone cannot show this kind of file.' });
 		const b = box.createEl('button', { text: 'Show in file manager' });
 		b.addEventListener('click', () => { void this.app.host.app.showItemInFolder(file.path); });
 	}

@@ -1,6 +1,6 @@
-# Reedlight — plan
+# Ragstone — plan
 
-Names follow [docs/names.md](docs/names.md): code names in this file (`@reedlight/api`, `reedlight://`, `.reedlight/`) are today's,
+Names follow [docs/names.md](docs/names.md): code names in this file (`@ragstone/api`, `ragstone://`, `.ragstone/`) are today's,
 and change as the renames in [REFACTOR_PLAN.md](REFACTOR_PLAN.md) land.
 
 A local-first Markdown notes app in the spirit of Obsidian: a folder of plain `.md` files (a *trove*),
@@ -9,7 +9,7 @@ enforced, not just intended. The first plugin is a port of `obsidian-aglc4` (AGL
 
 ## Goals
 
-1. **Plain files.** A trove is an ordinary folder. Notes are Markdown; app state lives in `<trove>/.reedlight/`.
+1. **Plain files.** A trove is an ordinary folder. Notes are Markdown; app state lives in `<trove>/.ragstone/`.
    Nothing is locked in a database.
 2. **Offline by construction.** The app cannot reach the network, even if a plugin tries (see *Offline
    guarantees*).
@@ -17,14 +17,14 @@ enforced, not just intended. The first plugin is a port of `obsidian-aglc4` (AGL
    items, ribbon icons and context-menu items, and can read and write the trove.
 4. **Low porting cost.** The plugin API deliberately follows the shape of the API subset that existing
    plugins use (`Plugin`, `Vault`, `Workspace`, `MarkdownView`, `ItemView`, `Modal`, `SuggestModal`,
-   `EditorSuggest`, `Setting`, `Notice`, …), so a plugin ports by changing its import to `@reedlight/api`
+   `EditorSuggest`, `Setting`, `Notice`, …), so a plugin ports by changing its import to `@ragstone/api`
    plus a few touch points, not by being rewritten.
 
 ## Architecture
 
 ```
-reedlight/
-  packages/api/      @reedlight/api — the plugin API: runtime classes + types (shared by app and plugins)
+ragstone/
+  packages/api/      @ragstone/api — the plugin API: runtime classes + types (shared by app and plugins)
   packages/app/      Electron app: main process, preload bridge, renderer (the UI)
   plugins/aglc4/     first plugin: AGLC4 citations (port of obsidian-aglc4)
 ```
@@ -36,21 +36,21 @@ once the API is stable, because the renderer does not depend on Electron.)
 
 | Process | Responsibility |
 |---|---|
-| **main** | windows, trove folder access (scoped to the trove's root), file watching, native dialogs, trash, network block, `reedlight://` protocol |
+| **main** | windows, trove folder access (scoped to the trove's root), file watching, native dialogs, trash, network block, `ragstone://` protocol |
 | **preload** | a narrow `contextBridge` API: `fs.*` for trove-relative paths, `dialog.*`, `app.*`. No Node in the renderer. |
-| **renderer** | the app UI and the plugin runtime. Owns the single copy of CodeMirror and `@reedlight/api`. |
+| **renderer** | the app UI and the plugin runtime. Owns the single copy of CodeMirror and `@ragstone/api`. |
 
 ### Plugin loading
 
 - A plugin is a folder: `manifest.json`, `main.js` (an **ES module** whose default export is a `Plugin`
   subclass) and an optional `styles.css`. Built-in plugins ship in the app; others go in
-  `<trove>/.reedlight/plugins/<id>/`, and run only with restricted mode off
+  `<trove>/.ragstone/plugins/<id>/`, and run only with restricted mode off
   in that trove (it is on by default) and once approved on the device, as their files are then (`trove-plugins.ts`).
-- `main.js` is loaded with `import()` from `reedlight://app/plugins/<id>/main.js`. Bare imports (`@reedlight/api`,
+- `main.js` is loaded with `import()` from `ragstone://app/plugins/<id>/main.js`. Bare imports (`@ragstone/api`,
   `@codemirror/state`, `@codemirror/view`, …) resolve through an **import map** to small shim modules
   that re-export the renderer's own instances, so plugins and the app share one CodeMirror. This needs
   no `eval`, so the Content-Security-Policy can forbid it.
-- Enabled plugins are listed in `<trove>/.reedlight/plugins.json`; plugin data in `.reedlight/plugins/<id>/data.json`.
+- Enabled plugins are listed in `<trove>/.ragstone/plugins.json`; plugin data in `.ragstone/plugins/<id>/data.json`.
 - Lifecycle: `onload()` → registrations are tracked by `Component` → `onunload()` and automatic cleanup
   when disabled, so a plugin can be turned on and off without a restart.
 
@@ -70,12 +70,12 @@ once the API is stable, because the renderer does not depend on Electron.)
 ## Offline guarantees
 
 1. **Network blocked in the main process.** Every `http(s)`, `ws(s)` and `ftp` request from any
-   renderer is cancelled by `session.webRequest`. Only `reedlight://`, `data:` and `blob:` load.
+   renderer is cancelled by `session.webRequest`. Only `ragstone://`, `data:` and `blob:` load.
    WebRTC does not go through it, so it is given no UDP and the app's proxy is one that is not there.
    On iOS a script removes it (`docs/mobile/decisions.md` §3).
    Each trove's window has a session of its own, so every session gets these rules before its first page (`sessionFor` in
    `main.ts`), and the main process takes the trove from the window that asks.
-2. **Content-Security-Policy** on the page: `connect-src 'none'`, scripts only from `reedlight://app` and the import map's hash, no `unsafe-eval`.
+2. **Content-Security-Policy** on the page: `connect-src 'none'`, scripts only from `ragstone://app` and the import map's hash, no `unsafe-eval`.
    The one worker allowed is the PDF parser (`pdf/worker.js`), which has no bridge to the notes and a policy of its own:
    its picture decoders, and no connections.
 3. **No navigation, no pop-up windows, no permissions:** `will-navigate` is prevented, `window.open` is
@@ -107,7 +107,7 @@ once the API is stable, because the renderer does not depend on Electron.)
 - Port `obsidian-aglc4` 1.16.0 to `plugins/aglc4`:
   - **Unchanged:** `aglc/*`, `footnotes`, `export/*`, `import/*`, `layout/{paginate,metrics,headings,preview}`,
     `history/{store,diff}`, `prompts/{engine,sets}`, `scope`, `example`, `editor/{context,snippet}`.
-  - **Import swap only** (`obsidian` → `@reedlight/api`): `editor/{extension,guide,suggest}`, `history/{manager,view}`,
+  - **Import swap only** (`obsidian` → `@ragstone/api`): `editor/{extension,guide,suggest}`, `history/{manager,view}`,
     `layout/view`, `prompts/ui`, `settings`, `main`.
   - Settings use the classic `display()` form; the declarative form is not in API v0.
 - Carry over its test suite (vitest) and offline audit; all must pass.
@@ -124,7 +124,7 @@ Phases 1 and 2 are built and verified:
 - `npm run smoke`: 23 end-to-end checks pass offscreen. The page's `fetch` is refused by the CSP; the
   main process's request is cancelled by the session's network block.
 - Port size: 9 of the plugin's source files differ from the original, and in each the only change is the
-  import line (`obsidian` → `@reedlight/api`). API changes the port
+  import line (`obsidian` → `@ragstone/api`). API changes the port
   needed: `appendText`, private-name clashes in base classes (now `_`-prefixed), and a refresh of editor
   extensions when a pane becomes active. The plugin relies on that refresh for its status bar after "open in new tab".
   Since 0.12: `history/view.ts` and `styles.css` also differ, for keyboard navigation of the version history
@@ -154,7 +154,7 @@ Progress:
       tags (nested, with counts; click to search), outline (follows the cursor).
 - [x] `[[` link autocomplete, with `#` for headings.
 - [x] Rename a note updates links to it (since 0.1); workspace layout saved and restored (since 0.1).
-- [x] Customisable hotkeys (Settings → Hotkeys; per trove in `.reedlight/hotkeys.json`); vim mode (Editor
+- [x] Customisable hotkeys (Settings → Hotkeys; per trove in `.ragstone/hotkeys.json`); vim mode (Editor
       settings; `:w`, `:q`, `:wq`; the modeline shows the vim mode).
 - [x] Attachments and embeds: paste or drop files (Files and links → Folder for attachments); pictures shown
       under their embed in the editor; notes, sections and pictures embedded in the reading view (3 levels deep).
@@ -183,7 +183,7 @@ Items:
 - Port the other local plugins (`legal-core`, `inline-autocomplete`, `tasks`, `outline-to-draft`,
   `whole-tree-search`, …) — each needs only the API surface it uses; extend API v0 as required.
 - Declarative settings (`getSettingDefinitions`) so settings render natively and are searchable.
-- Theme API and community-style CSS snippets in `.reedlight/snippets/`.
+- Theme API and community-style CSS snippets in `.ragstone/snippets/`.
 - Packaging: AppImage/pacman package (Linux), dmg, NSIS (Windows, from 2026-12); reproducible builds with build attestations.
 
 ### Mobile — iPhone and iPad (its own plan)

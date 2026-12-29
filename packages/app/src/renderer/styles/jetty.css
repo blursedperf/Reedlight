@@ -8,34 +8,34 @@
 	position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; height: var(--space-6);
 	/* The line below stays: without it, a divider between panes stopped short in the middle of the band beside a
 	   looseleaf pane (which has no tab strip under the top bar). */
-	background: var(--rl-header, var(--rl-chrome)); border-bottom: var(--border-width) solid var(--rl-line);
+	background: var(--rs-header, var(--rs-chrome)); border-bottom: var(--border-width) solid var(--rs-line);
 }
 .jetty-handle-button {
 	display: flex; align-items: center; gap: var(--space-2); height: calc(100% - var(--space-1)); min-width: 160px; justify-content: center;
 	padding: 0 var(--space-3); border-radius: var(--radius-m);
-	/* A palette can colour the button (Reedlight's is timber). */
-	font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--rl-jetty-button-fg, var(--text-muted));
-	background: var(--rl-jetty-button, var(--rl-bg)); border: var(--border-width) solid var(--rl-jetty-button-line, var(--rl-line));
+	/* A palette can colour the button (Ragstone's is timber). */
+	font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--rs-jetty-button-fg, var(--text-muted));
+	background: var(--rs-jetty-button, var(--rs-bg)); border: var(--border-width) solid var(--rs-jetty-button-line, var(--rs-line));
 	box-shadow: none; cursor: var(--cursor);
 }
 .jetty-handle-button:hover, .jetty-handle-button:focus-visible {
 	/* A coloured button keeps its colour, a shade lighter (the shared button hover is the chrome's, pale on timber). */
-	background: var(--rl-jetty-button-hover, var(--rl-chrome-hover));
-	border-color: var(--rl-jetty-button-line, var(--rl-border-strong)); color: var(--rl-jetty-button-fg, var(--text-normal));
+	background: var(--rs-jetty-button-hover, var(--rs-chrome-hover));
+	border-color: var(--rs-jetty-button-line, var(--rs-border-strong)); color: var(--rs-jetty-button-fg, var(--text-normal));
 }
 .jetty-handle-icon { display: flex; }
 .jetty-handle-key { line-height: 1.4; }
 .jetty-handle-icon svg { width: var(--icon-sm); height: var(--icon-sm); }
 .jetty-handle.is-open .jetty-handle-icon { transform: rotate(180deg); }
 .jetty-handle.is-sidebar-docked.is-open .jetty-handle-icon { transform: none; }
-.jetty-handle.is-sidebar-docked.is-open .jetty-handle-button { color: var(--rl-jetty-button-key, var(--rl-blue-text)); }
-/* On a coloured Jetty button (Reedlight's timber), the key in the palette's colour for it (gold); otherwise as every key. */
-.jetty-handle-key { color: var(--rl-jetty-button-key, var(--text-muted)); border-color: var(--rl-jetty-button-key, var(--rl-line)); }
+.jetty-handle.is-sidebar-docked.is-open .jetty-handle-button { color: var(--rs-jetty-button-key, var(--rs-blue-text)); }
+/* On a coloured Jetty button (Ragstone's timber), the key in the palette's colour for it (gold); otherwise as every key. */
+.jetty-handle-key { color: var(--rs-jetty-button-key, var(--text-muted)); border-color: var(--rs-jetty-button-key, var(--rs-line)); }
 
 .jetty {
 	--jetty-height: 35vh;
 	display: flex; flex-direction: column; height: var(--jetty-height); min-height: 0;
-	background: var(--rl-bg-alt); border-bottom: var(--border-width) solid var(--rl-line);
+	background: var(--rs-bg-alt); border-bottom: var(--border-width) solid var(--rs-line);
 }
 /* Light mode, when Settings asks for it (the default is the theme's own light colours, body.light-chrome): deep dark
    slate-teal Jetty, sidebars, dialogs and everything floating over a note (CHROME_SURFACES in themes/manager.ts)
@@ -53,55 +53,55 @@ body.theme-light:not(.light-chrome) .jetty-hint,
 body.theme-light:not(.light-chrome) .shortcuts-tooltip,
 body.theme-light:not(.light-chrome) .tooltip {
 	color-scheme: dark;
-	--rl-bg: #102026;
-	--rl-bg-alt: #13252c;
-	--rl-base0: #0d1c22;
-	--rl-base1: #1a3038;
-	--rl-base2: #223c46;
-	--rl-base3: #2d4c58;
-	--rl-chrome: #1d2d33;
+	--rs-bg: #102026;
+	--rs-bg-alt: #13252c;
+	--rs-base0: #0d1c22;
+	--rs-base1: #1a3038;
+	--rs-base2: #223c46;
+	--rs-base3: #2d4c58;
+	--rs-chrome: #1d2d33;
 	/* Worked out again here: a colour mixed on body keeps the light page's value inside (iOS showed a tapped drop-down
 	   pale grey under light text). */
-	--rl-chrome-hover: color-mix(in srgb, var(--rl-chrome) 86%, var(--rl-fg));
-	--rl-line: #5e6b70;
-	--rl-hairline: #3f4d52;
-	--rl-border-subtle: #5e6b70;
-	--rl-border-strong: #5f818e;
-	--rl-fg: #eef7f8;
-	--rl-text-muted: #b7d0d6;
-	--rl-text-faint: #87aab4;
+	--rs-chrome-hover: color-mix(in srgb, var(--rs-chrome) 86%, var(--rs-fg));
+	--rs-line: #5e6b70;
+	--rs-hairline: #3f4d52;
+	--rs-border-subtle: #5e6b70;
+	--rs-border-strong: #5f818e;
+	--rs-fg: #eef7f8;
+	--rs-text-muted: #b7d0d6;
+	--rs-text-faint: #87aab4;
 	--text-normal: #eef7f8;
 	--text-muted: #b7d0d6;
 	--text-faint: #87aab4;
-	--rl-blue: #22d3ee;
-	--rl-blue-rgb: 34, 211, 238;
-	--rl-blue-text: #2dd4bf;
-	--rl-blue-fill: #2dd4bf;
-	--rl-red: #f87171;
-	--rl-red-rgb: 248, 113, 113;
-	--rl-red-text: #f87171;
-	--rl-green: #4ade80;
-	--rl-green-rgb: 74, 222, 128;
-	--rl-green-text: #4ade80;
-	--rl-orange: #fb923c;
-	--rl-orange-rgb: 251, 146, 60;
-	--rl-orange-text: #fb923c;
-	--rl-yellow: #fbbf24;
-	--rl-yellow-rgb: 251, 191, 36;
-	--rl-yellow-text: #fbbf24;
-	--rl-cyan: #38bdf8;
-	--rl-cyan-rgb: 56, 189, 248;
-	--rl-violet: #a78bfa;
-	--rl-violet-rgb: 167, 139, 250;
-	--rl-violet-text: #c4b5fd;
-	--rl-magenta-text: #f9a8d4;
-	--rl-teal-text: #5eead4;
+	--rs-blue: #22d3ee;
+	--rs-blue-rgb: 34, 211, 238;
+	--rs-blue-text: #2dd4bf;
+	--rs-blue-fill: #2dd4bf;
+	--rs-red: #f87171;
+	--rs-red-rgb: 248, 113, 113;
+	--rs-red-text: #f87171;
+	--rs-green: #4ade80;
+	--rs-green-rgb: 74, 222, 128;
+	--rs-green-text: #4ade80;
+	--rs-orange: #fb923c;
+	--rs-orange-rgb: 251, 146, 60;
+	--rs-orange-text: #fb923c;
+	--rs-yellow: #fbbf24;
+	--rs-yellow-rgb: 251, 191, 36;
+	--rs-yellow-text: #fbbf24;
+	--rs-cyan: #38bdf8;
+	--rs-cyan-rgb: 56, 189, 248;
+	--rs-violet: #a78bfa;
+	--rs-violet-rgb: 167, 139, 250;
+	--rs-violet-text: #c4b5fd;
+	--rs-magenta-text: #f9a8d4;
+	--rs-teal-text: #5eead4;
 	/* A note shown here (a link's preview) keeps its coloured headings, in colours that read on the dark. */
-	--h1-color: var(--rl-blue-text); --h2-color: var(--rl-magenta-text); --h3-color: var(--rl-violet-text);
-	--h4-color: var(--rl-orange-text); --h5-color: var(--rl-green-text); --h6-color: var(--rl-teal-text);
-	--rl-magenta: #f472b6;
-	--rl-magenta-rgb: 244, 114, 182;
-	--rl-on-accent: #061b1e;
+	--h1-color: var(--rs-blue-text); --h2-color: var(--rs-magenta-text); --h3-color: var(--rs-violet-text);
+	--h4-color: var(--rs-orange-text); --h5-color: var(--rs-green-text); --h6-color: var(--rs-teal-text);
+	--rs-magenta: #f472b6;
+	--rs-magenta-rgb: 244, 114, 182;
+	--rs-on-accent: #061b1e;
 	--text-on-accent: #061b1e;
 	--text-accent: #2dd4bf;
 	--text-accent-hover: #5eead4;
@@ -117,56 +117,56 @@ body.theme-light:not(.light-chrome) .tooltip {
 	--background-modifier-border: #5e6b70;
 	--background-modifier-border-hover: #5f818e;
 	--background-modifier-border-focus: #22d3ee;
-	--rl-field: #0d1c22;
+	--rs-field: #0d1c22;
 	--background-modifier-form-field: #0d1c22;
 	--background-modifier-hover: rgba(34, 211, 238, 0.14);
 	--background-modifier-active-hover: rgba(34, 211, 238, 0.2);
 	--background-modifier-error: rgba(248, 113, 113, 0.18);
 	--background-modifier-success: rgba(74, 222, 128, 0.18);
-	--rl-hover: rgba(34, 211, 238, 0.1);
-	--rl-selected: linear-gradient(90deg, rgba(34, 211, 238, 0.22), rgba(34, 211, 238, 0.12));
-	--rl-selected-ring: inset 0 0 0 var(--border-width) rgba(34, 211, 238, 0.36);
-	--focus-ring: 2px solid var(--rl-blue);
-	--rl-highlight-bg: #3d3518;
+	--rs-hover: rgba(34, 211, 238, 0.1);
+	--rs-selected: linear-gradient(90deg, rgba(34, 211, 238, 0.22), rgba(34, 211, 238, 0.12));
+	--rs-selected-ring: inset 0 0 0 var(--border-width) rgba(34, 211, 238, 0.36);
+	--focus-ring: 2px solid var(--rs-blue);
+	--rs-highlight-bg: #3d3518;
 	--text-highlight-bg: #3d3518;
 	--table-accent: var(--interactive-accent);
 	--table-hover: rgba(34, 211, 238, 0.08);
-	--rl-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55), 0 2px 6px -1px rgba(0, 0, 0, 0.35);
-	--rl-shadow-sm: 0 3px 8px -2px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.25);
-	--shadow-s: var(--rl-shadow-sm);
-	--shadow-l: var(--rl-shadow);
-	--color-red: var(--rl-red); --color-orange: var(--rl-orange); --color-yellow: var(--rl-yellow);
-	--color-green: var(--rl-green); --color-cyan: var(--rl-cyan); --color-blue: var(--rl-blue);
-	--color-purple: var(--rl-violet); --color-pink: var(--rl-magenta);
-	--color-red-rgb: var(--rl-red-rgb); --color-orange-rgb: var(--rl-orange-rgb); --color-yellow-rgb: var(--rl-yellow-rgb);
-	--color-green-rgb: var(--rl-green-rgb); --color-cyan-rgb: var(--rl-cyan-rgb); --color-blue-rgb: var(--rl-blue-rgb);
-	--color-purple-rgb: var(--rl-violet-rgb); --color-pink-rgb: var(--rl-magenta-rgb);
+	--rs-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55), 0 2px 6px -1px rgba(0, 0, 0, 0.35);
+	--rs-shadow-sm: 0 3px 8px -2px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.25);
+	--shadow-s: var(--rs-shadow-sm);
+	--shadow-l: var(--rs-shadow);
+	--color-red: var(--rs-red); --color-orange: var(--rs-orange); --color-yellow: var(--rs-yellow);
+	--color-green: var(--rs-green); --color-cyan: var(--rs-cyan); --color-blue: var(--rs-blue);
+	--color-purple: var(--rs-violet); --color-pink: var(--rs-magenta);
+	--color-red-rgb: var(--rs-red-rgb); --color-orange-rgb: var(--rs-orange-rgb); --color-yellow-rgb: var(--rs-yellow-rgb);
+	--color-green-rgb: var(--rs-green-rgb); --color-cyan-rgb: var(--rs-cyan-rgb); --color-blue-rgb: var(--rs-blue-rgb);
+	--color-purple-rgb: var(--rs-violet-rgb); --color-pink-rgb: var(--rs-magenta-rgb);
 	--code-background: #1a3038;
 	color: var(--text-normal);
 }
 body.plain-headings.theme-light:not(.light-chrome) :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
-	--h1-color: var(--rl-fg); --h2-color: var(--rl-fg); --h3-color: var(--rl-fg);
-	--h4-color: var(--rl-fg); --h5-color: var(--rl-fg); --h6-color: var(--rl-fg);
+	--h1-color: var(--rs-fg); --h2-color: var(--rs-fg); --h3-color: var(--rs-fg);
+	--h4-color: var(--rs-fg); --h5-color: var(--rs-fg); --h6-color: var(--rs-fg);
 }
 /* Dark mode, when Settings asks for it: the same surfaces light, in the light palette's colours (set by
    themes/manager.ts; tokens.css works out the shared variables there). */
 body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
 	color-scheme: light;
-	--rl-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55), 0 2px 6px -1px rgba(0, 0, 0, 0.35);
+	--rs-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55), 0 2px 6px -1px rgba(0, 0, 0, 0.35);
 	color: var(--text-normal);
 }
 .jetty[hidden] { display: none; }
 .jetty.is-peek {
 	position: absolute; top: var(--space-6); left: 0; right: 0; z-index: 80;
-	background: var(--rl-bg-alt);
-	box-shadow: var(--rl-shadow);
+	background: var(--rs-bg-alt);
+	box-shadow: var(--rs-shadow);
 }
 .jetty.is-pinned { position: relative; flex-shrink: 0; }
 /* At the top, the Jetty is as wide as a line of a note and centred (Settings → Width: Window for edge to edge). */
 .jetty.is-peek:not(.is-window-width), .jetty.is-pinned:not(.is-window-width) {
 	--jetty-readable-width: max(720px, calc(var(--file-line-width) + 2 * var(--space-6)));
 	width: min(100%, var(--jetty-readable-width)); margin-inline: auto;
-	border-inline: var(--border-width) solid var(--rl-line);
+	border-inline: var(--border-width) solid var(--rs-line);
 	border-radius: 0 0 var(--radius-l) var(--radius-l);
 }
 .jetty.is-pinned:not(.is-window-width) { align-self: center; }
@@ -174,8 +174,8 @@ body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pin
 	position: relative; flex: 0 0 auto; width: var(--jetty-sidebar-width, 240px); height: auto;
 	border-bottom: none;
 }
-.jetty.is-sidebar-left { border-right: var(--border-width) solid var(--rl-border-subtle); }
-.jetty.is-sidebar-right { border-left: var(--border-width) solid var(--rl-border-subtle); }
+.jetty.is-sidebar-left { border-right: var(--border-width) solid var(--rs-border-subtle); }
+.jetty.is-sidebar-right { border-left: var(--border-width) solid var(--rs-border-subtle); }
 .jetty.is-sidebar .jetty-mode { display: none; }
 .jetty.is-sidebar .jetty-head {
 	height: var(--header-band); flex-shrink: 0; gap: var(--space-1); padding: 0 var(--space-1) 0 var(--space-2);
@@ -191,7 +191,7 @@ body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pin
 .jetty.is-sidebar .jetty-tab:not(.is-active):has(.jetty-tab-icon) { width: var(--control-h); padding: 0; justify-content: center; }
 .jetty.is-sidebar .jetty-tab:not(.is-active):has(.jetty-tab-icon) .jetty-tab-title { display: none; }
 .jetty.is-sidebar .jetty-foot { display: none; }
-.jetty.is-sidebar .jetty-plank, .jetty.is-sidebar .jetty-results { overflow-x: hidden; padding: var(--space-1); }
+.jetty.is-sidebar .jetty-slab, .jetty.is-sidebar .jetty-results { overflow-x: hidden; padding: var(--space-1); }
 .jetty.is-sidebar .jetty-option { padding-left: var(--space-2); padding-right: var(--space-2); }
 .jetty.is-sidebar .jetty-resize {
 	position: absolute; top: 0; bottom: 0; width: 8px; height: auto; cursor: col-resize; z-index: 10; touch-action: none;
@@ -203,46 +203,46 @@ body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pin
 }
 .jetty.is-sidebar .jetty-resize:hover::after, .jetty.is-sidebar .jetty-resize.is-dragging::after,
 .jetty-pinned-resize:hover::after, .jetty-pinned-resize.is-dragging::after,
-.jetty.is-sidebar .jetty-resize:focus-visible::after, .jetty-pinned-resize:focus-visible::after { background: var(--rl-blue); }
+.jetty.is-sidebar .jetty-resize:focus-visible::after, .jetty-pinned-resize:focus-visible::after { background: var(--rs-blue); }
 .jetty-resize:focus-visible, .jetty-pinned-resize:focus-visible { outline: none; }
 
 /* Collapsed edge rail when the Jetty itself is docked as a left or right sidebar. */
 .jetty-sidebar-rail {
 	display: flex; flex-direction: column; align-items: center; flex: 0 0 auto; width: var(--header-band);
-	padding: 0; background: var(--rl-chrome);
+	padding: 0; background: var(--rs-chrome);
 }
 .jetty-sidebar-rail[hidden] { display: none; }
-.jetty-sidebar-rail.mod-left { border-right: var(--border-width) solid var(--rl-line); }
-.jetty-sidebar-rail.mod-right { border-left: var(--border-width) solid var(--rl-line); }
+.jetty-sidebar-rail.mod-left { border-right: var(--border-width) solid var(--rs-line); }
+.jetty-sidebar-rail.mod-right { border-left: var(--border-width) solid var(--rs-line); }
 .jetty-sidebar-rail-top, .jetty-pinned-rail-top {
 	display: flex; align-items: center; justify-content: center; width: 100%; height: var(--header-band); flex-shrink: 0;
-	box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--rl-line);
+	box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--rs-line);
 }
 
-/* Its planks, below the expand button: one opens the sidebar at its plank. */
+/* Its slabs, below the expand button: one opens the sidebar at its slab. */
 .jetty-sidebar-rail-tabs {
 	display: flex; flex-direction: column; align-items: center; gap: var(--space-1); width: 100%; min-height: 0;
 	padding: var(--space-1) 0; overflow-y: auto; scrollbar-width: none;
 }
 .jetty-sidebar-rail-tabs::-webkit-scrollbar { display: none; }
-.jetty-sidebar-rail-tabs .jetty-sidebar-rail-btn:hover:not(.is-active) { color: var(--text-normal); background: var(--rl-hover); }
+.jetty-sidebar-rail-tabs .jetty-sidebar-rail-btn:hover:not(.is-active) { color: var(--text-normal); background: var(--rs-hover); }
 .jetty-sidebar-rail-tabs .jetty-sidebar-rail-btn.is-active {
-	color: var(--rl-blue-text); background: var(--rl-selected); box-shadow: var(--rl-selected-ring);
+	color: var(--rs-blue-text); background: var(--rs-selected); box-shadow: var(--rs-selected-ring);
 }
 
-/* Pinned Jetty plank sidebars (sidebars.ts): drag any plank tab to a workspace edge to pin it. */
+/* Pinned Jetty slab sidebars (sidebars.ts): drag any slab tab to a workspace edge to pin it. */
 .jetty-pinned-sidebar {
 	position: relative; display: flex; flex: 0 0 auto; width: var(--sidebar-width, 220px); min-height: 0;
-	background: var(--rl-bg-alt);
+	background: var(--rs-bg-alt);
 }
 .jetty-pinned-sidebar[hidden] { display: none; }
-.jetty-pinned-sidebar.mod-left { border-right: var(--border-width) solid var(--rl-border-subtle); }
-.jetty-pinned-sidebar.mod-right { border-left: var(--border-width) solid var(--rl-border-subtle); }
-.jetty-pinned-sidebar.is-collapsed { width: var(--header-band); background: var(--rl-chrome); }
+.jetty-pinned-sidebar.mod-left { border-right: var(--border-width) solid var(--rs-border-subtle); }
+.jetty-pinned-sidebar.mod-right { border-left: var(--border-width) solid var(--rs-border-subtle); }
+.jetty-pinned-sidebar.is-collapsed { width: var(--header-band); background: var(--rs-chrome); }
 .jetty-pinned-sidebar.is-collapsed .jetty-pinned-pane,
 .jetty-pinned-sidebar.is-collapsed .jetty-pinned-resize { display: none; }
 .jetty-pinned-sidebar:not(.is-collapsed) .jetty-pinned-rail { display: none; }
-.jetty-pinned-sidebar.is-drag-over { outline: 2px solid var(--rl-blue); outline-offset: -2px; }
+.jetty-pinned-sidebar.is-drag-over { outline: 2px solid var(--rs-blue); outline-offset: -2px; }
 
 .jetty-pinned-rail {
 	display: flex; flex-direction: column; align-items: center; width: 100%; min-height: 0;
@@ -252,11 +252,11 @@ body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pin
 	padding: var(--space-1) 0; overflow-y: auto; scrollbar-width: none;
 }
 .jetty-pinned-rail-tabs::-webkit-scrollbar { display: none; }
-.jetty-pinned-rail-btn:hover:not(.is-active) { color: var(--text-normal); background: var(--rl-hover); }
+.jetty-pinned-rail-btn:hover:not(.is-active) { color: var(--text-normal); background: var(--rs-hover); }
 .jetty-pinned-rail-btn.is-active {
-	color: var(--rl-blue-text);
-	background: var(--rl-selected);
-	box-shadow: var(--rl-selected-ring);
+	color: var(--rs-blue-text);
+	background: var(--rs-selected);
+	box-shadow: var(--rs-selected-ring);
 }
 
 .jetty-pinned-pane { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
@@ -278,25 +278,25 @@ body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pin
 .jetty-pinned-sidebar.mod-left .jetty-pinned-resize { left: auto; right: -4px; }
 .jetty-pinned-sidebar.mod-right .jetty-pinned-resize { left: -4px; right: auto; }
 
-/* Edge drop zones shown while dragging a Jetty plank tab to pin it as a sidebar. */
+/* Edge drop zones shown while dragging a Jetty slab tab to pin it as a sidebar. */
 .jetty-sidebar-dropzone {
 	position: absolute; top: var(--space-2); bottom: var(--space-2); width: 120px; z-index: 85;
 	display: flex; align-items: center; justify-content: center;
-	background: rgba(var(--rl-blue-rgb), 0.08);
-	border: 2px dashed rgba(var(--rl-blue-rgb), 0.55); border-radius: var(--radius-l);
+	background: rgba(var(--rs-blue-rgb), 0.08);
+	border: 2px dashed rgba(var(--rs-blue-rgb), 0.55); border-radius: var(--radius-l);
 }
 .jetty-sidebar-dropzone[hidden] { display: none; }
 .jetty-sidebar-dropzone.mod-left { left: var(--space-2); }
 .jetty-sidebar-dropzone.mod-right { right: var(--space-2); }
 .jetty-sidebar-dropzone.is-drag-over {
-	background: rgba(var(--rl-blue-rgb), 0.22); border-style: solid; border-color: var(--rl-blue);
+	background: rgba(var(--rs-blue-rgb), 0.22); border-style: solid; border-color: var(--rs-blue);
 }
 .jetty-sidebar-dropzone-label {
 	display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-2);
 	text-align: center; font-family: var(--font-chrome); font-size: var(--text-xs); font-weight: var(--font-semibold);
-	color: var(--rl-blue-text); pointer-events: none;
+	color: var(--rs-blue-text); pointer-events: none;
 }
-.jetty-sidebar-dropzone-label .jetty-option-icon { color: var(--rl-blue-text); }
+.jetty-sidebar-dropzone-label .jetty-option-icon { color: var(--rs-blue-text); }
 .jetty-sidebar-dropzone-label .svg-icon { width: var(--icon-lg); height: var(--icon-lg); }
 @media (prefers-reduced-motion: no-preference) {
 	.jetty.is-peek.is-open { animation: jetty-drop 145ms cubic-bezier(0.16, 1, 0.3, 1); }
@@ -307,22 +307,22 @@ body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pin
 @keyframes jetty-drop { from { transform: translateY(-10px) scale(0.995); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes jetty-lift { from { transform: none; opacity: 1; } to { transform: translateY(-8px); opacity: 0; } }
 
-.jetty-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-3); background: var(--rl-chrome); }
+.jetty-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-3); background: var(--rs-chrome); }
 .jetty-head-controls { display: flex; align-items: center; gap: var(--space-1); flex-shrink: 0; }
 .jetty-prefix {
 	flex-shrink: 0; height: auto; padding: var(--space-1) var(--space-2); border: none; border-radius: var(--radius-s); box-shadow: none;
 	font-family: var(--font-monospace); font-weight: var(--font-bold); font-size: var(--text-sm);
-	color: var(--text-muted); background: var(--rl-base1); cursor: var(--cursor);
+	color: var(--text-muted); background: var(--rs-base1); cursor: var(--cursor);
 }
-.jetty-prefix:hover { color: var(--text-normal); background: var(--rl-base2); }
-.jetty-prefix.is-filtered { color: var(--rl-blue-text); background: rgba(var(--rl-blue-rgb), 0.14); }
+.jetty-prefix:hover { color: var(--text-normal); background: var(--rs-base2); }
+.jetty-prefix.is-filtered { color: var(--rs-blue-text); background: rgba(var(--rs-blue-rgb), 0.14); }
 input.jetty-input { flex: 1; height: var(--header-band); padding: 0; font-family: var(--font-chrome); font-size: var(--text-lg); border: none; background: transparent; box-shadow: none; }
 input.jetty-input:focus { box-shadow: none; }
 
-/* Plank rows (at the top, docked at a side, pinned): connected tabs, drawn as the workspace's tab bar (layout.css). The
-   row is chrome with a line along its foot; the chosen plank takes the Jetty's own colour, framed on three sides,
-   over that line, its foot curving out into the plank; a plank under the pointer shows a rounded shape inside it; a
-   short divider stands between planks that are not chosen. */
+/* Slab rows (at the top, docked at a side, pinned): connected tabs, drawn as the workspace's tab bar (layout.css). The
+   row is chrome with a line along its foot; the chosen slab takes the Jetty's own colour, framed on three sides,
+   over that line, its foot curving out into the slab; a slab under the pointer shows a rounded shape inside it; a
+   short divider stands between slabs that are not chosen. */
 .jetty-tabs, .jetty-pinned-tabs {
 	display: flex; align-items: flex-end; gap: 0; padding: var(--space-1) var(--space-2) 0; scrollbar-width: none; overflow-x: auto;
 }
@@ -345,22 +345,22 @@ input.jetty-input:focus { box-shadow: none; }
 :is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active) { color: var(--text-normal); background: transparent; border-color: transparent; }
 :is(.jetty-tab, .jetty-pinned-tab)::after {
 	content: ''; position: absolute; inset: 2px 2px calc(var(--border-width) + 2px); z-index: 0; pointer-events: none;
-	background: var(--rl-chrome-hover); border-radius: var(--radius-m); opacity: 0;
+	background: var(--rs-chrome-hover); border-radius: var(--radius-m); opacity: 0;
 }
 :is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active)::after { opacity: 1; }
-:is(.jetty-tab, .jetty-pinned-tab):active:not(.is-active)::after { background: color-mix(in srgb, var(--rl-chrome-hover) 92%, var(--rl-fg)); }
+:is(.jetty-tab, .jetty-pinned-tab):active:not(.is-active)::after { background: color-mix(in srgb, var(--rs-chrome-hover) 92%, var(--rs-fg)); }
 :is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active)::before,
 :is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active) + :is(.jetty-tab, .jetty-pinned-tab)::before { opacity: 0; }
-/* The chosen plank's frame (.tab-frame in layout.css) is the Jetty's own colour. */
+/* The chosen slab's frame (.tab-frame in layout.css) is the Jetty's own colour. */
 :is(.jetty-tab, .jetty-pinned-tab).is-active, :is(.jetty-tab, .jetty-pinned-tab).is-active:hover { color: var(--text-normal); background: transparent; border-color: transparent; }
-:is(.jetty-tab, .jetty-pinned-tab) > .tab-frame { --tab-fill: var(--rl-bg-alt); }
-.jetty-tab.is-active .jetty-tab-icon, .jetty-pinned-tab.is-active .jetty-tab-icon { color: var(--rl-blue-text); }
+:is(.jetty-tab, .jetty-pinned-tab) > .tab-frame { --tab-fill: var(--rs-bg-alt); }
+.jetty-tab.is-active .jetty-tab-icon, .jetty-pinned-tab.is-active .jetty-tab-icon { color: var(--rs-blue-text); }
 .jetty-pinned-tab { height: calc(var(--header-band) - var(--space-1)); flex: 0 0 auto; max-width: 160px; }
-/* Searching: the results come from everywhere, not the plank, so the plank isn't shown as chosen; a short accent line
+/* Searching: the results come from everywhere, not the slab, so the slab isn't shown as chosen; a short accent line
    marks the one Escape goes back to. */
 .jetty-tabs.is-searching .jetty-tab.is-active {
 	color: var(--text-muted);
-	box-shadow: inset 0 -2px 0 rgba(var(--rl-blue-rgb), 0.5);
+	box-shadow: inset 0 -2px 0 rgba(var(--rs-blue-rgb), 0.5);
 }
 .jetty-tabs.is-searching .jetty-tab.is-active .jetty-tab-icon { color: inherit; }
 .jetty-tabs.is-searching .jetty-tab.is-active > .tab-frame { display: none; }
@@ -369,26 +369,26 @@ input.jetty-input:focus { box-shadow: none; }
 .jetty-option-icon svg { width: var(--jetty-icon); height: var(--jetty-icon); }
 
 .jetty-body { flex: 1; min-height: 0; display: flex; }
-.jetty-results, .jetty-plank {
+.jetty-results, .jetty-slab {
 	--jetty-pad-y: var(--space-2);
 	flex: 1; overflow-y: auto; scrollbar-gutter: stable; padding: var(--jetty-pad-y) var(--space-3); outline: none;
 	scroll-padding: var(--jetty-title-h, 20px) 0 var(--jetty-row, 20px);
 }
-.jetty.is-sidebar :is(.jetty-results, .jetty-plank), .jetty-pinned-body { --jetty-pad-y: var(--space-1); }
-.jetty-results[hidden], .jetty-plank[hidden] { display: none; }
+.jetty.is-sidebar :is(.jetty-results, .jetty-slab), .jetty-pinned-body { --jetty-pad-y: var(--space-1); }
+.jetty-results[hidden], .jetty-slab[hidden] { display: none; }
 /* On a wide window the lists keep a readable width (left-aligned under the tabs), so a row's highlight and badge stay near its text. */
-:is(.jetty-results, .jetty-plank) > * { max-width: var(--jetty-content-max, 960px); }
+:is(.jetty-results, .jetty-slab) > * { max-width: var(--jetty-content-max, 960px); }
 /* The foot of a list that scrolls further fades, so a row cut short by the edge reads as "more below". A shade laid
    over the foot (not a mask, which would cost the text its sharpest rendering) follows the scroll: a scroll-driven
    animation shows it until the end of the list, and with nothing to scroll there is no timeline, so it stays hidden. */
-.jetty-results::after, .jetty-plank::after {
+.jetty-results::after, .jetty-slab::after {
 	content: ""; display: block; position: sticky; bottom: calc(-1 * var(--jetty-pad-y, var(--space-2))); height: var(--space-6); margin-top: calc(-1 * var(--space-6));
-	background: linear-gradient(to bottom, transparent, var(--rl-bg-alt)); pointer-events: none; opacity: 0;
+	background: linear-gradient(to bottom, transparent, var(--rs-bg-alt)); pointer-events: none; opacity: 0;
 }
-.jetty-results.has-more-below::after, .jetty-plank.has-more-below::after { opacity: 1; }
+.jetty-results.has-more-below::after, .jetty-slab.has-more-below::after { opacity: 1; }
 @supports (animation-timeline: scroll()) {
 	@media (prefers-reduced-motion: no-preference) {
-		.jetty-results::after, .jetty-plank::after { animation: jetty-more linear both; animation-timeline: scroll(); }
+		.jetty-results::after, .jetty-slab::after { animation: jetty-more linear both; animation-timeline: scroll(); }
 	}
 }
 @keyframes jetty-more { from { opacity: 1; } 90% { opacity: 1; } to { opacity: 0; } }
@@ -398,7 +398,7 @@ input.jetty-input:focus { box-shadow: none; }
 .jetty-group-title, .jetty-section-title {
 	position: sticky; top: calc(-1 * var(--jetty-pad-y, var(--space-2))); z-index: 1;
 	display: flex; justify-content: flex-start; align-items: center; gap: var(--space-2); height: var(--jetty-title-h); padding: 0 var(--tree-pad-x);
-	background: var(--rl-bg-alt);
+	background: var(--rs-bg-alt);
 	font-family: var(--font-chrome); font-size: var(--text-sm); font-weight: var(--font-semibold); color: var(--text-muted);
 }
 .jetty-group-more { font-weight: normal; color: var(--text-muted); font-variant-numeric: tabular-nums; }
@@ -409,14 +409,14 @@ input.jetty-input:focus { box-shadow: none; }
 	font: inherit; font-weight: normal; text-transform: none; letter-spacing: 0; color: var(--text-faint);
 	background: none; border: none; box-shadow: none; border-radius: var(--radius-s); cursor: var(--cursor);
 }
-.jetty-tree-hint:hover { color: var(--text-muted); background: var(--rl-hover); }
+.jetty-tree-hint:hover { color: var(--text-muted); background: var(--rs-hover); }
 .jetty-tree-hint kbd { line-height: 1.3; }
 .jetty-section-title.is-drop-target { outline: 2px solid var(--interactive-accent); outline-offset: -2px; }
 /* An open folder's list while something is dragged over it: tinted under its row's outline, so the drop's place shows. */
-.jetty-tree-group.is-drop-target, .jetty-section.is-drop-target { background: var(--rl-base2); border-radius: var(--radius-s); }
-/* Jetty rows, one rhythm (see docs/research/jetty-rows.md): results and plank rows the same height, icon and name at
+.jetty-tree-group.is-drop-target, .jetty-section.is-drop-target { background: var(--rs-base2); border-radius: var(--radius-s); }
+/* Jetty rows, one rhythm (see docs/research/jetty-rows.md): results and slab rows the same height, icon and name at
    the same place, the detail on the same line after the name (muted, cut short when long), so ↑/↓ step evenly. A
-   plank row's level indents it. */
+   slab row's level indents it. */
 .jetty-option, .jetty-item {
 	position: relative; display: flex; align-items: center; justify-content: flex-start; gap: var(--space-2); width: 100%;
 	height: var(--jetty-row); min-height: var(--jetty-row);
@@ -427,15 +427,15 @@ input.jetty-input:focus { box-shadow: none; }
 /* The keyboard's row: the selected highlight. Pointing at a row tints it, without the edge, so it never looks like
    where ↑/↓ are; the row for where you are (the open note, the active pane) is not highlighted, only its icon. */
 .jetty-option.is-selected, .jetty-item:focus-visible {
-	background: var(--rl-selected) padding-box; color: var(--text-normal); box-shadow: var(--rl-selected-ring); outline: none;
+	background: var(--rs-selected) padding-box; color: var(--text-normal); box-shadow: var(--rs-selected-ring); outline: none;
 }
 /* A row clicked with the mouse keeps the keyboard (for ↑/↓ next) but shows no selection: it was only pressed. */
 .jetty-item:focus:not(:focus-visible) { outline: none; }
-.jetty-option.is-selected .jetty-option-icon, .jetty-item:focus-visible .jetty-option-icon { color: var(--rl-blue-text); }
+.jetty-option.is-selected .jetty-option-icon, .jetty-item:focus-visible .jetty-option-icon { color: var(--rs-blue-text); }
 .jetty-option.is-selected .jetty-option-detail, .jetty-item:focus-visible .jetty-option-detail,
 .jetty-option.is-selected .jetty-badge, .jetty-item:focus-visible .jetty-badge { color: var(--text-muted); }
-.jetty-item:hover:not(:focus-visible), .jetty-option:hover:not(.is-selected) { background: var(--rl-hover) padding-box; }
-.jetty-item:hover:not(:focus-visible) .jetty-option-icon, .jetty-option:hover:not(.is-selected) .jetty-option-icon { color: var(--rl-blue-text); }
+.jetty-item:hover:not(:focus-visible), .jetty-option:hover:not(.is-selected) { background: var(--rs-hover) padding-box; }
+.jetty-item:hover:not(:focus-visible) .jetty-option-icon, .jetty-option:hover:not(.is-selected) .jetty-option-icon { color: var(--rs-blue-text); }
 .jetty-option-icon { display: flex; flex-shrink: 0; color: var(--text-faint); }
 .jetty-option-text { display: flex; flex: 0 1 auto; flex-direction: row; align-items: baseline; gap: var(--space-2); min-width: 0; }
 /* A row's badge ("12×", "current", a folder's count) follows its text, not the far edge of a wide window. */
@@ -443,7 +443,7 @@ input.jetty-input:focus { box-shadow: none; }
 /* A count or state beside a row's text: a quiet pill, so it reads as apart from the words. */
 :is(.jetty-item, .jetty-option) > .jetty-badge:not(:empty) {
 	flex-shrink: 0; padding: 0 var(--space-1); border-radius: var(--radius-s); line-height: 1.5;
-	background: var(--rl-base1); font-size: var(--text-xs); font-variant-numeric: tabular-nums;
+	background: var(--rs-base1); font-size: var(--text-xs); font-variant-numeric: tabular-nums;
 }
 .jetty-option-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .jetty-option-detail { flex: 0 1 auto; min-width: 0; font-size: var(--text-xs); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -458,24 +458,24 @@ input.jetty-input:focus { box-shadow: none; }
 /* At its right end, "Menu ▾" in a button's frame: the row opens the trove menu. */
 .jetty-trove-menu-hint {
 	display: flex; align-items: center; gap: var(--space-1); margin-left: auto; padding: 1px var(--space-1) 1px var(--space-2);
-	border: var(--border-width) solid var(--rl-line); border-radius: var(--radius-m);
+	border: var(--border-width) solid var(--rs-line); border-radius: var(--radius-m);
 	font-size: var(--text-xs); color: var(--text-muted);
 }
-.jetty-trove-name:hover .jetty-trove-menu-hint, .jetty-trove-name:focus-visible .jetty-trove-menu-hint { color: var(--text-normal); border-color: var(--rl-border-strong); }
+.jetty-trove-name:hover .jetty-trove-menu-hint, .jetty-trove-name:focus-visible .jetty-trove-menu-hint { color: var(--text-normal); border-color: var(--rs-border-strong); }
 .jetty-trove-menu-icon { display: flex; }
 .jetty-trove-menu-icon svg { width: var(--icon-sm); height: var(--icon-sm); }
 /* A row that folds a list (Recent): set apart from the notes above it, as a section heading is. */
 .jetty-fold { margin-top: var(--space-1); }
 
-.jetty-foot { display: flex; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-1) var(--space-3); font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-faint); background: var(--rl-base0); border-top: var(--border-width) solid var(--rl-border-subtle); }
+.jetty-foot { display: flex; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-1) var(--space-3); font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-faint); background: var(--rs-base0); border-top: var(--border-width) solid var(--rs-border-subtle); }
 .jetty-resize { position: absolute; left: 0; right: 0; bottom: -3px; height: 6px; cursor: row-resize; z-index: 1; touch-action: none; }
-.jetty:not(.is-sidebar) .jetty-resize:focus-visible { background: linear-gradient(var(--rl-blue), var(--rl-blue)) center / 100% 2px no-repeat; }
+.jetty:not(.is-sidebar) .jetty-resize:focus-visible { background: linear-gradient(var(--rs-blue), var(--rs-blue)) center / 100% 2px no-repeat; }
 body.is-resizing-jetty { cursor: row-resize; user-select: none; }
-.jetty-tree-line mark, .jetty-option-detail mark { color: var(--rl-yellow-text, var(--rl-yellow, var(--text-normal))); background: transparent; font-weight: var(--font-bold); }
+.jetty-tree-line mark, .jetty-option-detail mark { color: var(--rs-yellow-text, var(--rs-yellow, var(--text-normal))); background: transparent; font-weight: var(--font-bold); }
 .jetty-option.is-more .jetty-option-title { font-size: var(--text-xs); color: var(--text-muted); }
 .jetty-option.is-more.is-selected .jetty-option-title { color: inherit; }
 
-/* Jetty planks (Phase 4). */
+/* Jetty slabs (Phase 4). */
 .jetty-section { display: flex; flex-direction: column; margin-bottom: var(--space-3); }
 /* Indentation guides for nested rows in file trees and outlines. */
 .jetty-item[data-level]::before {
@@ -506,40 +506,40 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 }
 .jetty-option-title.is-italic { font-style: italic; }
 .jetty-badge { flex-shrink: 0; font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.jetty-item.is-unconfirmed .jetty-badge { color: var(--rl-orange-text, var(--rl-orange, var(--text-muted))); }
+.jetty-item.is-unconfirmed .jetty-badge { color: var(--rs-orange-text, var(--rs-orange, var(--text-muted))); }
 .jetty-item.is-missing { color: var(--text-muted); }
-.jetty-item.is-focus .jetty-option-icon { color: var(--rl-blue-text); }
+.jetty-item.is-focus .jetty-option-icon { color: var(--rs-blue-text); }
 .jetty-item.is-command .jetty-option-title { color: var(--text-muted); }
-/* A plank's filters and actions ("All / Cth", "Open / Done", "Focus session"): the same shape and highlight as the tabs. */
+/* A slab's filters and actions ("All / Cth", "Open / Done", "Focus session"): the same shape and highlight as the tabs. */
 .jetty-filter { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-1) calc(var(--tree-pad-x) - var(--space-2)) var(--space-3); }
 .jetty-item.jetty-chip {
 	width: auto; min-height: 0; height: auto; padding: 2px var(--space-2); border: none; border-radius: var(--radius-m);
-	font-size: var(--text-sm); color: var(--text-muted); background: rgba(var(--rl-blue-rgb), 0.05);
+	font-size: var(--text-sm); color: var(--text-muted); background: rgba(var(--rs-blue-rgb), 0.05);
 }
 .jetty-item.jetty-chip.is-active {
 	color: var(--text-normal);
-	background: var(--rl-selected);
-	box-shadow: var(--rl-selected-ring);
+	background: var(--rs-selected);
+	box-shadow: var(--rs-selected-ring);
 }
-/* A plank's main action (Open planner, the Study timer): in the accent. */
-.jetty-item.jetty-chip.mod-cta { color: var(--rl-blue-text); background: var(--rl-blue-wash); }
-.jetty-item.jetty-chip.mod-cta .jetty-option-icon { color: var(--rl-blue-text); }
+/* A slab's main action (Open planner, the Study timer): in the accent. */
+.jetty-item.jetty-chip.mod-cta { color: var(--rs-blue-text); background: var(--rs-blue-wash); }
+.jetty-item.jetty-chip.mod-cta .jetty-option-icon { color: var(--rs-blue-text); }
 .jetty-form { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-1) var(--tree-pad-x); }
 .jetty-form > .jetty-section-title { position: static; padding: 0; background: none; }
-/* The citation and its buttons stay in view at the plank's foot while the fields above scroll. */
+/* The citation and its buttons stay in view at the slab's foot while the fields above scroll. */
 .jetty-form-foot {
 	position: sticky; bottom: calc(-1 * var(--jetty-pad-y, var(--space-2))); z-index: 2; display: flex; align-items: center; gap: var(--space-3);
-	margin: 0 calc(-1 * var(--tree-pad-x)); padding: var(--space-2) var(--tree-pad-x); background: var(--rl-bg-alt);
-	border-top: var(--border-width) solid var(--rl-hairline);
+	margin: 0 calc(-1 * var(--tree-pad-x)); padding: var(--space-2) var(--tree-pad-x); background: var(--rs-bg-alt);
+	border-top: var(--border-width) solid var(--rs-hairline);
 }
 .jetty-form-foot .jetty-preview { flex: 1; min-width: 0; }
 .jetty-form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: var(--space-2) var(--space-3); }
 .jetty-field { display: flex; flex-direction: column; gap: var(--space-1); }
 .jetty-field-label { font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-muted); }
-.jetty-preview { padding: var(--space-2) var(--space-3); border-left: 2px solid var(--rl-blue); border-radius: 0 var(--radius-s) var(--radius-s) 0; background: var(--rl-base0); }
+.jetty-preview { padding: var(--space-2) var(--space-3); border-left: 2px solid var(--rs-blue); border-radius: 0 var(--radius-s) var(--radius-s) 0; background: var(--rs-base0); }
 .jetty-preview-kind { font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-faint); }
 .jetty-preview-text { font-family: var(--font-text); }
-.jetty-preview-missing { font-size: var(--text-xs); color: var(--rl-orange-text, var(--rl-orange, var(--text-muted))); }
+.jetty-preview-missing { font-size: var(--text-xs); color: var(--rs-orange-text, var(--rs-orange, var(--text-muted))); }
 .jetty-preview-missing.is-flash { font-weight: var(--font-bold); }
 .jetty-form-actions { display: flex; flex-shrink: 0; justify-content: flex-end; gap: var(--space-2); }
 
@@ -548,7 +548,7 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 .workspace-split.is-zoomed :is(.workspace-split, .workspace-tabs):not(.is-zoom-keep) { display: none; }
 .workspace-split.is-zoomed .workspace-tabs.is-zoom-keep .workspace-tab-header-container::after {
 	content: "Zoomed"; align-self: center; margin-right: var(--space-2); padding: 0 var(--space-2); border-radius: var(--radius-s);
-	font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--rl-blue-text); background: rgba(var(--rl-blue-rgb), 0.14);
+	font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--rs-blue-text); background: rgba(var(--rs-blue-rgb), 0.14);
 }
 
 /* First-run hint under the Jetty handle. */
@@ -556,9 +556,9 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 	position: absolute; top: calc(100% + var(--header-band) + var(--subheader-band) + var(--space-1) + var(--space-2)); left: 50%; translate: -50% 0; z-index: 70;
 	display: flex; align-items: center; gap: var(--space-1); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
 	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-normal); white-space: nowrap;
-	background: color-mix(in srgb, var(--rl-bg-alt) 94%, transparent); backdrop-filter: blur(12px) saturate(1.15);
-	border: var(--border-width) solid var(--rl-line);
-	border-radius: var(--radius-l); box-shadow: var(--rl-shadow);
+	background: color-mix(in srgb, var(--rs-bg-alt) 94%, transparent); backdrop-filter: blur(12px) saturate(1.15);
+	border: var(--border-width) solid var(--rs-line);
+	border-radius: var(--radius-l); box-shadow: var(--rs-shadow);
 }
 .jetty-hint-close { margin-left: var(--space-2); }
 /* A narrow window (an iPhone): the hint wraps and stays on screen, its × in reach. */
@@ -571,18 +571,18 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 .shortcuts-tooltip {
 	position: fixed; z-index: 95; width: min(320px, calc(100vw - 2 * var(--space-3))); max-height: min(420px, calc(100vh - 2 * var(--space-4)));
 	display: flex; flex-direction: column; overflow: hidden;
-	background: color-mix(in srgb, var(--rl-bg-alt) 96%, transparent); backdrop-filter: blur(14px) saturate(1.15);
-	border: var(--border-width) solid var(--rl-line);
-	border-radius: var(--radius-l); box-shadow: var(--rl-shadow);
+	background: color-mix(in srgb, var(--rs-bg-alt) 96%, transparent); backdrop-filter: blur(14px) saturate(1.15);
+	border: var(--border-width) solid var(--rs-line);
+	border-radius: var(--radius-l); box-shadow: var(--rs-shadow);
 	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-normal);
 }
 .shortcuts-tooltip-head {
 	display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
 	padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
-	background: var(--rl-base0); border-bottom: var(--border-width) solid var(--rl-hairline);
+	background: var(--rs-base0); border-bottom: var(--border-width) solid var(--rs-hairline);
 }
 .shortcuts-tooltip-title { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--font-semibold); color: var(--text-normal); min-width: 0; }
-.shortcuts-tooltip-icon { display: flex; color: var(--rl-blue-text); }
+.shortcuts-tooltip-icon { display: flex; color: var(--rs-blue-text); }
 .shortcuts-tooltip-icon .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .shortcuts-tooltip-close { width: 22px; height: 22px; }
 .shortcuts-tooltip-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-2) var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); }
@@ -595,13 +595,13 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 .shortcuts-tooltip-key { padding: 0 var(--space-2); }
 .shortcuts-tooltip-foot {
 	display: flex; justify-content: flex-end; padding: var(--space-1) var(--space-2);
-	background: var(--rl-base0); border-top: var(--border-width) solid var(--rl-hairline);
+	background: var(--rs-base0); border-top: var(--border-width) solid var(--rs-hairline);
 }
 .shortcuts-tooltip-all {
 	height: auto; padding: var(--space-1) var(--space-2); border: none; background: transparent; box-shadow: none;
-	font-size: var(--text-xs); color: var(--rl-blue-text); border-radius: var(--radius-s);
+	font-size: var(--text-xs); color: var(--rs-blue-text); border-radius: var(--radius-s);
 }
-.shortcuts-tooltip-all:hover { background: var(--rl-base1); }
+.shortcuts-tooltip-all:hover { background: var(--rs-base1); }
 
 /* Locking. */
 /* A passphrase or key: its name above a field as wide as the dialog, not a small box at the right. */
@@ -609,20 +609,20 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 .setting-item.mod-secret .setting-item-control { width: 100%; }
 .setting-item.mod-secret .setting-item-control input { width: 100%; }
 .lock-lead { margin: 0 0 var(--space-2); color: var(--text-muted); font-size: var(--text-sm); }
-.lock-error { min-height: 1.4em; padding: 0 var(--space-3); font-size: var(--text-sm); color: var(--rl-orange-text, var(--text-error, var(--text-normal))); }
+.lock-error { min-height: 1.4em; padding: 0 var(--space-3); font-size: var(--text-sm); color: var(--rs-orange-text, var(--text-error, var(--text-normal))); }
 .lock-recovery-key {
 	margin: var(--space-3) 0; padding: var(--space-3); text-align: center; letter-spacing: 0.08em; user-select: all;
-	font-family: var(--font-monospace); font-size: var(--text-lg); color: var(--rl-blue-text); background: var(--rl-base0); border: var(--border-width) dashed var(--rl-blue); border-radius: var(--radius-s);
+	font-family: var(--font-monospace); font-size: var(--text-lg); color: var(--rs-blue-text); background: var(--rs-base0); border: var(--border-width) dashed var(--rs-blue); border-radius: var(--radius-s);
 }
 .lock-recovery-btn { margin-right: auto; background: transparent; border-color: transparent; box-shadow: none; color: var(--text-muted); }
-.lock-recovery-btn:hover { background: var(--rl-hover); border-color: transparent; color: var(--text-normal); }
-.lock-indicator.is-unlocked { color: var(--rl-orange-text, var(--text-normal)); }
+.lock-recovery-btn:hover { background: var(--rs-hover); border-color: transparent; color: var(--text-normal); }
+.lock-indicator.is-unlocked { color: var(--rs-orange-text, var(--text-normal)); }
 .markdown-embed.is-locked { opacity: 0.8; }
 
 /* Dragging tabs: where the tab will land (over .workspace, which is position: relative). */
-.workspace-drop-overlay { position: absolute; z-index: 60; pointer-events: none; background: rgba(var(--rl-blue-rgb), 0.14); border: 2px solid var(--rl-blue); border-radius: var(--radius-s); }
-.workspace-drop-overlay.mod-window { background: rgba(var(--rl-blue-rgb), 0.2); }
-.workspace-tab-drop-marker { position: absolute; z-index: 61; pointer-events: none; background: var(--rl-blue); border-radius: 1px; }
+.workspace-drop-overlay { position: absolute; z-index: 60; pointer-events: none; background: rgba(var(--rs-blue-rgb), 0.14); border: 2px solid var(--rs-blue); border-radius: var(--radius-s); }
+.workspace-drop-overlay.mod-window { background: rgba(var(--rs-blue-rgb), 0.2); }
+.workspace-tab-drop-marker { position: absolute; z-index: 61; pointer-events: none; background: var(--rs-blue); border-radius: 1px; }
 .workspace-drop-overlay.is-hidden, .workspace-tab-drop-marker.is-hidden { opacity: 0; }
 body.is-dragging-tab .workspace-tab-header { cursor: grabbing; }
 .workspace-tab-header.is-dragging, .workspace-leaf-spine.is-dragging { opacity: 0.45; }
@@ -642,25 +642,25 @@ textarea.inline-title {
 	display: block; width: 100%; height: auto; min-height: 0; padding: var(--space-1) 0; margin: 0; outline: none; cursor: text;
 	resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; field-sizing: content;
 	font-family: var(--font-text); font-size: var(--h1-size, 1.9em); font-weight: var(--font-bold); line-height: 1.25; letter-spacing: -0.015em;
-	color: var(--rl-title, var(--text-normal)); background: transparent; border: none; border-bottom: var(--border-width) solid transparent; border-radius: 0; box-shadow: none;
+	color: var(--rs-title, var(--text-normal)); background: transparent; border: none; border-bottom: var(--border-width) solid transparent; border-radius: 0; box-shadow: none;
 }
-textarea.inline-title:hover { border-bottom-color: var(--rl-border-subtle); }
-textarea.inline-title:focus { border-bottom-color: var(--rl-blue); box-shadow: none; }
+textarea.inline-title:hover { border-bottom-color: var(--rs-border-subtle); }
+textarea.inline-title:focus { border-bottom-color: var(--rs-blue); box-shadow: none; }
 
 /* Dragging in the Jetty (drag.ts, jetty.ts): files and folders onto folders, tabs and list rows into another order. */
 .jetty-tab[draggable="true"], .jetty-pinned-tab[draggable="true"] { -webkit-user-drag: element; }
 .jetty-item.is-dragging, .jetty-option.is-dragging, .jetty-tab.is-dragging { opacity: 0.5; }
-.jetty-item.is-drop-target, .jetty-option.is-drop-target, .jetty-tab.is-drop-target { outline: 2px solid var(--interactive-accent); outline-offset: -2px; background: var(--rl-base2) padding-box; }
+.jetty-item.is-drop-target, .jetty-option.is-drop-target, .jetty-tab.is-drop-target { outline: 2px solid var(--interactive-accent); outline-offset: -2px; background: var(--rs-base2) padding-box; }
 .jetty-option.is-reorderable { cursor: grab; }
 
-/* The welcome screen's choice of planks for a new trove. */
+/* The welcome screen's choice of slabs for a new trove. */
 .welcome-layouts { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-3) 0; text-align: left; }
 .welcome-layouts[hidden] { display: none; }
 .welcome-layouts-title { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
-.welcome-layout { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); text-align: left; height: auto; border: var(--border-width) solid var(--rl-border-subtle); border-radius: var(--radius-l); background: var(--rl-bg-alt); cursor: var(--cursor); }
-.welcome-layout:hover, .welcome-layout:focus-visible { border-color: var(--rl-blue); background: var(--rl-base2); box-shadow: var(--rl-shadow-sm); }
-.welcome-layout-icon .svg-icon { width: var(--icon-lg); height: var(--icon-lg); color: var(--rl-blue-text); }
-.welcome-layout-name { font-family: var(--font-chrome); color: var(--rl-blue-text); }
+.welcome-layout { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); text-align: left; height: auto; border: var(--border-width) solid var(--rs-border-subtle); border-radius: var(--radius-l); background: var(--rs-bg-alt); cursor: var(--cursor); }
+.welcome-layout:hover, .welcome-layout:focus-visible { border-color: var(--rs-blue); background: var(--rs-base2); box-shadow: var(--rs-shadow-sm); }
+.welcome-layout-icon .svg-icon { width: var(--icon-lg); height: var(--icon-lg); color: var(--rs-blue-text); }
+.welcome-layout-name { font-family: var(--font-chrome); color: var(--rs-blue-text); }
 .welcome-layout-detail { font-size: var(--text-xs); color: var(--text-muted); white-space: normal; }
 
 /* Tables drawn in live preview (tables-editor.ts): edited in place, + along the right/foot, drag handles on hover. */
@@ -683,7 +683,7 @@ textarea.inline-title:focus { border-bottom-color: var(--rl-blue); box-shadow: n
 .cm-table-widget table {
 	border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums;
 	font-size: var(--table-font-size, 1em); line-height: var(--table-line-height, 1.45);
-	background: var(--background-primary); border: var(--border-width) solid var(--rl-border-subtle); border-radius: var(--radius-m);
+	background: var(--background-primary); border: var(--border-width) solid var(--rs-border-subtle); border-radius: var(--radius-m);
 }
 /* Cells keep a usable size when empty and are edited in place: the cell being edited is tinted (no ring), and its
    words wrap only between words; a table too wide for the pane scrolls sideways instead. */
@@ -692,16 +692,16 @@ textarea.inline-title:focus { border-bottom-color: var(--rl-blue); box-shadow: n
 	cursor: text; vertical-align: top; outline: none;
 	white-space: pre-wrap; overflow-wrap: normal; word-break: normal; caret-color: var(--table-accent);
 }
-.cm-table-widget th { border-bottom: var(--border-width) solid var(--rl-hairline); font-weight: var(--font-bold); line-height: var(--line-height-tight); text-align: left; }
+.cm-table-widget th { border-bottom: var(--border-width) solid var(--rs-hairline); font-weight: var(--font-bold); line-height: var(--line-height-tight); text-align: left; }
 /* No row or cell is highlighted, pointed at or typed in: the caret shows where you are. A block of cells selected
    (dragged across, Shift+click, Shift+arrows) looks like selected text, as it is what copying or deleting takes. */
-.cm-table-widget :is(td, th).is-selected { background: var(--rl-text-selection); }
+.cm-table-widget :is(td, th).is-selected { background: var(--rs-text-selection); }
 .cm-table-widget.has-cell-range { user-select: none; }
 .cm-table-widget.has-cell-range ::selection { background: transparent; }
 .cm-table-keys { position: absolute; top: 0; left: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; resize: none; pointer-events: none; }
 .cm-table-add { position: absolute; display: flex; align-items: center; justify-content: center; padding: 0; border: var(--border-width) solid transparent; border-radius: var(--radius-m); background: none; color: var(--text-faint); cursor: var(--cursor); opacity: 0; }
 .cm-table-widget:is(:hover, .is-editing) .cm-table-add, .is-touch .cm-table-widget .cm-table-add { opacity: 0.5; }
-.cm-table-widget .cm-table-add:is(:hover, :focus-visible) { opacity: 1; color: var(--text-accent); border-color: var(--rl-border-subtle); background: var(--rl-base1); }
+.cm-table-widget .cm-table-add:is(:hover, :focus-visible) { opacity: 1; color: var(--text-accent); border-color: var(--rs-border-subtle); background: var(--rs-base1); }
 .cm-table-add-column { top: 0; right: 0; bottom: var(--space-6); width: var(--space-4); }
 .cm-table-add-row { left: 0; right: var(--space-6); bottom: 0; height: var(--space-4); }
 .is-touch .cm-table-widget { padding: 0 var(--space-8) var(--space-8) 0; }
@@ -711,7 +711,7 @@ textarea.inline-title:focus { border-bottom-color: var(--rl-blue); box-shadow: n
    square, so are these). Quiet until pointed at; a wider invisible margin makes them easy to catch. */
 .cm-table-handle {
 	position: absolute; display: flex; align-items: center; justify-content: center;
-	padding: 0; border: var(--border-width) solid var(--rl-border-subtle); border-radius: 0;
+	padding: 0; border: var(--border-width) solid var(--rs-border-subtle); border-radius: 0;
 	background: var(--background-primary); color: var(--text-faint); cursor: grab; opacity: 0; pointer-events: none; z-index: 3;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -759,29 +759,29 @@ body.is-dragging-table-part, body.is-dragging-table-part * { cursor: grabbing !i
 .is-compact .workspace-tabs.mod-stacked > .workspace-stack-scrollbar.is-shown { display: none; }
 .workspace-stack-scrollbar-thumb {
 	position: absolute; left: 0; top: 2px; bottom: 2px; border-radius: 999px;
-	background: color-mix(in srgb, var(--rl-border-strong) 36%, transparent);
+	background: color-mix(in srgb, var(--rs-border-strong) 36%, transparent);
 }
-.workspace-stack-scrollbar:hover .workspace-stack-scrollbar-thumb { background: color-mix(in srgb, var(--rl-border-strong) 72%, transparent); }
-.workspace-stack-scrollbar-thumb.is-dragging { background: var(--rl-blue); }
+.workspace-stack-scrollbar:hover .workspace-stack-scrollbar-thumb { background: color-mix(in srgb, var(--rs-border-strong) 72%, transparent); }
+.workspace-stack-scrollbar-thumb.is-dragging { background: var(--rs-blue); }
 .workspace-tabs.mod-stacked .workspace-tab-container > .workspace-leaf {
 	display: flex; flex: 1 0 var(--stack-width); flex-direction: row; position: sticky;
 	left: calc(var(--stack-before) * var(--spine-width));
 	right: calc(var(--stack-after) * var(--spine-width) - var(--stack-width) + var(--spine-width));
-	background: var(--rl-bg); border-left: var(--border-width) solid var(--rl-line); box-shadow: var(--rl-stack-shadow);
+	background: var(--rs-bg); border-left: var(--border-width) solid var(--rs-line); box-shadow: var(--rs-stack-shadow);
 }
 .workspace-tabs.mod-stacked .workspace-leaf > .workspace-leaf-content { flex: 1; min-width: 0; }
 .workspace-leaf-spine {
 	flex: 0 0 var(--spine-width); writing-mode: vertical-rl; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 	padding: var(--space-2) 0; font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-muted);
-	background: var(--rl-chrome); cursor: var(--cursor); border-right: var(--border-width) solid var(--rl-line); display: flex; align-items: center;
+	background: var(--rs-chrome); cursor: var(--cursor); border-right: var(--border-width) solid var(--rs-line); display: flex; align-items: center;
 }
 .workspace-leaf-spine-title { flex: 1; min-height: 0; overflow: hidden; text-overflow: ellipsis; }
 .workspace-leaf-spine-close { flex: none; width: 22px; height: 22px; margin-bottom: var(--space-1); display: flex; align-items: center; justify-content: center; opacity: 0; }
 .is-touch .workspace-leaf-spine-close { width: 32px; height: 32px; }
 .workspace-leaf-spine-close .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .workspace-leaf-spine:hover .workspace-leaf-spine-close, .workspace-leaf.is-stack-active > .workspace-leaf-spine .workspace-leaf-spine-close, .workspace-leaf-spine-close:focus-visible, .is-touch .workspace-leaf-spine-close { opacity: 1; }
-.workspace-leaf-spine:hover { color: var(--text-normal); background: var(--rl-chrome-hover); }
-.workspace-leaf.is-stack-active > .workspace-leaf-spine { color: var(--text-normal); font-weight: var(--font-medium); box-shadow: inset 2px 0 0 var(--rl-blue); }
+.workspace-leaf-spine:hover { color: var(--text-normal); background: var(--rs-chrome-hover); }
+.workspace-leaf.is-stack-active > .workspace-leaf-spine { color: var(--text-normal); font-weight: var(--font-medium); box-shadow: inset 2px 0 0 var(--rs-blue); }
 .workspace-tabs:not(.mod-active) .workspace-leaf-spine { color: var(--text-faint); }
 
 /* Dialog buttons, one way everywhere: at the right, spaced, the main action last, with room above. */
@@ -815,8 +815,8 @@ body.is-frameless .welcome::before { content: ""; position: fixed; inset: 0 0 au
 	--jetty-title-h: calc(var(--row-h) + 2px);
 	--tree-pad-x: var(--space-3);
 	--tree-indent: calc(var(--space-4) + var(--space-1));
-	--tree-guide: color-mix(in srgb, var(--rl-border-strong) 48%, transparent);
-	--tree-guide-hover: color-mix(in srgb, var(--rl-blue) 45%, var(--rl-border-strong));
+	--tree-guide: color-mix(in srgb, var(--rs-border-strong) 48%, transparent);
+	--tree-guide-hover: color-mix(in srgb, var(--rs-blue) 45%, var(--rs-border-strong));
 }
 .jetty.is-sidebar, .jetty-pinned-sidebar { --tree-pad-x: var(--space-2); }
 .jetty-group.mod-two-line .jetty-option:not(.is-more), .jetty-option.mod-two-line { height: calc(var(--jetty-row) * 1.6); }

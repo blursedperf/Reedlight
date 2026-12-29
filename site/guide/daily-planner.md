@@ -1,6 +1,6 @@
 # Daily planner
 
-Reedlight comes with **Daily Planner**: a note for each day, with its schedule, its tasks and anything you jot down, and
+Ragstone comes with **Daily Planner**: a note for each day, with its schedule, its tasks and anything you jot down, and
 a planner that shows a day, a week or a month at a time. It is on in a new Generic trove, and in
 **Settings → Plugins** for any other.
 
@@ -42,9 +42,9 @@ date: 2026-12-11
 
 The headings are yours to rename in **Settings → Daily Planner → Sections**, as long as the notes use the same ones.
 
-## The Daily plank
+## The Daily slab
 
-The Jetty's **Daily** plank has the day at a glance: a small calendar, the day's schedule and tasks, the tasks due
+The Jetty's **Daily** slab has the day at a glance: a small calendar, the day's schedule and tasks, the tasks due
 across the trove, and your recent daily notes. The arrows move to whatever is above, below or beside, the calendar's
 buttons and days too; Enter opens, Space ticks off a task, and → on a row shows what else you can do. It works the
 same pinned in a sidebar. **Add task or time block** adds one to the chosen day without opening its note.
@@ -105,8 +105,8 @@ between them, **→** to that hour's time blocks (and **←** back), and **Enter
 
 ## Tasks from the rest of the trove
 
-The plank and the planner also list tasks due on the day from anywhere in the trove, written as the
-[Tasks](./tasks) plank reads them (`📅 2026-12-11` or `[due:: 2026-12-11]`). Turn this off in the settings if you
+The slab and the planner also list tasks due on the day from anywhere in the trove, written as the
+[Tasks](./tasks) slab reads them (`📅 2026-12-11` or `[due:: 2026-12-11]`). Turn this off in the settings if you
 want only the daily note's own.
 
 ## Carrying tasks over

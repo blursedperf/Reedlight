@@ -154,7 +154,7 @@ export class Commands {
 	}
 
 	/** Whether the command can run now: its `when`, or its callbacks' own checks. */
-	/** Commands the layout leaves out (the compact layout: tiling, editing planks …): never available. */
+	/** Commands the layout leaves out (the compact layout: tiling, editing slabs …): never available. */
 	hidden: ((cmd: Command) => boolean) | null = null;
 
 	isAvailable(cmd: Command, args: Record<string, unknown> = {}): boolean {
@@ -407,11 +407,11 @@ export class PluginManager {
 		const notHere = cannotRunHere(manifest);
 		if (notHere) { this.errors[id] = notHere; return false; }
 		try {
-			const url = `reedlight://app/plugins/${encodeURIComponent(id)}/main.js`;
+			const url = `ragstone://app/plugins/${encodeURIComponent(id)}/main.js`;
 			const mod = (await import(/* webpackIgnore: true */ url)) as { default?: new (app: App, m: PluginManifest) => Plugin };
 			if (typeof mod.default !== 'function') throw new Error('main.js has no default export');
 			if (this.info[id]?.hasStyles) {
-				const link = document.head.createEl('link', { attr: { rel: 'stylesheet', href: `reedlight://app/plugins/${encodeURIComponent(id)}/styles.css` } });
+				const link = document.head.createEl('link', { attr: { rel: 'stylesheet', href: `ragstone://app/plugins/${encodeURIComponent(id)}/styles.css` } });
 				this.styleEls.set(id, link);
 			}
 			const plugin = new mod.default(this.app, manifest);
@@ -544,7 +544,7 @@ export interface AppConfig {
 	touchDensity?: 'compact' | 'comfortable' | 'spacious';
 	/** How tightly rows and cells are spaced in Markdown tables (live preview and reading view). */
 	tableDensity: 'compact' | 'comfortable' | 'spacious';
-	/** Installed CSS theme (folder name in .reedlight/themes), or empty. */
+	/** Installed CSS theme (folder name in .ragstone/themes), or empty. */
 	cssTheme: string;
 	enabledSnippets: string[];
 	/** The Jetty (always on; false only while tests take it down and build it again). */
@@ -557,20 +557,20 @@ export interface AppConfig {
 	jettySidebarWidth: number;
 	/** Whether the Jetty sidebar is expanded (only used when jettyDock is left or right). */
 	jettySidebarOpen: boolean;
-	/** Planks dragged out and pinned as collapsible left/right sidebars. */
+	/** Slabs dragged out and pinned as collapsible left/right sidebars. */
 	jettySidebars: {
-		left: { planks: string[]; active: string | null; collapsed: boolean; width: number };
-		right: { planks: string[]; active: string | null; collapsed: boolean; width: number };
+		left: { slabs: string[]; active: string | null; collapsed: boolean; width: number };
+		right: { slabs: string[]; active: string | null; collapsed: boolean; width: number };
 	};
 	/** Height as a fraction of the window (0.2–0.8). */
 	jettyHeight: number;
 	/** The top tray's width: 'readable' (the editor's readable line length, centred) or 'window' (edge to edge). */
 	jettyWidth: 'readable' | 'window';
-	/** The last plank shown. */
-	jettyPlank: string;
+	/** The last slab shown. */
+	jettySlab: string;
 	/** The first-run hint ("Press the Jetty key for everything") was seen. */
 	jettyHintSeen: boolean;
-	/** Notes pinned at the top of the Trove plank (paths). */
+	/** Notes pinned at the top of the Trove slab (paths). */
 	pinnedNotes: string[];
 	/** Lock the trove after this many idle minutes (0: never). */
 	lockIdleMinutes: number;
@@ -578,7 +578,7 @@ export interface AppConfig {
 	lockOnSleep: boolean;
 	/** Where archived notes go (keeping their folders). */
 	archiveFolder: string;
-	/** Citation style for the Cite plank. */
+	/** Citation style for the Cite slab. */
 	citationStyle: string;
 	/** Layouts saved by name (the main area's panes and tabs). */
 	savedLayouts: Record<string, unknown>;
@@ -654,8 +654,8 @@ export const DEFAULT_CONFIG: AppConfig = {
 	textFont: '',
 	interfaceFont: '',
 	monospaceFont: '',
-	darkPalette: 'plain-dark',
-	lightPalette: 'plain-light',
+	darkPalette: 'ragstone-dark',
+	lightPalette: 'ragstone-light',
 	accentColor: '',
 	iconSet: 'phosphor',
 	iconWeight: 'regular',
@@ -669,12 +669,12 @@ export const DEFAULT_CONFIG: AppConfig = {
 	jettySidebarWidth: 240,
 	jettySidebarOpen: true,
 	jettySidebars: {
-		left: { planks: [], active: null, collapsed: false, width: 280 },
-		right: { planks: [], active: null, collapsed: false, width: 280 },
+		left: { slabs: [], active: null, collapsed: false, width: 280 },
+		right: { slabs: [], active: null, collapsed: false, width: 280 },
 	},
 	jettyHeight: 0.7,
 	jettyWidth: 'readable',
-	jettyPlank: 'core:outline',
+	jettySlab: 'core:outline',
 	jettyHintSeen: false,
 	pinnedNotes: [],
 	archiveFolder: 'Archive',
@@ -698,11 +698,11 @@ export class App extends Events {
 	customCss: CustomCss;
 	/** Offline spellcheck (dictionaries ship with the app). */
 	spellchecker: Spellchecker;
-	/** Jetty planks, search providers and result actions (core and plugins). */
+	/** Jetty slabs, search providers and result actions (core and plugins). */
 	jetty: JettyRegistry;
 	/** Audio and video players on screen, and the one in use. */
 	readonly media = new MediaPlayers();
-	/** Where you were in each recording and PDF (.reedlight/positions.json). */
+	/** Where you were in each recording and PDF (.ragstone/positions.json). */
 	readonly positions = new Positions(this);
 	/** The in-memory search index and the record of what is used (for ranking). */
 	search: SearchService;
@@ -795,7 +795,7 @@ export class App extends Events {
 	/** Locking: setting up, unlocking, locking notes and folders (lock/service.ts). */
 	lock: LockService;
 
-	/** The trove: the folder of notes Reedlight has open. (The API calls it `vault`, as plugins expect.) */
+	/** The trove: the folder of notes Ragstone has open. (The API calls it `vault`, as plugins expect.) */
 	get trove(): Vault { return this.vault; }
 
 	// ---------------------------------------------------------------------------------------------
@@ -949,8 +949,8 @@ export class App extends Events {
 
 	/** Load the vault, index it, load plugins, then restore the layout. */
 	async start(): Promise<void> {
-		// Each step's end, as a performance mark (reedlight:<step>), so test runs can report where start-up goes.
-		const done = (step: string) => performance.mark(`reedlight:${step}`);
+		// Each step's end, as a performance mark (ragstone:<step>), so test runs can report where start-up goes.
+		const done = (step: string) => performance.mark(`ragstone:${step}`);
 		await this.loadConfig();
 		await this.commands.loadHotkeys();
 		this.host.app.onConfigChanged?.(() => { void this.commands.loadAppHotkeys().then(() => this.trigger('hotkeys-changed', 'app:jetty')); });

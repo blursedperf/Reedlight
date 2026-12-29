@@ -16,15 +16,15 @@
 }
 
 .aglc-error {
-	--aglc-underline: var(--rl-red);
+	--aglc-underline: var(--rs-red);
 }
 
 .aglc-warning {
-	--aglc-underline: var(--rl-orange);
+	--aglc-underline: var(--rs-orange);
 }
 
 .aglc-info {
-	background-image: radial-gradient(circle, var(--rl-blue) 0.9px, transparent 1.3px);
+	background-image: radial-gradient(circle, var(--rs-blue) 0.9px, transparent 1.3px);
 	background-size: 4px 3px;
 }
 
@@ -41,20 +41,20 @@
 
 .aglc-suggestion-hint {
 	font-size: var(--font-ui-smaller);
-	color: var(--rl-text-muted);
+	color: var(--rs-text-muted);
 	white-space: normal;
 }
 
-.aglc-issue-row-error .aglc-suggestion-label { color: var(--rl-red-text); }
-.aglc-issue-row-warning .aglc-suggestion-label { color: var(--rl-orange-text); }
-.aglc-issue-row-info .aglc-suggestion-label { color: var(--rl-blue-text); }
+.aglc-issue-row-error .aglc-suggestion-label { color: var(--rs-red-text); }
+.aglc-issue-row-warning .aglc-suggestion-label { color: var(--rs-orange-text); }
+.aglc-issue-row-info .aglc-suggestion-label { color: var(--rs-blue-text); }
 
 /* Status bar */
-.aglc-status-error-count { color: var(--rl-red-text); }
-.aglc-status-warning-count { color: var(--rl-orange-text); }
-.aglc-status-clean { color: var(--rl-green-text); }
+.aglc-status-error-count { color: var(--rs-red-text); }
+.aglc-status-warning-count { color: var(--rs-orange-text); }
+.aglc-status-clean { color: var(--rs-green-text); }
 /* The Preview button: pressed while the page preview is open. */
-.status-bar-item.aglc-status-preview.is-active { color: var(--rl-blue-text); }
+.status-bar-item.aglc-status-preview.is-active { color: var(--rs-blue-text); }
 
 /* Page preview */
 .workspace-leaf-content[data-type="aglc4-page-preview"] .view-content.aglc-pv-view {
@@ -67,7 +67,7 @@
 .aglc-pv-scroller {
 	flex: 1;
 	overflow: auto;
-	background: var(--rl-bg-alt);
+	background: var(--rs-bg-alt);
 	padding: var(--space-4);
 }
 
@@ -84,7 +84,7 @@
 	flex: none;
 	background: #fff;
 	color: #000;
-	box-shadow: var(--rl-shadow-sm);
+	box-shadow: var(--rs-shadow-sm);
 	overflow: hidden;
 }
 
@@ -104,7 +104,7 @@
 /* The paragraph or footnote the cursor is in: a bar in the margin beside it, clear of the text (shadows, which its
    clipping leaves alone: the first, in the page's white, is the gap; the second the bar). */
 .aglc-pv-current {
-	box-shadow: calc(-1 * var(--size-2-3)) 0 0 0 #fff, calc(-2 * var(--size-2-3)) 0 0 0 var(--rl-blue-fill);
+	box-shadow: calc(-1 * var(--size-2-3)) 0 0 0 #fff, calc(-2 * var(--size-2-3)) 0 0 0 var(--rs-blue-fill);
 }
 
 /* Off-screen measuring area at the real text width. */
@@ -206,7 +206,7 @@
 .aglc-hist-list {
 	max-height: 40%;
 	overflow-y: auto;
-	border: var(--border-width) solid var(--rl-border-subtle);
+	border: var(--border-width) solid var(--rs-border-subtle);
 	border-radius: var(--radius-s);
 }
 .aglc-hist-day {
@@ -215,9 +215,9 @@
 	padding: var(--space-1) var(--space-2);
 	font-size: var(--text-xs);
 	font-weight: var(--font-semibold);
-	color: var(--rl-text-muted);
-	background: var(--rl-bg-alt);
-	border-bottom: var(--border-width) solid var(--rl-hairline);
+	color: var(--rs-text-muted);
+	background: var(--rs-bg-alt);
+	border-bottom: var(--border-width) solid var(--rs-hairline);
 }
 .aglc-hist-row {
 	display: flex;
@@ -236,11 +236,11 @@
 	border-radius: var(--radius-s) / calc(var(--radius-s) + var(--row-inset, 2px));
 }
 .aglc-hist-row:hover {
-	background: var(--rl-hover) padding-box;
+	background: var(--rs-hover) padding-box;
 }
 .aglc-hist-row.is-selected {
-	background: var(--rl-selected) padding-box;
-	box-shadow: var(--rl-selected-ring);
+	background: var(--rs-selected) padding-box;
+	box-shadow: var(--rs-selected-ring);
 }
 body.is-touch .aglc-hist-row { min-height: 40px; }
 .aglc-hist-export {
@@ -251,11 +251,11 @@ body.is-touch .aglc-hist-row { min-height: 40px; }
 }
 .aglc-hist-name {
 	font-weight: var(--font-semibold);
-	color: var(--rl-blue-text);
+	color: var(--rs-blue-text);
 }
 .aglc-hist-label,
 .aglc-hist-size {
-	color: var(--rl-text-muted);
+	color: var(--rs-text-muted);
 	font-size: var(--font-ui-smaller);
 }
 .aglc-hist-row-actions {
@@ -272,7 +272,7 @@ body.is-touch .aglc-hist-row { min-height: 40px; }
 	font-weight: var(--font-semibold);
 }
 .aglc-hist-detail-stats {
-	color: var(--rl-text-muted);
+	color: var(--rs-text-muted);
 	font-size: var(--font-ui-smaller);
 }
 .aglc-hist-actions {
@@ -286,7 +286,7 @@ body.is-touch .aglc-hist-row { min-height: 40px; }
 	overflow: auto;
 	font-family: var(--font-monospace);
 	font-size: var(--font-ui-smaller);
-	border: var(--border-width) solid var(--rl-border-subtle);
+	border: var(--border-width) solid var(--rs-border-subtle);
 	border-radius: var(--radius-s);
 	padding: var(--size-2-2);
 }
@@ -295,13 +295,13 @@ body.is-touch .aglc-hist-row { min-height: 40px; }
 	overflow-wrap: anywhere;
 }
 .aglc-hist-add {
-	background: var(--rl-green-wash);
+	background: var(--rs-green-wash);
 }
 .aglc-hist-del {
-	background: var(--rl-red-wash);
+	background: var(--rs-red-wash);
 }
 .aglc-hist-skip {
-	color: var(--rl-text-faint);
+	color: var(--rs-text-faint);
 	font-style: italic;
 	padding: var(--size-2-1) 0;
 }
@@ -309,25 +309,25 @@ body.is-touch .aglc-hist-row { min-height: 40px; }
 	padding: var(--size-4-2);
 }
 .aglc-hist-error {
-	color: var(--rl-red-text);
+	color: var(--rs-red-text);
 	padding: var(--size-4-2);
 }
 .aglc-hist-footer {
-	color: var(--rl-text-faint);
+	color: var(--rs-text-faint);
 	font-size: var(--font-ui-smaller);
 }
 
 .aglc-status.aglc-status-off {
-	color: var(--rl-text-faint);
+	color: var(--rs-text-faint);
 }
 
 /* Keyboard: the list is focusable; the chosen version shows the focus ring while the list has the keyboard. */
 .aglc-hist-list:focus { outline: none; }
-.aglc-hist-list:focus-visible .aglc-hist-row.is-selected { outline: 2px solid var(--rl-blue-fill); outline-offset: -2px; }
+.aglc-hist-list:focus-visible .aglc-hist-row.is-selected { outline: 2px solid var(--rs-blue-fill); outline-offset: -2px; }
 
 .aglc-tooltip-rule {
 	font-size: var(--font-ui-smaller);
-	color: var(--rl-text-faint);
+	color: var(--rs-text-faint);
 	background: none;
 	padding: 0;
 }

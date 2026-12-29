@@ -1,13 +1,13 @@
 /**
- * The Jetty: a tray that drops from the top of the window with search, commands and planks, all from
+ * The Jetty: a tray that drops from the top of the window with search, commands and slabs, all from
  * the keyboard. Peek overlays the editor and keeps focus until dismissed; pinned docks above the editor.
  * It replaced the sidebars in Phase 6 (docs/jetty/PLAN.md).
  */
 import type { EditorView } from '@codemirror/view';
 import {
-	type App, type JettyPlank, type JettyPlankUI, type SearchResult,
-	MarkdownView, Notice, contextPlank, formatHotkey, setIcon, topModal,
-} from '@reedlight/api';
+	type App, type JettySlab, type JettySlabUI, type SearchResult,
+	MarkdownView, Notice, contextSlab, formatHotkey, setIcon, topModal,
+} from '@ragstone/api';
 
 import { FocusMemory } from './focus-memory';
 import { buildJetty } from './build';
@@ -16,10 +16,10 @@ import { JettyResults } from './results';
 import { applyDock, applyDockFromConfig, listenAtTabEdges, railKeys, restoreSidebarIfOpen, setDock, showDockMenu, syncSidebarRail } from './docking';
 import { renderTabs, updateTabsOverflow } from './tabs';
 import { applyHeight, applySidebarWidth, resize, resizeKeys, startResize, syncScrollFades, updateScrollFade } from './sizing';
-import { empty, row, section } from './planks/common';
+import { empty, row, section } from './slabs/common';
 import { type JettyDock, parseJettyDock } from './sidebars-model';
 import { revealInList } from './render';
-import { findPlankFocus } from './plank-keys';
+import { findSlabFocus } from './slab-keys';
 
 export interface ActionItem { title: string; icon?: string; run: () => unknown }
 
@@ -38,36 +38,36 @@ export class Jetty {
 	closeBtn: HTMLElement;
 	tabsEl: HTMLElement;
 	resultsEl: HTMLElement;
-	plankEl: HTMLElement;
+	slabEl: HTMLElement;
 	liveEl: HTMLElement;
 	resizeEl: HTMLElement;
 
-	/** Optional callbacks used by the pinned-plank sidebars manager (sidebars.ts). */
-	onPlankRefresh: (() => void) | null = null;
-	onPlankDragStart: ((plankId: string) => void) | null = null;
-	onPlankDragEnd: (() => void) | null = null;
-	onTabContextMenu: ((e: MouseEvent, plankId: string) => void) | null = null;
+	/** Optional callbacks used by the pinned-slab sidebars manager (sidebars.ts). */
+	onSlabRefresh: (() => void) | null = null;
+	onSlabDragStart: ((slabId: string) => void) | null = null;
+	onSlabDragEnd: (() => void) | null = null;
+	onTabContextMenu: ((e: MouseEvent, slabId: string) => void) | null = null;
 	onDockChange: ((dock: JettyDock) => void) | null = null;
 
-	/** The plank whose tab is being dragged (tabs.ts). */
-	draggingPlankId: string | null = null;
+	/** The slab whose tab is being dragged (tabs.ts). */
+	draggingSlabId: string | null = null;
 
 	opened = false;
 	/** The search results and a result's actions, and the prefixes (results.ts). */
 	readonly results = new JettyResults(this);
-	plankId: string;
-	/** The plank on screen (not hidden behind search results), if any. */
-	get shownPlankId(): string | null { return this.plankEl.hasAttribute('hidden') ? null : this.shownPlank?.id ?? null; }
-	private plankFocus: string | undefined;
-	private shownPlank: JettyPlank | null = null;
+	slabId: string;
+	/** The slab on screen (not hidden behind search results), if any. */
+	get shownSlabId(): string | null { return this.slabEl.hasAttribute('hidden') ? null : this.shownSlab?.id ?? null; }
+	private slabFocus: string | undefined;
+	private shownSlab: JettySlab | null = null;
 	/** Where the keyboard was before the Jetty took it, to go back to (focus-memory.ts). */
 	readonly focusMemory = new FocusMemory(this);
 	seq = 0;
 	/** "Show all" of one group. */
 	only: string | null = null;
-	/** The index of the plank row that last had the keyboard (to return to it after a dialog). */
-	private lastPlankRow = -1;
-	/** A list a plank or action asked to show ("Notes citing Mabo"); Esc returns. */
+	/** The index of the slab row that last had the keyboard (to return to it after a dialog). */
+	private lastSlabRow = -1;
+	/** A list a slab or action asked to show ("Notes citing Mabo"); Esc returns. */
 	custom: { title: string; items: SearchResult[]; onBack?: () => void; stay?: boolean } | null = null;
 	private detach: (() => void)[] = [];
 
@@ -88,7 +88,7 @@ export class Jetty {
 		this.closeBtn = parts.closeBtn;
 		this.tabsEl = parts.tabsEl;
 		this.resultsEl = parts.resultsEl;
-		this.plankEl = parts.plankEl;
+		this.slabEl = parts.slabEl;
 		this.resizeEl = parts.resizeEl;
 		this.liveEl = parts.liveEl;
 		const { handleBtn, handleKeyEl } = parts;
@@ -102,7 +102,7 @@ export class Jetty {
 		};
 		syncHandleTitle();
 		handleBtn.addEventListener('click', () => { if (this.opened) this.close(true); else this.open(); });
-		// ↓ from the handle to the tabs below it; ↑ from a tab (the workspace's reedlight-tabs-up) to the Jetty: its search
+		// ↓ from the handle to the tabs below it; ↑ from a tab (the workspace's ragstone-tabs-up) to the Jetty: its search
 		// field when it is open along the top, else this handle.
 		handleBtn.addEventListener('keydown', (e) => {
 			if (e.key !== 'ArrowDown' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -125,11 +125,11 @@ export class Jetty {
 		window.addEventListener('resize', onResize);
 		this.detach.push(() => window.removeEventListener('resize', onResize));
 		this.resultsEl.addEventListener('scroll', () => updateScrollFade(this, this.resultsEl), { passive: true });
-		this.plankEl.addEventListener('scroll', () => updateScrollFade(this, this.plankEl), { passive: true });
+		this.slabEl.addEventListener('scroll', () => updateScrollFade(this, this.slabEl), { passive: true });
 
 		container.prepend(this.handleEl, this.el);
 		container.addClass('has-jetty');
-		this.plankId = String(app.config.jettyPlank || 'core:outline');
+		this.slabId = String(app.config.jettySlab || 'core:outline');
 		this.applyMode();
 		applyDock(this);
 		applyHeight(this);
@@ -151,9 +151,9 @@ export class Jetty {
 		this.el.addEventListener('keydown', (e) => onKey(this, e));
 		this.el.addEventListener('focusin', (e) => {
 			app.jettyOpen = true;
-			const rows = Array.from(this.plankEl.querySelectorAll('[data-jetty-item]'));
+			const rows = Array.from(this.slabEl.querySelectorAll('[data-jetty-item]'));
 			const i = rows.indexOf(e.target as Element);
-			if (i >= 0) this.lastPlankRow = i;
+			if (i >= 0) this.lastSlabRow = i;
 		});
 		this.el.addEventListener('focusout', () => window.setTimeout(() => this.onFocusOut(), 0));
 		this.resizeEl.addEventListener('pointerdown', (e) => startResize(this, e));
@@ -164,9 +164,9 @@ export class Jetty {
 		const ref = app.jetty.on('changed', () => {
 			this.results.describePrefixes();
 			if (this.opened) {
-				const visible = app.jetty.orderedPlanks();
-				if (visible.length && !visible.some((p) => p.id === this.plankId) && !this.inputEl.value.trim() && !this.custom && !this.results.actions) {
-					this.plankId = visible[0]!.id;
+				const visible = app.jetty.orderedSlabs();
+				if (visible.length && !visible.some((p) => p.id === this.slabId) && !this.inputEl.value.trim() && !this.custom && !this.results.actions) {
+					this.slabId = visible[0]!.id;
 					void this.results.update();
 				}
 				renderTabs(this);
@@ -203,8 +203,8 @@ export class Jetty {
 		this.el.toggleClass('is-window-width', width === 'window');
 	}
 	get isSidebar(): boolean { return this.dock !== 'top'; }
-	/** The plank currently selected in the Jetty (for "Pin current plank to sidebar"). */
-	get activePlankId(): string { return this.plankId; }
+	/** The slab currently selected in the Jetty (for "Pin current slab to sidebar"). */
+	get activeSlabId(): string { return this.slabId; }
 
 	destroy(): void {
 		if (this.opened) this.close(true);
@@ -226,7 +226,7 @@ export class Jetty {
 	// -----------------------------------------------------------------------------------------------
 	// Opening and closing
 
-	/** The Jetty key (Super+J unless changed): open (on the plank the cursor suggests), focus it when pinned/sidebar elsewhere, or close/collapse. */
+	/** The Jetty key (Super+J unless changed): open (on the slab the cursor suggests), focus it when pinned/sidebar elsewhere, or close/collapse. */
 	toggle(): void {
 		if (!this.opened) this.open();
 		else if ((this.mode === 'pinned' || this.isSidebar) && !this.el.contains(document.activeElement)) focusZone(this, 'input');
@@ -235,26 +235,26 @@ export class Jetty {
 
 	/**
 	 * Open, with the cursor in the input (unless `focus` is false: a phone's Jetty button, so no keyboard rises
-	 * and the planks can be scrolled; tapping the search field brings it). Returns how long it took (ms).
+	 * and the slabs can be scrolled; tapping the search field brings it). Returns how long it took (ms).
 	 */
-	open(opts: { plank?: string; query?: string; focus?: boolean } = {}): number {
+	open(opts: { slab?: string; query?: string; focus?: boolean } = {}): number {
 		const t0 = performance.now();
 		if (!this.app.config.jettyHintSeen) this.dismissHint();
 		if (!this.opened) this.focusMemory.saveFocus();
-		let plank = opts.plank;
-		this.plankFocus = undefined;
-		const visibleIds = new Set(this.app.jetty.orderedPlanks().map((p) => p.id));
-		if (!plank && this.focusMemory.saved?.cm) {
+		let slab = opts.slab;
+		this.slabFocus = undefined;
+		const visibleIds = new Set(this.app.jetty.orderedSlabs().map((p) => p.id));
+		if (!slab && this.focusMemory.saved?.cm) {
 			const cm = this.focusMemory.saved.cm;
 			const head = cm.state.selection.main.head;
 			const line = cm.state.doc.lineAt(head);
-			const ctx = contextPlank(line.text, head - line.from);
-			if (ctx?.plank === 'cite' && visibleIds.has('core:cite')) plank = 'core:cite';
-			else if (ctx?.plank === 'authorities' && visibleIds.has('core:authorities')) { plank = 'core:authorities'; this.plankFocus = ctx.focus; }
+			const ctx = contextSlab(line.text, head - line.from);
+			if (ctx?.slab === 'cite' && visibleIds.has('core:cite')) slab = 'core:cite';
+			else if (ctx?.slab === 'authorities' && visibleIds.has('core:authorities')) { slab = 'core:authorities'; this.slabFocus = ctx.focus; }
 		}
-		if (plank && this.app.jetty.planks.has(plank)) this.plankId = plank;
-		if (!this.app.jetty.planks.has(this.plankId) || (!plank && visibleIds.size > 0 && !visibleIds.has(this.plankId))) {
-			this.plankId = this.app.jetty.orderedPlanks()[0]?.id ?? '';
+		if (slab && this.app.jetty.slabs.has(slab)) this.slabId = slab;
+		if (!this.app.jetty.slabs.has(this.slabId) || (!slab && visibleIds.size > 0 && !visibleIds.has(this.slabId))) {
+			this.slabId = this.app.jetty.orderedSlabs()[0]?.id ?? '';
 		}
 		this.opened = true;
 		window.clearTimeout(this.hiding);
@@ -290,8 +290,8 @@ export class Jetty {
 		if (!this.opened) return;
 		if (hide) {
 			this.opened = false;
-			this.shownPlank?.hide?.();
-			this.shownPlank = null;
+			this.shownSlab?.hide?.();
+			this.shownSlab = null;
 			this.hideEl();
 			syncSidebarRail(this);
 			if (this.isSidebar && this.app.config.jettySidebarOpen !== false) void this.app.setConfig('jettySidebarOpen', false);
@@ -307,8 +307,8 @@ export class Jetty {
 		// Pressing the Jetty button moves the keyboard to it: the button's click opens or closes the Jetty, so leave it
 		// to that (dismissing here first made the click open it again).
 		if (active && this.handleEl.contains(active)) return;
-		// Focus can drop to the page when the Jetty redraws the row that had it (clicking a plank tab or a
-		// plank row redraws them). That is not leaving: keep the keyboard in the Jetty.
+		// Focus can drop to the page when the Jetty redraws the row that had it (clicking a slab tab or a
+		// slab row redraws them). That is not leaving: keep the keyboard in the Jetty.
 		if (!inside && this.opened && (!active || active === document.body) && !topModal() && !document.querySelector('.menu')) {
 			focusZone(this, 'input');
 			return;
@@ -323,8 +323,8 @@ export class Jetty {
 
 	private dismissPeek(): void {
 		this.opened = false;
-		this.shownPlank?.hide?.();
-		this.shownPlank = null;
+		this.shownSlab?.hide?.();
+		this.shownSlab = null;
 		this.focusMemory.saved = null;
 		this.hideEl();
 		this.app.jettyOpen = false;
@@ -382,7 +382,7 @@ export class Jetty {
 	/** Show the dock position the settings now say. */
 	applyDockFromConfig(): void { applyDockFromConfig(this); }
 
-	/** Restore expanded sidebar if saved on launch (called after planks are registered). */
+	/** Restore expanded sidebar if saved on launch (called after slabs are registered). */
 	restoreSidebarIfOpen(): void { restoreSidebarIfOpen(this); }
 
 	applyMode(mode = this.mode): void {
@@ -399,21 +399,21 @@ export class Jetty {
 	resize(delta: number): void { resize(this, delta); }
 
 	// -----------------------------------------------------------------------------------------------
-	// Planks
+	// Slabs
 
-	/** Show plank number `n` (1-based, in Mod+number order). */
-	showPlankNumber(n: number): boolean {
-		const p = this.app.jetty.orderedPlanks()[n - 1];
+	/** Show slab number `n` (1-based, in Mod+number order). */
+	showSlabNumber(n: number): boolean {
+		const p = this.app.jetty.orderedSlabs()[n - 1];
 		if (!p) return false;
-		this.showPlank(p.id);
+		this.showSlab(p.id);
 		return true;
 	}
 
-	showPlank(id: string, focus?: string): void {
-		if (!this.opened) { this.open({ plank: id }); return; }
-		this.plankId = id;
-		this.plankFocus = focus;
-		void this.app.setConfig('jettyPlank', id);
+	showSlab(id: string, focus?: string): void {
+		if (!this.opened) { this.open({ slab: id }); return; }
+		this.slabId = id;
+		this.slabFocus = focus;
+		void this.app.setConfig('jettySlab', id);
 		this.inputEl.value = '';
 		this.results.actions = null;
 		this.results.allActions = null;
@@ -444,8 +444,8 @@ export class Jetty {
 
 	/** Show a list of results under a title (typing filters it); Esc returns to where it was. */
 	/**
-	 * Show a list in place of the plank. `stay`: its items lead to another list or a plank (Arrange planks,
-	 * Customise a plank), so choosing one keeps the Jetty open rather than closing it and dropping it down again.
+	 * Show a list in place of the slab. `stay`: its items lead to another list or a slab (Arrange slabs,
+	 * Customise a slab), so choosing one keeps the Jetty open rather than closing it and dropping it down again.
 	 */
 	showList(title: string, items: SearchResult[], opts: { preserve?: boolean; onBack?: () => void; stay?: boolean } = {}): void {
 		const keep = !!(opts.preserve && this.opened && this.custom?.title === title);
@@ -467,76 +467,76 @@ export class Jetty {
 		focusZone(this, 'input');
 	}
 
-	/** Show a list of actions (for a plank item); Esc or ← returns to the plank. */
+	/** Show a list of actions (for a slab item); Esc or ← returns to the slab. */
 	showActionList(title: string, actions: ActionItem[]): void {
 		if (!actions.length) return;
 		this.results.savedQuery = this.inputEl.value;
 		this.inputEl.value = '';
 		this.results.allActions = actions;
 		this.results.actions = actions;
-		this.results.actionsOf = { id: 'jetty:plank', type: '', title };
+		this.results.actionsOf = { id: 'jetty:slab', type: '', title };
 		this.results.renderActions();
 		focusZone(this, 'input');
 	}
 
-	renderPlank(): Promise<void> {
-		const plank = this.app.jetty.planks.get(this.plankId) ?? null;
-		if (this.shownPlank && this.shownPlank !== plank) this.shownPlank.hide?.();
-		this.shownPlank = plank;
-		this.plankEl.empty();
-		if (!plank) { this.plankEl.createDiv({ cls: 'jetty-empty', text: 'No planks.' }); return Promise.resolve(); }
+	renderSlab(): Promise<void> {
+		const slab = this.app.jetty.slabs.get(this.slabId) ?? null;
+		if (this.shownSlab && this.shownSlab !== slab) this.shownSlab.hide?.();
+		this.shownSlab = slab;
+		this.slabEl.empty();
+		if (!slab) { this.slabEl.createDiv({ cls: 'jetty-empty', text: 'No slabs.' }); return Promise.resolve(); }
 		try {
-			const ui: JettyPlankUI = {
+			const ui: JettySlabUI = {
 				row: (parent, title, run, o) => row(parent, this, title, run, o),
 				section, empty,
-				refresh: () => this.refreshPlank(),
+				refresh: () => this.refreshSlab(),
 				showActions: (title, actions) => this.showActionList(title, actions),
 				close: () => this.close(),
 			};
-			return Promise.resolve(plank.render(this.plankEl, { focus: this.plankFocus, ui }))
-				.catch(() => console.error(`Jetty plank ${plank.id} failed`))
+			return Promise.resolve(slab.render(this.slabEl, { focus: this.slabFocus, ui }))
+				.catch(() => console.error(`Jetty slab ${slab.id} failed`))
 				.finally(() => syncScrollFades(this));
 		} catch {
-			console.error(`Jetty plank ${plank.id} failed`);
+			console.error(`Jetty slab ${slab.id} failed`);
 			syncScrollFades(this);
 			return Promise.resolve();
 		}
 	}
 
-	/** Draw again what is showing (results or the plank), keeping the keyboard where it was. */
+	/** Draw again what is showing (results or the slab), keeping the keyboard where it was. */
 	async refresh(): Promise<void> {
 		if (!this.opened || this.results.actions) return;
-		if (!this.plankEl.hasAttribute('hidden')) await this.refreshPlank();
+		if (!this.slabEl.hasAttribute('hidden')) await this.refreshSlab();
 		else { const sel = this.results.selected; await this.results.update(); this.results.select(sel, false); }
 	}
 
-	/** Draw the plank again (after a change it made), keeping the keyboard on the same row. */
-	async refreshPlank(focusIndex?: number): Promise<void> {
-		this.onPlankRefresh?.();
+	/** Draw the slab again (after a change it made), keeping the keyboard on the same row. */
+	async refreshSlab(focusIndex?: number): Promise<void> {
+		this.onSlabRefresh?.();
 		if (!this.opened) return;
-		const rows = () => Array.from(this.plankEl.querySelectorAll<HTMLElement>('[data-jetty-item]'));
+		const rows = () => Array.from(this.slabEl.querySelectorAll<HTMLElement>('[data-jetty-item]'));
 		const now = rows().indexOf(document.activeElement as HTMLElement);
 		// An item with a key (data-jetty-key) is found again by it, wherever it is drawn.
 		const key = now >= 0 ? (document.activeElement as HTMLElement).dataset.jettyKey : undefined;
 		// Focus may have dropped to the page (a confirmation closed, its row deleted): use the last row it was on.
-		const dropped = !this.el.contains(document.activeElement) && (document.activeElement === document.body || !document.activeElement) && this.lastPlankRow >= 0;
-		const at = focusIndex ?? (now >= 0 ? now : dropped ? this.lastPlankRow : -1);
-		const wasPlank = this.plankEl.contains(document.activeElement) || dropped;
+		const dropped = !this.el.contains(document.activeElement) && (document.activeElement === document.body || !document.activeElement) && this.lastSlabRow >= 0;
+		const at = focusIndex ?? (now >= 0 ? now : dropped ? this.lastSlabRow : -1);
+		const wasSlab = this.slabEl.contains(document.activeElement) || dropped;
 		// Shown as selected again only if it was before: a row clicked with the mouse stays unhighlighted when redrawn.
 		const shown = (document.activeElement as HTMLElement | null)?.matches(':focus-visible') ?? true;
 		// Drawn again in place: the list keeps its scroll, and the row its focus without the browser scrolling to it.
-		const scroll = this.plankEl.scrollTop;
-		await this.renderPlank();
-		this.plankEl.scrollTop = scroll;
+		const scroll = this.slabEl.scrollTop;
+		await this.renderSlab();
+		this.slabEl.scrollTop = scroll;
 		const list = rows();
-		if ((wasPlank || focusIndex !== undefined) && list.length) {
-			const row = (focusIndex === undefined ? findPlankFocus(this.plankEl, { key, index: at }) : null) ?? list[Math.max(0, Math.min(list.length - 1, at))]!;
+		if ((wasSlab || focusIndex !== undefined) && list.length) {
+			const row = (focusIndex === undefined ? findSlabFocus(this.slabEl, { key, index: at }) : null) ?? list[Math.max(0, Math.min(list.length - 1, at))]!;
 			row.focus({ preventScroll: true, focusVisible: now >= 0 ? shown : true } as FocusOptions);
-			revealInList(this.plankEl, row);
+			revealInList(this.slabEl, row);
 		}
 	}
 
-	/** Show the plank (empty input) or search the providers for the prefix. */
+	/** Show the slab (empty input) or search the providers for the prefix. */
 	async update(): Promise<void> { await this.results.update(); }
 
 	/** Every result of one group. Esc returns to all groups. */

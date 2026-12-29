@@ -1,10 +1,10 @@
 /** Smoke checks: the Jetty, used only from the keyboard (docs/jetty/PLAN.md, Phase 2). */
-import { type App, defaultJettyKey, formatHotkey, MarkdownView, Platform } from '@reedlight/api';
+import { type App, defaultJettyKey, formatHotkey, MarkdownView, Platform } from '@ragstone/api';
 import { type CheckFn, isCompact, press, pressJettyKey, sameSteps, sleep, until } from './harness';
 import { focusRow, input, jettyKit, rowsText, titles, type } from './jetty-kit';
 import { databaseChecks } from './database';
 import { studyCitationAndPlannerChecks, tasksAndOutlineChecks } from './jetty-plugins';
-import { plankChecks } from './planks';
+import { slabChecks } from './slabs';
 import { tasksTabChecks } from './tasks-tab';
 
 /** The Jetty, used only from the keyboard (Phase 2 of docs/jetty/PLAN.md). */
@@ -44,11 +44,11 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			if (!ui()?.isOpen) problems.push('the menu closed the Jetty');
 			await closeMenu();
 		}
-		// A plank row: Trove's note row offers opening it and its actions.
+		// A slab row: Trove's note row offers opening it and its actions.
 		app.commands.executeCommandById('app:reveal-file');
 		await sleep(200);
 		// The open note's row, which Show in Trove has just revealed in Files.
-		const row = document.querySelector<HTMLElement>('.jetty-plank .jetty-item.is-focus[data-path$=".md"]');
+		const row = document.querySelector<HTMLElement>('.jetty-slab .jetty-item.is-focus[data-path$=".md"]');
 		if (!row) problems.push('no note row in Trove');
 		else {
 			const r = row.getBoundingClientRect();
@@ -194,7 +194,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		return (shown && back) || `actions=${acts.join('|')} back=${titles().join('|')}`;
 	});
 
-	await check('jetty: Mod+2 shows the outline; Tab moves between input, plank and tabs', async () => {
+	await check('jetty: Mod+2 shows the outline; Tab moves between input, slab and tabs', async () => {
 		cm.focus();
 		pressJettyKey();
 		press('3', { mod: true });
@@ -202,7 +202,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const outline = document.querySelectorAll('.jetty-outline-item').length > 3;
 		const tabActive = document.querySelector('.jetty-tab.is-active')?.textContent?.includes('Outline');
 		press('Tab');
-		const inPlank = !!document.activeElement?.closest('.jetty-plank');
+		const inSlab = !!document.activeElement?.closest('.jetty-slab');
 		press('ArrowDown');
 		const moved = document.activeElement?.classList.contains('jetty-outline-item');
 		press('Tab');
@@ -212,12 +212,12 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		document.querySelector<HTMLElement>('.jetty-tab.is-active')?.click();
 		await sleep(20);
 		press('ArrowDown');
-		const downToPlank = !!document.activeElement?.closest('.jetty-plank');
+		const downToSlab = !!document.activeElement?.closest('.jetty-slab');
 		press('Tab');
 		press('Tab');
 		const inInput = document.activeElement === input();
 		press('Escape');
-		return (outline && tabActive && inPlank && moved && inTabs && upToInput && downToPlank && inInput) || `outline=${outline} tab=${tabActive} plank=${inPlank} moved=${moved} tabs=${inTabs} upToInput=${upToInput} downToPlank=${downToPlank} input=${inInput}`;
+		return (outline && tabActive && inSlab && moved && inTabs && upToInput && downToSlab && inInput) || `outline=${outline} tab=${tabActive} slab=${inSlab} moved=${moved} tabs=${inTabs} upToInput=${upToInput} downToSlab=${downToSlab} input=${inInput}`;
 	});
 
 	await check('jetty: opens on Authorities for a case name, Cite in a footnote', async () => {
@@ -281,8 +281,8 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		return (pinned && taller && docked && refocused && app.config.jettyMode === 'peek') || `pinned=${pinned} taller=${taller} docked=${docked} refocused=${refocused} mode=${app.config.jettyMode}`;
 	});
 
-	await check('jetty sidebars: collapsible Jetty sidebar and drag-to-pin plank sidebars', async () => {
-		type DockUI = { setDock(d: 'top' | 'left' | 'right', o?: { announce?: boolean }): void; resize(d: number): void; close(hide?: boolean): void; open(o?: { plank?: string }): void; isOpen: boolean; el: HTMLElement };
+	await check('jetty sidebars: collapsible Jetty sidebar and drag-to-pin slab sidebars', async () => {
+		type DockUI = { setDock(d: 'top' | 'left' | 'right', o?: { announce?: boolean }): void; resize(d: number): void; close(hide?: boolean): void; open(o?: { slab?: string }): void; isOpen: boolean; el: HTMLElement };
 		type SidebarsUI = { pin(id: string, side: 'left' | 'right'): void; unpin(id: string): void; toggle(side: 'left' | 'right'): boolean };
 		const d = (app as unknown as { jettyUI?: DockUI }).jettyUI!;
 		const sb = (app as unknown as { jettySidebars?: SidebarsUI }).jettySidebars!;
@@ -308,14 +308,14 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, pointerType: 'mouse', clientX: sidebarRect.right + 48 }));
 		await sleep(30);
 		const draggedWider = d.el.getBoundingClientRect().width >= w0 + 40;
-		// While docked as a sidebar, pinning planks to sides is disabled AND dragging a tab reorders tabs.
+		// While docked as a sidebar, pinning slabs to sides is disabled AND dragging a tab reorders tabs.
 		sb.pin('core:outline', 'right');
 		await sleep(30);
 		const noPinInSidebar = !!document.querySelector<HTMLElement>('.jetty-pinned-sidebar.mod-right')?.hasAttribute('hidden');
-		const tabIds = () => [...d.el.querySelectorAll<HTMLElement>('.jetty-tab')].map((t) => t.dataset.plank);
+		const tabIds = () => [...d.el.querySelectorAll<HTMLElement>('.jetty-tab')].map((t) => t.dataset.slab);
 		const orderBefore = tabIds();
-		const dragFrom = d.el.querySelector<HTMLElement>('.jetty-tab[data-plank="core:outline"]')!;
-		const dragTo = d.el.querySelector<HTMLElement>('.jetty-tab[data-plank="core:cite"]')!;
+		const dragFrom = d.el.querySelector<HTMLElement>('.jetty-tab[data-slab="core:outline"]')!;
+		const dragTo = d.el.querySelector<HTMLElement>('.jetty-tab[data-slab="core:cite"]')!;
 		const reorderDt = new DataTransfer();
 		dragFrom.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: reorderDt }));
 		const noDropzoneInSidebar = !!document.querySelector<HTMLElement>('.jetty-sidebar-dropzone.mod-right')?.hasAttribute('hidden');
@@ -326,8 +326,8 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const orderAfter = tabIds();
 		const sidebarReordered = orderAfter.indexOf('core:outline') === orderBefore.indexOf('core:cite');
 		// Restore original tab order.
-		const restoreFrom = d.el.querySelector<HTMLElement>('.jetty-tab[data-plank="core:outline"]')!;
-		const restoreTo = d.el.querySelector<HTMLElement>(`.jetty-tab[data-plank="${orderBefore[orderBefore.indexOf('core:outline') + 1]}"]`);
+		const restoreFrom = d.el.querySelector<HTMLElement>('.jetty-tab[data-slab="core:outline"]')!;
+		const restoreTo = d.el.querySelector<HTMLElement>(`.jetty-tab[data-slab="${orderBefore[orderBefore.indexOf('core:outline') + 1]}"]`);
 		if (restoreFrom && restoreTo) {
 			const backDt = new DataTransfer();
 			restoreFrom.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: backDt }));
@@ -341,10 +341,10 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(30);
 		const rail = document.querySelector<HTMLElement>('.jetty-sidebar-rail.mod-left');
 		const collapsedToRail = !d.isOpen && !!rail && !rail.hasAttribute('hidden');
-		// The rail holds a button for each plank; one opens the sidebar at its plank.
-		const railPlank = rail?.querySelector<HTMLElement>('.jetty-sidebar-rail-tabs [data-plank="core:outline"]');
-		const railPlanks = (rail?.querySelectorAll('.jetty-sidebar-rail-tabs [data-plank]').length ?? 0) === app.jetty.orderedPlanks().length && !!railPlank;
-		// The keyboard: ← from the tab bar beside the strip to its plank; ↑ ↓ along the strip, Home and End; → back.
+		// The rail holds a button for each slab; one opens the sidebar at its slab.
+		const railSlab = rail?.querySelector<HTMLElement>('.jetty-sidebar-rail-tabs [data-slab="core:outline"]');
+		const railSlabs = (rail?.querySelectorAll('.jetty-sidebar-rail-tabs [data-slab]').length ?? 0) === app.jetty.orderedSlabs().length && !!railSlab;
+		// The keyboard: ← from the tab bar beside the strip to its slab; ↑ ↓ along the strip, Home and End; → back.
 		const key = (el: Element | null | undefined, k: string) => el?.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
 		let railKeys = true;
 		{
@@ -387,22 +387,22 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			railKeys = onRail && down && end && backOut && up && looseleaf;
 			if (!railKeys) console.warn(`rail keys: onRail=${onRail} down=${down} end=${end} backOut=${backOut} up=${up} looseleaf=${looseleaf}`);
 		}
-		railPlank?.click();
+		railSlab?.click();
 		await sleep(40);
-		const openedAtPlank = d.isOpen && !!document.querySelector('.jetty-tab.is-active[data-plank="core:outline"]');
+		const openedAtSlab = d.isOpen && !!document.querySelector('.jetty-tab.is-active[data-slab="core:outline"]');
 		d.close(true);
 		await sleep(30);
 		rail?.querySelector<HTMLElement>('.jetty-sidebar-rail-top .jetty-sidebar-rail-btn')?.click();
 		await sleep(40);
-		const expandedFromRail = d.isOpen && !!rail?.hasAttribute('hidden') && railPlanks && openedAtPlank && railKeys;
+		const expandedFromRail = d.isOpen && !!rail?.hasAttribute('hidden') && railSlabs && openedAtSlab && railKeys;
 		d.setDock('top', { announce: false });
 		d.close(true);
 		await sleep(30);
 
-		// 2. With Jetty at the top, drag a Jetty plank tab onto the right edge dropzone to pin it as a sidebar.
-		d.open({ plank: 'core:outline' });
+		// 2. With Jetty at the top, drag a Jetty slab tab onto the right edge dropzone to pin it as a sidebar.
+		d.open({ slab: 'core:outline' });
 		await sleep(40);
-		const tab = document.querySelector<HTMLElement>('.jetty-tab[data-plank="core:outline"]');
+		const tab = document.querySelector<HTMLElement>('.jetty-tab[data-slab="core:outline"]');
 		const dt = new DataTransfer();
 		tab?.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dt }));
 		const rightZone = document.querySelector<HTMLElement>('.jetty-sidebar-dropzone.mod-right');
@@ -412,7 +412,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		tab?.dispatchEvent(new DragEvent('dragend', { bubbles: true }));
 		await sleep(60);
 		const rightSidebar = document.querySelector<HTMLElement>('.jetty-pinned-sidebar.mod-right');
-		const pinnedRight = !!rightSidebar && !rightSidebar.hasAttribute('hidden') && !!rightSidebar.querySelector('.jetty-pinned-tab[data-plank="core:outline"]');
+		const pinnedRight = !!rightSidebar && !rightSidebar.hasAttribute('hidden') && !!rightSidebar.querySelector('.jetty-pinned-tab[data-slab="core:outline"]');
 		// Verify pinned sidebar header band aligns with editor tab bar and rapid pinning does not duplicate body content.
 		sb.pin('core:cite', 'right');
 		sb.pin('core:outline', 'right');
@@ -448,7 +448,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			const back = !rightSidebar?.contains(document.activeElement);
 			if (!onStrip || !back) { pinnedCollapsed = false; console.warn(`pinned strip keys: onStrip=${onStrip} back=${back} last=${lastStop?.className}`); }
 		}
-		rightSidebar?.querySelector<HTMLElement>('.jetty-pinned-rail-btn[data-plank="core:outline"]')?.click();
+		rightSidebar?.querySelector<HTMLElement>('.jetty-pinned-rail-btn[data-slab="core:outline"]')?.click();
 		await sleep(40);
 		const pinnedExpanded = !rightSidebar?.classList.contains('is-collapsed');
 		// Clean up: unpin so later checks see the default workspace.
@@ -456,22 +456,22 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(30);
 		const unpinnedClean = !!rightSidebar?.hasAttribute('hidden');
 		return (dockedLeft && dockIconOk && sidebarBandsAligned && handleOnInnerEdge && draggedWider && noPinInSidebar && noDropzoneInSidebar && sidebarReordered && collapsedToRail && expandedFromRail && dropzoneShown && pinnedRight && pinnedBandAligned && noDupes && hiddenWhenJettySidebar && restoredAtTop && pinnedCollapsed && pinnedExpanded && unpinnedClean)
-			|| `dockedLeft=${dockedLeft} dockIconOk=${dockIconOk} sidebarBandsAligned=${sidebarBandsAligned} handleOnInnerEdge=${handleOnInnerEdge} draggedWider=${draggedWider} noPinInSidebar=${noPinInSidebar} noDropzoneInSidebar=${noDropzoneInSidebar} sidebarReordered=${sidebarReordered} collapsedToRail=${collapsedToRail} expandedFromRail=${expandedFromRail} (planks on the rail ${railPlanks}, opened at its plank ${openedAtPlank}, keys ${railKeys}) dropzoneShown=${dropzoneShown} pinnedRight=${pinnedRight} pinnedBandAligned=${pinnedBandAligned} noDupes=${noDupes} hiddenWhenJettySidebar=${hiddenWhenJettySidebar} restoredAtTop=${restoredAtTop} pinnedCollapsed=${pinnedCollapsed} pinnedExpanded=${pinnedExpanded} unpinnedClean=${unpinnedClean}`;
+			|| `dockedLeft=${dockedLeft} dockIconOk=${dockIconOk} sidebarBandsAligned=${sidebarBandsAligned} handleOnInnerEdge=${handleOnInnerEdge} draggedWider=${draggedWider} noPinInSidebar=${noPinInSidebar} noDropzoneInSidebar=${noDropzoneInSidebar} sidebarReordered=${sidebarReordered} collapsedToRail=${collapsedToRail} expandedFromRail=${expandedFromRail} (slabs on the rail ${railSlabs}, opened at its slab ${openedAtSlab}, keys ${railKeys}) dropzoneShown=${dropzoneShown} pinnedRight=${pinnedRight} pinnedBandAligned=${pinnedBandAligned} noDupes=${noDupes} hiddenWhenJettySidebar=${hiddenWhenJettySidebar} restoredAtTop=${restoredAtTop} pinnedCollapsed=${pinnedCollapsed} pinnedExpanded=${pinnedExpanded} unpinnedClean=${unpinnedClean}`;
 	});
 
-	await check('jetty: "?" lists shortcuts; a plugin plank takes the next number', async () => {
+	await check('jetty: "?" lists shortcuts; a plugin slab takes the next number', async () => {
 		pressJettyKey();
 		await type('?new note');
 		const help = titles().includes('New note');
-		const remove = app.jetty.addPlank({ id: 'test:plank', title: 'Test plank', render: (el) => { el.setText('hello'); } });
+		const remove = app.jetty.addSlab({ id: 'test:slab', title: 'Test slab', render: (el) => { el.setText('hello'); } });
 		await type('');
-		// The next free number: after the core's planks and the built-in plugins' (Tasks).
-		// Only nine planks have numbers: the Database plugin's plank is the tenth, so it is off while this is checked.
+		// The next free number: after the core's slabs and the built-in plugins' (Tasks).
+		// Only nine slabs have numbers: the Database plugin's slab is the tenth, so it is off while this is checked.
 		await app.plugins.disablePlugin('database');
-		const n = app.jetty.orderedPlanks().findIndex((p) => p.id === 'test:plank') + 1;
+		const n = app.jetty.orderedSlabs().findIndex((p) => p.id === 'test:slab') + 1;
 		press(String(n), { mod: true });
 		await sleep(30);
-		const plugin = n <= 9 && n === app.jetty.orderedPlanks().length && document.querySelector('.jetty-plank')?.textContent === 'hello';
+		const plugin = n <= 9 && n === app.jetty.orderedSlabs().length && document.querySelector('.jetty-slab')?.textContent === 'hello';
 		await app.plugins.enablePlugin('database');
 		remove();
 		press('2', { mod: true });
@@ -532,7 +532,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const used = app.search.usage.score('note', welcome.path) > 0;
 		return (settings.some((t) => /spell/i.test(t ?? '')) && used) || `settings=${settings.join('|')} used=${used}`;
 	});
-	await plankChecks(app, check);
+	await slabChecks(app, check);
 
 	await check('jetty: ↑/↓ step evenly through results, the selected row in view and its group named above it', async () => {
 		pressJettyKey();
@@ -575,16 +575,16 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		if (n < 12 || groups < 3) problems.push(`only ${n} rows in ${groups} groups to move through`);
 		return problems.length === 0 || problems.slice(0, 4).join('; ');
 	});
-	await check('jetty planks: entered at the top, on the first row; ↓/↑ step evenly, the row in view below its title', async () => {
+	await check('jetty slabs: entered at the top, on the first row; ↓/↑ step evenly, the row in view below its title', async () => {
 		const problems: string[] = [];
-		const list = document.querySelector<HTMLElement>('.jetty-plank')!;
+		const list = document.querySelector<HTMLElement>('.jetty-slab')!;
 		const input = document.querySelector<HTMLInputElement>('.jetty-input')!;
-		const planks = app.jetty.orderedPlanks().filter((p) => p.id !== 'core:cite');
-		for (const [n, p] of planks.entries()) {
+		const slabs = app.jetty.orderedSlabs().filter((p) => p.id !== 'core:cite');
+		for (const [n, p] of slabs.entries()) {
 			pressJettyKey();
 			await sleep(60);
 			if (!app.jettyOpen) pressJettyKey();
-			press(String(app.jetty.orderedPlanks().indexOf(p) + 1), { mod: true });
+			press(String(app.jetty.orderedSlabs().indexOf(p) + 1), { mod: true });
 			await sleep(150);
 			const rows = [...list.querySelectorAll<HTMLElement>('[data-jetty-item]')];
 			if (list.scrollTop !== 0) problems.push(`${p.title} opened scrolled to ${list.scrollTop}`);
@@ -592,7 +592,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			input.focus();
 			input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
 			if (document.activeElement !== rows[0]) problems.push(`${p.title}: ↓ from the search went to row ${rows.indexOf(document.activeElement as HTMLElement)}`);
-			// A row's height from an ordinary row: the chips above a plank's rows (Tasks, Flashcards) are smaller.
+			// A row's height from an ordinary row: the chips above a slab's rows (Tasks, Flashcards) are smaller.
 			const rowH = (rows.find((r) => !r.classList.contains('jetty-chip')) ?? rows[0]!).getBoundingClientRect().height;
 			const titleH = list.querySelector<HTMLElement>('.jetty-section-title')?.offsetHeight ?? 24;
 			const step = (key: 'ArrowDown' | 'ArrowUp') => {
@@ -600,7 +600,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 				const oldTop = old.getBoundingClientRect().top;
 				old.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
 				const el = document.activeElement as HTMLElement;
-				// Only moves within the plank (a row of chips takes one ↑, so the last ↑s may reach the search).
+				// Only moves within the slab (a row of chips takes one ↑, so the last ↑s may reach the search).
 				if (!list.contains(el) || el === old || !list.contains(old)) return;
 				const box = list.getBoundingClientRect();
 				const r = el.getBoundingClientRect();
@@ -617,7 +617,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			};
 			for (let i = 0; i < rows.length - 1; i++) step('ArrowDown');
 			for (let i = 0; i < rows.length - 1; i++) step('ArrowUp');
-			// Leave it scrolled down, with a row other than the first focused: the next plank must not inherit that.
+			// Leave it scrolled down, with a row other than the first focused: the next slab must not inherit that.
 			for (let i = 0; i < Math.min(rows.length - 1, 6); i++) step('ArrowDown');
 			void n;
 			press('Escape'); press('Escape');
@@ -685,9 +685,9 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			|| `first=${firstGroup} counted=${counted} named=${named} inNotesDup=${inNotesDup} groups=${groups.slice(0, 6).join('|')} preview=${dupPreview} history=${dupHistory}`;
 	});
 
-	await check('keys: ↑ from the top goes back to the search; ← → switch planks; Trove deletes and renames, and follows changes', async () => {
+	await check('keys: ↑ from the top goes back to the search; ← → switch slabs; Trove deletes and renames, and follows changes', async () => {
 		const input = () => document.querySelector<HTMLInputElement>('.jetty-input')!;
-		// ↑ from the first result (keyboard in the list) and from the first plank row: back to the input.
+		// ↑ from the first result (keyboard in the list) and from the first slab row: back to the input.
 		pressJettyKey();
 		await type('welcome');
 		press('Tab'); // into the results list
@@ -697,10 +697,10 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		press('1', { mod: true }); // Trove always has rows
 		await sleep(80);
 		press('ArrowDown');
-		const inRow = !!document.activeElement?.closest('.jetty-plank');
+		const inRow = !!document.activeElement?.closest('.jetty-slab');
 		press('ArrowUp');
-		const fromPlank = inRow && document.activeElement === input();
-		// ← and → with nothing typed: previous and next plank.
+		const fromSlab = inRow && document.activeElement === input();
+		// ← and → with nothing typed: previous and next slab.
 		const active = () => document.querySelector('.jetty-tab.is-active')?.textContent ?? '';
 		press('ArrowRight');
 		const next = active().includes('Authorities');
@@ -733,10 +733,10 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		confirmBtn?.click();
 		await sleep(400);
 		const gone = !vault.getFolderByPath('Old subject') && !rowsText().includes('Old subject');
-		const keyboardBack = !!document.activeElement?.closest('.jetty-plank');
+		const keyboardBack = !!document.activeElement?.closest('.jetty-slab');
 		press('Escape'); press('Escape');
-		return (fromResults && fromPlank && next && prev && appeared && renamed && /2 notes/.test(question) && danger && gone && keyboardBack)
-			|| `fromResults=${fromResults} fromPlank=${fromPlank} next=${next} prev=${prev} appeared=${appeared} renamed=${renamed} question="${question}" danger=${danger} gone=${gone} keyboardBack=${keyboardBack}`;
+		return (fromResults && fromSlab && next && prev && appeared && renamed && /2 notes/.test(question) && danger && gone && keyboardBack)
+			|| `fromResults=${fromResults} fromSlab=${fromSlab} next=${next} prev=${prev} appeared=${appeared} renamed=${renamed} question="${question}" danger=${danger} gone=${gone} keyboardBack=${keyboardBack}`;
 	});
 
 	await check('cheat sheet: "?" lists the Jetty keys, prefixes and every shortcut by section', async () => {
@@ -770,7 +770,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			press('1', { mod: true });
 			await sleep(80);
 			// Trove lists a locked note by name only, with a lock and no actions.
-			const lockedRow = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((r) => r.querySelector('.jetty-option-title')?.textContent === 'AGLC4 example essay');
+			const lockedRow = [...document.querySelectorAll<HTMLElement>('.jetty-slab .jetty-item')].find((r) => r.querySelector('.jetty-option-title')?.textContent === 'AGLC4 example essay');
 			if (lockedRow && (!lockedRow.classList.contains('is-locked') || lockedRow.dataset.jettyActions !== undefined && false)) seen.push('Trove (not marked locked)');
 			press('Escape');
 			// Opening it does nothing without unlocking (locking is not set up yet here, so nothing asks).
@@ -785,8 +785,8 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 
 	await check('security: a search that is typed is never logged', async () => {
 		pressJettyKey();
-		await type('REEDLIGHT-QUERY-5521');
-		await type('>REEDLIGHT-QUERY-5521');
+		await type('RAGSTONE-QUERY-5521');
+		await type('>RAGSTONE-QUERY-5521');
 		press('Escape'); press('Escape');
 		return true; // the main process checks every console message at the end (logsClean)
 	});
@@ -813,18 +813,18 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join(', ');
 	});
 
-	// What the Jetty shows, as text: results or plank, the search, the prefix, the groups, the first rows, the chosen row
+	// What the Jetty shows, as text: results or slab, the search, the prefix, the groups, the first rows, the chosen row
 	// and where the keyboard is. The two checks below record it step by step, as it is now (SPLIT_PLAN.md, step 0).
 	const jettyShows = (withRows = true, rowCount = 3) => {
 		const results = document.querySelector<HTMLElement>('.jetty-results')!;
-		const plank = document.querySelector<HTMLElement>('.jetty-plank')!;
-		const where = !ui()?.isOpen ? 'closed' : !results.hasAttribute('hidden') ? 'results' : !plank.hasAttribute('hidden') ? 'plank' : 'nothing';
+		const slab = document.querySelector<HTMLElement>('.jetty-slab')!;
+		const where = !ui()?.isOpen ? 'closed' : !results.hasAttribute('hidden') ? 'results' : !slab.hasAttribute('hidden') ? 'slab' : 'nothing';
 		const listed = where === 'results';
 		const rowsShown = listed && withRows;
 		const groups = listed ? [...results.querySelectorAll('.jetty-group')].map((g) => g.getAttribute('aria-label')).slice(0, 3).join(',') : '';
 		const chosen = rowsShown ? results.querySelector('.jetty-option.is-selected .jetty-option-title')?.textContent ?? '' : '';
 		const at = document.activeElement;
-		const keys = at === input() ? 'input' : at?.closest('.jetty-plank') ? 'plank' : at?.closest('.jetty-results') ? 'results' : at?.closest('.jetty') ? 'jetty' : 'outside';
+		const keys = at === input() ? 'input' : at?.closest('.jetty-slab') ? 'slab' : at?.closest('.jetty-results') ? 'results' : at?.closest('.jetty') ? 'jetty' : 'outside';
 		const rows = rowsShown ? [...results.querySelectorAll('.jetty-option-title')].map((e) => e.textContent).slice(0, rowCount).join('|') : '';
 		return `${where} q="${input().value}" prefix="${document.querySelector('.jetty-prefix')?.textContent ?? ''}" groups=${groups} rows=${rows} chosen=${chosen} keys=${keys}`;
 	};
@@ -832,9 +832,9 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 	const pickMenu = async (title: string) => { menuItems().find((i) => i.textContent?.trim() === title)?.click(); await sleep(80); };
 	const closeMenus = async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await sleep(30); document.querySelectorAll('.menu').forEach((m) => m.remove()); };
 
-	await check('jetty: a plank, a search, a whole group, actions and lists of its own each show and go back as they did', async () => {
+	await check('jetty: a slab, a search, a whole group, actions and lists of its own each show and go back as they did', async () => {
 		type ListUI = {
-			open(o?: { plank?: string; query?: string }): number; close(hide?: boolean): void;
+			open(o?: { slab?: string; query?: string }): number; close(hide?: boolean): void;
 			showList(title: string, items: { id: string; type: string; title: string; open?: () => void }[]): void;
 			showActionList(title: string, actions: { title: string; run(): void }[]): void;
 		};
@@ -842,8 +842,8 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const seen: string[] = [];
 		const step = async (what: string, ms = 60, withRows = true, rowCount = 3) => { await sleep(ms); seen.push(`${what}: ${jettyShows(withRows, rowCount)}`); };
 		j.close(true);
-		j.open({ plank: 'core:outline' });
-		await step('plank');
+		j.open({ slab: 'core:outline' });
+		await step('slab');
 		await type('renamed');
 		await step('search');
 		press('ArrowRight');
@@ -885,7 +885,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await closeMenus();
 		j.close(true);
 		const want: string[] = [
-			"plank: plank q=\"\" prefix=\"All\" groups= rows= chosen= keys=input",
+			"slab: slab q=\"\" prefix=\"All\" groups= rows= chosen= keys=input",
 			"search: results q=\"renamed\" prefix=\"All\" groups=Notes,Settings,New note rows=Renamed note|Welcome|Embeds chosen=Renamed note keys=input",
 			"actions: results q=\"\" prefix=\"All\" groups=Actions for Renamed note rows=Open|Open to the right|Open below chosen=Open keys=input",
 			"actions filtered: results q=\"right\" prefix=\"All\" groups=Actions for Renamed note rows=Open to the right chosen=Open to the right keys=input",
@@ -897,7 +897,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			"Esc in the list: results q=\"\" prefix=\"Smoke list\" groups=Smoke list rows=One|Two chosen=One keys=input",
 			"a row's actions: results q=\"\" prefix=\"Smoke list\" groups=Actions for Smoke row rows=First|Second chosen=First keys=input",
 			"Esc in the row's actions: results q=\"\" prefix=\"Smoke list\" groups=Smoke list rows=One|Two chosen=One keys=input",
-			"opened again: plank q=\"\" prefix=\"All\" groups= rows= chosen= keys=input",
+			"opened again: slab q=\"\" prefix=\"All\" groups= rows= chosen= keys=input",
 			"prefix menu: All|>  Commands|#  Folders & tags|/  Headings|@  Authorities|+  New note|~  Whole-tree search|?  Shortcuts",
 			"the Commands prefix: results q=\">\" prefix=\"Commands\" groups=Recently used,Notes,Jetty rows= chosen= keys=input",
 			"Mod+. on a result: results q=\"\" prefix=\"All\" groups=Actions for Renamed note rows=Open|Open to the right|Open below chosen=Open keys=input",
@@ -980,11 +980,11 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 
 	await check('jetty: can be taken down and built again (plugins and tests)', async () => {
 		await app.setConfig('jetty', false);
-		await app.setConfig('jettyPlank', 'core:outline');
+		await app.setConfig('jettySlab', 'core:outline');
 		const gone = !document.querySelector('.jetty') && !ui();
 		const palette = !commands.isAvailable(commands.findCommand('app:command-palette')!); // nothing to open without the Jetty
-		// The core's own go; plugins' planks (Tasks) and search providers (~ outlines) are theirs to keep.
-		const core = () => [...app.jetty.planks.values()].filter((p) => !p.source?.startsWith('plugin:')).length;
+		// The core's own go; plugins' slabs (Tasks) and search providers (~ outlines) are theirs to keep.
+		const core = () => [...app.jetty.slabs.values()].filter((p) => !p.source?.startsWith('plugin:')).length;
 		const coreProviders = () => [...app.jetty.providers.values()].filter((p) => !p.source?.startsWith('plugin:')).length;
 		const noProviders = coreProviders() === 0 && core() === 0;
 		await app.setConfig('jetty', true);

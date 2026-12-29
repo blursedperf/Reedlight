@@ -3,7 +3,7 @@
  * Preserves headings, paragraphs, italics, bold, underline, strikethrough, hyperlinks,
  * lists, tables, and Word footnotes/endnotes as Markdown footnotes (`[^1]`).
  */
-import { readWordPackage } from '@reedlight/api';
+import { readWordPackage } from '@ragstone/api';
 import { stripHeadingNumber } from '../layout/headings';
 import { type XmlNode, childNodes, firstChild, localName, parseXml, textContent } from './xml';
 

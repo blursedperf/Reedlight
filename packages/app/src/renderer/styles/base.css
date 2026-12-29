@@ -17,12 +17,12 @@ body.is-resizing.mod-rows { cursor: row-resize; }
 body.is-resizing * { pointer-events: none; }
 /* Selected text, everywhere: the accent (Appearance's, if one is chosen), worked out where the text is, so the
    Jetty's own accent and a theme's are followed too. */
-* { --rl-text-selection: color-mix(in srgb, var(--interactive-accent) 30%, transparent); }
-::selection { background: var(--rl-text-selection); }
+* { --rs-text-selection: color-mix(in srgb, var(--interactive-accent) 30%, transparent); }
+::selection { background: var(--rs-text-selection); }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--rl-border-strong) 36%, transparent); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
-::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--rl-border-strong) 72%, transparent); }
-::-webkit-scrollbar-thumb:active { background-color: var(--rl-blue); }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--rs-border-strong) 36%, transparent); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--rs-border-strong) 72%, transparent); }
+::-webkit-scrollbar-thumb:active { background-color: var(--rs-blue); }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
 
 /* One focus ring for everything that can take keyboard focus. */
@@ -51,14 +51,14 @@ button {
 	font-size: var(--text-sm);
 	color: var(--text-normal);
 	/* Controls are filled with the chrome and framed by a firm line. */
-	background: var(--rl-chrome);
-	border: var(--border-width) solid var(--rl-line);
+	background: var(--rs-chrome);
+	border: var(--border-width) solid var(--rs-line);
 	border-radius: var(--radius-m);
 	box-shadow: none;
 	white-space: nowrap;
 	cursor: var(--cursor);
 }
-button:hover { background: var(--rl-chrome-hover); border-color: var(--rl-border-strong); }
+button:hover { background: var(--rs-chrome-hover); border-color: var(--rs-border-strong); }
 button:disabled { opacity: 0.5; cursor: default; }
 button.mod-cta {
 	background: var(--interactive-accent); color: var(--text-on-accent); border-color: transparent; font-weight: var(--font-semibold);
@@ -66,11 +66,11 @@ button.mod-cta {
 }
 button.mod-cta:hover { background: var(--interactive-accent-hover); border-color: transparent; }
 button.mod-warning {
-	background: var(--rl-red); color: var(--rl-base0); border-color: transparent; font-weight: var(--font-semibold);
+	background: var(--rs-red); color: var(--rs-base0); border-color: transparent; font-weight: var(--font-semibold);
 	box-shadow: none;
 }
-body.theme-light button.mod-warning { background: var(--rl-red-text, var(--rl-red)); color: #ffffff; }
-button.mod-warning:hover { background: color-mix(in srgb, var(--rl-red) 84%, black); border-color: transparent; }
+body.theme-light button.mod-warning { background: var(--rs-red-text, var(--rs-red)); color: #ffffff; }
+button.mod-warning:hover { background: color-mix(in srgb, var(--rs-red) 84%, black); border-color: transparent; }
 button.mod-icon { padding: 0 var(--space-2); }
 
 /* A key, the same wherever it is shown: the Jetty, menus, tooltips, buttons, suggestion lists, Settings › Hotkeys
@@ -81,11 +81,11 @@ button.mod-icon { padding: 0 var(--space-2); }
 	font-family: var(--font-chrome); font-size: var(--text-xs); font-weight: var(--font-medium); line-height: 1.5;
 	letter-spacing: 0.04em; font-variant-numeric: tabular-nums; white-space: nowrap;
 	color: var(--text-muted); background: transparent;
-	border: var(--border-width) solid var(--rl-line); border-radius: var(--radius-s);
+	border: var(--border-width) solid var(--rs-line); border-radius: var(--radius-s);
 }
 /* On a highlighted or pointed-at row: in the text's own colour, which reads on the highlight. */
 :is(.jetty-option.is-selected, .jetty-item:focus-visible, .suggestion-item.is-selected, .menu-item:is(:hover, :focus, :focus-visible)) .keycap {
-	color: var(--text-normal); border-color: var(--rl-border-strong);
+	color: var(--text-normal); border-color: var(--rs-border-strong);
 }
 /* Rows in a list (the Jetty, menus, suggestions, the iPhone's open tabs): the hover and selected highlight stops a
    little short of the row's top and bottom, so two highlighted rows never touch. A transparent border keeps the row's
@@ -110,32 +110,32 @@ input[type="text"], input[type="search"], input[type="number"], input[type="pass
 	font-size: var(--text-sm);
 	color: var(--text-normal);
 	background: var(--background-modifier-form-field);
-	border: var(--border-width) solid var(--rl-line);
+	border: var(--border-width) solid var(--rs-line);
 	border-radius: var(--radius-m);
 	outline: none;
 }
-input:not([type="checkbox"], [type="radio"], [type="range"]):focus, textarea:focus, select:focus { border-color: var(--rl-blue); box-shadow: 0 0 0 2px rgba(var(--rl-blue-rgb), 0.3); outline: none; }
+input:not([type="checkbox"], [type="radio"], [type="range"]):focus, textarea:focus, select:focus { border-color: var(--rs-blue); box-shadow: 0 0 0 2px rgba(var(--rs-blue-rgb), 0.3); outline: none; }
 textarea { height: auto; padding: var(--space-2); resize: vertical; min-height: 60px; font-family: var(--font-monospace); line-height: 1.5; }
 /* Radio buttons in the accent colour (the system's blue otherwise), whatever the palette. */
-input[type="radio"] { accent-color: var(--rl-blue); }
+input[type="radio"] { accent-color: var(--rs-blue); }
 /* Checkboxes drawn here, from the accent: the system's own takes the accent only once ticked, and flashes its own
    blue while being pressed or unticked. Sizes set elsewhere (13px in tables, larger for touch) still apply. */
 :where(input[type="checkbox"]) { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; }
 input[type="checkbox"] {
 	appearance: none; -webkit-appearance: none;
 	flex-shrink: 0;
-	border: var(--border-width) solid var(--rl-border-strong); border-radius: 3px;
-	background: var(--background-primary); color: var(--rl-on-accent);
+	border: var(--border-width) solid var(--rs-border-strong); border-radius: 3px;
+	background: var(--background-primary); color: var(--rs-on-accent);
 	cursor: var(--cursor); vertical-align: middle;
 }
-input[type="checkbox"]:hover { border-color: var(--rl-blue-fill, var(--rl-blue)); }
-input[type="checkbox"]:checked { border-color: var(--rl-blue-fill, var(--rl-blue)); background: var(--rl-blue-fill, var(--rl-blue)); }
+input[type="checkbox"]:hover { border-color: var(--rs-blue-fill, var(--rs-blue)); }
+input[type="checkbox"]:checked { border-color: var(--rs-blue-fill, var(--rs-blue)); background: var(--rs-blue-fill, var(--rs-blue)); }
 input[type="checkbox"]:checked::before {
 	/* The tick: two sides of a small box, turned. */
 	content: ''; box-sizing: border-box; width: 34%; height: 62%; margin-top: -12%;
 	border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
-input[type="checkbox"]:focus-visible { outline: 2px solid rgba(var(--rl-blue-rgb), 0.55); outline-offset: 1px; }
+input[type="checkbox"]:focus-visible { outline: 2px solid rgba(var(--rs-blue-rgb), 0.55); outline-offset: 1px; }
 input[type="checkbox"]:disabled { opacity: 0.5; cursor: default; }
 /* Dropdowns draw their own arrow, in the theme's colour, with room from the right edge (the system's sat against it). */
 select {
@@ -147,20 +147,20 @@ select {
 	background-size: 5px 5px;
 	background-repeat: no-repeat;
 }
-select { background-color: var(--rl-chrome); }
-select:hover { background-color: var(--rl-chrome-hover); border-color: var(--rl-border-strong); }
-select option, select optgroup { background: var(--rl-base1); color: var(--text-normal); }
+select { background-color: var(--rs-chrome); }
+select:hover { background-color: var(--rs-chrome-hover); border-color: var(--rs-border-strong); }
+select option, select optgroup { background: var(--rs-base1); color: var(--text-normal); }
 /* Number boxes: narrow, no spin buttons, the unit after them ("15 minutes"). */
 input[type="number"] { width: 5em; text-align: right; -moz-appearance: textfield; }
 input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .setting-unit { color: var(--text-muted); font-size: var(--text-sm); }
 .vertical-tab-content .setting-item.mod-number .setting-item-control { justify-content: flex-end; }
 .vertical-tab-content .setting-item.mod-number .setting-item-control input[type="number"] { flex: 0 0 5em; width: 5em; }
-/* A colour: Reedlight's own swatch, framed as a control, with the system's input unseen on top of it. */
-.color-picker { position: relative; display: inline-flex; box-sizing: border-box; width: 44px; height: var(--control-h); padding: 2px; border: var(--border-width) solid var(--rl-line); border-radius: var(--radius-s); background: var(--rl-chrome); cursor: var(--cursor); }
+/* A colour: Ragstone's own swatch, framed as a control, with the system's input unseen on top of it. */
+.color-picker { position: relative; display: inline-flex; box-sizing: border-box; width: 44px; height: var(--control-h); padding: 2px; border: var(--border-width) solid var(--rs-line); border-radius: var(--radius-s); background: var(--rs-chrome); cursor: var(--cursor); }
 .color-picker-swatch { flex: 1; border-radius: 2px; }
 .color-picker-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: inherit; }
-.color-picker:has(.color-picker-input:focus-visible) { outline: 2px solid rgba(var(--rl-blue-rgb), 0.55); outline-offset: 1px; }
+.color-picker:has(.color-picker-input:focus-visible) { outline: 2px solid rgba(var(--rs-blue-rgb), 0.55); outline-offset: 1px; }
 .color-picker.is-disabled { opacity: 0.5; cursor: default; }
 
 .clickable-icon {
@@ -178,8 +178,8 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 	cursor: var(--cursor);
 }
 .clickable-icon .svg-icon { width: var(--icon-md); height: var(--icon-md); }
-.clickable-icon:hover { background: var(--rl-chrome-hover); color: var(--text-normal); }
-.clickable-icon.is-active { color: var(--rl-blue-text); background: rgba(var(--rl-blue-rgb), 0.16); }
+.clickable-icon:hover { background: var(--rs-chrome-hover); color: var(--text-normal); }
+.clickable-icon.is-active { color: var(--rs-blue-text); background: rgba(var(--rs-blue-rgb), 0.16); }
 .clickable-icon.is-disabled { opacity: 0.4; pointer-events: none; }
 /* Controls ease between colours on hover, as tabs do. A row the keyboard moves to lights at once (see the
    is-selected rules), so stepping with ↑/↓ never lags; the row it leaves fades. */

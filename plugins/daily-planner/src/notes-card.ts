@@ -1,5 +1,5 @@
 /** The Day view's card for the daily note: open it beside, jot a quick note, and its Notes section shown. */
-import { type Component, MarkdownRenderer, setIcon } from '@reedlight/api';
+import { type Component, MarkdownRenderer, setIcon } from '@ragstone/api';
 import type DailyPlannerPlugin from './main';
 import type { PlannerContext } from './planner-context';
 

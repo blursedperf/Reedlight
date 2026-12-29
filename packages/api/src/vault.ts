@@ -75,7 +75,7 @@ export class Vault extends Events {
 	private cache = new Map<string, string>();
 	/** mtimes of our own writes, so the watcher's echo of them is ignored. */
 	private written = new Map<string, number>();
-	configDir = '.reedlight';
+	configDir = '.ragstone';
 	private config: Record<string, unknown> = {};
 
 	constructor(private host: HostBridge) {
@@ -156,7 +156,7 @@ export class Vault extends Events {
 	readBinary(file: TFile): Promise<ArrayBuffer> { return this.host.fs.readBinary(file.path); }
 
 	getResourcePath(file: TFile): string {
-		return `reedlight://app/vault/${file.path.split('/').map(encodeURIComponent).join('/')}?${file.stat.mtime}`;
+		return `ragstone://app/vault/${file.path.split('/').map(encodeURIComponent).join('/')}?${file.stat.mtime}`;
 	}
 
 	// ---------------------------------------------------------------------------------------------

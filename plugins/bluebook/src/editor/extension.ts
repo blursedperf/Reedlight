@@ -7,7 +7,7 @@
  */
 import { type Extension, StateEffect } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate, WidgetType, closeHoverTooltips, hoverTooltip, keymap } from '@codemirror/view';
-import { editorInfoField } from '@reedlight/api';
+import { editorInfoField } from '@ragstone/api';
 import { analyseDocument } from '../bluebook/document';
 import type { Issue } from '../bluebook/types';
 import { numberHeadings } from '../layout/headings';

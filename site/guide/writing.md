@@ -1,6 +1,6 @@
 # Writing notes
 
-A note is a Markdown file. Reedlight shows it as you write it (**live preview**): headings, bold, lists, tables and
+A note is a Markdown file. Ragstone shows it as you write it (**live preview**): headings, bold, lists, tables and
 links take shape as you type, and their marks come back on the line the cursor is on, so you always see what you
 are editing.
 
@@ -46,7 +46,7 @@ run as code.
 Properties (subject, due date, tags, a flashcard deck …) sit at the top of a note. In live preview each is a row with
 a field to suit its value: chips for a list, a checkbox, a date picker, a number or text. The icon before a name shows
 its kind; click it to choose another (text, list, number, checkbox or date). The choice holds for that name in every
-note and is kept in `.reedlight/types.json`, the way Obsidian keeps it. Names you have used in other notes are suggested as you
+note and is kept in `.ragstone/types.json`, the way Obsidian keeps it. Names you have used in other notes are suggested as you
 type, and a value's field lists the values that property has elsewhere (or open the list with its ▾). **⌘;** adds one,
 a name no note uses yet then asks its kind (**← →** and **Enter**, with a guess from the name chosen first);
 so does **+ Add property**, under the title of a note that has none yet and under the table of one that has some. From
@@ -101,7 +101,7 @@ online.
 The book icon at the top of a note switches to **reading view**. To share or hand in a note:
 
 - **Export to PDF**: the note on A4 pages as it reads, saved beside it. In the note's menu and the Jetty's actions.
-- **Optional citation exports**: in a note the [AGLC4](./aglc4) or [Bluebook](./bluebook) plugin is on for, export to Word (with real footnotes), HTML or PDF with footnotes and a bibliography; there the plugin's PDF export takes the place of Reedlight's own.
+- **Optional citation exports**: in a note the [AGLC4](./aglc4) or [Bluebook](./bluebook) plugin is on for, export to Word (with real footnotes), HTML or PDF with footnotes and a bibliography; there the plugin's PDF export takes the place of Ragstone's own.
 - **Export as Markdown or HTML…** (in the note's menu) saves a copy into *Exports/*, with comments, properties or names you list removed.
 
 ## Vim

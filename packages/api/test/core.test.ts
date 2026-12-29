@@ -124,60 +124,60 @@ describe('themes', () => {
 		expect(cssProblems('a::after { content: "https://x.y" }')).toEqual(['a web address']);
 	});
 	it('derives accent tokens with readable text on the accent', () => {
-		expect(accentVars('#ffffff')?.['rl-on-accent']).toBe('#0b1018');
-		expect(accentVars('#1b55d6')?.['rl-on-accent']).toBe('#ffffff');
-		expect(accentVars('#f80')?.['rl-blue-rgb']).toBe('255, 136, 0');
+		expect(accentVars('#ffffff')?.['rs-on-accent']).toBe('#0b1018');
+		expect(accentVars('#1b55d6')?.['rs-on-accent']).toBe('#ffffff');
+		expect(accentVars('#f80')?.['rs-blue-rgb']).toBe('255, 136, 0');
 		expect(accentVars('not a colour')).toBeNull();
 	});
 	it('gives light mode\'s dark Jetty and dialogs the same accent, made readable there', () => {
 		const surface = parseHex('#13252c')!;
 		// Already clear on the dark chrome: kept exactly.
-		expect(darkChromeAccentVars('#2dd4bf')?.['rl-blue-fill']).toBe('#2dd4bf');
+		expect(darkChromeAccentVars('#2dd4bf')?.['rs-blue-fill']).toBe('#2dd4bf');
 		// A dark accent (good on white) is lightened until it stands out: 3:1 for fills, 4.5:1 for text.
 		const navy = darkChromeAccentVars('#1b2a6b')!;
-		expect(contrastRatio(parseHex(navy['rl-blue-fill']!)!, surface)).toBeGreaterThanOrEqual(3);
-		expect(contrastRatio(parseHex(navy['rl-blue-text']!)!, surface)).toBeGreaterThanOrEqual(4.5);
-		expect(navy['interactive-accent']).toBe(navy['rl-blue-fill']);
+		expect(contrastRatio(parseHex(navy['rs-blue-fill']!)!, surface)).toBeGreaterThanOrEqual(3);
+		expect(contrastRatio(parseHex(navy['rs-blue-text']!)!, surface)).toBeGreaterThanOrEqual(4.5);
+		expect(navy['interactive-accent']).toBe(navy['rs-blue-fill']);
 		expect(darkChromeAccentVars('nope')).toBeNull();
 	});
 	it('has complete palettes', () => {
-		expect(BUILTIN_PALETTES).toHaveLength(23);
+		expect(BUILTIN_PALETTES).toHaveLength(25);
 		// Optional: heading colours (without them, the accent, magenta, violet, orange, green and teal), a blue for
 		// plugins apart from the accent (without it, the accent), a chrome colour of its own (without it, worked out), a header colour (without it, the chrome), a note title colour (without it, the text's), and a Jetty button's colours, and bold and italic colours (without them, orange and green).
-		const tokens = (vars: Record<string, string>) => Object.keys(vars).filter((k) => !/^(?:h[1-6]-color|color-blue(?:-rgb)?|rl-chrome|rl-header|rl-title|rl-jetty-button(?:-fg|-line|-hover|-key|-key-rgb)?|rl-strong|rl-em)$/.test(k)).sort();
+		const tokens = (vars: Record<string, string>) => Object.keys(vars).filter((k) => !/^(?:h[1-6]-color|color-blue(?:-rgb)?|rs-chrome|rs-header|rs-title|rs-jetty-button(?:-fg|-line|-hover|-key|-key-rgb)?|rs-strong|rs-em)$/.test(k)).sort();
 		const keys = tokens(BUILTIN_PALETTES[0]!.vars);
 		for (const p of BUILTIN_PALETTES) expect(tokens(p.vars)).toEqual(keys);
-		expect(BUILTIN_PALETTES.filter((p) => p.mode === 'dark')).toHaveLength(12);
+		expect(BUILTIN_PALETTES.filter((p) => p.mode === 'dark')).toHaveLength(13);
 	});
 
-	it('a palette\'s own chrome (Reedlight\'s timber Jetty) is readable and has firm lines', async () => {
+	it('a palette\'s own chrome (Ragstone\'s timber Jetty) is readable and has firm lines', async () => {
 		const { contrastRatio, parseHex } = await import('../src/themes/contrast');
 		const withChrome = BUILTIN_PALETTES.filter((p) => p.chrome);
-		expect(withChrome.map((p) => p.id)).toEqual(['reedlight-night', 'reedlight-day', 'reedlight-young']);
+		expect(withChrome.map((p) => p.id)).toEqual(['reeds-night', 'reeds-day', 'reeds-young']);
 		for (const p of withChrome) {
 			const c = (k: string) => parseHex(p.chrome![k]!)!;
 			const ratio = (a: string, b: string) => contrastRatio(c(a), c(b));
 			// Gold on the timber, at least 4.5:1.
-			expect(ratio('rl-blue', 'rl-bg')).toBeGreaterThanOrEqual(4.5);
-			for (const surface of ['rl-bg', 'rl-bg-alt', 'rl-chrome']) {
-				expect(ratio('rl-fg', surface)).toBeGreaterThanOrEqual(7);
-				expect(ratio('rl-text-muted', surface)).toBeGreaterThanOrEqual(6);
-				expect(ratio('rl-text-faint', surface)).toBeGreaterThanOrEqual(4.5);
+			expect(ratio('rs-blue', 'rs-bg')).toBeGreaterThanOrEqual(4.5);
+			for (const surface of ['rs-bg', 'rs-bg-alt', 'rs-chrome']) {
+				expect(ratio('rs-fg', surface)).toBeGreaterThanOrEqual(7);
+				expect(ratio('rs-text-muted', surface)).toBeGreaterThanOrEqual(6);
+				expect(ratio('rs-text-faint', surface)).toBeGreaterThanOrEqual(4.5);
 			}
-			expect(ratio('rl-line', 'rl-bg')).toBeGreaterThanOrEqual(3);
-			expect(p.chrome!['text-normal']).toBe(p.chrome!['rl-fg']);
+			expect(ratio('rs-line', 'rs-bg')).toBeGreaterThanOrEqual(3);
+			expect(p.chrome!['text-normal']).toBe(p.chrome!['rs-fg']);
 		}
 		// A palette's note title colour: as readable as body text on the note.
-		for (const p of BUILTIN_PALETTES.filter((q) => q.vars['rl-title'])) {
-			expect(contrastRatio(parseHex(p.vars['rl-title']!)!, parseHex(p.vars['rl-bg']!)!), p.id).toBeGreaterThanOrEqual(7);
+		for (const p of BUILTIN_PALETTES.filter((q) => q.vars['rs-title'])) {
+			expect(contrastRatio(parseHex(p.vars['rs-title']!)!, parseHex(p.vars['rs-bg']!)!), p.id).toBeGreaterThanOrEqual(7);
 		}
 		// A palette's Jetty button: its text and key readable on it.
-		for (const p of BUILTIN_PALETTES.filter((q) => q.vars['rl-jetty-button'])) {
+		for (const p of BUILTIN_PALETTES.filter((q) => q.vars['rs-jetty-button'])) {
 			const v = (k: string) => parseHex(p.vars[k]!)!;
-			expect(contrastRatio(v('rl-jetty-button-fg'), v('rl-jetty-button')), p.id).toBeGreaterThanOrEqual(7);
-			expect(contrastRatio(v('rl-jetty-button-key'), v('rl-jetty-button')), p.id).toBeGreaterThanOrEqual(4.5);
-			expect(contrastRatio(v('rl-jetty-button-fg'), v('rl-jetty-button-hover')), p.id).toBeGreaterThanOrEqual(7);
-			expect(contrastRatio(v('rl-jetty-button-key'), v('rl-jetty-button-hover')), p.id).toBeGreaterThanOrEqual(4.5);
+			expect(contrastRatio(v('rs-jetty-button-fg'), v('rs-jetty-button')), p.id).toBeGreaterThanOrEqual(7);
+			expect(contrastRatio(v('rs-jetty-button-key'), v('rs-jetty-button')), p.id).toBeGreaterThanOrEqual(4.5);
+			expect(contrastRatio(v('rs-jetty-button-fg'), v('rs-jetty-button-hover')), p.id).toBeGreaterThanOrEqual(7);
+			expect(contrastRatio(v('rs-jetty-button-key'), v('rs-jetty-button-hover')), p.id).toBeGreaterThanOrEqual(4.5);
 		}
 	});
 
@@ -186,9 +186,9 @@ describe('themes', () => {
 		for (const p of BUILTIN_PALETTES) {
 			const own = Object.entries(p.vars).filter(([k]) => /^h[1-6]-color$/.test(k)).map(([, v]) => v);
 			if (!own.length) continue;
-			const bg = parseHex(p.vars['rl-bg']!)!;
+			const bg = parseHex(p.vars['rs-bg']!)!;
 			for (const c of own) expect(contrastRatio(parseHex(c)!, bg), `${p.id} ${c}`).toBeGreaterThanOrEqual(4.5);
-			expect(new Set([...own, p.vars['rl-blue-text']]).size, p.id).toBe(own.length + 1);
+			expect(new Set([...own, p.vars['rs-blue-text']]).size, p.id).toBe(own.length + 1);
 		}
 	});
 });
@@ -208,7 +208,7 @@ describe('contrast', () => {
 		for (const p of BUILTIN_PALETTES) expect(check(finishPalette(p.vars)), p.id).toEqual([]);
 	});
 	it('leaves the Crisp and Plain palettes as designed', () => {
-		for (const id of ['crisp-dark', 'crisp-light', 'plain-dark', 'plain-light']) {
+		for (const id of ['crisp-dark', 'crisp-light', 'plain-dark', 'plain-light', 'ragstone-dark', 'ragstone-light']) {
 			const p = BUILTIN_PALETTES.find((q) => q.id === id)!;
 			expect(contrastFixes({ ...p.vars, ...surfaceVars(p.vars) }), id).toEqual({});
 		}
@@ -220,9 +220,9 @@ describe('contrast', () => {
 	it('gives every palette the same structure: chrome a clear step from the note, lines at 3:1', () => {
 		for (const p of BUILTIN_PALETTES) {
 			const v = finishPalette(p.vars);
-			const [bg, chrome, line] = ['rl-bg', 'rl-chrome', 'rl-line'].map((t) => parseHex(resolveToken(v, t) ?? '')!);
-			// Plain Light's chrome is all but white (the owner's choice): set apart from the note by its lines.
-			if (p.id !== 'plain-light') expect(Math.abs(lightness(chrome!) - lightness(bg!)), p.id).toBeGreaterThanOrEqual(CHROME_STEP - 0.01);
+			const [bg, chrome, line] = ['rs-bg', 'rs-chrome', 'rs-line'].map((t) => parseHex(resolveToken(v, t) ?? '')!);
+			// Ragstone's stone and Plain Light's near white are close to the note (the owner's choice): set apart from the note by its lines.
+			if (!['plain-light', 'ragstone-light', 'ragstone-dark'].includes(p.id)) expect(Math.abs(lightness(chrome!) - lightness(bg!)), p.id).toBeGreaterThanOrEqual(CHROME_STEP - 0.01);
 			else expect(Math.abs(lightness(chrome!) - lightness(bg!)), p.id).toBeGreaterThan(0);
 			expect(contrastRatio(line!, bg!), p.id).toBeGreaterThanOrEqual(LINE_CONTRAST - 0.01);
 			// Raised in a dark palette, set back in a light one.
@@ -262,8 +262,8 @@ describe('contrast', () => {
 		// Dark mode's light Jetty and popups: the same surfaces, with the shared variables worked out again there.
 		const light = `body.theme-dark.light-chrome-in-dark :is(${CHROME_SURFACES.join(', ')})`;
 		expect(jetty).toContain(light);
-		expect(styles('tokens.css')).toContain(`body.theme-dark, body.theme-light,\n${light} {\n\t--background-primary: var(--rl-bg);`);
-		const tints = /\n([^{}\n]*) \{\n\t--rl-blue-wash:/.exec(styles('tokens.css'))![1]!.split(', ');
+		expect(styles('tokens.css')).toContain(`body.theme-dark, body.theme-light,\n${light} {\n\t--background-primary: var(--rs-bg);`);
+		const tints = /\n([^{}\n]*) \{\n\t--rs-blue-wash:/.exec(styles('tokens.css'))![1]!.split(', ');
 		for (const s of CHROME_SURFACES) expect(tints, s).toContain(s);
 	});
 });

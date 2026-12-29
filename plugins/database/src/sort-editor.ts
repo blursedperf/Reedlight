@@ -1,5 +1,5 @@
 /** A database's Sort button and its sorts' rows: by what, which way, in what order. */
-import { setIcon } from '@reedlight/api';
+import { setIcon } from '@ragstone/api';
 import { type Sort, propertyId, propertyName, withSorts } from './base';
 import type { BodyContext } from './body-context';
 import { closePopovers, popover } from './popover';

@@ -1,5 +1,5 @@
 /**
- * Bluebook Citations (21st ed.) built-in plugin for Reedlight.
+ * Bluebook Citations (21st ed.) built-in plugin for Ragstone.
  * Supports both Whitepages (law review / academic) and Bluepages (practitioner briefs & memos),
  * live citation checking & auto-fixing, Table of Authorities,
  * US Letter / A4 paginated preview, Word (.docx) / HTML / PDF export, and Word (.docx) import.
@@ -8,7 +8,7 @@ import type { EditorView } from '@codemirror/view';
 import {
 	type App, type Editor, MarkdownView, Notice, Plugin, SuggestModal, TFile,
 	type WorkspaceLeaf, ask, expandEmbeds, exportedNotice, normalizePath, pagePicture, setIcon,
-} from '@reedlight/api';
+} from '@ragstone/api';
 import { withTableOfAuthorities } from './bluebook/authorities';
 import { analyseDocument, fixAll } from './bluebook/document';
 import type { Issue } from './bluebook/types';
@@ -121,7 +121,7 @@ export default class BluebookPlugin extends Plugin {
 		this.registerEvent(this.app.metadataCache.on('changed', (file) => { if (file === this.app.workspace.getActiveFile()) this.updatePreviewButton(); }));
 		this.app.workspace.onLayoutReady(() => this.updatePreviewButton());
 
-		// Commands, named as AGLC4's. Footnotes are added from the Cite plank (Insert footnote); this one is empty, for
+		// Commands, named as AGLC4's. Footnotes are added from the Cite slab (Insert footnote); this one is empty, for
 		// a footnote you write yourself.
 		this.addCommand({
 			id: 'insert-blank-footnote',
@@ -242,7 +242,7 @@ export default class BluebookPlugin extends Plugin {
 		});
 
 		// File context menu actions
-		// A Bluebook note's exports, as AGLC4's: its PDF export stands in for Reedlight's own.
+		// A Bluebook note's exports, as AGLC4's: its PDF export stands in for Ragstone's own.
 		this.registerPdfExport((file) => this.enabledFor(file));
 		this.registerEvent(this.app.workspace.on('editor-menu', (menu, _editor, view) => {
 			const file = view?.file ?? null;
@@ -573,8 +573,8 @@ export default class BluebookPlugin extends Plugin {
 			if (stat && (stat.mtime !== prev.mtime || stat.size !== prev.size)) {
 				return new Promise((resolve) => {
 					ask(this.app, {
-						title: 'Word file was edited outside Reedlight',
-						message: `“${file.basename}.docx” has changed since Reedlight last exported it. Save as a new file to keep those edits, or replace it?`,
+						title: 'Word file was edited outside Ragstone',
+						message: `“${file.basename}.docx” has changed since Ragstone last exported it. Save as a new file to keep those edits, or replace it?`,
 						choices: [
 							{ text: 'Replace', danger: true, run: async () => resolve(await writeOut(defaultPath)) },
 							{ text: 'Save as new file', run: async () => resolve(await writeOut(await this.uniqueExportPath(dir, file.basename, 'docx'))) },

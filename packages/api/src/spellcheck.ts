@@ -13,8 +13,8 @@ import { Events } from './events';
 import { LEGAL_WORDS } from './legal-words';
 import { findAuthorities } from './authorities';
 
-/** Reedlight's own words and the names of keys, which notes about Reedlight use: never marked as misspelt. */
-export const APP_WORDS = ['Reedlight', 'trove', 'troves', 'Ctrl', 'Cmd', 'Esc', 'Alt'];
+/** Ragstone's own words and the names of keys, which notes about Ragstone use: never marked as misspelt. */
+export const APP_WORDS = ['Ragstone', 'trove', 'troves', 'Ctrl', 'Cmd', 'Esc', 'Alt'];
 
 export const SPELL_LANGUAGES: Record<string, string> = {
 	'en-AU': 'English (Australia)',
@@ -138,7 +138,7 @@ export class Spellchecker extends Events {
 		this.refreshEditors();
 	}
 
-	/** Leave a word alone until Reedlight restarts. */
+	/** Leave a word alone until Ragstone restarts. */
 	ignore(word: string): void {
 		this.ignored.add(word);
 		this.refreshEditors();

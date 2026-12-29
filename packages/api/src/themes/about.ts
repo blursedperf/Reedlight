@@ -4,13 +4,15 @@ import type { Palette } from './palettes';
 const DOOM = 'From the DoomEsque theme.';
 
 const ABOUT: Record<string, string> = {
-	'plain-dark': 'Reedlight\'s own, the default: very dark grey with light text at high contrast and a green accent.',
-	'plain-light': 'Reedlight\'s own, the default: white with dark text at high contrast, very light chrome and a green accent.',
-	'reedlight-night': 'Reedlight\'s own: deep blue water by night, with a timber Jetty.',
-	'reedlight-day': 'Reedlight\'s own: white notes among fresh green reeds, with a rich walnut Jetty and sharp gold.',
-	'reedlight-young': 'Reedlight\'s own: light blue water by day, with a new timber Jetty (Reedlight Day until 2.4).',
-	'crisp-dark': 'Reedlight\'s own: quiet greys with a hint of teal.',
-	'crisp-light': 'Reedlight\'s own: quiet greys with a hint of teal.',
+	'ragstone-dark': 'Ragstone\'s own, the default: dark slate with pale stone text and a light moss accent.',
+	'ragstone-light': 'Ragstone\'s own, the default: pale limestone with soft black text and a moss green accent.',
+	'plain-dark': 'Ragstone\'s own: very dark grey with light text at high contrast and a green accent.',
+	'plain-light': 'Ragstone\'s own: white with dark text at high contrast, very light chrome and a green accent.',
+	'reeds-night': 'Deep blue water by night, with a timber Jetty.',
+	'reeds-day': 'White notes among fresh green reeds, with a rich walnut Jetty and sharp gold.',
+	'reeds-young': 'Light blue water by day, with a new timber Jetty (Reeds Day until 2.4).',
+	'crisp-dark': 'Ragstone\'s own: quiet greys with a hint of teal.',
+	'crisp-light': 'Ragstone\'s own: quiet greys with a hint of teal.',
 	one: 'After Doom One, from Doom Emacs.',
 	'one-light': 'After Doom One Light, from Doom Emacs.',
 	vibrant: 'After Doom Vibrant, from Doom Emacs.',

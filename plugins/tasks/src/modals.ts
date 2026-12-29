@@ -1,4 +1,4 @@
-import { App, Modal, Setting, SuggestModal, setIcon } from "@reedlight/api";
+import { App, Modal, Setting, SuggestModal, setIcon } from "@ragstone/api";
 import { PRIORITY_NAMES, Priority } from "./task";
 
 const PRIORITY_OPTIONS: Record<string, string> = Object.fromEntries(

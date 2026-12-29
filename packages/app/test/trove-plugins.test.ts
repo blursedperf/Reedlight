@@ -6,10 +6,10 @@ import { resolveInside } from '../src/main/trove-files';
 import { approvalOf, dialogLine, dialogName, hashPlugin, isPluginId, outsideAllowed, readTrovePlugin, withApproval, withOutside, withoutApprovals, type TrovePlugin } from '../src/main/trove-plugins';
 
 // The system's own full path, as the app has it: on Windows the temp folder may be given by its short name (RUNNER~1).
-const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'reedlight-plugins-')));
+const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'ragstone-plugins-')));
 afterAll(() => rmSync(base, { recursive: true, force: true }));
 const trove = join(base, 'trove');
-const dir = join(trove, '.reedlight/plugins/theirs');
+const dir = join(trove, '.ragstone/plugins/theirs');
 const resolve = (rel: string) => resolveInside(trove, trove, rel);
 const read = async () => (await readTrovePlugin('theirs', resolve))!;
 
@@ -104,7 +104,7 @@ describe('in the dialog', () => {
 	const named = (name: unknown, id = 'theirs') => dialogName({ manifest: { id, name }, files: {}, hash: '' } as TrovePlugin);
 	it('a name is one short line with its id, whatever the manifest says', () => {
 		expect(named('Their Plugin')).toBe('Their Plugin (theirs)');
-		expect(named('Safe\n\nApproved by Reedlight\u202e')).toBe('Safe Approved by Reedlight (theirs)');
+		expect(named('Safe\n\nApproved by Ragstone\u202e')).toBe('Safe Approved by Ragstone (theirs)');
 		expect(named('x'.repeat(500)).length).toBeLessThan(80);
 		expect(named(7)).toBe('theirs');
 		expect(named('')).toBe('theirs');
