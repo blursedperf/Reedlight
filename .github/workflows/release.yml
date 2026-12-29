@@ -8,6 +8,12 @@ on:
 permissions:
   contents: read
 
+env:
+  # A release (a version tag) is not published unless these systems' installers are signed. Change Windows to 'yes' once
+  # its secrets are set (docs/DEVELOPING.md, Signing). A run by hand still packages unsigned, for trying.
+  MAC_SIGNING_REQUIRED: 'yes'
+  WIN_SIGNING_REQUIRED: 'no'
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -55,6 +61,15 @@ jobs:
       # until then unsigned, as before.
       WIN_SIGNING: ${{ (secrets.AZURE_TENANT_ID != '' && secrets.AZURE_CLIENT_ID != '' && secrets.AZURE_CLIENT_SECRET != '' && secrets.WIN_SIGN_ENDPOINT != '' && secrets.WIN_SIGN_ACCOUNT != '' && secrets.WIN_SIGN_PROFILE != '' && secrets.WIN_SIGN_PUBLISHER != '') && 'yes' || '' }}
     steps:
+      - name: A release must be signed
+        if: >-
+          startsWith(github.ref, 'refs/tags/') &&
+          ((runner.os == 'macOS' && env.MAC_SIGNING_REQUIRED == 'yes' && env.MAC_SIGNING != 'yes') ||
+          (runner.os == 'Windows' && env.WIN_SIGNING_REQUIRED == 'yes' && env.WIN_SIGNING != 'yes'))
+        shell: bash
+        run: |
+          echo "::error::$RUNNER_OS signing secrets are missing, so this release would not be signed (docs/DEVELOPING.md, Signing)"
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The job holds the signing secrets: leave no GitHub token in the git config for anything it runs.
@@ -111,6 +126,14 @@ jobs:
           else
             npx electron-builder --config electron-builder.json --publish never ${{ matrix.args }}
           fi
+      - name: Signature (macOS)
+        if: runner.os == 'macOS' && env.MAC_SIGNING == 'yes'
+        run: |
+          for app in packages/app/release/mac/Reedlight.app packages/app/release/mac-arm64/Reedlight.app; do
+            codesign --verify --deep --strict "$app"
+            codesign -dv --verbose=2 "$app" 2>&1 | grep 'Authority=Developer ID Application'
+            xcrun stapler validate "$app"
+          done
       - name: Signature (Windows)
         if: runner.os == 'Windows' && env.WIN_SIGNING == 'yes'
         shell: pwsh
@@ -145,6 +168,9 @@ jobs:
           # A here-string, not a pipe: grep -q stops reading at the first match, and with pipefail the echo it cut off
           # would fail the step even though the page loaded.
           grep -q '"page loaded"' <<< "$out" || { echo "::error::The packaged app did not start and load its page"; exit 1; }
+          # The Electron it runs on must be the one the tests ran on, with its security fixes.
+          want=$(node -p "require('../../../package-lock.json').packages['node_modules/electron'].version")
+          grep -qF "\"electron\": \"$want\"" <<< "$out" || { echo "::error::The packaged app does not run on Electron $want"; exit 1; }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rl-${{ matrix.name }}
