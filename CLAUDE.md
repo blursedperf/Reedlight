@@ -8,9 +8,9 @@ The app and its slabs had other names until 2026-12-29 (`docs/names.md`).
 
 A local-first, offline Markdown notes app for law students: a folder of plain `.md` files (a *trove*), a CodeMirror 6 editor with live preview, the **Jetty** (a keyboard-first tray of search and slabs), tiling
 panes, and a plugin API shaped like Obsidian's. GitHub: **blursedperf/ragstone**; the website is
-**blursedperf.github.io/ragstone** (its base path follows the repo's name, from `GITHUB_REPOSITORY`). **Not done yet (2026-12-29):** the
-repo and the local folder still have the old name, and blursedperf/ragstone is the owner's older Swift app
-until they rename both. Default branch: **`master`**. History is kept linear.
+**blursedperf.github.io/ragstone** (its base path follows the repo's name, from `GITHUB_REPOSITORY`). The repo was
+renamed on 2026-12-29 (the owner's older Swift app is now blursedperf/ragstone-old-old); the local folder still has the
+old name. Default branch: **`master`**. History is kept linear.
 
 Read `PLAN.md` for the design and its *Offline guarantees*; read **`docs/mobile/PLAN.md`** before any iOS work.
 
