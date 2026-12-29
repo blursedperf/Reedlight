@@ -267,7 +267,8 @@ export async function aglc4Checks(app: App, check: CheckFn, notices: string[]): 
 		if (pages.scrollTop !== 0) problems.push(`the pages moved to ${pages.scrollTop} without a hand on the note`);
 		wheel(note);
 		note.scrollTop = 700;
-		if (!await until(() => pages.scrollTop > 100, 1000)) problems.push(`the pages stayed at ${pages.scrollTop}`);
+		// How far depends on how the computer's fonts wrap the lines (96 on Windows); below, it goes back 40.
+		if (!await until(() => pages.scrollTop > 40, 1000)) problems.push(`the pages stayed at ${pages.scrollTop}`);
 		const first = pages.scrollTop;
 		await sleep(400);
 		if (Math.abs(note.scrollTop - 700) > 1) problems.push(`the note was moved back to ${note.scrollTop}`);
