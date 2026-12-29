@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { noteSource, paragraphSource, plainWords, previewTarget } from '../src/layout/sync';
+import { between, noteSource, paragraphSource, paragraphSources, plainWords, previewTarget } from '../src/layout/sync';
 
 const NOTE = [
 	'# Title',
@@ -47,5 +47,20 @@ describe('page preview and note in step', () => {
 		expect(paragraphSource(NOTE, 'Title')).toBe(NOTE.indexOf('Title'));
 		expect(paragraphSource(NOTE, 'Ibid 29.')).toBeNull();
 		expect(paragraphSource(NOTE, 'Nowhere in the note')).toBeNull();
+	});
+});
+
+describe('scrolling the pages and the note together', () => {
+	it('matches paragraphs in order, so words used twice go to each in turn', () => {
+		const text = 'Same words here.\n\nSomething else.\n\nSame words here.\n\n[^1]: Same words here.\n';
+		expect(paragraphSources(text, ['Same words here.', 'Not in the note', 'Something else.', 'Same words here.'])).toEqual([0, null, 18, 35]);
+	});
+
+	it('keeps to the same place between two paragraphs, and stops at the last', () => {
+		const anchors = [{ offset: 0, y: 100 }, { offset: 200, y: 500 }];
+		expect(between(anchors, 'offset', 'y', 100)).toBe(300);
+		expect(between(anchors, 'y', 'offset', 300)).toBe(100);
+		expect(between(anchors, 'offset', 'y', 900)).toBe(500);
+		expect(between([], 'offset', 'y', 5)).toBeNull();
 	});
 });

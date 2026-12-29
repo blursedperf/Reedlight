@@ -280,3 +280,19 @@ describe('AGLC4 heading hierarchy', () => {
 		expect(r.numberedHeadings).toBe(2);
 	});
 });
+
+/** A Word document of plain paragraphs. */
+const plainWord = (...paras: string[]) => importDocx(zipSync({
+	'word/document.xml': strToU8(`<w:document xmlns:w="w"><w:body>${paras.map((p) => `<w:p><w:r><w:t xml:space="preserve">${p}</w:t></w:r></w:p>`).join('')}</w:body></w:document>`),
+})).markdown;
+
+describe('Word text that looks like Markdown', () => {
+	it('does not become a footnote, a link to a note, a heading, a rule or a list', () => {
+		expect(plainWord('x^[a note] y')).toBe('x^\\[a note] y\n');
+		expect(plainWord('see [[Other]] here')).toBe('see [\\[Other]] here\n');
+		expect(plainWord('#', 'after')).toBe('\\#\n\nafter\n');
+		expect(plainWord('---', '+', '1.', '2) two')).toBe('\\---\n\n\\+\n\n1\\.\n\n2\\) two\n');
+		// Citations stay readable.
+		expect(plainWord('See [2020] HCA 3, [81].')).toBe('See [2020] HCA 3, [81].\n');
+	});
+});

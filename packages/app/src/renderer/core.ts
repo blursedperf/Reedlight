@@ -108,6 +108,8 @@ class FilesTab extends SettingTab {
 		new Setting(el).setName('Files and links').setHeading();
 		new Setting(el).setName('Open notes from the Jetty in a new tab').setDesc('A note chosen in the Jetty opens in a new tab (or the tab already showing it), so the note you were in stays where it is. Off: it replaces the note in the tab in use. Back (Alt+←, ⌘[ on a Mac) returns to what a tab showed before either way.')
 			.addToggle((t) => t.setValue(c.jettyNewTab !== false).onChange((v) => { void this.app.setConfig('jettyNewTab', v); }));
+		new Setting(el).setName('Open links in a new tab').setDesc('A note opened from a link opens in a new tab (or the tab already showing it), so the note you were reading stays where it is. Off: it replaces the note with the link. On a phone, links always open in the same tab, and Back returns.')
+			.addToggle((t) => t.setValue(c.linksNewTab !== false).onChange((v) => { void this.app.setConfig('linksNewTab', v); }));
 		new Setting(el).setName('Tab strip in looseleaf tabs').setDesc('With a pane\'s tabs side by side (Toggle looseleaf tabs), keep the tab strip above the pages, a tab for each: click one to slide its page into view. Off: the pages\' spines are their tabs.')
 			.addToggle((t) => t.setValue(c.looseleafTabStrip === true).onChange((v) => { void this.app.setConfig('looseleafTabStrip', v); }));
 		new Setting(el).setName('Default location for new notes')

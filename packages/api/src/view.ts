@@ -210,7 +210,13 @@ export class EmptyView extends ItemView {
 			b.addEventListener('keydown', (e) => this.actionKeys(e, b));
 			this.buttons.push(b);
 		};
+		// What a plugin adds is offered while it is on.
+		const offered = (label: string, icon: string, command: string) => { if (this.app.commands.findCommand(command)) action(label, icon, command); };
 		action('New note', 'file-plus', 'app:new-note');
+		offered('New database', 'table-2', 'database:new');
+		offered('Today', 'file-text', 'daily-planner:open-today');
+		offered('Planner', 'calendar-days', 'daily-planner:open-planner');
+		offered('Tasks', 'list-checks', 'tasks:open-tab');
 		action('Go to file', 'search', 'app:quick-switcher');
 		action('Open the Jetty', 'chevron-up', 'app:jetty');
 		action('Close', 'x', 'app:close-tab');

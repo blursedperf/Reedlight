@@ -407,6 +407,47 @@ export function tidyFootnotes(text: string, opts: TidyOptions): TidyResult {
 	return { text: out, changed: out !== text, relabelled };
 }
 
+export interface AddOptions extends TidyOptions {
+	/** Keep "(n N)" pointing at the same footnotes. */
+	syncCrossRefs: boolean;
+}
+
+/** Why a footnote was not added: the caret is in a footnote already, or a %% comment is not closed. */
+export type NotAdded = 'in-footnote' | 'open-comment';
+
+/**
+ * `text` with a new, empty footnote whose number goes at `at` (after the punctuation there), and the label it was
+ * given. Nothing is added where it would spoil another footnote or could not be found again.
+ */
+export function addFootnote(text: string, at: number, opts: AddOptions): { text: string; label: string } | NotAdded {
+	// AGLC4 r 1.1.2: the footnote number follows punctuation.
+	while (at > 0 && /[ \t]/.test(text[at - 1]!)) at--;
+	while (at < text.length && /[.,;:!?’”'"]/.test(text[at]!)) at++;
+
+	const scan = scanFootnotes(text);
+	if ([...scan.defs, ...scan.inlines].some((d) => at >= d.from && at <= d.to && !(scan.inlines.includes(d as InlineFootnote) && (at === d.from || at === d.to)))) return 'in-footnote';
+	const used = new Set([...scan.defs.map((d) => d.label), ...scan.refs.map((r) => r.label)]);
+	let temp: string;
+	if (opts.renumber) {
+		temp = 'aglc-new';
+		while (used.has(temp)) temp += '-';
+	} else {
+		let n = 1;
+		while (used.has(String(n))) n++;
+		temp = String(n);
+	}
+	let next = `${text.slice(0, at)}[^${temp}]${text.slice(at)}`;
+	next = `${next.replace(/\s+$/, '')}\n\n[^${temp}]: \n`;
+	const added = scanFootnotes(next);
+	// In code or a comment, or with a comment left open above the end of the note, one half of it is not read; at the
+	// edge of a code block it would open the block, and what is in it would be read.
+	if (added.defs.length !== scan.defs.length + 1 || !added.refs.some((r) => r.label === temp) || !added.defs.some((d) => d.label === temp)) return 'open-comment';
+	if (opts.syncCrossRefs) next = remapCrossReferences(next, footnoteKeys(scan), footnoteKeys(added)).text;
+	const tidy = tidyFootnotes(next, opts);
+	if (tidy.unsafe) return 'open-comment';
+	return { text: tidy.text, label: tidy.relabelled.get(temp) ?? temp };
+}
+
 // ---------------------------------------------------------------------------------------------------------
 // Cross-references
 

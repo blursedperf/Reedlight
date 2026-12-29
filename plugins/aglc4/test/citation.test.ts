@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { analyseFootnote } from '../src/aglc/citation';
+import { lintFootnote } from '../src/aglc/lint';
 
 function kinds(text: string) {
 	return analyseFootnote(text).segments.map((s) => s.kind);
@@ -117,5 +118,17 @@ describe('flags incorrect and incomplete citations', () => {
 	});
 	it('double-quoted article title', () => {
 		expect(rules('Jane Smith, "The Title" (2004) 28 *Melbourne University Law Review* 1.')).toContain('title-quotes');
+	});
+});
+
+describe('fixes take out nothing else', () => {
+	const fixed = (text: string, rule: string) => {
+		const fix = [...analyseFootnote(text).issues, ...lintFootnote(text)].find((i) => i.rule === rule)!.fix!;
+		return text.slice(0, fix.from) + fix.insert + text.slice(fix.to);
+	};
+	it('the comma after “et al.”, and the letter before an ellipsis, stay', () => {
+		expect(fixed('Jane Smith et al., \'The Title\' (2004) 28(1) *Melbourne University Law Review* 1.', 'et-al')).toMatch(/^Jane Smith et al, 'The/);
+		expect(fixed('He said word…and.', 'ellipsis-space')).toBe('He said word …and.');
+		expect(fixed('He said word …and.', 'ellipsis-space')).toBe('He said word … and.');
 	});
 });

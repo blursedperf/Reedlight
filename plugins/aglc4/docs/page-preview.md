@@ -6,6 +6,7 @@ The preview keeps your place:
 
 - **It follows the cursor.** Move the cursor in the note and the paragraph or footnote it is in is marked with a bar in the margin of the page, which scrolls into view if it is out of sight. Write in a footnote and its place at the foot of the page is marked.
 - **Click a page to go there.** Click a paragraph to put the cursor in it in the note, a footnote number in the text to go to that number, or a footnote at the foot of a page to edit it (in the footnote pane, if you write footnotes there).
+- **It scrolls with the note.** Scroll the note or the pages, and the other keeps to the same paragraph. Among the footnotes at the bottom of the note, the pages stay where they are.
 - **It shows only notes AGLC4 works in.** For a note AGLC4 is off for, it says so instead of drawing pages; when the note closes or is deleted, the pages go.
 
 The preview uses the same fonts, sizes, line spacing and heading style as the [Word export](export.md), including a note's [own style](notes.md#a-notes-own-style) and its [bibliography](bibliography.md), and follows Word's rules:

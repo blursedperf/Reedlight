@@ -285,7 +285,7 @@ const author = (optional = false): ElementSpec => ({
 		const etal = /\bet al\./.exec(m.text);
 		if (etal) {
 			const at = m.from + etal.index;
-			out.push(issue(m, 'et-al', 'error', '“et al” takes no full stop.', 'r 4.1', { from: at, to: at + 7, insert: 'et al' }, at, at + 7));
+			out.push(issue(m, 'et-al', 'error', '“et al” takes no full stop.', 'r 4.1', { from: at, to: at + 6, insert: 'et al' }, at, at + 6));
 		}
 		return out;
 	},

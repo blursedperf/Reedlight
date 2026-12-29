@@ -516,6 +516,8 @@ export interface AppConfig {
 	alwaysUpdateLinks: boolean;
 	/** Notes opened from the Jetty go in a new tab (or the tab already showing them), not over the note in use. */
 	jettyNewTab: boolean;
+	/** A note opened from a link goes in a new tab (or the tab already showing it), not over the note with the link. */
+	linksNewTab: boolean;
 	/** Looseleaf tabs keep the tab strip above the pages, a tab for each; off, the spines are the only tabs. */
 	looseleafTabStrip: boolean;
 	vimMode: boolean;
@@ -644,6 +646,7 @@ export const DEFAULT_CONFIG: AppConfig = {
 	attachmentFolder: 'attachments',
 	alwaysUpdateLinks: true,
 	jettyNewTab: true,
+	linksNewTab: true,
 	looseleafTabStrip: false,
 	vimMode: false,
 	livePreview: true,

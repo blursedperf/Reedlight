@@ -16,6 +16,7 @@
  * Only the pane being worked in shows Markdown at its cursor: a note in another pane is fully formatted, wherever
  * its cursor was left. An editor outside the panes (a hover preview) counts as being worked in.
  */
+import { parseCallout } from './callouts';
 import { syntaxTree } from '@codemirror/language';
 import type { SyntaxNode } from '@lezer/common';
 import { type EditorState, type Extension, StateEffect } from '@codemirror/state';
@@ -137,6 +138,18 @@ class CheckboxWidget extends WidgetType {
 	override ignoreEvent(): boolean { return false; }
 }
 
+/** The heading of a callout with no title of its own: its kind. */
+class CalloutNameWidget extends WidgetType {
+	constructor(readonly name: string) { super(); }
+	override eq(o: CalloutNameWidget): boolean { return o.name === this.name; }
+	toDOM(): HTMLElement {
+		const s = document.createElement('span');
+		s.textContent = this.name;
+		return s;
+	}
+	override ignoreEvent(): boolean { return false; }
+}
+
 class RuleWidget extends WidgetType {
 	override eq(): boolean { return true; }
 	toDOM(): HTMLElement {
@@ -245,6 +258,9 @@ function build(view: EditorView, opts: LivePreviewOptions): DecorationSet {
 						if (!touches(parent.from, parent.to)) add(node.from, node.to, hide);
 						break;
 					}
+					case 'Blockquote':
+						callout(node.node);
+						break;
 					case 'QuoteMark': {
 						line(node.from, 'cm-lp-quote');
 						const after = doc.sliceString(node.to, node.to + 1) === ' ' ? 1 : 0;
@@ -344,6 +360,23 @@ function build(view: EditorView, opts: LivePreviewOptions): DecorationSet {
 			add(textFrom, end - 2, Decoration.mark({ class: 'cm-lp-link cm-lp-wikilink', attributes: { 'data-href': target, 'data-kind': 'wiki' } }));
 			add(end - 2, end, hide);
 		}
+	}
+
+	/** A quote that is a callout: its lines in the kind's colour, its first line as a heading. */
+	function callout(quote: SyntaxNode) {
+		const first = doc.lineAt(quote.from);
+		const mark = /^>[ \t]?/.exec(doc.sliceString(quote.from, first.to));
+		if (!mark) return;
+		const at = quote.from + mark[0].length;
+		const found = parseCallout(doc.sliceString(at, first.to));
+		if (!found) return;
+		for (let n = first.number; n <= doc.lineAt(quote.to).number; n++) line(doc.line(n).from, `cm-lp-callout mod-${found.kind}`);
+		line(first.from, 'cm-lp-callout-title');
+		const end = at + found.length;
+		if (touches(at, end)) return;
+		// No title: the kind stands for one.
+		if (doc.sliceString(end, first.to).trim() === '') add(at, end, Decoration.replace({ widget: new CalloutNameWidget(found.name) }));
+		else add(at, end, hide);
 	}
 
 	/**

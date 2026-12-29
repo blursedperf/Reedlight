@@ -42,6 +42,9 @@ export async function previewChecks(app: App, check: CheckFn): Promise<void> {
 		const link = [...document.querySelectorAll<HTMLElement>('.cm-lp-wikilink')].find((e) => e.textContent === 'home');
 		link?.dispatchEvent(new MouseEvent('mousedown', { button: 0, bubbles: true, cancelable: true }));
 		const opened = await until(() => workspace.getActiveFile()?.path === 'Welcome.md', 2000);
+		// It opened in a tab of its own: back to the note.
+		if (workspace.activeLeaf !== view.leaf) { workspace.activeLeaf?.detach(); await sleep(80); }
+		workspace.setActiveLeaf(view.leaf, { focus: true });
 		await workspace.getLeaf(false).openFile(file);
 		await app.setConfig('livePreview', false);
 		await sleep(50);
@@ -51,6 +54,28 @@ export async function previewChecks(app: App, check: CheckFn): Promise<void> {
 		const source = sourceLine === 'Some **bold** and *em* and `code` and ==hi==.';
 		const ok = formatted && ticked && raw && opened && source;
 		return ok || `formatted=${formatted} [h=${JSON.stringify(heading)} i=${JSON.stringify(inline)} l=${JSON.stringify(links)} bullets=${bullets} box=${!!box} q=${quote} hr=${rule}] ticked=${ticked} raw=${raw} [${JSON.stringify(inBold)} ${JSON.stringify(inSome)} ${JSON.stringify(headingRaw)}] opened=${opened} source=${source}`;
+	});
+
+	await check('callouts: a coloured box with a heading in live preview, its marks shown at the cursor, and the same in reading view', async () => {
+		const file = await vault.create('Callouts.md', 'Start\n\n> [!tip] Water early\n> and often\n\n> [!warning]\n> Mind the step\n\n> [2020] HCA 3');
+		await workspace.getLeaf(false).openFile(file);
+		const view = workspace.getActiveViewOfType(MarkdownView)!;
+		const cm = view.editor.cm;
+		const shown = () => [...cm.contentDOM.querySelectorAll<HTMLElement>('.cm-lp-callout')].map((l) => l.innerText.trim()).join('|');
+		const problems: string[] = [];
+		cm.dispatch({ selection: { anchor: 0 } });
+		await sleep(50);
+		if (shown() !== 'Water early|and often|Warning|Mind the step') problems.push(`shown: ${shown()}`);
+		if (cm.contentDOM.querySelectorAll('.cm-lp-callout.mod-tip').length !== 2) problems.push('the tip has not its colour');
+		cm.dispatch({ selection: { anchor: cm.state.doc.line(3).from + 6 } });
+		await sleep(50);
+		if (!shown().startsWith('[!tip] Water early|')) problems.push(`at the cursor: ${shown()}`);
+		await app.commands.executeCommandById('app:toggle-reading');
+		await until(() => !!view.previewEl.querySelector('.callout'), 2000);
+		const read = [...view.previewEl.querySelectorAll<HTMLElement>('.callout-title')].map((t) => t.textContent).join('|');
+		if (read !== 'Water early|Warning') problems.push(`read: ${read}`);
+		await app.commands.executeCommandById('app:toggle-reading');
+		return problems.length === 0 || problems.join('; ');
 	});
 
 	await check('live preview: a mark hides once the caret moves away from it and shows when the caret comes next to one of its characters', async () => {
@@ -229,7 +254,7 @@ export async function previewChecks(app: App, check: CheckFn): Promise<void> {
 		const titles = () => [...document.querySelectorAll<HTMLElement>('.menu .menu-item-title')].map((i) => i.textContent ?? '');
 		const close = async () => { document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); document.querySelectorAll('.menu').forEach((m) => m.remove()); await sleep(30); };
 		const problems: string[] = [];
-		const link = document.querySelector<HTMLElement>('.cm-lp-wikilink');
+		const link = cm.contentDOM.querySelector<HTMLElement>('.cm-lp-wikilink');
 		if (!link) problems.push('no link');
 		else {
 			const r = link.getBoundingClientRect();

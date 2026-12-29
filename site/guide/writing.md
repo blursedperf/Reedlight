@@ -20,6 +20,7 @@ Type **`/`** at the start of a line or after a space, a few letters to narrow it
 |---|---|
 | Heading 1–3, lists, task, quote | Turns the line into that, keeping its text |
 | Table | A table, with its first heading selected to type over |
+| Callout | A coloured box with a heading (see below) |
 | Code block, divider | On lines of their own |
 | Link, embed | `[[` or `![[` with name completion |
 | Footnote | A Markdown footnote (or an AGLC4 footnote when the optional [AGLC4](./aglc4) plugin is enabled) |
@@ -30,9 +31,23 @@ It is also a **calculator**: `/12*3.5+4` offers `46` (and the working, `12 × 3.
 powers, percentages (`/15% of 80`), `sqrt`, `round`, `log` and more, and works it out itself: nothing you type is
 run as code.
 
+## Callouts
+
+A quote that starts with a kind in brackets is drawn as a coloured box, headed by its title, or by its kind if it has none:
+
+```markdown
+> [!tip] Water early
+> The ground holds it better before the sun is up.
+```
+
+The kinds are **note**, **tip**, **question**, **warning**, **danger**, **example** and **quote**, written as Obsidian
+writes them, so a note looks the same in both. **/callout** starts one.
+
 ## Links
 
 - Type `[[` and a note's name; add `#` for one of its headings. Enter finishes the link.
+- Click a link to open its note in a new tab, or in the tab already showing it. To have it replace the note you are in,
+  turn off **Open links in a new tab** in Settings › Files and links.
 - Renaming or moving any file updates every link to it.
 - Hold **⌘** (Super on Linux, Ctrl on Windows) with the mouse on a link for a **hover preview** of the note. To have
   it show when the mouse just rests on a link, choose *When the mouse rests on a link* for **Hover preview** in
