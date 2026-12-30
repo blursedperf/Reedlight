@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A new icon**: the # is cut deep into a wall of ragstone, on every device and on the website.
 - **Flat is the default look.** Buttons, text fields and boxes are drawn with lines alone. For the shadows of 3.0, choose
   *Raised* in Settings › Appearance › **Depth**.
 - **The tab list button shows when it is useful**: in a pane with three tabs or more, looseleaf tabs too, whether or not

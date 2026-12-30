@@ -1,9 +1,9 @@
 // Renders the Windows app icon from docs/design/app-icon-source.png (the same carved # as the other icons):
-//   swift scripts/app-icon-windows.swift docs/design/app-icon-source.png packages/app/packaging/icon-win.png 102,102,820 0.5,0.85
+//   swift scripts/app-icon-windows.swift docs/design/app-icon-source.png packages/app/packaging/icon-win.png 201,201,1647
 // Windows shows icons edge to edge (taskbar, Start menu, desktop, at 16 to 256 px), so the macOS-style icon, an 896 px
-// rounded square with a margin and a shadow, looked small there. This one fills the 1024 px canvas, with small
-// rounded corners, and zooms in gently on the carving, a little brighter, so it still reads at 16 to 32 px. An optional third
-// argument "x,y,size" sets the square crop of the source (top-left origin); by default 820 px centred on the mark. An
+// rounded square with a margin and a shadow, looked small there. This one fills the 1024 px canvas with
+// the whole stone, its corners its own, so it still reads at 16 to 32 px. An optional third argument "x,y,size" sets the
+// square crop of the source (top-left origin); by default the whole stone. An
 // optional fourth, "exposure,gamma", brightens it as in scripts/app-icon.swift.
 import Foundation
 import CoreGraphics
@@ -22,7 +22,7 @@ let img: CGImage = {
 	let ctx = CIContext(options: [.workingColorSpace: CGColorSpace(name: CGColorSpace.sRGB)!])
 	return ctx.createCGImage(ci, from: CGRect(x: 0, y: 0, width: raw.width, height: raw.height))!
 }()
-let n = a.count > 3 ? a[3].split(separator: ",").map { Double($0)! } : [102, 102, 820]
+let n = a.count > 3 ? a[3].split(separator: ",").map { Double($0)! } : [201, 201, 1647]
 let crop = img.cropping(to: CGRect(x: n[0], y: n[1], width: n[2], height: n[2]))!
 let cs = CGColorSpace(name: CGColorSpace.sRGB)!
 let d = CGContext(data: nil, width: 1024, height: 1024, bitsPerComponent: 8, bytesPerRow: 0, space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!

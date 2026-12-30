@@ -37,7 +37,7 @@ full-bleed and opaque here (iOS rounds the corners itself; App Store icons must 
 
 ```bash
 swift scripts/app-icon.swift docs/design/app-icon-source.png \
-  packages/ios/Ragstone/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png packages/app/packaging/icon.png 62,62,900
+  packages/ios/Ragstone/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png packages/app/packaging/icon.png 201,201,1647
 ```
 
 Two more images come from the same source, each by its own script (the command is at the top of each):
