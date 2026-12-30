@@ -630,6 +630,14 @@ async function runPhoneShots(app: App): Promise<void> {
 		const r = header.getBoundingClientRect();
 		const press = new LongPress(window, 30);
 		press.start(header, r.left + 20, r.top + 10);
+	const find = document.querySelector<HTMLInputElement>('.workspace-tabs.mod-active .note-find-input');
+	if (find) {
+		const look = (words: string) => { find.value = words; find.dispatchEvent(new Event('input')); };
+		look('native title');
+		await sleep(200);
+		await shot('10-phone-find');
+		look('');
+	}
 		await sleep(400);
 		await shot('06-phone-menu');
 		press.letGo();

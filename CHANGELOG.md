@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Find in this note.** A search field beside Back and Forward finds words in the note you are in, while editing or in
+  reading view. It marks every match and counts them. **⌘F** (Ctrl+F) goes to it, **Enter** and **⇧Enter** move between
+  matches, and **Esc** goes back to the note at the match. Press **⌘F** again for find and replace. Properties are left out.
+
 ## v3.3.0
 
 - **A new icon**: the # is cut deep into a wall of ragstone, on every device and on the website.

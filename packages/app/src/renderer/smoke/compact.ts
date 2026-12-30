@@ -28,6 +28,45 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 		return !shown.length || `tap highlight: ${shown.join(', ')}`;
 	});
 
+	await check('compact layout: the search field in a note is an icon, and takes the line while it is used', async () => {
+		const problems: string[] = [];
+		const real = Object.getOwnPropertyDescriptor(window, 'innerWidth');
+		const width = (w: number) => { Object.defineProperty(window, 'innerWidth', { value: w, configurable: true }); window.dispatchEvent(new Event('resize')); };
+		const note = await vault.create('Find on a phone.md', 'One apple, then another Apple.\n');
+		await workspace.getLeaf(false).openFile(note);
+		const el = workspace.getActiveViewOfType(MarkdownView)!.containerEl;
+		const page = el.closest<HTMLElement>('.workspace-split.mod-root')!;
+		try {
+			width(393);
+			page.style.maxWidth = '393px';
+			await sleep(150);
+			const header = el.querySelector<HTMLElement>('.view-header')!, find = el.querySelector<HTMLElement>('.note-find')!, input = find.querySelector('input')!;
+			const wide = () => find.getBoundingClientRect().width;
+			if (!wide() || wide() > 50) problems.push(`at rest it is ${Math.round(wide())}px wide`);
+			input.focus();
+			input.value = 'apple';
+			input.dispatchEvent(new Event('input', { bubbles: true }));
+			await sleep(100);
+			const box = find.getBoundingClientRect(), head = header.getBoundingClientRect();
+			if (wide() < 200) problems.push(`in use it is ${Math.round(wide())}px wide`);
+			if (box.left < head.left || box.right > head.right) problems.push('it runs out of the header');
+			if (input.getBoundingClientRect().width < 60) problems.push(`${Math.round(input.getBoundingClientRect().width)}px to type in`);
+			for (const a of header.querySelectorAll<HTMLElement>('.view-action')) if (a.offsetParent && a.getBoundingClientRect().left < box.right - 1 && a.getBoundingClientRect().right > box.left + 1) problems.push(`it lies over ${a.getAttribute('aria-label')}`);
+			if (find.querySelector('.note-find-count')?.textContent !== '1 of 2') problems.push(`found ${find.querySelector('.note-find-count')?.textContent}`);
+			find.querySelector<HTMLElement>('[aria-label="Clear the search"]')!.click();
+			if (input.value) problems.push('× did not clear it');
+			input.blur();
+		} finally {
+			page.style.maxWidth = '';
+			if (real) Object.defineProperty(window, 'innerWidth', real); else delete (window as { innerWidth?: number }).innerWidth;
+			window.dispatchEvent(new Event('resize'));
+		}
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		await vault.delete(note);
+		await sleep(80);
+		return !problems.length || problems.join('; ');
+	});
+
 	await check('compact layout: one pane, its tabs behind "Open tabs", no tiling, swipe in from the left to go back', async () => {
 		const problems: string[] = [];
 		const real = Object.getOwnPropertyDescriptor(window, 'innerWidth');

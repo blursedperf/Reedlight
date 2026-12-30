@@ -24,6 +24,7 @@ import { setIcon } from './icons';
 import { Notice } from './ui';
 import { isConflict } from './host';
 import { debounce } from './util';
+import { NoteFind } from './note-find';
 import { FileView, type ViewStateResult } from './view';
 import type { WorkspaceLeaf } from './workspace-leaf';
 
@@ -49,6 +50,16 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 	private loading = false;
 	private renderChild: Component | null = null;
 	private modeButton: HTMLElement;
+	/** The search field beside Back and Forward. */
+	readonly find = new NoteFind(this._navEl, {
+		cm: () => this.editor.cm,
+		reading: () => (this.mode === 'preview' ? this.previewEl : null),
+		focusNote: () => { if (this.mode === 'preview') this.previewEl.focus({ preventScroll: true }); else this.editor.focus(); },
+		focusBefore: () => { this._navEl.querySelectorAll<HTMLElement>(':scope > button')[1]?.focus(); },
+		focusAbove: () => { this.leaf.parent?.focusStrip(this.leaf); },
+	});
+	protected override focusPastNav(): boolean { return this.find.focus(); }
+
 	private readonly saveSoon = debounce(() => { void this.save(); }, 600, true);
 
 	constructor(leaf: WorkspaceLeaf) {
@@ -56,6 +67,9 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 		this.contentEl.addClass('markdown-view');
 		this.sourceEl = this.contentEl.createDiv({ cls: 'markdown-source-view' });
 		this.previewEl = this.contentEl.createDiv({ cls: 'markdown-reading-view markdown-rendered' });
+		// Takes the keyboard back from the search field (NoteFind), so its keys scroll the page.
+		this.previewEl.tabIndex = -1;
+		this._headerEl.addClass('has-find');
 		this.previewEl.hide();
 		const cm = new EditorView({ state: this.makeState(''), parent: this.sourceEl });
 		this.editor = new Editor(cm);
@@ -127,6 +141,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 				};
 			}, (e, embed) => this.showEditorMenu(e, embed.from)),
 			embedArrowKeys,
+			this.find.extension,
 			Prec.highest(keymap.of(app.suggestKeymap())),
 			this.pluginCompartment.of(app.getEditorExtensions()),
 			EditorView.updateListener.of((u) => {
@@ -403,6 +418,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 	}
 
 	override async onOpen(): Promise<void> {
+		this.register(() => this.find.destroy());
 		this.registerEvent(this.app.vault.on('modify', (f: TAbstractFile) => { if (f === this.file) void this.onExternalModify(); }));
 	}
 
@@ -418,6 +434,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 		// afterwards then works). Back, Forward and links to a heading then go to their own place.
 		this.editor.cm.scrollDOM.scrollTop = 0;
 		this.previewEl.scrollTop = 0;
+		this.find.clear();
 		this.editor.cm.setState(this.makeState(text));
 		this.showTitle();
 		this.watchVim();
@@ -555,6 +572,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 		else {
 			// The hidden reading view lets go of what it holds: its players stop and are no longer in use.
 			this.renderChild?.unload();
+			this.find.refresh();
 			this.editor.focus();
 		}
 		this.app.workspace.requestSaveLayout();
@@ -653,6 +671,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 			if (first?.tagName === 'H1' && sameTitle(first.textContent ?? '', this.file.basename)) first.addClass('is-title-heading');
 		}
 		this.previewEl.scrollTop = scroll;
+		this.find.refresh();
 	}
 
 	private onPreviewClick(e: MouseEvent) {

@@ -13,6 +13,18 @@ Enter).
 A note's file name is its title, shown above its text. If the first heading is the same as the title (`# Weekly notes`),
 Ragstone hides the heading so that it is not shown twice. The heading stays in the file.
 
+## Finding words in a note
+
+The search field beside **Back** and **Forward** finds words in the note you are in. Press **⌘F** (Ctrl+F on Windows and
+Linux) to go to it. It marks every match and shows how many there are. It works while you edit and in reading view, and leaves
+out the note's properties. In a narrow pane it is a magnifying glass until you use it.
+
+- **Enter** goes to the next match, and **⇧Enter** to the one before.
+- **Esc** clears the search and goes back to the note, at the match.
+- **⌘F** again opens **find and replace** while you are editing.
+
+To search all your notes, use [the Jetty](./jetty#searching).
+
 ## The / menu
 
 Type **`/`** at the start of a line or after a space. Type a few letters to find what you want, then press Enter.

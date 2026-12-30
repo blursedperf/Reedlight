@@ -30,6 +30,7 @@ Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings i
 | Keys | |
 |---|---|
 | **⌘N** | New note |
+| **⌘F**, and again | Find in this note (**Enter** / **⇧Enter** next / previous match, **Esc** back to the note), then find and replace |
 | **⌘;** | Add a property |
 | **⌥⌘F** (Win+Alt+F on Windows, Super+Alt+F on Linux) | Insert footnote: the Cite plank, at the kinds of source |
 | **/** | The insert menu (at the start of a line or after a space) |

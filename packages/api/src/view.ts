@@ -123,11 +123,15 @@ export abstract class ItemView extends View {
 		return focusTab(this.leaf);
 	}
 
+	/** The keyboard to what comes after Forward (a note's search field). False when there is nothing. */
+	protected focusPastNav(): boolean { return false; }
+
 	/** ← → between Back and Forward; ↑ to the tab; ↓ to the view (a note's title, else its text). */
 	private navKeys(e: KeyboardEvent, b: HTMLButtonElement): void {
 		if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
 		if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
 			e.preventDefault();
+			if (b === this._forwardEl && e.key === 'ArrowRight' && this.focusPastNav()) return;
 			(b === this._backEl ? this._forwardEl : this._backEl).focus();
 		} else if (e.key === 'ArrowUp') {
 			if (focusTab(this.leaf)) e.preventDefault();
