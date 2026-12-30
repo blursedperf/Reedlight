@@ -14,6 +14,7 @@ import { MediaPlayers } from './media';
 import { Positions } from './positions';
 import type { TFile } from './files';
 import { SettingsModal } from './settings-modal';
+import { arrowsEverywhere } from './arrows-everywhere';
 import { Notice, topModal } from './ui';
 import { ask } from './confirm';
 import { Platform } from './util';
@@ -741,7 +742,12 @@ export class App extends Events {
 		const main = containerEl.createDiv({ cls: 'app-container' });
 		this.workspace = new Workspace(this, main.createDiv());
 		this.statusBarEl = main.createDiv({ cls: 'status-bar' });
-		statusBarKeys(this.statusBarEl);
+		statusBarKeys(this.statusBarEl, () => {
+			const leaf = this.workspace.getMostRecentLeaf?.() ?? this.workspace.activeLeaf;
+			if (leaf) this.workspace.setActiveLeaf(leaf, { focus: true });
+			return !!leaf;
+		});
+		arrowsEverywhere(this);
 		this.commands = new Commands(this);
 		this.plugins = new PluginManager(this);
 		this.setting = new SettingsModal(this);
@@ -1020,9 +1026,9 @@ export class App extends Events {
 
 /**
  * The keyboard in the status bar: every clickable item (`mod-clickable`, the app's or a plugin's) is a Tab stop and a
- * button, Enter or Space clicks it (unless it answers them itself), and ← → go from one to the next.
+ * button, Enter or Space clicks it (unless it answers them itself), ← → go from one to the next, and ↑ goes to the notes.
  */
-function statusBarKeys(bar: HTMLElement): void {
+function statusBarKeys(bar: HTMLElement, toNotes: () => boolean): void {
 	const mark = () => {
 		for (const item of bar.querySelectorAll<HTMLElement>('.status-bar-item.mod-clickable')) {
 			if (!item.hasAttribute('tabindex')) item.tabIndex = 0;
@@ -1043,7 +1049,7 @@ function statusBarKeys(bar: HTMLElement): void {
 			const at = items.indexOf(item);
 			const next = items[at + (e.key === 'ArrowRight' ? 1 : -1)];
 			if (next) { e.preventDefault(); next.focus(); }
-		}
+		} else if (e.key === 'ArrowUp' && toNotes()) e.preventDefault();
 	});
 }
 

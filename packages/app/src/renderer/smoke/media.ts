@@ -402,7 +402,8 @@ export async function mediaChecks(app: App, check: CheckFn): Promise<void> {
 		const right = seg.value;
 		const focused = document.activeElement === button('month');
 		key(button('month'), 'ArrowRight');
-		const wrapped = seg.value;
+		// The last is the last: → goes on from it to what is beside the control, not round to the first.
+		const stayed = seg.value;
 		key(button('day'), 'End');
 		button('day').click();
 		const checked = button('day').getAttribute('aria-checked');
@@ -410,8 +411,8 @@ export async function mediaChecks(app: App, check: CheckFn): Promise<void> {
 		const quiet = chosen.length;
 		const last = stops();
 		host.remove();
-		return (first === 'week' && right === 'month' && focused && wrapped === 'day' && checked === 'true' && chosen.join() === 'month,day,month,day' && quiet === 4 && last === 'week')
-			|| `first=${first} right=${right} focused=${focused} wrapped=${wrapped} checked=${checked} chosen=${chosen.join()} quiet=${quiet} last=${last}`;
+		return (first === 'week' && right === 'month' && focused && stayed === 'month' && checked === 'true' && chosen.join() === 'month,day' && quiet === 2 && last === 'week')
+			|| `first=${first} right=${right} focused=${focused} stayed=${stayed} checked=${checked} chosen=${chosen.join()} quiet=${quiet} last=${last}`;
 	});
 
 	await check('PDFs in a note: ![[x.pdf#page=2]] shows its pages from page 2, in live preview and reading view; a click on a page opens it there beside the note', async () => {

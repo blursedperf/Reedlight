@@ -28,6 +28,21 @@ export class WorkspaceLeaf extends Events {
 	 */
 	history: { back: LeafHistoryEntry[]; forward: LeafHistoryEntry[] } = { back: [], forward: [] };
 	private navigating = false;
+	/** The keyboard into the view, past its header. False when nothing in it takes it. */
+	focusBody(): boolean {
+		const view = this.view as ItemView | undefined, was = document.activeElement;
+		if (view && 'focusBody' in view) view.focusBody();
+		return document.activeElement !== was;
+	}
+
+	/** The keyboard up out of the page: to its tab, or, with the tabs down the side, to what is above them (the Jetty). */
+	focusAbove(from: HTMLElement = this.containerEl): boolean {
+		return !!this.parent && (this.parent.leaveTop(from) || this.parent.focusStrip(this));
+	}
+
+	/** The keyboard left out of the page: to its tab, when the tabs run down that side. */
+	focusBeside(): boolean { return !!this.parent?.tabsBeside && this.parent.focusStrip(this); }
+
 	/** The keyboard into this tab from the tab bar above: its header's Back button, else into the view. */
 	focusFromStrip(): void {
 		if (this.workspace.activeLeaf !== this) this.workspace.setActiveLeaf(this, { focus: false });
@@ -89,8 +104,7 @@ export class WorkspaceLeaf extends Events {
 				if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !this.parent) return;
 				// The spines are looseleaf's tabs: ← → along them and on to New tab, ↓ into this page, ↑ to New tab above.
 				if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-					e.preventDefault();
-					this.parent.stepStrip(this.spineEl!, e.key === 'ArrowRight' ? 1 : -1);
+					if (this.parent.stepStrip(this.spineEl!, e.key === 'ArrowRight' ? 1 : -1)) e.preventDefault();
 				} else if (e.key === 'ArrowDown') {
 					e.preventDefault();
 					this.focusFromStrip();
@@ -168,9 +182,8 @@ export class WorkspaceLeaf extends Events {
 					e.preventDefault();
 				}
 			} else if (to && typeof to === 'object' && this.parent) {
-				// Along the tab bar: the tabs, then its buttons (New tab, the tab list), and round again.
-				e.preventDefault();
-				this.parent.stepStrip(this.tabHeaderEl, to.by);
+				// Along the tab bar: the tabs, then its buttons (New tab, the tab list), then what is beside the bar.
+				if (this.parent.stepStrip(this.tabHeaderEl, to.by)) e.preventDefault();
 			}
 		});
 		this.tabHeaderEl.addEventListener('contextmenu', (e) => {

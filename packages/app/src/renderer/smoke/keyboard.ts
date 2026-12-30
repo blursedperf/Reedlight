@@ -65,6 +65,79 @@ export async function keyboardChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('keyboard: the arrows go from every control to one beside it, and never the wrong way or out of sight', async () => {
+		const problems: string[] = [];
+		const vis = (el: HTMLElement) => el.getClientRects().length > 0 && !el.closest('[inert], [hidden], [aria-hidden=true]');
+		const nameOf = (el: Element | null) => !el || el === document.body ? 'nothing' : `${[...el.classList][0] ?? el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 24)}"`;
+		/** Press each arrow on each Tab stop in `root` (three of a kind are enough). */
+		const walk = async (where: string, root: () => ParentNode | null, again?: () => unknown) => {
+			const stops = () => [...root()?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []].filter((el) =>
+				el.tabIndex >= 0 && vis(el) && !el.closest('.cm-editor, .markdown-reading-view') && !el.querySelector('button, input, [tabindex="0"]') && !el.matches('textarea, [role=separator], .jetty-resize, .jetty-pinned-resize'));
+			const kinds = new Map<string, number>();
+			for (let i = 0; i < stops().length && i < 60; i++) {
+				const kind = stops()[i]!.className.replace(/is-\S+/g, '').trim();
+				kinds.set(kind, (kinds.get(kind) ?? 0) + 1);
+				if (kinds.get(kind)! > 3) continue;
+				let moved = false, label = '';
+				for (const k of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) {
+					if (again) { again(); await sleep(20); }
+					const el = stops()[i];
+					if (!el) break;
+					// A drop-down opens its menu with ↑ ↓.
+					if (el instanceof HTMLSelectElement && /Up|Down/.test(k)) continue;
+					// → on a plank's row shows its actions, in the search field.
+					if (k === 'ArrowRight' && el.dataset.jettyActions !== undefined) continue;
+					el.focus({ preventScroll: true });
+					label = nameOf(el);
+					key(el, k);
+					await sleep(4);
+					const to = document.activeElement as HTMLElement;
+					if (to === el) continue;
+					moved = true;
+					if (to === document.body || !vis(to)) { problems.push(`${where}: ${k} from ${label} loses the keyboard`); continue; }
+					// (A folded search field opens over the folder's name it was reached from.)
+					if (!vis(el) || to.closest('.dp-mini-cal-grid, .cm-editor')) continue;
+					// Both as they are now: the move may have scrolled them.
+					const a = el.getBoundingClientRect(), b = to.getBoundingClientRect();
+					if (k === 'ArrowUp' ? b.top > a.top + 4 : k === 'ArrowDown' ? b.bottom < a.bottom - 4 : k === 'ArrowLeft' ? b.left > a.left + 4 : b.right < a.right - 4) problems.push(`${where}: ${k} from ${label} goes back to ${nameOf(to)}`);
+				}
+				if (!moved && stops().length > 1) problems.push(`${where}: no arrow leaves ${label || kind}`);
+			}
+		};
+		const ui = (app as unknown as { jettyUI: { open(o?: { plank?: string }): void; close(hide?: boolean): void } }).jettyUI;
+		const window_ = () => document.querySelector('.workspace')?.parentElement ?? null;
+		const first = workspace.activeLeaf!;
+		await walk('tabs along the top', window_);
+		const second = await workspace.duplicateLeaf(first, 'vertical');
+		await app.setConfig('verticalTabs', true);
+		await sleep(200);
+		await walk('tabs down the side', window_);
+		await app.setConfig('verticalTabs', false);
+		second.detach();
+		await sleep(80);
+		first.parent!.setStacked(true);
+		await sleep(200);
+		await walk('looseleaf', window_);
+		first.parent!.setStacked(false);
+		await sleep(80);
+		for (const side of [true, false]) {
+			await app.setConfig('jettyVerticalTabs', side);
+			const again = () => ui.open({ plank: 'core:trove' });
+			again();
+			await sleep(350);
+			await walk(`the Jetty, planks ${side ? 'down its side' : 'along its top'}`, () => document.querySelector('.jetty'), again);
+			ui.close(true);
+			await sleep(300);
+		}
+		await app.setConfig('jettyVerticalTabs', true);
+		app.setting.open();
+		await sleep(150);
+		await walk('Settings', () => document.querySelector('.modal.mod-settings'));
+		app.setting.close();
+		await sleep(80);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('keyboard: the arrows resize panes and the Jetty; the status bar takes the keyboard', async () => {
 		const problems: string[] = [];
 		// Pane dividers: a narrow window shows one pane at a time.

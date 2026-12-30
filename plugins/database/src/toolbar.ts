@@ -95,15 +95,14 @@ function toolbarKeys(ctx: BodyContext, bar: HTMLElement): void {
 		const i = buttons.indexOf(at);
 		if (i === -1) return;
 		if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-			e.preventDefault();
-			buttons[(i + (e.key === 'ArrowLeft' ? buttons.length - 1 : 1)) % buttons.length]?.focus();
+			const next = buttons[i + (e.key === 'ArrowLeft' ? -1 : 1)];
+			if (next) { e.preventDefault(); next.focus(); }
 		} else if (e.key === 'ArrowDown' && ctx.popover && at.dataset.focusKey === ctx.popover) {
 			// From an open drop-down's button, into it.
 			e.preventDefault();
 			ctx.contentEl.querySelector<HTMLElement>('.database-popover :is(select, input, button)')?.focus();
 		} else if (e.key === 'ArrowDown' && !ctx.popover) {
-			e.preventDefault();
-			if (!ctx.focusContent()) ctx.leave(true);
+			if (ctx.focusContent() || ctx.leave(true)) e.preventDefault();
 		} else if (e.key === 'ArrowUp' && !ctx.popover) {
 			if (ctx.leave(false)) e.preventDefault();
 		}

@@ -57,6 +57,8 @@ export class DatabaseBody extends Component implements BodyContext, DataView {
 	readonly rows: DataViewSource;
 	base: Base | null = null;
 	private readError: string | null = null;
+	/** Settles once it has been read and drawn, so what opens it can then give it the keyboard. */
+	drawn: Promise<void> = Promise.resolve();
 	viewIndex = 0;
 	readonly collapsed = new Set<string>();
 	/** Its own saves, told from changes made elsewhere (save-guard.ts). */
@@ -146,7 +148,7 @@ export class DatabaseBody extends Component implements BodyContext, DataView {
 		this.registerEvent(this.app.vault.on('modify', (f) => {
 			if (this.source.watches?.(f)) void this.reload();
 		}));
-		void this.reload(true);
+		this.drawn = this.reload(true).catch((e) => console.error('The database could not be drawn', e));
 	}
 
 	override onunload(): void {

@@ -123,6 +123,7 @@ export class NoteFind {
 		this.el.addEventListener('mousedown', (e) => { if (!(e.target as Element).closest('input, button')) { e.preventDefault(); this.inputEl.focus(); } });
 		this.inputEl.addEventListener('focus', () => { if (!this.inputEl.value) this.from = this.host.cm().state.selection.main.from; });
 		this.inputEl.addEventListener('input', () => this.run());
+		this.inputEl.dataset.arrowsLeave = '';
 		this.inputEl.addEventListener('keydown', (e) => this.keys(e));
 	}
 

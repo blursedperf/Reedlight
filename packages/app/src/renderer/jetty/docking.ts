@@ -89,7 +89,7 @@ export function railKeys(jetty: Jetty, e: KeyboardEvent): void {
 	const btns = [...jetty.railEl.querySelectorAll<HTMLElement>('.jetty-sidebar-rail-btn')];
 	const at = btns.indexOf(e.target as HTMLElement);
 	if (at < 0) return;
-	const to = (i: number) => { e.preventDefault(); btns[(i + btns.length) % btns.length]!.focus(); };
+	const to = (i: number) => { const b = btns[i]; if (b) { e.preventDefault(); b.focus(); } };
 	if (e.key === 'ArrowDown') to(at + 1);
 	else if (e.key === 'ArrowUp') to(at - 1);
 	else if (e.key === 'Home') to(0);
@@ -147,13 +147,8 @@ export function showDockMenu(jetty: Jetty): void {
  */
 export function listenAtTabEdges(jetty: Jetty, handleBtn: HTMLElement): void {
 	document.addEventListener('ragstone-tabs-up', (e) => {
-		// Docked as a sidebar: ↑ goes to its strip when folded, to its search field when open.
-		if (jetty.isSidebar) {
-			if (!jetty.opened && !jetty.railEl.hasAttribute('hidden')) { e.preventDefault(); focusRail(jetty); }
-			else if (jetty.opened) { e.preventDefault(); jetty.focusZone('input'); }
-			return;
-		}
-		if (jetty.opened) { e.preventDefault(); jetty.focusZone('input'); return; }
+		// Open along the top, its search field; else the handle above. (Docked at a side, ← or → goes to it.)
+		if (jetty.opened && !jetty.isSidebar) { e.preventDefault(); jetty.focusZone('input'); return; }
 		if (handleBtn.getClientRects().length) { e.preventDefault(); handleBtn.focus(); }
 	});
 	// ← (→ on the right) past the end of the tab bar beside the folded sidebar: to the strip's plank.

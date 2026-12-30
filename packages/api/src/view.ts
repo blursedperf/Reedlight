@@ -1,5 +1,5 @@
 import type { App } from './app';
-import { moveByArrows } from './arrow-keys';
+import { FOCUSABLE, moveByArrows, usable } from './arrow-keys';
 import { Component } from './component';
 import { TFile } from './files';
 import { setIcon } from './icons';
@@ -91,7 +91,7 @@ export abstract class ItemView extends View {
 	 * ↑ from the top row goes to the view's tab. Controls that take arrows of their own handle them first.
 	 */
 	protected useArrowKeys(): void {
-		this.registerDomEvent(this.containerEl, 'keydown', (e) => { moveByArrows(e, this.containerEl, { up: () => focusTab(this.leaf) }); });
+		this.registerDomEvent(this.containerEl, 'keydown', (e) => { moveByArrows(e, this.containerEl, { up: () => this.leaf.focusAbove() }); });
 	}
 
 	addAction(icon: string, title: string, callback: (evt: MouseEvent) => unknown): HTMLElement {
@@ -130,11 +130,12 @@ export abstract class ItemView extends View {
 	private navKeys(e: KeyboardEvent, b: HTMLButtonElement): void {
 		if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
 		if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-			e.preventDefault();
-			if (b === this._forwardEl && e.key === 'ArrowRight' && this.focusPastNav()) return;
-			(b === this._backEl ? this._forwardEl : this._backEl).focus();
+			// Past either end, on to what is beside them (arrows-everywhere.ts).
+			const right = e.key === 'ArrowRight';
+			if (b === this._backEl ? right : !right) { e.preventDefault(); (right ? this._forwardEl : this._backEl).focus(); }
+			else if (right && this.focusPastNav()) e.preventDefault();
 		} else if (e.key === 'ArrowUp') {
-			if (focusTab(this.leaf)) e.preventDefault();
+			if (this.leaf.focusAbove(b)) e.preventDefault();
 		} else if (e.key === 'ArrowDown') {
 			e.preventDefault();
 			this.focusBody();
@@ -147,6 +148,12 @@ export abstract class ItemView extends View {
 		if (title && shown(title)) { title.focus(); title.setSelectionRange(title.value.length, title.value.length); return; }
 		this.app.workspace.setActiveLeaf(this.leaf, { focus: true });
 		this.focus();
+		// A view that takes no keyboard itself: its first control.
+		if (!this.contentEl.contains(document.activeElement)) {
+			const inside = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE)).find(usable);
+			const from = document.activeElement, header = from && this._headerEl.contains(from) ? null : inside(this._headerEl);
+			(header ?? inside(this.contentEl))?.focus();
+		}
 	}
 }
 
@@ -260,7 +267,7 @@ export class EmptyView extends ItemView {
 			e.preventDefault();
 			this.rows[i + 1]?.focus();
 		} else if (e.key === 'ArrowUp') {
-			if (i > 0) { e.preventDefault(); this.rows[i - 1]!.focus(); } else if (focusTab(this.leaf)) e.preventDefault();
+			if (i > 0) { e.preventDefault(); this.rows[i - 1]!.focus(); } else if (this.leaf.focusAbove(b)) e.preventDefault();
 		}
 	}
 

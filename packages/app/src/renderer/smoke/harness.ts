@@ -18,6 +18,7 @@ export type CheckResult = boolean | string | { skip: string };
  * start of their names, and why. The rest of the suite runs on a narrow window as on a wide one.
  */
 export const WIDE_ONLY: [string, string][] = [
+	['keyboard: the arrows go from every control', 'a phone has one pane, and its Jetty and Settings are laid out for touch'],
 	['hotkeys:', 'the hotkey editor is not on a phone'],
 	['AGLC4: Insert blank footnote opens the footnote pane', 'a phone writes footnotes in the note itself'],
 	['AGLC4: the page preview and Word export show embeds', 'the page preview needs a page\'s width beside the note'],

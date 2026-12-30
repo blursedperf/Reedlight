@@ -110,8 +110,8 @@ export class Jetty {
 		handleBtn.addEventListener('keydown', (e) => {
 			if (e.key !== 'ArrowDown' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
 			const leaf = this.app.workspace.getMostRecentLeaf?.() ?? this.app.workspace.activeLeaf;
-			const tab = (leaf as { tabHeaderEl?: HTMLElement } | null)?.tabHeaderEl;
-			if (tab && tab.getClientRects().length) { e.preventDefault(); tab.focus(); }
+			if (this.opened && !this.isSidebar) { e.preventDefault(); focusZone(this, 'input'); return; }
+			if (leaf?.parent?.focusStrip(leaf)) e.preventDefault();
 		});
 		listenAtTabEdges(this, handleBtn);
 

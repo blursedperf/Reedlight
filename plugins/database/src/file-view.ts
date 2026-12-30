@@ -18,6 +18,14 @@ export class DatabaseView extends FileView {
 		this.contentEl.empty();
 		const toolbar = this.addToolbar('Database');
 		this.body = this.addChild(new DatabaseBody(this.app, this.contentEl, fileSource(this.app, file), { toolbar: toolbar.el }));
+		await this.body.drawn;
+	}
+
+	/** The keyboard to the notes, else the toolbar, else (a file that cannot be read) the header; left alone if it is here. */
+	override focus(): void {
+		if (this.containerEl.contains(document.activeElement)) return;
+		this.body?.focus();
+		if (!this.containerEl.contains(document.activeElement)) this.focusHeader();
 	}
 
 	override async onUnloadFile(): Promise<void> {

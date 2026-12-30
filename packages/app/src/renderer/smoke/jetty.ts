@@ -194,7 +194,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		return (shown && back) || `actions=${acts.join('|')} back=${titles().join('|')}`;
 	});
 
-	await check('jetty: Mod+2 shows the outline; Tab moves between input, plank and tabs', async () => {
+	await check('jetty: Mod+2 shows the outline; Tab moves between input, plank, tabs and buttons', async () => {
 		cm.focus();
 		pressJettyKey();
 		press('3', { mod: true });
@@ -219,9 +219,13 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const entered = !!document.activeElement?.closest('.jetty-plank');
 		press('Tab');
 		press('Tab');
+		// The buttons beside the search field, where any show.
+		const anyShown = [...document.querySelectorAll('.jetty-head-controls button')].some((b) => b.getClientRects().length > 0);
+		const inButtons = !anyShown || !!document.activeElement?.closest('.jetty-head-controls');
+		if (anyShown) press('Tab');
 		const inInput = document.activeElement === input();
 		press('Escape');
-		return (outline && tabActive && inPlank && moved && inTabs && upAPlank && entered && inInput) || `outline=${outline} tab=${tabActive} plank=${inPlank} moved=${moved} tabs=${inTabs} upAPlank=${upAPlank} entered=${entered} input=${inInput}`;
+		return (outline && tabActive && inPlank && moved && inTabs && upAPlank && entered && inButtons && inInput) || `outline=${outline} tab=${tabActive} plank=${inPlank} moved=${moved} tabs=${inTabs} upAPlank=${upAPlank} entered=${entered} buttons=${inButtons} input=${inInput}`;
 	});
 
 	await check('jetty: opens on Authorities for a case name, Cite in a footnote', async () => {
@@ -375,10 +379,11 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			const end = document.activeElement === btns[btns.length - 1];
 			key(btns[btns.length - 1], 'ArrowRight');
 			const backOut = !rail?.contains(document.activeElement) && !!(document.activeElement as HTMLElement | null)?.closest('.workspace-tabs');
-			// ↑ from a tab goes to the strip too; and in looseleaf tabs, ← past the first spine, ↑ from New tab.
+			// ↑ from a tab goes to the Jetty's handle above, folded or not; in looseleaf tabs, ← past the first spine goes to the strip.
 			firstTab?.focus();
 			key(firstTab, 'ArrowUp');
-			const up = !!rail?.contains(document.activeElement);
+			const above = () => !!document.activeElement?.matches('.jetty-handle-button');
+			const up = above();
 			let looseleaf = true;
 			if (beside) {
 				beside.setStacked(true);
@@ -390,7 +395,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 				const newTab = beside.headerEl.querySelector<HTMLElement>('.workspace-tab-header-new-tab');
 				newTab?.focus();
 				key(newTab, 'ArrowUp');
-				const fromNewTab = !!rail?.contains(document.activeElement);
+				const fromNewTab = above();
 				beside.setStacked(false);
 				await sleep(100);
 				looseleaf = !!spine && fromSpine && fromNewTab;
@@ -549,13 +554,13 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 	await check('jetty: ↑/↓ step evenly through results, the selected row in view and its group named above it', async () => {
 		pressJettyKey();
 		await type('e');
+		// Once the Jetty has slid open: until then every row is moving with it.
+		await Promise.allSettled(document.querySelector('.jetty')!.getAnimations().map((a) => a.finished));
 		const list = document.querySelector<HTMLElement>('.jetty-results')!;
 		const input = document.querySelector<HTMLInputElement>('.jetty-input')!;
 		const problems: string[] = [];
 		const heights = new Set([...list.querySelectorAll<HTMLElement>('.jetty-group:not(.mod-two-line) .jetty-option')].map((o) => Math.round(o.getBoundingClientRect().height)));
 		if (heights.size !== 1) problems.push(`row heights ${[...heights].join(',')}`);
-		// Once the Jetty has slid open: until then every row is moving with it.
-		await Promise.allSettled(document.querySelector('.jetty')!.getAnimations().map((a) => a.finished));
 		const rowH = [...heights][0] ?? 30;
 		const n = list.querySelectorAll('.jetty-option').length;
 		const groups = list.querySelectorAll('.jetty-group').length;

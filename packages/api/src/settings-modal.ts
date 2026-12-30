@@ -60,10 +60,10 @@ export class SettingsModal extends Modal {
 				item.addEventListener('keydown', (e) => {
 					if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.openTab(t); return; }
 					if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-						e.preventDefault();
+						// Past the first, the search field above; the last is the last (arrows-everywhere.ts).
 						const items = Array.from(this.navEl.querySelectorAll<HTMLElement>('.vertical-tab-nav-item'));
-						const at = items.indexOf(item);
-						if (at >= 0) items[(at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
+						const next = items[items.indexOf(item) + (e.key === 'ArrowDown' ? 1 : -1)];
+						if (next) { e.preventDefault(); next.focus(); }
 					}
 				});
 			}

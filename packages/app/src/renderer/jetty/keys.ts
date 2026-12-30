@@ -4,24 +4,31 @@ import type { Jetty } from './jetty';
 import { plankItems, plankStep } from './plank-keys';
 import { revealInList } from './render';
 
-export type Zone = 'input' | 'results' | 'plank' | 'tabs';
+export type Zone = 'input' | 'results' | 'plank' | 'tabs' | 'buttons';
 
 function currentZone(jetty: Jetty): Zone {
 	const a = document.activeElement;
 	if (a === jetty.inputEl) return 'input';
 	if (a && jetty.tabsEl.contains(a)) return 'tabs';
 	if (a && jetty.resultsEl.contains(a)) return 'results';
+	if (a?.closest('.jetty-head')) return 'buttons';
 	return 'plank';
+}
+
+/** The first of the buttons beside the search field that shows (a phone has fewer, or none). */
+function firstButton(jetty: Jetty): HTMLElement | undefined {
+	return [...jetty.el.querySelectorAll<HTMLElement>('.jetty-head-controls button')].find((b) => b.getClientRects().length > 0);
 }
 
 function zones(jetty: Jetty): Zone[] {
 	const showingResults = !jetty.resultsEl.hasAttribute('hidden');
-	return showingResults ? ['input', 'results', 'tabs'] : ['input', 'plank', 'tabs'];
+	return ['input', showingResults ? 'results' : 'plank', 'tabs', ...(firstButton(jetty) ? ['buttons' as const] : [])];
 }
 
 export function focusZone(jetty: Jetty, z: Zone): void {
 	if (z === 'input') jetty.inputEl.focus();
 	else if (z === 'results') jetty.resultsEl.focus();
+	else if (z === 'buttons') firstButton(jetty)?.focus();
 	else if (z === 'tabs') jetty.tabsEl.querySelector<HTMLElement>('.jetty-tab.is-active')?.focus();
 	else (jetty.plankEl.querySelector<HTMLElement>('[data-jetty-item]') ?? jetty.plankEl).focus();
 }
@@ -40,22 +47,23 @@ function enterPlank(jetty: Jetty): void {
 }
 
 /** The plank tab `by` places along from the one with the keyboard: shown, or (`move`) changing places with it. */
-function stepTabs(jetty: Jetty, by: 1 | -1, move: boolean): void {
+function stepTabs(jetty: Jetty, by: 1 | -1, move: boolean): boolean {
 	const tabs = Array.from(jetty.tabsEl.querySelectorAll<HTMLElement>('.jetty-tab'));
 	const at = tabs.indexOf(document.activeElement as HTMLElement);
 	if (move) {
 		// As dragging its tab would.
 		const id = tabs[at]?.dataset.plank, beside = tabs[at + by]?.dataset.plank;
-		if (!id || !beside) return;
+		if (!id || !beside) return false;
 		jetty.app.workspace.trigger('jetty-move-plank', id, beside);
 		window.setTimeout(() => jetty.tabsEl.querySelector<HTMLElement>(`.jetty-tab[data-plank="${CSS.escape(id)}"]`)?.focus(), 50);
-		return;
+		return true;
 	}
 	const column = isColumn(jetty.tabsEl);
 	// A column's first has the search field above it.
-	if (column && at + by < 0) { focusZone(jetty, 'input'); return; }
-	const next = column ? tabs[at + by] : tabs[(at + by + tabs.length) % tabs.length];
+	if (column && at + by < 0) { focusZone(jetty, 'input'); return true; }
+	const next = tabs[at + by];
 	if (next) { jetty.showPlank(next.dataset.plank!); focusZone(jetty, 'tabs'); }
+	return !!next;
 }
 
 export function onKey(jetty: Jetty, e: KeyboardEvent): void {
@@ -64,16 +72,17 @@ export function onKey(jetty: Jetty, e: KeyboardEvent): void {
 	const zone = currentZone(jetty);
 	const listy = zone === 'input' || zone === 'results';
 	const handled = () => { e.preventDefault(); e.stopPropagation(); };
-	if (zone === 'tabs' && isColumn(jetty.tabsEl) && /^Arrow/.test(e.key) && !mod && !e.shiftKey) {
+	if (zone === 'tabs' && isColumn(jetty.tabsEl) && /^Arrow/.test(e.key) && e.key !== 'ArrowLeft' && !mod && !e.shiftKey) {
 		// Tabs down the side: ↑ ↓ along them (⌥ moves one), → into the plank.
 		handled();
 		if (e.key === 'ArrowUp' || e.key === 'ArrowDown') stepTabs(jetty, e.key === 'ArrowDown' ? 1 : -1, e.altKey);
 		else if (e.key === 'ArrowRight' && !e.altKey) enterPlank(jetty);
 		return;
 	}
-	if (zone === 'input' && isColumn(jetty.tabsEl) && (e.key === 'ArrowDown' || e.key === 'ArrowRight') && !jetty.inputEl.value && !jetty.custom && !jetty.results.actions
+	if (zone === 'input' && isColumn(jetty.tabsEl) && (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !jetty.inputEl.value && !jetty.custom && !jetty.results.actions
 		&& jetty.resultsEl.hasAttribute('hidden') && !jetty.plankEl.hasAttribute('hidden') && !mod && !e.altKey && !e.shiftKey) {
-		// Tabs down the side, nothing typed: ↓ to the first of them, → into the plank that shows.
+		// Tabs down the side, nothing typed: ↓ to the first of them, → into the plank that shows, ← to the search mode's button.
+		if (e.key === 'ArrowLeft') return;
 		handled();
 		if (e.key === 'ArrowRight') { enterPlank(jetty); return; }
 		const first = jetty.tabsEl.querySelector<HTMLElement>('.jetty-tab');
@@ -124,6 +133,14 @@ export function onKey(jetty: Jetty, e: KeyboardEvent): void {
 				jetty.results.select(Math.min(jetty.results.selected + step, (jetty.results.actions ? jetty.results.actions.length : jetty.results.items.length) - 1));
 				return;
 			}
+			// The buttons beside the search field: ↓ from its left end to the tabs down the side, else into what shows.
+			if (zone === 'buttons') {
+				if (step === -1) return;
+				handled();
+				if (document.activeElement === jetty.prefixEl && isColumn(jetty.tabsEl)) focusZone(jetty, 'tabs');
+				else enterPlank(jetty);
+				return;
+			}
 			if (zone === 'plank' || (zone === 'input' && step === 1 && !jetty.plankEl.hasAttribute('hidden'))) {
 				if (!plankItems(jetty.plankEl).length) return;
 				handled();
@@ -167,18 +184,18 @@ export function onKey(jetty: Jetty, e: KeyboardEvent): void {
 				return;
 			}
 			if (zone === 'tabs') {
+				// Past the last, on to what is there (arrows-everywhere.ts).
+				if (isColumn(jetty.tabsEl) || !stepTabs(jetty, e.key === 'ArrowRight' ? 1 : -1, false)) return;
 				handled();
-				stepTabs(jetty, e.key === 'ArrowRight' ? 1 : -1, false);
 				return;
 			}
 			if (e.key === 'ArrowLeft' && jetty.results.actions && (zone !== 'input' || jetty.inputEl.selectionStart === 0)) { handled(); jetty.results.leaveActions(); return; }
 			// Tabs along the top, nothing typed: ← and → move to the previous or next plank.
 			if (zone === 'input' && !isColumn(jetty.tabsEl) && !jetty.inputEl.value && !jetty.results.actions && !jetty.custom && !jetty.plankEl.hasAttribute('hidden') && !e.shiftKey && !mod && !e.altKey) {
-				handled();
+				// Past the first or last, to the buttons beside the field.
 				const planks = jetty.app.jetty.orderedPlanks();
-				const at = planks.findIndex((p) => p.id === jetty.plankId);
-				const next = planks[(at + (e.key === 'ArrowRight' ? 1 : -1) + planks.length) % planks.length];
-				if (next) jetty.showPlank(next.id);
+				const next = planks[planks.findIndex((p) => p.id === jetty.plankId) + (e.key === 'ArrowRight' ? 1 : -1)];
+				if (next) { handled(); jetty.showPlank(next.id); }
 				return;
 			}
 			if (e.key === 'ArrowRight' && listy && !jetty.results.actions && !jetty.resultsEl.hasAttribute('hidden')) {

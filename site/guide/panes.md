@@ -52,7 +52,8 @@ To put each pane's tabs in a column down its left side, turn on **Vertical tabs*
 run **Toggle vertical tabs**, or right-click the empty part of a tab bar and choose **Tabs down the side**. In a narrow pane the
 column shows icons alone. Looseleaf tabs keep their bar along the top.
 
-From the keyboard, **↑** and **↓** move along the column and **→** goes into the page. **⌥↑** and **⌥↓** (Alt on Windows and
+From the keyboard, **↑** and **↓** move along the column and **→** goes into the page. **←** from the page's Back button
+comes back. **⌥↑** and **⌥↓** (Alt on Windows and
 Linux) move a tab one place.
 
 ## Layouts

@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+- **The arrow keys go everywhere.** From any button, tab, list or setting, an arrow goes to the nearest one that way, in the
+  same pane first and then in what is beside it. Before, many stopped the keyboard dead: the buttons at the end of a note's
+  header, the page preview's toolbar, the Jetty's buttons, the settings on a page of Settings. They no longer jump from one
+  end of a row to the other. **↑** from a tab always goes up to the Jetty, folded sidebar or not, and **↑** from the status bar goes to
+  your notes.
+  For plugins: arrows a control doesn't take (`preventDefault`) now move the keyboard, and `Segments` stops at its ends.
+- **The Jetty rolls up when it closes.** It vanished at once and left its shadow under the top bar for a moment. Opened
+  again part-way, it turns round where it is.
+- **The tab with the keyboard has an outline**, the current one too, in panes, planks and pinned sidebars.
+- **Outlines that fit.** They no longer cut through a folder's name, a footnote's number or a day of the week, or
+  disappear on a green button. A long plank heading no longer runs into the first row, and the tab list button keeps
+  its width in a narrow pane.
+- **A database takes the arrow keys as soon as it opens**, a new one too: the keyboard starts on its first note, or on the
+  toolbar when it has none. If nothing has the keyboard, an arrow now goes to the tab you have open.
+- **Steadier tabs.** Every tab in a pane has the same width, whatever its title. They stay at that width while there is
+  room, then narrow together as you open more. When they are narrow, only the current tab shows its close button, which leaves
+  room for the titles. Vertical tabs take more or less room with the width of the pane, and planks along the top of the Jetty share its width.
+
 ## v3.4.0
 
 - **Find in this note.** A search field beside Back and Forward finds words in the note you are in, while editing or in
