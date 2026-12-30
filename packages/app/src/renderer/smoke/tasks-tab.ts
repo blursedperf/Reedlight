@@ -67,8 +67,9 @@ export async function tasksTabChecks(app: App, check: CheckFn): Promise<void> {
 		if (count() !== 1) problems.push(`the command made ${count()} tabs`);
 		workspace.setActiveLeaf(leaf, { focus: true });
 		commands.executeCommandById('tasks:open');
-		const button = () => [...document.querySelectorAll<HTMLElement>('.tasks-plank .jetty-chip')].find((b) => b.textContent?.includes('Open in tab'));
+		const button = () => [...document.querySelectorAll<HTMLElement>('.tasks-plank .jetty-chip')].find((b) => b.textContent?.includes('Open Tasker'));
 		await until(() => !!button(), 2000);
+		if (!button()?.matches('.mod-cta:first-child')) problems.push('Open Tasker is not the plank’s main button');
 		button()?.click();
 		await until(() => workspace.activeLeaf?.view.getViewType() === TYPE, 2000);
 		if (count() !== 1 || workspace.activeLeaf?.view.getViewType() !== TYPE) problems.push('the plank’s button did not go to the tab');
