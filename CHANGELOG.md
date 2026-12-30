@@ -6,6 +6,8 @@
   *Raised* in Settings › Appearance › **Depth**.
 - **The tab list button shows when it is useful**: in a pane with three tabs or more, looseleaf tabs too, whether or not
   they all fit.
+- **New looseleaf tabs slide all the way open.** A second one could stop part-way, cut off at the right, and later ones
+  jumped into place.
 - **A tab left alone in its pane is no longer shaded at its right.** After you moved the other tab to a new pane, the one left
   could fade out as if more tabs were hidden, with a tab list button beside it.
 - **A code signing policy** is on the website: who signs Ragstone, and what a signature tells you.

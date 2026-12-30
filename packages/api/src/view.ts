@@ -268,7 +268,8 @@ export class EmptyView extends ItemView {
 		const first = this.rows[0];
 		const now = document.activeElement;
 		if (now && now !== document.body && !now.closest('.workspace-tabs')) return;
-		if (first && shown(first)) first.focus();
+		// Without scrolling to it: that would stop a looseleaf tab part-way as it slides open (revealStacked).
+		if (first && shown(first)) first.focus({ preventScroll: true });
 	}
 }
 
