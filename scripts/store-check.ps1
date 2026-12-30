@@ -26,7 +26,8 @@ try {
 	$done = Join-Path $work 'done.txt'
 	$exe = Join-Path $unpacked 'app\Ragstone.exe'
 	$run = Join-Path $work 'run.cmd'
-	Set-Content -Path $run -Encoding ascii -Value @('@echo off', "`"$exe`" --smoke --smoke-limit=600 > `"$log`" 2>&1", "echo %errorlevel%> `"$done`"")
+	Set-Content -Path $run -Encoding ascii -Value @('@echo off', "`"$exe`" --smoke --smoke-limit=600 > `"$log`" 2>&1", "> `"$done`" echo %errorlevel%")
+	# The file first: "echo 0> file" would send stream 0 to it, and leave it empty.
 	# Started inside the package, so the app has the package's identity, as when it is opened from Start.
 	Invoke-CommandInDesktopPackage -PackageFamilyName $installed.PackageFamilyName -AppId 'Ragstone' -Command 'cmd.exe' -Args "/c `"$run`""
 	$until = (Get-Date).AddMinutes(12)
@@ -41,7 +42,7 @@ try {
 	$failed = [regex]::Matches($text.Substring($start), '\{\s*"name": (.*),\s*"ok": false,?\s*(?:"detail": (.*?),?\s*\n)?')
 	foreach ($f in $failed) { Write-Output "FAILED $($f.Groups[1].Value): $($f.Groups[2].Value.Trim())" }
 	if ($failed.Count -gt 0) { throw "$($failed.Count) checks failed" }
-	$code = (Get-Content $done -Raw).Trim()
+	$code = "$(Get-Content $done -Raw)".Trim()
 	if ($code -ne '0') { throw "The checks ended with code $code" }
 	Write-Output 'Every check passed inside the Store package'
 } finally {
