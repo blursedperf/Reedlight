@@ -74,10 +74,11 @@
 	display: flex;
 	align-items: center;
 	gap: var(--space-2);
-	/* One width for every tab, all narrowing together as more open. */
-	flex: 0 1 var(--tab-width, 200px);
+	/* One width for every tab, whatever its title, all narrowing together once they fill the pane. A width, not a flex
+	   basis: the strip is as wide as its tabs ask for, and would go by their titles instead. */
+	flex: 0 1 auto; width: var(--tab-width, 200px);
 	height: calc(var(--header-band) - var(--space-1));
-	min-width: 84px;
+	min-width: 96px;
 	padding: 0 var(--space-1) 0 var(--space-3);
 	font-family: var(--font-chrome);
 	font-size: var(--text-sm);
@@ -158,6 +159,9 @@ body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-con
 @media (prefers-reduced-motion: no-preference) {
 	.workspace-tab-header-container, .jetty-tabs, .jetty-pinned-head { transition: --tab-line-start var(--tab-time) var(--tab-ease), --tab-line-end var(--tab-time) var(--tab-ease); }
 	.workspace-tab-header-container-inner { transition: --tab-fade-start var(--tab-time) var(--tab-ease), --tab-fade-end var(--tab-time) var(--tab-ease); }
+/* Narrow tabs (updateOverflow): the shown tab's close button only; a pinned tab keeps its pin. */
+.mod-tight-tabs .workspace-tab-header:not(.is-active, .is-pinned) .workspace-tab-header-inner-close-button { display: none; }
+.mod-tight-tabs .workspace-tab-header { gap: var(--space-1); padding-left: var(--space-2); }
 	.workspace-tab-header, .workspace-tab-header-inner-icon, .jetty-tab-icon { transition: color var(--tab-time) var(--tab-ease); }
 	.workspace-tab-header::before, .workspace-tab-header::after, .workspace-tab-header-new-tab::before, .workspace-tab-header-new-tab::after,
 	:is(.jetty-tab, .jetty-pinned-tab)::before, :is(.jetty-tab, .jetty-pinned-tab)::after { transition: opacity 100ms ease-out, background-color 100ms ease-out; }

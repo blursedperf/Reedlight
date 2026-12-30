@@ -303,6 +303,9 @@ export class WorkspaceTabs extends WorkspaceItem {
 	/** Mark which ends of the tab strip hide tabs, and whether there are enough tabs for the tab list button. */
 	updateOverflow(): void {
 		this.headerEl.toggleClass('mod-many-tabs', this.children.length > 2);
+		// Narrow tabs: the room goes to the titles, and only the shown tab keeps its close button.
+		const width = this.children[0]?.tabHeaderEl.offsetWidth ?? 0;
+		this.headerEl.toggleClass('mod-tight-tabs', !isColumn(this.tabsEl) && width > 0 && width < 124);
 		this.updateEnds();
 		markLongTitles(this.tabsEl);
 	}

@@ -23,6 +23,9 @@ panes, both show your changes as you type.
 With a mouse, drag a tab to reorder it, or drop it on another pane to move it there. Drop it on the edge of a pane or of the
 window to make a new pane. From the keyboard, press **⌥←** or **⌥→** (Alt on Windows and Linux) on a tab to move it one place.
 
+Tabs in a pane are all the same width, and narrow together as you open more. When they get narrow, only the current tab shows
+its close button. To close another one, go to it first, or right-click it.
+
 ## A new tab
 
 **+** at the end of the tabs opens a new tab, with a list of things to open or make: **New note**, **New database**,
