@@ -286,18 +286,21 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		if (folderRow()?.getAttribute('aria-expanded') !== 'false') problems.push('a folder opened by itself to follow the open note');
 		folderRow()?.focus(); press('Enter'); await sleep(120);
 		const list = folderRow()?.nextElementSibling as HTMLElement | null;
-		// A folder looks like one, its files are a level in, and the guide line goes down from its arrow without a break.
+		// The tree starts with the trove's folder; a folder looks like one, and its files hang off the middle of its icon.
 		{
 			const row = folderRow()!, file = list?.querySelector<HTMLElement>('[data-path="Drop A/Inside.md"]');
-			const iconOf = (el: HTMLElement | null | undefined) => el?.querySelector<HTMLElement>('.jetty-option-icon');
-			if (iconOf(row)?.dataset.icon !== 'folder-open-solid' || !row.querySelector('.jetty-row-arrow [class*="chevron-down"]')) problems.push(`an open folder's icons: ${row.querySelector('.jetty-row-arrow')?.innerHTML.slice(0, 80)} ${iconOf(row)?.dataset.icon}`);
-			const step = (iconOf(file)?.getBoundingClientRect().left ?? 0) - iconOf(row)!.getBoundingClientRect().left;
-			if (Math.abs(step - 24) > 1) problems.push(`a file in a folder is ${step}px in from it`);
-			if (file) {
-				const guide = getComputedStyle(file, '::before'), arrow = row.querySelector('.jetty-row-arrow')!.getBoundingClientRect(), r = file.getBoundingClientRect();
-				const at = r.left + file.clientLeft + parseFloat(guide.left);
-				if (Math.abs(at - (arrow.left + arrow.width / 2)) > 1.5) problems.push(`the guide line is at ${at}, not under the arrow's middle`);
-				if (parseFloat(guide.height) < r.height - 0.5) problems.push(`the guide line is ${guide.height} of a ${r.height}px row`);
+			const iconOf = (el: Element | null | undefined) => el?.querySelector<HTMLElement>('.jetty-option-icon');
+			const top = document.querySelector('.jetty-plank .jetty-tree > .jetty-item');
+			if (!top?.matches('.jetty-tree-root') || top.querySelector('.jetty-option-title')?.textContent !== vault.getName()) problems.push(`the tree starts with ${top?.textContent}`);
+			if (iconOf(row)?.dataset.icon !== 'folder-open-solid') problems.push(`an open folder's icon: ${iconOf(row)?.dataset.icon}`);
+			const own = (el: Element | null | undefined) => el?.querySelector<HTMLElement>('.jetty-branch.is-own');
+			if (!own(row) || own(row)!.hasClass('is-leaf')) problems.push('a folder has no branch, or a dot on it');
+			const line = own(file);
+			if (!line?.matches('.is-leaf.is-last')) problems.push(`the last file's branch: ${line?.className}`);
+			else {
+				const icon = iconOf(row)!.getBoundingClientRect(), at = line.getBoundingClientRect(), r = file!.getBoundingClientRect();
+				if (Math.abs(at.left - (icon.left + icon.width / 2)) > 1.5) problems.push(`its line is at ${at.left}, not the middle of the folder's icon`);
+				if (Math.abs(at.top - r.top) > 0.6 || Math.abs(at.bottom - (r.top + r.height / 2)) > 1.1) problems.push(`its line goes from ${at.top} to ${at.bottom}, in a row from ${r.top} to ${r.bottom}`);
 			}
 		}
 		if (!list?.matches('.jetty-tree-group')) problems.push('an open folder has no list of its own');

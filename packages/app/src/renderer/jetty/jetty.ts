@@ -16,6 +16,7 @@ import { JettyResults } from './results';
 import { applyDock, applyDockFromConfig, listenAtTabEdges, railKeys, restoreSidebarIfOpen, setDock, showDockMenu, syncSidebarRail } from './docking';
 import { renderTabs, updateTabsOverflow, placePlank } from './tabs';
 import { addPlankRow } from './plank-drag';
+import { drawBranches } from './branches';
 import { applyHeight, applySidebarWidth, resize, resizeKeys, startResize, syncScrollFades, updateScrollFade } from './sizing';
 import { empty, row, section } from './planks/common';
 import { type JettyDock, parseJettyDock } from './sidebars-model';
@@ -498,7 +499,7 @@ export class Jetty {
 			};
 			return Promise.resolve(plank.render(this.plankEl, { focus: this.plankFocus, ui }))
 				.catch(() => console.error(`Jetty plank ${plank.id} failed`))
-				.finally(() => syncScrollFades(this));
+				.finally(() => { drawBranches(this.plankEl); syncScrollFades(this); });
 		} catch {
 			console.error(`Jetty plank ${plank.id} failed`);
 			syncScrollFades(this);

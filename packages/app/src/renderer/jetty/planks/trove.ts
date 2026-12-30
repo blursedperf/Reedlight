@@ -35,6 +35,9 @@ function countFiles(folder: TFolder): number {
 	return n;
 }
 
+/** In a tree's set of open folders: its first folder, which starts open, is closed. */
+const ROOT_SHUT = '//shut';
+
 let pendingFilesReveal: string | null = null;
 /** Reveal `path` in Trove › Files the next time it renders. */
 export function revealInTroveFiles(path: string): void { pendingFilesReveal = path; }
@@ -61,6 +64,7 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 			const path = folder.isRoot() ? n : `${folder.path}/${n}`;
 			if (app.vault.getAbstractFileByPath(path)) { new Notice(`“${n}” is already there.`); return; }
 			app.vault.createFolder(path).then(() => {
+				open.delete(ROOT_SHUT);
 				if (!folder.isRoot()) open.add(folder.path);
 				open.add(path);
 				void jetty.refreshPlank();
@@ -121,7 +125,7 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 		for (const f of folders) {
 			const expanded = open.has(f.path);
 			const r = row(into, jetty, f.name, () => { if (expanded) open.delete(f.path); else open.add(f.path); void jetty.refreshPlank(); }, {
-				icon: expanded ? 'folder-open-solid' : 'folder-solid', open: expanded, level, cls: 'jetty-folder', badge: `${app.lock.isFolderLocked(f) ? 'locked · ' : ''}${countFiles(f)}`,
+				icon: expanded ? 'folder-open-solid' : 'folder-solid', level, cls: 'jetty-folder', badge: `${app.lock.isFolderLocked(f) ? 'locked · ' : ''}${countFiles(f)}`,
 				actions: () => [
 					{ title: 'New note here (N)', icon: 'square-pen', run: () => newNote(f) },
 					{ title: 'New folder here (F)', icon: 'folder-plus', run: () => newFolder(f) },
@@ -129,6 +133,7 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 					...common(f),
 				],
 			});
+			r.setAttribute('aria-expanded', String(expanded));
 			r.dataset.path = f.path;
 			draggablePath(r, f.path);
 			dropIntoFolder(r, app, f.path);
@@ -150,7 +155,7 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 				jetty.close();
 				void openFileIn(app, f, where);
 			}, {
-				icon: locked ? 'lock' : fileIcon(f), open: null, level,
+				icon: locked ? 'lock' : fileIcon(f), level,
 				actions: () => (f.extension === 'md' ? (locked ? [] : noteActions(app, jetty, f)) : common(f)),
 			});
 			r.dataset.path = f.path;
@@ -161,9 +166,20 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 		}
 	};
 	void showKeys;
-	// The whole tree takes drops for the top of the trove (or this tree's folder); the lists inside take theirs.
-	dropIntoFolder(parent, app, root.isRoot() ? '' : root.path);
-	draw(root, 0, parent);
+	// The tree starts with the trove's own folder (or this tree's), which opens and closes like the others.
+	const shown = !open.has(ROOT_SHUT);
+	const top = row(parent, jetty, root.isRoot() ? app.vault.getName() : root.name, () => { if (shown) open.add(ROOT_SHUT); else open.delete(ROOT_SHUT); void jetty.refreshPlank(); }, {
+		icon: shown ? 'folder-open-solid' : 'folder-solid', cls: 'jetty-folder jetty-tree-root',
+		actions: () => [
+			{ title: 'New note here (N)', icon: 'square-pen', run: () => newNote(root) },
+			{ title: 'New folder here (F)', icon: 'folder-plus', run: () => newFolder(root) },
+		],
+	});
+	top.setAttribute('aria-expanded', String(shown));
+	keys(top, root);
+	// The whole tree takes drops for that folder; the lists inside take theirs.
+	dropIntoFolder(parent, app, root.isRoot() ? '' : root.path, top);
+	if (shown) draw(root, 1, parent);
 }
 
 export function trovePlank(app: App, jetty: Jetty): JettyPlank {
@@ -182,7 +198,7 @@ export function trovePlank(app: App, jetty: Jetty): JettyPlank {
 			}
 			jetty.close();
 			void openFileIn(app, f, where);
-		}, { icon: app.isEncrypted(f) ? 'lock-open' : 'file-text', open: null, level, detail: f.parent && !f.parent.isRoot() ? placeName(f.parent) : undefined, actions: () => noteActions(app, jetty, f) });
+		}, { icon: app.isEncrypted(f) ? 'lock-open' : 'file-text', level, detail: f.parent && !f.parent.isRoot() ? placeName(f.parent) : undefined, actions: () => noteActions(app, jetty, f) });
 		r.dataset.path = f.path;
 		if (app.workspace.getActiveFile()?.path === f.path) r.addClass('is-focus');
 		draggablePath(r, f.path);
@@ -236,10 +252,11 @@ export function trovePlank(app: App, jetty: Jetty): JettyPlank {
 			const recent = app.search.usage.recent('note', 12).map((p) => app.vault.getFileByPath(p)).filter((f): f is TFile => !!f && !app.isLocked(f) && !pinned.includes(f)).slice(0, 5);
 			if (recent.length) {
 				// A row that folds and unfolds them, as a folder does (Enter or a click).
-				row(el, jetty, 'Recent', () => { recentOpen = !recentOpen; void jetty.refreshPlank(); }, {
-					icon: 'history', open: recentOpen, badge: String(recent.length), cls: 'jetty-fold',
+				const fold = row(el, jetty, 'Recent', () => { recentOpen = !recentOpen; void jetty.refreshPlank(); }, {
+					icon: recentOpen ? 'chevron-down' : 'chevron-right', badge: String(recent.length), cls: 'jetty-folder jetty-fold',
 					label: recentOpen ? 'Recent notes: Enter folds them' : `Recent notes, ${recent.length}: Enter shows them`,
 				});
+				fold.setAttribute('aria-expanded', String(recentOpen));
 				if (recentOpen) {
 					const list = el.createDiv({ cls: 'jetty-section', attr: { role: 'group', 'aria-label': 'Recent' } });
 					for (const f of recent) noteRow(list, f, 1);
@@ -249,6 +266,7 @@ export function trovePlank(app: App, jetty: Jetty): JettyPlank {
 			// Files: everything in the trove. Folders stay as they were left: only "Show in Trove" (and a folder chosen
 			// in search or a note's header) opens the way to one.
 			if (pendingFilesReveal) {
+				filesOpen.delete(ROOT_SHUT);
 				const parts = pendingFilesReveal.split('/');
 				for (let i = 1; i <= parts.length; i++) filesOpen.add(parts.slice(0, i).join('/'));
 				pendingFilesReveal = null;
