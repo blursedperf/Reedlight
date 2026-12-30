@@ -311,13 +311,17 @@ body.flat-depth:is(.theme-light, .theme-dark) :is(.jetty, .jetty-sidebar-rail, .
 .jetty-sidebar-dropzone-label .jetty-option-icon { color: var(--rs-blue-text); }
 .jetty-sidebar-dropzone-label .svg-icon { width: var(--icon-lg); height: var(--icon-lg); }
 @media (prefers-reduced-motion: no-preference) {
-	.jetty.is-peek.is-open { animation: jetty-drop 145ms cubic-bezier(0.16, 1, 0.3, 1); }
-	/* Closing, it lifts away as it came (jetty.ts keeps it a moment for this, out of reach of the pointer and keys). */
-	.jetty.is-peek.is-closing { animation: jetty-lift 110ms ease-in forwards; }
+	/* A blind: it comes down from behind the top bar, its foot first, and rolls back up. */
+	.jetty.is-peek.is-open { animation: jetty-blind 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+	/* Closing, it goes as it came (jetty.ts keeps it a moment for this, out of reach of the pointer and keys). */
+	.jetty.is-peek.is-closing { animation: jetty-blind 180ms cubic-bezier(0.5, 0, 0.9, 0.6) reverse forwards; }
 }
 .jetty.is-closing { pointer-events: none; }
-@keyframes jetty-drop { from { transform: translateY(-10px) scale(0.995); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes jetty-lift { from { transform: none; opacity: 1; } to { transform: translateY(-8px); opacity: 0; } }
+/* It moves up by as much as is cut from its top, so the cut stays at the bar's foot; its shadow shows at the other sides. */
+@keyframes jetty-blind {
+	from { transform: translateY(-100%); clip-path: inset(100% -80px -80px); }
+	to { transform: none; clip-path: inset(0 -80px -80px); }
+}
 
 .jetty-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-3); background: var(--rs-chrome); }
 .jetty-head-controls { display: flex; align-items: center; gap: var(--space-1); flex-shrink: 0; }
