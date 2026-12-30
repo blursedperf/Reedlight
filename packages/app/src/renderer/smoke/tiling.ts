@@ -265,6 +265,36 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('jetty: it comes down from the top bar as a blind, and rolls back up', async () => {
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+		const problems: string[] = [];
+		const ui = (app as unknown as { jettyUI: { open(o?: { plank?: string }): void; close(hide?: boolean): void } }).jettyUI;
+		const el = document.querySelector<HTMLElement>('.jetty')!;
+		const bar = document.querySelector('.jetty-handle')!.getBoundingClientRect().bottom;
+		ui.close(true);
+		await sleep(300);
+		/** Part-way through, its cut top must be at the bar's foot, and its foot part-way down. */
+		const halfway = (when: string) => {
+			const blind = el.getAnimations().find((x) => (x as CSSAnimation).animationName === 'jetty-blind');
+			if (!blind) { problems.push(`${when}: no blind`); return; }
+			blind.pause();
+			blind.currentTime = 60;
+			const r = el.getBoundingClientRect(), cut = parseFloat(getComputedStyle(el).clipPath.replace('inset(', '')) / 100 * r.height;
+			if (Math.abs(r.top + cut - bar) > 1.5) problems.push(`${when}: its top is at ${Math.round(r.top + cut)}, not the bar's ${Math.round(bar)}`);
+			if (cut < 5 || r.bottom < bar + 5) problems.push(`${when}: not part-way (${Math.round(cut)}px cut)`);
+			blind.play();
+		};
+		ui.open({ plank: 'core:outline' });
+		halfway('opening');
+		await sleep(400);
+		if (Math.abs(el.getBoundingClientRect().top - bar) > 1.5 || el.getAnimations().length) problems.push('it did not come to rest at the bar');
+		ui.close(true);
+		halfway('closing');
+		await sleep(300);
+		if (!el.hidden || el.hasClass('is-closing')) problems.push('it did not go');
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('tiling: a dragged plank tab slides along its row as a note tab does, feet and all, and nothing is left behind', async () => {
 		const problems: string[] = [];
 		const ui = (app as unknown as { jettyUI: { open(o?: { plank?: string }): void; close(hide?: boolean): void } }).jettyUI;

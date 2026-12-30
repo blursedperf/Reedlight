@@ -24,6 +24,9 @@ import { findPlankFocus } from './plank-keys';
 
 export interface ActionItem { title: string; icon?: string; run: () => unknown }
 
+/** How long the Jetty takes to roll up (jetty.css, .is-closing). */
+const BLIND_UP_MS = 180;
+
 export class Jetty {
 	readonly el: HTMLElement;
 	private containerEl: HTMLElement;
@@ -330,11 +333,11 @@ export class Jetty {
 		this.app.jettyOpen = false;
 	}
 
-	/** The timer that hides the Jetty once it has lifted away (see hideEl). */
+	/** The timer that hides the Jetty once it has rolled up (see hideEl). */
 	private hiding = 0;
 
 	/**
-	 * Take the Jetty off screen. Floating over the notes (peek), it lifts away first, out of reach of the pointer
+	 * Take the Jetty off screen. Floating over the notes (peek), it rolls up first, out of reach of the pointer
 	 * and keys meanwhile; nothing moves under it, so nothing waits on it. Elsewhere it goes at once.
 	 */
 	private hideEl(): void {
@@ -350,7 +353,7 @@ export class Jetty {
 			this.el.removeClass('is-closing');
 			this.el.inert = false;
 			if (!this.opened) this.el.setAttribute('hidden', '');
-		}, 110);
+		}, BLIND_UP_MS);
 	}
 
 	/** A click outside the Jetty dismisses it in peek mode, even on something that cannot take focus. */
