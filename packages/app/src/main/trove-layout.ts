@@ -43,7 +43,7 @@ async function writeConfigOnce(dir: string, name: string, text: string): Promise
 	return true;
 }
 
-/** A new Generic trove starts with Tasks and Daily Planner turned on (GENERIC_PLUGINS); never over a plugins file. */
+/** A new Generic trove starts with its plugins turned on (GENERIC_PLUGINS); never over a plugins file. */
 export function writeGenericPlugins(dir: string): Promise<boolean> {
 	return writeConfigOnce(dir, 'plugins.json', genericPluginsFile());
 }

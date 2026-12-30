@@ -17,8 +17,8 @@ first time you open Ragstone, it asks you to choose one:
 - **Open a folder as a trove**: use a folder of Markdown notes you already have.
 - **Create a new trove**: make an empty folder. It starts with a *Welcome* note that shows how to use Ragstone. You also
   choose which planks (sections of the Jetty) it starts with:
-  - **Generic** *(default)*: Trove, Daily, Tasks, Properties and Layout. The Tasks, Daily Planner and Database plugins are
-    turned on.
+  - **Generic** *(default)*: Trove, Daily, Tasks, Flashcards, Properties and Layout. Every built-in plugin is on but the
+    legal citation ones, AGLC4 and Bluebook.
   - **Legal**: Trove, Authorities, Outline, Cite and Layout, for law notes and legal citations.
 - **Try the example trove**: a set of sample study notes that uses every part of Ragstone. It is copied to
   *Ragstone example* in your Documents. Open its *Start here* note first.
@@ -114,7 +114,7 @@ icons, spacing, and the position and width of the Jetty.
 ## Next
 
 - Read more about [the Jetty](./jetty), including how to make your own planks.
-- Turn on more plugins in Settings → Plugins: [tasks](./tasks), [flashcards](./study),
-  [outline search](./outlines) and [AGLC4 citations](./aglc4).
+- Try the plugins: [tasks](./tasks), [flashcards](./study) and [outline search](./outlines). For law, turn on
+  [AGLC4 citations](./aglc4) in Settings → Plugins.
 - See all the [keyboard shortcuts](./shortcuts).
 - Ask a question or suggest something: [open an issue on GitHub](https://github.com/blursedperf/ragstone/issues).

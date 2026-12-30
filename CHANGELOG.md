@@ -5,6 +5,9 @@
 - **Find in this note.** A search field beside Back and Forward finds words in the note you are in, while editing or in
   reading view. It marks every match and counts them. **⌘F** (Ctrl+F) goes to it, **Enter** and **⇧Enter** move between
   matches, and **Esc** goes back to the note at the match. Press **⌘F** again for find and replace. Properties are left out.
+- **New Generic troves start with more plugins on**: every built-in one but the legal citation plugins, AGLC4 and Bluebook.
+  Pomodoro Flashcards and Whole-Tree Search join Tasks, Daily Planner and Database, and the Flashcards plank shows. Troves
+  you already have don't change.
 
 ## v3.3.0
 

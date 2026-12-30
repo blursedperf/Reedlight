@@ -148,10 +148,10 @@ export function moveItem<T>(list: T[], i: number, by: number): T[] {
 export type TroveLayout = 'generic' | 'legal';
 
 /**
- * The plugins a new Generic trove starts with turned on: Tasks (the Tasks plank), Daily Planner (the Daily plank) and
- * Database (tables of notes, and the Properties plank).
+ * The plugins a new Generic trove starts with turned on: every built-in one but the citation plugins, AGLC4 and Bluebook
+ * (held to the plugins there are by layouts.test.ts).
  */
-export const GENERIC_PLUGINS = ['tasks', 'daily-planner', 'database'];
+export const GENERIC_PLUGINS = ['tasks', 'daily-planner', 'database', 'pomodoro-flashcards', 'whole-tree-search'];
 
 /** A new Generic trove's plugins file (`.ragstone/plugins.json`): the plugins it starts with turned on. */
 export function genericPluginsFile(): string {
@@ -159,13 +159,13 @@ export function genericPluginsFile(): string {
 }
 
 /**
- * The Generic layout: Trove (first, as in every layout), Daily, Tasks, Properties and Layout. The others are hidden,
+ * The Generic layout: Trove (first, as in every layout), Daily, Tasks, Flashcards, Properties and Layout. The others are hidden,
  * not removed: "Arrange the Jetty's planks" shows them again.
  */
 export function genericPlanks(): PlanksConfig {
 	return {
 		planks: [],
-		order: ['core:trove', 'daily-planner:daily', 'tasks:tasks', 'database:properties', 'core:layout'],
+		order: ['core:trove', 'daily-planner:daily', 'tasks:tasks', 'pomodoro-flashcards:flashcards', 'database:properties', 'core:layout'],
 		hidden: ['core:authorities', 'core:outline', 'core:cite'],
 	};
 }
