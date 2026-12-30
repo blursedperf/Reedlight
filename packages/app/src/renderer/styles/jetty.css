@@ -354,10 +354,10 @@ input.jetty-input:focus { box-shadow: none; }
 :is(.jetty-tab, .jetty-pinned-tab) + :is(.jetty-tab, .jetty-pinned-tab)::before {
 	content: ''; position: absolute; left: calc(-1 * var(--border-width)); top: 30%; bottom: 30%;
 	width: var(--border-width); background: var(--tab-divider); opacity: 0;
-/* Along the top of the open Jetty: planks of one width, sharing the row, none narrower than its name. */
-body:not(.is-compact) .jetty:not(.is-sidebar) > .jetty-tabs:not(.is-column) > .jetty-tab { flex: 1 1 0; min-width: max-content; max-width: 128px; justify-content: center; }
 }
 :is(.jetty-tab, .jetty-pinned-tab):not(.is-active) + :is(.jetty-tab, .jetty-pinned-tab):not(.is-active)::before { opacity: 1; }
+/* Along the top of the open Jetty: planks of one width, sharing the row, none narrower than its name. */
+body:not(.is-compact) .jetty:not(.is-sidebar) > .jetty-tabs:not(.is-column) > .jetty-tab { flex: 1 1 0; min-width: max-content; max-width: 128px; justify-content: center; }
 /* Buttons: none of the button's own hover (the whole of it shaded, a firmer frame), only the shape below. */
 :is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active) { color: var(--text-normal); background: transparent; border-color: transparent; }
 :is(.jetty-tab, .jetty-pinned-tab)::after {
@@ -414,7 +414,7 @@ body:not(.is-compact) .jetty:not(.is-sidebar) > .jetty-tabs:not(.is-column) > .j
 /* Titles in sentence case, quiet but readable, starting where the rows' icons do; a count follows its title. */
 .jetty-group-title, .jetty-section-title {
 	position: sticky; top: calc(-1 * var(--jetty-pad-y, var(--space-2))); z-index: 1;
-	display: flex; justify-content: flex-start; align-items: center; gap: var(--space-2); height: var(--jetty-title-h); padding: 0 var(--tree-pad-x);
+	display: flex; justify-content: flex-start; align-items: center; gap: var(--space-2); min-height: var(--jetty-title-h); padding: 0 var(--tree-pad-x);
 	background: var(--rs-bg-alt);
 	font-family: var(--font-chrome); font-size: var(--text-sm); font-weight: var(--font-semibold); color: var(--text-muted);
 }
@@ -426,8 +426,9 @@ body:not(.is-compact) .jetty:not(.is-sidebar) > .jetty-tabs:not(.is-column) > .j
 	font: inherit; font-weight: normal; text-transform: none; letter-spacing: 0; color: var(--text-faint);
 	background: none; border: none; box-shadow: none; border-radius: var(--radius-s); cursor: var(--cursor);
 }
+.jetty-tree-hint:focus-visible { outline-offset: 1px; }
 .jetty-tree-hint:hover { color: var(--text-muted); background: var(--rs-hover); }
-.jetty-tree-hint kbd { line-height: 1.3; }
+.jetty-tree-hint > .keycap { margin-left: 0; line-height: 1.3; }
 .jetty-section-title.is-drop-target { outline: 2px solid var(--interactive-accent); outline-offset: -2px; }
 /* An open folder's list while something is dragged over it: tinted under its row's outline, so the drop's place shows. */
 .jetty-tree-group.is-drop-target, .jetty-section.is-drop-target { background: var(--rs-base2); border-radius: var(--radius-s); }
@@ -532,6 +533,8 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 	box-shadow: var(--rs-selected-ring);
 }
 /* A plank's main action (Open planner, Open Tasker, Open Flashcards): in the accent. */
+/* With the keyboard: a full ring, so it is not taken for the chosen one. */
+.jetty-item.jetty-chip:focus-visible { box-shadow: inset 0 0 0 2px var(--rs-blue); }
 .jetty-item.jetty-chip.mod-cta { color: var(--rs-blue-text); background: var(--rs-blue-wash); }
 .jetty-item.jetty-chip.mod-cta .jetty-option-icon { color: var(--rs-blue-text); }
 .jetty-form { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-1) var(--tree-pad-x); }

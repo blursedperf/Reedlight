@@ -27,6 +27,9 @@ body.is-resizing * { pointer-events: none; }
 
 /* One focus ring for everything that can take keyboard focus. */
 :focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+/* On an accent button the ring is its text's colour, inside its edge; round a link, a little clear of the words. */
+button.mod-cta:focus-visible { outline-color: currentColor; outline-offset: -4px; }
+a:focus-visible { outline-offset: 2px; border-radius: 1px; }
 .cm-editor:focus-visible, .cm-scroller:focus-visible, .cm-content:focus-visible { outline: none; }
 
 .svg-icon { width: var(--icon-size, var(--icon-lg)); height: var(--icon-size, var(--icon-lg)); stroke-width: var(--icon-stroke); flex-shrink: 0; }

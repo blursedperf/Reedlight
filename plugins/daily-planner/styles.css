@@ -1278,9 +1278,17 @@ body.is-touch .dp-week-note-btn {
 .dp-view :is(button, .dp-block):focus-visible,
 .dp-mini-cal button:focus-visible {
 	outline: none;
-	box-shadow: var(--rs-selected-ring);
+	box-shadow: inset 0 0 0 2px var(--rs-blue);
 	background: var(--rs-selected);
 	color: var(--rs-blue-text);
+	opacity: 1;
+}
+
+/* A day's name and number fill their button: the ring goes round it. */
+.dp-view .dp-week-day-btn:focus-visible {
+	box-shadow: none;
+	outline: var(--focus-ring);
+	outline-offset: 1px;
 }
 
 .dp-mini-cal-day.is-selected:focus-visible {
