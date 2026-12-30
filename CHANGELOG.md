@@ -9,6 +9,10 @@
   the rest; the **Properties** heading folds the whole table. Each note remembers how you left it. In Settings › Editor, **Fold
   properties** says how many a note needs (or **Never**), **When folded, show** how many stay in view (or only the heading), and
   **Remember folded properties** turns the memory off.
+- **The arrows go past drop-downs.** **↑** and **↓** on a drop-down, in Settings and everywhere else, go to the next control. **Enter** or
+  **Space** opens its list. They used to open it, so moving down Settings stopped at each one.
+  In the New note box, **Enter** on a drop-down opens it too, rather than making the note. **Esc** with a list open closes the list, not
+  the whole dialog.
 - **↑ no longer skips a heading under the properties.** From the line below it, **↑** stops at the heading, then goes into the
   properties table, one row at a time. It used to jump past both and leave a tall cursor beside the table. **←** stops there too.
 - **A note made again just after it was deleted is kept.** If the app looked at the folder in between, it could forget the new

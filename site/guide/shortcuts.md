@@ -59,6 +59,7 @@ Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings i
 | **←** **→** **↑** **↓** on a pane's divider or the Jetty's edge | Resize it (**⇧** in bigger steps); **Tab** reaches them |
 | The **status bar** | **Tab** reaches its buttons, **←** **→** go between them, **↑** goes to your notes, **Enter** presses one |
 | **Arrows** on any other button or list | The nearest one that way, in the same pane or dialog, then in what is beside it. Text, dates and sliders keep the arrows they use: **Tab** moves on from those |
+| **Enter** or **Space** on a drop-down | Open its list; **↑ ↓** and **Enter** choose, **Esc** closes it |
 | **⌥←** / **⌥→** on a plank's tab in the Jetty | Move the plank one place along |
 
 ## Recordings and PDFs

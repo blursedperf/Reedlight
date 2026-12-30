@@ -3,7 +3,8 @@ import { Menu } from './ui';
 /**
  * Drop-downs in the app's own colours. A `<select>` keeps its own look while closed, but its list opens as one of the
  * app's menus (`Menu`) under it, in place of the system's: on macOS that was a grey list that matched nothing. The
- * chosen option is ticked and has the keyboard; ↑ ↓ move, Enter or Space chooses, Escape leaves it as it was. A choice
+ * chosen option is ticked and has the keyboard; ↑ ↓ move, Enter or Space chooses, Escape leaves it as it was. Closed,
+ * Enter or Space (or Alt and ↑ ↓) opens it, and the arrows alone go to the next control (arrows-everywhere.ts). A choice
  * sets the select's value and sends `input` and `change`, as the system's list does, so code listening to a select
  * needs nothing new.
  *
@@ -31,8 +32,8 @@ export function themedSelects(doc: Document = document): () => void {
 		if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
 		const el = usable(e.target);
 		if (!el) return;
-		const open = e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'F4';
-		if (!open || (e.altKey && e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+		const open = e.altKey ? e.key === 'ArrowDown' || e.key === 'ArrowUp' : e.key === ' ' || e.key === 'Enter' || e.key === 'F4';
+		if (!open) return;
 		e.preventDefault();
 		openSelectMenu(el);
 	};

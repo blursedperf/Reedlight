@@ -1,7 +1,7 @@
 /**
  * The arrow keys everywhere: what a control, a list or a view does not take itself goes to the nearest control in the
  * arrow's direction, in the same pane first, then across the window (the tabs, the Jetty, the sidebars, the status bar).
- * So no control is a dead end. Text, sliders, dates and drop-downs keep the arrows they use, and a page scrolls first.
+ * So no control is a dead end. Text, sliders and dates keep the arrows they use, and a page scrolls first.
  */
 import type { App } from './app';
 import { type ArrowKey, ARROWS, FOCUSABLE, focusStop, nearestInDirection, usable } from './arrow-keys';
@@ -17,7 +17,6 @@ function keeps(el: HTMLElement, key: ArrowKey): boolean {
 	if (el.closest('.cm-editor, textarea, [contenteditable=""], [contenteditable="true"], audio, video, [role="slider"], [role="separator"]')) return true;
 	const page = el.closest('.markdown-reading-view');
 	if (page && page !== el) return true;
-	if (el instanceof HTMLSelectElement) return vertical;
 	if (el instanceof HTMLInputElement) {
 		if (/^(radio|date|time|month|week|datetime-local)$/.test(el.type)) return true;
 		if (el.type === 'range' && !vertical) return true;
@@ -64,7 +63,7 @@ export function arrowsEverywhere(app: App): () => void {
 		else focusStop(to);
 		return true;
 	};
-	const onKey = (e: KeyboardEvent): void => {
+	const move = (e: KeyboardEvent): void => {
 		if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !ARROWS.has(e.key)) return;
 		const key = e.key as ArrowKey, from = e.target;
 		if (!(from instanceof HTMLElement) || document.querySelector('.menu') || keeps(from, key)) return;
@@ -95,6 +94,11 @@ export function arrowsEverywhere(app: App): () => void {
 		}
 		// A key held down stops at the edge of what it is moving through.
 		if (!e.repeat) done(step(from, document.body, key, true));
+	};
+	const onKey = (e: KeyboardEvent): void => {
+		move(e);
+		// With nowhere to go, a drop-down stays as it is: the browser would open its list, or change its choice.
+		if (e.target instanceof HTMLSelectElement && ARROWS.has(e.key) && !e.altKey) e.preventDefault();
 	};
 	window.addEventListener('keydown', onKey);
 	return () => window.removeEventListener('keydown', onKey);
