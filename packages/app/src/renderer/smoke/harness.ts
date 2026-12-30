@@ -1,5 +1,5 @@
 /** What every smoke check set shares: the check type, the checks a narrow window skips, waiting, key presses and test files. */
-import { type App, defaultJettyKey, Platform } from '@ragstone/api';
+import { type App, defaultJettyKey, defaultPlankKey, Platform } from '@ragstone/api';
 
 export const splitCells = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|');
 
@@ -241,6 +241,12 @@ export function pressJettyKey(shift = false): void {
 /** The modifier keys for Mod as this system has it: ⌘ on macOS, Ctrl elsewhere. */
 export function modKeys(): { ctrlKey: boolean; metaKey: boolean } {
 	return { ctrlKey: !Platform.isMacOS, metaKey: Platform.isMacOS };
+}
+
+/** Press the key of the Jetty's `n`th plank (⌘1; Alt+1 on Windows). */
+export function pressPlankKey(n: number): void {
+	const alt = defaultPlankKey(Platform, n).modifiers.includes('Alt');
+	press(String(n), { mod: !alt, alt });
 }
 
 /** Press a key where the keyboard is. `mod` is Mod (⌘ on macOS, Ctrl elsewhere); `ctrl` is the Ctrl key itself. */

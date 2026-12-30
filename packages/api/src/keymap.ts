@@ -45,6 +45,8 @@ export function isRecordableHotkey(h: unknown): h is Hotkey {
 }
 
 export function physicalKey(e: { altKey: boolean; shiftKey: boolean; key: string; code?: string }): string {
+	// Alt and the number pad type a character by its code on Windows (Alt+0233 is é): never a hotkey's digit.
+	if (e.altKey && e.code && /^Numpad\d$/.test(e.code)) return e.code;
 	if ((e.shiftKey || e.altKey) && e.code && CODE_KEYS[e.code] && !/^[a-z0-9]$/i.test(e.key)) return CODE_KEYS[e.code]!;
 	if (e.altKey && e.code && /^Key[A-Z]$/.test(e.code) && !/^[a-z]$/i.test(e.key)) return e.code.slice(3).toLowerCase();
 	return e.key;
@@ -138,6 +140,16 @@ export function defaultJettyKey(p: Platformish): Hotkey {
 export function defaultJettyModeKey(p: Platformish): Hotkey {
 	const k = defaultJettyKey(p);
 	return { modifiers: [...k.modifiers, 'Shift'], key: k.key };
+}
+
+/** The key that opens the Jetty at its `n`th plank, from anywhere: ⌘ and the number (Ctrl on Linux); Alt on Windows. */
+export function defaultPlankKey(p: Platformish, n: number): Hotkey {
+	return { modifiers: [p.isWin ? 'Alt' : 'Mod'], key: String(n) };
+}
+
+/** The key for a heading of level `n`: Alt and the number; on Windows, where that opens a plank, Ctrl. */
+export function defaultHeadingKey(p: Platformish, n: number): Hotkey {
+	return { modifiers: [p.isWin ? 'Mod' : 'Alt'], key: String(n) };
 }
 
 /** What the system or shell already does with this hotkey, if anything. */

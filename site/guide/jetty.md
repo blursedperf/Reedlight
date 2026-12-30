@@ -90,7 +90,8 @@ Press **→** on a result or row, or right-click it, to see what you can do with
 The tabs down the left are planks. New **Generic** troves show **Trove**, **Daily**, **Tasks**, **Flashcards**, **Properties** and
 **Layout**. Use **Arrange planks** to show others.
 
-Press **⌘1** to **⌘9** to open a plank, or **↓** when the search box is empty (**←** and **→** when the plank tabs are along the top). Inside a plank, **↑ ↓** move
+Press **⌘1** to **⌘9** (**Alt+1** to **Alt+9** on Windows) anywhere in the app to open the Jetty at that plank: the number is its place in the
+row. With the Jetty open, you can also press **↓** when the search box is empty (**←** and **→** when the plank tabs are along the top). Inside a plank, **↑ ↓** move
 and **Enter** opens or runs the row.
 
 | Plank | What it shows |

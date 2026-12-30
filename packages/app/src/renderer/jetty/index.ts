@@ -3,7 +3,7 @@
  * went (Phase 6): its key (Super+J, ⌘J on macOS, Ctrl+P on Windows) opens it; the old palette, switcher and sidebar commands open it where their
  * feature now lives. The `jetty` setting exists only so tests can take it down and build it again.
  */
-import { type App, Platform, defaultJettyKey, defaultJettyModeKey } from '@ragstone/api';
+import { type App, Platform, defaultJettyKey, defaultJettyModeKey, defaultPlankKey } from '@ragstone/api';
 import { Jetty } from './jetty';
 import { registerCorePlanks } from './planks';
 import { registerCoreProviders } from './providers';
@@ -60,8 +60,9 @@ export function registerJetty(app: App): { start(): void; get(): Jetty | null } 
 	add({ id: 'app:jetty-shorter', name: 'Make Jetty shorter', context: 'jetty', hotkeys: [{ modifiers: ['Mod', 'Alt'], key: 'ArrowUp' }], when: () => !!jetty?.isOpen, run: () => jetty?.resize(-0.05) });
 	for (let n = 1; n <= 9; n++) {
 		add({
-			id: `app:jetty-plank-${n}`, name: `Show plank ${n}`, hotkeys: [{ modifiers: ['Mod'], key: String(n) }],
-			when: () => !!jetty?.isOpen && app.jetty.orderedPlanks().length >= n,
+			id: `app:jetty-plank-${n}`, name: `Show plank ${n}`, hotkeys: [defaultPlankKey(Platform, n)],
+			// From anywhere: closed, the Jetty opens at it.
+			when: () => on() && !!jetty && app.jetty.orderedPlanks().length >= n,
 			run: () => jetty?.showPlankNumber(n),
 		});
 	}

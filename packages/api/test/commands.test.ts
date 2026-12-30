@@ -3,7 +3,7 @@ vi.mock('../src/ui', async (orig) => ({ ...(await orig<object>()), Notice: class
 
 import { Commands } from '../src/app';
 import { JettyRegistry } from '../src/jetty-registry';
-import { defaultJettyKey, defaultJettyModeKey, eventString, formatHotkey, hotkeyString, parseHotkey, reservedFor } from '../src/keymap';
+import { defaultHeadingKey, defaultJettyKey, defaultJettyModeKey, defaultPlankKey, eventString, formatHotkey, hotkeyString, parseHotkey, reservedFor } from '../src/keymap';
 import { Plugin } from '../src/plugin';
 
 const linux = { isMacOS: false };
@@ -340,6 +340,14 @@ describe('the Jetty key and the Super key', () => {
 		expect(formatHotkey(defaultJettyKey(win), win)).toBe('Ctrl+P');
 		expect(formatHotkey(defaultJettyModeKey(linux), linux)).toBe('Super+Shift+J');
 		expect(formatHotkey(defaultJettyModeKey(win), win)).toBe('Ctrl+Shift+P');
+	});
+	it('opens a plank with ⌘ and its number, Alt on Windows, where headings then take Ctrl', () => {
+		expect([mac, win, linux].map((p) => formatHotkey(defaultPlankKey(p, 2), p))).toEqual(['⌘2', 'Alt+2', 'Ctrl+2']);
+		expect([mac, win, linux].map((p) => formatHotkey(defaultHeadingKey(p, 2), p))).toEqual(['⌥2', 'Ctrl+2', 'Alt+2']);
+		// Alt and the number pad type a character by its code on Windows.
+		const alt = { altKey: true, ctrlKey: false, metaKey: false, shiftKey: false, key: '2' };
+		expect(eventString({ ...alt, code: 'Digit2' })).toBe('Alt+2');
+		expect(eventString({ ...alt, code: 'Numpad2' })).not.toBe('Alt+2');
 	});
 	it('calls the Meta key Super on Linux and Win on Windows', () => {
 		const footnote = { modifiers: ['Meta' as const, 'Alt' as const], key: 'f' };
