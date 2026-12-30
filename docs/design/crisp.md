@@ -30,7 +30,7 @@ Rows, tabs that are not shown and icon buttons stay flat (`box-shadow: none`), a
 to the lines and never replace them: every edge still has its line, so nothing depends on seeing a shadow. A key has a
 thicker foot, as a real one does.
 
-**Depth** in Settings › Appearance (`AppConfig.depth`) turns this off: *Flat* puts `flat-depth` on `body`, which sets the first
+**Depth** in Settings › Appearance (`AppConfig.depth`) turns this on with *Raised*. *Flat*, the default, puts `flat-depth` on `body`, which sets the first
 three tokens to `none` and gives popups and cards the lighter shadows of before 3.0 (`jetty.css`). A shadow drawn any other
 way needs its own answer to `flat-depth`, as the key's foot (`--key-foot`) and the shown tab (`--tab-shadow`) have.
 

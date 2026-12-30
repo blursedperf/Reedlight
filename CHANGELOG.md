@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Flat is the default look.** Buttons, text fields and boxes are drawn with lines alone. For the shadows of 3.0, choose
+  *Raised* in Settings › Appearance › **Depth**.
 - **A code signing policy** is on the website: who signs Ragstone, and what a signature tells you.
   For plugins: `app.host.fromStore` is true in a copy from the Microsoft Store.
 

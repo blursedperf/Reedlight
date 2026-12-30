@@ -149,7 +149,7 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		page.remove();
 		popup.remove();
 		await app.setConfig('chromeColours', chromeWas);
-		await app.setConfig('depth', was ?? 'raised');
+		await app.setConfig('depth', was ?? 'flat');
 		return problems.length === 0 || problems.join('; ');
 	});
 	await check('density changes spacing', async () => {
