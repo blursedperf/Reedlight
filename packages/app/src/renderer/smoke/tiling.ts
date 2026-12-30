@@ -386,40 +386,64 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
-	await check('new tab: its choices are a row under the tabs, the keyboard on the first; ← → move round them, ↑ to the tab', async () => {
+	await check('new tab: a list of things to open or make, the keyboard on the first; ↑ ↓ move in it, ↑ from the first to the tab; hotkeys and plugins keep it up to date', async () => {
 		const problems: string[] = [];
 		await single();
 		await workspace.getLeaf(false).openFile(essay);
 		const tabs = workspace.rootTabs()[0]!;
-		tabs.headerEl.querySelector<HTMLElement>('.workspace-tab-header-new-tab')!.click();
-		await sleep(120);
-		const leaf = workspace.activeLeaf!;
-		const buttons = [...leaf.containerEl.querySelectorAll<HTMLButtonElement>('.view-header .view-toolbar button.empty-state-action')];
-		const names = buttons.map((b) => b.querySelector('.toolbar-button-label')?.textContent).join(', ');
+		const open = async () => { tabs.headerEl.querySelector<HTMLElement>('.workspace-tab-header-new-tab')!.click(); await sleep(120); return workspace.activeLeaf!; };
+		const leaf = await open();
+		const rows = () => [...leaf.containerEl.querySelectorAll<HTMLButtonElement>('.new-tab-list > button.new-tab-item')];
+		const names = () => rows().map((b) => b.querySelector('.new-tab-label')?.textContent).join(', ');
 		if (leaf.view.getViewType() !== 'empty') problems.push(`the new tab is ${leaf.view.getViewType()}`);
 		const has = (id: string) => !!app.commands.findCommand(id);
-		const expected = ['New note', has('database:new') && 'New database', has('daily-planner:open-today') && 'Today', has('daily-planner:open-planner') && 'Planner', has('tasks:open-tab') && 'Tasks', 'Go to file', 'Open the Jetty', 'Close'].filter(Boolean);
-		const last = expected.length - 1;
-		if (names !== expected.join(', ')) problems.push(`its row is: ${names}`);
-		const tops = new Set(buttons.map((b) => Math.round(b.getBoundingClientRect().top)));
-		if (tops.size !== 1) problems.push('its choices are not in one row');
-		if (document.activeElement !== buttons[0]) problems.push(`the keyboard is on ${document.activeElement?.className}, not New note`);
-		// Its buttons stand as far below the tab bar as the tabs stand below the top of their strip.
-		const strip = tabs.headerEl.getBoundingClientRect();
-		const below = buttons[0]!.getBoundingClientRect().top - strip.bottom;
-		const above = leaf.tabHeaderEl.getBoundingClientRect().top - strip.top;
-		if (Math.abs(below - above) > 1) problems.push(`its buttons are ${below}px below the tab bar, the tabs ${above}px below its top`);
-		press('ArrowRight');
-		if (document.activeElement !== buttons[1]) problems.push('→ did not move to the second');
-		press('ArrowLeft');
-		press('ArrowLeft');
-		if (document.activeElement !== buttons[last]) problems.push('← from the first did not go round to Close');
+		const expected = ['New note', has('database:new') && 'New database', has('daily-planner:open-today') && 'Today’s note', has('daily-planner:open-planner') && 'Planner', has('tasks:open-tab') && 'Tasks', 'Find a note'].filter(Boolean).join(', ');
+		if (names() !== expected) problems.push(`its list is: ${names()}`);
+		const boxes = rows().map((b) => b.getBoundingClientRect());
+		if (boxes.some((r, i) => i > 0 && (r.top < boxes[i - 1]!.bottom - 1 || Math.abs(r.left - boxes[0]!.left) > 1))) problems.push('its choices are not one under another');
+		const pane = leaf.containerEl.getBoundingClientRect(), list = leaf.containerEl.querySelector('.new-tab-list')!.getBoundingClientRect();
+		if (Math.abs((list.left + list.right) / 2 - (pane.left + pane.right) / 2) > 2) problems.push('the list is not in the middle');
+		const on = (i: number) => document.activeElement === rows().at(i);
+		if (!on(0)) problems.push(`the keyboard is on ${document.activeElement?.className}, not New note`);
+		press('ArrowDown');
+		if (!on(1)) problems.push('↓ did not move to the second');
+		for (let i = 0; i < rows().length; i++) press('ArrowDown');
+		if (!on(-1)) problems.push('↓ did not stop at the last');
+		for (let i = 1; i < rows().length; i++) press('ArrowUp');
+		if (!on(0)) problems.push('↑ did not go back to the first');
 		press('ArrowUp');
-		if (document.activeElement !== leaf.tabHeaderEl) problems.push('↑ did not go to the tab');
+		if (document.activeElement !== leaf.tabHeaderEl) problems.push('↑ from the first did not go to the tab');
+		// A hotkey changed, and a plugin's command gone and back, while the tab is open; the keyboard stays on its row.
+		rows()[0]!.focus();
+		const key = () => rows()[0]!.querySelector('.keycap')?.textContent;
+		const before = key();
+		await app.commands.setHotkeys('app:new-note', [{ modifiers: ['Mod', 'Alt'], key: 'F9' }]);
+		if (!key()?.includes('F9')) problems.push(`its key is ${key()} after a change`);
+		if (!on(0)) problems.push('a changed key took the keyboard away');
+		await app.commands.setHotkeys('app:new-note', null);
+		if (key() !== before) problems.push(`its key is ${key()}, not ${before}, put back`);
+		const database = app.commands.findCommand('database:new');
+		if (database) {
+			app.commands.removeCommand('database:new');
+			if (names().includes('New database')) problems.push('it offers a database with the plugin off');
+			app.commands.addCommand(database);
+			if (names() !== expected) problems.push(`with the plugin back: ${names()}`);
+		}
+		// A choice opens in this tab: New note asks for its name first.
 		const count = tabs.children.length;
-		buttons[last]!.click();
+		rows()[0]!.click();
 		await sleep(80);
-		if (tabs.children.length !== count - 1) problems.push('Close did not close the tab');
+		const name = document.querySelector<HTMLInputElement>('.modal input[type="text"]');
+		if (!name) return [...problems, 'New note did not ask for a name'].join('; ');
+		name.value = 'From a new tab';
+		name.dispatchEvent(new Event('input', { bubbles: true }));
+		name.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+		await sleep(200);
+		const made = workspace.getActiveFile();
+		if (made?.basename !== 'From a new tab' || tabs.children.length !== count) problems.push(`New note: ${made?.path}, ${tabs.children.length} tabs of ${count}`);
+		workspace.activeLeaf?.detach();
+		await sleep(80);
+		if (made && made !== essay) await vault.delete(made);
 		return problems.length === 0 || problems.join('; ');
 	});
 

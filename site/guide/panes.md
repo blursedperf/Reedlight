@@ -23,6 +23,12 @@ panes, both show your changes as you type.
 With a mouse, drag a tab to reorder it, or drop it on another pane to move it there. Drop it on the edge of a pane or of the
 window to make a new pane. From the keyboard, press **⌥←** or **⌥→** (Alt on Windows and Linux) on a tab to move it one place.
 
+## A new tab
+
+**+** at the end of the tabs opens a new tab, with a list of things to open or make: **New note**, **New database**,
+**Today's note**, **Planner**, **Tasks** and **Find a note**. Those that belong to a plugin show while it is on. Each shows its
+shortcut, if it has one. **↑** and **↓** move through the list and **Enter** opens a choice. **↑** from the first goes to the tab.
+
 ## Looseleaf tabs
 
 **Toggle looseleaf tabs** shows a pane's tabs side by side as pages, and you scroll sideways between them. It is also in a

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **A new tab is a list of things to open or make**: New note, New database, Today's note, Planner, Tasks and Find a note, in
+  the middle of the page, each with its shortcut. The keyboard is on the first: ↑ ↓ move through the list and Enter opens a
+  choice. The list keeps up when you change a shortcut or turn a plugin on or off. Close and Open the Jetty are no longer
+  there: use the tab's × or ⌘W, and the Jetty's button at the top of the window.
+  For plugins: `app.on('commands-changed')` tells you that a command was added or removed.
+
 ## v3.1.0
 
 - **Ragstone Light is greener.** Its bars, buttons and settings list are a soft moss green in place of grey stone. Notes
