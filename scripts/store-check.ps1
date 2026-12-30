@@ -35,7 +35,12 @@ try {
 	if (-not (Test-Path $done)) { throw 'The app did not finish its checks' }
 	$text = Get-Content $log -Raw
 	if ($text -notmatch '"fromStore": true') { throw 'The app did not run as a Store app' }
-	if ($text -match '"ok": false') { throw 'A check failed' }
+	$start = $text.IndexOf('RAGSTONE_SMOKE {')
+	if ($start -lt 0) { throw 'The app gave no report' }
+	# Each check that failed, by name: the end of the log above does not reach them.
+	$failed = [regex]::Matches($text.Substring($start), '\{\s*"name": (.*),\s*"ok": false,?\s*(?:"detail": (.*?),?\s*\n)?')
+	foreach ($f in $failed) { Write-Output "FAILED $($f.Groups[1].Value): $($f.Groups[2].Value.Trim())" }
+	if ($failed.Count -gt 0) { throw "$($failed.Count) checks failed" }
 	$code = (Get-Content $done -Raw).Trim()
 	if ($code -ne '0') { throw "The checks ended with code $code" }
 	Write-Output 'Every check passed inside the Store package'
