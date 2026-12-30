@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **A note made again just after it was deleted is kept.** If the app looked at the folder in between, it could forget the new
+  note for up to 20 seconds, and opening today's note again in that time could put the empty template over what you had written. This was
+  rare, and most likely on an iPhone.
+- **A note deleted or renamed while it is being read** no longer logs an error.
+
 ## v3.5.0
 
 - **The arrow keys go everywhere.** From any button, tab, list or setting, an arrow goes to the nearest one that way, in the
