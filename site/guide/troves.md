@@ -108,7 +108,8 @@ Each note's header shows the folders it is in. Click one to see it in Trove › 
 ## Trove › Files
 
 **Files** shows every file and folder, with an icon for each kind (note, PDF, recording or picture).
-A folder has an arrow and a solid folder icon. What is in it is further in, beside a line down from its arrow.
+The list starts with the trove's own folder. A folder has a solid icon, and lines join it to what is in it; a line that ends
+in a dot leads to a file.
 
 - **Open or close a folder** by clicking it or pressing **Enter**. Folders stay as you left them. *Show in Trove*, and the
   folders in a note's header, open the folders needed to show that note.

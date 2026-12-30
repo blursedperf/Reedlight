@@ -493,26 +493,26 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 
 /* Jetty planks (Phase 4). */
 .jetty-section { display: flex; flex-direction: column; margin-bottom: var(--space-3); }
-/* Guide lines for what is inside a row, in every tree (Files, Recent, outlines, databases): each goes down from the
-   middle of its row's arrow, and always looks the same. */
-.jetty-item[data-level]::before {
-	content: "";
-	position: absolute;
-	/* Over the row's inset too, so the line does not break between rows. */
-	top: calc(-1 * var(--row-inset));
-	bottom: calc(-1 * var(--row-inset));
-	left: calc(var(--tree-pad-x) + 7px);
-	width: calc(var(--outline-level, 0) * var(--tree-indent));
-	pointer-events: none;
-	background-image: repeating-linear-gradient(
-		to right,
-		var(--tree-guide) 0,
-		var(--tree-guide) 1px,
-		transparent 1px,
-		transparent var(--tree-indent)
-	);
+/* A tree's lines (branches.ts), in every plank with one: down from the middle of a row's icon, and across to each row in
+   it, ending in a dot at a row with nothing in it. */
+.jetty-branches { position: absolute; inset: 0; pointer-events: none; --branch-x: 7px; }
+.jetty-outline-item > .jetty-branches { --branch-x: var(--space-1); }
+.jetty-branch {
+	/* Over the row's inset too, so a line does not break between rows. */
+	position: absolute; top: calc(-1 * var(--row-inset)); bottom: calc(-1 * var(--row-inset));
+	left: calc(var(--tree-pad-x) + var(--branch-x) + var(--at) * var(--tree-indent)); border-left: var(--border-width) solid var(--tree-guide);
 }
-.jetty-outline-item[data-level]::before { left: calc(var(--tree-pad-x) + var(--space-1)); }
+.jetty-branch.is-last { bottom: 50%; }
+.jetty-branch.is-own::before {
+	content: ""; position: absolute; left: 0; top: calc(50% - var(--border-width)); border-top: var(--border-width) solid var(--tree-guide);
+	width: calc(var(--span) * var(--tree-indent) - var(--branch-x) - var(--space-1));
+}
+.jetty-branch.is-last::before { top: auto; bottom: 0; }
+.jetty-branch.is-leaf::after {
+	content: ""; position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--tree-guide); top: calc(50% - 3px);
+	left: calc(var(--span) * var(--tree-indent) - var(--branch-x) - var(--space-1) - 5px);
+}
+.jetty-branch.is-last.is-leaf::after { top: auto; bottom: -2px; }
 .jetty-option-title.is-italic { font-style: italic; }
 .jetty-badge { flex-shrink: 0; font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .jetty-item.is-unconfirmed .jetty-badge { color: var(--rs-orange-text, var(--rs-orange, var(--text-muted))); }
@@ -574,10 +574,7 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 .is-compact .jetty-hint { display: block; white-space: normal; width: max-content; max-width: calc(100vw - 2 * var(--space-3)); line-height: 1.6; }
 .is-compact .jetty-hint-close { float: right; margin: 0 0 0 var(--space-2); }
 
-:is(.jetty-folder, .jetty-fold) .jetty-option-title { font-weight: var(--font-semibold); }
-/* The arrow of a row that opens, or its empty place before a file's icon, so every icon in a level lines up. */
-.jetty-row-arrow { display: flex; flex: 0 0 var(--jetty-icon); margin-right: calc(-1 * var(--space-1)); color: var(--text-muted); }
-.jetty-row-arrow .svg-icon { width: var(--jetty-icon); height: var(--jetty-icon); }
+.jetty-folder .jetty-option-title { font-weight: var(--font-semibold); }
 
 /* Context-aware shortcuts tooltip (shortcuts-tooltip.ts): compact floating card near caret or pointer. */
 .shortcuts-tooltip {
@@ -850,8 +847,8 @@ body.is-frameless .welcome::before { content: ""; position: fixed; inset: 0 0 au
 	--jetty-icon: 15px;
 	--jetty-title-h: calc(var(--row-h) + 2px);
 	--tree-pad-x: var(--space-3);
-	--tree-indent: var(--space-6);
-	--tree-guide: color-mix(in srgb, var(--rs-border-strong) 60%, transparent);
+	--tree-indent: calc(var(--space-6) + var(--space-1));
+	--tree-guide: color-mix(in srgb, var(--rs-border-strong) 70%, var(--rs-bg-alt));
 }
 .jetty.is-sidebar, .jetty-pinned-sidebar { --tree-pad-x: var(--space-2); }
 .jetty-group.mod-two-line .jetty-option:not(.is-more), .jetty-option.mod-two-line { height: calc(var(--jetty-row) * 1.6); }

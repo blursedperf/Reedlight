@@ -6,6 +6,7 @@
 import { addTabFrame, type App, frameBox, glideFrame, type JettyPlank, type JettyPlankUI, markLongTitles, Menu, Notice, placeTabLine, Platform, setIcon } from '@ragstone/api';
 import type { Jetty } from './jetty';
 import { addPlankRow, startPlankDrag } from './plank-drag';
+import { drawBranches } from './branches';
 import { revealInList } from './render';
 import { empty, row, section } from './planks/common';
 import { findPlankFocus, plankItems, plankStep, savePlankFocus } from './plank-keys';
@@ -460,6 +461,7 @@ export class JettySidebars {
 		};
 		try {
 			await Promise.resolve(plank.render(stage, { ui }));
+			drawBranches(stage);
 		} catch {
 			console.error(`Pinned sidebar plank ${plank.id} failed`);
 		}

@@ -21,9 +21,9 @@
   every task in a tab, and was called *Open in tab*.
 - **Open Flashcards** is the first button in the Flashcards plank, in the same style. It opens the study view. The timer is
   beside it, as a plain button.
-- **Folders are easier to tell from files** in Trove › Files. A folder has an arrow and a solid folder icon, which opens
-  with it, and its name is bolder; files line up beside it. Each level is further in, and the guide lines are clearer,
-  unbroken and always look the same, in outlines too. Recent's notes sit under it in the same way.
+- **A clearer file tree** in Trove › Files. It starts with the trove's own folder, and lines join each folder to what is in
+  it, with a dot at each file. Folders have solid icons, which open with them, and bolder names, and each level is further in.
+  Recent, outlines and properties have the same lines.
 - **A code signing policy** is on the website: who signs Ragstone, and what a signature tells you.
   For plugins: `app.host.fromStore` is true in a copy from the Microsoft Store.
 
