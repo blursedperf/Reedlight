@@ -1,9 +1,10 @@
 /**
  * Where you were in each recording and PDF, so it opens there again: a recording's time and speed, a PDF's page
- * and zoom. Kept for the trove in `.ragstone/positions.json`, newest first, at most MAX_KEPT files; it follows a file
- * renamed or moved, and forgets one deleted. Opening a link to a time or page still goes there.
+ * and zoom; and whether a note's properties were folded. Kept for the trove in `.ragstone/positions.json`, newest
+ * first, at most MAX_KEPT files; it follows a file renamed or moved, and forgets one deleted. Opening a link to a time or page still goes there.
  */
 import type { App } from './app';
+import type { PropertiesFold } from './properties-fold';
 
 export interface Position {
 	/** Seconds into a recording. */
@@ -14,11 +15,13 @@ export interface Position {
 	page?: number;
 	/** A PDF's zoom: a scale, or 'fit' to the width. */
 	scale?: number | 'fit';
+	/** How the user left a note's properties table (startingFold). */
+	properties?: PropertiesFold;
 	/** When it was last changed (ms since 1970), for keeping the newest. */
 	at?: number;
 }
 
-export const MAX_KEPT = 300;
+export const MAX_KEPT = 1000;
 const SAVE_AFTER = 1000;
 
 /** A stored position, kept only if it says something useful. */
@@ -30,6 +33,7 @@ function clean(v: unknown): Position | null {
 	if (typeof r.speed === 'number' && r.speed >= 0.25 && r.speed <= 4) out.speed = r.speed;
 	if (typeof r.page === 'number' && Number.isInteger(r.page) && r.page >= 1) out.page = r.page;
 	if (r.scale === 'fit' || (typeof r.scale === 'number' && r.scale > 0 && r.scale <= 10)) out.scale = r.scale as number | 'fit';
+	if (r.properties === 'closed' || r.properties === 'part' || r.properties === 'open') out.properties = r.properties;
 	if (typeof r.at === 'number') out.at = r.at;
 	return Object.keys(out).some((k) => k !== 'at') ? out : null;
 }

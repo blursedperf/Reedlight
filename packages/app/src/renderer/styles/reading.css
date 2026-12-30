@@ -88,17 +88,17 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 	font-weight: var(--font-normal); text-transform: none; letter-spacing: 0; color: var(--text-faint);
 }
 .metadata-header-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
-.metadata-container.is-collapsed :is(.metadata-properties, .metadata-add-row) { display: none; }
-/* Under the rows, "+ Add property": quiet, as the one under a title is, and where Enter in a value goes next. */
-.metadata-add-row { border-top: var(--border-width) solid var(--rs-hairline); }
-.cm-properties .metadata-add-button {
+.metadata-container.is-collapsed :is(.metadata-properties, .metadata-more-row, .metadata-add-row), .metadata-container.is-part .is-beyond { display: none; }
+/* Under the rows, "Show 5 more" where some are left out, and "+ Add property": quiet, as the one under a title is, and where Enter in a value goes next. */
+:is(.metadata-more-row, .metadata-add-row) { border-top: var(--border-width) solid var(--rs-hairline); }
+.metadata-container :is(.metadata-more-button, .metadata-add-button) {
 	display: flex; align-items: center; justify-content: flex-start; gap: var(--space-1); width: 100%; height: var(--prop-row); min-height: 0;
 	padding: 0 var(--space-2); border: none; border-radius: 0; background: none; box-shadow: none;
 	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-faint); text-align: left; cursor: var(--cursor);
 }
-.cm-properties .metadata-add-icon { display: flex; }
-.cm-properties .metadata-add-icon .svg-icon { width: 12px; height: 12px; }
-.cm-properties .metadata-add-button:hover { background: var(--rs-hover); color: var(--text-muted); }
+.metadata-container :is(.metadata-more-icon, .metadata-add-icon) { display: flex; }
+.metadata-container :is(.metadata-more-icon, .metadata-add-icon) .svg-icon { width: 12px; height: 12px; }
+.metadata-container :is(.metadata-more-button, .metadata-add-button):hover { background: var(--rs-hover); color: var(--text-muted); }
 /* One grid for every row: the names' column is as wide as the longest name (up to half), so a long name in a narrow
    pane isn't cut short while the values' column has room to spare. */
 .metadata-properties { display: grid; grid-template-columns: fit-content(50%) minmax(0, 1fr); }
@@ -161,14 +161,14 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
    name or value, folds the properties at the heading, and adds one at the +. */
 .cm-properties :is(.metadata-property-key, .metadata-property-value):focus,
 .metadata-container .metadata-header:has(.metadata-toggle:focus-visible),
-.cm-properties .metadata-add-button:focus-visible {
+.metadata-container :is(.metadata-more-button, .metadata-add-button):focus-visible {
 	outline: none; border-radius: var(--radius-s);
 	background: color-mix(in srgb, var(--table-accent) 16%, transparent);
 	box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--table-accent) 70%, transparent);
 }
 .cm-properties .metadata-property-key:focus input,
 .metadata-container .metadata-toggle:focus-visible,
-.cm-properties .metadata-add-button:focus-visible { color: var(--rs-blue-text); }
+.metadata-container :is(.metadata-more-button, .metadata-add-button):focus-visible { color: var(--rs-blue-text); }
 .cm-properties input { caret-color: var(--table-accent); }
 .cm-properties input.is-invalid { color: var(--rs-red-text, var(--rs-red)); }
 .cm-properties .metadata-property-value input[type="date"] { width: auto; }
@@ -179,7 +179,7 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 .is-touch .cm-properties :is(.metadata-property-type, .metadata-property-dropdown, .metadata-yaml-button) {
 	width: 32px; height: 32px; min-width: 32px; min-height: 32px;
 }
-.is-touch .cm-properties .metadata-add-button { height: 32px; }
+.is-touch .metadata-container :is(.metadata-more-button, .metadata-add-button) { height: 32px; }
 .cm-properties .metadata-yaml-button .svg-icon { width: 12px; height: 12px; }
 /* A new property's kind, chosen after its name: a row of kinds, the one chosen in the selected look (← → move). */
 .cm-properties .metadata-kind-choice { display: flex; align-items: center; gap: 2px; height: var(--prop-row); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }

@@ -535,6 +535,12 @@ export interface AppConfig {
 	livePreview: boolean;
 	/** The note's name as an editable title above its text (editing it renames the file). */
 	inlineTitle: boolean;
+	/** A note with this many properties or more opens with them folded; 0 for never. */
+	foldPropertiesFrom: number;
+	/** What is shown of them folded: the first so many, with the rest under "Show 5 more"; 0 for the heading alone. */
+	foldedPropertiesShown: number;
+	/** A note's properties open as they were left, folded or not, whatever their number. */
+	rememberPropertiesFold: boolean;
 	/** Preview a linked note in a popup: only with ⌘ (Super, Ctrl) held (the default), on resting the mouse on its link, or never. */
 	hoverPreview: 'hover' | 'mod' | 'off';
 	/** With hoverPreview 'hover': how long the mouse rests on a link before its popup shows, in milliseconds. */
@@ -665,6 +671,9 @@ export const DEFAULT_CONFIG: AppConfig = {
 	vimMode: false,
 	livePreview: true,
 	inlineTitle: true,
+	foldPropertiesFrom: 3,
+	foldedPropertiesShown: 3,
+	rememberPropertiesFold: true,
 	hoverPreview: 'mod',
 	hoverDelay: 450,
 	templatesFolder: 'Templates',

@@ -590,6 +590,105 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('properties: a long table shows its first few and "Show more"; the arrows, adding, undo, the heading, the settings and the memory; the same in reading view', async () => {
+		const problems: string[] = [];
+		const leaf = workspace.getLeaf(false);
+		const made = async (name: string, n: number) => vault.create(`${name}.md`, `---\n${Array.from({ length: n }, (_, i) => `p${i}: ${i}\n`).join('')}---\nText\n`);
+		const four = await made('Fold four', 4);
+		const six = await made('Fold six', 6);
+		const view = () => leaf.view as MarkdownView;
+		const reading = '.markdown-reading-view .metadata-container';
+		const el = (sel: string, where = '.cm-properties') => view().contentEl.querySelector<HTMLElement>(`${where} ${sel}`);
+		/** "closed", or the rows that show and what the row under them says. */
+		const table = (where = '.cm-properties') => {
+			const box = view().contentEl.querySelector<HTMLElement>(where);
+			if (!box) return 'none';
+			if (box.classList.contains('is-collapsed')) return 'closed';
+			const rows = [...box.querySelectorAll<HTMLElement>('.metadata-property')].filter((r) => r.getClientRects().length > 0).length;
+			return `${rows} ${el('.metadata-more-button', where)?.textContent ?? ''}`.trim();
+		};
+		const open = async (f: typeof four) => { await leaf.openFile(f); await until(() => table() !== 'none', 2000); await sleep(40); return table(); };
+		const expect = (what: string, got: unknown, want: unknown) => { if (got !== want) problems.push(`${what}: ${String(got)}, not ${String(want)}`); };
+		const at = () => {
+			const a = document.activeElement as HTMLElement | null;
+			return a?.closest<HTMLElement>('.metadata-property')?.dataset.key ?? (['more', 'add'].find((x) => a?.matches(`.metadata-${x}-button`)) ?? (a?.matches('.metadata-toggle') ? 'heading' : a?.className));
+		};
+		const step = async (key: string, want: string) => { press(key); await sleep(20); expect(`${key} to ${want}`, at(), want); };
+		expect('four: one would be left out, so none is', await open(four), '4');
+		expect('six', await open(six), '3 Show 3 more');
+		// The arrows: up from the text and down again, never onto a row left out.
+		const cm = view().editor.cm;
+		cm.focus();
+		cm.dispatch({ selection: { anchor: cm.state.doc.toString().indexOf('Text') } });
+		for (const want of ['add', 'more', 'p2', 'p1']) await step('ArrowUp', want);
+		for (const want of ['p2', 'more', 'add']) await step('ArrowDown', want);
+		// Removing a shown one brings the next up into the table; undo puts it back.
+		await step('ArrowUp', 'more');
+		await step('ArrowUp', 'p2');
+		press('Delete');
+		await sleep(80);
+		expect('one removed', `${table()} at ${at()}`, '3 Show 2 more at p3');
+		press('z', { mod: true });
+		await sleep(80);
+		expect('undone', `${table()} at ${at()}`, '3 Show 3 more at p2');
+		// The rest, with the keyboard on the first of them; and fewer again.
+		el('.metadata-more-button')?.click();
+		expect('the rest shown', `${table()} at ${at()}`, '6 Show fewer at p3');
+		await open(four);
+		expect('six, left open', await open(six), '6 Show fewer');
+		el('.metadata-more-button')?.click();
+		expect('fewer again', table(), '3 Show 3 more');
+		// Adding one opens the table, as it goes at the end; that is not remembered.
+		el('.metadata-add-button')?.click();
+		await sleep(40);
+		expect('adding', `${table()}, name focused ${!!document.activeElement?.closest('.is-new')}`, '7 Show fewer, name focused true');
+		press('Escape');
+		await sleep(40);
+		await open(four);
+		expect('six, after adding was given up', await open(six), '3 Show 3 more');
+		// The heading closes it whole, and opens it in part.
+		el('.metadata-toggle')?.click();
+		expect('closed', table(), 'closed');
+		await open(four);
+		expect('six, left closed', await open(six), 'closed');
+		el('.metadata-toggle')?.click();
+		expect('opened by its heading', table(), '3 Show 3 more');
+		// Reading view shows and changes the same fold.
+		await view().setMode('preview');
+		expect('reading view, as the editor', table(reading), '3 Show 3 more');
+		el('.metadata-more-button', reading)?.click();
+		expect('the rest shown in reading view', table(reading), '6 Show fewer');
+		await view().setMode('source');
+		await sleep(40);
+		expect('back in the editor', table(), '6 Show fewer');
+		// The settings: the open note follows them.
+		await app.setConfig('rememberPropertiesFold', false);
+		await sleep(40);
+		expect('not remembered', table(), '3 Show 3 more');
+		await app.setConfig('foldedPropertiesShown', 1);
+		await sleep(40);
+		expect('the first one', table(), '1 Show 5 more');
+		await app.setConfig('foldedPropertiesShown', 0);
+		await sleep(40);
+		expect('the heading alone', table(), 'closed');
+		el('.metadata-toggle')?.click();
+		expect('the heading alone, opened', table(), '6');
+		await app.setConfig('foldPropertiesFrom', 0);
+		await app.setConfig('foldedPropertiesShown', 3);
+		await sleep(40);
+		expect('never', table(), '6');
+		await app.setConfig('foldPropertiesFrom', 7);
+		await sleep(40);
+		expect('from seven', table(), '6');
+		await app.setConfig('foldPropertiesFrom', 3);
+		await app.setConfig('rememberPropertiesFold', true);
+		await leaf.openFile(vault.getFileByPath('Welcome.md')!);
+		await sleep(80);
+		await vault.delete(four);
+		await vault.delete(six);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('properties: "Add property" at the top of a note, reached from the keyboard (↑ from the text or the table, ↓ from the title)', async () => {
 		const problems: string[] = [];
 		const note = await vault.create('Add property keys.md', 'First line\nSecond\n');

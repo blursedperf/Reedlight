@@ -12,7 +12,7 @@ reviewed: {{example-date:-1}}
 reading: "[[Reading notes]]"
 ---
 
-The rows above are this note's **properties**, one of each kind:
+Above are this note's **properties**. It is a long table, so it starts with the first three: **Show 6 more** under them shows the rest, and the **Properties** heading folds them all. The note remembers how you leave it (Settings › Editor changes all of this). There is one of each kind:
 
 | Property | Kind | Try |
 |---|---|---|

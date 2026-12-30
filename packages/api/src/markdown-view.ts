@@ -13,7 +13,9 @@ import { type LivePreviewOptions, livePreview } from './live-preview';
 import { type TitleHandlers, destroyTitleElement, inlineTitle, sameTitle, setTitle, titleElement, titleHeading } from './inline-title';
 import { spellcheckExtension, wordAt } from './spellcheck';
 import { Menu } from './ui';
-import { bodyStart } from './properties-editor';
+import { bodyStart, drawPropertiesAgain } from './properties-editor';
+import { parseFrontMatter } from './metadata';
+import { type PropertiesFold, type PropertiesFolding, hiddenProperties, startingFold } from './properties-fold';
 import { embedArrowKeys, embedCreator } from './code-blocks';
 import { type TableCells, tableCellsAt } from './tables-editor';
 import { Editor, editorInfoField, type MarkdownFileInfo } from './editor';
@@ -59,6 +61,18 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 		focusAbove: () => { this.leaf.focusAbove(); },
 	});
 	protected override focusPastNav(): boolean { return this.find.focus(); }
+
+	/** Whether the open note's properties are folded, in the editor and the reading view: decided as the note opens. */
+	private propertiesFold: PropertiesFold = 'open';
+	private readonly folding: PropertiesFolding = {
+		get: () => this.propertiesFold,
+		opened: (count) => { const fold = startingFold(count, this.foldSettings()); return fold === 'closed' ? 'open' : fold; },
+		hidden: (count) => hiddenProperties(count, this.foldSettings()),
+		set: (fold, chosen) => {
+			this.propertiesFold = fold;
+			if (chosen && this.file && this.app.config.rememberPropertiesFold) this.app.positions.set(this.file.path, { properties: fold });
+		},
+	};
 
 	private readonly saveSoon = debounce(() => { void this.save(); }, 600, true);
 
@@ -351,6 +365,17 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 		}
 	}
 
+	private foldSettings() {
+		const { foldPropertiesFrom, foldedPropertiesShown } = this.app.config;
+		return { from: Number(foldPropertiesFrom), shown: Number(foldedPropertiesShown) };
+	}
+
+	/** How the note's properties start: as they were left, or folded when there are many (Settings › Editor). */
+	private startPropertiesFold(text: string): void {
+		const left = this.file && this.app.config.rememberPropertiesFold ? this.app.positions.get(this.file.path)?.properties : undefined;
+		this.propertiesFold = startingFold(Object.keys(parseFrontMatter(text) ?? {}).length, this.foldSettings(), left);
+	}
+
 	private livePreviewOptions(): LivePreviewOptions {
 		return {
 			onOpenLink: (l, n) => this.followLink(l, n),
@@ -359,6 +384,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 				values: (key) => this.app.metadataCache.getPropertyValues(key),
 				kind: (key) => this.app.metadataCache.getPropertyKind(key),
 				setKind: (key, kind) => { void this.app.metadataCache.setPropertyKind(key, kind); },
+				folding: this.folding,
 			},
 			// The same test the editor's embeds use: a picture, recording, note or plugin's file that is in the trove.
 			embedShows: (target) => {
@@ -420,6 +446,12 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 	override async onOpen(): Promise<void> {
 		this.register(() => this.find.destroy());
 		this.registerEvent(this.app.vault.on('modify', (f: TAbstractFile) => { if (f === this.file) void this.onExternalModify(); }));
+		this.registerEvent(this.app.on('config-changed', (key: string) => {
+			if (key !== 'foldPropertiesFrom' && key !== 'foldedPropertiesShown' && key !== 'rememberPropertiesFold') return;
+			this.startPropertiesFold(this.editor.getValue());
+			drawPropertiesAgain(this.editor.cm);
+			if (this.mode === 'preview') void this.renderPreview();
+		}));
 	}
 
 	protected override async readFileContent(file: TFile): Promise<string> {
@@ -435,6 +467,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 		this.editor.cm.scrollDOM.scrollTop = 0;
 		this.previewEl.scrollTop = 0;
 		this.find.clear();
+		this.startPropertiesFold(text);
 		this.editor.cm.setState(this.makeState(text));
 		this.showTitle();
 		this.watchVim();
@@ -663,7 +696,10 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 			inner.appendChild(titleWrap);
 			this.renderChild.register(() => destroyTitleElement(titleWrap));
 		}
-		await MarkdownRenderer.render(this.app, this.editor.getValue(), inner, this.file?.path ?? '', this.renderChild);
+		await MarkdownRenderer.render(this.app, this.editor.getValue(), inner, this.file?.path ?? '', this.renderChild, 0, {
+			...this.folding,
+			set: (fold, chosen) => { this.folding.set(fold, chosen); drawPropertiesAgain(this.editor.cm); },
+		});
 		// A first heading that only repeats the title is hidden under it, as in the editor.
 		if (this.file && this.app.vault.getConfig('inlineTitle') !== false) {
 			const body = inner.querySelector(':scope > .markdown-rendered-body');

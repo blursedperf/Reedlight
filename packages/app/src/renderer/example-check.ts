@@ -158,6 +158,9 @@ export async function runExampleCheck(app: App): Promise<void> {
 		const el = view.containerEl;
 		await until(() => el.querySelectorAll('.metadata-property').length >= 9, 3000);
 		const kinds = new Set([...el.querySelectorAll<HTMLElement>('.metadata-property')].map((p) => p.dataset.type ?? ''));
+		// A long table starts with its first three; "Show 6 more" shows the rest.
+		if (!el.querySelector('.cm-properties.is-part')) return 'the properties did not start folded';
+		el.querySelector<HTMLElement>('.cm-properties .metadata-more-button')?.click();
 		await shot('properties');
 		const missing = ['text', 'list', 'number', 'checkbox', 'date'].filter((k) => !kinds.has(k));
 		return missing.length ? `no ${missing.join(', ')} field (saw ${[...kinds].join(', ')})` : true;
