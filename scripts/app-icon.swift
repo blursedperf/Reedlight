@@ -1,12 +1,12 @@
-// Renders the app icons from docs/design/app-icon-source.png (a # carved in dark stone, 1024 px; its
-// rounded corners and bevel are part of the picture):
+// Renders the app icons from docs/design/app-icon-source.png (a # carved in a wall of ragstone, 2048 px; its
+// rounded corners and edges are part of the picture, 201 to 1848 px each way, and nothing is outside them):
 //   swift scripts/app-icon.swift docs/design/app-icon-source.png \
-//     packages/ios/Ragstone/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png packages/app/packaging/icon.png 62,62,900
-// The crop leaves out the stone's own corners, so nothing dark shows where iOS or the desktop rounds the icon. The
-// website's logo.png (256 px) and favicon.png (64 px) are the brighter Windows icon made smaller, and apple-touch-icon.png
+//     packages/ios/Ragstone/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png packages/app/packaging/icon.png 201,201,1647
+// The crop is the whole stone. Where its corners are clear the iOS icon has more of the stone behind them. The
+// website's logo.png (256 px) and favicon.png (64 px) are the Windows icon made smaller, and apple-touch-icon.png
 // (180 px) the iOS one (`sips -z`).
 // The iOS icon is full-bleed and opaque (iOS rounds the corners; App Store icons have no alpha). The desktop icon
-// is an 896 px rounded square with a soft shadow on a 1024 px transparent canvas. An optional fourth argument
+// is the stone at 896 px with a soft shadow on a 1024 px transparent canvas. An optional fourth argument
 // "x,y,size" sets the square crop of the source (top-left origin); by default the full centred square is used.
 import Foundation
 import CoreGraphics
@@ -38,16 +38,15 @@ let cs = CGColorSpace(name: CGColorSpace.sRGB)!
 // iOS: full-bleed, opaque
 let ios = CGContext(data: nil, width: 1024, height: 1024, bitsPerComponent: 8, bytesPerRow: 0, space: cs, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
 ios.interpolationQuality = .high
-ios.draw(crop, in: CGRect(x: 0, y: 0, width: 1024, height: 1024))
+// The middle of the stone, larger, shows only where the picture's own corners are clear.
+ios.draw(crop.cropping(to: CGRect(x: n[2] * 0.12, y: n[2] * 0.12, width: n[2] * 0.76, height: n[2] * 0.76))!, in: CGRect(x: 0, y: 0, width: 1024, height: 1024))
+// A little over the edge, so the stone's own edges are not seen inside the corners iOS cuts.
+ios.draw(crop, in: CGRect(x: -20, y: -20, width: 1064, height: 1064))
 write(ios, a[2])
-// Desktop: 896px rounded square on a 1024 transparent canvas, like the old icon
+// Desktop: the stone in its own shape, 896 px, on a 1024 px transparent canvas
 let d = CGContext(data: nil, width: 1024, height: 1024, bitsPerComponent: 8, bytesPerRow: 0, space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
 d.interpolationQuality = .high
 let r = CGRect(x: 64, y: 64, width: 896, height: 896)
-d.saveGState()
 d.setShadow(offset: CGSize(width: 0, height: -10), blur: 24, color: CGColor(gray: 0, alpha: 0.35))
-d.addPath(CGPath(roundedRect: r, cornerWidth: 200, cornerHeight: 200, transform: nil)); d.setFillColor(CGColor(gray: 0, alpha: 1)); d.fillPath()
-d.restoreGState()
-d.addPath(CGPath(roundedRect: r, cornerWidth: 200, cornerHeight: 200, transform: nil)); d.clip()
 d.draw(crop, in: r)
 write(d, a[3])
