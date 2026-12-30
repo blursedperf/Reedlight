@@ -144,6 +144,7 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 					if ((shadow === 'none') !== (depth === 'flat')) problems.push(`${depth}, ${chrome}: ${el.parentElement === popup ? 'popup' : 'page'} ${el.tagName.toLowerCase()} has ${shadow}`);
 				}
 				if (getComputedStyle(popup).getPropertyValue('--rs-shadow').trim() === '') problems.push(`${depth}, ${chrome}: popups have no shadow of their own`);
+				if ([page, popup].some((at) => /^(none)?$/.test(getComputedStyle(at).getPropertyValue('--rs-shadow-card').trim()))) problems.push(`${depth}, ${chrome}: boxes have no shadow`);
 			}
 		}
 		page.remove();

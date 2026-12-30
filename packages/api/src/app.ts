@@ -504,7 +504,7 @@ export interface AppConfig {
 	chromeColours: 'dark' | 'theme';
 	/** In dark mode, the Jetty, its sidebars and dialogs: 'theme' (dark, the default) or 'light' (the light palette's colours). */
 	chromeColoursDark: 'theme' | 'light';
-	/** 'flat' (the default): lines alone. 'raised': buttons stand up, fields are set in, boxes have soft shadows. */
+	/** 'flat' (the default): buttons and fields are drawn with lines alone. 'raised': buttons stand up, fields are set in. */
 	depth: 'flat' | 'raised';
 	spellcheck: boolean;
 	/** Dictionary: en-AU, en-GB or en-US. */
