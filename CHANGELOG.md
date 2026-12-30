@@ -3,8 +3,9 @@
 ## Unreleased
 
 - **A new icon**: the # is cut deep into a wall of ragstone, on every device and on the website.
-- **Flat is the default look.** Buttons, text fields and boxes are drawn with lines alone. For the shadows of 3.0, choose
-  *Raised* in Settings › Appearance › **Depth**.
+- **Flat is the default look.** Buttons and text fields are drawn with lines alone; boxes, cards and popups keep their
+  shadows. For raised buttons, choose *Raised* in Settings › Appearance › **Depth**. For plugins: Flat no longer
+  changes `--rs-shadow-card`.
 - **The tab list button shows when it is useful**: in a pane with three tabs or more, looseleaf tabs too, whether or not
   they all fit.
 - **New looseleaf tabs slide all the way open.** A second one could stop part-way, cut off at the right, and later ones
