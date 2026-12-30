@@ -38,7 +38,7 @@ export class WorkspaceTabs extends WorkspaceItem {
 			};
 			add.addEventListener('click', addTab);
 			add.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); addTab(); } else this.stripKeys(e, add); });
-			// Shown only when the tabs do not all fit: a menu of every tab in the pane.
+			// Shown for three tabs or more (updateOverflow), looseleaf or not: a menu of every tab in the pane.
 			const list = this.headerEl.createDiv({ cls: 'workspace-tab-header-tab-list clickable-icon', attr: { role: 'button', tabindex: '0', 'aria-label': 'All tabs in this pane' } });
 			setIcon(list, 'chevron-down');
 			list.addEventListener('click', () => this.showTabList(list));
@@ -280,8 +280,9 @@ export class WorkspaceTabs extends WorkspaceItem {
 		this.updateOverflow();
 	}
 
-	/** Mark which ends of the tab strip hide tabs, and whether any are hidden at all (for the tab list button). */
+	/** Mark which ends of the tab strip hide tabs, and whether there are enough tabs for the tab list button. */
 	updateOverflow(): void {
+		this.headerEl.toggleClass('mod-many-tabs', this.children.length > 2);
 		this.updateEnds();
 		markLongTitles(this.tabsEl);
 	}
@@ -289,7 +290,10 @@ export class WorkspaceTabs extends WorkspaceItem {
 	/** What scrolling the strip changes: which ends hide tabs, and where the shown tab stands on the strip's line. */
 	private updateEnds(): void {
 		const s = this.tabsEl;
-		const over = s.scrollWidth - s.clientWidth > 1;
+		// By where the last tab is laid out as well: a frame gliding in from a tab that has gone (glideFrame) reaches past
+		// the end for a moment, and is not a hidden tab.
+		const last = s.lastElementChild as HTMLElement | null;
+		const over = s.scrollWidth - s.clientWidth > 1 && !!last && last.offsetLeft + last.offsetWidth + parseFloat(getComputedStyle(s).paddingRight) - s.clientWidth > 1;
 		this.headerEl.toggleClass('mod-overflowing', over);
 		s.toggleClass('mod-hidden-start', over && s.scrollLeft > 1);
 		s.toggleClass('mod-hidden-end', over && s.scrollLeft < s.scrollWidth - s.clientWidth - 1);
@@ -441,6 +445,8 @@ export class WorkspaceTabs extends WorkspaceItem {
 		});
 		if (frameWas && !this.holdFrame && this.workspace.layoutReady) glideFrame(this.tabsEl, frameWas);
 		placeTabLine(this.headerEl, this.tabsEl);
+		// First, so the tab list button has its place before the shown tab is brought into view beside it.
+		this.updateOverflow();
 		if (this.stacked) this.revealStacked(leaf);
 		else this.revealTab(leaf);
 		this.updateStackBar();

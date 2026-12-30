@@ -278,6 +278,37 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('tiling: a tab moved away leaves no fade on the one left; the tab list button is there for three tabs or more', async () => {
+		const problems: string[] = [];
+		await single();
+		await workspace.getLeaf(false).openFile(essay);
+		const tabs = workspace.rootTabs()[0]!;
+		const button = tabs.headerEl.querySelector<HTMLElement>('.workspace-tab-header-tab-list')!;
+		const expect = (when: string, wanted: boolean) => { if (!!button.offsetParent !== wanted) problems.push(`${when}: the tab list button is ${wanted ? 'missing' : 'there'}`); };
+		expect('one tab', false);
+		workspace.setActiveLeaf(workspace.createLeafInTabs(tabs), { focus: false });
+		await sleep(400);
+		expect('two tabs', false);
+		// The shown tab leaves: the frame glides from its place to the tab that is left, past the end of the strip.
+		workspace.moveLeafToPane(tabs.activeLeaf!, 'right');
+		await sleep(600);
+		if (tabs.children.length !== 1 || panes() !== 2) problems.push(`the move: ${tabs.children.length} tabs left, ${panes()} panes`);
+		if (tabs.headerEl.hasClass('mod-overflowing') || tabs.tabsEl.hasClass('mod-hidden-end')) problems.push('the tab left behind is faded, as if more were hidden');
+		expect('one tab left', false);
+		for (let i = 0; i < 2; i++) workspace.setActiveLeaf(workspace.createLeafInTabs(tabs), { focus: false });
+		await sleep(400);
+		expect('three tabs', true);
+		tabs.setStacked(true);
+		await sleep(100);
+		expect('three looseleaf tabs', true);
+		tabs.activeLeaf!.detach();
+		await sleep(500);
+		expect('two looseleaf tabs', false);
+		tabs.setStacked(false);
+		await single();
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('Jetty: a list that scrolls further fades at its foot, and not at its end', async () => {
 		const ui = (app as unknown as { jettyUI?: { open(opts?: { query?: string }): number; close(hide?: boolean): void } }).jettyUI!;
 		ui.open({ query: '>' });
