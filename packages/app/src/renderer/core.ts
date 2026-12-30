@@ -73,6 +73,15 @@ class EditorTab extends SettingTab {
 			.addText((t) => t.setPlaceholder('Templates').setValue(String(c.templatesFolder ?? '')).onChange((v) => { void this.app.setConfig('templatesFolder', v.trim()); }));
 		new Setting(el).setName('Note name as title').setDesc('Show each note\'s name as a title above its text. Editing it (then Enter, or moving away) renames the note; links to it follow. It is not part of the note\'s text.')
 			.addToggle((t) => t.setValue(c.inlineTitle !== false).onChange((v) => { void this.app.setConfig('inlineTitle', v); }));
+		const numbers = (word: (n: number) => string) => Object.fromEntries(Array.from({ length: 10 }, (_, i) => [String(i + 1), word(i + 1)]));
+		new Setting(el).setName('Fold properties').setDesc('A note with this many properties or more opens with them folded. Never: they are always all shown.')
+			.addDropdown((d) => d.addOption('never', 'Never').addOptions(numbers((n) => (n === 1 ? '1 or more (always)' : `${n} or more`))).setValue(c.foldPropertiesFrom > 0 ? String(c.foldPropertiesFrom) : 'never')
+				.onChange((v) => { void this.app.setConfig('foldPropertiesFrom', v === 'never' ? 0 : Number(v)).then(() => this.display()); }));
+		if (c.foldPropertiesFrom > 0) new Setting(el).setName('When folded, show').setDesc('The first few properties, with a “Show more” row under them for the rest, or only their heading. One property is never left out by itself, as the row would take its place.')
+			.addDropdown((d) => d.addOption('heading', 'Heading only').addOptions(numbers((n) => (n === 1 ? 'First property' : `First ${n}`))).setValue(c.foldedPropertiesShown > 0 ? String(c.foldedPropertiesShown) : 'heading')
+				.onChange((v) => { void this.app.setConfig('foldedPropertiesShown', v === 'heading' ? 0 : Number(v)); }));
+		new Setting(el).setName('Remember folded properties').setDesc('Once you fold or show a note\'s properties, that note opens the same way next time, whatever Fold properties says.')
+			.addToggle((t) => t.setValue(c.rememberPropertiesFold).onChange((v) => { void this.app.setConfig('rememberPropertiesFold', v); }));
 		if (!isCompact()) new Setting(el).setName('Vim key bindings').setDesc('Edit with Vim keys: normal, insert and visual modes, motions, operators, :w to save and :q to close the tab. The modeline shows the mode.')
 			.addToggle((t) => t.setValue(c.vimMode).onChange((v) => { void this.app.setConfig('vimMode', v); }));
 		new Setting(el).setName('Auto-pair brackets').setDesc('Type the closing bracket or quote with the opening one.')

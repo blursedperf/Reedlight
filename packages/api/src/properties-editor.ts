@@ -14,6 +14,7 @@ import { EditorSelection, EditorState, type Extension, Prec, StateEffect, StateF
 import { Decoration, type DecorationSet, EditorView, WidgetType, keymap } from '@codemirror/view';
 import { type Document, isMap, isScalar, parseDocument } from 'yaml';
 import { setIcon } from './icons';
+import { type PropertiesFolding, foldTable, plainFolding } from './properties-fold';
 import { InputSuggest } from './input-suggest';
 import { Menu } from './ui';
 import { PROPERTY_TYPES, type PropertyType, formatPropertyDate, parseFrontMatter, propertyType, splitFrontMatter } from './metadata';
@@ -26,6 +27,8 @@ export interface PropertySource {
 	kind?(key: string): PropertyType | undefined;
 	/** Remember the kind chosen for a property. */
 	setKind?(key: string, kind: PropertyType): void;
+	/** Whether this note's table is folded. */
+	folding?: PropertiesFolding;
 }
 
 /** The frontmatter block's range in the document, fences included, or null. */
@@ -154,8 +157,6 @@ let pendingFocus: { key: string; part: 'key' | 'value' | 'type'; nav?: boolean }
 let lastRemoved: string | null = null;
 /** The property added last, until its value is first left: Enter in that value goes on to "+ Add property". */
 let justAdded: string | null = null;
-/** Whether the properties card is currently collapsed in a given editor view. */
-const collapsedViews = new WeakMap<EditorView, boolean>();
 
 class PropertiesWidget extends WidgetType {
 	readonly stamp = typesChanged;
@@ -166,19 +167,18 @@ class PropertiesWidget extends WidgetType {
 	}
 
 	toDOM(view: EditorView): HTMLElement {
-		const collapsed = collapsedViews.get(view) ?? false;
+		const folding = this.source?.folding ?? plainFolding();
 		// An empty block (---, ---), as removing the last property leaves, looks like a note without properties: the
 		// button that adds the first, until it is pressed (newRow shows the table).
 		const empty = this.entries.length === 0 && pendingFocus?.part !== 'add';
-		const box = createDiv({ cls: `metadata-container cm-properties${collapsed ? ' is-collapsed' : ''}${empty ? ' is-empty' : ''}`, attr: { role: 'group', 'aria-label': 'Properties' } });
+		const box = createDiv({ cls: `metadata-container cm-properties${empty ? ' is-empty' : ''}`, attr: { role: 'group', 'aria-label': 'Properties' } });
 		if (this.entries.length === 0) box.appendChild(firstPropertyButton(view));
 		const head = box.createDiv({ cls: 'metadata-header' });
 		const toggle = head.createEl('button', {
 			cls: 'metadata-toggle',
-			attr: { type: 'button', 'aria-expanded': String(!collapsed), 'aria-label': collapsed ? 'Show properties' : 'Hide properties' },
+			attr: { type: 'button' },
 		});
 		const chevron = toggle.createSpan({ cls: 'metadata-toggle-icon' });
-		setIcon(chevron, collapsed ? 'chevron-right' : 'chevron-down');
 		toggle.createSpan({ cls: 'metadata-toggle-title', text: 'Properties' });
 		if (this.entries.length) toggle.createSpan({ cls: 'metadata-toggle-count', text: String(this.entries.length) });
 
@@ -191,6 +191,10 @@ class PropertiesWidget extends WidgetType {
 
 		const rows = box.createDiv({ cls: 'metadata-properties' });
 		for (const [key, value] of this.entries) this.row(view, rows, key, value);
+		// "Show 5 more", when some are left out: Enter there goes on to the first of them.
+		const setFold = foldTable({ box, toggle, chevron, rows, count: this.entries.length }, folding, (first) => first.querySelector<HTMLElement>('.metadata-property-value')?.focus());
+		const more = moreButton(box);
+		if (more) moreButtonKeys(view, more, rows);
 
 		// Under the rows, "+ Add property": Enter in a value comes here, so Enter again adds another and ↓ goes to the text.
 		const add = box.createDiv({ cls: 'metadata-add-row' }).createEl('button', {
@@ -204,22 +208,14 @@ class PropertiesWidget extends WidgetType {
 			if (e.key === 'ArrowUp') { if (toTitle(view)) e.preventDefault(); }
 			else if (e.key === 'ArrowDown') {
 				e.preventDefault();
-				if (collapsedViews.get(view)) toBody(view);
+				if (folding.get() === 'closed') toBody(view);
 				else (firstField(rows) ?? add).focus();
 			}
 		});
 
-		const setCollapsed = (next: boolean) => {
-			collapsedViews.set(view, next);
-			box.toggleClass('is-collapsed', next);
-			toggle.setAttribute('aria-expanded', String(!next));
-			toggle.setAttribute('aria-label', next ? 'Show properties' : 'Hide properties');
-			chevron.empty();
-			setIcon(chevron, next ? 'chevron-right' : 'chevron-down');
-		};
-		toggle.addEventListener('click', () => setCollapsed(!(collapsedViews.get(view) ?? false)));
 		add.addEventListener('click', () => {
-			if (collapsedViews.get(view)) setCollapsed(false);
+			// It goes at the end, so all of them show.
+			if (folding.get() !== 'open') setFold('open');
 			this.newRow(view, rows);
 		});
 		yamlBtn.addEventListener('click', () => {
@@ -232,7 +228,9 @@ class PropertiesWidget extends WidgetType {
 		const focus = pendingFocus;
 		if (focus) {
 			pendingFocus = null;
-			if (collapsedViews.get(view)) setCollapsed(false);
+			// A property left out (one brought back by undo, say) is shown; one that shows leaves the table as it is.
+			const beyond = 'key' in focus && !!rows.querySelector(`.is-beyond[data-key="${CSS.escape(focus.key)}"]`);
+			if (folding.get() === 'closed' || (folding.get() === 'part' && (focus.part === 'add' || beyond))) setFold('open');
 			requestAnimationFrame(() => {
 				// Something in this table has the keyboard already (a new row asked for meanwhile): it stays there.
 				if (box.contains(document.activeElement)) return;
@@ -550,9 +548,19 @@ function firstField(rows: HTMLElement): HTMLElement | null {
 	return rows.querySelector<HTMLElement>('.metadata-property[data-key] .metadata-property-value');
 }
 
-/** The last property's value, to move on from. */
+/** "Show 5 more" or "Show fewer", in a table with properties to leave out. */
+function moreButton(box: HTMLElement | null | undefined): HTMLElement | null {
+	return box?.querySelector<HTMLElement>('.metadata-more-button') ?? null;
+}
+
+/** Whether a property's row is left out for now, under "Show 5 more". */
+function isLeftOut(row: HTMLElement): boolean {
+	return row.hasClass('is-beyond') && !!row.closest('.is-part');
+}
+
+/** The value of the last property shown, to move on from. */
 function lastField(rows: HTMLElement): HTMLElement | null {
-	return [...rows.querySelectorAll<HTMLElement>('.metadata-property[data-key]')].pop()?.querySelector<HTMLElement>('.metadata-property-value') ?? null;
+	return [...rows.querySelectorAll<HTMLElement>('.metadata-property[data-key]')].filter((r) => !isLeftOut(r)).pop()?.querySelector<HTMLElement>('.metadata-property-value') ?? null;
 }
 
 /**
@@ -570,8 +578,8 @@ function settle(cell: HTMLElement, commit: () => void, want?: { key: string; par
 
 /**
  * Keys on a property's name or value while moving (the cell has the focus, not its field): ↑ ↓ the same cell in the
- * row above or below, past the first row to the Properties heading (Enter folds them) and past the last to
- * "+ Add property"; ← → between the kind's icon (Enter opens its menu, to choose another kind), the name and the
+ * row above or below, past the first row to the Properties heading (Enter folds them) and past the last to "Show 5
+ * more", where there is one, and "+ Add property"; ← → between the kind's icon (Enter opens its menu, to choose another kind), the name and the
  * value; Enter edits it (a checkbox is ticked or cleared); Delete or Backspace removes the property (⌘Z or
  * Ctrl+Z brings it back); Esc goes back to the text.
  */
@@ -601,9 +609,9 @@ function cellKeys(view: EditorView, cell: HTMLElement, part: 'key' | 'value' | '
 				e.preventDefault();
 				const up = e.key === 'ArrowUp';
 				const sibling = (up ? row.previousElementSibling : row.nextElementSibling) as HTMLElement | null;
-				if (sibling?.dataset.key) sibling.querySelector<HTMLElement>(sel)?.focus();
+				if (sibling?.dataset.key && !isLeftOut(sibling)) sibling.querySelector<HTMLElement>(sel)?.focus();
 				else if (up) { const head = box?.querySelector<HTMLElement>('.metadata-toggle'); if (head) head.focus(); else toTitle(view); }
-				else box?.querySelector<HTMLElement>('.metadata-add-button')?.focus();
+				else (moreButton(box) ?? box?.querySelector<HTMLElement>('.metadata-add-button'))?.focus();
 				return;
 			}
 			case 'ArrowLeft':
@@ -738,11 +746,20 @@ function topControl(view: EditorView): HTMLElement | null {
 	return view.dom.querySelector<HTMLElement>('.cm-properties:not(.is-empty):not(.is-collapsed) .metadata-add-button, .cm-properties.is-collapsed:not(.is-empty) .metadata-toggle, .cm-add-property');
 }
 
-/** Keys on the "+ Add property" under the table: ↑ the last property, ↓ or Esc the text. Enter and Space press it. */
+/** Keys on "Show 5 more" (or "Show fewer"): ↑ the last property shown, ↓ "+ Add property", Esc the text. Enter and Space press it. */
+function moreButtonKeys(view: EditorView, el: HTMLElement, rows: HTMLElement): void {
+	el.addEventListener('keydown', (e) => {
+		const to = e.key === 'ArrowUp' ? lastField(rows) : e.key === 'ArrowDown' ? el.closest('.cm-properties')?.querySelector<HTMLElement>('.metadata-add-button') : null;
+		if (to) { e.preventDefault(); to.focus(); }
+		else if (e.key === 'Escape') { e.preventDefault(); toBody(view); }
+	});
+}
+
+/** Keys on the "+ Add property" under the table: ↑ "Show 5 more" or the last property, ↓ or Esc the text. Enter and Space press it. */
 function addButtonKeys(view: EditorView, el: HTMLElement, rows: HTMLElement): void {
 	el.addEventListener('keydown', (e) => {
 		if (e.key === 'ArrowUp') {
-			const last = lastField(rows);
+			const last = moreButton(rows.closest<HTMLElement>('.cm-properties')) ?? lastField(rows);
 			if (last) { e.preventDefault(); last.focus(); }
 			else if (toTitle(view)) e.preventDefault();
 		} else if (e.key === 'ArrowDown' || e.key === 'Escape') {
@@ -768,6 +785,21 @@ function topControlKeys(view: EditorView, el: HTMLElement): void {
 	});
 }
 
+/**
+ * ↑ from a line further down that would jump into the properties, over the lines between (CodeMirror measures the move
+ * by eye, and misses a heading under the table): to the line above instead, so each is a stop.
+ */
+function upOneLine(view: EditorView): boolean {
+	const { state } = view;
+	const range = frontmatterRange(state);
+	const sel = state.selection.main;
+	const line = state.doc.lineAt(sel.head);
+	if (!range || line.number <= firstBodyLine(state) || view.moveVertically(sel, false).head > range.to) return false;
+	const above = state.doc.line(line.number - 1);
+	view.dispatch({ selection: { anchor: Math.min(above.to, above.from + sel.head - line.from) }, scrollIntoView: true, userEvent: 'select' });
+	return true;
+}
+
 /** ↑ on the first line of the text (or ← at its very start) goes to the add-property control, and from there to the title. */
 const upToTopControl = Prec.highest(keymap.of([{
 	key: 'ArrowUp',
@@ -788,26 +820,17 @@ const upToTopControl = Prec.highest(keymap.of([{
 		const first = view.state.doc.line(firstBodyLine(view.state));
 		if (sel.head !== first.from && sel.head !== afterMarker(first)) return false;
 		const el = topControl(view);
-/**
- * ↑ from a line further down that would jump into the properties, over the lines between (CodeMirror measures the move
- * by eye, and misses a heading under the table): to the line above instead, so each is a stop.
- */
-function upOneLine(view: EditorView): boolean {
-	const { state } = view;
-	const range = frontmatterRange(state);
-	const sel = state.selection.main;
-	const line = state.doc.lineAt(sel.head);
-	if (!range || line.number <= firstBodyLine(state) || view.moveVertically(sel, false).head > range.to) return false;
-	const above = state.doc.line(line.number - 1);
-	view.dispatch({ selection: { anchor: Math.min(above.to, above.from + sel.head - line.from) }, scrollIntoView: true, userEvent: 'select' });
-	return true;
-}
-
 		if (!el) return false;
 		el.focus();
 		return true;
 	},
 }]));
+
+/** Draw the properties again: whether they are folded was changed elsewhere (the settings, reading view). */
+export function drawPropertiesAgain(view: EditorView): void {
+	typesChanged++;
+	view.dispatch({ effects: redrawProperties.of(null) });
+}
 
 function build(state: EditorState, source: PropertySource | undefined): DecorationSet {
 	const range = frontmatterRange(state);

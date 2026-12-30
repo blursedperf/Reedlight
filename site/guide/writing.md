@@ -84,13 +84,24 @@ note.
   note. The kinds are stored in `.ragstone/types.json`.
 - **To see the values used in other notes**, click the ▾ in its field.
 - **To see the properties as text**, choose **Edit as YAML**.
+- **To see the rest of a long table**, choose **Show more** under it. **Show fewer** folds them away again.
+- **To fold the whole table**, click its **Properties** heading.
+
+A note with five properties or more opens with the first three. The first three are the ones written first in the note.
+Once you fold or show a note's properties, that note opens the same way next time. You can change this in **Settings →
+Editor**:
+
+- **Fold properties** is how many properties a note needs before they fold. Choose **Never** to always show them all.
+- **When folded, show** is how many stay in view, or only the heading. Ragstone never hides just one property, because the
+  **Show more** row would take its place.
+- **Remember folded properties** is whether each note opens as you left it.
 
 ### Using the keyboard
 
 | Keys | |
 |---|---|
 | **↑** on the note's first line | Go to **+ Add property** |
-| **↑ ↓** | Move between properties. Above the first is the Properties heading, then the note's title. Below the last is **+ Add property** |
+| **↑ ↓** | Move between properties. Above the first is the Properties heading, then the note's title. Below the last is **Show more**, in a long table, then **+ Add property** |
 | **← →** | Move between a name and its value. **←** from a name goes to its kind |
 | **Enter** | Edit, and **Enter** again to save. On a checkbox, tick it. On the Properties heading, fold the table. On the kind, open its menu |
 | **Esc** | Cancel the edit, or go back to the text |

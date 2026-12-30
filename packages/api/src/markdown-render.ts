@@ -1,3 +1,4 @@
+import { type PropertiesFolding, foldTable, plainFolding } from './properties-fold';
 import MarkdownIt from 'markdown-it';
 import type { StateInline, Token } from 'markdown-it';
 type MarkdownItInstance = ReturnType<typeof MarkdownIt>;
@@ -205,8 +206,8 @@ function taskLists(el: HTMLElement) {
 }
 
 export class MarkdownRenderer {
-	/** Render `markdown` into `el` (sanitised), then run post-processors. */
-	static async render(app: App, markdown: string, el: HTMLElement, sourcePath: string, component: Component, depth = 0): Promise<void> {
+	/** Render `markdown` into `el` (sanitised), then run post-processors. Its properties are open unless `folding` says. */
+	static async render(app: App, markdown: string, el: HTMLElement, sourcePath: string, component: Component, depth = 0, folding: PropertiesFolding = plainFolding()): Promise<void> {
 		const { yaml, body } = splitFrontMatter(markdown);
 		const frontmatter = yaml !== null ? parseFrontMatter(markdown) : undefined;
 		if (frontmatter && Object.keys(frontmatter).length) {
@@ -215,22 +216,12 @@ export class MarkdownRenderer {
 			const head = props.createDiv({ cls: 'metadata-header' });
 			const toggle = head.createEl('button', {
 				cls: 'metadata-toggle',
-				attr: { type: 'button', 'aria-expanded': 'true', 'aria-label': 'Hide properties' },
+				attr: { type: 'button' },
 			});
 			const chevron = toggle.createSpan({ cls: 'metadata-toggle-icon' });
-			setIcon(chevron, 'chevron-down');
 			toggle.createSpan({ cls: 'metadata-toggle-title', text: 'Properties' });
 			toggle.createSpan({ cls: 'metadata-toggle-count', text: String(entries.length) });
 			const rows = props.createDiv({ cls: 'metadata-properties' });
-			let collapsed = false;
-			toggle.addEventListener('click', () => {
-				collapsed = !collapsed;
-				props.toggleClass('is-collapsed', collapsed);
-				toggle.setAttribute('aria-expanded', String(!collapsed));
-				toggle.setAttribute('aria-label', collapsed ? 'Show properties' : 'Hide properties');
-				chevron.empty();
-				setIcon(chevron, collapsed ? 'chevron-right' : 'chevron-down');
-			});
 			for (const [k, v] of entries) {
 				const row = rows.createDiv({ cls: 'metadata-property' });
 				// As in the editor: the kind's icon, then the name.
@@ -256,6 +247,7 @@ export class MarkdownRenderer {
 					val.setText(typeof v === 'object' && v !== null ? JSON.stringify(v) : String(v ?? ''));
 				}
 			}
+			foldTable({ box: props, toggle, chevron, rows, count: entries.length }, folding);
 		}
 		// %% comments %% are not shown when reading.
 		const html = getParser().render(body.replace(/%%[\s\S]*?(?:%%|$)/g, ''));
