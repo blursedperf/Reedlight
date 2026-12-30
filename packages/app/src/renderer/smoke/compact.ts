@@ -299,6 +299,8 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 			}
 			button?.click();
 			await sleep(250);
+			// The note behind it is dimmed by the sheet's own shadow, which nothing may cut off.
+			if (getComputedStyle(jettyEl).clipPath !== 'none') problems.push(`the sheet is clipped (${getComputedStyle(jettyEl).clipPath}), so the note behind it is not dimmed`);
 			if (!isOpen()) problems.push('the button did not open the Jetty');
 			// A touch screen: no cursor in the search field, so no keyboard covers the planks. A mouse: the cursor is there.
 			const typing = document.activeElement instanceof HTMLInputElement && jettyEl.contains(document.activeElement);
