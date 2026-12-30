@@ -109,16 +109,13 @@ export function unpinPlank(cfg: JettySidebarsConfig, plankId: string): JettySide
 	return { left: drop(cfg.left), right: drop(cfg.right) };
 }
 
-/** Reorder a pinned plank within `side` before `beforeId`. */
-export function reorderSidebarPlank(cfg: JettySidebarsConfig, side: SidebarSide, plankId: string, beforeId: string): JettySidebarsConfig {
-	const id = plankId;
-	const target = beforeId;
+/** Put `plankId` at `index` among the planks pinned to `side`, itself not counted. */
+export function placeSidebarPlank(cfg: JettySidebarsConfig, side: SidebarSide, plankId: string, index: number): JettySidebarsConfig {
 	const s = cfg[side];
-	if (id === target || !s.planks.includes(id) || !s.planks.includes(target)) return cfg;
-	const without = s.planks.filter((p) => p !== id);
-	const at = without.indexOf(target);
-	without.splice(at, 0, id);
-	return { ...cfg, [side]: { ...s, planks: without } };
+	if (!s.planks.includes(plankId)) return cfg;
+	const planks = s.planks.filter((p) => p !== plankId);
+	planks.splice(index, 0, plankId);
+	return { ...cfg, [side]: { ...s, planks } };
 }
 
 /** Select `plankId` on `side` and expand that sidebar. */

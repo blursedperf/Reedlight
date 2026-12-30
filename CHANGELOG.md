@@ -7,7 +7,8 @@
   shadows. For raised buttons, choose *Raised* in Settings › Appearance › **Depth**. For plugins: Flat no longer
   changes `--rs-shadow-card`.
 - **Dragging a tab is smoother.** The tab slides along the bar with the pointer and the others move aside for it, in
-  another pane's bar too. Over a page, the area it would fill goes to the nearest edge.
+  another pane's bar too. Over a page, the area it would fill goes to the nearest edge. The Jetty's planks and pinned
+  planks drag the same way.
 - **The tab list button shows when it is useful**: in a pane with three tabs or more, looseleaf tabs too, whether or not
   they all fit.
 - **New looseleaf tabs slide all the way open.** A second one could stop part-way, cut off at the right, and later ones

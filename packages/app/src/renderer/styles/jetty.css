@@ -282,7 +282,6 @@ body.flat-depth:is(.theme-light, .theme-dark) :is(.jetty, .jetty-sidebar-rail, .
 .jetty-pinned-tab:not(.is-active):has(.jetty-tab-icon) { width: var(--control-h); padding: 0; justify-content: center; }
 .jetty-pinned-tab:not(.is-active):has(.jetty-tab-icon) .jetty-pinned-tab-title { display: none; }
 .jetty-pinned-tab.is-dragging { opacity: 0.45; }
-.jetty-pinned-tab.is-drop-target { outline: 2px solid var(--interactive-accent); outline-offset: -2px; }
 .jetty-pinned-controls { display: flex; align-self: center; align-items: center; gap: var(--space-1); flex-shrink: 0; }
 .jetty-pinned-body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: var(--space-1); }
 .jetty-pinned-resize {
@@ -295,14 +294,14 @@ body.flat-depth:is(.theme-light, .theme-dark) :is(.jetty, .jetty-sidebar-rail, .
 .jetty-sidebar-dropzone {
 	position: absolute; top: var(--space-2); bottom: var(--space-2); width: 120px; z-index: 85;
 	display: flex; align-items: center; justify-content: center;
-	background: rgba(var(--rs-blue-rgb), 0.08);
-	border: 2px dashed rgba(var(--rs-blue-rgb), 0.55); border-radius: var(--radius-l);
+	background: rgba(var(--rs-blue-rgb), 0.06);
+	border: var(--border-width) solid rgba(var(--rs-blue-rgb), 0.35); border-radius: var(--radius-m);
 }
 .jetty-sidebar-dropzone[hidden] { display: none; }
 .jetty-sidebar-dropzone.mod-left { left: var(--space-2); }
 .jetty-sidebar-dropzone.mod-right { right: var(--space-2); }
 .jetty-sidebar-dropzone.is-drag-over {
-	background: rgba(var(--rs-blue-rgb), 0.22); border-style: solid; border-color: var(--rs-blue);
+	background: rgba(var(--rs-blue-rgb), 0.18); border-color: rgba(var(--rs-blue-rgb), 0.6);
 }
 .jetty-sidebar-dropzone-label {
 	display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-2);
@@ -640,19 +639,25 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 body.is-dragging-tab .workspace-tab-header { cursor: grabbing; }
 .workspace-tab-header.is-dragging, .workspace-leaf-spine.is-dragging { opacity: 0.45; }
 body.is-dragging-tab .workspace-leaf-spine { cursor: grabbing; }
-/* The tab in the hand (tab-ghost.ts): along a bar it is the shown tab, sliding; over a pane, a small card by the pointer.
-   Its own place in its bar is left empty meanwhile, and the other tabs slide aside for it. */
+/* The tab in the hand (tab-ghost.ts), a note's or a plank's: along a row it is the shown tab, frame, feet and all,
+   sliding; out of it, a small card by the pointer. Its own place in its row is left empty meanwhile, and the other tabs
+   slide aside for it (tab-room.ts). */
 .workspace-tab-ghost {
-	position: fixed; left: 0; top: 0; z-index: 62; pointer-events: none; box-sizing: border-box; will-change: transform;
-	display: flex; align-items: center; gap: var(--space-2); height: calc(var(--header-band) - var(--space-1)); padding: 0 var(--space-3);
-	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-normal);
-	background: var(--rs-bg); border: var(--border-width) solid var(--rs-line); border-radius: var(--tab-radius); box-shadow: var(--rs-shadow-sm);
+	position: fixed; left: 0; top: 0; z-index: 150; pointer-events: none; box-sizing: border-box; will-change: transform; isolation: isolate;
+	display: flex; align-items: center; justify-content: center; padding: 0 var(--space-3); max-width: 220px;
+	font-family: var(--font-chrome); color: var(--text-normal); border: var(--border-width) solid transparent;
 }
-.workspace-tab-ghost.mod-in-bar { border-bottom-color: transparent; border-radius: var(--tab-radius) var(--tab-radius) 0 0; clip-path: inset(-12px -12px 0); }
-.workspace-tab-ghost .workspace-tab-header-inner-icon { color: var(--rs-blue-text); }
+.workspace-tab-ghost.mod-in-bar { width: var(--ghost-width); max-width: none; border-bottom: none; clip-path: inset(-12px -12px 0); }
+.workspace-tab-ghost.mod-in-bar:has(> .is-off-row) { padding: 0; }
+.workspace-tab-ghost.mod-in-bar > .is-off-row { display: none; }
+.workspace-tab-ghost > :not(.tab-frame) { position: relative; z-index: 1; }
+.workspace-tab-ghost > .workspace-tab-header-inner-icon, .workspace-tab-ghost > .jetty-tab-icon { flex-shrink: 0; color: var(--rs-blue-text); }
+.workspace-tab-ghost > .tab-frame { display: block; --tab-fill: var(--ghost-fill); --tab-line: var(--ghost-line); }
+.workspace-tab-ghost:not(.mod-in-bar) > .tab-frame { bottom: calc(-1 * var(--border-width)); border-bottom: var(--border-width) solid var(--tab-line); border-radius: var(--tab-radius); box-shadow: var(--rs-shadow-sm); }
+.workspace-tab-ghost:not(.mod-in-bar) > .tab-frame::before, .workspace-tab-ghost:not(.mod-in-bar) > .tab-frame::after { display: none; }
 .workspace-tab-ghost.is-hidden { opacity: 0; }
 .workspace-tab-drag-none { position: fixed; left: 0; top: 0; width: 1px; height: 1px; }
-.workspace-tab-header.is-dragging.is-in-hand { opacity: 0; }
+.is-making-room > .is-dragging.is-in-hand { opacity: 0; }
 .workspace-tab-gap { flex: 0 1 0; min-width: 0; height: 1px; }
 .workspace-tab-header[draggable="true"] { -webkit-user-drag: element; }
 /* One overlay and one marker, kept for the whole drag (workspace.ts): they glide to each new place and fade in and out. */
@@ -660,8 +665,9 @@ body.is-dragging-tab .workspace-leaf-spine { cursor: grabbing; }
 	.workspace-drop-overlay, .workspace-tab-drop-marker {
 		transition-property: left, top, width, height, opacity, background-color; transition-duration: var(--tab-time); transition-timing-function: var(--tab-ease);
 	}
-	.workspace-tab-ghost { transition: opacity 120ms ease-out, border-radius var(--tab-time) var(--tab-ease); }
-	.is-making-room > .workspace-tab-header { transition: transform var(--tab-time) var(--tab-ease), color var(--tab-time) var(--tab-ease); }
+	.workspace-tab-ghost { transition: opacity 120ms ease-out; }
+	.jetty-sidebar-dropzone { transition: background-color var(--tab-time) var(--tab-ease), border-color var(--tab-time) var(--tab-ease); }
+	.is-making-room > :is(.workspace-tab-header, .jetty-tab, .jetty-pinned-tab) { transition: transform var(--tab-time) var(--tab-ease), color var(--tab-time) var(--tab-ease); }
 	.workspace-tab-gap { transition: flex-basis var(--tab-time) var(--tab-ease); }
 	.workspace-drop-overlay.is-fresh, .workspace-tab-drop-marker.is-fresh { transition: opacity var(--tab-time) var(--tab-ease); }
 }
@@ -680,7 +686,7 @@ textarea.inline-title:focus { border-bottom-color: var(--rs-blue); box-shadow: n
 /* Dragging in the Jetty (drag.ts, jetty.ts): files and folders onto folders, tabs and list rows into another order. */
 .jetty-tab[draggable="true"], .jetty-pinned-tab[draggable="true"] { -webkit-user-drag: element; }
 .jetty-item.is-dragging, .jetty-option.is-dragging, .jetty-tab.is-dragging { opacity: 0.5; }
-.jetty-item.is-drop-target, .jetty-option.is-drop-target, .jetty-tab.is-drop-target { outline: 2px solid var(--interactive-accent); outline-offset: -2px; background: var(--rs-base2) padding-box; }
+.jetty-item.is-drop-target, .jetty-option.is-drop-target { outline: 2px solid var(--interactive-accent); outline-offset: -2px; background: var(--rs-base2) padding-box; }
 .jetty-option.is-reorderable { cursor: grab; }
 
 /* The welcome screen's choice of planks for a new trove. */

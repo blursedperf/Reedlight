@@ -1,15 +1,26 @@
 /**
- * The tab in your hand while you drag one: a copy that follows the pointer (in place of the browser's own picture of
- * it). Along a tab bar it stays in the bar, as if the tab itself were sliding; elsewhere it floats beside the pointer.
+ * The tab in your hand while you drag one, a note's or a plank's: a copy that follows the pointer (in place of the
+ * browser's own picture of it). Along a row of tabs it stays in the row, drawn as the shown tab, as if the tab itself
+ * were sliding; elsewhere it is a small card beside the pointer.
  */
 import { motionOK } from './workspace-item';
 
-/** A tab bar for the copy to stay in: its box, and the top of its tabs. */
-export interface GhostBar { left: number; right: number; top: number }
+/** Where in a row the copy may go, on the screen, and the foot it stands on. */
+export interface GhostBar { left: number; right: number; bottom: number }
+
+/** The part of `row` its tabs fill, for the copy to stay in. */
+export function ghostBar(row: HTMLElement): GhostBar {
+	const box = row.getBoundingClientRect();
+	const style = getComputedStyle(row);
+	const last = row.lastElementChild as HTMLElement | null;
+	const end = last ? box.left + last.offsetLeft + last.offsetWidth - row.scrollLeft : box.right;
+	return { left: box.left + parseFloat(style.paddingLeft), right: Math.min(box.right - parseFloat(style.paddingRight), end), bottom: box.bottom };
+}
 
 export class TabGhost {
 	private readonly el: HTMLElement;
 	readonly width: number;
+	private readonly height: number;
 	/** Where on the tab it was picked up, from its left. */
 	private readonly grab: number;
 	private at: { x: number; y: number };
@@ -17,24 +28,49 @@ export class TabGhost {
 	private frame = 0;
 	private shown = false;
 
-	constructor(tab: HTMLElement, pointerX: number) {
+	/** Begin a drag of `tab`: the copy replaces the browser's picture, when `e` is a real drag's start. */
+	constructor(tab: HTMLElement, e?: DragEvent) {
 		const box = tab.getBoundingClientRect();
-		// A looseleaf page's tab is not in a bar: its copy is an ordinary tab's width.
+		const inRow = box.width > 0;
+		// A looseleaf page's tab is not in a row: its copy is an ordinary tab's size.
 		this.width = Math.round(box.width) || 180;
-		this.grab = box.width ? Math.max(0, Math.min(this.width, pointerX - box.left)) : 24;
+		this.height = Math.round(box.height) || 30;
+		this.grab = inRow ? Math.max(0, Math.min(this.width, (e?.clientX ?? 0) - box.left)) : 24;
 		this.at = this.to = { x: box.left, y: box.top };
 		this.el = document.body.createDiv({ cls: 'workspace-tab-ghost is-hidden', attr: { 'aria-hidden': 'true' } });
-		for (const part of Array.from(tab.querySelectorAll(':scope > .workspace-tab-header-inner-icon, :scope > .workspace-tab-header-inner-title'))) this.el.appendChild(part.cloneNode(true));
-		this.el.style.width = `${this.width}px`;
+		this.el.createDiv({ cls: 'tab-frame' });
+		for (const part of Array.from(tab.children)) {
+			if (part.matches('.tab-frame, .workspace-tab-header-inner-close-button, .jetty-tab-key')) continue;
+			const copy = part.cloneNode(true) as HTMLElement;
+			// A plank that shows only its icon in the row has its name too once it is out of it.
+			if (inRow && !part.getClientRects().length) copy.addClass('is-off-row');
+			this.el.appendChild(copy);
+		}
+		// Its look is the row's own: the Jetty can be in other colours than the page.
+		const style = getComputedStyle(tab);
+		const frame = getComputedStyle(tab.querySelector(':scope > .tab-frame') ?? tab);
+		const set = (name: string, value: string) => this.el.style.setProperty(name, value);
+		for (const name of ['--tab-fill', '--tab-line']) set(name.replace('--tab', '--ghost'), frame.getPropertyValue(name));
+		for (const name of ['--tab-shadow', '--rs-shadow-sm', '--text-normal', '--rs-blue-text']) set(name, style.getPropertyValue(name));
+		set('--ghost-width', `${this.width}px`);
+		set('height', `${this.height}px`);
+		set('font-size', style.fontSize);
+		set('gap', style.columnGap);
+		if (e?.dataTransfer) {
+			// An empty picture, which must be in the page to be used.
+			const none = document.body.createDiv({ cls: 'workspace-tab-drag-none' });
+			e.dataTransfer.setDragImage(none, 0, 0);
+			window.setTimeout(() => none.remove(), 0);
+		}
 	}
 
-	/** Its left edge on the screen now, or null while it does not show. */
-	get left(): number | null { return this.shown ? this.at.x : null; }
+	/** Its left edge on the screen now, or null while it is not in a row. */
+	get left(): number | null { return this.shown && this.el.hasClass('mod-in-bar') ? this.at.x : null; }
 
 	/** Follow the pointer: along `bar`, or freely when there is none. */
 	follow(x: number, y: number, bar: GhostBar | null): void {
 		this.to = bar
-			? { x: Math.max(bar.left, Math.min(Math.max(bar.left, bar.right - this.width), x - this.grab)), y: bar.top }
+			? { x: Math.max(bar.left, Math.min(bar.right - this.width, x - this.grab)), y: bar.bottom - this.height }
 			: { x: x - Math.min(this.grab, 40), y: y + 10 };
 		this.el.toggleClass('mod-in-bar', !!bar);
 		if (!this.shown) {
@@ -71,4 +107,16 @@ export class TabGhost {
 		this.hide();
 		window.setTimeout(() => this.el.remove(), 200);
 	}
+}
+
+/** A tab just put in its place goes there from `left`, where its copy was. */
+export function landTab(tab: HTMLElement, left: number): void {
+	if (!motionOK()) return;
+	// The frame comes with the tab, rather than gliding over from the one shown before.
+	for (const a of tab.querySelector('.tab-frame')?.getAnimations() ?? []) a.cancel();
+	const dx = left - tab.getBoundingClientRect().left;
+	if (Math.abs(dx) < 1) return;
+	const style = getComputedStyle(tab);
+	tab.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }],
+		{ duration: parseFloat(style.getPropertyValue('--tab-time')) || 180, easing: style.getPropertyValue('--tab-ease').trim() || 'ease-out' });
 }

@@ -203,6 +203,7 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		for (let i = 0; i < 3; i++) { fire('dragover', to.x + 4, to.y); await sleep(200); }
 		if (Math.abs(boxOf(b).left - starts[0]!) > 1.5 || Math.abs(boxOf(c).left - starts[1]!) > 1.5 || Math.abs(boxOf(d).left - starts[3]!) > 1.5) problems.push(`the tabs did not make room: ${tabs.children.map((l) => Math.round(boxOf(l).left)).join(' ')}, from ${starts.map(Math.round).join(' ')}`);
 		const ghost = document.querySelector<HTMLElement>('.workspace-tab-ghost')?.getBoundingClientRect();
+		if (getComputedStyle(document.querySelector('.workspace-tab-ghost > .tab-frame')!, '::before').display === 'none') problems.push('the tab in the hand has no feet');
 		if (!ghost || Math.abs(ghost.top - boxOf(b).top) > 1.5 || Math.abs(ghost.left + ghost.width / 2 - (to.x + 4)) > 3) problems.push(`the tab in the hand is not under the pointer in the bar: ${JSON.stringify(ghost)}`);
 		// Given up: everything goes back.
 		fire('dragend', 0, 0, a.tabHeaderEl);
@@ -233,6 +234,47 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		clean('dropped in the other bar');
 		if (b.parent !== other || other.children[0] !== b) problems.push('not dropped first in the other bar');
 		await single();
+		return problems.length === 0 || problems.join('; ');
+	});
+
+	await check('tiling: a dragged plank tab slides along its row as a note tab does, feet and all, and nothing is left behind', async () => {
+		const problems: string[] = [];
+		const ui = (app as unknown as { jettyUI: { open(o?: { plank?: string }): void; close(hide?: boolean): void } }).jettyUI;
+		ui.open({ plank: 'core:outline' });
+		await sleep(250);
+		const tabs = () => [...document.querySelectorAll<HTMLElement>('.jetty-tabs > .jetty-tab')];
+		const ids = () => tabs().map((t) => t.dataset.plank!);
+		const before = ids();
+		const dt = new DataTransfer();
+		const drag = async (id: string, onto: string, drop: boolean) => {
+			const from = tabs().find((t) => t.dataset.plank === id)!, to = tabs().find((t) => t.dataset.plank === onto)!;
+			const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+			const at = { bubbles: true, cancelable: true, dataTransfer: dt, clientX: b.left + b.width / 2 + (a.left < b.left ? 3 : -3), clientY: b.top + b.height / 2 };
+			from.dispatchEvent(new DragEvent('dragstart', { ...at, clientX: a.left + a.width / 2 }));
+			for (let i = 0; i < 2; i++) { to.dispatchEvent(new DragEvent('dragover', at)); await sleep(200); }
+			const moved = Math.abs(to.getBoundingClientRect().left - b.left);
+			if (Math.abs(moved - a.width) > 1.5) problems.push(`${onto} moved ${Math.round(moved)}px, not ${Math.round(a.width)}`);
+			const ghost = document.querySelector<HTMLElement>('.workspace-tab-ghost.mod-in-bar'), frame = ghost?.querySelector<HTMLElement>('.tab-frame');
+			if (!ghost || !frame) problems.push('no tab in the hand');
+			else {
+				if (Math.abs(ghost.getBoundingClientRect().bottom - b.bottom) > 1.5) problems.push('the tab in the hand does not stand on the row');
+				if (getComputedStyle(frame, '::before').display === 'none' || getComputedStyle(frame, '::after').width === '0px') problems.push('the tab in the hand has no feet');
+			}
+			if (drop) to.dispatchEvent(new DragEvent('drop', at));
+			from.dispatchEvent(new DragEvent('dragend', { bubbles: true }));
+			await sleep(700);
+			const left = document.querySelectorAll('.workspace-tab-ghost, .workspace-tab-gap, .is-making-room, .jetty-tab.is-dragging, .jetty-tab.is-in-hand').length + tabs().filter((t) => t.style.transform).length;
+			if (left) problems.push(`${left} parts of the drag left behind`);
+		};
+		const [one, , three] = before as [string, string, string];
+		await drag(one, three, false);
+		if (ids().join() !== before.join()) problems.push('a drag given up changed the order');
+		await drag(one, three, true);
+		if (ids().indexOf(one) !== 2) problems.push(`dropped at ${ids().indexOf(one)}, not 2`);
+		await drag(one, ids()[0]!, true);
+		if (ids().join() !== before.join()) problems.push(`not put back: ${ids().join(' ')}`);
+		ui.close(true);
+		await sleep(200);
 		return problems.length === 0 || problems.join('; ');
 	});
 
