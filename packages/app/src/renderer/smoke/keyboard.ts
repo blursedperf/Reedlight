@@ -83,8 +83,6 @@ export async function keyboardChecks(app: App, check: CheckFn): Promise<void> {
 					if (again) { again(); await sleep(20); }
 					const el = stops()[i];
 					if (!el) break;
-					// A drop-down opens its menu with ↑ ↓.
-					if (el instanceof HTMLSelectElement && /Up|Down/.test(k)) continue;
 					// → on a plank's row shows its actions, in the search field.
 					if (k === 'ArrowRight' && el.dataset.jettyActions !== undefined) continue;
 					el.focus({ preventScroll: true });
@@ -135,6 +133,48 @@ export async function keyboardChecks(app: App, check: CheckFn): Promise<void> {
 		await walk('Settings', () => document.querySelector('.modal.mod-settings'));
 		app.setting.close();
 		await sleep(80);
+		return problems.length === 0 || problems.join('; ');
+	});
+
+	await check('keyboard: in Settings the arrows go past a drop-down, both ways and through a whole page; Enter opens its list, and Esc closes it', async () => {
+		// A touch screen's drop-downs open the system's picker.
+		if (document.body.classList.contains('is-touch')) return true;
+		const problems: string[] = [];
+		app.setting.openTabById('editor');
+		await sleep(80);
+		const press = (key: string, altKey = false) => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, altKey, bubbles: true, cancelable: true }));
+		const list = () => document.querySelector<HTMLElement>('.menu.mod-select');
+		const at = () => document.activeElement as HTMLElement;
+		const settingOf = (el: Element) => el.closest('.setting-item')?.querySelector('.setting-item-name')?.textContent ?? el.className;
+		const drops = [...document.querySelectorAll<HTMLSelectElement>('.modal .setting-item select')];
+		if (drops.length < 3) problems.push(`only ${drops.length} drop-downs`);
+		for (const drop of drops) {
+			const was = drop.value;
+			for (const key of ['ArrowDown', 'ArrowUp']) {
+				drop.focus();
+				press(key);
+				await sleep(20);
+				const moved = at().getBoundingClientRect().top - drop.getBoundingClientRect().top;
+				if (list() || drop.value !== was || at() === drop || (key === 'ArrowDown' ? moved <= 0 : moved >= 0)) problems.push(`${key} from ${settingOf(drop)}: at ${settingOf(at())}, list ${!!list()}, ${was} → ${drop.value}`);
+			}
+		}
+		const drop = drops[0]!;
+		const was = drop.value;
+		for (const [key, alt] of [['Enter', false], [' ', false], ['ArrowDown', true]] as const) {
+			drop.focus();
+			press(key, alt);
+			await sleep(30);
+			const chosen = at();
+			if (!list()?.contains(chosen)) { problems.push(`${alt ? 'Alt+' : ''}${key || 'Space'} did not open the list`); continue; }
+			press('ArrowDown');
+			await sleep(20);
+			if (at() === chosen || !list()?.contains(at())) problems.push('↓ did not move in the list');
+			press('Escape');
+			await sleep(30);
+			if (list() || at() !== drop || drop.value !== was) problems.push(`Esc: list ${!!list()}, at ${settingOf(at())}, ${was} → ${drop.value}`);
+		}
+		if (!document.querySelector('.modal.mod-settings')) problems.push('Esc closed Settings with the list');
+		app.setting.close();
 		return problems.length === 0 || problems.join('; ');
 	});
 

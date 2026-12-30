@@ -191,7 +191,6 @@ export class NewNoteModal extends Modal {
 		new Setting(this.contentEl).setName('In').setDesc('A folder in this trove.').addDropdown((d) => {
 			for (const f of this.places) d.addOption(f.path, placeName(f));
 			d.setValue(this.folder.path).onChange((v) => { this.folder = this.places.find((f) => f.path === v) ?? this.folder; });
-			d.selectEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); void submit(); } });
 		});
 		if (!this.from?.content) {
 			new Setting(this.contentEl).setName('Template').setDesc('Start from a template, a built-in scaffold, or an empty note.').addDropdown((d) => {
@@ -200,7 +199,6 @@ export class NewNoteModal extends Modal {
 				for (const t of templates) if (t.builtin) d.addOption(t.key, `${t.name} (built-in)`);
 				for (const s of BUILTIN_SCAFFOLDS) d.addOption(s.id, `${s.label} (built-in)`);
 				d.setValue(this.templateChoice).onChange((v) => { this.templateChoice = v; });
-				d.selectEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); void submit(); } });
 			});
 		}
 		new Setting(this.contentEl)

@@ -129,6 +129,8 @@ export class Modal {
 		if (!this.containerEl.isConnected) { this.close(); return; }
 		if (topModal() !== this) return;
 		if ((e.target as HTMLElement | null)?.closest?.('.is-recording-hotkey')) return;
+		// A menu open over the dialog (a drop-down's list) has the keys: Esc closes it, not the dialog.
+		if (document.querySelector('.menu')) return;
 		if (e.key === 'Escape') {
 			e.preventDefault();
 			e.stopPropagation();

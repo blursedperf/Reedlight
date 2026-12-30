@@ -253,12 +253,16 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 					if (document.querySelector('.menu.mod-select')) problems.push('the list stayed open');
 					if (document.activeElement !== select) problems.push('the keyboard did not go back to the drop-down');
 				}
-				// From the keyboard: ↓ opens it, Escape leaves it as it was.
+				// From the keyboard: ↓ goes on, Enter opens it, Escape leaves it as it was.
 				select.focus();
 				const was = select.value;
 				select.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
 				await sleep(30);
-				if (!document.querySelector('.menu.mod-select')) problems.push('↓ did not open the list');
+				if (document.querySelector('.menu.mod-select') || select.value !== was) problems.push('↓ opened the list or changed the choice');
+				select.focus();
+				select.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+				await sleep(30);
+				if (!document.querySelector('.menu.mod-select')) problems.push('Enter did not open the list');
 				window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
 				await sleep(30);
 				if (document.querySelector('.menu.mod-select') || select.value !== was) problems.push('Escape did not close the list unchanged');

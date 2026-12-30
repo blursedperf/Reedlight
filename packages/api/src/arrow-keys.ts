@@ -59,7 +59,7 @@ export interface ArrowKeyOptions {
 
 /**
  * Move the keyboard from the event's target to the nearest control in `root` in the arrow's direction. Text fields
- * keep ← → for the cursor (↑ ↓ leave them), drop-downs keep ↑ ↓ for their list (← → leave them). From `root` itself, or
+ * keep ← → for the cursor (↑ ↓ leave them); a drop-down's list opens with Enter, so every arrow leaves it. From `root` itself, or
  * a box in it that is not a control, ↓ and → go to its first control. True if it moved (the event is then handled).
  */
 export function moveByArrows(e: KeyboardEvent, root: HTMLElement, opts: ArrowKeyOptions = {}): boolean {
@@ -70,7 +70,6 @@ export function moveByArrows(e: KeyboardEvent, root: HTMLElement, opts: ArrowKey
 	const vertical = key === 'ArrowUp' || key === 'ArrowDown';
 	if (from.closest('textarea, [contenteditable=""], [contenteditable="true"], .cm-editor')) return false;
 	if (from instanceof HTMLInputElement && !/^(checkbox|radio|button|submit|reset)$/.test(from.type) && !vertical) return false;
-	if (from instanceof HTMLSelectElement && vertical) return false;
 	const stops = Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(usable);
 	let to: HTMLElement | null;
 	if (!stops.includes(from) && (from === root || stops.some((s) => from.contains(s)))) {
