@@ -633,19 +633,36 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 .markdown-embed.is-locked { opacity: 0.8; }
 
 /* Dragging tabs: where the tab will land (over .workspace, which is position: relative). */
-.workspace-drop-overlay { position: absolute; z-index: 60; pointer-events: none; background: rgba(var(--rs-blue-rgb), 0.14); border: 2px solid var(--rs-blue); border-radius: var(--radius-s); }
-.workspace-drop-overlay.mod-window { background: rgba(var(--rs-blue-rgb), 0.2); }
+.workspace-drop-overlay { position: absolute; z-index: 60; pointer-events: none; background: rgba(var(--rs-blue-rgb), 0.12); border: var(--border-width) solid rgba(var(--rs-blue-rgb), 0.6); border-radius: var(--radius-m); }
+.workspace-drop-overlay.mod-window { background: rgba(var(--rs-blue-rgb), 0.18); }
 .workspace-tab-drop-marker { position: absolute; z-index: 61; pointer-events: none; background: var(--rs-blue); border-radius: 1px; }
 .workspace-drop-overlay.is-hidden, .workspace-tab-drop-marker.is-hidden { opacity: 0; }
 body.is-dragging-tab .workspace-tab-header { cursor: grabbing; }
 .workspace-tab-header.is-dragging, .workspace-leaf-spine.is-dragging { opacity: 0.45; }
 body.is-dragging-tab .workspace-leaf-spine { cursor: grabbing; }
+/* The tab in the hand (tab-ghost.ts): along a bar it is the shown tab, sliding; over a pane, a small card by the pointer.
+   Its own place in its bar is left empty meanwhile, and the other tabs slide aside for it. */
+.workspace-tab-ghost {
+	position: fixed; left: 0; top: 0; z-index: 62; pointer-events: none; box-sizing: border-box; will-change: transform;
+	display: flex; align-items: center; gap: var(--space-2); height: calc(var(--header-band) - var(--space-1)); padding: 0 var(--space-3);
+	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-normal);
+	background: var(--rs-bg); border: var(--border-width) solid var(--rs-line); border-radius: var(--tab-radius); box-shadow: var(--rs-shadow-sm);
+}
+.workspace-tab-ghost.mod-in-bar { border-bottom-color: transparent; border-radius: var(--tab-radius) var(--tab-radius) 0 0; clip-path: inset(-12px -12px 0); }
+.workspace-tab-ghost .workspace-tab-header-inner-icon { color: var(--rs-blue-text); }
+.workspace-tab-ghost.is-hidden { opacity: 0; }
+.workspace-tab-drag-none { position: fixed; left: 0; top: 0; width: 1px; height: 1px; }
+.workspace-tab-header.is-dragging.is-in-hand { opacity: 0; }
+.workspace-tab-gap { flex: 0 1 0; min-width: 0; height: 1px; }
 .workspace-tab-header[draggable="true"] { -webkit-user-drag: element; }
 /* One overlay and one marker, kept for the whole drag (workspace.ts): they glide to each new place and fade in and out. */
 @media (prefers-reduced-motion: no-preference) {
 	.workspace-drop-overlay, .workspace-tab-drop-marker {
 		transition-property: left, top, width, height, opacity, background-color; transition-duration: var(--tab-time); transition-timing-function: var(--tab-ease);
 	}
+	.workspace-tab-ghost { transition: opacity 120ms ease-out, border-radius var(--tab-time) var(--tab-ease); }
+	.is-making-room > .workspace-tab-header { transition: transform var(--tab-time) var(--tab-ease), color var(--tab-time) var(--tab-ease); }
+	.workspace-tab-gap { transition: flex-basis var(--tab-time) var(--tab-ease); }
 	.workspace-drop-overlay.is-fresh, .workspace-tab-drop-marker.is-fresh { transition: opacity var(--tab-time) var(--tab-ease); }
 }
 

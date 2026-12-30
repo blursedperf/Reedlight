@@ -120,7 +120,7 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 			leaf.tabHeaderEl.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dt }));
 			const target = document.elementFromPoint(x, y) ?? workspace.containerEl;
 			target.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, clientX: x, clientY: y, dataTransfer: dt }));
-			const overlay = !!document.querySelector(':is(.workspace-drop-overlay, .workspace-tab-drop-marker):not(.is-hidden)');
+			const overlay = !!document.querySelector('.workspace-drop-overlay:not(.is-hidden), .is-making-room') && !!document.querySelector('.workspace-tab-ghost:not(.is-hidden)');
 			target.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, clientX: x, clientY: y, dataTransfer: dt }));
 			leaf.tabHeaderEl.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: dt }));
 			await sleep(80);
@@ -176,6 +176,64 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		await single();
 		const ok = shown1 && reordered && shown2 && split && moved && shown4 && leftmost && bottom && saved && untouched && across && !strays.length;
 		return ok || `marker=${shown1} reordered=${reordered} overlay=${shown2} split=${split} moved=${moved} edgeOverlay=${shown4} leftmost=${leftmost} bottom=${bottom} saved=${saved} untouched=${untouched} top=${across} strays=${strays.join('; ')}`;
+	});
+
+	await check('tiling: a dragged tab slides along the bar, the others make room in its own bar and another, and nothing is left behind', async () => {
+		const problems: string[] = [];
+		await single();
+		await workspace.getLeaf(false).openFile(essay);
+		const tabs = workspace.rootTabs()[0]!;
+		for (let i = 0; i < 3; i++) workspace.setActiveLeaf(workspace.createLeafInTabs(tabs), { focus: false });
+		await sleep(400);
+		const [a, b, c, d] = tabs.children as [WorkspaceLeaf, WorkspaceLeaf, WorkspaceLeaf, WorkspaceLeaf];
+		const dt = new DataTransfer();
+		const fire = (type: string, x: number, y: number, on?: Element) => (on ?? document.elementFromPoint(x, y) ?? workspace.containerEl).dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, dataTransfer: dt }));
+		const boxOf = (l: WorkspaceLeaf) => l.tabHeaderEl.getBoundingClientRect();
+		const middle = (l: WorkspaceLeaf) => { const r = boxOf(l); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+		const clean = (when: string) => {
+			const left = document.querySelectorAll('.workspace-tab-ghost, .workspace-tab-gap, .is-making-room, .workspace-tab-header.is-dragging, .workspace-tab-header.is-in-hand').length;
+			const moved = workspace.rootTabs().flatMap((t) => t.children).filter((l) => l.tabHeaderEl.style.transform).length;
+			if (left || moved) problems.push(`${when}: ${left} parts of the drag and ${moved} moved tabs left behind`);
+		};
+		const starts = tabs.children.map((l) => boxOf(l).left);
+		const from = middle(a), to = middle(c);
+		fire('dragstart', from.x, from.y, a.tabHeaderEl);
+		await sleep(50);
+		// Resting where the tabs have moved must not change the answer.
+		for (let i = 0; i < 3; i++) { fire('dragover', to.x + 4, to.y); await sleep(200); }
+		if (Math.abs(boxOf(b).left - starts[0]!) > 1.5 || Math.abs(boxOf(c).left - starts[1]!) > 1.5 || Math.abs(boxOf(d).left - starts[3]!) > 1.5) problems.push(`the tabs did not make room: ${tabs.children.map((l) => Math.round(boxOf(l).left)).join(' ')}, from ${starts.map(Math.round).join(' ')}`);
+		const ghost = document.querySelector<HTMLElement>('.workspace-tab-ghost')?.getBoundingClientRect();
+		if (!ghost || Math.abs(ghost.top - boxOf(b).top) > 1.5 || Math.abs(ghost.left + ghost.width / 2 - (to.x + 4)) > 3) problems.push(`the tab in the hand is not under the pointer in the bar: ${JSON.stringify(ghost)}`);
+		// Given up: everything goes back.
+		fire('dragend', 0, 0, a.tabHeaderEl);
+		await sleep(400);
+		clean('given up');
+		if (tabs.children[0] !== a || Math.abs(boxOf(a).left - starts[0]!) > 1.5) problems.push('a drag given up moved the tab');
+		// Dropped: the order changes.
+		fire('dragstart', from.x, from.y, a.tabHeaderEl);
+		fire('dragover', to.x + 4, to.y);
+		await sleep(250);
+		fire('drop', to.x + 4, to.y);
+		fire('dragend', 0, 0, a.tabHeaderEl);
+		await sleep(400);
+		clean('dropped');
+		if (tabs.children.indexOf(a) !== 2) problems.push(`dropped at ${tabs.children.indexOf(a)}, not 2`);
+		// Into another pane's bar, before its only tab.
+		workspace.moveLeafToPane(d, 'right');
+		await sleep(400);
+		const other = d.parent!;
+		const at = boxOf(d);
+		fire('dragstart', middle(b).x, middle(b).y, b.tabHeaderEl);
+		fire('dragover', at.left + 4, at.top + 8);
+		await sleep(300);
+		if (boxOf(d).left < at.left + 40) problems.push(`no room in the other bar: ${Math.round(boxOf(d).left - at.left)}px`);
+		fire('drop', at.left + 4, at.top + 8);
+		fire('dragend', 0, 0, b.tabHeaderEl);
+		await sleep(400);
+		clean('dropped in the other bar');
+		if (b.parent !== other || other.children[0] !== b) problems.push('not dropped first in the other bar');
+		await single();
+		return problems.length === 0 || problems.join('; ');
 	});
 
 	await check('tiling: presets and saved layouts', async () => {
