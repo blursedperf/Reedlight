@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.2.0
 
 - **A new tab is a list of things to open or make**: New note, New database, Today's note, Planner, Tasks and Find a note, in
   the middle of the page, each with its shortcut. The keyboard is on the first: ↑ ↓ move through the list and Enter opens a
