@@ -69,7 +69,7 @@ Start with one of these characters to search for one kind of thing:
 
 ### Planks
 
-The tabs under the search box are called **planks**. A new trove shows **Trove**, **Daily**, **Tasks**, **Properties** and
+The tabs down its left side are called **planks**. A new trove shows **Trove**, **Daily**, **Tasks**, **Flashcards**, **Properties** and
 **Layout**. You can show others, such as Outline or Cite, or make your own.
 
 Press **⌘1** to **⌘9** to open a plank. If the search box is empty, you can also press **←** and **→**. Use **↑ ↓** and

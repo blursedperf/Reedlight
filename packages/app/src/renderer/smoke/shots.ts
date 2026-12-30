@@ -6,6 +6,35 @@ import { revealInTroveFiles } from '../jetty/planks/trove';
 import { applyKeyboard } from '../layout-mode';
 import { LongPress } from '../long-press';
 
+/** Tabs down the side: the panes' (one wide, one narrow), then the Jetty's planks over them, and docked at the left. */
+async function sideTabsShots(app: App, shot: (name: string) => Promise<void>): Promise<void> {
+	const { workspace } = app;
+	const jetty = (app as unknown as { jettyUI: { open(o?: { plank?: string }): number; close(hide?: boolean): void } }).jettyUI;
+	jetty.close(true);
+	workspace.mergeAllPanes();
+	const tabs = workspace.rootTabs()[0]!;
+	if (tabs.stacked) tabs.setStacked(false);
+	const first = tabs.children[0]!;
+	for (const l of tabs.children.slice(1)) l.detach();
+	await sleep(100);
+	const essay = app.vault.getFileByPath('AGLC4 example essay.md');
+	if (essay) await first.openFile(essay);
+	for (const f of app.vault.getMarkdownFiles().filter((x) => x !== essay && !x.path.includes('/')).sort((a, b) => a.path.localeCompare(b.path)).slice(0, 4)) await workspace.getLeaf('tab').openFile(f);
+	workspace.moveLeafToPane(tabs.children[4] ?? first, 'right');
+	workspace.setActiveLeaf(first, { focus: false });
+	await app.setConfig('verticalTabs', true);
+	document.querySelectorAll('.notice').forEach((n) => n.detach());
+	(document.activeElement as HTMLElement | null)?.blur();
+	await sleep(400);
+	await shot('66-vertical-tabs');
+	jetty.open({ plank: 'core:trove' });
+	await sleep(400);
+	(document.activeElement as HTMLElement | null)?.blur();
+	await shot('67-vertical-plank-tabs');
+	jetty.close(true);
+	await app.setConfig('verticalTabs', false);
+}
+
 /**
  * Screenshot tour (npm run shots): the main surfaces in several palettes, densities and icon sets,
  * for design review. Files go to RAGSTONE_SMOKE_OUT.
@@ -576,6 +605,7 @@ export async function runShots(app: App): Promise<void> {
 	await shot('38-unlock');
 	topModal()?.close();
 	workspace.mergeAllPanes();
+	await sideTabsShots(app, shot);
 	await app.setConfig('jetty', false);
 	app.host.app.smokeReport?.({ ok: true, checks: [], notices: [] });
 }
@@ -600,6 +630,14 @@ async function runPhoneShots(app: App): Promise<void> {
 	jetty.dismissHint();
 	(document.activeElement as HTMLElement | null)?.blur();
 	await shot('01-phone-note');
+	const find = document.querySelector<HTMLInputElement>('.workspace-tabs.mod-active .note-find-input');
+	if (find) {
+		const look = (words: string) => { find.value = words; find.dispatchEvent(new Event('input')); };
+		look('native title');
+		await sleep(200);
+		await shot('10-phone-find');
+		look('');
+	}
 	jetty.open();
 	await sleep(250);
 	(document.activeElement as HTMLElement | null)?.blur();
@@ -630,14 +668,6 @@ async function runPhoneShots(app: App): Promise<void> {
 		const r = header.getBoundingClientRect();
 		const press = new LongPress(window, 30);
 		press.start(header, r.left + 20, r.top + 10);
-	const find = document.querySelector<HTMLInputElement>('.workspace-tabs.mod-active .note-find-input');
-	if (find) {
-		const look = (words: string) => { find.value = words; find.dispatchEvent(new Event('input')); };
-		look('native title');
-		await sleep(200);
-		await shot('10-phone-find');
-		look('');
-	}
 		await sleep(400);
 		await shot('06-phone-menu');
 		press.letGo();

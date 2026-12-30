@@ -145,31 +145,32 @@ export class WorkspaceLeaf extends Events {
 		});
 		this.tabHeaderEl.addEventListener('keydown', (e) => {
 			if (e.target !== this.tabHeaderEl) return;
+			// ← → along a bar, ↑ ↓ along a column (WorkspaceTabs.stripKey).
+			const to = this.parent?.stripKey(e.key) ?? null;
+			const plain = !e.ctrlKey && !e.metaKey && !e.shiftKey;
 			if (e.key === 'Enter' || e.key === ' ') {
 				e.preventDefault();
 				// Shown, with the keyboard kept on the tab bar: ← → go on along it, ↓ into the note.
 				if (this.isSidebar()) this.parent?.selectTab(this);
 				else this.workspace.setActiveLeaf(this, { focus: false });
 				this.tabHeaderEl.focus();
-			} else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && this.parent && e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
-				// ⌥← ⌥→ (Alt): the tab one place along, as dragging it would.
+			} else if (to && typeof to === 'object' && this.parent && e.altKey && plain) {
+				// ⌥← ⌥→ (Alt; ⌥↑ ⌥↓ in a column): the tab one place along, as dragging it would.
 				e.preventDefault();
-				this.parent.moveTab(this, e.key === 'ArrowLeft' ? -1 : 1);
-			} else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !this.isSidebar()) {
-				// ↓ to the note's header (Back), or into the view; ↑ to what is above the tabs (the Jetty, which the app
+				this.parent.moveTab(this, to.by);
+			} else if ((to === 'in' || to === 'out') && !e.altKey && plain && !this.isSidebar()) {
+				// ↓ (→ from a column) to the note's header (Back), or into the view; ↑ to what is above the tabs (the Jetty, which the app
 				// answers for by cancelling this event).
-				if (e.key === 'ArrowDown') {
+				if (to === 'in') {
 					e.preventDefault();
 					this.focusFromStrip();
-				} else {
-					const up = new CustomEvent('ragstone-tabs-up', { bubbles: true, cancelable: true });
-					this.tabHeaderEl.dispatchEvent(up);
-					if (up.defaultPrevented) e.preventDefault();
+				} else if (this.parent?.leaveStrip(this.tabHeaderEl)) {
+					e.preventDefault();
 				}
-			} else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && this.parent) {
+			} else if (to && typeof to === 'object' && this.parent) {
 				// Along the tab bar: the tabs, then its buttons (New tab, the tab list), and round again.
 				e.preventDefault();
-				this.parent.stepStrip(this.tabHeaderEl, e.key === 'ArrowRight' ? 1 : -1);
+				this.parent.stepStrip(this.tabHeaderEl, to.by);
 			}
 		});
 		this.tabHeaderEl.addEventListener('contextmenu', (e) => {

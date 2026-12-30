@@ -159,7 +159,7 @@ export interface HostBridge {
 		openExample?(): Promise<string>;
 		/**
 		 * Ask for a folder and open it as a trove (as openVault does). Creating one, `layout` is how its Jetty
-		 * starts: 'legal' (the planks as they come), 'generic' (Files and Folders, Trove, Layout), or a saved
+		 * starts: 'legal' (the planks as they come), 'generic' (Trove, Daily, Tasks, Flashcards, Properties, Layout), or a saved
 		 * template: `planks`, the text of its `.ragstone/planks.json`, and `folders` to make (trove paths).
 		 */
 		chooseVault(create?: boolean, layout?: NewTroveLayout): Promise<boolean>;

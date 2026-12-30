@@ -73,6 +73,8 @@ export class Workspace extends Events {
 		this.registerViewType('file-info', (leaf) => new FileInfoView(leaf));
 		this.registerViewType('media', (leaf) => new MediaView(leaf), [...VIDEO_EXTENSIONS, ...AUDIO_EXTENSIONS]);
 		window.addEventListener('resize', () => this.onResized());
+		// The settings have been applied: tabs go along the top or down the side as they now say.
+		this.on('css-change', () => { for (const t of this.rootTabs()) t.syncSide(); });
 
 		app.vault.on('rename', (file: TAbstractFile) => {
 			this.iterateAllLeaves((leaf) => { if (leaf.view instanceof FileView && leaf.view.file === file) leaf.view.onRename(file as TFile); });

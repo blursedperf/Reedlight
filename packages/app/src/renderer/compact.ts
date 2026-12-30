@@ -17,7 +17,7 @@ export function isCompact(): boolean {
  * editing the Jetty's planks, and AGLC4's page preview, which needs a page's width beside the note.
  */
 export const COMPACT_HIDDEN = new RegExp([
-	/^app:(split-|focus-pane-|move-tab-|pane-|equalise-panes|zoom-pane|next-pane|previous-pane|rotate-split|close-pane|close-other-panes|merge-panes|layout-|save-layout|apply-layout|saved-layout-|toggle-stacked-tabs)/.source,
+	/^app:(split-|focus-pane-|move-tab-|pane-|equalise-panes|zoom-pane|next-pane|previous-pane|rotate-split|close-pane|close-other-panes|merge-panes|layout-|save-layout|apply-layout|saved-layout-|toggle-stacked-tabs|toggle-vertical-tabs|toggle-vertical-plank-tabs)/.source,
 	/^app:(?:arrange-planks|new-plank|jetty-dock-(?:top|left|right)|jetty-pin-plank-(?:left|right)|jetty-toggle-(?:left|right)-sidebar)$/.source,
 	/^aglc-citations:(page-preview|ribbon-open-aglc4-page-preview)$/.source,
 	/^bluebook-citations:(page-preview|ribbon-open-bluebook-page-preview)$/.source,

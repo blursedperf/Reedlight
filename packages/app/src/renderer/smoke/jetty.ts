@@ -1,7 +1,7 @@
 /** Smoke checks: the Jetty, used only from the keyboard (docs/jetty/PLAN.md, Phase 2). */
 import { type App, defaultJettyKey, formatHotkey, MarkdownView, Platform } from '@ragstone/api';
 import { type CheckFn, isCompact, press, pressJettyKey, sameSteps, sleep, until } from './harness';
-import { focusRow, input, jettyKit, rowsText, titles, type } from './jetty-kit';
+import { intoPlank, sideTabs, focusRow, input, jettyKit, rowsText, titles, type } from './jetty-kit';
 import { databaseChecks } from './database';
 import { studyCitationAndPlannerChecks, tasksAndOutlineChecks } from './jetty-plugins';
 import { plankChecks } from './planks';
@@ -207,17 +207,21 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const moved = document.activeElement?.classList.contains('jetty-outline-item');
 		press('Tab');
 		const inTabs = !!document.activeElement?.closest('.jetty-tabs');
-		press('ArrowUp');
-		const upToInput = document.activeElement === input();
-		document.querySelector<HTMLElement>('.jetty-tab.is-active')?.click();
+		// Down the side (the default): ↑ is the plank above, and ↓ comes back. Along the top (a phone), ← and →.
+		const side = sideTabs();
+		press(side ? 'ArrowUp' : 'ArrowLeft');
 		await sleep(20);
-		press('ArrowDown');
-		const downToPlank = !!document.activeElement?.closest('.jetty-plank');
+		const above = document.querySelector('.jetty-tab.is-active');
+		const upAPlank = !!above && !above.textContent?.includes('Outline') && document.activeElement === above;
+		press(side ? 'ArrowDown' : 'ArrowRight');
+		await sleep(50);
+		press(side ? 'ArrowRight' : 'ArrowDown');
+		const entered = !!document.activeElement?.closest('.jetty-plank');
 		press('Tab');
 		press('Tab');
 		const inInput = document.activeElement === input();
 		press('Escape');
-		return (outline && tabActive && inPlank && moved && inTabs && upToInput && downToPlank && inInput) || `outline=${outline} tab=${tabActive} plank=${inPlank} moved=${moved} tabs=${inTabs} upToInput=${upToInput} downToPlank=${downToPlank} input=${inInput}`;
+		return (outline && tabActive && inPlank && moved && inTabs && upAPlank && entered && inInput) || `outline=${outline} tab=${tabActive} plank=${inPlank} moved=${moved} tabs=${inTabs} upAPlank=${upAPlank} entered=${entered} input=${inInput}`;
 	});
 
 	await check('jetty: opens on Authorities for a case name, Cite in a footnote', async () => {
@@ -296,7 +300,9 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const jettyHeadBottom = d.el.querySelector<HTMLElement>('.jetty-head')?.getBoundingClientRect().bottom ?? -2;
 		const viewHeadBottom = document.querySelector<HTMLElement>('.view-header')?.getBoundingClientRect().bottom ?? -1;
 		const jettyTabsBottom = d.el.querySelector<HTMLElement>('.jetty-tabs')?.getBoundingClientRect().bottom ?? -2;
-		const sidebarBandsAligned = Math.abs(tabBarBottom - jettyHeadBottom) < 0.5 && Math.abs(viewHeadBottom - jettyTabsBottom) < 0.5;
+		// The row under the head lines up only when the planks are along the top; down the side they run to the foot.
+		const jettyBottom = d.el.getBoundingClientRect().bottom;
+		const sidebarBandsAligned = Math.abs(tabBarBottom - jettyHeadBottom) < 0.5 && viewHeadBottom > 0 && Math.abs(jettyTabsBottom - jettyBottom) < 1.5;
 		// Verify the left sidebar's resize handle sits on its inner (right) edge and responds to pointer drag.
 		const sidebarRect = d.el.getBoundingClientRect();
 		const handleEl = d.el.querySelector<HTMLElement>('.jetty-resize')!;
@@ -320,7 +326,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		// Over the far half of a tab, as a drag along the row passes it; found before the drag, which moves the tabs.
 		const past = (from: HTMLElement, to: HTMLElement, dataTransfer: DataTransfer) => {
 			const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
-			return { bubbles: true, cancelable: true, dataTransfer, clientX: b.left + b.width / 2 + (a.left < b.left ? 3 : -3), clientY: b.top + b.height / 2 };
+			return { bubbles: true, cancelable: true, dataTransfer, clientX: b.left + b.width / 2 + (a.left < b.left ? 3 : -3), clientY: b.top + b.height / 2 + (a.top < b.top ? 3 : a.top > b.top ? -3 : 0) };
 		};
 		dragFrom.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: reorderDt }));
 		const noDropzoneInSidebar = !!document.querySelector<HTMLElement>('.jetty-sidebar-dropzone.mod-right')?.hasAttribute('hidden');
@@ -597,8 +603,8 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			if (list.scrollTop !== 0) problems.push(`${p.title} opened scrolled to ${list.scrollTop}`);
 			if (rows.length < 2) { press('Escape'); press('Escape'); continue; }
 			input.focus();
-			input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
-			if (document.activeElement !== rows[0]) problems.push(`${p.title}: ↓ from the search went to row ${rows.indexOf(document.activeElement as HTMLElement)}`);
+			input.dispatchEvent(new KeyboardEvent('keydown', { key: intoPlank(), bubbles: true, cancelable: true }));
+			if (document.activeElement !== rows[0]) problems.push(`${p.title}: ${intoPlank()} from the search went to row ${rows.indexOf(document.activeElement as HTMLElement)}`);
 			// A row's height from an ordinary row: the chips above a plank's rows (Tasks, Flashcards) are smaller.
 			const rowH = (rows.find((r) => !r.classList.contains('jetty-chip')) ?? rows[0]!).getBoundingClientRect().height;
 			const titleH = list.querySelector<HTMLElement>('.jetty-section-title')?.offsetHeight ?? 24;
@@ -703,16 +709,19 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await type('');
 		press('1', { mod: true }); // Trove always has rows
 		await sleep(80);
-		press('ArrowDown');
+		press(intoPlank());
 		const inRow = !!document.activeElement?.closest('.jetty-plank');
 		press('ArrowUp');
 		const fromPlank = inRow && document.activeElement === input();
-		// ← and → with nothing typed: previous and next plank.
+		// With the planks along the top, ← and → with nothing typed: previous and next plank.
 		const active = () => document.querySelector('.jetty-tab.is-active')?.textContent ?? '';
+		await app.setConfig('jettyVerticalTabs', false);
+		input().focus();
 		press('ArrowRight');
 		const next = active().includes('Authorities');
 		press('ArrowLeft');
 		const prev = active().includes('Trove');
+		await app.setConfig('jettyVerticalTabs', true);
 		// Trove: Delete on a folder says what it holds; confirming deletes it; the list follows.
 		await vault.createFolder('Old subject/Old topic').catch(() => undefined);
 		await vault.create('Old subject/Old topic/Old note.md', 'x').catch(() => undefined);
@@ -906,7 +915,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			"Esc in the row's actions: results q=\"\" prefix=\"Smoke list\" groups=Smoke list rows=One|Two chosen=One keys=input",
 			"opened again: plank q=\"\" prefix=\"All\" groups= rows= chosen= keys=input",
 			"prefix menu: All|>  Commands|#  Folders & tags|/  Headings|@  Authorities|+  New note|~  Whole-tree search|?  Shortcuts",
-			"the Commands prefix: results q=\">\" prefix=\"Commands\" groups=Recently used,Notes,Jetty rows= chosen= keys=input",
+			"the Commands prefix: results q=\">\" prefix=\"Commands\" groups=Recently used,Notes,Search rows= chosen= keys=input",
 			"Mod+. on a result: results q=\"\" prefix=\"All\" groups=Actions for Renamed note rows=Open|Open to the right|Open below chosen=Open keys=input",
 		];
 		return sameSteps(seen, want);
@@ -971,14 +980,14 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			d.close(true);
 		}
 		const want: string[] = [
-			"dock menu at the top: Top tray ✓|Left sidebar|Right sidebar|Readable width ✓|Window width",
+			"dock menu at the top: Top tray ✓|Left sidebar|Right sidebar|Readable width ✓|Window width|Plank tabs along the top",
 			"left: dock=left classes=is-sidebar,is-sidebar-left open=true",
 			"→ on the left edge: 16",
 			"⇧← on the left edge: -64",
 			"right: dock=right classes=is-sidebar,is-sidebar-right open=true",
 			"← on the right edge: 16",
 			"dragged 40px wider, then cancelled: 40",
-			"dock menu in a sidebar: Top tray|Left sidebar|Right sidebar ✓",
+			"dock menu in a sidebar: Top tray|Left sidebar|Right sidebar ✓|Plank tabs along the top",
 			"top: dock=top classes=is-peek open=true",
 			"tray dragged to half the window: 0.5",
 		];

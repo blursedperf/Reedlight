@@ -37,7 +37,7 @@ Each row is one part of Ragstone: open the note and try what it says. After an u
 | PDFs | [[Reading notes]], [[Links and embeds]] | A page link opens the reading at that page; ⌥Q quotes a selection; `![[…pdf]]` shows its pages in a note, and a click opens it there |
 | Templates | [[Templates/Book note|Templates]] | **New note from template…** fills in the date |
 | Locking | [[Private journal]] | **Set up locking**, then **Lock note**, encrypts it; **Unlock** brings it back |
-| Panes | Any note | ⌘\\ splits right; drag a tab to another pane |
+| Panes | Any note | ⌘\\ splits right; drag a tab to another pane; *Toggle vertical tabs* puts them down the side |
 | Reading view | The book icon at the top of a note | The note as it reads, with the same embeds and databases |
 | Export | A note's menu | **Export to PDF** saves A4 pages beside the note |
 | Law and AGLC4 | [[About this section]] | Case briefs make flashcards; AGLC4 marks a citation's mistake |

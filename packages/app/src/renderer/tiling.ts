@@ -72,6 +72,14 @@ export function registerTiling(app: App): { applyPreset(p: Preset): Promise<void
 		id: 'app:toggle-stacked-tabs', name: 'Toggle looseleaf tabs', icon: 'layers', aliases: ['Looseleaf tabs', 'Stacked tabs', 'Stack tabs', 'Sliding panes', 'Unstack tabs'],
 		when: () => !!pane()?.parent, run: () => { const t = pane()?.parent; if (t) t.setStacked(!t.stacked); },
 	});
+	add({
+		id: 'app:toggle-vertical-tabs', name: 'Toggle vertical tabs', icon: 'panel-left', aliases: ['Vertical tabs', 'Side tabs', 'Tabs down the side', 'Tab list at the side'],
+		run: () => { void app.setConfig('verticalTabs', app.config.verticalTabs !== true); },
+	});
+	add({
+		id: 'app:toggle-vertical-plank-tabs', name: 'Toggle vertical plank tabs', icon: 'panel-left', aliases: ['Vertical planks', 'Jetty tabs down the side'],
+		run: () => { void app.setConfig('jettyVerticalTabs', app.config.jettyVerticalTabs === false); },
+	});
 	// More tiling, without keys of their own: give them one in Settings → Hotkeys.
 	for (const dir of ['left', 'right', 'up', 'down'] as Direction[]) {
 		add({
