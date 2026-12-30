@@ -3,7 +3,7 @@
    syncTabSide in jetty/tabs.ts); its line runs down its right side, and the shown tab opens onto the page beside it. */
 .workspace-tabs.mod-side-tabs { flex-direction: row; }
 .mod-side-tabs > .workspace-tab-container { min-width: 0; }
-.mod-side-tabs > .workspace-tab-header-container { flex-direction: column; width: 200px; height: auto; }
+.mod-side-tabs > .workspace-tab-header-container { flex-direction: column; width: clamp(160px, 20%, 240px); height: auto; }
 .mod-side-tabs > .workspace-tab-header-container, .jetty-tabs.is-column {
 	background: linear-gradient(to bottom, var(--tab-line-far) calc(var(--tab-line-start) - 160px), var(--tab-line) var(--tab-line-start), var(--tab-line) var(--tab-line-end), var(--tab-line-far) calc(var(--tab-line-end) + 160px)) right top / var(--border-width) 100% no-repeat var(--rs-chrome);
 }
@@ -16,7 +16,7 @@
 	mask-image: linear-gradient(to bottom, transparent, #000 var(--tab-fade-start), #000 calc(100% - var(--tab-fade-end)), transparent);
 }
 .is-column > :is(.workspace-tab-header, .jetty-tab) {
-	flex: 0 0 auto; min-width: 0; height: calc(var(--header-band) - var(--space-1));
+	flex: 0 0 auto; width: auto; min-width: 0; height: calc(var(--header-band) - var(--space-1));
 	border: var(--border-width) solid transparent; border-right: none; border-radius: var(--tab-radius) 0 0 var(--tab-radius);
 }
 .is-column > .workspace-tab-header::before {

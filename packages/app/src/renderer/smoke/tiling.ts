@@ -137,9 +137,9 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		const strays: string[] = [];
 		{
 			const bar = tabs.headerEl.getBoundingClientRect();
-			const mid = bar.left + bar.width / 2;
+			const past = Math.min(bar.right - 60, tabs.children.at(-1)!.tabHeaderEl.getBoundingClientRect().right + 40);
 			for (const [what, x, y, at] of [
-				['the top of the bar', mid, bar.top + 1, 'end'], ['the left end', bar.left + 2, bar.top + 12, 'start'],
+				['the top of the bar', past, bar.top + 1, 'end'], ['the left end', bar.left + 2, bar.top + 12, 'start'],
 				['the right end', bar.right - 2, bar.top + 12, 'end'], ['just below the bar', bar.left + 2, bar.bottom + bar.height - 4, 'start'],
 			] as const) {
 				await drag(leaves[2]!, x, y);
@@ -740,6 +740,23 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 	});
 
 	await check('links: a note opens in a new tab, or the tab already showing it; with the setting off, in the tab in use', async () => {
+		// The width goes by the room and how many there are, never by the titles; crowded, only the shown tab can be closed.
+		const wide = a.tabHeaderEl.offsetWidth, room = tabs.headerEl.clientWidth;
+		if (room > 220 * tabs.children.length + 100 && wide !== 200) problems.push(`with room to spare a tab is ${wide}px wide, not 200`);
+		// (A phone has no tab bar.)
+		if (wide) {
+			const more: WorkspaceLeaf[] = [];
+			while (tabs.children.length < Math.ceil(room / 100)) more.push(workspace.createLeafInTabs(tabs));
+			workspace.setActiveLeaf(a, { focus: false });
+			await sleep(300);
+			const crowd = new Set(tabs.children.map((l) => l.tabHeaderEl.offsetWidth));
+			if (Math.max(...crowd) - Math.min(...crowd) > 1 || Math.min(...crowd) < 96 || Math.max(...crowd) > 123) problems.push(`crowded tabs are ${[...crowd].join(', ')}px wide`);
+			const closes = tabs.children.filter((l) => l.tabHeaderEl.querySelector<HTMLElement>('.workspace-tab-header-inner-close-button')?.offsetWidth);
+			if (closes.length !== 1 || closes[0] !== a) problems.push(`${closes.length} crowded tabs have a close button`);
+			for (const l of more) l.detach();
+			await sleep(450);
+			if (Math.abs(a.tabHeaderEl.offsetWidth - wide) > 1) problems.push(`the tabs did not widen again: ${a.tabHeaderEl.offsetWidth}, not ${wide}`);
+		}
 		const problems: string[] = [];
 		await single();
 		await workspace.getLeaf(false).openFile(essay);

@@ -356,6 +356,8 @@ input.jetty-input:focus { box-shadow: none; }
 :is(.jetty-tab, .jetty-pinned-tab) + :is(.jetty-tab, .jetty-pinned-tab)::before {
 	content: ''; position: absolute; left: calc(-1 * var(--border-width)); top: 30%; bottom: 30%;
 	width: var(--border-width); background: var(--tab-divider); opacity: 0;
+/* Along the top of the open Jetty: planks of one width, sharing the row, none narrower than its name. */
+body:not(.is-compact) .jetty:not(.is-sidebar) > .jetty-tabs:not(.is-column) > .jetty-tab { flex: 1 1 0; min-width: max-content; max-width: 128px; justify-content: center; }
 }
 :is(.jetty-tab, .jetty-pinned-tab):not(.is-active) + :is(.jetty-tab, .jetty-pinned-tab):not(.is-active)::before { opacity: 1; }
 /* Buttons: none of the button's own hover (the whole of it shaded, a firmer frame), only the shape below. */
