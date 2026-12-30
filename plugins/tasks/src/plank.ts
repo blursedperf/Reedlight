@@ -57,8 +57,9 @@ function render(plugin: TasksPlugin, state: PlankState, el: HTMLElement, ui: Jet
 	const minutes = now.getHours() * 60 + now.getMinutes();
 	const redraw = () => void ui.refresh();
 
-	// What to show, and how.
-	const bar = el.createDiv({ cls: "jetty-filter", attr: { role: "group", "aria-label": "Show" } });
+	// The tab first, as the Daily plank has its planner; then what to show, and how.
+	const bar = el.createDiv({ cls: "jetty-filter", attr: { role: "group", "aria-label": "Tasks: open and show" } });
+	ui.row(bar, "Open Tasker", () => { ui.close(); void plugin.openTab(); }, { cls: "jetty-chip mod-cta", icon: "list-checks", label: "Open Tasker: every task in a tab" });
 	for (const [value, label] of [["open", "Open"], ["done", "Done"], ["all", "All"]] as [StatusFilter, string][]) {
 		const b = ui.row(bar, label, () => { state.status = value; state.expanded.clear(); redraw(); }, { cls: `jetty-chip${state.status === value ? " is-active" : ""}` });
 		b.setAttribute("aria-pressed", String(state.status === value));
@@ -78,7 +79,6 @@ function render(plugin: TasksPlugin, state: PlankState, el: HTMLElement, ui: Jet
 			...folders.map((f) => ({ title: f, icon: state.folder === f ? "check" : undefined, run: () => { state.folder = f; state.expanded.clear(); redraw(); } })),
 		]), { cls: `jetty-chip${state.folder ? " is-active" : ""}` });
 	}
-	ui.row(bar, "Open in tab", () => { ui.close(); void plugin.openTab(); }, { cls: "jetty-chip" });
 	ui.row(bar, "+ Add task", () => { ui.close(); plugin.openAddTask(); }, { cls: "jetty-chip" });
 
 	if (!plugin.index.isReady) { ui.empty(el, "Collecting tasks…"); return; }

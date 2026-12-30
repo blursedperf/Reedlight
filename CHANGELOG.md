@@ -15,6 +15,8 @@
   jumped into place.
 - **A tab left alone in its pane is no longer shaded at its right.** After you moved the other tab to a new pane, the one left
   could fade out as if more tabs were hidden, with a tab list button beside it.
+- **Open Tasker** is the first button in the Tasks plank, in the accent colour like the Daily plank's *Open planner*. It opens
+  every task in a tab, and was called *Open in tab*.
 - **A code signing policy** is on the website: who signs Ragstone, and what a signature tells you.
   For plugins: `app.host.fromStore` is true in a copy from the Microsoft Store.
 

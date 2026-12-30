@@ -66,7 +66,7 @@ shows how many tasks are overdue or due today.
 
 ## The Tasks tab
 
-The Tasks tab shows the same tasks as a list or a board. To open it, choose **Open in tab** in the Tasks plank, type `/tasks`
+The Tasks tab shows the same tasks as a list or a board. To open it, choose **Open Tasker** in the Tasks plank, type `/tasks`
 in a note, or press **⌥⌘K** (Ctrl+Alt+K on Windows and Linux). It needs the built-in **Database** plugin. If that is off, the
 tab offers to turn it on.
 
