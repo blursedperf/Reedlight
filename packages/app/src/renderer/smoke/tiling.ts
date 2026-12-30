@@ -309,6 +309,27 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('tiling: a new looseleaf tab slides all the way open', async () => {
+		const problems: string[] = [];
+		await single();
+		await workspace.getLeaf(false).openFile(essay);
+		const tabs = workspace.rootTabs()[0]!;
+		tabs.setStacked(true);
+		for (const count of [2, 3, 4]) {
+			// The new tab's list takes the keyboard while the tab is still sliding, which must not stop it.
+			tabs.headerEl.querySelector<HTMLElement>('.workspace-tab-header-new-tab')!.click();
+			for (let k = 0, at = -1; k < 30 && tabs.contentEl.scrollLeft !== at; k++) { at = tabs.contentEl.scrollLeft; await sleep(100); }
+			const leaf = tabs.activeLeaf!;
+			const box = tabs.contentEl.getBoundingClientRect(), page = leaf.containerEl.getBoundingClientRect();
+			if (tabs.children.length !== count) problems.push(`${tabs.children.length} tabs, not ${count}`);
+			if (page.left < box.left - 1 || page.right > box.right + 1) problems.push(`tab ${count} is not fully open (${Math.round(page.left - box.left)}..${Math.round(page.right - box.left)} of ${Math.round(box.width)})`);
+			if (!leaf.containerEl.contains(document.activeElement)) problems.push(`tab ${count} does not have the keyboard`);
+		}
+		tabs.setStacked(false);
+		await single();
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('Jetty: a list that scrolls further fades at its foot, and not at its end', async () => {
 		const ui = (app as unknown as { jettyUI?: { open(opts?: { query?: string }): number; close(hide?: boolean): void } }).jettyUI!;
 		ui.open({ query: '>' });

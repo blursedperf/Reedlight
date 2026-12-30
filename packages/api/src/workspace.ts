@@ -472,7 +472,11 @@ export class Workspace extends Events {
 			if (leaf.view instanceof FileView) this.trigger('file-open', leaf.view.file);
 			this.requestSaveLayout();
 		}
-		if (focus) leaf.view.focus();
+		if (focus) {
+			leaf.view.focus();
+			// A view that scrolls to what it focuses stops a looseleaf tab part-way as it slides open: send it on.
+			if (leaf.parent?.stacked) leaf.parent.revealStacked(leaf);
+		}
 	}
 
 	/** Highlight the active tab and the pane it is in, and nothing else. */
