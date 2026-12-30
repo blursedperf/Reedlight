@@ -54,7 +54,31 @@ export const WIDE_ONLY: [string, string][] = [
 	['vertical plank tabs:', 'on a phone the plank tabs stay along the top'],
 ];
 
-export const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+/**
+ * Wait `ms`, and for the frames that time should hold (up to four): much of the page is drawn, and the keyboard put back
+ * after a redraw, a frame or two later, and on a busy computer (the iPhone simulator) frames come late. Gives up on them
+ * after two seconds.
+ */
+export const sleep = (ms: number) => new Promise<void>((done) => {
+	const want = Math.min(4, Math.floor(ms / 17));
+	let frames = 0, timeUp = false;
+	const look = () => { if (timeUp && frames >= want) done(); };
+	const frame = () => { frames++; look(); if (frames < want) requestAnimationFrame(frame); };
+	if (want) requestAnimationFrame(frame);
+	window.setTimeout(() => { timeUp = true; look(); }, ms);
+	window.setTimeout(done, ms + 2000);
+});
+
+/** Watches the page's frames, so a check that fails can say how late they came. `take` gives the longest wait since it was last asked, in ms. */
+export function watchFrames(): { take(): number; stop(): void } {
+	let last = performance.now(), longest = 0, on = true;
+	const frame = () => { const t = performance.now(); longest = Math.max(longest, t - last); last = t; if (on) requestAnimationFrame(frame); };
+	requestAnimationFrame(frame);
+	return {
+		take() { const ms = Math.round(Math.max(longest, performance.now() - last)); longest = 0; return ms; },
+		stop() { on = false; },
+	};
+}
 
 /** A narrow window (a phone): one pane, no tab bar, and none of what COMPACT_HIDDEN leaves out (arranging planks, splits). */
 export const isCompact = () => document.body.classList.contains('is-compact');

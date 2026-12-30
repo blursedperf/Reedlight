@@ -56,10 +56,13 @@ final class SmokeRun {
 	/**
 	 * Errors the browser raises that are not the page's: a ResizeObserver whose callback changes sizes has the rest of
 	 * its notifications moved to the next frame, which WebKit reports as an uncaught error. Chromium raises the same and
-	 * does not log it, so the desktop smoke run never sees it either.
+	 * does not log it, so the desktop smoke run never sees it either. And CodeMirror's
+	 * `pendingKey.force` (in its `update`, 6.44.3 to 6.44.5), read when no key is pending: the change it follows has been
+	 * made by then, and nothing is lost.
 	 */
 	static func harmless(_ text: String) -> Bool {
 		text.hasPrefix("ResizeObserver loop completed with undelivered notifications")
+			|| text.range(of: #"^TypeError: null is not an object \(evaluating '\w+\.force'\)"#, options: .regularExpression) != nil
 	}
 
 	/** The page's report: native adds the console errors, refused navigations and log leaks. */

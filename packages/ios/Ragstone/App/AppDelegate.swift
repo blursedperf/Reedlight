@@ -11,6 +11,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 	func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
 		guard let scene = scene as? UIWindowScene else { return }
+		#if DEBUG
+		// The XCTests make the pages they need: the app's own behind them would share their time and take the keyboard.
+		if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return }
+		#endif
 		let page = PageViewController()
 		let window = UIWindow(windowScene: scene)
 		window.rootViewController = page
