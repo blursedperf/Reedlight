@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **A plank's number opens the Jetty at it.** **⌘1** to **⌘9** (**Alt+1** to **Alt+9** on Windows) now work anywhere: with the Jetty closed,
+  it opens at that plank. Before, they only changed planks once it was open. On Windows, **Alt+1** to **Alt+6** made headings, so those
+  are now **Ctrl+1** to **Ctrl+6**. You can change any of them in Settings › Hotkeys.
 - **A note made again just after it was deleted is kept.** If the app looked at the folder in between, it could forget the new
   note for up to 20 seconds, and opening today's note again in that time could put the empty template over what you had written. This was
   rare, and most likely on an iPhone.

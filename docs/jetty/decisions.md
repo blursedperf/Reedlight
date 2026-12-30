@@ -356,3 +356,8 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 101. **The title is a text field** in a block widget at the top of the editor: an editable block inside the
      editor cannot take the keyboard (the editor is itself editable), and the editor measures it at once so
      clicks just after opening a note land on the right line.
+
+## A plank's number opens the Jetty (user request, 2026-12-31)
+
+102. **⌘1 … ⌘9 work anywhere** (Alt+1 … Alt+9 on Windows, Ctrl+1 … Ctrl+9 on Linux): closed, the Jetty opens at that plank.
+     This replaces decision 24. On Windows, Alt+1 … Alt+6 were the heading keys, so headings are Ctrl+1 … Ctrl+6 there.

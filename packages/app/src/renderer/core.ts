@@ -7,7 +7,7 @@ import type { EditorView } from '@codemirror/view';
 import { Vim } from '@replit/codemirror-vim';
 import {
 	type App, type AppConfig, type Command, type CommandContext, fontStack, TAbstractFile, WorkspaceLeaf, FuzzySuggestModal, type FuzzyMatch, MarkdownView, Notice, type Palette, Setting, SettingTab,
-	TFile, TFolder, canShare, shareFile, formatHotkey, installTooltips, themedSelects, getIconPacks, defaultJettyKey, physicalKey, setIcon, type Hotkey, type Modifier, Platform, Modal, SPELL_LANGUAGES, type Menu, type TableOp, tableHere, tableOp, wrapActiveTableCell, addProperty, HoverPreview, HOVER_DELAY, HOVER_DELAY_RANGE,
+	TFile, TFolder, canShare, shareFile, formatHotkey, installTooltips, themedSelects, getIconPacks, defaultHeadingKey, defaultJettyKey, physicalKey, setIcon, type Hotkey, type Modifier, Platform, Modal, SPELL_LANGUAGES, type Menu, type TableOp, tableHere, tableOp, wrapActiveTableCell, addProperty, HoverPreview, HOVER_DELAY, HOVER_DELAY_RANGE,
 	commandLabel, isRecordableHotkey, countWords, countableText, paletteAbout,
 } from '@ragstone/api';
 import { registerJetty } from './jetty';
@@ -901,7 +901,7 @@ export function registerCore(app: App): { reveal(): void } {
 		onLines(`editor:heading-${level}`, `Heading ${level}`, 'heading', (line) => {
 			const stripped = line.replace(/^#{1,6}\s+/, '');
 			return line.startsWith(`${hashes} `) ? stripped : `${hashes} ${stripped}`;
-		}, [`H${level}`], [{ modifiers: ['Alt'], key: String(level) }]);
+		}, [`H${level}`], [defaultHeadingKey(Platform, level)]);
 	}
 	add({ id: 'editor:indent', name: 'Indent', icon: 'list-indent-increase', section: 'Edit', aliases: ['Indent list', 'Nest'], editorCallback: (editor: { cm: EditorView }) => { indentMore(editor.cm); } });
 	add({ id: 'editor:outdent', name: 'Outdent', icon: 'list-indent-decrease', section: 'Edit', aliases: ['Unindent', 'Unindent list'], editorCallback: (editor: { cm: EditorView }) => { indentLess(editor.cm); } });

@@ -1,6 +1,6 @@
 /** Smoke checks: the Jetty, used only from the keyboard (docs/jetty/PLAN.md, Phase 2). */
 import { type App, defaultJettyKey, formatHotkey, MarkdownView, Platform } from '@ragstone/api';
-import { type CheckFn, isCompact, press, pressJettyKey, sameSteps, sleep, until } from './harness';
+import { type CheckFn, isCompact, press, pressPlankKey, pressJettyKey, sameSteps, sleep, until } from './harness';
 import { intoPlank, sideTabs, focusRow, input, jettyKit, rowsText, titles, type } from './jetty-kit';
 import { databaseChecks } from './database';
 import { studyCitationAndPlannerChecks, tasksAndOutlineChecks } from './jetty-plugins';
@@ -194,10 +194,38 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		return (shown && back) || `actions=${acts.join('|')} back=${titles().join('|')}`;
 	});
 
+	await check('jetty: a plank\'s number opens the Jetty at it from a note, shows another once open, and makes no heading', async () => {
+		const problems: string[] = [];
+		const planks = app.jetty.orderedPlanks().map((p) => p.id);
+		const shown = () => (app as unknown as { jettyUI: { isOpen: boolean; activePlankId: string } }).jettyUI;
+		const text = view.editor.getValue();
+		cm.focus();
+		for (const n of [3, 1, 2]) {
+			pressPlankKey(n);
+			await sleep(60);
+			if (!shown().isOpen || shown().activePlankId !== planks[n - 1]) problems.push(`${n}: open=${shown().isOpen}, ${shown().activePlankId}, not ${planks[n - 1]}`);
+			if (!document.activeElement?.closest('.jetty')) problems.push(`${n}: the keyboard is not in the Jetty`);
+		}
+		press('Escape');
+		await sleep(60);
+		if (shown().isOpen) problems.push('Esc did not close it');
+		if (document.activeElement !== cm.contentDOM) problems.push('closed, the note does not have the keyboard back');
+		if (view.editor.getValue() !== text) problems.push('the note changed');
+		// Headings: Alt and the number, or Ctrl on Windows, where Alt is the planks'.
+		app.commands.executeCommandById('editor:heading-2');
+		const heading = view.editor.getValue();
+		app.commands.executeCommandById('editor:heading-2');
+		cm.focus();
+		press('2', Platform.isWin ? { ctrl: true } : { alt: true });
+		if (heading === text || view.editor.getValue() !== heading) problems.push('the heading key made no heading');
+		view.editor.setValue(text);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('jetty: Mod+2 shows the outline; Tab moves between input, plank, tabs and buttons', async () => {
 		cm.focus();
 		pressJettyKey();
-		press('3', { mod: true });
+		pressPlankKey(3);
 		await sleep(50);
 		const outline = document.querySelectorAll('.jetty-outline-item').length > 3;
 		const tabActive = document.querySelector('.jetty-tab.is-active')?.textContent?.includes('Outline');
@@ -486,12 +514,12 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		// Only nine planks have numbers: the Database plugin's plank is the tenth, so it is off while this is checked.
 		await app.plugins.disablePlugin('database');
 		const n = app.jetty.orderedPlanks().findIndex((p) => p.id === 'test:plank') + 1;
-		press(String(n), { mod: true });
+		pressPlankKey(n);
 		await sleep(30);
 		const plugin = n <= 9 && n === app.jetty.orderedPlanks().length && document.querySelector('.jetty-plank')?.textContent === 'hello';
 		await app.plugins.enablePlugin('database');
 		remove();
-		press('2', { mod: true });
+		pressPlankKey(2);
 		press('Escape');
 		return (help && plugin) || `help=${help} plugin=${plugin}`;
 	});
@@ -603,7 +631,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			pressJettyKey();
 			await sleep(60);
 			if (!app.jettyOpen) pressJettyKey();
-			press(String(app.jetty.orderedPlanks().indexOf(p) + 1), { mod: true });
+			pressPlankKey(app.jetty.orderedPlanks().indexOf(p) + 1);
 			await sleep(150);
 			const rows = [...list.querySelectorAll<HTMLElement>('[data-jetty-item]')];
 			if (list.scrollTop !== 0) problems.push(`${p.title} opened scrolled to ${list.scrollTop}`);
@@ -713,7 +741,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		press('ArrowUp');
 		const fromResults = document.activeElement === input();
 		await type('');
-		press('1', { mod: true }); // Trove always has rows
+		pressPlankKey(1); // Trove always has rows
 		await sleep(80);
 		press(intoPlank());
 		const inRow = !!document.activeElement?.closest('.jetty-plank');
@@ -732,7 +760,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await vault.createFolder('Old subject/Old topic').catch(() => undefined);
 		await vault.create('Old subject/Old topic/Old note.md', 'x').catch(() => undefined);
 		await vault.create('Old subject/Rename me.md', 'y').catch(() => undefined);
-		press('1', { mod: true });
+		pressPlankKey(1);
 		await sleep(150);
 		const appeared = rowsText().includes('Old subject');
 		focusRow('Old subject');
@@ -789,7 +817,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 				press('Escape'); press('Escape');
 			}
 			pressJettyKey();
-			press('1', { mod: true });
+			pressPlankKey(1);
 			await sleep(80);
 			// Trove lists a locked note by name only, with a lock and no actions.
 			const lockedRow = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-item')].find((r) => r.querySelector('.jetty-option-title')?.textContent === 'AGLC4 example essay');

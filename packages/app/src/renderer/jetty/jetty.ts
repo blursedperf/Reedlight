@@ -421,7 +421,10 @@ export class Jetty {
 	showPlankNumber(n: number): boolean {
 		const p = this.app.jetty.orderedPlanks()[n - 1];
 		if (!p) return false;
+		// Open already but the keyboard elsewhere (pinned, or a sidebar): it comes to the Jetty, as when it opens.
+		const away = this.opened && !this.el.contains(document.activeElement);
 		this.showPlank(p.id);
+		if (away) focusZone(this, 'input');
 		return true;
 	}
 

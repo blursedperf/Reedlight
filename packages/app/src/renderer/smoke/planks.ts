@@ -2,7 +2,7 @@
  * Smoke checks: the Jetty's planks, from the keyboard (docs/jetty/PLAN.md, Phase 4).
  */
 import { type App, MarkdownView, Menu, Platform, topModal, type WorkspaceLeaf } from '@ragstone/api';
-import { type CheckFn, isCompact, press, pressJettyKey, sleep, splitCells, until } from './harness';
+import { type CheckFn, isCompact, press, pressPlankKey, pressJettyKey, sleep, splitCells, until } from './harness';
 import { genericPlanks } from '../jetty/planks-model';
 import { openFileIn } from '../jetty/providers';
 import { focusRow, jettyKit, type JettyUI, rowName, rowsText, titles, type } from './jetty-kit';
@@ -20,7 +20,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		ed.dispatch({ selection: { anchor: 0 } });
 		ed.focus();
 		pressJettyKey();
-		press('2', { mod: true });
+		pressPlankKey(2);
 		await sleep(150);
 		const groups = [...document.querySelectorAll('.jetty-plank .jetty-section-title')].map((e) => e.firstChild?.textContent);
 		const r = focusRow(rowsText().find((t) => t.startsWith('Mabo v Queensland')) ?? '');
@@ -34,7 +34,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 	await check('authorities: → lists every note citing it; "@" searches them', async () => {
 		await openEssay();
 		pressJettyKey();
-		press('2', { mod: true });
+		pressPlankKey(2);
 		await sleep(150);
 		focusRow(rowsText().find((t) => t.startsWith('Mabo v Queensland')) ?? '');
 		press('ArrowRight');
@@ -59,7 +59,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		const ed = workspace.getActiveViewOfType(MarkdownView)!.editor.cm;
 		ed.focus();
 		pressJettyKey();
-		press('3', { mod: true });
+		pressPlankKey(3);
 		await sleep(100);
 		const fields = rowsText().slice(0, 5).join('|');
 		focusRow('Facts');
@@ -92,7 +92,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		for (const name of ['Section 7', 'Section 9', 'Section 3']) {
 			ed.focus();
 			pressJettyKey();
-			press('3', { mod: true });
+			pressPlankKey(3);
 			await sleep(100);
 			const item = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-outline-item')].find((x) => x.textContent?.trim() === name);
 			if (!item) { problems.push(`no ${name} in the Outline plank`); ui()?.close(true); continue; }
@@ -121,7 +121,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		ed.focus();
 		const fill = async () => {
 			pressJettyKey();
-			press('4', { mod: true });
+			pressPlankKey(4);
 			await sleep(80);
 			focusRow('Case (reported)');
 			press('Enter');
@@ -146,7 +146,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 
 	await check('cite: reports, web pages and treaties are listed; a treaty goes in as a footnote, then Ibid with an article', async () => {
 		pressJettyKey();
-		press('4', { mod: true });
+		pressPlankKey(4);
 		await sleep(80);
 		const kinds = [...document.querySelectorAll('.jetty-plank .jetty-item')].map((r) => r.textContent ?? '');
 		const listed = ['Government report', 'Productivity Commission report', 'Law reform commission', 'Web page', 'Treaty'].every((k) => kinds.some((t) => t.includes(k)));
@@ -159,7 +159,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 			ed.dispatch({ selection: { anchor: at() } });
 			ed.focus();
 			pressJettyKey();
-			press('4', { mod: true });
+			pressPlankKey(4);
 			await sleep(80);
 			focusRow('Treaty');
 			press('Enter');
@@ -198,7 +198,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		const ed = workspace.getActiveViewOfType(MarkdownView)!.editor.cm;
 		const before = ed.state.doc.toString();
 		pressJettyKey();
-		press('4', { mod: true });
+		pressPlankKey(4);
 		await sleep(80);
 		focusRow('Legislation');
 		press('Enter');
@@ -222,7 +222,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 	await check('trove: files only (pinned, recent, every file); its name opens the trove menu; folders lock from Files', async () => {
 		const problems: string[] = [];
 		pressJettyKey();
-		press('1', { mod: true });
+		pressPlankKey(1);
 		await sleep(120);
 		const sections = [...document.querySelectorAll('.jetty-plank .jetty-section-title')].map((e) => e.firstChild?.textContent ?? '');
 		for (const gone of ['Lock', 'This trove']) if (sections.includes(gone)) problems.push(`a "${gone}" section is still there`);
@@ -280,7 +280,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		await app.workspace.getLeaf(false).openFile(vault.getFileByPath('Drop A/Inside.md')!);
 		await sleep(80);
 		pressJettyKey();
-		press('1', { mod: true });
+		pressPlankKey(1);
 		await sleep(150);
 		const folderRow = () => document.querySelector<HTMLElement>('.jetty-plank [data-path="Drop A"]');
 		if (folderRow()?.getAttribute('aria-expanded') !== 'false') problems.push('a folder opened by itself to follow the open note');
@@ -329,7 +329,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 	await check('trove files: N and F make a note or folder where you are; hints beside the heading make them where the highlight is', async () => {
 		const problems: string[] = [];
 		pressJettyKey();
-		press('1', { mod: true });
+		pressPlankKey(1);
 		await sleep(150);
 		const hints = Array.from(document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-tree-hint'));
 		if (hints.map((h) => h.textContent).join(' ') !== 'Nnote Ffolder') problems.push(`hints beside Files: ${hints.map((h) => h.textContent).join(' | ')}`);
@@ -1066,7 +1066,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		commands.executeCommandById('app:toggle-pin-note', { file: brief });
 		await sleep(50);
 		pressJettyKey();
-		press('1', { mod: true });
+		pressPlankKey(1);
 		await sleep(100);
 		const sections = [...document.querySelectorAll('.jetty-plank .jetty-section-title')].map((e) => e.firstChild?.textContent);
 		// Closed to begin with: an earlier check may have left it open.
@@ -1114,7 +1114,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		await workspace.duplicateLeaf(first, 'vertical');
 		await sleep(80);
 		pressJettyKey();
-		press('5', { mod: true });
+		pressPlankKey(5);
 		await sleep(80);
 		const panes = [...document.querySelectorAll('.jetty-plank .jetty-section-title')].map((e) => e.firstChild?.textContent).filter((t) => t?.startsWith('Pane')).length;
 		const rows = [...document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-section[aria-label^="Pane"] .jetty-item')];
@@ -1195,7 +1195,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		view.editor.setValue('Held in *Unsaved v Example* (2001) 210 CLR 1, 5.');
 		const saved = await vault.adapter.read('Unsaved cite.md');
 		pressJettyKey();
-		press('2', { mod: true });
+		pressPlankKey(2);
 		await sleep(120);
 		focusRow('Unsaved v Example');
 		press('ArrowRight');
@@ -1222,7 +1222,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(200);
 		typeInEditor('---\ntype: case-brief\n---\n# Example v Commonwealth\n\n## Facts\n\nA duty question.\n');
 		pressJettyKey();
-		press('3', { mod: true });
+		pressPlankKey(3);
 		await sleep(80);
 		if (!focusRow('Held')) steps.push('brief fields');
 		press('Enter');
@@ -1260,7 +1260,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		const ed = workspace.getActiveViewOfType(MarkdownView)!.editor.cm;
 		ed.dispatch({ selection: { anchor: 0 } });
 		pressJettyKey();
-		press('2', { mod: true });
+		pressPlankKey(2);
 		await sleep(120);
 		focusRow('Example v Commonwealth');
 		press('ArrowRight');
@@ -1331,7 +1331,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		await vault.create('Torts/Week 10.md', '');
 		await vault.create('Torts/Week 2.md', '');
 		pressJettyKey();
-		press('1', { mod: true });
+		pressPlankKey(1);
 		await sleep(100);
 		if (!rowsText().includes('Week 2')) { focusRow('Torts'); press('Enter'); await sleep(100); }
 		const rows = rowsText();
@@ -1344,7 +1344,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(200);
 		const folder = !!vault.getFolderByPath('Torts/Negligence');
 		pressJettyKey();
-		press('1', { mod: true });
+		pressPlankKey(1);
 		await sleep(100);
 		focusRow('Negligence')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', bubbles: true, cancelable: true }));
 		await sleep(80);
