@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.3.0
 
 - **A new icon**: the # is cut deep into a wall of ragstone, on every device and on the website.
 - **Flat is the default look.** Buttons and text fields are drawn with lines alone; boxes, cards and popups keep their
