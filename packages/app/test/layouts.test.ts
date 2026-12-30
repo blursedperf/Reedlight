@@ -1,21 +1,27 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { applyTroveLayout, hasTroveConfigDir, openWelcomeAtStart, writeGenericPlugins, writeWelcomeNote } from '../src/main/trove-layout';
 import { welcomeLayoutFile, welcomeNote } from '../src/renderer/welcome-note';
-import { type PlanksConfig, describeTemplate, genericPlanks, parsePlanksConfig, parseTemplates, safeFolders, templateFolders, withTemplate } from '../src/renderer/jetty/planks-model';
+import { GENERIC_PLUGINS, type PlanksConfig, describeTemplate, genericPlanks, parsePlanksConfig, parseTemplates, safeFolders, templateFolders, withTemplate } from '../src/renderer/jetty/planks-model';
 import { moveTarget } from '../src/renderer/jetty/drag-paths';
 
 const tmp = mkdtempSync(join(tmpdir(), 'ragstone-layout-'));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
 describe('trove layouts', () => {
-	it('Generic: Trove, Daily, Tasks, Properties and Layout, the rest hidden; it reads back as written', () => {
+	it('Generic: Trove, Daily, Tasks, Flashcards, Properties and Layout, the rest hidden; it reads back as written', () => {
 		const g = genericPlanks();
-		expect(g.order).toEqual(['core:trove', 'daily-planner:daily', 'tasks:tasks', 'database:properties', 'core:layout']);
+		expect(g.order).toEqual(['core:trove', 'daily-planner:daily', 'tasks:tasks', 'pomodoro-flashcards:flashcards', 'database:properties', 'core:layout']);
 		expect(g.hidden.sort()).toEqual(['core:authorities', 'core:cite', 'core:outline']);
 		expect(parsePlanksConfig(JSON.stringify(g))).toEqual(g);
+	});
+	it('Generic: every built-in plugin is on but the citation ones', () => {
+		const plugins = join(__dirname, '../../../plugins');
+		const ids = readdirSync(plugins).filter((d) => existsSync(join(plugins, d, 'manifest.json')))
+			.map((d) => (JSON.parse(readFileSync(join(plugins, d, 'manifest.json'), 'utf8')) as { id: string }).id);
+		expect([...GENERIC_PLUGINS].sort()).toEqual(ids.filter((id) => !['aglc-citations', 'bluebook-citations'].includes(id)).sort());
 	});
 	it('an order chosen by hand is kept', () => {
 		const mine = { ...genericPlanks(), order: ['core:layout', 'custom:files-and-folders', 'core:trove'] };
@@ -80,11 +86,11 @@ describe('the welcome note', () => {
 });
 
 describe('a new Generic trove', () => {
-	it('starts with Tasks, Daily Planner and Database turned on, never over a plugins file', async () => {
+	it('starts with its plugins turned on, never over a plugins file', async () => {
 		const fresh = join(tmp, 'generic-plugins');
 		mkdirSync(fresh);
 		expect(await writeGenericPlugins(fresh)).toBe(true);
-		expect(JSON.parse(readFileSync(join(fresh, '.ragstone', 'plugins.json'), 'utf8'))).toEqual(['tasks', 'daily-planner', 'database']);
+		expect(JSON.parse(readFileSync(join(fresh, '.ragstone', 'plugins.json'), 'utf8'))).toEqual(GENERIC_PLUGINS);
 		const old = join(tmp, 'old-plugins');
 		mkdirSync(join(old, '.ragstone'), { recursive: true });
 		writeFileSync(join(old, '.ragstone', 'plugins.json'), '[]');

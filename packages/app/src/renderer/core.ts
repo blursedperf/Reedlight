@@ -534,7 +534,7 @@ class PluginsTab extends SettingTab {
 		new Setting(el).setName('Plugins').setHeading();
 		el.createEl('p', {
 			cls: 'setting-item-description',
-			text: 'Built-in plugins start off in new troves so you only turn on what you use. They run inside Ragstone with the same offline protections as the app.',
+			text: 'A new Generic trove starts with every built-in plugin on but the citation ones, AGLC4 and Bluebook; other troves with Database alone. Turn on what you use. They run inside Ragstone with the same offline protections as the app.',
 		});
 		const pm = this.app.plugins;
 		const mode = new Setting(el).setName('Restricted mode');

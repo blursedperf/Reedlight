@@ -1,7 +1,7 @@
 # Flashcards and the focus timer
 
 The built-in **Pomodoro Flashcards** plugin makes flashcards from your notes and helps you review them with spaced repetition.
-It also has a Pomodoro focus timer. Turn it on in **Settings → Plugins**.
+It also has a Pomodoro focus timer. It is on in a new Generic trove. In other troves, turn it on in **Settings → Plugins**.
 
 ![The study view: the focus timer above a card](/screenshots/48-study-view.png){.shot}
 
