@@ -773,6 +773,18 @@ export function registerCore(app: App): { reveal(): void } {
 		checkCallback: (checking) => { const v = activeMarkdown(); if (!v) return false; if (!checking) void v.toggleMode(); return true; },
 	});
 	add({
+	add({
+		id: 'app:find-in-note', name: 'Find in note', icon: 'search', section: 'Search', aliases: ['Search this note', 'Find in page'], hotkeys: [{ modifiers: ['Mod'], key: 'f' }],
+		// With Vim keys on, Ctrl+F is a page down (⌘F on a Mac is free).
+		when: () => !app.jettyOpen && !!app.workspace.getActiveViewOfType(MarkdownView) && (Platform.isMacOS || app.config.vimMode !== true),
+		// Pressed again in the field: the bar that replaces as well.
+		run: () => { const v = app.workspace.getActiveViewOfType(MarkdownView); if (!v) return; if (v.find.focused && v.getMode() === 'source') v.find.replace(); else v.find.focus(); },
+	});
+	add({
+		id: 'app:replace-in-note', name: 'Find and replace in note', icon: 'replace', section: 'Search', aliases: ['Replace'],
+		when: () => app.workspace.getActiveViewOfType(MarkdownView)?.getMode() === 'source',
+		run: () => app.workspace.getActiveViewOfType(MarkdownView)?.find.replace(),
+	});
 		id: 'app:toggle-live-preview', name: 'Toggle source mode', icon: 'eye', section: 'View',
 		callback: () => {
 			const on = !app.config.livePreview;

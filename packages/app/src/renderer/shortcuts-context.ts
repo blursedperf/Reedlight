@@ -229,6 +229,7 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 				cmdEntry(snap, 'editor:toggle-highlight', 'Highlight'),
 				cmdEntry(snap, 'editor:toggle-task', 'Toggle task'),
 				cmdEntry(snap, 'editor:add-property', 'Add property'),
+				cmdEntry(snap, 'app:find-in-note', 'Find in note'),
 				cmdEntry(snap, 'app:toggle-reading', 'Toggle reading view'),
 				cmdEntry(snap, 'app:save', 'Save note'),
 			]);
@@ -245,6 +246,7 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 		case 'reading': {
 			addGroup('Reading view', [
 				cmdEntry(snap, 'app:toggle-reading', 'Switch to editing view'),
+				cmdEntry(snap, 'app:find-in-note', 'Find in note'),
 				cmdEntry(snap, 'app:jetty', 'Open the Jetty'),
 				cmdEntry(snap, 'app:quick-switcher', 'Find a note'),
 				cmdEntry(snap, 'app:go-back', 'Go back'),

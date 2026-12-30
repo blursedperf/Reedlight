@@ -412,6 +412,58 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 			await sleep(40);
 			if (document.activeElement !== want) { problems.push(`${name}: on ${at()}`); break; }
 		}
+		// The search field after Forward: every match marked and counted, in the editor and in reading view, and back out.
+		{
+			const text = '---\ntags: apple\n---\nApple one, **app**le two.\n\n' + 'Filler line.\n\n'.repeat(60) + 'An apple at the end.\n';
+			const other = await vault.create('Find in here.md', text);
+			await leaf.openFile(other);
+			await sleep(150);
+			const field = view.containerEl.querySelector<HTMLInputElement>('.note-find-input')!;
+			const count = () => view.containerEl.querySelector('.note-find-count')?.textContent ?? '';
+			const type = (words: string) => { field.value = words; field.dispatchEvent(new Event('input', { bubbles: true })); };
+			forward.focus();
+			key('ArrowRight');
+			if (document.activeElement !== field) problems.push(`Forward → went to ${at()}, not the search field`);
+			type('apple');
+			await sleep(100);
+			if (count() !== '1 of 2') problems.push(`the editor found "${count()}", not 1 of 2 (the properties are left out)`);
+			if (document.activeElement !== field) problems.push('typing in the search field lost the keyboard');
+			key('Enter');
+			await sleep(200);
+			const cm = view.editor.cm, sel = cm.state.selection.main;
+			if (count() !== '2 of 2' || cm.state.sliceDoc(sel.from, sel.to) !== 'apple') problems.push(`Enter: ${count()}, on "${cm.state.sliceDoc(sel.from, sel.to)}"`);
+			const lit = view.containerEl.querySelector('.cm-searchMatch-selected')?.getBoundingClientRect(), pane = cm.scrollDOM.getBoundingClientRect();
+			const header = view.containerEl.querySelector('.view-header')!, nav2 = header.querySelector('.note-find')!.getBoundingClientRect(), name = header.querySelector('.view-header-title')!.getBoundingClientRect();
+			if (name.width && nav2.right > name.left + 1) problems.push(`the search field lies over the note's folder (${Math.round(nav2.right - name.left)}px)`);
+			if (!lit || lit.top < pane.top || lit.bottom > pane.bottom) problems.push('the match gone to is not in view and marked');
+			cm.dispatch({ changes: { from: cm.state.doc.length, insert: 'apple\n' } });
+			if (count() !== '2 of 3') problems.push(`after writing another: ${count()}`);
+			type('no such words');
+			if (count() !== 'None') problems.push(`nothing to find: ${count()}`);
+			type('apple');
+			await view.setMode('preview');
+			await sleep(150);
+			// Reading view shows "Apple" as one word where the note has **app**le.
+			if (!count().endsWith('of 4')) problems.push(`reading view found "${count()}", not 4`);
+			if ((CSS.highlights.get('note-find')?.size ?? 0) + (CSS.highlights.get('note-find-current')?.size ?? 0) !== 4) problems.push('reading view does not mark the matches');
+			await view.setMode('source');
+			field.focus();
+			app.commands.executeCommandById('app:find-in-note');
+			await sleep(50);
+			const bar = view.containerEl.querySelector<HTMLInputElement>('.cm-search [name=search]');
+			if (bar?.value !== 'apple' || !view.containerEl.querySelector('.cm-search [name=replace]')) problems.push('Find in note again did not open find and replace with the words');
+			view.containerEl.querySelector<HTMLElement>('.cm-search [name=close]')?.click();
+			app.commands.executeCommandById('app:find-in-note');
+			type('apple');
+			key('Escape');
+			if (field.value || !view.editor.cm.contentDOM.contains(document.activeElement)) problems.push(`Escape left "${field.value}", the keyboard on ${at()}`);
+			type('apple');
+			await leaf.openFile(note);
+			await sleep(100);
+			if (field.value || count()) problems.push('another note kept the last one\'s search');
+			await vault.delete(other);
+			await sleep(80);
+		}
 		// A tab chosen from the keyboard is shown, and the keyboard stays on the tab bar.
 		{
 			const other = workspace.getLeaf('tab');

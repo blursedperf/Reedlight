@@ -28,6 +28,7 @@ Each row is one part of Ragstone: open the note and try what it says. After an u
 | Links and embeds | [[Links and embeds]] | Hover previews (click in one to edit the note there), another note and a section of one shown inline, a picture, a footnote |
 | Databases | [[Databases]] and [[Books.base]] | Tables of notes by their properties: filter, group, sort, edit values |
 | The Properties plank | The Jetty's **Properties** plank | Every property by kind, then its values, then the notes with each |
+| Find in a note | [[Formatting]] | **⌘F** (Ctrl+F) goes to the search field beside Back and Forward; Enter goes to the next match, Esc back to the note |
 | Tasks | [[Tasks]] | The Jetty's **Tasks** plank lists them overdue first; Space ticks one off |
 | Daily planner | The Jetty's **Daily** plank | Today's note, with its schedule and tasks; **Open daily planner** shows the day, week or month: drag a task onto the hours or to another day |
 | Flashcards | [[Flashcards]] | The Jetty's **Flashcards** plank has decks due; Space shows the answer |

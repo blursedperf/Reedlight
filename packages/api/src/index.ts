@@ -40,6 +40,7 @@ export { WorkspaceTabs } from './workspace-tabs';
 export { addTabFrame, frameBox, glideFrame, markLongTitles, placeTabLine } from './tab-frame';
 export { ghostBar, landTab, TabGhost } from './tab-ghost';
 export { slotAt, TabRoom } from './tab-room';
+export { matchesIn } from './note-find';
 export { WorkspaceLeaf } from './workspace-leaf';
 export { Editor, editorInfoField, minimalChange, type EditorPosition, type EditorRange, type EditorSelectionRange, type MarkdownFileInfo } from './editor';
 export { MarkdownView, type MarkdownViewModeType } from './markdown-view';
