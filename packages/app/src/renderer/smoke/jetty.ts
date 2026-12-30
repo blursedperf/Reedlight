@@ -554,6 +554,8 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const problems: string[] = [];
 		const heights = new Set([...list.querySelectorAll<HTMLElement>('.jetty-group:not(.mod-two-line) .jetty-option')].map((o) => Math.round(o.getBoundingClientRect().height)));
 		if (heights.size !== 1) problems.push(`row heights ${[...heights].join(',')}`);
+		// Once the Jetty has slid open: until then every row is moving with it.
+		await Promise.allSettled(document.querySelector('.jetty')!.getAnimations().map((a) => a.finished));
 		const rowH = [...heights][0] ?? 30;
 		const n = list.querySelectorAll('.jetty-option').length;
 		const groups = list.querySelectorAll('.jetty-group').length;

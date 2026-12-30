@@ -266,7 +266,13 @@ export class Jetty {
 		window.clearTimeout(this.hiding);
 		this.el.removeClass('is-closing');
 		this.el.inert = false;
-		this.el.removeAttribute('hidden');
+		if (this.el.hidden) {
+			// Rolled up as it appears, so that it comes down; still rolling up, it turns round where it is.
+			this.el.toggleClass('is-rolled', this.rolls);
+			this.el.removeAttribute('hidden');
+			this.el.getBoundingClientRect();
+		}
+		this.el.removeClass('is-rolled');
 		this.el.addClass('is-open');
 		this.handleEl.addClass('is-open');
 		syncSidebarRail(this);
@@ -339,6 +345,12 @@ export class Jetty {
 	/** The timer that hides the Jetty once it has rolled up (see hideEl). */
 	private hiding = 0;
 
+	/** Whether it slides: floating over the notes (peek), on a desktop, with motion allowed. */
+	private get rolls(): boolean {
+		const body = document.body.classList;
+		return this.el.hasClass('is-peek') && !body.contains('is-shots') && !body.contains('is-compact') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	}
+
 	/**
 	 * Take the Jetty off screen. Floating over the notes (peek), it rolls up first, out of reach of the pointer
 	 * and keys meanwhile; nothing moves under it, so nothing waits on it. Elsewhere it goes at once.
@@ -347,13 +359,11 @@ export class Jetty {
 		this.el.removeClass('is-open');
 		this.handleEl.removeClass('is-open');
 		window.clearTimeout(this.hiding);
-		const body = document.body.classList;
-		const lift = this.el.hasClass('is-peek') && !body.contains('is-shots') && !body.contains('is-compact') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		if (!lift) { this.el.setAttribute('hidden', ''); return; }
-		this.el.addClass('is-closing');
+		if (!this.rolls) { this.el.setAttribute('hidden', ''); return; }
+		this.el.addClasses(['is-closing', 'is-rolled']);
 		this.el.inert = true;
 		this.hiding = window.setTimeout(() => {
-			this.el.removeClass('is-closing');
+			this.el.removeClass('is-closing', 'is-rolled');
 			this.el.inert = false;
 			if (!this.opened) this.el.setAttribute('hidden', '');
 		}, BLIND_UP_MS);
