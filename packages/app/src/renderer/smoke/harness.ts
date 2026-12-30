@@ -48,6 +48,9 @@ export const WIDE_ONLY: [string, string][] = [
 	['links: a note opens in a new tab', 'on a phone a link opens in the same tab (the compact layout\'s check)'],
 	['new tab: a list of things to open or make', 'the tab bar is hidden (the compact layout has a check of its own)'],
 	['a pane without the focus', 'one pane at a time'],
+	['jetty: it comes down from the top bar as a blind', 'on a phone the Jetty is a sheet from the bottom'],
+	['vertical tabs:', 'the tab bar is hidden'],
+	['vertical plank tabs:', 'on a phone the plank tabs stay along the top'],
 ];
 
 export const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));

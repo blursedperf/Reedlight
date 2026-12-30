@@ -207,6 +207,7 @@ export class CustomCss extends Events {
 		body.toggleClass('plain-headings', c.colouredHeadings === false);
 		body.toggleClass('heading-rules', c.headingRules === true);
 		body.toggleClass('looseleaf-tab-strip', c.looseleafTabStrip === true);
+		body.toggleClass('vertical-tabs', c.verticalTabs === true);
 		body.toggleClass('light-chrome', c.chromeColours === 'theme');
 		body.toggleClass('light-chrome-in-dark', c.chromeColoursDark === 'light');
 		body.toggleClass('flat-depth', c.depth !== 'raised');

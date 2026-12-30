@@ -14,7 +14,7 @@ import { buildJetty } from './build';
 import { type Zone, focusZone, onKey } from './keys';
 import { JettyResults } from './results';
 import { applyDock, applyDockFromConfig, listenAtTabEdges, railKeys, restoreSidebarIfOpen, setDock, showDockMenu, syncSidebarRail } from './docking';
-import { renderTabs, updateTabsOverflow, placePlank } from './tabs';
+import { placePlank, renderTabs, syncTabSide, updateTabsOverflow } from './tabs';
 import { addPlankRow } from './plank-drag';
 import { drawBranches } from './branches';
 import { applyHeight, applySidebarWidth, resize, resizeKeys, startResize, syncScrollFades, updateScrollFade } from './sizing';
@@ -26,7 +26,7 @@ import { findPlankFocus } from './plank-keys';
 export interface ActionItem { title: string; icon?: string; run: () => unknown }
 
 /** How long the Jetty takes to roll up (jetty.css, .is-closing). */
-const BLIND_UP_MS = 180;
+const BLIND_UP_MS = 260;
 
 export class Jetty {
 	readonly el: HTMLElement;
@@ -125,7 +125,7 @@ export class Jetty {
 
 		this.tabsEl.addEventListener('scroll', () => updateTabsOverflow(this), { passive: true });
 		this.detach.push(addPlankRow({ el: this.tabsEl, place: (id, index) => placePlank(this, id, index) }));
-		const onResize = () => updateTabsOverflow(this);
+		const onResize = () => { syncTabSide(this); updateTabsOverflow(this); };
 		window.addEventListener('resize', onResize);
 		this.detach.push(() => window.removeEventListener('resize', onResize));
 		this.resultsEl.addEventListener('scroll', () => updateScrollFade(this, this.resultsEl), { passive: true });
@@ -206,6 +206,8 @@ export class Jetty {
 	applyWidth(width = this.width): void {
 		this.el.toggleClass('is-window-width', width === 'window');
 	}
+	/** Put the plank tabs where the settings now say: along the top, or down the side. */
+	applyTabSide(): void { renderTabs(this); }
 	get isSidebar(): boolean { return this.dock !== 'top'; }
 	/** The plank currently selected in the Jetty (for "Pin current plank to sidebar"). */
 	get activePlankId(): string { return this.plankId; }

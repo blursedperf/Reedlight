@@ -106,7 +106,7 @@ const buildDate = {
 /** The app's stylesheet (src/renderer/styles), in cascade order: joined into one app.css after the font faces. */
 export const APP_STYLES = [
 	'tokens.css', 'base.css', 'layout.css', 'modeline.css', 'editor.css', 'reading.css', 'popups.css', 'settings.css',
-	'welcome.css', 'hotkeys.css', 'live-preview.css', 'embeds.css', 'jetty.css', 'compact.css',
+	'welcome.css', 'hotkeys.css', 'live-preview.css', 'embeds.css', 'jetty.css', 'side-tabs.css', 'compact.css',
 ];
 
 export async function buildApp({ dist = join(here, 'dist'), target = 'chrome130', electron = true, boot = null } = {}) {

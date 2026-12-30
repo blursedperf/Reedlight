@@ -71,6 +71,8 @@ export function showTabBarMenu(ws: Workspace, tabs: WorkspaceTabs, e: MouseEvent
 		cmd('Split down', 'separator-horizontal', 'app:split-down', { leaf });
 	}
 	menu.addItem((i) => i.setTitle(tabs.stacked ? 'Turn off looseleaf tabs' : 'Looseleaf tabs').setIcon('layers').onClick(() => tabs.setStacked(!tabs.stacked)));
+	const side = ws.app.config.verticalTabs === true;
+	menu.addItem((i) => i.setTitle(side ? 'Tabs along the top' : 'Tabs down the side').setIcon(side ? 'panel-top' : 'panel-left').onClick(() => { void ws.app.setConfig('verticalTabs', !side); }));
 	const several = ws.rootTabs().length > 1;
 	if (several) {
 		menu.addSeparator();

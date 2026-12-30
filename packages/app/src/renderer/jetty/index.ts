@@ -154,6 +154,7 @@ export function registerJetty(app: App): { start(): void; get(): Jetty | null } 
 		if (key === 'jettyMode') jetty?.applyModeFromConfig();
 		if (key === 'jettyDock') jetty?.applyDockFromConfig();
 		if (key === 'jettyWidth') jetty?.applyWidth();
+		if (key === 'jettyVerticalTabs') jetty?.applyTabSide();
 	});
 	// A layout preset that brings the Jetty (Revision: pinned on Authorities).
 	app.on('layout-preset', () => { if (jetty && app.config.jettyMode === 'pinned') jetty.open({ plank: String(app.config.jettyPlank) }); });

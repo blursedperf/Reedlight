@@ -134,6 +134,9 @@ export function showDockMenu(jetty: Jetty): void {
 		menu.addItem((i) => i.setTitle(w === 'readable' ? 'Readable width ✓' : 'Readable width').setIcon('fold-horizontal').onClick(() => jetty.setWidth('readable')));
 		menu.addItem((i) => i.setTitle(w === 'window' ? 'Window width ✓' : 'Window width').setIcon('unfold-horizontal').onClick(() => jetty.setWidth('window')));
 	}
+	menu.addSeparator();
+	const side = jetty.app.config.jettyVerticalTabs !== false;
+	menu.addItem((i) => i.setTitle(side ? 'Plank tabs along the top' : 'Plank tabs down the side').setIcon(side ? 'panel-top' : 'panel-left').onClick(() => { void jetty.app.setConfig('jettyVerticalTabs', !side); }));
 	const r = jetty.dockBtn.getBoundingClientRect();
 	menu.showAtPosition({ x: r.left, y: r.bottom + 2 });
 }

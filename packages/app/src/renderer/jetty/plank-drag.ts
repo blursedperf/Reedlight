@@ -3,7 +3,7 @@
  * (the Jetty's, or a pinned sidebar's) slide apart to make room for it. Dropping it on a window edge, to pin it, is the
  * sidebars' own (sidebars.ts).
  */
-import { ghostBar, landTab, slotAt, TabGhost, TabRoom } from '@ragstone/api';
+import { ghostBar, isColumn, landTab, slotAt, TabGhost, TabRoom } from '@ragstone/api';
 
 /** A row of plank tabs that takes drops. */
 export interface PlankRow {
@@ -42,7 +42,7 @@ export function endPlankDrag(): void {
 	const was = drag;
 	if (!was) return;
 	drag = null;
-	const left = was.ghost.left;
+	const at = was.ghost.place;
 	const home = was.row && tabIn(was.row, was.id);
 	for (const room of was.rooms.values()) {
 		room.close();
@@ -50,16 +50,17 @@ export function endPlankDrag(): void {
 	}
 	was.tab.removeClass('is-dragging', 'is-in-hand');
 	home?.removeClass('is-dragging');
-	if (home && left !== null) landTab(home, left);
-	was.ghost.remove(!!home && left !== null);
+	if (home && at) landTab(home, at);
+	was.ghost.remove(!!home && !!at);
 }
 
-/** The row under the pointer. A drag along a row may stray a little above or below it. */
+/** The row under the pointer. A drag along a row may stray a little above or below it (either side of a column). */
 function rowAt(e: DragEvent): PlankRow | null {
 	for (const row of rows) {
 		if (row.el.contains(e.target as Node | null)) return row;
 		if (row !== drag?.row) continue;
 		const r = row.el.getBoundingClientRect();
+		if (isColumn(row.el)) { if (e.clientY >= r.top && e.clientY <= r.bottom && e.clientX >= r.left - 16 && e.clientX <= r.right + 16) return row; continue; }
 		if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top - r.height / 2 && e.clientY <= r.bottom + r.height / 2) return row;
 	}
 	return null;
@@ -71,7 +72,7 @@ function onDragOver(e: DragEvent): void {
 	drag.tab.addClass('is-dragging');
 	drag.ghost.follow(e.clientX, e.clientY, row ? ghostBar(row.el) : null);
 	const tabs = row ? tabsOf(row) : [];
-	const index = row ? slotAt(row.el, tabs, e.clientX) : -1;
+	const index = row ? slotAt(row.el, tabs, { x: e.clientX, y: e.clientY }) : -1;
 	if (row !== drag.row || index !== drag.index) {
 		drag.row = row;
 		drag.index = index;
@@ -80,7 +81,7 @@ function onDragOver(e: DragEvent): void {
 			let room = drag.rooms.get(row);
 			if (!room) drag.rooms.set(row, room = new TabRoom(row.el, tabIn(row, drag.id)));
 			tabIn(row, drag.id)?.addClass('is-dragging');
-			room.open(tabs, index, drag.ghost.width);
+			room.open(tabs, index, isColumn(row.el) ? tabs[0]?.offsetHeight ?? drag.ghost.height : drag.ghost.width);
 		}
 	}
 	if (!row) return;
@@ -100,7 +101,7 @@ function onDrop(e: DragEvent): void {
 	e.stopPropagation();
 	const tabs = tabsOf(row);
 	const from = tabs.findIndex((t) => t.dataset.plank === drag!.id);
-	const slot = slotAt(row.el, tabs, e.clientX);
+	const slot = slotAt(row.el, tabs, { x: e.clientX, y: e.clientY });
 	const to = from >= 0 && slot > from ? slot - 1 : slot;
 	if (to === from) { endPlankDrag(); return; }
 	const { id, ghost, rooms, tab } = drag;
@@ -109,12 +110,12 @@ function onDrop(e: DragEvent): void {
 	const done = () => {
 		redrawn.disconnect();
 		window.clearTimeout(late);
-		const left = ghost.left;
+		const at = ghost.place;
 		for (const room of rooms.values()) room.clear();
 		tab.removeClass('is-dragging', 'is-in-hand');
 		const now = tabIn(row, id);
 		ghost.remove(!!now);
-		if (now && left !== null) landTab(now, left);
+		if (now && at) landTab(now, at);
 	};
 	const redrawn = new MutationObserver(done);
 	const late = window.setTimeout(done, 500);

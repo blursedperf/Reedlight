@@ -37,7 +37,7 @@ export {
 export { WorkspaceItem } from './workspace-item';
 export { WorkspaceSplit, WorkspaceSidedock } from './workspace-split';
 export { WorkspaceTabs } from './workspace-tabs';
-export { addTabFrame, frameBox, glideFrame, markLongTitles, placeTabLine } from './tab-frame';
+export { addTabFrame, frameBox, glideFrame, isColumn, markLongTitles, placeTabLine } from './tab-frame';
 export { ghostBar, landTab, TabGhost } from './tab-ghost';
 export { slotAt, TabRoom } from './tab-room';
 export { matchesIn } from './note-find';

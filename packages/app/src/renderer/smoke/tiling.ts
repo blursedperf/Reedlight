@@ -286,11 +286,21 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		};
 		ui.open({ plank: 'core:outline' });
 		halfway('opening');
+		const came = el.getAnimations()[0]?.effect?.getTiming().duration;
 		await sleep(400);
 		if (Math.abs(el.getBoundingClientRect().top - bar) > 1.5 || el.getAnimations().length) problems.push('it did not come to rest at the bar');
 		ui.close(true);
 		halfway('closing');
-		await sleep(300);
+		// It goes at the pace it came, and most of the slide is not over in its first moments.
+		const up = el.getAnimations()[0];
+		if (up) {
+			if (up.effect?.getTiming().duration !== came) problems.push(`it closes in ${String(up.effect?.getTiming().duration)} ms, but opens in ${String(came)}`);
+			up.pause();
+			up.currentTime = 80;
+			if (el.getBoundingClientRect().bottom - bar < el.offsetHeight / 2) problems.push('it is more than half gone after 80 ms');
+			up.play();
+		}
+		await sleep(500);
 		if (!el.hidden || el.hasClass('is-closing')) problems.push('it did not go');
 		return problems.length === 0 || problems.join('; ');
 	});
@@ -298,6 +308,8 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 	await check('tiling: a dragged plank tab slides along its row as a note tab does, feet and all, and nothing is left behind', async () => {
 		const problems: string[] = [];
 		const ui = (app as unknown as { jettyUI: { open(o?: { plank?: string }): void; close(hide?: boolean): void } }).jettyUI;
+		// Along the top, as they are when Vertical plank tabs is off.
+		await app.setConfig('jettyVerticalTabs', false);
 		ui.open({ plank: 'core:outline' });
 		await sleep(250);
 		const tabs = () => [...document.querySelectorAll<HTMLElement>('.jetty-tabs > .jetty-tab')];
@@ -334,7 +346,160 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		await drag(one, ids()[0]!, true);
 		if (ids().join() !== before.join()) problems.push(`not put back: ${ids().join(' ')}`);
 		ui.close(true);
+		await app.setConfig('jettyVerticalTabs', true);
 		await sleep(200);
+		return problems.length === 0 || problems.join('; ');
+	});
+
+	await check('vertical tabs: down the left of each pane, joined to the page, dragged and stepped through up and down', async () => {
+		const problems: string[] = [];
+		await single();
+		await workspace.getLeaf(false).openFile(essay);
+		const tabs = workspace.rootTabs()[0]!;
+		for (let i = 0; i < 3; i++) workspace.setActiveLeaf(workspace.createLeafInTabs(tabs), { focus: false });
+		await app.setConfig('verticalTabs', true);
+		try {
+			await sleep(400);
+			const boxOf = (l: WorkspaceLeaf) => l.tabHeaderEl.getBoundingClientRect();
+			const [a, b, c, d] = tabs.children as [WorkspaceLeaf, WorkspaceLeaf, WorkspaceLeaf, WorkspaceLeaf];
+			const page = tabs.contentEl.getBoundingClientRect(), column = tabs.headerEl.getBoundingClientRect();
+			if (Math.abs(column.right - page.left) > 1 || Math.abs(column.top - page.top) > 1 || Math.abs(column.height - page.height) > 1) problems.push('the tabs are not a column beside the page');
+			if (tabs.children.some((l, i) => i > 0 && boxOf(l).top < boxOf(tabs.children[i - 1]!).bottom - 1)) problems.push('the tabs are not one below another');
+			workspace.setActiveLeaf(b, { focus: false });
+			await sleep(300);
+			const frame = b.tabHeaderEl.querySelector<HTMLElement>('.tab-frame')!.getBoundingClientRect();
+			if (Math.abs(frame.right - page.left) > 1 || Math.abs(frame.top - boxOf(b).top) > 1.5) problems.push(`the shown tab does not meet the page: ${Math.round(frame.right)} and ${Math.round(page.left)}`);
+			// Dragged down the column, the others make room; places are worked out first, as they move at once with Reduce Motion.
+			const dt = new DataTransfer();
+			const fire = (type: string, x: number, y: number, on?: Element) => (on ?? document.elementFromPoint(x, y) ?? workspace.containerEl).dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, dataTransfer: dt }));
+			const from = boxOf(a), to = boxOf(c), second = boxOf(b), x = from.left + 40, y = to.top + to.height / 2 + 4;
+			fire('dragstart', x, from.top + from.height / 2, a.tabHeaderEl);
+			for (let i = 0; i < 2; i++) { fire('dragover', x, y); await sleep(250); }
+			if (Math.abs(boxOf(b).top - from.top) > 1.5 || Math.abs(boxOf(c).top - second.top) > 1.5) problems.push('the tabs did not make room');
+			const ghost = document.querySelector<HTMLElement>('.workspace-tab-ghost.mod-in-column')?.getBoundingClientRect();
+			if (!ghost || Math.abs(ghost.top + ghost.height / 2 - y) > 3 || Math.abs(ghost.right - page.left) > 1.5) problems.push(`the tab in the hand is not under the pointer in the column: ${JSON.stringify(ghost)}`);
+			fire('drop', x, y);
+			fire('dragend', 0, 0, a.tabHeaderEl);
+			await sleep(400);
+			if (tabs.children.indexOf(a) !== 2) problems.push(`dropped at ${tabs.children.indexOf(a)}, not 2`);
+			const left = document.querySelectorAll('.workspace-tab-ghost, .workspace-tab-gap, .is-making-room').length + tabs.children.filter((l) => l.tabHeaderEl.style.transform).length;
+			if (left) problems.push(`${left} parts of the drag left behind`);
+			// Keys: down and up along them, with Alt moving one, and right into the page.
+			const press = (key: string, altKey = false) => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, altKey, bubbles: true, cancelable: true }));
+			b.tabHeaderEl.focus();
+			press('ArrowDown');
+			if (document.activeElement !== c.tabHeaderEl) problems.push('down did not go to the next tab');
+			press('ArrowUp');
+			if (document.activeElement !== b.tabHeaderEl) problems.push('up did not go back');
+			press('ArrowDown', true);
+			await sleep(300);
+			if (tabs.children.indexOf(b) !== 1) problems.push('Alt and down did not move the tab');
+			workspace.setActiveLeaf(a, { focus: false });
+			a.tabHeaderEl.focus();
+			press('ArrowRight');
+			await sleep(50);
+			if (tabs.headerEl.contains(document.activeElement)) problems.push('right did not go into the page');
+			// Beside the column, the window's left edge still takes a new pane.
+			const middle = page.top + page.height / 2;
+			fire('dragstart', x, boxOf(d).top + 8, d.tabHeaderEl);
+			fire('dragover', page.left + 36, middle);
+			fire('drop', page.left + 36, middle);
+			fire('dragend', 0, 0, d.tabHeaderEl);
+			await sleep(300);
+			if (panes() !== 2 || workspace.rootTabs()[0] !== d.parent) problems.push(`dropped beside the column: ${panes()} panes`);
+			// Three panes are narrow: icons alone, each still a tab to press.
+			workspace.moveLeafToPane(b, 'right');
+			await sleep(300);
+			const narrow = workspace.rootTabs().filter((t) => t.containerEl.clientWidth < 480);
+			for (const t of narrow) if (t.headerEl.offsetWidth > 60 || !boxOf(t.children[0]!).width) problems.push(`a narrow pane's column is ${t.headerEl.offsetWidth}px`);
+			if (!narrow.length) problems.push('no pane was narrow');
+			await single();
+			// Looseleaf keeps its bar along the top.
+			const one = workspace.rootTabs()[0]!;
+			one.setStacked(true);
+			await sleep(100);
+			if (one.headerEl.getBoundingClientRect().height > 60) problems.push('looseleaf tabs have a column');
+			one.setStacked(false);
+		} finally { await app.setConfig('verticalTabs', false); }
+		await sleep(100);
+		const back = workspace.rootTabs()[0]!;
+		if (back.headerEl.getBoundingClientRect().height > 60 || back.containerEl.hasClass('mod-side-tabs')) problems.push('the tabs did not go back along the top');
+		await single();
+		return problems.length === 0 || problems.join('; ');
+	});
+
+	await check('vertical plank tabs: down the left of the Jetty, stepped through and dragged up and down, icons alone at a side', async () => {
+		const problems: string[] = [];
+		const ui = (app as unknown as { jettyUI: { open(o?: { plank?: string }): void; close(hide?: boolean): void } }).jettyUI;
+		const el = document.querySelector<HTMLElement>('.jetty')!, row = el.querySelector<HTMLElement>('.jetty-tabs')!;
+		const tabs = () => [...row.querySelectorAll<HTMLElement>(':scope > .jetty-tab')];
+		const ids = () => tabs().map((t) => t.dataset.plank!);
+		const dock = app.config.jettyDock;
+		await app.setConfig('jettyVerticalTabs', true);
+		try {
+			const before = ids();
+			ui.open({ plank: before[0] });
+			await sleep(400);
+			const body = el.querySelector<HTMLElement>('.jetty-body')!.getBoundingClientRect(), column = row.getBoundingClientRect(), head = el.querySelector<HTMLElement>('.jetty-head')!.getBoundingClientRect();
+			if (Math.abs(column.right - body.left) > 1 || Math.abs(column.top - head.bottom) > 1 || Math.abs(body.top - head.bottom) > 1 || body.height < 100) problems.push('the planks are not a column beside what they show');
+			if (tabs().some((t, i, all) => i > 0 && t.getBoundingClientRect().top < all[i - 1]!.getBoundingClientRect().bottom - 1)) problems.push('the planks are not one below another');
+			const room = el.querySelector<HTMLElement>('.jetty-body')!.offsetWidth;
+			if (!el.hasClass('is-sidebar') && !el.hasClass('is-window-width') && room < 700) problems.push(`the column takes room from the plank (${room}px left)`);
+			const widths = new Set(tabs().map((t) => t.offsetWidth));
+			if (widths.size !== 1) problems.push(`the planks are not one width: ${[...widths].join(', ')}`);
+			const press = (key: string, altKey = false) => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, altKey, bubbles: true, cancelable: true }));
+			// From the search field: ↓ to the first plank, which shows that it has the keyboard; → into the plank.
+			const field = el.querySelector<HTMLInputElement>('.jetty-input')!;
+			ui.open({ plank: before[2] });
+			await sleep(100);
+			field.focus();
+			press('ArrowDown');
+			await sleep(100);
+			if (document.activeElement !== tabs()[0] || !tabs()[0]!.hasClass('is-active')) problems.push('down from the search field did not go to the first plank');
+			if (tabs()[0]!.matches(':focus-visible') && getComputedStyle(tabs()[0]!, '::after').boxShadow === 'none') problems.push('the first plank does not show that it has the keyboard');
+			press('ArrowUp');
+			if (document.activeElement !== field) problems.push('up from the first plank did not go to the search field');
+			press('ArrowRight');
+			if (!document.activeElement?.closest('.jetty-plank')) problems.push('right from the search field did not go into the plank');
+			tabs()[0]!.focus();
+			press('ArrowDown');
+			await sleep(100);
+			const on = () => row.querySelector<HTMLElement>('.is-active')?.dataset.plank;
+			if (on() !== before[1] || (document.activeElement as HTMLElement).dataset.plank !== before[1]) problems.push(`down showed ${on()}, not ${before[1]}`);
+			press('ArrowUp');
+			await sleep(100);
+			press('ArrowUp');
+			if (!document.activeElement?.matches('.jetty-input')) problems.push('up from the first plank did not go to the search field');
+			tabs()[0]!.focus();
+			press('ArrowRight');
+			if (!el.querySelector('.jetty-plank')!.contains(document.activeElement)) problems.push('right did not go into the plank');
+			const a = tabs()[0]!, b = tabs()[2]!, r = a.getBoundingClientRect(), to = b.getBoundingClientRect(), dt = new DataTransfer();
+			const at = { bubbles: true, cancelable: true, dataTransfer: dt, clientX: to.left + 30, clientY: to.top + to.height / 2 + 3 };
+			a.dispatchEvent(new DragEvent('dragstart', { ...at, clientY: r.top + r.height / 2 }));
+			for (let i = 0; i < 2; i++) { b.dispatchEvent(new DragEvent('dragover', at)); await sleep(200); }
+			if (Math.abs(to.top - b.getBoundingClientRect().top - r.height) > 1.5) problems.push('the planks did not make room');
+			b.dispatchEvent(new DragEvent('drop', at));
+			a.dispatchEvent(new DragEvent('dragend', { bubbles: true }));
+			await sleep(700);
+			if (ids().indexOf(before[0]!) !== 2) problems.push(`dropped at ${ids().indexOf(before[0]!)}, not 2`);
+			tabs()[2]!.focus();
+			press('ArrowUp', true);
+			await sleep(150);
+			press('ArrowUp', true);
+			await sleep(150);
+			if (ids().join() !== before.join()) problems.push(`Alt and up did not put it back: ${ids().join(' ')}`);
+			await app.setConfig('jettyDock', 'left');
+			ui.open({ plank: before[0] });
+			await sleep(150);
+			if (row.offsetWidth > 60 || row.offsetHeight < 200) problems.push(`docked at the left the column is ${row.offsetWidth} by ${row.offsetHeight}`);
+		} finally {
+			await app.setConfig('jettyDock', dock);
+			await app.setConfig('jettyVerticalTabs', false);
+			if (row.hasClass('is-column') || el.hasClass('has-side-tabs')) problems.push('the planks did not go along the top');
+			await app.setConfig('jettyVerticalTabs', true);
+			ui.close(true);
+		}
+		await sleep(400);
 		return problems.length === 0 || problems.join('; ');
 	});
 

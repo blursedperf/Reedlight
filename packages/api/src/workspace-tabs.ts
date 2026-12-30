@@ -2,7 +2,7 @@
  * A group of tabs, one showing at a time: its tab strip, dragging tabs and dropping them (workspace.ts).
  */
 import { setIcon } from './icons';
-import { type FrameBox, frameBox, glideFrame, markLongTitles, placeTabLine } from './tab-frame';
+import { type FrameBox, frameBox, glideFrame, isColumn, markLongTitles, placeTabLine } from './tab-frame';
 import { Menu } from './ui';
 import type { Workspace } from './workspace';
 import { motionOK, WorkspaceItem } from './workspace-item';
@@ -48,6 +48,7 @@ export class WorkspaceTabs extends WorkspaceItem {
 		// Tabs that do not fit: the mouse wheel scrolls the strip, and its edges fade where tabs are hidden.
 		this.tabsEl.addEventListener('wheel', (e) => {
 			const s = this.tabsEl;
+			if (isColumn(s)) { this.wheelTarget = null; return; }
 			if (Math.abs(e.deltaX) >= Math.abs(e.deltaY) || s.scrollWidth <= s.clientWidth) return;
 			e.preventDefault();
 			const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * s.clientWidth : e.deltaY;
@@ -61,17 +62,33 @@ export class WorkspaceTabs extends WorkspaceItem {
 			s.scrollTo({ left: this.wheelTarget, behavior: 'smooth' });
 		}, { passive: false });
 		this.tabsEl.addEventListener('scroll', () => this.updateEnds(), { passive: true });
-		this.tabsObserver = new ResizeObserver(() => { this.updateOverflow(); this.updateStackInsets(); });
+		this.tabsObserver = new ResizeObserver(() => { this.syncSide(); this.updateOverflow(); this.updateStackInsets(); });
 		this.tabsObserver.observe(this.tabsEl);
 		this.contentEl = this.containerEl.createDiv({ cls: 'workspace-tab-container' });
 		this.tabsObserver.observe(this.contentEl);
 		this.contentEl.addEventListener('scroll', () => this.updateStackInsets(), { passive: true });
 		this.buildStackBar();
+		this.syncSide();
 		// The empty part of the tab bar (a tab has a menu of its own).
 		this.headerEl.addEventListener('contextmenu', (e) => {
 			if ((e.target as HTMLElement).closest('.workspace-tab-header')) return;
 			this.workspace.showTabBarMenu(this, e);
 		});
+	}
+
+	/**
+	 * Tabs down the pane's left side (Settings: Vertical tabs) or along its top. Looseleaf tabs keep their bar: their
+	 * spines are upright already. A narrow pane's column shows icons alone.
+	 */
+	syncSide(): void {
+		const column = document.body.hasClass('vertical-tabs') && !this.stacked;
+		this.containerEl.toggleClass('mod-side-tabs', column);
+		this.containerEl.toggleClass('mod-narrow-tabs', column && this.containerEl.clientWidth > 0 && this.containerEl.clientWidth < 480);
+		if (isColumn(this.tabsEl) === column) return;
+		this.tabsEl.toggleClass('is-column', column);
+		this.tabsEl.setAttr('aria-orientation', column ? 'vertical' : 'horizontal');
+		this.tabsEl.scrollTo(0, 0);
+		this.updateOverflow();
 	}
 
 	/** Disconnect internal observers when this tab group is removed from the layout. */
@@ -127,7 +144,7 @@ export class WorkspaceTabs extends WorkspaceItem {
 		window.setTimeout(done, 400);
 	}
 
-	/** Move `leaf` one place along the strip (-1 left, 1 right), sliding; false at the end. Its tab keeps the keyboard. */
+	/** Move `leaf` one place along the strip (-1 left or up, 1 right or down), sliding; false at the end. Its tab keeps the keyboard. */
 	moveTab(leaf: WorkspaceLeaf, by: -1 | 1): boolean {
 		const at = this.children.indexOf(leaf);
 		const to = at + by;
@@ -145,7 +162,7 @@ export class WorkspaceTabs extends WorkspaceItem {
 	/** Rearrange the tabs, those that move sliding from where they were rather than jumping. */
 	slideTabs(change: () => void): void {
 		if (!motionOK()) { change(); return; }
-		const was = new Map(this.children.map((l) => [l, l.tabHeaderEl.getBoundingClientRect().left]));
+		const was = new Map(this.children.map((l) => [l, l.tabHeaderEl.getBoundingClientRect()]));
 		const frameWas = frameBox(this.tabsEl);
 		this.holdFrame = true;
 		try { change(); } finally { this.holdFrame = false; }
@@ -153,10 +170,12 @@ export class WorkspaceTabs extends WorkspaceItem {
 			const from = was.get(l);
 			const el = l.tabHeaderEl;
 			if (from === undefined || !el.offsetWidth) continue;
-			const dx = from - el.getBoundingClientRect().left;
-			if (Math.abs(dx) < 1) continue;
+			const to = el.getBoundingClientRect();
+			const column = isColumn(this.tabsEl);
+			const by = column ? from.top - to.top : from.left - to.left;
+			if (Math.abs(by) < 1) continue;
 			el.removeClass('is-sliding');
-			el.style.transform = `translateX(${dx}px)`;
+			el.style.transform = `translate${column ? 'Y' : 'X'}(${by}px)`;
 			void el.offsetWidth;
 			el.addClass('is-sliding');
 			el.style.transform = '';
@@ -180,6 +199,7 @@ export class WorkspaceTabs extends WorkspaceItem {
 	setStacked(on: boolean): void {
 		this.stacked = on;
 		this.containerEl.toggleClass('mod-stacked', on);
+		this.syncSide();
 		const current = this.activeLeaf;
 		if (current) this.selectTab(current);
 		this.updateStackInsets();
@@ -293,6 +313,14 @@ export class WorkspaceTabs extends WorkspaceItem {
 		// By where the last tab is laid out as well: a frame gliding in from a tab that has gone (glideFrame) reaches past
 		// the end for a moment, and is not a hidden tab.
 		const last = s.lastElementChild as HTMLElement | null;
+		if (isColumn(s)) {
+			const more = s.scrollHeight - s.clientHeight > 1 && !!last && last.offsetTop + last.offsetHeight + parseFloat(getComputedStyle(s).paddingBottom) - s.clientHeight > 1;
+			this.headerEl.toggleClass('mod-overflowing', more);
+			s.toggleClass('mod-hidden-start', more && s.scrollTop > 1);
+			s.toggleClass('mod-hidden-end', more && s.scrollTop < s.scrollHeight - s.clientHeight - 1);
+			placeTabLine(this.headerEl, s);
+			return;
+		}
 		const over = s.scrollWidth - s.clientWidth > 1 && !!last && last.offsetLeft + last.offsetWidth + parseFloat(getComputedStyle(s).paddingRight) - s.clientWidth > 1;
 		this.headerEl.toggleClass('mod-overflowing', over);
 		s.toggleClass('mod-hidden-start', over && s.scrollLeft > 1);
@@ -303,6 +331,15 @@ export class WorkspaceTabs extends WorkspaceItem {
 	/** Scroll the tab strip so a tab is in full view, clear of the faded edges. */
 	revealTab(leaf: WorkspaceLeaf): void {
 		const s = this.tabsEl;
+		if (isColumn(s)) {
+			if (s.scrollHeight <= s.clientHeight) return;
+			const el = leaf.tabHeaderEl, fade = Math.max(0, Math.min(24, (s.clientHeight - el.offsetHeight) / 2));
+			const top = el.offsetTop - fade, foot = el.offsetTop + el.offsetHeight + fade - s.clientHeight;
+			const to = s.scrollTop > top ? top : s.scrollTop < foot ? foot : s.scrollTop;
+			if (to !== s.scrollTop) s.scrollTo({ top: Math.max(0, to), behavior: motionOK() ? 'smooth' : 'auto' });
+			this.updateOverflow();
+			return;
+		}
 		if (s.scrollWidth <= s.clientWidth) return;
 		const strip = s.getBoundingClientRect();
 		const tab = leaf.tabHeaderEl.getBoundingClientRect();
@@ -358,8 +395,26 @@ export class WorkspaceTabs extends WorkspaceItem {
 	}
 
 	/**
-	 * ← → from `from` to the next stop along the tab bar (round from the last to the first). Past either end it first
-	 * sends `ragstone-tabs-edge` (detail: the direction), so something beside the bar (the folded Jetty sidebar's
+	 * What an arrow does on the tab bar: go along it (`by`), into the page, or out of it (up from a bar, left from a
+	 * column). Null for any other key.
+	 */
+	stripKey(key: string): { by: 1 | -1 } | 'in' | 'out' | null {
+		const [back, on, into, out] = isColumn(this.tabsEl)
+			? ['ArrowUp', 'ArrowDown', 'ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp'];
+		return key === back ? { by: -1 } : key === on ? { by: 1 } : key === into ? 'in' : key === out ? 'out' : null;
+	}
+
+	/** The keyboard out of the tabs: from a bar, up (to the Jetty); from a column, left (to a folded sidebar's strip). */
+	leaveStrip(from: HTMLElement): boolean {
+		const column = isColumn(this.tabsEl);
+		const e = new CustomEvent(column ? 'ragstone-tabs-edge' : 'ragstone-tabs-up', { bubbles: true, cancelable: true, detail: -1 });
+		from.dispatchEvent(e);
+		return e.defaultPrevented;
+	}
+
+	/**
+	 * ← → (↑ ↓ in a column) from `from` to the next stop along the tab bar (round from the last to the first). Up past the
+	 * first of a column sends `ragstone-tabs-up`, as ↑ from a bar does. Past either end of a bar it first sends `ragstone-tabs-edge` (detail: the direction), so something beside the bar (the folded Jetty sidebar's
 	 * strip) can take the keyboard instead, by cancelling it.
 	 */
 	stepStrip(from: HTMLElement, dir: 1 | -1): void {
@@ -367,7 +422,13 @@ export class WorkspaceTabs extends WorkspaceItem {
 		if (!stops.length) return;
 		const at = stops.indexOf(from);
 		const next = at + dir;
-		if (next < 0 || next >= stops.length) {
+		if (isColumn(this.tabsEl)) {
+			if (next < 0) {
+				const up = new CustomEvent('ragstone-tabs-up', { bubbles: true, cancelable: true });
+				from.dispatchEvent(up);
+				if (up.defaultPrevented) return;
+			}
+		} else if (next < 0 || next >= stops.length) {
 			const edge = new CustomEvent('ragstone-tabs-edge', { bubbles: true, cancelable: true, detail: dir });
 			from.dispatchEvent(edge);
 			if (edge.defaultPrevented) return;
@@ -392,23 +453,23 @@ export class WorkspaceTabs extends WorkspaceItem {
 	}
 
 	/**
-	 * Arrows on one of the tab bar's buttons: ← → along the bar, ↓ to the current page's spine in looseleaf tabs (else
+	 * Arrows on one of the tab bar's buttons (in a column, turned: stripKey): ← → along the bar, ↓ to the current page's spine in looseleaf tabs (else
 	 * into the page), ↑ to what is above (the Jetty).
 	 */
 	private stripKeys(e: KeyboardEvent, button: HTMLElement): void {
 		if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-		if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+		const to = this.stripKey(e.key);
+		if (!to) return;
+		if (typeof to === 'object') {
 			e.preventDefault();
-			this.stepStrip(button, e.key === 'ArrowRight' ? 1 : -1);
-		} else if (e.key === 'ArrowDown') {
+			this.stepStrip(button, to.by);
+		} else if (to === 'in') {
 			const leaf = this.currentTab >= 0 ? this.children[this.currentTab] : this.children[0];
 			if (!leaf) return;
 			e.preventDefault();
 			if (!(this.stacked && this.focusStrip(leaf))) leaf.focusFromStrip();
-		} else if (e.key === 'ArrowUp') {
-			const up = new CustomEvent('ragstone-tabs-up', { bubbles: true, cancelable: true });
-			button.dispatchEvent(up);
-			if (up.defaultPrevented) e.preventDefault();
+		} else if (this.leaveStrip(button)) {
+			e.preventDefault();
 		}
 	}
 

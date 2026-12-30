@@ -527,6 +527,8 @@ export interface AppConfig {
 	linksNewTab: boolean;
 	/** Looseleaf tabs keep the tab strip above the pages, a tab for each; off, the spines are the only tabs. */
 	looseleafTabStrip: boolean;
+	/** Each pane's tabs down its left side rather than along its top. */
+	verticalTabs: boolean;
 	vimMode: boolean;
 	/** Show Markdown formatted while writing (as written only where the cursor is). */
 	livePreview: boolean;
@@ -575,6 +577,8 @@ export interface AppConfig {
 	jettyHeight: number;
 	/** The top tray's width: 'readable' (the editor's readable line length, centred) or 'window' (edge to edge). */
 	jettyWidth: 'readable' | 'window';
+	/** The Jetty's plank tabs down its left side, laid like the planks of a jetty (the default), rather than along its top. */
+	jettyVerticalTabs: boolean;
 	/** The last plank shown. */
 	jettyPlank: string;
 	/** The first-run hint ("Press the Jetty key for everything") was seen. */
@@ -656,6 +660,7 @@ export const DEFAULT_CONFIG: AppConfig = {
 	jettyNewTab: true,
 	linksNewTab: true,
 	looseleafTabStrip: false,
+	verticalTabs: false,
 	vimMode: false,
 	livePreview: true,
 	inlineTitle: true,
@@ -685,6 +690,7 @@ export const DEFAULT_CONFIG: AppConfig = {
 	},
 	jettyHeight: 0.7,
 	jettyWidth: 'readable',
+	jettyVerticalTabs: true,
 	jettyPlank: 'core:outline',
 	jettyHintSeen: false,
 	pinnedNotes: [],

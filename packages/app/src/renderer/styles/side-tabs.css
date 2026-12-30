@@ -1,0 +1,94 @@
+/* ------------------------------------------------------------------ tabs down the side */
+/* Settings › Vertical tabs, and the Jetty's Vertical plank tabs. The row is .is-column (WorkspaceTabs.syncSide, and
+   syncTabSide in jetty/tabs.ts); its line runs down its right side, and the shown tab opens onto the page beside it. */
+.workspace-tabs.mod-side-tabs { flex-direction: row; }
+.mod-side-tabs > .workspace-tab-container { min-width: 0; }
+.mod-side-tabs > .workspace-tab-header-container { flex-direction: column; width: 200px; height: auto; }
+.mod-side-tabs > .workspace-tab-header-container, .jetty-tabs.is-column {
+	background: linear-gradient(to bottom, var(--tab-line-far) calc(var(--tab-line-start) - 160px), var(--tab-line) var(--tab-line-start), var(--tab-line) var(--tab-line-end), var(--tab-line-far) calc(var(--tab-line-end) + 160px)) right top / var(--border-width) 100% no-repeat var(--rs-chrome);
+}
+:is(.workspace-tab-header-container-inner, .jetty-tabs).is-column {
+	flex-direction: column; align-items: stretch; min-height: 0; overflow: hidden auto;
+	/* Room at each end for the shown tab's feet; none on the right, where it meets the page. */
+	padding: calc(var(--tab-radius) + var(--border-width)) 0 calc(var(--tab-radius) + var(--border-width)) var(--space-1);
+}
+.workspace-tab-header-container.mod-overflowing > .workspace-tab-header-container-inner.is-column {
+	mask-image: linear-gradient(to bottom, transparent, #000 var(--tab-fade-start), #000 calc(100% - var(--tab-fade-end)), transparent);
+}
+.is-column > :is(.workspace-tab-header, .jetty-tab) {
+	flex: 0 0 auto; min-width: 0; height: calc(var(--header-band) - var(--space-1));
+	border: var(--border-width) solid transparent; border-right: none; border-radius: var(--tab-radius) 0 0 var(--tab-radius);
+}
+.is-column > .workspace-tab-header::before {
+	left: var(--space-3); right: var(--space-3); top: calc(-1 * var(--border-width)); bottom: auto; width: auto; height: var(--border-width);
+}
+.is-column > .workspace-tab-header::after { inset: 2px calc(var(--border-width) + 2px) 2px 2px; }
+
+/* The shown tab's frame, turned: open on the right, with its feet above and below, curving out into the page. */
+.is-column > .is-active > .tab-frame, .workspace-tab-ghost.mod-in-column > .tab-frame {
+	right: 0; bottom: calc(-1 * var(--border-width));
+	border: var(--border-width) solid var(--tab-line); border-right: none; border-radius: var(--tab-radius) 0 0 var(--tab-radius);
+	box-shadow: -1px 0 4px -1px var(--tab-shadow, rgba(0, 0, 0, 0.18));
+}
+.is-column > .is-active > .tab-frame::before, .workspace-tab-ghost.mod-in-column > .tab-frame::before {
+	left: auto; right: 0; top: calc(-1 * var(--tab-radius)); bottom: auto; background: radial-gradient(circle at 0 0, var(--tab-foot));
+}
+.is-column > .is-active > .tab-frame::after, .workspace-tab-ghost.mod-in-column > .tab-frame::after {
+	right: 0; bottom: calc(-1 * var(--tab-radius)); background: radial-gradient(circle at 0 100%, var(--tab-foot));
+}
+.workspace-tab-ghost.mod-in-bar.mod-in-column { border: var(--border-width) solid transparent; border-right: none; clip-path: inset(-12px 0 -12px -12px); }
+.is-column > .workspace-tab-gap { width: 1px; min-height: 0; height: auto; }
+
+/* Below the tabs: New tab, a row of its own. The tab list button only while tabs are out of view. */
+.mod-side-tabs > .workspace-tab-header-container > .workspace-tab-header-new-tab {
+	align-self: stretch; justify-content: flex-start; width: auto; margin: 0 0 0 var(--space-1); padding: 0 var(--space-3);
+	border-radius: var(--tab-radius) 0 0 var(--tab-radius);
+}
+.mod-side-tabs > .workspace-tab-header-container > .workspace-tab-header-new-tab::before { display: none; }
+.mod-side-tabs > .workspace-tab-header-container > .workspace-tab-header-new-tab::after { inset: 2px calc(var(--border-width) + 2px) 2px 2px; }
+.mod-side-tabs > .workspace-tab-header-container:not(.mod-overflowing) > .workspace-tab-header-tab-list { display: none; }
+.mod-side-tabs > .workspace-tab-header-container > .workspace-tab-header-tab-list { align-self: flex-start; margin: 0 0 0 var(--space-2); }
+
+/* A narrow pane: icons alone. */
+.mod-narrow-tabs > .workspace-tab-header-container { width: calc(var(--header-band) + var(--space-1)); }
+.mod-narrow-tabs .is-column > .workspace-tab-header { justify-content: center; padding: 0; }
+.mod-narrow-tabs .is-column > .workspace-tab-header > :is(.workspace-tab-header-inner-title, .workspace-tab-header-inner-close-button) { display: none; }
+.mod-narrow-tabs > .workspace-tab-header-container > .workspace-tab-header-new-tab { justify-content: center; padding: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+	.is-column > .workspace-tab-header.is-closing { animation-name: tab-out-column; }
+}
+@keyframes tab-out-column { from { opacity: 1; } to { opacity: 0; height: 0; border-width: 0; } }
+
+/* The Jetty: its search field across the top, its planks laid down the left, what they show beside them. */
+.jetty.has-side-tabs:not([hidden]) { display: grid; grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr); }
+.jetty.has-side-tabs:not([hidden]) > .jetty-head { grid-column: 1 / -1; border-bottom: var(--border-width) solid color-mix(in srgb, var(--rs-line) 50%, var(--rs-chrome)); }
+.jetty.has-side-tabs > .jetty-body { min-width: 0; }
+/* The Jetty is wider by their width, so a plank has the room it has with its tabs along the top. */
+.jetty.has-side-tabs { --jetty-side-tabs: 148px; }
+.jetty.has-side-tabs > .jetty-tabs { width: var(--jetty-side-tabs); height: auto; }
+.jetty.has-side-tabs:not(.is-sidebar, .is-window-width) > .jetty-tabs { border-bottom-left-radius: calc(var(--radius-l) - var(--border-width)); }
+/* Each plank a board across the jetty: all of one width, a narrow gap between each and the next. */
+.jetty-tabs.is-column > .jetty-tab { height: var(--control-h); padding: 0 var(--space-2) 0 var(--space-3); justify-content: flex-start; }
+.jetty-tabs.is-column > .jetty-tab::before { display: none; }
+.jetty-tabs.is-column > .jetty-tab::after {
+	inset: 1px var(--border-width) 1px calc(-1 * var(--border-width)); opacity: 1; border-radius: 2px 0 0 2px;
+	background: color-mix(in srgb, var(--rs-chrome) 94%, var(--rs-fg));
+	border: var(--border-width) solid color-mix(in srgb, var(--rs-line) 38%, var(--rs-chrome)); border-right: none;
+}
+.jetty-tabs.is-column > .jetty-tab:hover:not(.is-active)::after { background: var(--rs-chrome-hover); }
+.jetty-tabs.is-column > .jetty-tab:active:not(.is-active)::after { background: color-mix(in srgb, var(--rs-chrome-hover) 92%, var(--rs-fg)); }
+/* The chosen board is the frame, which reaches out onto the plank it shows; searching, it is a board again. */
+.jetty-tabs.is-column:not(.is-searching) > .jetty-tab.is-active::after { opacity: 0; }
+.jetty-tabs.is-column.is-searching > .jetty-tab.is-active { box-shadow: none; }
+.jetty-tabs.is-column.is-searching > .jetty-tab.is-active::after { box-shadow: inset 2px 0 0 rgba(var(--rs-blue-rgb), 0.5); }
+/* The board with the keyboard: filled and lined in the accent colour, as a chosen row is. */
+.jetty-tabs.is-column > .jetty-tab:focus-visible { outline: none; }
+.jetty-tabs.jetty-tabs.is-column > .jetty-tab.is-active:focus-visible::after {
+	inset: 2px var(--space-1) 2px 2px; opacity: 1; border: none; border-radius: var(--radius-s);
+	background: var(--rs-selected); box-shadow: inset 0 0 0 2px var(--rs-blue);
+}
+/* Docked at a side: icons alone, so the plank keeps its width. */
+.jetty.is-sidebar.has-side-tabs > .jetty-tabs { width: calc(var(--control-h) + var(--space-2)); height: auto; }
+.jetty.is-sidebar.has-side-tabs > .jetty-tabs > .jetty-tab { width: auto; height: var(--control-h); padding: 0; justify-content: center; }
+.jetty.is-sidebar.has-side-tabs > .jetty-tabs > .jetty-tab .jetty-tab-title { display: none; }

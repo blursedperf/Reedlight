@@ -35,6 +35,10 @@ To move the Jetty, click the layout button in it, or go to **Settings → Appear
 - **In a sidebar**, drag its edge to resize it, and drag plank tabs to reorder them. When the sidebar is folded away, a
   narrow strip stays at the edge of the window with a button for each plank. Click a button to open that plank.
 
+The plank tabs run down the Jetty's left side, like the planks of a jetty. To put them along the top, choose **Plank tabs
+along the top** in the same menu, or turn off **Vertical plank tabs** in Settings → Appearance → Jetty. From the empty
+search box, **↓** goes to the first plank. **↑** and **↓** move between them, **→** goes into the plank, and **⌥↑** and **⌥↓** move a plank. In a sidebar they show icons alone.
+
 To reach the folded strip from the keyboard, press **↑** from a tab (from **New tab** in looseleaf tabs), or **←** past the
 first tab or spine next to it (**→** for a right sidebar). In the strip, **↑** and **↓** move between buttons, **Enter** opens
 a plank, and **→** (**←** for a right sidebar) goes back to your notes.
@@ -81,10 +85,10 @@ Press **→** on a result or row, or right-click it, to see what you can do with
 
 ## Planks
 
-The tabs under the search box are planks. New **Generic** troves show **Trove**, **Daily**, **Tasks**, **Properties** and
+The tabs down the left are planks. New **Generic** troves show **Trove**, **Daily**, **Tasks**, **Flashcards**, **Properties** and
 **Layout**. Use **Arrange planks** to show others.
 
-Press **⌘1** to **⌘9** to open a plank, or **←** and **→** when the search box is empty. Inside a plank, **↑ ↓** move
+Press **⌘1** to **⌘9** to open a plank, or **↓** when the search box is empty (**←** and **→** when the plank tabs are along the top). Inside a plank, **↑ ↓** move
 and **Enter** opens or runs the row.
 
 | Plank | What it shows |
@@ -93,7 +97,7 @@ and **Enter** opens or runs the row.
 | **Layout** | Ready-made and saved pane layouts. See [Panes](./panes). |
 | **Outline** | The note's headings. Enter goes to one; **⌥↑ ↓** moves a section; **⌥← →** changes its level. Hidden at first in Generic troves. |
 | **Tasks** | Every task in the trove, by due date (Tasks plugin, on in new troves). See [Tasks](./tasks). |
-| **Flashcards** | The focus timer and your flashcard decks (Pomodoro Flashcards plugin). See [Study](./study). |
+| **Flashcards** | The focus timer and your flashcard decks (Pomodoro Flashcards plugin, on in new troves). See [Study](./study). |
 | **Properties** | Every property your notes use, with its values and the notes that have them (Database plugin, on in new troves). See [Databases](./database#the-properties-plank). |
 | **Authorities** | The cases, legislation and secondary sources cited in the note. See [AGLC4](./aglc4). |
 | **Cite** | A form for building an AGLC4 citation and inserting it as a footnote. **Insert footnote** (⌥⌘F) opens it. Each source you cite is listed in *Authorities.md*. |

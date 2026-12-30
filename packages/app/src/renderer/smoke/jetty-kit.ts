@@ -6,6 +6,10 @@ import { sleep } from './harness';
 export type JettyUI = { isOpen: boolean; mode: string; el: HTMLElement; open(o?: object): number; close(hide?: boolean): void };
 
 export const input = () => document.querySelector<HTMLInputElement>('.jetty-input')!;
+/** Whether the plank tabs run down the side (not on a phone): the keys between them and the plank differ. */
+export const sideTabs = () => !!document.querySelector('.jetty.has-side-tabs');
+/** The key from the empty search field into the plank. */
+export const intoPlank = () => (sideTabs() ? 'ArrowRight' : 'ArrowDown');
 export const type = async (text: string) => { input().value = text; input().dispatchEvent(new Event('input')); await sleep(50); };
 export const titles = () => [...document.querySelectorAll('.jetty-option-title')].map((e) => e.textContent);
 // A row's full name: its label when the title leans on its indent ("New note" in Torts is "New note in Torts").

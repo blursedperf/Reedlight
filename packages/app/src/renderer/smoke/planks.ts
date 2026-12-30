@@ -536,7 +536,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		await drag(optEl('File tree: the whole trove'), optEl('Commands: 0 commands'));
 		const saved = await vault.adapter.read('.ragstone/planks.json');
 		if (!(saved.indexOf('"files"') >= 0 && saved.indexOf('"files"') < saved.indexOf('"commands"'))) problems.push(`elements: ${saved.slice(0, 160)}`);
-		// The Generic layout: Trove, Daily, Tasks, Properties and Layout, first and in that order (those whose plugin is on).
+		// The Generic layout: Trove, Daily, Tasks, Flashcards, Properties and Layout, first and in that order (those whose plugin is on).
 		const generic = genericPlanks();
 		await vault.adapter.write('.ragstone/planks.json', JSON.stringify(generic));
 		await app.setConfig('jetty', false);

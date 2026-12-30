@@ -54,6 +54,7 @@ Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings i
 | **⌥←** / **⌥→** on a tab | Move the tab one place along (also *Move tab one place left/right*) |
 | **↑** from a note's title | Up to its **Back** and **Forward** (**←** **→** between them), then its tab, then the Jetty (its handle, or its search field when it is open); **↓** comes back down |
 | **←** / **→** on a tab | The next tab along, then **New tab** and the tab list; **Enter** shows it, and the keyboard stays on the tabs |
+| **Vertical tabs**, a pane's or the Jetty's | **↑** **↓** along them (**↓** from the Jetty's empty search box to the first), **→** into the page or plank, **⌥↑** **⌥↓** move one |
 | Looseleaf **spines** | The tabs: **↑** from a page's **Back** to its spine, **↑** again to **New tab**; **←** **→** along them; **⌥←** **⌥→** move the page |
 | **←** **→** **↑** **↓** on a pane's divider or the Jetty's edge | Resize it (**⇧** in bigger steps); **Tab** reaches them |
 | The **status bar** | **Tab** reaches its buttons, **←** **→** go between them, **Enter** presses one |

@@ -1,9 +1,18 @@
 /** The Jetty's plank tabs: one for each plank, chosen, dragged to reorder and opened from the keyboard, with fades where they overflow. */
-import { addTabFrame, frameBox, glideFrame, placeTabLine, setIcon } from '@ragstone/api';
+import { addTabFrame, frameBox, glideFrame, isColumn, placeTabLine, setIcon } from '@ragstone/api';
 import type { Jetty } from './jetty';
 import { startPlankDrag } from './plank-drag';
 
+/** Plank tabs down the Jetty's side or along its top (Settings: Vertical plank tabs). A phone's are always along the top. */
+export function syncTabSide(jetty: Jetty): void {
+	const column = jetty.app.config.jettyVerticalTabs !== false && !document.body.hasClass('is-compact');
+	jetty.el.toggleClass('has-side-tabs', column);
+	jetty.tabsEl.toggleClass('is-column', column);
+	jetty.tabsEl.setAttribute('aria-orientation', column ? 'vertical' : 'horizontal');
+}
+
 export function renderTabs(jetty: Jetty): void {
+	syncTabSide(jetty);
 	const frameWas = frameBox(jetty.tabsEl);
 	jetty.tabsEl.empty();
 	jetty.app.jetty.orderedPlanks().forEach((p, i) => {
@@ -30,7 +39,7 @@ export function renderTabs(jetty: Jetty): void {
 		if (active) jetty.plankEl.setAttribute('aria-labelledby', tab.id);
 	});
 	// Docked at a side or on a phone the row scrolls: keep the chosen plank in view.
-	if (jetty.isSidebar || document.body.hasClass('is-compact')) jetty.tabsEl.querySelector<HTMLElement>('.jetty-tab.is-active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+	if (jetty.isSidebar || isColumn(jetty.tabsEl) || document.body.hasClass('is-compact')) jetty.tabsEl.querySelector<HTMLElement>('.jetty-tab.is-active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 	updateTabsOverflow(jetty);
 	glideFrame(jetty.tabsEl, frameWas);
 }
@@ -47,7 +56,7 @@ export function placePlank(jetty: Jetty, id: string, index: number): void {
 /** Mark which ends of the plank row hide tabs, so only those ends fade (compact.css), and where its line is firm. */
 export function updateTabsOverflow(jetty: Jetty): void {
 	const s = jetty.tabsEl;
-	const over = s.scrollWidth - s.clientWidth > 1;
+	const over = !isColumn(s) && s.scrollWidth - s.clientWidth > 1;
 	s.toggleClass('mod-overflowing', over);
 	s.toggleClass('mod-hidden-start', over && s.scrollLeft > 1);
 	s.toggleClass('mod-hidden-end', over && s.scrollLeft < s.scrollWidth - s.clientWidth - 1);

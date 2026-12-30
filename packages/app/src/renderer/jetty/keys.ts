@@ -1,5 +1,5 @@
 /** The Jetty's keys: which zone has the keyboard (the search field, the results, the plank, the tabs), and every key in it. */
-import { Platform } from '@ragstone/api';
+import { isColumn, Platform } from '@ragstone/api';
 import type { Jetty } from './jetty';
 import { plankItems, plankStep } from './plank-keys';
 import { revealInList } from './render';
@@ -26,12 +26,60 @@ export function focusZone(jetty: Jetty, z: Zone): void {
 	else (jetty.plankEl.querySelector<HTMLElement>('[data-jetty-item]') ?? jetty.plankEl).focus();
 }
 
+/** From the plank tabs into what they show: the results, or the plank's first item or field. */
+function enterPlank(jetty: Jetty): void {
+	if (!jetty.resultsEl.hasAttribute('hidden')) {
+		focusZone(jetty, 'results');
+		jetty.results.select(Math.max(0, jetty.results.selected));
+	} else if (!jetty.plankEl.hasAttribute('hidden')) {
+		const first = jetty.plankEl.querySelector<HTMLElement>('[data-jetty-item], [data-jetty-form] input, [data-jetty-form] select, [data-jetty-form] textarea, [data-jetty-form] button');
+		if (!first) { jetty.plankEl.focus(); return; }
+		first.focus({ preventScroll: true });
+		if (first.dataset.jettyItem !== undefined) revealInList(jetty.plankEl, first);
+	}
+}
+
+/** The plank tab `by` places along from the one with the keyboard: shown, or (`move`) changing places with it. */
+function stepTabs(jetty: Jetty, by: 1 | -1, move: boolean): void {
+	const tabs = Array.from(jetty.tabsEl.querySelectorAll<HTMLElement>('.jetty-tab'));
+	const at = tabs.indexOf(document.activeElement as HTMLElement);
+	if (move) {
+		// As dragging its tab would.
+		const id = tabs[at]?.dataset.plank, beside = tabs[at + by]?.dataset.plank;
+		if (!id || !beside) return;
+		jetty.app.workspace.trigger('jetty-move-plank', id, beside);
+		window.setTimeout(() => jetty.tabsEl.querySelector<HTMLElement>(`.jetty-tab[data-plank="${CSS.escape(id)}"]`)?.focus(), 50);
+		return;
+	}
+	const column = isColumn(jetty.tabsEl);
+	// A column's first has the search field above it.
+	if (column && at + by < 0) { focusZone(jetty, 'input'); return; }
+	const next = column ? tabs[at + by] : tabs[(at + by + tabs.length) % tabs.length];
+	if (next) { jetty.showPlank(next.dataset.plank!); focusZone(jetty, 'tabs'); }
+}
+
 export function onKey(jetty: Jetty, e: KeyboardEvent): void {
 	if (e.isComposing) return;
 	const mod = Platform.isMacOS ? e.metaKey : e.ctrlKey;
 	const zone = currentZone(jetty);
 	const listy = zone === 'input' || zone === 'results';
 	const handled = () => { e.preventDefault(); e.stopPropagation(); };
+	if (zone === 'tabs' && isColumn(jetty.tabsEl) && /^Arrow/.test(e.key) && !mod && !e.shiftKey) {
+		// Tabs down the side: ↑ ↓ along them (⌥ moves one), → into the plank.
+		handled();
+		if (e.key === 'ArrowUp' || e.key === 'ArrowDown') stepTabs(jetty, e.key === 'ArrowDown' ? 1 : -1, e.altKey);
+		else if (e.key === 'ArrowRight' && !e.altKey) enterPlank(jetty);
+		return;
+	}
+	if (zone === 'input' && isColumn(jetty.tabsEl) && (e.key === 'ArrowDown' || e.key === 'ArrowRight') && !jetty.inputEl.value && !jetty.custom && !jetty.results.actions
+		&& jetty.resultsEl.hasAttribute('hidden') && !jetty.plankEl.hasAttribute('hidden') && !mod && !e.altKey && !e.shiftKey) {
+		// Tabs down the side, nothing typed: ↓ to the first of them, → into the plank that shows.
+		handled();
+		if (e.key === 'ArrowRight') { enterPlank(jetty); return; }
+		const first = jetty.tabsEl.querySelector<HTMLElement>('.jetty-tab');
+		if (first) { jetty.showPlank(first.dataset.plank!); focusZone(jetty, 'tabs'); }
+		return;
+	}
 	switch (e.key) {
 		case 'Escape':
 			handled();
@@ -65,20 +113,8 @@ export function onKey(jetty: Jetty, e: KeyboardEvent): void {
 			if (e.altKey && mod) return; // resize: a command
 			if (zone === 'tabs') {
 				handled();
-				if (step === -1) {
-					focusZone(jetty, 'input');
-				} else if (!jetty.resultsEl.hasAttribute('hidden')) {
-					focusZone(jetty, 'results');
-					jetty.results.select(Math.max(0, jetty.results.selected));
-				} else if (!jetty.plankEl.hasAttribute('hidden')) {
-					const first = jetty.plankEl.querySelector<HTMLElement>('[data-jetty-item], [data-jetty-form] input, [data-jetty-form] select, [data-jetty-form] textarea, [data-jetty-form] button');
-					if (first) {
-						first.focus({ preventScroll: true });
-						if (first.dataset.jettyItem !== undefined) revealInList(jetty.plankEl, first);
-					} else {
-						jetty.plankEl.focus();
-					}
-				}
+				if (step === -1) focusZone(jetty, 'input');
+				else enterPlank(jetty);
 				return;
 			}
 			if (listy && !jetty.resultsEl.hasAttribute('hidden')) {
@@ -119,33 +155,25 @@ export function onKey(jetty: Jetty, e: KeyboardEvent): void {
 				if (!e.altKey && !e.shiftKey && !mod && el?.dataset.jettyItem !== undefined) {
 					const beside = plankStep(jetty.plankEl, el, e.key);
 					if (beside) { handled(); beside.focus({ preventScroll: true }); revealInList(jetty.plankEl, beside); }
+					// Nothing further left: the plank tabs, when they are there.
+					else if (e.key === 'ArrowLeft' && isColumn(jetty.tabsEl)) { handled(); focusZone(jetty, 'tabs'); }
 				}
 				return;
 			}
 			if (zone === 'tabs' && e.altKey && !mod && !e.shiftKey) {
 				// ⌥← ⌥→: the plank one place along, as dragging its tab would.
 				handled();
-				const tabs = Array.from(jetty.tabsEl.querySelectorAll<HTMLElement>('.jetty-tab'));
-				const at = tabs.indexOf(document.activeElement as HTMLElement);
-				const beside = tabs[at + (e.key === 'ArrowRight' ? 1 : -1)];
-				const id = tabs[at]?.dataset.plank;
-				if (id && beside?.dataset.plank) {
-					jetty.app.workspace.trigger('jetty-move-plank', id, beside.dataset.plank);
-					window.setTimeout(() => jetty.tabsEl.querySelector<HTMLElement>(`.jetty-tab[data-plank="${CSS.escape(id)}"]`)?.focus(), 50);
-				}
+				stepTabs(jetty, e.key === 'ArrowRight' ? 1 : -1, true);
 				return;
 			}
 			if (zone === 'tabs') {
 				handled();
-				const tabs = Array.from(jetty.tabsEl.querySelectorAll<HTMLElement>('.jetty-tab'));
-				const at = tabs.indexOf(document.activeElement as HTMLElement);
-				const next = tabs[(at + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
-				if (next) { jetty.showPlank(next.dataset.plank!); focusZone(jetty, 'tabs'); }
+				stepTabs(jetty, e.key === 'ArrowRight' ? 1 : -1, false);
 				return;
 			}
 			if (e.key === 'ArrowLeft' && jetty.results.actions && (zone !== 'input' || jetty.inputEl.selectionStart === 0)) { handled(); jetty.results.leaveActions(); return; }
-			// With nothing typed, ← and → move to the previous or next plank.
-			if (zone === 'input' && !jetty.inputEl.value && !jetty.results.actions && !jetty.custom && !jetty.plankEl.hasAttribute('hidden') && !e.shiftKey && !mod && !e.altKey) {
+			// Tabs along the top, nothing typed: ← and → move to the previous or next plank.
+			if (zone === 'input' && !isColumn(jetty.tabsEl) && !jetty.inputEl.value && !jetty.results.actions && !jetty.custom && !jetty.plankEl.hasAttribute('hidden') && !e.shiftKey && !mod && !e.altKey) {
 				handled();
 				const planks = jetty.app.jetty.orderedPlanks();
 				const at = planks.findIndex((p) => p.id === jetty.plankId);

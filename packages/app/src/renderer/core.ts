@@ -112,6 +112,8 @@ class FilesTab extends SettingTab {
 			.addToggle((t) => t.setValue(c.linksNewTab !== false).onChange((v) => { void this.app.setConfig('linksNewTab', v); }));
 		new Setting(el).setName('Tab strip in looseleaf tabs').setDesc('With a pane\'s tabs side by side (Toggle looseleaf tabs), keep the tab strip above the pages, a tab for each: click one to slide its page into view. Off: the pages\' spines are their tabs.')
 			.addToggle((t) => t.setValue(c.looseleafTabStrip === true).onChange((v) => { void this.app.setConfig('looseleafTabStrip', v); }));
+		new Setting(el).setName('Vertical tabs').setDesc('Each pane\'s tabs in a column down its left side, rather than along its top. A narrow pane shows their icons alone. Looseleaf tabs stay as they are.')
+			.addToggle((t) => t.setValue(c.verticalTabs === true).onChange((v) => { void this.app.setConfig('verticalTabs', v); }));
 		new Setting(el).setName('Default location for new notes')
 			.addDropdown((d) => d.addOptions({ root: 'Top of the trove', current: 'Folder of the open note', folder: 'A folder I choose' })
 				.setValue(c.newFileLocation).onChange((v) => { void this.app.setConfig('newFileLocation', v as typeof c.newFileLocation); this.display(); }));
@@ -364,6 +366,9 @@ class AppearanceTab extends SettingTab {
 		new Setting(el).setName('Width')
 			.setDesc('When docked at the top — Readable: as wide as a line of a note, centred. Window: edge to edge.')
 			.addDropdown((d) => d.addOption('readable', 'Readable').addOption('window', 'Window').setValue(c.jettyWidth === 'window' ? 'window' : 'readable').onChange((v) => { void this.app.setConfig('jettyWidth', v as 'readable' | 'window'); }));
+		new Setting(el).setName('Vertical plank tabs')
+			.setDesc('The plank tabs down the Jetty\'s left side, laid side by side like the planks of a jetty. Off: along its top. In a sidebar they show their icons alone.')
+			.addToggle((t) => t.setValue(c.jettyVerticalTabs !== false).onChange((v) => { void this.app.setConfig('jettyVerticalTabs', v); }));
 		new Setting(el).setName('Mode')
 			.setDesc(`When docked at the top — Peek: over the note, closing when you are done. Pinned: docked above the note. ${keyText(this.app, 'app:jetty-toggle-mode') || 'A hotkey'} switches.`)
 			.addDropdown((d) => d.addOption('peek', 'Peek').addOption('pinned', 'Pinned').setValue(c.jettyMode === 'pinned' ? 'pinned' : 'peek').onChange((v) => { void this.app.setConfig('jettyMode', v as 'peek' | 'pinned'); }));
@@ -769,11 +774,6 @@ export function registerCore(app: App): { reveal(): void } {
 	add({ id: 'app:split-left', name: 'Split left', icon: 'separator-vertical', section: 'Layout', ...split('vertical', true) });
 	add({ id: 'app:split-up', name: 'Split up', icon: 'separator-horizontal', section: 'Layout', aliases: ['Split above'], ...split('horizontal', true) });
 	add({
-		id: 'app:toggle-reading', name: 'Toggle reading view', icon: 'book-open', section: 'View', hotkeys: [{ modifiers: ['Mod'], key: 'e' }],
-		checkCallback: (checking) => { const v = activeMarkdown(); if (!v) return false; if (!checking) void v.toggleMode(); return true; },
-	});
-	add({
-	add({
 		id: 'app:find-in-note', name: 'Find in note', icon: 'search', section: 'Search', aliases: ['Search this note', 'Find in page'], hotkeys: [{ modifiers: ['Mod'], key: 'f' }],
 		// With Vim keys on, Ctrl+F is a page down (⌘F on a Mac is free).
 		when: () => !app.jettyOpen && !!app.workspace.getActiveViewOfType(MarkdownView) && (Platform.isMacOS || app.config.vimMode !== true),
@@ -785,6 +785,11 @@ export function registerCore(app: App): { reveal(): void } {
 		when: () => app.workspace.getActiveViewOfType(MarkdownView)?.getMode() === 'source',
 		run: () => app.workspace.getActiveViewOfType(MarkdownView)?.find.replace(),
 	});
+	add({
+		id: 'app:toggle-reading', name: 'Toggle reading view', icon: 'book-open', section: 'View', hotkeys: [{ modifiers: ['Mod'], key: 'e' }],
+		checkCallback: (checking) => { const v = activeMarkdown(); if (!v) return false; if (!checking) void v.toggleMode(); return true; },
+	});
+	add({
 		id: 'app:toggle-live-preview', name: 'Toggle source mode', icon: 'eye', section: 'View',
 		callback: () => {
 			const on = !app.config.livePreview;

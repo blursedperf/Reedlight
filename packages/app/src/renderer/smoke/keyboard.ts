@@ -105,7 +105,7 @@ export async function keyboardChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
-	await check('keyboard: ⌥← ⌥→ move a plank tab and a looseleaf page; a link previews from the cursor', async () => {
+	await check('keyboard: ⌥↓ ⌥↑ move a plank tab, ⌥← ⌥→ a looseleaf page; a link previews from the cursor', async () => {
 		const problems: string[] = [];
 		// A plank tab, one place along.
 		const d = (app as unknown as { jettyUI?: { open(o?: { plank?: string }): void; close(hide?: boolean): void } }).jettyUI!;
@@ -115,12 +115,13 @@ export async function keyboardChecks(app: App, check: CheckFn): Promise<void> {
 		const order = ids();
 		const tab = document.querySelector<HTMLElement>('.jetty-tab');
 		tab?.focus();
-		key(tab, 'ArrowRight', { altKey: true });
+		const side = !!document.querySelector('.jetty.has-side-tabs');
+		key(tab, side ? 'ArrowDown' : 'ArrowRight', { altKey: true });
 		await until(() => ids()[1] === order[0], 2000);
-		if (ids()[1] !== order[0]) problems.push(`⌥→ on the first plank tab: ${ids().slice(0, 3).join(', ')}`);
+		if (ids()[1] !== order[0]) problems.push(`⌥↓ on the first plank tab: ${ids().slice(0, 3).join(', ')}`);
 		const moved = document.querySelector<HTMLElement>(`.jetty-tab[data-plank="${order[0]}"]`);
 		moved?.focus();
-		key(moved, 'ArrowLeft', { altKey: true });
+		key(moved, side ? 'ArrowUp' : 'ArrowLeft', { altKey: true });
 		await until(() => ids()[0] === order[0], 2000);
 		d.close(true);
 		await sleep(80);

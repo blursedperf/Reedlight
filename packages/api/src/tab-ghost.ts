@@ -3,26 +3,32 @@
  * browser's own picture of it). Along a row of tabs it stays in the row, drawn as the shown tab, as if the tab itself
  * were sliding; elsewhere it is a small card beside the pointer.
  */
+import { isColumn } from './tab-frame';
 import { motionOK } from './workspace-item';
 
-/** Where in a row the copy may go, on the screen, and the foot it stands on. */
-export interface GhostBar { left: number; right: number; bottom: number }
+/** Where in a row the copy may go, on the screen: along its foot, or down its right side when it is a column. */
+export interface GhostBar { left: number; right: number; top: number; bottom: number; column: boolean }
 
 /** The part of `row` its tabs fill, for the copy to stay in. */
 export function ghostBar(row: HTMLElement): GhostBar {
 	const box = row.getBoundingClientRect();
 	const style = getComputedStyle(row);
 	const last = row.lastElementChild as HTMLElement | null;
+	if (isColumn(row)) {
+		const foot = last ? box.top + last.offsetTop + last.offsetHeight - row.scrollTop : box.bottom;
+		return { left: box.left, right: box.right, top: box.top + parseFloat(style.paddingTop), bottom: Math.min(box.bottom - parseFloat(style.paddingBottom), foot), column: true };
+	}
 	const end = last ? box.left + last.offsetLeft + last.offsetWidth - row.scrollLeft : box.right;
-	return { left: box.left + parseFloat(style.paddingLeft), right: Math.min(box.right - parseFloat(style.paddingRight), end), bottom: box.bottom };
+	return { left: box.left + parseFloat(style.paddingLeft), right: Math.min(box.right - parseFloat(style.paddingRight), end), top: box.top, bottom: box.bottom, column: false };
 }
 
 export class TabGhost {
 	private readonly el: HTMLElement;
 	readonly width: number;
-	private readonly height: number;
-	/** Where on the tab it was picked up, from its left. */
+	readonly height: number;
+	/** Where on the tab it was picked up, from its left and its top. */
 	private readonly grab: number;
+	private readonly grabY: number;
 	private at: { x: number; y: number };
 	private to: { x: number; y: number };
 	private frame = 0;
@@ -36,6 +42,7 @@ export class TabGhost {
 		this.width = Math.round(box.width) || 180;
 		this.height = Math.round(box.height) || 30;
 		this.grab = inRow ? Math.max(0, Math.min(this.width, (e?.clientX ?? 0) - box.left)) : 24;
+		this.grabY = inRow ? Math.max(0, Math.min(this.height, (e?.clientY ?? 0) - box.top)) : 0;
 		this.at = this.to = { x: box.left, y: box.top };
 		this.el = document.body.createDiv({ cls: 'workspace-tab-ghost is-hidden', attr: { 'aria-hidden': 'true' } });
 		this.el.createDiv({ cls: 'tab-frame' });
@@ -67,15 +74,17 @@ export class TabGhost {
 		}
 	}
 
-	/** Its left edge on the screen now, or null while it is not in a row. */
-	get left(): number | null { return this.shown && this.el.hasClass('mod-in-bar') ? this.at.x : null; }
+	/** Where its top left corner is on the screen now, or null while it is not in a row. */
+	get place(): { x: number; y: number } | null { return this.shown && this.el.hasClass('mod-in-bar') ? { ...this.at } : null; }
 
 	/** Follow the pointer: along `bar`, or freely when there is none. */
 	follow(x: number, y: number, bar: GhostBar | null): void {
-		this.to = bar
-			? { x: Math.max(bar.left, Math.min(bar.right - this.width, x - this.grab)), y: bar.bottom - this.height }
+		this.to = bar?.column
+			? { x: bar.right - this.width, y: Math.max(bar.top, Math.min(bar.bottom - this.height, y - this.grabY)) }
+			: bar ? { x: Math.max(bar.left, Math.min(bar.right - this.width, x - this.grab)), y: bar.bottom - this.height }
 			: { x: x - Math.min(this.grab, 40), y: y + 10 };
 		this.el.toggleClass('mod-in-bar', !!bar);
+		this.el.toggleClass('mod-in-column', !!bar?.column);
 		if (!this.shown) {
 			this.shown = true;
 			this.at = { ...this.to };
@@ -112,14 +121,16 @@ export class TabGhost {
 	}
 }
 
-/** A tab just put in its place goes there from `left`, where its copy was. */
-export function landTab(tab: HTMLElement, left: number): void {
+/** A tab just put in its place goes there along its row from `from`, where its copy was. */
+export function landTab(tab: HTMLElement, from: { x: number; y: number }): void {
 	if (!motionOK()) return;
 	// The frame comes with the tab, rather than gliding over from the one shown before.
 	for (const a of tab.querySelector('.tab-frame')?.getAnimations() ?? []) a.cancel();
-	const dx = left - tab.getBoundingClientRect().left;
-	if (Math.abs(dx) < 1) return;
+	const box = tab.getBoundingClientRect();
+	const column = !!tab.parentElement && isColumn(tab.parentElement);
+	const by = column ? from.y - box.top : from.x - box.left;
+	if (Math.abs(by) < 1) return;
 	const style = getComputedStyle(tab);
-	tab.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }],
+	tab.animate([{ transform: `translate${column ? 'Y' : 'X'}(${by}px)` }, { transform: 'none' }],
 		{ duration: parseFloat(style.getPropertyValue('--tab-time')) || 180, easing: style.getPropertyValue('--tab-ease').trim() || 'ease-out' });
 }

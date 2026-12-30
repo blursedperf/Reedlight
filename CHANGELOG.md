@@ -5,9 +5,18 @@
 - **Find in this note.** A search field beside Back and Forward finds words in the note you are in, while editing or in
   reading view. It marks every match and counts them. **⌘F** (Ctrl+F) goes to it, **Enter** and **⇧Enter** move between
   matches, and **Esc** goes back to the note at the match. Press **⌘F** again for find and replace. Properties are left out.
+- **Vertical tabs**, if you want them. Turn on *Vertical tabs* in Settings › Files and links to put each pane's tabs in a column down its left
+  side. You can also right-click the empty part of a tab bar, or run *Toggle vertical tabs*. A narrow pane shows icons alone,
+  and looseleaf tabs stay as they are. **↑** and **↓** move along the tabs, and **→** goes into the page.
+- **The planks run down the side of the Jetty**, laid like the planks of a jetty. To put them back along the top, use the
+  Jetty's layout button, Settings › Appearance › Jetty, or *Toggle vertical plank tabs*. On a phone they stay along the top.
+  **↓** from the empty search box goes to the first plank, **↑** and **↓** move along them, and **→** goes into one.
 - **New Generic troves start with more plugins on**: every built-in one but the legal citation plugins, AGLC4 and Bluebook.
   Pomodoro Flashcards and Whole-Tree Search join Tasks, Daily Planner and Database, and the Flashcards plank shows. Troves
   you already have don't change.
+- **The Jetty closes as smoothly as it opens.** It slides back up at the same pace; before, it was gone almost at once.
+  For plugins: `slotAt` takes a point, `landTab` and `TabGhost.place` use one, and `isColumn` says whether a row of tabs runs
+  down the side.
 
 ## v3.3.0
 

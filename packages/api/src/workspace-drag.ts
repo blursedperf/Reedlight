@@ -4,6 +4,7 @@
  */
 import { type DropTarget, sameDrop } from './workspace-item';
 import { ghostBar, landTab, TabGhost } from './tab-ghost';
+import { isColumn } from './tab-frame';
 import { slotAt, TabRoom } from './tab-room';
 import type { SplitDirection, Workspace } from './workspace';
 import type { WorkspaceLeaf } from './workspace-leaf';
@@ -68,7 +69,8 @@ export class TabDrag {
 
 	/**
 	 * Where a dragged tab would go, for the pointer at (x, y). A tab bar comes before everything else, the window's edges
-	 * included, and a drag along one may stray a bar's height below it: tiling takes a clear move down into the page.
+	 * included, and a drag along one may stray a bar's height below it (a little to the right of a column): tiling takes a
+	 * clear move into the page.
 	 */
 	private dropAt(x: number, y: number, target: Element | null): typeof this.dropTarget {
 		const tabsEl = target?.closest('.workspace-tabs');
@@ -76,10 +78,14 @@ export class TabDrag {
 		const root = this.ws.rootSplit.containerEl.getBoundingClientRect();
 		const spine = target?.closest('.workspace-leaf-spine');
 		const bar = tabs?.headerEl.getBoundingClientRect();
+		// Tabs down the side (a column) stand at the pane's left, where a bar stands at its top.
+		const column = !!tabs && isColumn(tabs.tabsEl) && !tabs.stacked;
+		const stray = column ? 24 : bar?.height ?? 0;
 		if (tabs && bar) {
 			const alongBar = !tabs.stacked && (!this.dropTarget || this.dropTarget.kind === 'tab');
-			if (target?.closest('.workspace-tab-header-container') || (alongBar && y < bar.bottom + bar.height)) {
-				return { kind: 'tab', tabs, index: slotAt(tabs.tabsEl, tabs.children.map((l) => l.tabHeaderEl), x) };
+			const near = column ? x < bar.right + stray : y < bar.bottom + stray;
+			if (target?.closest('.workspace-tab-header-container') || (alongBar && near)) {
+				return { kind: 'tab', tabs, index: slotAt(tabs.tabsEl, tabs.children.map((l) => l.tabHeaderEl), { x, y }) };
 			}
 		}
 		// Over a looseleaf spine the window's edge is a thin band, so a spine against it still takes a drop.
@@ -94,8 +100,10 @@ export class TabDrag {
 			const r = spine.getBoundingClientRect();
 			if (at >= 0) return { kind: 'tab', tabs, index: x < r.left + r.width / 2 ? at : at + 1 };
 		}
-		// Across the top of the window: a band below a top pane's tab bar, past where a drag along the bar may stray.
-		if (bar.top - root.top < 1 && y < bar.bottom + bar.height + edge) return { kind: 'window', side: 'up' };
+		// Across the top of the window: a band below a top pane's tab bar, past where a drag along the bar may stray. With a
+		// column, that band is at the window's left, beside it, and the top's is the window's own.
+		if (column && bar.left - root.left < 1 && x < bar.right + stray + edge) return { kind: 'window', side: 'left' };
+		if (column ? y - root.top < edge : bar.top - root.top < 1 && y < bar.bottom + stray + edge) return { kind: 'window', side: 'up' };
 		const r = tabs.contentEl.getBoundingClientRect();
 		const fx = (x - r.left) / r.width;
 		const fy = (y - r.top) / r.height;
@@ -126,7 +134,9 @@ export class TabDrag {
 		const own = leaf.parent === tabs;
 		let room = this.rooms.get(tabs);
 		if (!room) this.rooms.set(tabs, room = new TabRoom(tabs.tabsEl, own ? leaf.tabHeaderEl : null));
-		room.open(tabs.children.map((l) => l.tabHeaderEl), index, Math.min(this.ghost?.width ?? 180, tabs.children[0]?.tabHeaderEl.offsetWidth || 180));
+		const first = tabs.children[0]?.tabHeaderEl;
+		const size = isColumn(tabs.tabsEl) ? first?.offsetHeight || 30 : Math.min(this.ghost?.width ?? 180, first?.offsetWidth || 180);
+		room.open(tabs.children.map((l) => l.tabHeaderEl), index, size);
 	}
 
 	/** The pointer has left the bars (but for `but`): their tabs close up again. */
@@ -143,12 +153,13 @@ export class TabDrag {
 
 	/** Put the real tab where its copy is, when that is in the tab's own bar, so it goes on from there. */
 	private holdAtGhost(leaf: WorkspaceLeaf): void {
-		const left = this.ghost?.left ?? null;
+		const at = this.ghost?.place ?? null;
 		const tabs = leaf.parent;
-		if (left === null || !tabs || !leaf.tabHeaderEl.hasClass('is-in-hand')) return;
+		if (!at || !tabs || !leaf.tabHeaderEl.hasClass('is-in-hand')) return;
 		tabs.tabsEl.removeClass('is-making-room');
 		leaf.tabHeaderEl.style.transform = '';
-		leaf.tabHeaderEl.style.transform = `translateX(${left - leaf.tabHeaderEl.getBoundingClientRect().left}px)`;
+		const box = leaf.tabHeaderEl.getBoundingClientRect();
+		leaf.tabHeaderEl.style.transform = isColumn(tabs.tabsEl) ? `translateY(${at.y - box.top}px)` : `translateX(${at.x - box.left}px)`;
 		this.ghost?.remove(true);
 		this.ghost = null;
 	}
@@ -248,12 +259,12 @@ export class TabDrag {
 			if (to === from) {
 				to.slideTabs(() => { this.clearRooms(); from.removeChild(leaf); to.insertChild(Math.min(index, to.children.length), leaf); });
 			} else {
-				const left = t.kind === 'tab' && !to.stacked ? this.ghost?.left ?? null : null;
+				const at = t.kind === 'tab' && !to.stacked ? this.ghost?.place ?? null : null;
 				this.clearRooms();
 				from.removeChild(leaf);
 				to.insertChild(Math.min(index, to.children.length), leaf);
-				if (left === null) to.animateIn(leaf);
-				else { this.ghost?.remove(true); this.ghost = null; landTab(leaf.tabHeaderEl, left); }
+				if (!at) to.animateIn(leaf);
+				else { this.ghost?.remove(true); this.ghost = null; landTab(leaf.tabHeaderEl, at); }
 				tidyEmpty(this.ws, from);
 			}
 		} else {
