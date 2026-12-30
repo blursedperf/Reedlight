@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.5.1
 
 - **A plank's number opens the Jetty at it.** **⌘1** to **⌘9** (**Alt+1** to **Alt+9** on Windows) now work anywhere: with the Jetty closed,
   it opens at that plank. Before, they only changed planks once it was open. On Windows, **Alt+1** to **Alt+6** made headings, so those
