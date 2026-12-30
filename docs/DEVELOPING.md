@@ -91,6 +91,9 @@ secrets are set.
 | `APPLE_API_KEY_ID` | That key's ID |
 | `APPLE_API_ISSUER` | Its issuer ID |
 
+**Windows**: the plan is the Microsoft Store and SignPath ([`windows-signing.md`](windows-signing.md)), as Azure takes
+individuals only in the US and Canada. The workflow can still sign with Azure.
+
 **Windows** (Azure Trusted Signing, which Microsoft now calls Azure Artifact Signing), seven secrets. Set up a
 Trusted Signing account and a *public trust* certificate profile in Azure (identity validation takes a few days), and
 an app registration (service principal) with the *Trusted Signing Certificate Profile Signer* role on that account:

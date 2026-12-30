@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **A code signing policy** is on the website: who signs Ragstone, and what a signature tells you.
+  For plugins: `app.host.fromStore` is true in a copy from the Microsoft Store.
+
 ## v3.2.0
 
 - **A new tab is a list of things to open or make**: New note, New database, Today's note, Planner, Tasks and Find a note, in

@@ -346,6 +346,7 @@ function registerIpc() {
 		e.returnValue = {
 			platform: process.platform,
 			appVersion: app.getVersion(),
+			fromStore: process.windowsStore === true,
 			vault: t?.root ? { path: t.root, name: path.basename(t.root) } : null,
 			isSmoke: checks,
 			isShots: checks && SHOTS,
@@ -1045,7 +1046,7 @@ async function finishSmoke(report: Record<string, unknown>) {
 		// A test run must not change the user's own settings (recent troves, hotkeys).
 		const settingsUntouched = (await fsp.readFile(configFile(), 'utf8').catch(() => null)) === configAtStart;
 		if (!settingsUntouched) exitCode = 1;
-		const out = { ...report, electron: process.versions.electron, startupMain, mainFetchBlocked, webrtcBlocked, proxies, troveProblems, mediaRanges, settingsUntouched, logsClean, logLeaks: leaks.length, blockedRequests: blocked, consoleErrors: errors.map((m) => m.message), screenshot: shot, screenshotError };
+		const out = { ...report, electron: process.versions.electron, fromStore: process.windowsStore === true, startupMain, mainFetchBlocked, webrtcBlocked, proxies, troveProblems, mediaRanges, settingsUntouched, logsClean, logLeaks: leaks.length, blockedRequests: blocked, consoleErrors: errors.map((m) => m.message), screenshot: shot, screenshotError };
 		if (!mainFetchBlocked) exitCode = 1;
 		console.log(`RAGSTONE_SMOKE ${JSON.stringify(out, null, 2)}`);
 	} catch (e) {

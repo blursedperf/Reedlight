@@ -77,6 +77,18 @@
     "icon": "packaging/icon-win.png",
     "executableName": "Ragstone"
   },
+  "appx": {
+    "applicationId": "Ragstone",
+    "displayName": "Ragstone",
+    "backgroundColor": "transparent",
+    "languages": [
+      "en-AU",
+      "en-GB",
+      "en-US"
+    ],
+    "minVersion": "10.0.17763.0",
+    "maxVersionTested": "10.0.26100.0"
+  },
   "nsis": {
     "oneClick": true,
     "buildUniversalInstaller": false,
