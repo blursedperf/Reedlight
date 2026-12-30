@@ -415,28 +415,30 @@ export class WorkspaceTabs extends WorkspaceItem {
 		return e.defaultPrevented;
 	}
 
+	/** Whether this pane's tabs run down its left side. */
+	get tabsBeside(): boolean { return isColumn(this.tabsEl) && !this.stacked; }
+
+	/** The keyboard from the page up past a column of tabs, to the Jetty. False when the tabs are above the page. */
+	leaveTop(from: HTMLElement): boolean {
+		if (!this.tabsBeside) return false;
+		const up = new CustomEvent('ragstone-tabs-up', { bubbles: true, cancelable: true });
+		from.dispatchEvent(up);
+		return up.defaultPrevented;
+	}
+
 	/**
-	 * ← → (↑ ↓ in a column) from `from` to the next stop along the tab bar (round from the last to the first). Up past the
-	 * first of a column sends `ragstone-tabs-up`, as ↑ from a bar does. Past either end of a bar it first sends `ragstone-tabs-edge` (detail: the direction), so something beside the bar (the folded Jetty sidebar's
-	 * strip) can take the keyboard instead, by cancelling it.
+	 * ← → (↑ ↓ in a column) from `from` to the next stop along the tab bar. Up past the first of a column sends
+	 * `ragstone-tabs-up`, as ↑ from a bar does. Past either end of a bar it sends `ragstone-tabs-edge` (detail: the
+	 * direction), so a folded sidebar's strip beside it can take the keyboard, by cancelling it. False when nothing did.
 	 */
-	stepStrip(from: HTMLElement, dir: 1 | -1): void {
+	stepStrip(from: HTMLElement, dir: 1 | -1): boolean {
 		const stops = this.stripStops();
-		if (!stops.length) return;
-		const at = stops.indexOf(from);
-		const next = at + dir;
-		if (isColumn(this.tabsEl)) {
-			if (next < 0) {
-				const up = new CustomEvent('ragstone-tabs-up', { bubbles: true, cancelable: true });
-				from.dispatchEvent(up);
-				if (up.defaultPrevented) return;
-			}
-		} else if (next < 0 || next >= stops.length) {
-			const edge = new CustomEvent('ragstone-tabs-edge', { bubbles: true, cancelable: true, detail: dir });
-			from.dispatchEvent(edge);
-			if (edge.defaultPrevented) return;
-		}
-		stops[(next + stops.length) % stops.length]!.focus();
+		const next = stops[stops.indexOf(from) + dir];
+		if (next) { next.focus(); return true; }
+		if (isColumn(this.tabsEl)) return dir < 0 && this.leaveTop(from);
+		const edge = new CustomEvent('ragstone-tabs-edge', { bubbles: true, cancelable: true, detail: dir });
+		from.dispatchEvent(edge);
+		return edge.defaultPrevented;
 	}
 
 	/** The keyboard to `leaf`'s tab from below (its spine in looseleaf tabs). False when it does not show. */
@@ -464,8 +466,7 @@ export class WorkspaceTabs extends WorkspaceItem {
 		const to = this.stripKey(e.key);
 		if (!to) return;
 		if (typeof to === 'object') {
-			e.preventDefault();
-			this.stepStrip(button, to.by);
+			if (this.stepStrip(button, to.by)) e.preventDefault();
 		} else if (to === 'in') {
 			const leaf = this.currentTab >= 0 ? this.children[this.currentTab] : this.children[0];
 			if (!leaf) return;

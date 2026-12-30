@@ -6,13 +6,13 @@
 
 export type ArrowKey = 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight';
 
-const ARROWS = new Set<string>(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+export const ARROWS = new Set<string>(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 
 /** What can take the keyboard. */
-const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]';
+export const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]';
 
 /** Whether a control can be moved to: shown, enabled and a Tab stop (one of a group that takes arrows of its own). */
-function usable(el: HTMLElement): boolean {
+export function usable(el: HTMLElement): boolean {
 	if (el.tabIndex < 0 || (el as HTMLButtonElement).disabled) return false;
 	if (el instanceof HTMLInputElement && el.type === 'hidden') return false;
 	return el.getClientRects().length > 0 && !el.closest('[inert], [aria-hidden="true"]');
@@ -73,7 +73,7 @@ export function moveByArrows(e: KeyboardEvent, root: HTMLElement, opts: ArrowKey
 	if (from instanceof HTMLSelectElement && vertical) return false;
 	const stops = Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(usable);
 	let to: HTMLElement | null;
-	if (!stops.includes(from)) {
+	if (!stops.includes(from) && (from === root || stops.some((s) => from.contains(s)))) {
 		to = key === 'ArrowDown' || key === 'ArrowRight' ? stops.find((s) => from.contains(s)) ?? stops[0] ?? null : null;
 	} else {
 		to = nearestInDirection(from, stops, key);
@@ -83,7 +83,12 @@ export function moveByArrows(e: KeyboardEvent, root: HTMLElement, opts: ArrowKey
 		return false;
 	}
 	e.preventDefault();
+	focusStop(to);
+	return true;
+}
+
+/** The keyboard to a control, scrolled into view no further than it needs. */
+export function focusStop(to: HTMLElement): void {
 	to.focus({ preventScroll: true });
 	to.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-	return true;
 }

@@ -56,7 +56,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 		reading: () => (this.mode === 'preview' ? this.previewEl : null),
 		focusNote: () => { if (this.mode === 'preview') this.previewEl.focus({ preventScroll: true }); else this.editor.focus(); },
 		focusBefore: () => { this._navEl.querySelectorAll<HTMLElement>(':scope > button')[1]?.focus(); },
-		focusAbove: () => { this.leaf.parent?.focusStrip(this.leaf); },
+		focusAbove: () => { this.leaf.focusAbove(); },
 	});
 	protected override focusPastNav(): boolean { return this.find.focus(); }
 

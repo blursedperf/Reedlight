@@ -14,7 +14,9 @@ export function plankItems(body: HTMLElement): HTMLElement[] {
 /** The item an arrow goes to from `from`; from outside the items, ↓ and → go to the first. Null at an edge. */
 export function plankStep(body: HTMLElement, from: HTMLElement | null, key: ArrowKey): HTMLElement | null {
 	const items = plankItems(body);
-	if (!from || !items.includes(from)) return key === 'ArrowDown' || key === 'ArrowRight' ? items[0] ?? null : null;
+	// A control among them that is not one of them (a heading's button) goes by where it is, too.
+	const among = !!from && from !== body && body.contains(from) && !items.some((x) => x !== from && from.contains(x));
+	if (!from || !among) return key === 'ArrowDown' || key === 'ArrowRight' ? items[0] ?? null : null;
 	return nearestInDirection(from, items, key);
 }
 

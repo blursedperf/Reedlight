@@ -127,8 +127,8 @@ export class Segments<T extends string> {
 		if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
 		const values = [...this.buttons.keys()];
 		const i = values.indexOf(from);
-		const to = e.key === 'ArrowRight' ? values[(i + 1) % values.length]
-			: e.key === 'ArrowLeft' ? values[(i - 1 + values.length) % values.length]
+		const to = e.key === 'ArrowRight' ? values[i + 1]
+			: e.key === 'ArrowLeft' ? values[i - 1]
 			: e.key === 'Home' ? values[0] : e.key === 'End' ? values[values.length - 1] : undefined;
 		if (to === undefined) return;
 		e.preventDefault();

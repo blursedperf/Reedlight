@@ -39,7 +39,9 @@ The plank tabs run down the Jetty's left side, like the planks of a jetty. To pu
 along the top** in the same menu, or turn off **Vertical plank tabs** in Settings → Appearance → Jetty. From the empty
 search box, **↓** goes to the first plank. **↑** and **↓** move between them, **→** goes into the plank, and **⌥↑** and **⌥↓** move a plank. In a sidebar they show icons alone.
 
-To reach the folded strip from the keyboard, press **↑** from a tab (from **New tab** in looseleaf tabs), or **←** past the
+**Tab** goes from the search box to the plank, its tab, then the Jetty's buttons, and round again.
+
+To reach the folded strip from the keyboard, press **←** past the
 first tab or spine next to it (**→** for a right sidebar). In the strip, **↑** and **↓** move between buttons, **Enter** opens
 a plank, and **→** (**←** for a right sidebar) goes back to your notes.
 

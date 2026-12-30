@@ -109,7 +109,7 @@ export class JettySidebars {
 				const btns = [...dom.rail.querySelectorAll<HTMLElement>('button')];
 				const at = btns.indexOf(e.target as HTMLElement);
 				if (at < 0) return;
-				const to = (i: number) => { e.preventDefault(); btns[(i + btns.length) % btns.length]!.focus(); };
+				const to = (i: number) => { const b = btns[i]; if (b) { e.preventDefault(); b.focus(); } };
 				if (e.key === 'ArrowDown') to(at + 1);
 				else if (e.key === 'ArrowUp') to(at - 1);
 				else if (e.key === 'Home') to(0);
@@ -513,11 +513,11 @@ export class JettySidebars {
 		if (active && /^(INPUT|SELECT|TEXTAREA)$/.test(active.tagName)) return;
 		const mod = Platform.isMacOS ? e.metaKey : e.ctrlKey;
 		if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.altKey && !mod) {
-			// The item below or above, by where items are drawn (plank-keys.ts); at the top or bottom it stays.
+			// The item below or above, by where items are drawn (plank-keys.ts); past the first or last, on to what is there.
 			if (!plankItems(body).length) return;
-			e.preventDefault();
 			const next = plankStep(body, active, e.key);
 			if (!next) return;
+			e.preventDefault();
 			next.focus({ preventScroll: true });
 			revealInList(body, next);
 			return;

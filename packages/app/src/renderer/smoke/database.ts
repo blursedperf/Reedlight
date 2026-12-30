@@ -235,6 +235,25 @@ export async function databaseChecks(app: App, check: CheckFn): Promise<void> {
 		await until(() => !!vault.getFileByPath('DB smoke other/Reading week 3.base'), 2000);
 		if (!vault.getFileByPath('DB smoke other/Reading week 3.base')) problems.push(`New database did not make the file named in the note's folder: ${vault.getFiles().filter((f) => f.extension === 'base').map((f) => f.path).join(', ')}`);
 		else if (workspace.activeLeaf?.view.getViewType() !== 'database') problems.push('the new database did not open');
+		// Opened, a database has the keyboard: a new one, one opened again, and one with no notes to show.
+		const has = (what: string, selector: string) => {
+			const el = document.activeElement as HTMLElement | null;
+			if (!el?.matches(selector) || !workspace.activeLeaf?.containerEl.contains(el)) problems.push(`${what}: the keyboard is on ${el?.className || el?.tagName}`);
+		};
+		await until(() => workspace.activeLeaf?.view.getViewType() === 'database' && !!document.activeElement?.closest('.database-view'), 1000);
+		has('a new database', '.database-table tbody td');
+		const first = document.activeElement;
+		first?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+		if (document.activeElement === first) problems.push('↓ did not move in a new database');
+		await workspace.getLeaf(false).openFile(made[3]!);
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('DB smoke other/Reading week 3.base')!);
+		has('a database opened again', '.database-table tbody td');
+		await workspace.getLeaf(false).openFile(await vault.create('DB smoke other/None.base', 'filters: file.name == "no such note"\nviews:\n  - type: table\n    name: None\n'));
+		has('a database with no notes', '.toolbar-button');
+		// Whatever had the keyboard gone, an arrow brings it back to the tab open.
+		(document.activeElement as HTMLElement).blur();
+		document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+		has('an arrow with nothing focused', '.toolbar-button');
 		for (const l of workspace.getLeavesOfType('database')) l.detach();
 		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
 		await sleep(100);
@@ -1078,17 +1097,17 @@ export async function databaseChecks(app: App, check: CheckFn): Promise<void> {
 			await sleep(60);
 			const rows = [...inline()?.querySelectorAll('.database-table tbody tr') ?? []];
 			if (!document.activeElement || !rows[rows.length - 1]?.contains(document.activeElement)) problems.push(`↑ below the block: focus on ${document.activeElement?.className}`);
-			// The block's </> (its text) is the toolbar's last stop: ← from the first button wraps to it, → back.
-			const first = inline()?.querySelector<HTMLElement>('.database-toolbar button');
-			first?.focus();
-			press('ArrowLeft');
-			await sleep(40);
-			const edit = el.querySelector('.cm-code-block-widget > .cm-embed-edit');
-			if (!edit || document.activeElement !== edit) problems.push(`← from the first toolbar button went to ${(document.activeElement as HTMLElement | null)?.className}, not the block's </>`);
+			// The block's </> (its text) is the toolbar's last stop: → along the buttons reaches it, ← goes back.
+			const last = [...inline()?.querySelectorAll<HTMLElement>('.database-toolbar button') ?? []].filter((b) => b.getClientRects().length).at(-1);
+			last?.focus();
 			press('ArrowRight');
 			await sleep(40);
-			if (document.activeElement !== first) problems.push(`→ from the block's </> went to ${(document.activeElement as HTMLElement | null)?.className}`);
+			const edit = el.querySelector('.cm-code-block-widget > .cm-embed-edit');
+			if (!edit || document.activeElement !== edit) problems.push(`→ from the last toolbar button went to ${(document.activeElement as HTMLElement | null)?.className}, not the block's </>`);
 			press('ArrowLeft');
+			await sleep(40);
+			if (document.activeElement !== last) problems.push(`← from the block's </> went to ${(document.activeElement as HTMLElement | null)?.className}`);
+			press('ArrowRight');
 			await sleep(40);
 			(document.activeElement as HTMLElement | null)?.click();
 			await sleep(100);
