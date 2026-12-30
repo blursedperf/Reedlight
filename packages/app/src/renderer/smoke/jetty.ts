@@ -317,15 +317,16 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const dragFrom = d.el.querySelector<HTMLElement>('.jetty-tab[data-plank="core:outline"]')!;
 		const dragTo = d.el.querySelector<HTMLElement>('.jetty-tab[data-plank="core:cite"]')!;
 		const reorderDt = new DataTransfer();
-		// Over the far half of a tab, as a drag along the row passes it.
+		// Over the far half of a tab, as a drag along the row passes it; found before the drag, which moves the tabs.
 		const past = (from: HTMLElement, to: HTMLElement, dataTransfer: DataTransfer) => {
 			const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
 			return { bubbles: true, cancelable: true, dataTransfer, clientX: b.left + b.width / 2 + (a.left < b.left ? 3 : -3), clientY: b.top + b.height / 2 };
 		};
 		dragFrom.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: reorderDt }));
 		const noDropzoneInSidebar = !!document.querySelector<HTMLElement>('.jetty-sidebar-dropzone.mod-right')?.hasAttribute('hidden');
-		dragTo.dispatchEvent(new DragEvent('dragover', past(dragFrom, dragTo, reorderDt)));
-		dragTo.dispatchEvent(new DragEvent('drop', past(dragFrom, dragTo, reorderDt)));
+		const there = past(dragFrom, dragTo, reorderDt);
+		dragTo.dispatchEvent(new DragEvent('dragover', there));
+		dragTo.dispatchEvent(new DragEvent('drop', there));
 		dragFrom.dispatchEvent(new DragEvent('dragend', { bubbles: true }));
 		await sleep(40);
 		const orderAfter = tabIds();
@@ -336,8 +337,9 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		if (restoreFrom && restoreTo) {
 			const backDt = new DataTransfer();
 			restoreFrom.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: backDt }));
-			restoreTo.dispatchEvent(new DragEvent('dragover', past(restoreFrom, restoreTo, backDt)));
-			restoreTo.dispatchEvent(new DragEvent('drop', past(restoreFrom, restoreTo, backDt)));
+			const back = past(restoreFrom, restoreTo, backDt);
+			restoreTo.dispatchEvent(new DragEvent('dragover', back));
+			restoreTo.dispatchEvent(new DragEvent('drop', back));
 			restoreFrom.dispatchEvent(new DragEvent('dragend', { bubbles: true }));
 			await sleep(40);
 		}
