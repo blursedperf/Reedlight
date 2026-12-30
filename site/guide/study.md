@@ -50,13 +50,13 @@ cards go in the general deck. If you rename or move a note, its cards keep their
 
 ## Studying
 
-Open the **Flashcards** plank in the Jetty, or click the timer in the status bar:
+Open the **Flashcards** plank in the Jetty and choose **Open Flashcards**, or click the timer in the status bar:
 
 ![The Flashcards plank in the Jetty](/screenshots/47-jetty-flashcards.png){.shot}
 
 - **Enter** on a deck starts a review of the cards that are due, or of all of them if none are due.
 - **→** on a deck offers *Study the due* or *Cram all*. **Cram** goes through every card, due or not.
-- The buttons at the top start or pause the timer, skip to the next phase, or make a new card.
+- The other buttons at the top start or pause the timer, skip to the next phase, or make a new card.
 - **So far** shows your streak and totals.
 
 To review a card, press **Space** or tap it to see the answer. Then rate how well you knew it:

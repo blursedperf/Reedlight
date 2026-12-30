@@ -537,7 +537,7 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 	background: var(--rs-selected);
 	box-shadow: var(--rs-selected-ring);
 }
-/* A plank's main action (Open planner, Open Tasker, the Study timer): in the accent. */
+/* A plank's main action (Open planner, Open Tasker, Open Flashcards): in the accent. */
 .jetty-item.jetty-chip.mod-cta { color: var(--rs-blue-text); background: var(--rs-blue-wash); }
 .jetty-item.jetty-chip.mod-cta .jetty-option-icon { color: var(--rs-blue-text); }
 .jetty-form { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-1) var(--tree-pad-x); }
