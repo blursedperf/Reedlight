@@ -334,9 +334,8 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		dragTo.dispatchEvent(new DragEvent('dragover', there));
 		dragTo.dispatchEvent(new DragEvent('drop', there));
 		dragFrom.dispatchEvent(new DragEvent('dragend', { bubbles: true }));
-		await sleep(40);
-		const orderAfter = tabIds();
-		const sidebarReordered = orderAfter.indexOf('core:outline') === orderBefore.indexOf('core:cite');
+		// The row is drawn again once the new order is saved, which a slow disk takes a moment over.
+		const sidebarReordered = await until(() => tabIds().indexOf('core:outline') === orderBefore.indexOf('core:cite'), 3000);
 		// Restore original tab order.
 		const restoreFrom = d.el.querySelector<HTMLElement>('.jetty-tab[data-plank="core:outline"]')!;
 		const restoreTo = d.el.querySelector<HTMLElement>(`.jetty-tab[data-plank="${orderBefore[orderBefore.indexOf('core:outline') + 1]}"]`);
@@ -347,7 +346,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			restoreTo.dispatchEvent(new DragEvent('dragover', back));
 			restoreTo.dispatchEvent(new DragEvent('drop', back));
 			restoreFrom.dispatchEvent(new DragEvent('dragend', { bubbles: true }));
-			await sleep(40);
+			await until(() => tabIds().join() === orderBefore.join(), 3000);
 		}
 		// Collapse to the edge rail, then expand from the rail button.
 		d.close(true);
