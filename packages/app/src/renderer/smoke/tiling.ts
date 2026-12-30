@@ -178,6 +178,30 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		return ok || `marker=${shown1} reordered=${reordered} overlay=${shown2} split=${split} moved=${moved} edgeOverlay=${shown4} leftmost=${leftmost} bottom=${bottom} saved=${saved} untouched=${untouched} top=${across} strays=${strays.join('; ')}`;
 	});
 
+	/** Take up `tab` and watch each frame: the tab or its copy must be there, whole, with its name in the same place. */
+	const takeUp = async (tab: HTMLElement, name: string, dataTransfer: DataTransfer): Promise<string | null> => {
+		const r = tab.getBoundingClientRect(), title = () => tab.querySelector(name)!.getBoundingClientRect().left;
+		const at = { bubbles: true, cancelable: true, dataTransfer, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+		const was = title();
+		let bad: string | null = null;
+		const look = () => {
+			const ghost = document.querySelector<HTMLElement>('.workspace-tab-ghost:not(.is-hidden)');
+			const seen = Math.max(parseFloat(getComputedStyle(tab).opacity), ghost ? parseFloat(getComputedStyle(ghost).opacity) : 0);
+			const moved = Math.abs((ghost?.querySelector(name)?.getBoundingClientRect().left ?? title()) - was);
+			if (seen < 0.99) bad ??= `a tab taken up faded to ${seen.toFixed(2)}`;
+			if (moved > 1) bad ??= `a tab taken up moved its name ${moved.toFixed(1)}px`;
+		};
+		tab.dispatchEvent(new DragEvent('dragstart', at));
+		for (let i = 0; i < 4; i++) { await sleep(16); look(); }
+		tab.dispatchEvent(new DragEvent('dragover', at));
+		look();
+		if (!document.querySelector('.workspace-tab-ghost.mod-in-bar:not(.is-hidden)')) bad ??= 'a tab taken up has no copy';
+		for (let i = 0; i < 10; i++) { await sleep(16); look(); }
+		tab.dispatchEvent(new DragEvent('dragend', { bubbles: true }));
+		await sleep(400);
+		return bad;
+	};
+
 	await check('tiling: a dragged tab slides along the bar, the others make room in its own bar and another, and nothing is left behind', async () => {
 		const problems: string[] = [];
 		await single();
@@ -195,6 +219,10 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 			const moved = workspace.rootTabs().flatMap((t) => t.children).filter((l) => l.tabHeaderEl.style.transform).length;
 			if (left || moved) problems.push(`${when}: ${left} parts of the drag and ${moved} moved tabs left behind`);
 		};
+		workspace.setActiveLeaf(a, { focus: false });
+		await sleep(400);
+		const blink = await takeUp(a.tabHeaderEl, '.workspace-tab-header-inner-title', dt);
+		if (blink) problems.push(blink);
 		const starts = tabs.children.map((l) => boxOf(l).left);
 		const from = middle(a), to = middle(c);
 		fire('dragstart', from.x, from.y, a.tabHeaderEl);
@@ -267,6 +295,8 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 			if (left) problems.push(`${left} parts of the drag left behind`);
 		};
 		const [one, , three] = before as [string, string, string];
+		const blink = await takeUp(tabs().find((t) => t.hasClass('is-active'))!, '.jetty-tab-title', dt);
+		if (blink) problems.push(blink);
 		await drag(one, three, false);
 		if (ids().join() !== before.join()) problems.push('a drag given up changed the order');
 		await drag(one, three, true);
