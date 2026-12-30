@@ -339,7 +339,9 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 				const mod = Platform.isMacOS ? '⌘' : 'Ctrl+';
 				const fixed: [string, string, string][] = [
 					['In the Jetty', '↑ ↓', 'Move through results and plank rows (↑ at the top: back to the search)'],
-					['In the Jetty', '← →', 'Previous or next plank (with nothing typed)'],
+					document.querySelector('.jetty.has-side-tabs')
+						? ['In the Jetty', '↓', 'First plank (with nothing typed), then ↑ ↓ along them and → into one']
+						: ['In the Jetty', '← →', 'Previous or next plank (with nothing typed)'],
 					['In the Jetty', '↵', 'Open here'],
 					['In the Jetty', `${mod}↵`, 'Open to the right'],
 					['In the Jetty', Platform.isMacOS ? '⌥↵' : 'Alt+↵', 'Open below'],
