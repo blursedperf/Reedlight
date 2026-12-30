@@ -4,6 +4,10 @@
 
 - **Flat is the default look.** Buttons, text fields and boxes are drawn with lines alone. For the shadows of 3.0, choose
   *Raised* in Settings › Appearance › **Depth**.
+- **The tab list button shows when it is useful**: in a pane with three tabs or more, looseleaf tabs too, whether or not
+  they all fit.
+- **A tab left alone in its pane is no longer shaded at its right.** After you moved the other tab to a new pane, the one left
+  could fade out as if more tabs were hidden, with a tab list button beside it.
 - **A code signing policy** is on the website: who signs Ragstone, and what a signature tells you.
   For plugins: `app.host.fromStore` is true in a copy from the Microsoft Store.
 
