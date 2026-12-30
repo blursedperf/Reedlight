@@ -493,13 +493,15 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 
 /* Jetty planks (Phase 4). */
 .jetty-section { display: flex; flex-direction: column; margin-bottom: var(--space-3); }
-/* Indentation guides for nested rows in file trees and outlines. */
+/* Guide lines for what is inside a row, in every tree (Files, Recent, outlines, databases): each goes down from the
+   middle of its row's arrow, and always looks the same. */
 .jetty-item[data-level]::before {
 	content: "";
 	position: absolute;
-	top: 0;
-	bottom: 0;
-	left: calc(var(--tree-pad-x) + 6px);
+	/* Over the row's inset too, so the line does not break between rows. */
+	top: calc(-1 * var(--row-inset));
+	bottom: calc(-1 * var(--row-inset));
+	left: calc(var(--tree-pad-x) + 7px);
 	width: calc(var(--outline-level, 0) * var(--tree-indent));
 	pointer-events: none;
 	background-image: repeating-linear-gradient(
@@ -511,15 +513,6 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 	);
 }
 .jetty-outline-item[data-level]::before { left: calc(var(--tree-pad-x) + var(--space-1)); }
-.jetty-tree:hover .jetty-item[data-level]::before {
-	background-image: repeating-linear-gradient(
-		to right,
-		var(--tree-guide-hover) 0,
-		var(--tree-guide-hover) 1px,
-		transparent 1px,
-		transparent var(--tree-indent)
-	);
-}
 .jetty-option-title.is-italic { font-style: italic; }
 .jetty-badge { flex-shrink: 0; font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .jetty-item.is-unconfirmed .jetty-badge { color: var(--rs-orange-text, var(--rs-orange, var(--text-muted))); }
@@ -581,7 +574,10 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 .is-compact .jetty-hint { display: block; white-space: normal; width: max-content; max-width: calc(100vw - 2 * var(--space-3)); line-height: 1.6; }
 .is-compact .jetty-hint-close { float: right; margin: 0 0 0 var(--space-2); }
 
-.jetty-folder .jetty-option-title { font-weight: var(--font-medium); }
+:is(.jetty-folder, .jetty-fold) .jetty-option-title { font-weight: var(--font-semibold); }
+/* The arrow of a row that opens, or its empty place before a file's icon, so every icon in a level lines up. */
+.jetty-row-arrow { display: flex; flex: 0 0 var(--jetty-icon); margin-right: calc(-1 * var(--space-1)); color: var(--text-muted); }
+.jetty-row-arrow .svg-icon { width: var(--jetty-icon); height: var(--jetty-icon); }
 
 /* Context-aware shortcuts tooltip (shortcuts-tooltip.ts): compact floating card near caret or pointer. */
 .shortcuts-tooltip {
@@ -854,9 +850,8 @@ body.is-frameless .welcome::before { content: ""; position: fixed; inset: 0 0 au
 	--jetty-icon: 15px;
 	--jetty-title-h: calc(var(--row-h) + 2px);
 	--tree-pad-x: var(--space-3);
-	--tree-indent: calc(var(--space-4) + var(--space-1));
-	--tree-guide: color-mix(in srgb, var(--rs-border-strong) 48%, transparent);
-	--tree-guide-hover: color-mix(in srgb, var(--rs-blue) 45%, var(--rs-border-strong));
+	--tree-indent: var(--space-6);
+	--tree-guide: color-mix(in srgb, var(--rs-border-strong) 60%, transparent);
 }
 .jetty.is-sidebar, .jetty-pinned-sidebar { --tree-pad-x: var(--space-2); }
 .jetty-group.mod-two-line .jetty-option:not(.is-more), .jetty-option.mod-two-line { height: calc(var(--jetty-row) * 1.6); }

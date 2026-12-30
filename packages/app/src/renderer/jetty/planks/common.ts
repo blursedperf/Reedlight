@@ -13,6 +13,8 @@ export interface RowOptions {
 	italic?: boolean;
 	/** Indent, in levels. */
 	level?: number;
+	/** An arrow before the icon, down when what the row holds is shown. null: its place kept empty, so icons line up. */
+	open?: boolean | null;
 	/** Actions for → or Mod+. */
 	actions?: () => ActionItem[];
 	cls?: string;
@@ -32,6 +34,10 @@ export function row(parent: HTMLElement, jetty: Jetty, title: string, run: (wher
 	// A fuller name for screen readers and the tooltip, when the shown one leans on the row's place (its indent).
 	if (o.label) { el.setAttribute('aria-label', o.label); el.title = o.label; }
 	if (o.tip) { el.title = o.label ? `${o.label}: ${o.tip}` : o.tip; el.setAttribute('aria-description', o.tip); }
+	if (o.open !== undefined) {
+		const arrow = el.createSpan({ cls: 'jetty-row-arrow' });
+		if (o.open !== null) { setIcon(arrow, o.open ? 'chevron-down' : 'chevron-right'); el.setAttribute('aria-expanded', String(o.open)); }
+	}
 	if (o.icon) setIcon(el.createSpan({ cls: 'jetty-option-icon' }), o.icon);
 	const text = el.createSpan({ cls: 'jetty-option-text' });
 	const t = text.createSpan({ cls: 'jetty-option-title', text: title });
