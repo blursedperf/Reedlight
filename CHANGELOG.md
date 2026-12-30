@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.4.0
 
 - **Find in this note.** A search field beside Back and Forward finds words in the note you are in, while editing or in
   reading view. It marks every match and counts them. **⌘F** (Ctrl+F) goes to it, **Enter** and **⇧Enter** move between
