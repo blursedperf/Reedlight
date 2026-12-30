@@ -199,9 +199,9 @@ class AppearanceTab extends SettingTab {
 			.addDropdown((d) => d.addOption('theme', 'Dark, as the theme').addOption('light', 'Light').setValue(c.chromeColoursDark === 'light' ? 'light' : 'theme')
 				.onChange((v) => set('chromeColoursDark', v === 'light' ? 'light' : 'theme')));
 		new Setting(el).setName('Depth')
-			.setDesc('Raised: buttons stand up a little, text fields are set in, and boxes have a soft shadow. Flat: lines alone.')
-			.addDropdown((d) => d.addOption('raised', 'Raised').addOption('flat', 'Flat').setValue(c.depth === 'flat' ? 'flat' : 'raised')
-				.onChange((v) => set('depth', v === 'flat' ? 'flat' : 'raised')));
+			.setDesc('Flat: lines alone. Raised: buttons stand up a little, text fields are set in, and boxes have a soft shadow.')
+			.addDropdown((d) => d.addOption('flat', 'Flat').addOption('raised', 'Raised').setValue(c.depth === 'raised' ? 'raised' : 'flat')
+				.onChange((v) => set('depth', v === 'raised' ? 'raised' : 'flat')));
 
 		new Setting(el).setName('Type and spacing').setHeading();
 		/**

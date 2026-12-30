@@ -30,8 +30,8 @@ Ragstone Light has moss green bars.
 
 ![The Jetty in the light palette's colours](/screenshots/57-jetty-light.png){.shot}
 
-**Depth** sets how buttons and boxes are drawn. **Raised** (the default) lifts buttons a little, sets text fields in and gives
-boxes a soft shadow. **Flat** uses lines alone.
+**Depth** sets how buttons and boxes are drawn. **Flat** (the default) uses lines alone. **Raised** lifts
+buttons a little, sets text fields in and gives boxes a soft shadow.
 
 **Accent colour** changes the colour of links, buttons and the active tab.
 
