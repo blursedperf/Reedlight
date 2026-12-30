@@ -380,7 +380,7 @@ export class Workspace extends Events {
 
 	private readonly drag = new TabDrag(this);
 
-	startTabDrag(leaf: WorkspaceLeaf): void { this.drag.startTabDrag(leaf); }
+	startTabDrag(leaf: WorkspaceLeaf, e?: DragEvent): void { this.drag.startTabDrag(leaf, e); }
 
 	endTabDrag(): void { this.drag.endTabDrag(); }
 

@@ -62,7 +62,7 @@ export class WorkspaceLeaf extends Events {
 				if (!e.dataTransfer) return;
 				e.dataTransfer.effectAllowed = 'move';
 				e.dataTransfer.setData('application/x-ragstone-tab', this.getDisplayText());
-				this.workspace.startTabDrag(this);
+				this.workspace.startTabDrag(this, e);
 			});
 			this.spineEl.addEventListener('dragend', () => this.workspace.endTabDrag());
 			this.spineEl.addEventListener('mousedown', (e) => {
@@ -121,7 +121,7 @@ export class WorkspaceLeaf extends Events {
 			if (!e.dataTransfer) return;
 			e.dataTransfer.effectAllowed = 'move';
 			e.dataTransfer.setData('application/x-ragstone-tab', this.getDisplayText());
-			this.workspace.startTabDrag(this);
+			this.workspace.startTabDrag(this, e);
 		});
 		this.tabHeaderEl.addEventListener('dragend', () => this.workspace.endTabDrag());
 		addTabFrame(this.tabHeaderEl);
