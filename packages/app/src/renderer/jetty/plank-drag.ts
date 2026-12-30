@@ -33,10 +33,8 @@ export function addPlankRow(row: PlankRow): () => void {
 /** A plank's tab has been picked up (its dragstart). */
 export function startPlankDrag(tab: HTMLElement, id: string, e: DragEvent): void {
 	endPlankDrag();
-	const now: Drag = { id, tab, ghost: new TabGhost(tab, e), row: null, index: -1, rooms: new Map() };
-	drag = now;
-	// Once the drag has begun: changing the tab sooner can stop the browser starting one.
-	requestAnimationFrame(() => { if (drag === now) tab.addClass('is-dragging'); });
+	// The tab itself stays as it is until its copy shows (onDragOver), or it would blink.
+	drag = { id, tab, ghost: new TabGhost(tab, e), row: null, index: -1, rooms: new Map() };
 }
 
 /** The drag is over with nothing moved in a row: given up, or dropped somewhere else. */
@@ -70,6 +68,7 @@ function rowAt(e: DragEvent): PlankRow | null {
 function onDragOver(e: DragEvent): void {
 	if (!drag) return;
 	const row = rowAt(e);
+	drag.tab.addClass('is-dragging');
 	drag.ghost.follow(e.clientX, e.clientY, row ? ghostBar(row.el) : null);
 	const tabs = row ? tabsOf(row) : [];
 	const index = row ? slotAt(row.el, tabs, e.clientX) : -1;

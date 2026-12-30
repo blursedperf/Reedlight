@@ -40,10 +40,12 @@ export class TabGhost {
 		this.el = document.body.createDiv({ cls: 'workspace-tab-ghost is-hidden', attr: { 'aria-hidden': 'true' } });
 		this.el.createDiv({ cls: 'tab-frame' });
 		for (const part of Array.from(tab.children)) {
-			if (part.matches('.tab-frame, .workspace-tab-header-inner-close-button, .jetty-tab-key')) continue;
+			if (part.matches('.tab-frame')) continue;
 			const copy = part.cloneNode(true) as HTMLElement;
 			// A plank that shows only its icon in the row has its name too once it is out of it.
 			if (inRow && !part.getClientRects().length) copy.addClass('is-off-row');
+			// In the row it is the tab to the last detail, so taking it up changes nothing; the card has no buttons.
+			if (part.matches('.workspace-tab-header-inner-close-button, .jetty-tab-key')) copy.addClass('is-off-card');
 			this.el.appendChild(copy);
 		}
 		// Its look is the row's own: the Jetty can be in other colours than the page.
@@ -56,6 +58,7 @@ export class TabGhost {
 		set('height', `${this.height}px`);
 		set('font-size', style.fontSize);
 		set('gap', style.columnGap);
+		if (inRow) { set('--ghost-padding', `0 ${style.paddingRight} 0 ${style.paddingLeft}`); set('--ghost-align', style.justifyContent); }
 		if (e?.dataTransfer) {
 			// An empty picture, which must be in the page to be used.
 			const none = document.body.createDiv({ cls: 'workspace-tab-drag-none' });

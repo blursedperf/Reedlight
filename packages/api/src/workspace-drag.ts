@@ -31,10 +31,10 @@ export class TabDrag {
 		this.dragLeaf = leaf;
 		this.ghost = new TabGhost(leaf.tabHeaderEl, e);
 		document.body.addClass('is-dragging-tab');
-		// Dim the tab being dragged once the drag has begun: changing it sooner can stop the browser starting one.
+		// Dim a looseleaf spine once the drag has begun: changing it sooner can stop the browser starting one. A tab in a
+		// bar stays as it is until its copy shows (onTabDragOver), or it would blink.
 		requestAnimationFrame(() => {
 			if (this.dragLeaf !== leaf) return;
-			leaf.tabHeaderEl.addClass('is-dragging');
 			leaf.containerEl.querySelector('.workspace-leaf-spine')?.addClass('is-dragging');
 		});
 		if (this.dragWired) return;
@@ -112,6 +112,7 @@ export class TabDrag {
 		e.stopPropagation();
 		if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
 		const t = this.dropAt(e.clientX, e.clientY, e.target as Element | null);
+		this.dragLeaf.tabHeaderEl.addClass('is-dragging');
 		// dragover repeats while the pointer rests: only a new place moves the overlay.
 		if (!sameDrop(t, this.dropTarget)) this.showDrop(t);
 		const inBar = t?.kind === 'tab' && !t.tabs.stacked ? t.tabs : null;

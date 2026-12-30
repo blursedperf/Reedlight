@@ -647,9 +647,8 @@ body.is-dragging-tab .workspace-leaf-spine { cursor: grabbing; }
 	display: flex; align-items: center; justify-content: center; padding: 0 var(--space-3); max-width: 220px;
 	font-family: var(--font-chrome); color: var(--text-normal); border: var(--border-width) solid transparent;
 }
-.workspace-tab-ghost.mod-in-bar { width: var(--ghost-width); max-width: none; border-bottom: none; clip-path: inset(-12px -12px 0); }
-.workspace-tab-ghost.mod-in-bar:has(> .is-off-row) { padding: 0; }
-.workspace-tab-ghost.mod-in-bar > .is-off-row { display: none; }
+.workspace-tab-ghost.mod-in-bar { width: var(--ghost-width); padding: var(--ghost-padding, 0 var(--space-3)); justify-content: var(--ghost-align, center); max-width: none; border-bottom: none; clip-path: inset(-12px -12px 0); }
+.workspace-tab-ghost.mod-in-bar > .is-off-row, .workspace-tab-ghost:not(.mod-in-bar) > .is-off-card { display: none; }
 .workspace-tab-ghost > :not(.tab-frame) { position: relative; z-index: 1; }
 .workspace-tab-ghost > .workspace-tab-header-inner-icon, .workspace-tab-ghost > .jetty-tab-icon { flex-shrink: 0; color: var(--rs-blue-text); }
 .workspace-tab-ghost > .tab-frame { display: block; --tab-fill: var(--ghost-fill); --tab-line: var(--ghost-line); }
@@ -665,7 +664,8 @@ body.is-dragging-tab .workspace-leaf-spine { cursor: grabbing; }
 	.workspace-drop-overlay, .workspace-tab-drop-marker {
 		transition-property: left, top, width, height, opacity, background-color; transition-duration: var(--tab-time); transition-timing-function: var(--tab-ease);
 	}
-	.workspace-tab-ghost { transition: opacity 120ms ease-out; }
+	/* It fades out, but shows at once: it takes the tab's place in the same frame. */
+	.workspace-tab-ghost.is-hidden { transition: opacity 120ms ease-out; }
 	.jetty-sidebar-dropzone { transition: background-color var(--tab-time) var(--tab-ease), border-color var(--tab-time) var(--tab-ease); }
 	.is-making-room > :is(.workspace-tab-header, .jetty-tab, .jetty-pinned-tab) { transition: transform var(--tab-time) var(--tab-ease), color var(--tab-time) var(--tab-ease); }
 	.workspace-tab-gap { transition: flex-basis var(--tab-time) var(--tab-ease); }
