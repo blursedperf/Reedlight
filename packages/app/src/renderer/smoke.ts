@@ -7,7 +7,7 @@
  * leave behind.
  */
 import { type App, Platform, type TFile } from '@ragstone/api';
-import { type Check, type CheckResult, sleep, startupTimes, until, WIDE_ONLY } from './smoke/harness';
+import { type Check, type CheckResult, sleep, startupTimes, until, watchFrames, WIDE_ONLY } from './smoke/harness';
 import { noteChecks } from './smoke/notes';
 import { mediaChecks } from './smoke/media';
 import { troveChecks } from './smoke/troves';
@@ -33,20 +33,24 @@ export async function runSmoke(app: App): Promise<void> {
 	const checks: Check[] = [];
 	const notices: string[] = [];
 	(globalThis as { __ragstoneNotices?: string[] }).__ragstoneNotices = notices;
+	const frames = watchFrames();
 	const check = async (name: string, fn: () => Promise<CheckResult> | CheckResult) => {
 		// On a narrow window (an iPhone) what needs a wide one is not offered: those checks say so and are skipped.
 		const wide = document.body.classList.contains('is-compact') ? WIDE_ONLY.find(([prefix]) => name.startsWith(prefix)) : undefined;
 		if (wide) { checks.push({ name, ok: true, skipped: `needs a wide window: ${wide[1]}` }); return; }
 		const t0 = performance.now();
+		frames.take();
 		// The main process keeps the name, to say which check a run that hangs stopped in.
 		console.debug(`smoke check: ${name}`);
 		const ms = () => Math.round(performance.now() - t0);
+		// Said of a failure when the page was behind: the check may have looked too soon.
+		const late = () => { const gap = frames.take(); return gap > 100 ? `(frames came up to ${gap} ms late) ` : ''; };
 		try {
 			const r = await fn();
 			if (typeof r === 'object') { checks.push({ name, ok: true, skipped: r.skip, ms: ms() }); return; }
-			checks.push({ name, ok: r === true, detail: typeof r === 'string' ? r : undefined, ms: ms() });
+			checks.push({ name, ok: r === true, detail: typeof r === 'string' ? `${late()}${r}` : undefined, ms: ms() });
 		} catch (e) {
-			checks.push({ name, ok: false, detail: e instanceof Error ? `${e.message}\n${e.stack}` : String(e), ms: ms() });
+			checks.push({ name, ok: false, detail: `${late()}${e instanceof Error ? `${e.message}\n${e.stack}` : String(e)}`, ms: ms() });
 		}
 	};
 	const { vault } = app;
@@ -95,6 +99,7 @@ export async function runSmoke(app: App): Promise<void> {
 	await check('no new files outside the vault', () => vault.getFiles().every((f: TFile) => !f.path.startsWith('..')));
 
 	await sleep(800);
+	frames.stop();
 	const ok = checks.every((c) => c.ok);
 	app.host.app.smokeReport?.({ ok, checks, notices, startup: startupTimes() });
 }

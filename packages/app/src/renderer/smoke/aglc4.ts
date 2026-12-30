@@ -625,6 +625,7 @@ export async function aglc4Checks(app: App, check: CheckFn, notices: string[]): 
 			await vault.delete(note);
 			await sleep(200);
 			await run('restore-deleted-note', 400);
+			await until(() => !!document.querySelector('.modal .suggestion-item'), 3000);
 			const items = [...document.querySelectorAll<HTMLElement>('.modal .suggestion-item')];
 			seen.push(`deleted notes offered: ${items.some((i) => i.textContent?.includes(path))}`);
 			items.find((i) => i.textContent?.includes(path))?.click();
