@@ -2,8 +2,9 @@
  * Dragging a tab: a copy of it follows the pointer, the tabs of a bar slide apart to make room for it, an overlay shows
  * the part of a pane it would fill, and it is put where it is dropped.
  */
-import { type DropTarget, motionOK, sameDrop } from './workspace-item';
-import { TabGhost } from './tab-ghost';
+import { type DropTarget, sameDrop } from './workspace-item';
+import { ghostBar, landTab, TabGhost } from './tab-ghost';
+import { slotAt, TabRoom } from './tab-room';
 import type { SplitDirection, Workspace } from './workspace';
 import type { WorkspaceLeaf } from './workspace-leaf';
 import { WorkspaceSplit } from './workspace-split';
@@ -21,20 +22,14 @@ export class TabDrag {
 	private markerEl: HTMLElement | null = null;
 	private dragWired = false;
 	private ghost: TabGhost | null = null;
-	/** The tab bars whose tabs have moved to make room, each with the gap at its end (none in the tab's own bar). */
-	private readonly rooms = new Map<WorkspaceTabs, HTMLElement | null>();
+	/** The tab bars whose tabs have moved to make room. */
+	private readonly rooms = new Map<WorkspaceTabs, TabRoom>();
 
 	startTabDrag(leaf: WorkspaceLeaf, e?: DragEvent): void {
 		this.clearRooms();
 		this.ghost?.remove(true);
 		this.dragLeaf = leaf;
-		this.ghost = new TabGhost(leaf.tabHeaderEl, e?.clientX ?? 0);
-		if (e?.dataTransfer) {
-			// The copy takes the place of the browser's picture: an empty one, which must be in the page to be used.
-			const none = document.body.createDiv({ cls: 'workspace-tab-drag-none' });
-			e.dataTransfer.setDragImage(none, 0, 0);
-			window.setTimeout(() => none.remove(), 0);
-		}
+		this.ghost = new TabGhost(leaf.tabHeaderEl, e);
 		document.body.addClass('is-dragging-tab');
 		// Dim the tab being dragged once the drag has begun: changing it sooner can stop the browser starting one.
 		requestAnimationFrame(() => {
@@ -84,11 +79,7 @@ export class TabDrag {
 		if (tabs && bar) {
 			const alongBar = !tabs.stacked && (!this.dropTarget || this.dropTarget.kind === 'tab');
 			if (target?.closest('.workspace-tab-header-container') || (alongBar && y < bar.bottom + bar.height)) {
-				// Between tabs: before the first tab whose middle is right of the pointer. By where the tabs are laid out, not
-				// where they have slid to make room, so a tab moving aside does not change the answer.
-				const at = x - tabs.tabsEl.getBoundingClientRect().left + tabs.tabsEl.scrollLeft;
-				const index = tabs.children.findIndex((l) => at < l.tabHeaderEl.offsetLeft + l.tabHeaderEl.offsetWidth / 2);
-				return { kind: 'tab', tabs, index: index < 0 ? tabs.children.length : index };
+				return { kind: 'tab', tabs, index: slotAt(tabs.tabsEl, tabs.children.map((l) => l.tabHeaderEl), x) };
 			}
 		}
 		// Over a looseleaf spine the window's edge is a thin band, so a spine against it still takes a drop.
@@ -124,10 +115,7 @@ export class TabDrag {
 		// dragover repeats while the pointer rests: only a new place moves the overlay.
 		if (!sameDrop(t, this.dropTarget)) this.showDrop(t);
 		const inBar = t?.kind === 'tab' && !t.tabs.stacked ? t.tabs : null;
-		// Among the tabs, clear of the New tab button after them.
-		const bar = inBar?.tabsEl.getBoundingClientRect();
-		const tab = inBar?.children[0]?.tabHeaderEl.getBoundingClientRect();
-		this.ghost?.follow(e.clientX, e.clientY, bar ? { left: bar.left, right: bar.right, top: tab?.top ?? bar.top } : null);
+		this.ghost?.follow(e.clientX, e.clientY, inBar ? ghostBar(inBar.tabsEl) : null);
 	}
 
 	/** Slide a bar's tabs apart where the tab would go. Its own bar already has the room: its place moves along. */
@@ -135,42 +123,19 @@ export class TabDrag {
 		const leaf = this.dragLeaf;
 		if (!leaf) return;
 		const own = leaf.parent === tabs;
-		const width = own ? leaf.tabHeaderEl.offsetWidth : Math.min(this.ghost?.width ?? 180, tabs.children[0]?.tabHeaderEl.offsetWidth || 180);
-		tabs.tabsEl.addClass('is-making-room');
-		if (!this.rooms.has(tabs)) {
-			// In another bar, a gap at the end gives the tabs somewhere to slide to.
-			const gap = own ? null : tabs.tabsEl.createDiv({ cls: 'workspace-tab-gap' });
-			this.rooms.set(tabs, gap);
-			if (gap) void gap.offsetWidth;
-		}
-		this.rooms.get(tabs)?.style.setProperty('flex-basis', `${width}px`);
-		const from = tabs.children.indexOf(leaf);
-		const to = index > from ? index - 1 : index;
-		tabs.children.forEach((l, i) => {
-			const by = own ? (i > from && i <= to ? -width : i < from && i >= to ? width : 0) : i >= index ? width : 0;
-			l.tabHeaderEl.style.transform = by ? `translateX(${by}px)` : '';
-		});
-		if (own) leaf.tabHeaderEl.addClass('is-in-hand');
+		let room = this.rooms.get(tabs);
+		if (!room) this.rooms.set(tabs, room = new TabRoom(tabs.tabsEl, own ? leaf.tabHeaderEl : null));
+		room.open(tabs.children.map((l) => l.tabHeaderEl), index, Math.min(this.ghost?.width ?? 180, tabs.children[0]?.tabHeaderEl.offsetWidth || 180));
 	}
 
 	/** The pointer has left the bars (but for `but`): their tabs close up again. */
 	private closeRooms(but?: WorkspaceTabs): void {
-		for (const [tabs, gap] of this.rooms) {
-			if (tabs === but) continue;
-			for (const l of tabs.children) l.tabHeaderEl.style.transform = '';
-			gap?.style.setProperty('flex-basis', '0px');
-		}
-		if (this.dragLeaf?.parent !== but) this.dragLeaf?.tabHeaderEl.removeClass('is-in-hand');
+		for (const [tabs, room] of this.rooms) if (tabs !== but) room.close();
 	}
 
 	/** Put every bar back as it was, at once: the tabs are about to be laid out where they now seem to be. */
 	private clearRooms(): void {
-		for (const [tabs, gap] of this.rooms) {
-			tabs.tabsEl.removeClass('is-making-room');
-			for (const l of tabs.children) l.tabHeaderEl.style.transform = '';
-			gap?.remove();
-			tabs.updateOverflow();
-		}
+		for (const [tabs, room] of this.rooms) { room.clear(); tabs.updateOverflow(); }
 		this.rooms.clear();
 		this.dragLeaf?.tabHeaderEl.removeClass('is-dragging', 'is-in-hand');
 	}
@@ -267,19 +232,6 @@ export class TabDrag {
 		this.endTabDrag();
 	}
 
-	/** A tab dropped in another bar goes to its place from where its copy was, which it replaces. */
-	private landFrom(leaf: WorkspaceLeaf, left: number): void {
-		this.ghost?.remove(true);
-		this.ghost = null;
-		if (!motionOK()) return;
-		const el = leaf.tabHeaderEl;
-		// The frame comes with the tab, rather than gliding over from the one shown before.
-		for (const a of el.querySelector('.tab-frame')?.getAnimations() ?? []) a.cancel();
-		const style = getComputedStyle(el);
-		el.animate([{ transform: `translateX(${left - el.getBoundingClientRect().left}px)` }, { transform: 'none' }],
-			{ duration: parseFloat(style.getPropertyValue('--tab-time')) || 180, easing: style.getPropertyValue('--tab-ease').trim() || 'ease-out' });
-	}
-
 	/** Put a tab where it was dropped (also used by tests). */
 	dropTab(leaf: WorkspaceLeaf, t: NonNullable<typeof this.dropTarget>): boolean {
 		const from = leaf.parent;
@@ -300,7 +252,7 @@ export class TabDrag {
 				from.removeChild(leaf);
 				to.insertChild(Math.min(index, to.children.length), leaf);
 				if (left === null) to.animateIn(leaf);
-				else this.landFrom(leaf, left);
+				else { this.ghost?.remove(true); this.ghost = null; landTab(leaf.tabHeaderEl, left); }
 				tidyEmpty(this.ws, from);
 			}
 		} else {

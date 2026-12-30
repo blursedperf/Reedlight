@@ -5,6 +5,7 @@
  */
 import { addTabFrame, type App, frameBox, glideFrame, type JettyPlank, type JettyPlankUI, markLongTitles, Menu, Notice, placeTabLine, Platform, setIcon } from '@ragstone/api';
 import type { Jetty } from './jetty';
+import { addPlankRow, startPlankDrag } from './plank-drag';
 import { revealInList } from './render';
 import { empty, row, section } from './planks/common';
 import { findPlankFocus, plankItems, plankStep, savePlankFocus } from './plank-keys';
@@ -15,7 +16,7 @@ import {
 	parseSidebarsConfig,
 	pinPlankToSide,
 	pinnedSideOf,
-	reorderSidebarPlank,
+	placeSidebarPlank,
 	selectSidebarPlank,
 	setSidebarWidth,
 	toggleSidebarCollapsed,
@@ -154,6 +155,11 @@ export class JettySidebars {
 		const head = pane.createDiv({ cls: 'jetty-pinned-head' });
 		const tabs = head.createDiv({ cls: 'jetty-pinned-tabs', attr: { role: 'tablist', 'aria-label': `${side === 'left' ? 'Left' : 'Right'} pinned planks` } });
 		tabs.addEventListener('scroll', () => placeTabLine(head, tabs), { passive: true });
+		this.detach.push(addPlankRow({ el: tabs, place: (id, index) => {
+			this.endDrag();
+			if (this.config()[side].planks.includes(id)) this.save(placeSidebarPlank(this.config(), side, id, index));
+			else this.pin(id, side, index);
+		} }));
 		const controls = head.createDiv({ cls: 'jetty-pinned-controls' });
 		const body = pane.createDiv({ cls: 'jetty-plank jetty-pinned-body', attr: { role: 'tabpanel', tabindex: '-1' } });
 		body.addEventListener('scroll', () => this.updateScrollFade(body), { passive: true });
@@ -242,13 +248,14 @@ export class JettySidebars {
 		}
 	}
 
-	/** Pin `plankId` to `side`, expand that sidebar, and dismiss peek Jetty if open. Only active when Jetty is at the top. */
-	pin(plankId: string, side: SidebarSide): void {
+	/** Pin `plankId` to `side` (at `index` among its planks, else last), expand that sidebar, and dismiss peek Jetty if open. Only active when Jetty is at the top. */
+	pin(plankId: string, side: SidebarSide, index?: number): void {
 		if (!this.allowed) return;
 		const id = plankId;
 		const plank = this.app.jetty.planks.get(id);
 		if (!plank) return;
-		const next = pinPlankToSide(this.config(), id, side);
+		const pinned = pinPlankToSide(this.config(), id, side);
+		const next = index === undefined ? pinned : placeSidebarPlank(pinned, side, id, index);
 		this.save(next);
 		if (this.jetty.isOpen && this.jetty.mode === 'peek' && !this.jetty.isSidebar) this.jetty.close(true);
 		new Notice(`Pinned “${plank.title}” to the ${side} sidebar.`);
@@ -390,38 +397,15 @@ export class JettySidebars {
 			tab.addEventListener('click', () => this.save(selectSidebarPlank(this.config(), side, p.id)));
 			tab.addEventListener('contextmenu', (e) => this.showTabMenu(e, p.id));
 
-			// Drag tabs to reorder within this sidebar or move to the opposite sidebar.
+			// Drag tabs to reorder within this sidebar (plank-drag.ts) or move to the opposite sidebar.
 			tab.draggable = true;
 			tab.addEventListener('dragstart', (e) => {
 				e.dataTransfer?.setData(PLANK_MIME, p.id);
 				if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
-				tab.addClass('is-dragging');
+				startPlankDrag(tab, p.id, e);
 				this.startDrag(p.id);
 			});
-			tab.addEventListener('dragend', () => {
-				tab.removeClass('is-dragging');
-				this.endDrag();
-			});
-			tab.addEventListener('dragover', (e) => {
-				if (!this.isPlankDrag(e)) return;
-				e.preventDefault();
-				tab.addClass('is-drop-target');
-			});
-			tab.addEventListener('dragleave', (e) => { if (!tab.contains(e.relatedTarget as Node | null)) tab.removeClass('is-drop-target'); });
-			tab.addEventListener('drop', (e) => {
-				tab.removeClass('is-drop-target');
-				const id = this.draggedPlankId(e);
-				if (!id) return;
-				e.preventDefault();
-				e.stopPropagation();
-				this.endDrag();
-				const cur = this.config();
-				if (cur[side].planks.includes(id)) {
-					if (id !== p.id) this.save(reorderSidebarPlank(cur, side, id, p.id));
-				} else {
-					this.pin(id, side);
-				}
-			});
+			tab.addEventListener('dragend', () => this.endDrag());
 		}
 
 		// Header controls: unpin active plank + collapse sidebar.

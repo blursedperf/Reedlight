@@ -9,7 +9,7 @@ import {
 	parseSidebarsConfig,
 	pinPlankToSide,
 	pinnedSideOf,
-	reorderSidebarPlank,
+	placeSidebarPlank,
 	selectSidebarPlank,
 	setSidebarWidth,
 	toggleSidebarCollapsed,
@@ -39,8 +39,10 @@ describe('Jetty sidebar model', () => {
 		expect(cfg.left.planks).toEqual(['core:trove', 'core:outline']);
 		expect(cfg.left.active).toBe('core:outline');
 
-		cfg = reorderSidebarPlank(cfg, 'left', 'core:outline', 'core:trove');
+		cfg = placeSidebarPlank(cfg, 'left', 'core:trove', 1);
 		expect(cfg.left.planks).toEqual(['core:outline', 'core:trove']);
+		// One not pinned there changes nothing.
+		expect(placeSidebarPlank(cfg, 'left', 'core:cite', 0)).toBe(cfg);
 
 		cfg = toggleSidebarCollapsed(cfg, 'left');
 		expect(cfg.left.collapsed).toBe(true);

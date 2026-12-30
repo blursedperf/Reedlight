@@ -14,7 +14,8 @@ import { buildJetty } from './build';
 import { type Zone, focusZone, onKey } from './keys';
 import { JettyResults } from './results';
 import { applyDock, applyDockFromConfig, listenAtTabEdges, railKeys, restoreSidebarIfOpen, setDock, showDockMenu, syncSidebarRail } from './docking';
-import { renderTabs, updateTabsOverflow } from './tabs';
+import { renderTabs, updateTabsOverflow, placePlank } from './tabs';
+import { addPlankRow } from './plank-drag';
 import { applyHeight, applySidebarWidth, resize, resizeKeys, startResize, syncScrollFades, updateScrollFade } from './sizing';
 import { empty, row, section } from './planks/common';
 import { type JettyDock, parseJettyDock } from './sidebars-model';
@@ -49,8 +50,6 @@ export class Jetty {
 	onTabContextMenu: ((e: MouseEvent, plankId: string) => void) | null = null;
 	onDockChange: ((dock: JettyDock) => void) | null = null;
 
-	/** The plank whose tab is being dragged (tabs.ts). */
-	draggingPlankId: string | null = null;
 
 	opened = false;
 	/** The search results and a result's actions, and the prefixes (results.ts). */
@@ -121,6 +120,7 @@ export class Jetty {
 		this.closeBtn.addEventListener('click', () => this.close(true));
 
 		this.tabsEl.addEventListener('scroll', () => updateTabsOverflow(this), { passive: true });
+		this.detach.push(addPlankRow({ el: this.tabsEl, place: (id, index) => placePlank(this, id, index) }));
 		const onResize = () => updateTabsOverflow(this);
 		window.addEventListener('resize', onResize);
 		this.detach.push(() => window.removeEventListener('resize', onResize));
