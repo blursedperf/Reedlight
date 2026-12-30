@@ -773,7 +773,8 @@ const upToTopControl = Prec.highest(keymap.of([{
 	key: 'ArrowUp',
 	run: (view) => {
 		const sel = view.state.selection.main;
-		if (!sel.empty || view.state.doc.lineAt(sel.head).number !== firstBodyLine(view.state)) return false;
+		if (!sel.empty) return false;
+		if (view.state.doc.lineAt(sel.head).number !== firstBodyLine(view.state)) return upOneLine(view);
 		const el = topControl(view);
 		if (!el) return false;
 		el.focus();
@@ -783,8 +784,25 @@ const upToTopControl = Prec.highest(keymap.of([{
 	key: 'ArrowLeft',
 	run: (view) => {
 		const sel = view.state.selection.main;
-		if (!sel.empty || !frontmatterRange(view.state) || sel.head !== bodyStart(view.state)) return false;
+		if (!sel.empty || !frontmatterRange(view.state)) return false;
+		const first = view.state.doc.line(firstBodyLine(view.state));
+		if (sel.head !== first.from && sel.head !== afterMarker(first)) return false;
 		const el = topControl(view);
+/**
+ * ↑ from a line further down that would jump into the properties, over the lines between (CodeMirror measures the move
+ * by eye, and misses a heading under the table): to the line above instead, so each is a stop.
+ */
+function upOneLine(view: EditorView): boolean {
+	const { state } = view;
+	const range = frontmatterRange(state);
+	const sel = state.selection.main;
+	const line = state.doc.lineAt(sel.head);
+	if (!range || line.number <= firstBodyLine(state) || view.moveVertically(sel, false).head > range.to) return false;
+	const above = state.doc.line(line.number - 1);
+	view.dispatch({ selection: { anchor: Math.min(above.to, above.from + sel.head - line.from) }, scrollIntoView: true, userEvent: 'select' });
+	return true;
+}
+
 		if (!el) return false;
 		el.focus();
 		return true;

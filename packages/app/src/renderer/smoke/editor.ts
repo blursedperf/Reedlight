@@ -1,6 +1,6 @@
 /** Smoke checks: the editor and properties. */
 import { type App, MarkdownView, Platform } from '@ragstone/api';
-import { type CheckFn, silentWav, sleep, until } from './harness';
+import { type CheckFn, press, silentWav, sleep, until } from './harness';
 
 /** The editor and properties. */
 export async function editorChecks(app: App, check: CheckFn): Promise<void> {
@@ -551,6 +551,42 @@ export async function editorChecks(app: App, check: CheckFn): Promise<void> {
 		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
 		await sleep(80);
 		await vault.delete(note);
+		return problems.length === 0 || problems.join('; ');
+	});
+
+	await check('properties: ↑ and ← from the line under a heading stop at the heading, then go into the table, never beside it', async () => {
+		const problems: string[] = [];
+		const leaf = workspace.getLeaf(false);
+		const props = '---\ncourt: HCA\nyear: 1932\n---\n';
+		// The second heading repeats the note's name, so it is hidden until the cursor is on it.
+		for (const [name, heading, gap] of [['plain', '# Facts', ''], ['small', '### Facts', ''], ['repeated', '# Under a heading repeated', ''], ['repeated, then a blank line', '# Under a heading repeated, then a blank line', '\n'], ['blank line', '## Facts', '\n']] as const) {
+			const note = await vault.create(`Under a heading ${name}.md`, `${props}${heading}\n${gap}First line\nSecond\n`);
+			await leaf.openFile(note);
+			const view = leaf.view as MarkdownView;
+			const cm = view.editor.cm;
+			await until(() => !!view.contentEl.querySelector('.cm-properties .metadata-add-button'), 2000);
+			await sleep(60);
+			const at = () => (document.activeElement === cm.contentDOM ? JSON.stringify(cm.state.doc.lineAt(cm.state.selection.main.head).text) + ` at ${cm.state.selection.main.head}` : (document.activeElement as HTMLElement | null)?.className ?? 'nothing');
+			const first = cm.state.doc.toString().indexOf('First line');
+			for (const key of ['ArrowUp', 'ArrowLeft']) {
+				cm.focus();
+				cm.dispatch({ selection: { anchor: first } });
+				await sleep(40);
+				const seen: string[] = [];
+				for (let i = 0; i < 3 && document.activeElement === cm.contentDOM; i++) {
+					// ← goes from the heading's end; its start is the next stop.
+					if (key === 'ArrowLeft' && seen.length && cm.state.doc.lineAt(cm.state.selection.main.head).text === heading) cm.dispatch({ selection: { anchor: props.length } });
+					press(key);
+					await sleep(40);
+					seen.push(at());
+				}
+				const stops = gap ? 2 : 1;
+				if (!seen.slice(0, stops).some((t) => t.startsWith(JSON.stringify(heading))) || !seen[seen.length - 1]!.includes('metadata-add-button')) problems.push(`${name}, ${key}: ${seen.join(' → ')}`);
+			}
+			await leaf.openFile(vault.getFileByPath('Welcome.md')!);
+			await sleep(80);
+			await vault.delete(note);
+		}
 		return problems.length === 0 || problems.join('; ');
 	});
 
