@@ -51,8 +51,13 @@ export class Commands {
 		if (!cmd.source) cmd.source = 'core';
 		this.commands[cmd.id] = cmd;
 		this.hotkeyIndex = null;
+		this.app.trigger('commands-changed', cmd.id);
 	}
-	removeCommand(id: string): void { delete this.commands[id]; this.hotkeyIndex = null; }
+	removeCommand(id: string): void {
+		delete this.commands[id];
+		this.hotkeyIndex = null;
+		this.app.trigger('commands-changed', id);
+	}
 	findCommand(id: string): Command | undefined { return this.commands[id]; }
 	listCommands(): Command[] { return Object.values(this.commands); }
 

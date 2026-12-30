@@ -52,7 +52,24 @@ body.is-touch { --status-bar-effective: max(var(--status-h), 36px); }
 .status-bar-part { display: inline-flex; align-items: center; gap: var(--space-1); font-variant-numeric: tabular-nums; }
 
 /* ------------------------------------------------------------------- empty and file info */
-.empty-state { display: flex; align-items: center; justify-content: center; }
+/* A new tab: a list of things to open or make, in the middle of the pane (its name is on the tab, so there is no header
+   but on a phone, where the header has the open tabs). In a pane too short for it, it scrolls. */
+.new-tab > .view-content { display: flex; overflow: auto; }
+body:not(.is-compact) .new-tab > .view-header { display: none; }
+.new-tab-list { display: flex; flex-direction: column; width: 320px; max-width: 100%; margin: auto; padding: var(--space-3); }
+.new-tab-item {
+	justify-content: flex-start; gap: var(--space-3); flex-shrink: 0; width: 100%; height: calc(var(--control-h) + var(--space-2));
+	font-size: var(--text-md); color: var(--text-normal); text-align: left;
+	background: transparent; border: none; box-shadow: none; border-radius: var(--radius-m);
+}
+.is-touch .new-tab-item { height: 44px; }
+.new-tab-icon { display: flex; flex-shrink: 0; color: var(--rs-blue-text); }
+.new-tab-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.new-tab-item > .keycap { margin-left: auto; }
+.is-compact .new-tab-item > .keycap { display: none; }
+.new-tab-item:hover { background: var(--rs-hover); }
+.new-tab-item:is(:focus, :focus-visible) { background: var(--rs-selected); box-shadow: var(--rs-selected-ring); outline: none; }
+.new-tab-item:is(:focus, :hover) > .keycap { color: var(--text-normal); border-color: var(--rs-border-strong); }
 .empty-state-container { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-6); text-align: center; }
 .empty-state-title { margin: 0 0 var(--space-2); font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--text-muted); }
 .empty-state-text { margin: 0; max-width: 36em; font-size: var(--text-md); line-height: 1.5; color: var(--text-muted); }

@@ -337,7 +337,7 @@ export async function runShots(app: App): Promise<void> {
 		const pane = leaf.parent;
 		leaf.detach();
 		await sleep(80);
-		// A new tab: its choices in a row under the tabs, the keyboard on the first.
+		// A new tab: its list of choices, the keyboard on the first.
 		pane?.containerEl.querySelector<HTMLElement>('.workspace-tab-header-new-tab')?.click();
 		await shot('62-new-tab');
 		workspace.activeLeaf?.detach();

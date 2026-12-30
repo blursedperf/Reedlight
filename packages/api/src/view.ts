@@ -3,6 +3,7 @@ import { moveByArrows } from './arrow-keys';
 import { Component } from './component';
 import { TFile } from './files';
 import { setIcon } from './icons';
+import { keycap, keyText } from './keycap';
 import { Toolbar } from './toolbar';
 import type { Menu } from './ui';
 import type { WorkspaceLeaf } from './workspace-leaf';
@@ -189,62 +190,82 @@ export abstract class FileView extends ItemView {
 	onRename(_file: TFile): void { this.leaf.updateHeader(); }
 }
 
+/** What a new tab offers, in order. A plugin's are offered while it is on. */
+const NEW_TAB_CHOICES: { label: string; icon: string; command: string }[] = [
+	{ label: 'New note', icon: 'file-plus', command: 'app:new-note' },
+	{ label: 'New database', icon: 'table-2', command: 'database:new' },
+	{ label: 'Today’s note', icon: 'file-text', command: 'daily-planner:open-today' },
+	{ label: 'Planner', icon: 'calendar-days', command: 'daily-planner:open-planner' },
+	{ label: 'Tasks', icon: 'list-checks', command: 'tasks:open-tab' },
+	{ label: 'Find a note', icon: 'search', command: 'app:quick-switcher' },
+];
+
 /**
- * An empty pane (a new tab): what to do next is a row of buttons on the line under the tabs, and the keyboard is on
- * the first of them when the tab opens. ← → move between them, Enter or Space runs one, ↑ goes to the tab.
+ * An empty pane (a new tab): a list of things to open or make, each with its hotkey, and the keyboard is on the first
+ * of them when the tab opens. ↑ ↓ move between them, Enter or Space runs one, ↑ from the first goes to the tab.
  */
 export class EmptyView extends ItemView {
 	getViewType(): string { return 'empty'; }
 	getDisplayText(): string { return 'New tab'; }
 	override getIcon(): string { return 'file'; }
 
-	private buttons: HTMLButtonElement[] = [];
+	private listEl!: HTMLElement;
+	private rows: HTMLButtonElement[] = [];
+	/** What the list shows now, to draw it again only when that changes. */
+	private drawn = '';
 
 	override async onOpen(): Promise<void> {
-		const bar = this.addToolbar('New tab');
-		const action = (label: string, icon: string, command: string) => {
-			// The command's own hotkey (as changed in Settings › Hotkeys, and named for this system), in the tooltip.
-			const cmd = this.app.commands.findCommand(command);
-			const hotkey = cmd ? this.app.commands.hotkeysFor(cmd)[0] ?? null : null;
-			const b = bar.addButton({ label, icon, hotkey, cls: 'empty-state-action', onClick: () => this.app.commands.executeCommandById(command) });
-			b.addEventListener('keydown', (e) => this.actionKeys(e, b));
-			this.buttons.push(b);
-		};
-		// What a plugin adds is offered while it is on.
-		const offered = (label: string, icon: string, command: string) => { if (this.app.commands.findCommand(command)) action(label, icon, command); };
-		action('New note', 'file-plus', 'app:new-note');
-		offered('New database', 'table-2', 'database:new');
-		offered('Today', 'file-text', 'daily-planner:open-today');
-		offered('Planner', 'calendar-days', 'daily-planner:open-planner');
-		offered('Tasks', 'list-checks', 'tasks:open-tab');
-		action('Go to file', 'search', 'app:quick-switcher');
-		action('Open the Jetty', 'chevron-up', 'app:jetty');
-		action('Close', 'x', 'app:close-tab');
-		this.contentEl.addClass('empty-state');
-		const box = this.contentEl.createDiv({ cls: 'empty-state-container' });
-		box.createDiv({ cls: 'empty-state-title', text: 'No file is open' });
+		this.containerEl.addClass('new-tab');
+		this.listEl = this.contentEl.createDiv({ cls: 'new-tab-list', attr: { role: 'group', 'aria-label': 'New tab' } });
+		this.draw();
+		this.registerEvent(this.app.on('hotkeys-changed', () => this.draw()));
+		this.registerEvent(this.app.on('commands-changed', () => this.draw()));
 	}
 
-	/** ← → between the buttons (round from the last to the first), ↑ to the tab. */
-	private actionKeys(e: KeyboardEvent, b: HTMLButtonElement): void {
+	/** Draw the choices there are now, keeping the keyboard on the row it is on. */
+	private draw(): void {
+		const { commands } = this.app;
+		const choices = NEW_TAB_CHOICES.filter((c) => commands.findCommand(c.command))
+			.map((c) => { const key = commands.hotkeyFor(c.command); return { ...c, keys: key ? keyText(key) : '' }; });
+		const now = JSON.stringify(choices);
+		if (now === this.drawn) return;
+		this.drawn = now;
+		const at = this.rows.find((b) => b === document.activeElement)?.dataset.command;
+		this.listEl.empty();
+		this.rows = choices.map((c) => {
+			const b = this.listEl.createEl('button', { cls: 'new-tab-item', attr: { type: 'button', 'data-command': c.command } });
+			setIcon(b.createSpan({ cls: 'new-tab-icon' }), c.icon);
+			b.createSpan({ cls: 'new-tab-label', text: c.label });
+			if (c.keys) keycap(b, c.keys);
+			b.addEventListener('click', () => commands.executeCommandById(c.command));
+			b.addEventListener('keydown', (e) => this.rowKeys(e, b));
+			// One highlight: with the keyboard in the list, it follows the mouse (when that moves, not when a row appears under it).
+			b.addEventListener('mousemove', (e) => {
+				if ((e.movementX || e.movementY) && document.activeElement !== b && this.listEl.contains(document.activeElement)) b.focus();
+			});
+			return b;
+		});
+		if (at) (this.rows.find((b) => b.dataset.command === at) ?? this.rows[0])?.focus();
+	}
+
+	/** ↑ ↓ between the rows, stopping at the last; ↑ from the first to the tab. */
+	private rowKeys(e: KeyboardEvent, b: HTMLButtonElement): void {
 		if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-		const i = this.buttons.indexOf(b), n = this.buttons.length;
-		if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+		const i = this.rows.indexOf(b);
+		if (e.key === 'ArrowDown') {
 			e.preventDefault();
-			this.buttons[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n]!.focus();
+			this.rows[i + 1]?.focus();
 		} else if (e.key === 'ArrowUp') {
-			if (focusTab(this.leaf)) e.preventDefault();
-		} else if (e.key === 'ArrowDown') {
-			e.preventDefault();
+			if (i > 0) { e.preventDefault(); this.rows[i - 1]!.focus(); } else if (focusTab(this.leaf)) e.preventDefault();
 		}
 	}
 
 	/**
-	 * The keyboard to the first button (a new tab opens ready to choose), unless something outside the panes has it:
+	 * The keyboard to the first row (a new tab opens ready to choose), unless something outside the panes has it:
 	 * the Jetty or a dialog open over a tab that has just emptied (its note deleted) keeps the keyboard.
 	 */
 	override focus(): void {
-		const first = this.buttons[0];
+		const first = this.rows[0];
 		const now = document.activeElement;
 		if (now && now !== document.body && !now.closest('.workspace-tabs')) return;
 		if (first && shown(first)) first.focus();
