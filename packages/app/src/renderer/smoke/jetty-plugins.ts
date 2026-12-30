@@ -854,12 +854,14 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 				if (workspace.getActiveViewOfType(MarkdownView)) problems.push('resizing a block opened its note');
 			}
 
+			/** Moved to another day: written there, then gone from here. A new day's note is made first, which can take a while. */
+			const moved = (iso: string, line: string, name: string) => until(async () => (await read(iso)).includes(line) && !(await read(day)).includes(name), 8000);
 			// Week: to the next day, keeping a block's time.
 			view.setMode('week');
 			await until(() => document.querySelectorAll('.dp-week-col').length === 7, 3000);
 			const col = (iso: string) => document.querySelector(`.dp-week-col [aria-label="Add task for ${iso}"]`)?.closest<HTMLElement>('.dp-week-col') ?? undefined;
 			await drag(row('Drag first')?.querySelector('.dp-task-link'), () => col('2031-01-30'));
-			if (!(await read('2031-01-30')).includes('- [ ] 14:00–') || (await read(day)).includes('Drag first')) problems.push(`to the next day: ${JSON.stringify(await read('2031-01-30'))}`);
+			if (!(await moved('2031-01-30', '- [ ] 14:00–', 'Drag first'))) problems.push(`to the next day: ${JSON.stringify(await read('2031-01-30'))}`);
 			// To next week, holding over Next until the page turns.
 			const next = () => document.querySelector<HTMLElement>('.dp-toolbar [data-dp-key="next"]');
 			{
@@ -875,8 +877,7 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 					await sleep(1000);
 					if (!col('2031-02-05')) problems.push('the week kept turning after the drag left Next');
 					col('2031-02-05')?.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
-					await sleep(350);
-					if (!(await read('2031-02-05')).includes('- [ ] Drag second')) problems.push(`to next week: ${JSON.stringify(await read('2031-02-05'))}`);
+					if (!(await moved('2031-02-05', '- [ ] Drag second', 'Drag second'))) problems.push(`to next week: ${JSON.stringify(await read('2031-02-05'))}`);
 				}
 			}
 
@@ -886,9 +887,9 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 			await until(() => document.querySelectorAll('.dp-month-cell').length === 42, 3000);
 			const cell = (iso: string) => document.querySelector<HTMLElement>(`.dp-month-cell[data-dp-key="month:${iso}"], .dp-month-cell [data-dp-key="month:${iso}"]`)?.closest<HTMLElement>('.dp-month-cell') ?? null;
 			await drag(row('Drag third'), () => cell('2031-01-14'));
-			if (!(await read('2031-01-14')).includes('- [ ] Drag third')) problems.push(`across days in Month: ${JSON.stringify(await read('2031-01-14'))}`);
+			if (!(await moved('2031-01-14', '- [ ] Drag third', 'Drag third'))) problems.push(`across days in Month: ${JSON.stringify(await read('2031-01-14'))}`);
 			await drag(row('Drag lecture'), () => cell('2031-02-03'));
-			if (!(await read('2031-02-03')).includes('- [ ] Drag lecture')) problems.push(`into next month's days: ${JSON.stringify(await read('2031-02-03'))}`);
+			if (!(await moved('2031-02-03', '- [ ] Drag lecture', 'Drag lecture'))) problems.push(`into next month's days: ${JSON.stringify(await read('2031-02-03'))}`);
 			// The keyboard's drag: ⌥ and the arrows move what a drag moves, and the keyboard stays on it.
 			{
 				const kday = '2031-03-12';
