@@ -99,6 +99,8 @@ select.database-filter-lead { width: 4.5em; color: var(--rs-text-muted); }
 	height: auto; min-height: 0; padding: 0; border: none; background: none; box-shadow: none;
 	font: inherit; color: var(--rs-blue-text); text-align: left; cursor: var(--cursor);
 }
+/* A note's name has no room inside it for a ring, and its cell cuts off one outside. */
+.database-view .database-note:focus-visible { box-shadow: none; }
 .database-table .database-note:hover, .database-card .database-note:hover { text-decoration: underline; }
 .database-table td .metadata-chips { padding: 0; }
 
@@ -115,7 +117,7 @@ select.database-filter-lead { width: 4.5em; color: var(--rs-text-muted); }
 .database-group-count { margin-left: var(--space-1); color: var(--rs-text-faint); font-weight: var(--font-normal); font-size: var(--text-xs); }
 
 /* Focused from the keyboard: the app's selected look. */
-.database-view button:focus-visible { background: var(--rs-selected); box-shadow: var(--rs-selected-ring); color: var(--rs-blue-text); outline: none; }
+.database-view button:focus-visible { background: var(--rs-selected); box-shadow: inset 0 0 0 2px var(--rs-blue); color: var(--rs-blue-text); outline: none; }
 
 /* Cells: the one focused in the selected look (arrow keys move); a value being edited in a field filling its cell. */
 .database-table tbody td { outline: none; }

@@ -67,7 +67,7 @@
 .workspace-tab-header-container-inner::-webkit-scrollbar { display: none; }
 .workspace-tab-header-container-inner.mod-hidden-start { --tab-fade-start: var(--tab-fade); }
 .workspace-tab-header-container-inner.mod-hidden-end { --tab-fade-end: var(--tab-fade); }
-.workspace-tab-header-tab-list { display: none; align-self: center; margin-right: var(--space-1); }
+.workspace-tab-header-tab-list { display: none; flex-shrink: 0; align-self: center; margin-right: var(--space-1); }
 .workspace-tab-header-container.mod-many-tabs .workspace-tab-header-tab-list { display: flex; }
 .workspace-tab-header {
 	position: relative;
@@ -108,6 +108,11 @@
 /* Pressed, the pill darkens a little. A tab is shown as soon as it is pressed, so there the pill lies on the note's colour. */
 .workspace-tab-header-new-tab:active::after { background: color-mix(in srgb, var(--rs-chrome-hover) 92%, var(--rs-fg)); }
 .workspace-tab-header.is-active:active:not(:has(.workspace-tab-header-inner-close-button:active))::after { opacity: 1; background: color-mix(in srgb, var(--rs-bg) 94%, var(--rs-fg)); }
+/* With the keyboard: the ring on that same shape, inside the shown tab's frame, which would cover an outline. */
+:is(.workspace-tab-header, .workspace-tab-header-new-tab, .jetty-tab, .jetty-pinned-tab):focus-visible { outline: none; }
+:is(.workspace-tab-header, .workspace-tab-header-new-tab, .jetty-tab, .jetty-pinned-tab):is(:focus-visible, .is-active:focus-visible)::after {
+	opacity: 1; background: transparent; box-shadow: inset 0 0 0 2px var(--rs-blue);
+}
 .workspace-tab-header > :not(.tab-frame) { position: relative; z-index: 1; }
 .workspace-tab-header:hover:not(.is-active)::before, .workspace-tab-header:hover:not(.is-active) + .workspace-tab-header::before { opacity: 0; }
 .workspace-tab-header.is-active { color: var(--text-normal); }
@@ -154,14 +159,14 @@ body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-con
 /* Always there, but fainter until its tab is shown, pointed at or has the keyboard. */
 .workspace-tab-header:not(.is-active, .is-pinned, :hover, :focus-within) .workspace-tab-header-inner-close-button { color: var(--text-faint); }
 .is-touch .workspace-tab-header-inner-close-button { width: 32px; height: 32px; }
+/* Narrow tabs (updateOverflow): the shown tab's close button only; a pinned tab keeps its pin. */
+.mod-tight-tabs .workspace-tab-header:not(.is-active, .is-pinned) .workspace-tab-header-inner-close-button { display: none; }
+.mod-tight-tabs .workspace-tab-header { gap: var(--space-1); padding-left: var(--space-2); }
 /* A closed tab's place closes up (workspace.ts leaves a copy of it to shrink); a new one eases in. */
 .workspace-tab-header.is-closing { pointer-events: none; overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
 	.workspace-tab-header-container, .jetty-tabs, .jetty-pinned-head { transition: --tab-line-start var(--tab-time) var(--tab-ease), --tab-line-end var(--tab-time) var(--tab-ease); }
 	.workspace-tab-header-container-inner { transition: --tab-fade-start var(--tab-time) var(--tab-ease), --tab-fade-end var(--tab-time) var(--tab-ease); }
-/* Narrow tabs (updateOverflow): the shown tab's close button only; a pinned tab keeps its pin. */
-.mod-tight-tabs .workspace-tab-header:not(.is-active, .is-pinned) .workspace-tab-header-inner-close-button { display: none; }
-.mod-tight-tabs .workspace-tab-header { gap: var(--space-1); padding-left: var(--space-2); }
 	.workspace-tab-header, .workspace-tab-header-inner-icon, .jetty-tab-icon { transition: color var(--tab-time) var(--tab-ease); }
 	.workspace-tab-header::before, .workspace-tab-header::after, .workspace-tab-header-new-tab::before, .workspace-tab-header-new-tab::after,
 	:is(.jetty-tab, .jetty-pinned-tab)::before, :is(.jetty-tab, .jetty-pinned-tab)::after { transition: opacity 100ms ease-out, background-color 100ms ease-out; }
@@ -214,6 +219,7 @@ body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-con
 .view-header.has-find .view-header-nav { display: flex; align-items: center; min-width: 0; justify-self: stretch; }
 .view-header.has-find .view-header-nav > button { flex-shrink: 0; }
 .note-find {
+	position: relative;
 	display: flex; align-items: center; flex: 0 1 184px; min-width: 0; box-sizing: border-box; height: calc(var(--subheader-band) - 4px); margin-left: var(--space-1); padding: 0 var(--space-1);
 	color: var(--text-muted); background: transparent; border: var(--border-width) solid var(--rs-hairline); border-radius: var(--radius-m); cursor: text;
 }
@@ -238,7 +244,7 @@ input.note-find-input {
 @container note-header (max-width: 460px) {
 	.note-find:not(:focus-within, .has-query) { flex: 0 0 auto; width: calc(var(--subheader-band) - 4px); padding: 0; justify-content: center; border-color: transparent; }
 	.note-find:not(:focus-within, .has-query) > .note-find-icon { padding: 0; }
-	.note-find:not(:focus-within, .has-query) > input.note-find-input { position: absolute; width: 1px; flex: none; opacity: 0; }
+	.note-find:not(:focus-within, .has-query) > input.note-find-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: var(--cursor); }
 	.view-header-nav:has(> .note-find:is(:focus-within, .has-query)) { grid-column: 1 / 3; justify-self: stretch; flex: 1; }
 	.note-find:is(:focus-within, .has-query) { flex: 1 1 auto; }
 	.view-header-nav:has(> .note-find:is(:focus-within, .has-query)) ~ .view-header-title { display: none; }
@@ -249,7 +255,7 @@ input.note-find-input {
 .workspace-tabs.mod-active:not(.mod-stacked) .view-header-title { color: var(--text-muted); font-weight: var(--font-medium); }
 /* A note's header band: where it is (folder › folder), each part a way into Trove › Files. */
 .view-header-title.mod-trail { font-weight: var(--font-normal); }
-.view-header-crumb { cursor: var(--cursor); border-radius: var(--radius-s); padding: 0 var(--space-1); }
+.view-header-crumb { cursor: var(--cursor); border-radius: var(--radius-s); display: inline-block; padding: 2px var(--space-1); }
 .view-header-crumb:hover { color: var(--rs-blue-text); background: var(--rs-base2); }
 .view-header-crumb-sep { color: var(--text-faint); }
 .workspace-tabs:not(.mod-active) .view-header-title,
