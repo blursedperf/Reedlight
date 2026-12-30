@@ -75,6 +75,8 @@ export class Vault extends Events {
 	private cache = new Map<string, string>();
 	/** mtimes of our own writes, so the watcher's echo of them is ignored. */
 	private written = new Map<string, number>();
+	/** Paths that have gone, or been renamed from, so a late report that one is there is checked (`stillGone`). */
+	private went = new Set<string>();
 	configDir = '.ragstone';
 	private config: Record<string, unknown> = {};
 
@@ -132,7 +134,15 @@ export class Vault extends Events {
 	crypt: VaultCrypt | null = null;
 
 	async read(file: TFile): Promise<string> {
-		const raw = await this.host.fs.read(file.path);
+		const path = file.path;
+		let raw: string;
+		try { raw = await this.host.fs.read(path); } catch (e) {
+			// On its way out or to another name: gone from the disk before the app knows. Once that is done, a renamed note is
+			// read where it now is, and whoever asked for a deleted one finds it gone (not a failure).
+			await Promise.allSettled([...this.leaving].filter(([p]) => path === p || path.startsWith(`${p}/`)).map(([, done]) => done));
+			if (file.path !== path) return this.read(file);
+			throw e;
+		}
 		const text = this.crypt ? await this.crypt.onRead(file.path, raw) : raw;
 		this.cache.set(file.path, text);
 		return text;
@@ -247,17 +257,32 @@ export class Vault extends Events {
 		return after;
 	}
 
-	async delete(file: TAbstractFile, force = true): Promise<void> {
+	/** Files and folders being deleted or renamed on the disk, by the path they are leaving (see `read`). */
+	private readonly leaving = new Map<string, Promise<unknown>>();
+
+	private async whileLeaving(path: string, work: () => Promise<void>): Promise<void> {
+		const done = work();
+		this.leaving.set(path, done);
+		try { await done; } finally { if (this.leaving.get(path) === done) this.leaving.delete(path); }
+	}
+
+	delete(file: TAbstractFile, force = true): Promise<void> {
+		return this.whileLeaving(file.path, () => this.remove(file, force));
+	}
+
+	private async remove(file: TAbstractFile, force: boolean): Promise<void> {
 		if (file instanceof TFolder) await this.host.fs.rmdir(file.path, force);
 		else await this.host.fs.remove(file.path);
 		this.removeEntry(file);
 	}
 
 	/** Move to the system trash (or delete when that fails and `system` is false). */
-	async trash(file: TAbstractFile, system = true): Promise<void> {
-		const ok = system ? await this.host.fs.trash(file.path) : false;
-		if (!ok) await this.delete(file, true);
-		else this.removeEntry(file);
+	trash(file: TAbstractFile, system = true): Promise<void> {
+		return this.whileLeaving(file.path, async () => {
+			const ok = system ? await this.host.fs.trash(file.path) : false;
+			if (!ok) await this.remove(file, true);
+			else this.removeEntry(file);
+		});
 	}
 
 	async rename(file: TAbstractFile, newPath: string): Promise<void> {
@@ -265,8 +290,10 @@ export class Vault extends Events {
 		if (to === file.path) return;
 		this.assertFree(to);
 		await this.ensureFolder(parentOf(to));
-		await this.host.fs.rename(file.path, to);
-		this.moveEntry(file, to);
+		await this.whileLeaving(file.path, async () => {
+			await this.host.fs.rename(file.path, to);
+			this.moveEntry(file, to);
+		});
 	}
 
 	async copy(file: TFile, newPath: string): Promise<TFile> {
@@ -289,6 +316,7 @@ export class Vault extends Events {
 		if (!(parent instanceof TFolder)) {
 			parent = this.addEntry({ path: parentPath, type: 'folder', size: 0, mtime: e.mtime, ctime: e.ctime }, notify);
 		}
+		this.went.delete(e.path);
 		const f = e.type === 'folder' ? new TFolder(e.path) : new TFile(e.path);
 		f.vault = this;
 		if (f instanceof TFile) {
@@ -307,6 +335,8 @@ export class Vault extends Events {
 		if (f instanceof TFolder) for (const c of [...f.children]) this.removeEntry(c);
 		this.files.delete(f.path);
 		this.cache.delete(f.path);
+		this.written.delete(f.path);
+		this.went.add(f.path);
 		if (f.parent) f.parent.children = f.parent.children.filter((c) => c !== f);
 		this.trigger('delete', f);
 	}
@@ -320,6 +350,8 @@ export class Vault extends Events {
 		const moves: [TAbstractFile, string][] = [];
 		const visit = (x: TAbstractFile, path: string) => {
 			moves.push([x, x.path]);
+			this.went.add(x.path);
+			this.went.delete(path);
 			this.files.delete(x.path);
 			const cached = this.cache.get(x.path);
 			this.cache.delete(x.path);
@@ -355,7 +387,7 @@ export class Vault extends Events {
 			})
 			.sort((a, b) => b.path.split('/').length - a.path.split('/').length);
 		for (const f of gone) {
-			if (!this.files.has(f.path)) continue;
+			if (!this.files.has(f.path) || (!disk.has(f.path) && await this.madeAgain(f))) continue;
 			if (f instanceof TFile) removed++;
 			this.removeEntry(f);
 		}
@@ -365,6 +397,7 @@ export class Vault extends Events {
 		for (const e of sorted) {
 			const known = this.files.get(e.path);
 			if (!known) {
+				if (await this.stillGone(e.path)) continue;
 				this.addEntry(e, true);
 				if (e.type === 'file') added++;
 				continue;
@@ -384,6 +417,21 @@ export class Vault extends Events {
 		return { added, modified, removed };
 	}
 
+	/**
+	 * Whether something reported gone is there after all: the host may look at the disk between a note being deleted and made
+	 * again (or before one is first made), and its report comes after. Forgotten, the note would be made afresh over
+	 * what is in it. Only what the app wrote can be so, and folders, which hold it.
+	 */
+	private async madeAgain(f: TAbstractFile): Promise<boolean> {
+		if (f instanceof TFile && !this.written.has(f.path)) return false;
+		return !!(await this.host.fs.stat(f.path).catch(() => null));
+	}
+
+	/** The other way about: a path reported there that went since the host looked. Listed again, it would be a ghost. */
+	private async stillGone(path: string): Promise<boolean> {
+		return this.went.has(path) && !(await this.host.fs.stat(path).catch(() => null));
+	}
+
 	/** Changes made outside the app (or echoes of ours, which are ignored). */
 	private async onExternal(events: HostFsEvent[]) {
 		for (const ev of events) {
@@ -391,10 +439,11 @@ export class Vault extends Events {
 			if (path === '/' || isHidden(path)) continue;
 			const known = this.files.get(path);
 			if (!ev.stat) {
-				if (known) this.removeEntry(known);
+				if (known && !(await this.madeAgain(known))) this.removeEntry(known);
 				continue;
 			}
 			if (!known) {
+				if (await this.stillGone(path)) continue;
 				if (ev.stat.type === 'folder') {
 					this.addEntry({ path, ...ev.stat }, true);
 					for (const e of (await this.host.fs.tree(path)).sort((a, b) => a.path.length - b.path.length)) this.addEntry(e, true);
