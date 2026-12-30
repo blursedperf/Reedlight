@@ -136,6 +136,15 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 		await sleep(200);
 		const rows = [...document.querySelectorAll<HTMLElement>('.pomo-fc-plank [data-jetty-item]')].map((r) => r.textContent ?? '');
 		if (!rows.some((r) => r.startsWith('Focus')) || !rows.some((r) => r.startsWith('Smoke deck') && r.includes('1 due')) || !rows.some((r) => r.startsWith('All decks'))) problems.push(`plank: ${rows.join(' | ')}`);
+		// Its main button opens the study view.
+		const main = [...document.querySelectorAll<HTMLElement>('.pomo-fc-plank .jetty-chip.mod-cta')];
+		if (main.length !== 1 || !main[0]!.matches(':first-child') || !main[0]!.textContent?.includes('Open Flashcards')) problems.push(`its main button: ${main.map((b) => b.textContent).join(' | ')}`);
+		const studies = () => workspace.getLeavesOfType('pomodoro-flashcards-study-view');
+		main[0]?.click();
+		if (!(await until(() => studies().length === 1, 2000))) problems.push(`Open Flashcards opened ${studies().length} tabs`);
+		workspace.detachLeavesOfType('pomodoro-flashcards-study-view');
+		await until(() => !studies().length, 2000);
+		await sleep(80);
 		ui()?.close(true);
 		const bar = document.querySelector<HTMLElement>('.status-bar .pomo-fc-statusbar');
 		if (bar && (!bar.querySelector('svg') || /[\u{1F345}\u{1F5C2}\u{23F8}\u{2615}]/u.test(bar.textContent ?? ''))) problems.push(`status bar: ${bar.textContent}`);
@@ -282,7 +291,7 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 				chips[0]?.focus();
 				chips[0]?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
 				await sleep(60);
-				if (document.activeElement !== chips[1]) problems.push(`→ from the timer chip went to ${(document.activeElement as HTMLElement | null)?.textContent}`);
+				if (document.activeElement !== chips[1]) problems.push(`→ from Open Flashcards went to ${(document.activeElement as HTMLElement | null)?.textContent}`);
 			} finally {
 				jettyUI?.close(true);
 			}

@@ -1,5 +1,5 @@
 /**
- * The Flashcards plank in the Jetty: the focus timer (start or pause it, skip to the next phase), every deck with how
+ * The Flashcards plank in the Jetty: Open Flashcards (the study view), the focus timer (start or pause it, skip to the next phase), every deck with how
  * many cards are due, and today's streak. Enter on a deck opens the study view on its due cards (all of them when
  * none are due); → offers due cards, cram (every card) or the deck's notes. Rows move like the Jetty's own.
  */
@@ -41,10 +41,12 @@ function render(plugin: PomodoroFlashcardsPlugin, el: HTMLElement, ui: JettyPlan
 	const now = Date.now();
 	const state = plugin.pomodoro.getState();
 
-	// The timer, then what else can be done from here.
-	const bar = el.createDiv({ cls: "jetty-filter", attr: { role: "group", "aria-label": "Focus timer" } });
+	// The tab first, as in the Daily and Tasks planks; then the timer, and what else can be done from here.
+	const bar = el.createDiv({ cls: "jetty-filter", attr: { role: "group", "aria-label": "Flashcards and focus timer" } });
+	const open = () => { ui.close(); void plugin.activateStudyView(); };
+	ui.row(bar, "Open Flashcards", open, { cls: "jetty-chip mod-cta", icon: "layers", label: "Open Flashcards in a tab" });
 	const timer = ui.row(bar, timerText(state), () => { plugin.pomodoro.toggle(); void ui.refresh(); }, {
-		cls: "jetty-chip mod-cta pomo-fc-plank-timer",
+		cls: "jetty-chip",
 		icon: state.isRunning ? "pause" : "play",
 		label: state.isRunning ? "Pause the timer" : "Start the timer",
 	});
@@ -92,7 +94,6 @@ function render(plugin: PomodoroFlashcardsPlugin, el: HTMLElement, ui: JettyPlan
 
 	const s = plugin.stats;
 	const today = ui.section(el, "So far");
-	const open = () => { ui.close(); void plugin.activateStudyView(); };
 	ui.row(today, `${s.dailyStreak} ${s.dailyStreak === 1 ? "day" : "days"} in a row`, open, { icon: "flame", detail: s.lastStudyDate ? `Last studied ${s.lastStudyDate}` : "Not studied yet" });
 	ui.row(today, `${s.totalCardsReviewed} cards reviewed`, open, { icon: "check", detail: `${s.totalPomodoros} focus sessions, ${s.totalFocusMinutes} minutes` });
 }

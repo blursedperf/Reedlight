@@ -19,6 +19,8 @@
   Motion on it still opens and closes at once.
 - **Open Tasker** is the first button in the Tasks plank, in the accent colour like the Daily plank's *Open planner*. It opens
   every task in a tab, and was called *Open in tab*.
+- **Open Flashcards** is the first button in the Flashcards plank, in the same style. It opens the study view. The timer is
+  beside it, as a plain button.
 - **A code signing policy** is on the website: who signs Ragstone, and what a signature tells you.
   For plugins: `app.host.fromStore` is true in a copy from the Microsoft Store.
 
