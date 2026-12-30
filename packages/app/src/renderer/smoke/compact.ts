@@ -118,6 +118,35 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('compact layout: a new tab lists what to open or make, in rows to tap, with no hotkeys, under a header with Open tabs', async () => {
+		const problems: string[] = [];
+		const real = Object.getOwnPropertyDescriptor(window, 'innerWidth');
+		const touch = document.body.classList.contains('is-touch');
+		Object.defineProperty(window, 'innerWidth', { value: 393, configurable: true });
+		window.dispatchEvent(new Event('resize'));
+		document.body.addClass('is-touch');
+		await sleep(150);
+		commands.executeCommandById('app:new-tab');
+		await sleep(150);
+		const leaf = workspace.activeLeaf!;
+		try {
+			const rows = [...leaf.containerEl.querySelectorAll<HTMLElement>('.new-tab-item')];
+			if (leaf.view.getViewType() !== 'empty' || rows.length < 2) problems.push(`${rows.length} rows in ${leaf.view.getViewType()}`);
+			if (rows.some((r) => r.getBoundingClientRect().height < 44)) problems.push('a row is under 44px');
+			if (rows.some((r) => [...r.querySelectorAll<HTMLElement>('.keycap')].some((k) => k.offsetParent !== null))) problems.push('hotkeys show');
+			const button = leaf.containerEl.querySelector<HTMLElement>('.view-action.mod-open-tabs');
+			if (!button || button.offsetParent === null) problems.push('no Open tabs button');
+		} finally {
+			leaf.detach();
+			await sleep(80);
+			document.body.toggleClass('is-touch', touch);
+			if (real) Object.defineProperty(window, 'innerWidth', real); else delete (window as { innerWidth?: number }).innerWidth;
+			window.dispatchEvent(new Event('resize'));
+			await sleep(150);
+		}
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('a long note name: its title wraps in the note, and Open tabs cuts it short instead of scrolling sideways', async () => {
 		const problems: string[] = [];
 		const long = 'Mabo v Queensland (No 2) native title recognition extinguishment and the limits of the common law revisited';

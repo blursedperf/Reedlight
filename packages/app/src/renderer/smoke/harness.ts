@@ -46,7 +46,7 @@ export const WIDE_ONLY: [string, string][] = [
 	['tabs: ⌥← ⌥→ on a tab', 'the tab bar is hidden'],
 	['too many tabs to fit', 'the tab bar is hidden'],
 	['links: a note opens in a new tab', 'on a phone a link opens in the same tab (the compact layout\'s check)'],
-	['new tab: its choices are a row under the tabs', 'the tab bar is hidden'],
+	['new tab: a list of things to open or make', 'the tab bar is hidden (the compact layout has a check of its own)'],
 	['a pane without the focus', 'one pane at a time'],
 ];
 
