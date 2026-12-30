@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.5.0
 
 - **The arrow keys go everywhere.** From any button, tab, list or setting, an arrow goes to the nearest one that way, in the
   same pane first and then in what is beside it. Before, many stopped the keyboard dead: the buttons at the end of a note's
