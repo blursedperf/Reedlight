@@ -15,7 +15,7 @@ You can change any shortcut in **Settings → Hotkeys**. To see the current ones
 | **⌘1** … **⌘9** | Show a plank |
 | **⌥⌘↓ / ↑** | Taller / shorter |
 | **↑ ↓** | Move through results and rows |
-| **← →** (nothing typed) | Previous / next plank |
+| **↓** (nothing typed) | First plank; then **↑ ↓** move along them and **→** goes into one. With the plank tabs along the top, **← →** go to the previous / next plank |
 | **Enter** / **⌘Enter** / **⌥Enter** | Open here / to the right / below |
 | **Shift+Enter** | Insert as a link |
 | **→** or **⌘.** | Actions |
