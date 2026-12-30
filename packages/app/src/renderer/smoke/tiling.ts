@@ -273,35 +273,42 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		const bar = document.querySelector('.jetty-handle')!.getBoundingClientRect().bottom;
 		ui.close(true);
 		await sleep(300);
-		/** Part-way through, its cut top must be at the bar's foot, and its foot part-way down. */
-		const halfway = (when: string) => {
-			const blind = el.getAnimations().find((x) => (x as CSSAnimation).animationName === 'jetty-blind');
-			if (!blind) { problems.push(`${when}: no blind`); return; }
-			blind.pause();
-			blind.currentTime = 60;
-			const r = el.getBoundingClientRect(), cut = parseFloat(getComputedStyle(el).clipPath.replace('inset(', '')) / 100 * r.height;
-			if (Math.abs(r.top + cut - bar) > 1.5) problems.push(`${when}: its top is at ${Math.round(r.top + cut)}, not the bar's ${Math.round(bar)}`);
-			if (cut < 5 || r.bottom < bar + 5) problems.push(`${when}: not part-way (${Math.round(cut)}px cut)`);
-			blind.play();
+		const slide = () => el.getAnimations().filter((x) => /transform|clip-path/.test((x as CSSTransition).transitionProperty ?? ''));
+		/** Where it is, `ms` into the slide: how much is cut from its top, and what shows below the bar. */
+		const at = (ms: number) => {
+			for (const x of slide()) { x.pause(); x.currentTime = ms; }
+			const r = el.getBoundingClientRect(), [top, , foot] = getComputedStyle(el).clipPath.replace(/^inset\(|\)$/g, '').split(' ');
+			const cut = parseFloat(top!) / 100 * r.height;
+			return { cut, shows: r.bottom - bar, seam: r.top + cut - bar, below: -parseFloat(foot ?? '0') };
 		};
+		const go = () => { for (const x of slide()) x.play(); };
 		ui.open({ plank: 'core:outline' });
-		halfway('opening');
-		const came = el.getAnimations()[0]?.effect?.getTiming().duration;
+		if (slide().length !== 2) problems.push(`opening: ${slide().length} parts to the slide`);
+		let now = at(60);
+		if (Math.abs(now.seam) > 1.5 || now.cut < 5 || now.shows < 5) problems.push(`opening: not part-way, its top at the bar (${JSON.stringify(now)})`);
+		go();
 		await sleep(400);
-		if (Math.abs(el.getBoundingClientRect().top - bar) > 1.5 || el.getAnimations().length) problems.push('it did not come to rest at the bar');
+		if (Math.abs(el.getBoundingClientRect().top - bar) > 1.5 || slide().length) problems.push('it did not come to rest at the bar');
+		const full = el.offsetHeight;
 		ui.close(true);
-		halfway('closing');
-		// It goes at the pace it came, and most of the slide is not over in its first moments.
-		const up = el.getAnimations()[0];
-		if (up) {
-			if (up.effect?.getTiming().duration !== came) problems.push(`it closes in ${String(up.effect?.getTiming().duration)} ms, but opens in ${String(came)}`);
-			up.pause();
-			up.currentTime = 80;
-			if (el.getBoundingClientRect().bottom - bar < el.offsetHeight / 2) problems.push('it is more than half gone after 80 ms');
-			up.play();
-		}
+		// Read before touching the clock: it must set off from where it was, not from the end.
+		const from = el.getBoundingClientRect().bottom - bar;
+		if (slide().length !== 2 || from < full - 5) problems.push(`closing: it starts with ${Math.round(from)} of ${full}px showing`);
+		now = at(80);
+		if (Math.abs(now.seam) > 1.5 || now.shows < full / 2) problems.push(`closing: more than half gone after 80 ms, or its top off the bar (${JSON.stringify(now)})`);
+		now = at(259);
+		if (now.shows > 3 || now.below > 3) problems.push(`closing: a shadow is left under the bar (${JSON.stringify(now)})`);
+		// Opened again part-way, it turns round where it is.
+		at(130);
+		const mid = el.getBoundingClientRect().bottom;
+		ui.open({ plank: 'core:outline' });
+		if (Math.abs(el.getBoundingClientRect().bottom - mid) > 3) problems.push('opened again part-way, it jumps');
+		go();
+		await sleep(400);
+		if (el.hidden || el.inert || Math.abs(el.getBoundingClientRect().top - bar) > 1.5) problems.push('opened again part-way, it did not come back');
+		ui.close(true);
 		await sleep(500);
-		if (!el.hidden || el.hasClass('is-closing')) problems.push('it did not go');
+		if (!el.hidden || el.hasClass('is-closing') || el.hasClass('is-rolled')) problems.push('it did not go');
 		return problems.length === 0 || problems.join('; ');
 	});
 
@@ -733,13 +740,6 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		const strip = tabs.headerEl.getBoundingClientRect();
 		if (Math.abs(a.tabHeaderEl.getBoundingClientRect().bottom - strip.bottom) > 0.5) problems.push('the shown tab does not stand on the strip\'s line');
 		if (Math.abs(a.tabHeaderEl.offsetWidth - c.tabHeaderEl.offsetWidth) > 1) problems.push(`tabs differ in width: ${a.tabHeaderEl.offsetWidth} and ${c.tabHeaderEl.offsetWidth}`);
-		a.detach();
-		c.detach();
-		await sleep(80);
-		return problems.length === 0 || problems.join('; ');
-	});
-
-	await check('links: a note opens in a new tab, or the tab already showing it; with the setting off, in the tab in use', async () => {
 		// The width goes by the room and how many there are, never by the titles; crowded, only the shown tab can be closed.
 		const wide = a.tabHeaderEl.offsetWidth, room = tabs.headerEl.clientWidth;
 		if (room > 220 * tabs.children.length + 100 && wide !== 200) problems.push(`with room to spare a tab is ${wide}px wide, not 200`);
@@ -757,6 +757,13 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 			await sleep(450);
 			if (Math.abs(a.tabHeaderEl.offsetWidth - wide) > 1) problems.push(`the tabs did not widen again: ${a.tabHeaderEl.offsetWidth}, not ${wide}`);
 		}
+		a.detach();
+		c.detach();
+		await sleep(80);
+		return problems.length === 0 || problems.join('; ');
+	});
+
+	await check('links: a note opens in a new tab, or the tab already showing it; with the setting off, in the tab in use', async () => {
 		const problems: string[] = [];
 		await single();
 		await workspace.getLeaf(false).openFile(essay);
