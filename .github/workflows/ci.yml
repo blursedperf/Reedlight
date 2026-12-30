@@ -66,6 +66,41 @@ jobs:
           RAGSTONE_APP: ${{ github.workspace }}\packages\app\release\win-unpacked\Ragstone.exe
         run: node scripts/bench.mjs 1000
 
+  store:
+    # The Microsoft Store package (docs/windows-signing.md): built, installed on this machine and run through the
+    # end-to-end checks from inside it, as Windows treats an app from the Store differently (its own settings folder).
+    runs-on: windows-latest
+    env:
+      # From Partner Center, Product identity; made-up ones until the repository's variables are set.
+      STORE_IDENTITY_NAME: ${{ vars.STORE_IDENTITY_NAME || 'Ragstone.Test' }}
+      STORE_PUBLISHER: ${{ vars.STORE_PUBLISHER || 'CN=Ragstone Test' }}
+      STORE_PUBLISHER_NAME: ${{ vars.STORE_PUBLISHER_NAME || 'Ragstone Test' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Package (unsigned; the Store signs it)
+        working-directory: packages/app
+        shell: bash
+        run: |
+          npx electron-builder --config electron-builder.json --publish never --win appx --x64 --arm64 \
+            -c.appx.identityName="$STORE_IDENTITY_NAME" \
+            -c.appx.publisher="$STORE_PUBLISHER" \
+            -c.appx.publisherDisplayName="$STORE_PUBLISHER_NAME"
+      - name: Install it and run the end-to-end checks inside it
+        shell: pwsh
+        timeout-minutes: 20
+        run: scripts/store-check.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ragstone-store
+          path: packages/app/release/*.appx
+          if-no-files-found: error
+
   screenshots:
     # Every screen in several palettes, densities and icon sets, compared with test/visual/linux/.
     runs-on: ubuntu-latest

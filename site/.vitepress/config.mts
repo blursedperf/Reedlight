@@ -81,6 +81,7 @@ export default defineConfig({
 				items: [
 					{ text: 'Privacy', link: '/privacy' },
 					{ text: 'No warranty', link: '/disclaimer' },
+					{ text: 'Code signing', link: '/code-signing' },
 					{ text: 'Writing plugins', link: '/plugins' },
 					{ text: 'Support Ragstone', link: '/support' },
 				],
