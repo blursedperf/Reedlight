@@ -286,6 +286,20 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		if (folderRow()?.getAttribute('aria-expanded') !== 'false') problems.push('a folder opened by itself to follow the open note');
 		folderRow()?.focus(); press('Enter'); await sleep(120);
 		const list = folderRow()?.nextElementSibling as HTMLElement | null;
+		// A folder looks like one, its files are a level in, and the guide line goes down from its arrow without a break.
+		{
+			const row = folderRow()!, file = list?.querySelector<HTMLElement>('[data-path="Drop A/Inside.md"]');
+			const iconOf = (el: HTMLElement | null | undefined) => el?.querySelector<HTMLElement>('.jetty-option-icon');
+			if (iconOf(row)?.dataset.icon !== 'folder-open-solid' || !row.querySelector('.jetty-row-arrow [class*="chevron-down"]')) problems.push(`an open folder's icons: ${row.querySelector('.jetty-row-arrow')?.innerHTML.slice(0, 80)} ${iconOf(row)?.dataset.icon}`);
+			const step = (iconOf(file)?.getBoundingClientRect().left ?? 0) - iconOf(row)!.getBoundingClientRect().left;
+			if (Math.abs(step - 24) > 1) problems.push(`a file in a folder is ${step}px in from it`);
+			if (file) {
+				const guide = getComputedStyle(file, '::before'), arrow = row.querySelector('.jetty-row-arrow')!.getBoundingClientRect(), r = file.getBoundingClientRect();
+				const at = r.left + file.clientLeft + parseFloat(guide.left);
+				if (Math.abs(at - (arrow.left + arrow.width / 2)) > 1.5) problems.push(`the guide line is at ${at}, not under the arrow's middle`);
+				if (parseFloat(guide.height) < r.height - 0.5) problems.push(`the guide line is ${guide.height} of a ${r.height}px row`);
+			}
+		}
 		if (!list?.matches('.jetty-tree-group')) problems.push('an open folder has no list of its own');
 		else {
 			// Drag Dropped.md over the list's file row (not the folder's row) and drop it there.

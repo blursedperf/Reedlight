@@ -2,7 +2,7 @@
  * Trove (Mod+1, the first plank in every layout): the trove's files. Its name at the top opens the trove menu
  * (troves.ts); then versions from other devices to settle, pinned and recent notes, and every file and folder.
  */
-import { type App, type JettyPlank, Notice, TFile, TFolder, isMedia, setIcon } from '@ragstone/api';
+import { addIcon, type App, type JettyPlank, Notice, TFile, TFolder, isMedia, setIcon } from '@ragstone/api';
 import type { ActionItem, Jetty } from '../jetty';
 import { archiveRoot, noteActions, pluginFileActions } from '../actions';
 import { NameModal, NewNoteModal, notePlaces, placeName } from '../../dialogs';
@@ -11,6 +11,13 @@ import { showTroveMenu } from '../../troves';
 import { byName, row, section } from './common';
 import { draggablePath, dropIntoFolder } from '../drag';
 import { CompareModal, conflictsStore, savedWhen } from '../../conflicts';
+
+// A folder in the tree is solid, in every icon set, so it stands out from the outlined files.
+addIcon('folder-solid', [['path', { d: 'M2 6.5A1.5 1.5 0 0 1 3.5 5h5.1c.4 0 .78.16 1.06.44L11.2 7h9.3A1.5 1.5 0 0 1 22 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 17.5z', fill: 'currentColor', stroke: 'none' }]]);
+addIcon('folder-open-solid', [
+	['path', { d: 'M2 18V6.5A1.5 1.5 0 0 1 3.5 5h5.1c.4 0 .78.16 1.06.44L11.2 7h7.3A1.5 1.5 0 0 1 20 8.5V18z', fill: 'currentColor', stroke: 'none', opacity: '0.4' }],
+	['path', { d: 'M6.9 11h15.4a.9.9 0 0 1 .84 1.2l-2.05 5.8a1.5 1.5 0 0 1-1.42 1H2.9a.9.9 0 0 1-.85-1.2l3.4-5.8A1.6 1.6 0 0 1 6.9 11z', fill: 'currentColor', stroke: 'none' }],
+]);
 
 /** An icon for a file by its kind: note, PDF, recording, picture, other. */
 function fileIcon(f: TFile): string {
@@ -114,7 +121,7 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 		for (const f of folders) {
 			const expanded = open.has(f.path);
 			const r = row(into, jetty, f.name, () => { if (expanded) open.delete(f.path); else open.add(f.path); void jetty.refreshPlank(); }, {
-				icon: expanded ? 'chevron-down' : 'chevron-right', level, cls: 'jetty-folder', badge: `${app.lock.isFolderLocked(f) ? 'locked · ' : ''}${countFiles(f)}`,
+				icon: expanded ? 'folder-open-solid' : 'folder-solid', open: expanded, level, cls: 'jetty-folder', badge: `${app.lock.isFolderLocked(f) ? 'locked · ' : ''}${countFiles(f)}`,
 				actions: () => [
 					{ title: 'New note here (N)', icon: 'square-pen', run: () => newNote(f) },
 					{ title: 'New folder here (F)', icon: 'folder-plus', run: () => newFolder(f) },
@@ -122,7 +129,6 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 					...common(f),
 				],
 			});
-			r.setAttribute('aria-expanded', String(expanded));
 			r.dataset.path = f.path;
 			draggablePath(r, f.path);
 			dropIntoFolder(r, app, f.path);
@@ -144,7 +150,7 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 				jetty.close();
 				void openFileIn(app, f, where);
 			}, {
-				icon: locked ? 'lock' : fileIcon(f), level,
+				icon: locked ? 'lock' : fileIcon(f), open: null, level,
 				actions: () => (f.extension === 'md' ? (locked ? [] : noteActions(app, jetty, f)) : common(f)),
 			});
 			r.dataset.path = f.path;
@@ -167,8 +173,8 @@ export function trovePlank(app: App, jetty: Jetty): JettyPlank {
 	const conflicts = conflictsStore(app);
 	conflicts.on('change', () => { if (jetty.isOpen) void jetty.refreshPlank(); });
 
-	/** A note in Pinned or Recent, with its folder beside it. */
-	const noteRow = (parent: HTMLElement, f: TFile) => {
+	/** A note in Pinned or Recent (a level in, under its row), with its folder beside it. */
+	const noteRow = (parent: HTMLElement, f: TFile, level = 0) => {
 		const r = row(parent, jetty, f.basename, (where) => {
 			if (where === 'insert') {
 				jetty.insertText(`[[${app.metadataCache.fileToLinktext(f, app.workspace.getActiveFile()?.path ?? '')}]]`);
@@ -176,7 +182,7 @@ export function trovePlank(app: App, jetty: Jetty): JettyPlank {
 			}
 			jetty.close();
 			void openFileIn(app, f, where);
-		}, { icon: app.isEncrypted(f) ? 'lock-open' : 'file-text', detail: f.parent && !f.parent.isRoot() ? placeName(f.parent) : undefined, actions: () => noteActions(app, jetty, f) });
+		}, { icon: app.isEncrypted(f) ? 'lock-open' : 'file-text', open: null, level, detail: f.parent && !f.parent.isRoot() ? placeName(f.parent) : undefined, actions: () => noteActions(app, jetty, f) });
 		r.dataset.path = f.path;
 		if (app.workspace.getActiveFile()?.path === f.path) r.addClass('is-focus');
 		draggablePath(r, f.path);
@@ -230,14 +236,13 @@ export function trovePlank(app: App, jetty: Jetty): JettyPlank {
 			const recent = app.search.usage.recent('note', 12).map((p) => app.vault.getFileByPath(p)).filter((f): f is TFile => !!f && !app.isLocked(f) && !pinned.includes(f)).slice(0, 5);
 			if (recent.length) {
 				// A row that folds and unfolds them, as a folder does (Enter or a click).
-				const fold = row(el, jetty, 'Recent', () => { recentOpen = !recentOpen; void jetty.refreshPlank(); }, {
-					icon: recentOpen ? 'chevron-down' : 'chevron-right', badge: String(recent.length), cls: 'jetty-folder jetty-fold',
+				row(el, jetty, 'Recent', () => { recentOpen = !recentOpen; void jetty.refreshPlank(); }, {
+					icon: 'history', open: recentOpen, badge: String(recent.length), cls: 'jetty-fold',
 					label: recentOpen ? 'Recent notes: Enter folds them' : `Recent notes, ${recent.length}: Enter shows them`,
 				});
-				fold.setAttribute('aria-expanded', String(recentOpen));
 				if (recentOpen) {
 					const list = el.createDiv({ cls: 'jetty-section', attr: { role: 'group', 'aria-label': 'Recent' } });
-					for (const f of recent) noteRow(list, f);
+					for (const f of recent) noteRow(list, f, 1);
 				}
 			}
 
