@@ -311,6 +311,27 @@ final class ChannelsTests: XCTestCase {
 		XCTAssertThrowsError(try channels().answer("example:files", []), "Phase 0's in-memory example is gone")
 	}
 
+	/** The channel names and arguments nativeFs sends (packages/ios/src/host.ts). */
+	func testLockedAttachmentsThroughTheBridge() throws {
+		let c = channels()
+		XCTAssertTrue(try c.answer("lock:key", [NSNull()]) is NSNull, "with no trove open, as the page starts")
+		_ = try c.answer("app:openExample", [])
+		let bytes = Data("a picture".utf8).base64EncodedString()
+		XCTAssertThrowsError(try c.answer("fs:writeBinary", ["a.png", bytes, true]), "no key yet")
+		XCTAssertThrowsError(try c.answer("lock:key", ["c2hvcnQ="]))
+		_ = try c.answer("lock:key", [Data(repeating: 7, count: 32).base64EncodedString()])
+		_ = try c.answer("fs:writeBinary", ["a.png", bytes, true])
+		_ = try c.answer("fs:writeBinary", ["b.png", bytes, false])
+		XCTAssertEqual(try c.answer("lock:which", [["a.png", "b.png"]]) as? [String], ["a.png"])
+		XCTAssertTrue(try c.answer("lock:file", ["b.png", true]) is NSNull, "only just written")
+		XCTAssertNotNil(try c.answer("lock:file", ["b.png", false]) as? [String: Any])
+		XCTAssertNotNil(try c.answer("lock:open", ["a.png"]) as? [String: Any])
+		XCTAssertEqual(try c.answer("lock:which", [["a.png", "b.png"]]) as? [String], ["b.png"])
+		XCTAssertEqual(try c.answer("fs:readBinary", ["b.png"]) as? String, bytes)
+		_ = try c.answer("lock:key", [NSNull()])
+		XCTAssertThrowsError(try c.answer("fs:readBinary", ["b.png"]))
+	}
+
 	func testShowInFolderOpensFilesAtTheFolderOnly() throws {
 		let hb = troves()
 		let c = channels(hb)

@@ -66,6 +66,9 @@ npm run check:example   # a fresh copy of the example trove, opened in the app: 
   website (`site/`, in its sidebar's order) by `packages/app/example/guide.mjs`, so a change to the website is a change
   to the guide in the app; a link to a heading that does not exist fails the build. New troves get `Welcome.md`
   (`packages/app/src/renderer/welcome-note.ts`), written by the main process on desktop and by native on iOS.
+- **Locked attachments** are encrypted by the host, not the page (`packages/app/src/main/locked-files.ts`, and `LockedFile.swift` in the
+  same format): read `docs/jetty/locking.md` first. Read and write trove files through the vault, not `adapter`, or a file
+  written in a locked folder is readable; put exports in `app.lock.readableFolder(…)`.
 - In smoke checks, closing a tab (`leaf.detach()`) is asynchronous: wait (`await sleep(80)`) before counting.
   Reopen `Welcome.md` before deleting a note that is open, or later checks break.
 

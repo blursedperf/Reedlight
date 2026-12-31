@@ -37,7 +37,7 @@ Each row is one part of Ragstone: open the note and try what it says. After an u
 | Recordings | [[Week 3 lecture]] | The recording plays in the note; a timestamp jumps to it; ⌥T adds one |
 | PDFs | [[Reading notes]], [[Links and embeds]] | A page link opens the reading at that page; ⌥Q quotes a selection; `![[…pdf]]` shows its pages in a note, and a click opens it there |
 | Templates | [[Templates/Book note|Templates]] | **New note from template…** fills in the date |
-| Locking | [[Private journal]] | **Set up locking**, then **Lock note**, encrypts it; **Unlock** brings it back |
+| Locking | [[Private journal]] | **Set up locking**, then **Lock note**, encrypts it, with any attachments only it uses; **Unlock** brings it back |
 | Panes | Any note | ⌘\\ splits right; drag a tab to another pane; *Toggle vertical tabs* puts them down the side |
 | Reading view | The book icon at the top of a note | The note as it reads, with the same embeds and databases |
 | Export | A note's menu | **Export to PDF** saves A4 pages beside the note |

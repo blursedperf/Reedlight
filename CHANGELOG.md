@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- **Attachments can be locked.** Lock a note, and the pictures, PDFs, recordings and other files it uses are encrypted with it. One that
+  a note you have not locked also uses stays readable, and Ragstone says which. Lock a folder, and everything in it is encrypted, with
+  anything you move there later. *Lock attachment*, in a file's actions in Trove › Files, locks just that file. Update Ragstone on all your
+  devices first: earlier versions show locked attachments as damaged.
+- **Folders you have already locked:** their attachments are encrypted soon after you next unlock. For a note you locked by itself, lock its
+  attachments from Trove › Files.
+- **A note moved into a locked folder is encrypted straight away.** It used to stay readable on disk until it was next changed.
+- **Exports from a locked folder are saved outside it**, as everything inside is encrypted and other apps could not open them.
+
+For plugins: `vault.read`, `readBinary` and `getResourcePath` open locked attachments while the trove is unlocked, and `app.isEncrypted(file)`
+and `app.isLocked(file)` answer for them too. `app.lock.readableFolder(path)` says where to put a file that other apps should open.
+
 ## v3.9.0
 
 - **The Outline plank is a setting, and new troves show it.** Settings › Appearance › Jetty › *Outline plank* shows or hides the plank with

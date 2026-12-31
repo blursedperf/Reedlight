@@ -44,9 +44,16 @@ export async function forPages(plugin: Aglc4Plugin, file: TFile, markdown: strin
 	return { markdown: expanded, options: { ...exportOptions(plugin, file), pictures } };
 }
 
+/** The folder a note's exports go in: never a locked one, where everything is encrypted and Word could not open them. */
+function exportFolder(plugin: Aglc4Plugin, file: TFile): string {
+	const folder = plugin.settings.exportFolder || file.parent?.path || '';
+	const lock = (plugin.app as unknown as { lock?: { readableFolder(f: string): string } }).lock;
+	return lock ? lock.readableFolder(folder) : folder;
+}
+
 /** Where a note's export is written. */
 export function exportPath(plugin: Aglc4Plugin, file: TFile, format: ExportFormat): string {
-	const folder = plugin.settings.exportFolder || file.parent?.path || '';
+	const folder = exportFolder(plugin, file);
 	return normalizePath(`${folder}/${file.basename}.${format}`);
 }
 
@@ -76,8 +83,8 @@ export async function exportFile(plugin: Aglc4Plugin, file: TFile, format: Expor
 		]).open();
 		return;
 	}
-	const folder = plugin.settings.exportFolder || file.parent?.path || '';
-	if (plugin.settings.exportFolder && !plugin.app.vault.getAbstractFileByPath(folder)) {
+	const folder = exportFolder(plugin, file);
+	if (plugin.settings.exportFolder && folder && !plugin.app.vault.getAbstractFileByPath(folder)) {
 		await plugin.app.vault.createFolder(folder);
 	}
 	const path = exportPath(plugin, file, format);

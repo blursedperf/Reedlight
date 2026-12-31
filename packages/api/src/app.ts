@@ -1,3 +1,5 @@
+import { forgetPictures } from './expand-embeds';
+import { pathOfSource } from './lock/picture';
 import type { Extension } from '@codemirror/state';
 import type { KeyBinding } from '@codemirror/view';
 import { Events } from './events';
@@ -775,7 +777,7 @@ export class App extends Events {
 		this.lock.on('unlocked', () => { void this.learnUnlocked(); });
 	}
 
-	/** Before locking: save, then close, every tab showing a locked note. */
+	/** Before locking: save, then close, every tab showing a locked note or attachment. */
 	private async closeLockedViews(): Promise<void> {
 		const leaves: WorkspaceLeaf[] = [];
 		this.workspace.iterateAllLeaves((l) => {
@@ -790,30 +792,46 @@ export class App extends Events {
 		await new Promise((r) => setTimeout(r, 0));
 	}
 
-	/** After locking: nothing of locked notes stays in memory (text cache, links, search, usage). */
+	/** After locking: nothing of locked files stays in memory (text cache, links, search, usage, pictures on screen). */
 	private forgetLocked(): void {
-		for (const f of this.vault.getMarkdownFiles()) {
+		for (const f of this.vault.getFiles()) {
 			if (!this.isEncrypted(f)) continue;
 			this.vault.forget(f);
-			void this.metadataCache.update(f);
+			if (f.extension === 'md') void this.metadataCache.update(f);
+			else forgetPictures([f.path]);
 			this.search.index.remove(f.path);
 			this.search.usage.forget('note', f.path);
 		}
+		this.redrawLocked();
 		this.trigger('lock-change', true);
 	}
 
 	/** After unlocking: locked notes are read again, so links, search and outline see them. */
 	private async learnUnlocked(): Promise<void> {
-		for (const f of this.vault.getMarkdownFiles()) {
+		this.redrawLocked();
+		for (const f of this.vault.getFiles()) {
 			if (!this.isEncrypted(f)) continue;
 			try {
-				await this.metadataCache.update(f);
+				if (f.extension === 'md') await this.metadataCache.update(f);
 				await this.search.reindex(f);
 			} catch {
 				console.error('Could not read a locked note after unlocking');
 			}
 		}
 		this.trigger('lock-change', false);
+		await this.lock.lockStrays(true);
+	}
+
+	/** Pictures and players of locked attachments, in notes that are not locked: hidden once locked, back once unlocked. */
+	private redrawLocked(): void {
+		for (const el of Array.from(document.querySelectorAll<HTMLImageElement | HTMLMediaElement | HTMLTrackElement>('img[src], audio[src], video[src], track[src]'))) {
+			const path = pathOfSource(el.getAttribute('src') ?? '');
+			const file = path === null ? null : this.vault.getFileByPath(path);
+			if (!file || !this.isEncrypted(file)) continue;
+			if (el instanceof HTMLMediaElement) el.pause();
+			el.src = this.vault.getResourcePath(file);
+			el.closest('.ragstone-player')?.toggleClass('is-locked', this.isLocked(file));
+		}
 	}
 
 	/**

@@ -33,7 +33,6 @@ export function pdfEmbed(app: App, file: TFile, subpath: string, width: number |
 	head.addEventListener('click', (e) => open(handle?.page ?? start, e));
 
 	const body = el.createDiv({ cls: 'pdf-body pdf-embed-body', attr: { title: 'Click a page to open the PDF there' } });
-	body.createDiv({ cls: 'pdf-message', text: 'Opening…' });
 	const showPage = () => { if (handle) count.setText(`p. ${handle.label(handle.page)} of ${handle.pageCount}`); };
 
 	// A click opens the page clicked; a drag (selecting text) or a click that ends a selection does not.
@@ -51,29 +50,45 @@ export function pdfEmbed(app: App, file: TFile, subpath: string, width: number |
 	const resize = new ResizeObserver(() => handle?.resized());
 	resize.observe(body);
 
-	void (async () => {
+	let loads = 0;
+	const load = async () => {
+		const token = ++loads;
+		const stale = () => gone || token !== loads;
+		handle?.destroy();
+		handle = null;
+		count.setText('');
+		body.replaceChildren();
+		if (app.isLocked(file)) {
+			body.createDiv({ cls: 'pdf-message', text: 'This PDF is locked. Click to unlock it.' });
+			return;
+		}
+		body.createDiv({ cls: 'pdf-message', text: 'Opening…' });
 		try {
 			const readAsset = app.host.app.pdfAsset;
 			if (!readAsset) throw new Error('No PDF assets');
 			const [mod, bytes] = await Promise.all([loadEngine(), app.vault.readBinary(file)]);
-			if (gone) return;
+			if (stale()) return;
 			body.replaceChildren();
 			const h = await mod.openPdf(body, new Uint8Array(bytes), { readAsset: (kind, name) => readAsset(kind, name), page: start, scale: 'fit', onPageChange: showPage });
-			if (gone) { h.destroy(); return; }
+			if (stale()) { h.destroy(); return; }
 			handle = h;
 			showPage();
 		} catch (e) {
-			if (gone) return;
+			if (stale()) return;
 			body.replaceChildren();
 			const password = (e as { name?: unknown } | null)?.name === 'PdfPasswordError';
 			body.createDiv({ cls: 'pdf-message', text: password ? 'This PDF is protected by a password. Click to open it.' : 'Ragstone could not show this PDF here. Click to open it.' });
 		}
-	})();
+	};
+	void load();
+	// A locked PDF in a note that is not: hidden when the trove locks, drawn again when it unlocks.
+	const onLock = app.on('lock-change', () => { if (app.isEncrypted(file)) void load(); });
 
 	return {
 		el,
 		dispose() {
 			gone = true;
+			app.offref(onLock);
 			resize.disconnect();
 			handle?.destroy();
 			handle = null;

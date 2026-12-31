@@ -47,6 +47,7 @@ export { Editor, editorInfoField, minimalChange, type EditorPosition, type Edito
 export { MarkdownView, type MarkdownViewModeType } from './markdown-view';
 export { MarkdownRenderer, type MarkdownPostProcessor, type MarkdownPostProcessorContext } from './markdown-render';
 export { type CodeBlockProcessor, type EmbedContext, type EmbedCreator, addEmbedCreator } from './code-blocks';
+export type { LockResult } from './lock/service';
 export { EditorSuggest, type EditorSuggestContext, type EditorSuggestTriggerInfo } from './editor-suggest';
 export {
 	Notice, Modal, topModal, SuggestModal, FuzzySuggestModal, Menu, MenuItem, Setting, SettingTab, PluginSettingTab, plankSetting,

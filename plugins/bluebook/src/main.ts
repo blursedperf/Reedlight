@@ -545,6 +545,11 @@ export default class BluebookPlugin extends Plugin {
 		return { markdown, style: { ...exportStyleForNote(text, this.settings), pictures } };
 	}
 
+	/** Beside the note, or outside its locked folder, where everything is encrypted and Word could not open it. */
+	private exportFolder(file: TFile): string {
+		return this.app.lock.readableFolder(file.parent?.path ?? '');
+	}
+
 	async exportNoteDocx(file: TFile): Promise<string | null> {
 		const appAny = this.app as unknown as { isEncrypted?: (f: TFile) => boolean };
 		if (appAny.isEncrypted?.(file)) {
@@ -552,7 +557,7 @@ export default class BluebookPlugin extends Plugin {
 		}
 		const { markdown, style } = await this.forPages(file, await this.readNoteText(file));
 		const bytes = await exportDocx(markdown, style);
-		const dir = file.parent?.path && file.parent.path !== '/' ? file.parent.path : '';
+		const dir = this.exportFolder(file);
 		const defaultPath = normalizePath(dir ? `${dir}/${file.basename}.docx` : `${file.basename}.docx`);
 
 		const writeOut = async (outPath: string) => {
@@ -591,7 +596,7 @@ export default class BluebookPlugin extends Plugin {
 	async exportNoteHtml(file: TFile): Promise<string> {
 		const { markdown, style } = await this.forPages(file, await this.readNoteText(file));
 		const html = exportHtml(markdown, file.basename, style);
-		const dir = file.parent?.path && file.parent.path !== '/' ? file.parent.path : '';
+		const dir = this.exportFolder(file);
 		const outPath = normalizePath(dir ? `${dir}/${file.basename}.html` : `${file.basename}.html`);
 		await this.app.vault.adapter.write(outPath, html);
 		exportedNotice(this.app, outPath, `Exported ${outPath} (Bluebook ${style.mode}).`);
@@ -608,7 +613,7 @@ export default class BluebookPlugin extends Plugin {
 		const html = exportHtml(markdown, file.basename, style);
 		const pdf = await host.app.printToPdf(html);
 		const bytes = pdf instanceof Uint8Array ? pdf : new Uint8Array(pdf);
-		const dir = file.parent?.path && file.parent.path !== '/' ? file.parent.path : '';
+		const dir = this.exportFolder(file);
 		const outPath = normalizePath(dir ? `${dir}/${file.basename}.pdf` : `${file.basename}.pdf`);
 		await this.app.vault.adapter.writeBinary(outPath, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
 		exportedNotice(this.app, outPath, `Exported ${outPath} (Bluebook ${style.mode}).`);

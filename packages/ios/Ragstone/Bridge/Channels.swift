@@ -120,7 +120,9 @@ final class Channels {
 			let location = try troves.openExample()
 			afterOpening()
 			return location
-		case let c where c.hasPrefix("fs:"):
+		case "lock:key" where troves.fs == nil:
+			return NSNull() // no trove, no key to keep
+		case let c where c.hasPrefix("fs:") || c.hasPrefix("lock:"):
 			return try fsAnswer(c, args)
 		case "app:getConfig":
 			return config()
@@ -353,7 +355,7 @@ final class Channels {
 		DispatchQueue.main.async(execute: reload)
 	}
 
-	/** The fs:* channels, on the open trove (the desktop's IPC; bytes as base64). */
+	/** The fs:* and lock:* channels, on the open trove (the desktop's IPC; bytes as base64). */
 	private func fsAnswer(_ channel: String, _ args: [Any]) throws -> Any {
 		guard let fs = troves.fs else { throw BridgeError("No trove is open") }
 		let path: Any? = args.first
@@ -377,9 +379,23 @@ final class Channels {
 			return try fs.write(path, try text(second)).json
 		case "fs:writeBinary":
 			guard let b64 = second as? String, let data = Data(base64Encoded: b64) else { throw BridgeError("Argument 2 has the wrong type") }
-			return try fs.write(path, data).json
+			return try (args.count > 2 && args[2] as? Bool == true ? fs.writeLocked(path, data) : fs.write(path, data)).json
 		case "fs:append":
 			return try fs.append(path, try text(second)).json
+		case "lock:key":
+			if let b64 = path as? String {
+				guard let key = Data(base64Encoded: b64), key.count == 32 else { throw BridgeError("Not a key") }
+				fs.fileKey = key
+			} else {
+				fs.fileKey = nil
+			}
+			return NSNull()
+		case "lock:file":
+			return try fs.lock(path, settled: second as? Bool ?? false)?.json ?? NSNull()
+		case "lock:open":
+			return try fs.unlock(path).json
+		case "lock:which":
+			return fs.locked(among: path as? [String] ?? [])
 		case "fs:mkdir":
 			try fs.mkdir(path)
 			return NSNull()

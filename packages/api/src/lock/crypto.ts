@@ -2,6 +2,7 @@
  * The cryptography for locked notes, on the platform's Web Crypto (no dependency, works offline):
  * PBKDF2-SHA-256 turns a passphrase (or the recovery key) into a key that wraps a random AES-256-GCM
  * trove key; notes are sealed with that key in an envelope that other apps show as a short message.
+ * Attachments have a key of their own, made from the trove key: the host opens them, and never has the notes' key.
  * Pure (no files), so it is unit-tested. See docs/jetty/locking.md.
  */
 
@@ -18,8 +19,18 @@ export interface LockFile {
 	kdf: { name: 'PBKDF2'; hash: 'SHA-256'; iterations: number };
 	passphrase: Wrapped;
 	recovery: Wrapped;
-	/** Folders whose notes are all locked, new ones included. */
+	/** Folders where everything is locked, new notes and attachments included. */
 	folders: string[];
+	/** Attachments locked one by one, outside those folders. */
+	files?: string[];
+}
+
+/** An unlocked trove's keys. */
+export interface TroveKey {
+	/** Seals and opens notes, here. */
+	notes: CryptoKey;
+	/** Locks and opens attachments, in the host (HostFs.setLockKey). */
+	files: Bytes;
 }
 
 export function toBase64(b: Uint8Array): string {
@@ -76,7 +87,7 @@ export function normaliseRecoveryKey(s: string): string {
 }
 
 /** A new lock file and its key: from a passphrase; the recovery key is returned to show once. */
-export async function createLock(passphrase: string, iterations = PBKDF2_ITERATIONS): Promise<{ lock: LockFile; key: CryptoKey; recoveryKey: string }> {
+export async function createLock(passphrase: string, iterations = PBKDF2_ITERATIONS): Promise<{ lock: LockFile; key: TroveKey; recoveryKey: string }> {
 	const raw = random(32);
 	const recoveryKey = newRecoveryKey();
 	const lock: LockFile = {
@@ -91,8 +102,10 @@ export async function createLock(passphrase: string, iterations = PBKDF2_ITERATI
 	return { lock, key, recoveryKey };
 }
 
-async function importKey(raw: Bytes): Promise<CryptoKey> {
-	return subtle().importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+async function importKey(raw: Bytes): Promise<TroveKey> {
+	const base = await subtle().importKey('raw', raw, 'HKDF', false, ['deriveBits']);
+	const files = await subtle().deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: enc.encode('ragstone-attachments-key-v1') }, base, 256);
+	return { notes: await subtle().importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']), files: new Uint8Array(files) };
 }
 
 /** A lock file that asks for a weaker key than Ragstone makes: changed by something other than Ragstone, so it is not used. */
@@ -110,7 +123,7 @@ function checkStrength(lock: LockFile, min: number): void {
 }
 
 /** The trove key from the passphrase, or null when it is wrong. Throws WeakLockError for a weakened lock file. */
-export async function unlockWithPassphrase(lock: LockFile, passphrase: string, minIterations = PBKDF2_ITERATIONS): Promise<CryptoKey | null> {
+export async function unlockWithPassphrase(lock: LockFile, passphrase: string, minIterations = PBKDF2_ITERATIONS): Promise<TroveKey | null> {
 	checkStrength(lock, minIterations);
 	const raw = await unwrap(lock.passphrase, passphrase, lock.kdf.iterations);
 	if (!raw) return null;
@@ -120,7 +133,7 @@ export async function unlockWithPassphrase(lock: LockFile, passphrase: string, m
 }
 
 /** With the recovery key: the key, and a lock file re-wrapped for a new passphrase. Null when it is wrong. */
-export async function recover(lock: LockFile, recoveryKey: string, newPassphrase: string, minIterations = PBKDF2_ITERATIONS): Promise<{ lock: LockFile; key: CryptoKey } | null> {
+export async function recover(lock: LockFile, recoveryKey: string, newPassphrase: string, minIterations = PBKDF2_ITERATIONS): Promise<{ lock: LockFile; key: TroveKey } | null> {
 	checkStrength(lock, minIterations);
 	const raw = await unwrap(lock.recovery, normaliseRecoveryKey(recoveryKey), lock.kdf.iterations);
 	if (!raw) return null;
@@ -155,9 +168,9 @@ export function isSealed(text: string): boolean {
 }
 
 /** Seal a note's text: the readable header, then the IV and ciphertext. */
-export async function seal(key: CryptoKey, plain: string): Promise<string> {
+export async function seal(key: TroveKey, plain: string): Promise<string> {
 	const iv = random(12);
-	const data = new Uint8Array(await subtle().encrypt({ name: 'AES-GCM', iv, additionalData: AAD }, key, enc.encode(plain)));
+	const data = new Uint8Array(await subtle().encrypt({ name: 'AES-GCM', iv, additionalData: AAD }, key.notes, enc.encode(plain)));
 	const both: Bytes = new Uint8Array(iv.length + data.length);
 	both.set(iv);
 	both.set(data, iv.length);
@@ -168,13 +181,13 @@ export async function seal(key: CryptoKey, plain: string): Promise<string> {
 export class SealError extends Error {}
 
 /** The note's text, or a SealError when the key is wrong or the file was altered. */
-export async function open(key: CryptoKey, sealed: string): Promise<string> {
+export async function open(key: TroveKey, sealed: string): Promise<string> {
 	const start = sealed.indexOf(ENVELOPE_START);
 	const end = sealed.indexOf(ENVELOPE_END, start);
 	if (start < 0 || end < 0) throw new SealError('Not a sealed note');
 	const both = fromBase64(sealed.slice(start + ENVELOPE_START.length, end));
 	try {
-		const plain = await subtle().decrypt({ name: 'AES-GCM', iv: both.slice(0, 12), additionalData: AAD }, key, both.slice(12));
+		const plain = await subtle().decrypt({ name: 'AES-GCM', iv: both.slice(0, 12), additionalData: AAD }, key.notes, both.slice(12));
 		return dec.decode(plain);
 	} catch {
 		throw new SealError('This locked note cannot be opened with this trove\'s key, or it was changed outside Ragstone.');

@@ -1,8 +1,10 @@
 import { Events, type EventRef } from './events';
 import { TAbstractFile, TFile, TFolder } from './files';
-import type { HostBridge, HostEntry, HostFsEvent, HostStat } from './host';
+import { type HostBridge, type HostEntry, type HostFsEvent, type HostStat, isLockedFile } from './host';
 import { normalizePath } from './util';
+import { isImage } from './attachments';
 import type { VaultCrypt } from './lock/service';
+import { lockedPicture } from './lock/picture';
 
 /** Direct access to files by path, including hidden folders the vault does not index. */
 export class DataAdapter {
@@ -130,7 +132,7 @@ export class Vault extends Events {
 	// ---------------------------------------------------------------------------------------------
 	// Reading
 
-	/** Locked notes (lock/service.ts): decrypts on read, encrypts on write. */
+	/** Locked notes and attachments (lock/service.ts): decrypts on read, encrypts on write. */
 	crypt: VaultCrypt | null = null;
 
 	async read(file: TFile): Promise<string> {
@@ -141,16 +143,28 @@ export class Vault extends Events {
 			// read where it now is, and whoever asked for a deleted one finds it gone (not a failure).
 			await Promise.allSettled([...this.leaving].filter(([p]) => path === p || path.startsWith(`${p}/`)).map(([, done]) => done));
 			if (file.path !== path) return this.read(file);
-			throw e;
+			throw this.refusal(file, e);
 		}
 		const text = this.crypt ? await this.crypt.onRead(file.path, raw) : raw;
 		this.cache.set(file.path, text);
 		return text;
 	}
 
-	/** The text to write for `path`: sealed when the note is locked. */
-	private async outgoing(path: string, data: string): Promise<string> {
-		return this.crypt ? this.crypt.onWrite(path, data) : data;
+	/** Write text to `path`: sealed when the note is locked, or as a locked attachment when it is not a note. */
+	private async writeText(path: string, data: string): Promise<HostStat> {
+		if (this.crypt && !path.endsWith('.md') && this.crypt.onWriteFile(path)) return this.host.fs.writeBinary(path, new TextEncoder().encode(data).buffer as ArrayBuffer, true);
+		return this.host.fs.write(path, this.crypt ? await this.crypt.onWrite(path, data) : data);
+	}
+
+	/** Why a file could not be read: the host has no key for a locked attachment (which locking then knows of). */
+	private refusal(file: TFile, e: unknown): unknown {
+		return this.crypt && isLockedFile(e) ? this.crypt.onRefused(file.path) : e;
+	}
+
+	/** The host rewrote `file` (locked, or its lock taken off): nothing in it changed, so nobody is told. */
+	rewritten(file: TFile, stat: HostStat): void {
+		this.written.set(file.path, stat.mtime);
+		file.stat = { ctime: stat.ctime, mtime: stat.mtime, size: stat.size };
 	}
 
 	/** Drop a note's text from memory (a locked note, after locking). */
@@ -163,9 +177,13 @@ export class Vault extends Events {
 		return hit !== undefined ? hit : this.read(file);
 	}
 
-	readBinary(file: TFile): Promise<ArrayBuffer> { return this.host.fs.readBinary(file.path); }
+	async readBinary(file: TFile): Promise<ArrayBuffer> {
+		try { return await this.host.fs.readBinary(file.path); } catch (e) { throw this.refusal(file, e); }
+	}
 
+	/** The address of a picture, recording or PDF, for an element's `src`. A picture that is locked now is a drawing of a lock. */
 	getResourcePath(file: TFile): string {
+		if (this.crypt?.isLocked(file.path) && isImage(file.name)) return lockedPicture(file.path);
 		return `ragstone://app/vault/${file.path.split('/').map(encodeURIComponent).join('/')}?${file.stat.mtime}`;
 	}
 
@@ -192,7 +210,7 @@ export class Vault extends Events {
 		const p = normalizePath(path);
 		this.assertFree(p);
 		await this.ensureFolder(parentOf(p));
-		const stat = await this.host.fs.write(p, await this.outgoing(p, data));
+		const stat = await this.writeText(p, data);
 		this.written.set(p, stat.mtime);
 		this.cache.set(p, data);
 		return this.addEntry({ path: p, ...stat }, true) as TFile;
@@ -200,9 +218,11 @@ export class Vault extends Events {
 
 	async createBinary(path: string, data: ArrayBuffer): Promise<TFile> {
 		const p = normalizePath(path);
+		// A note's bytes: sealed as a note is.
+		if (p.endsWith('.md') && this.crypt?.isEncrypted(p)) return this.create(p, new TextDecoder().decode(data));
 		this.assertFree(p);
 		await this.ensureFolder(parentOf(p));
-		const stat = await this.host.fs.writeBinary(p, data);
+		const stat = await this.host.fs.writeBinary(p, data, this.crypt?.onWriteFile(p) ?? false);
 		this.written.set(p, stat.mtime);
 		return this.addEntry({ path: p, ...stat }, true) as TFile;
 	}
@@ -214,7 +234,7 @@ export class Vault extends Events {
 	}
 
 	async modify(file: TFile, data: string): Promise<void> {
-		const stat = await this.host.fs.write(file.path, await this.outgoing(file.path, data));
+		const stat = await this.writeText(file.path, data);
 		this.written.set(file.path, stat.mtime);
 		this.cache.set(file.path, data);
 		file.stat = { ctime: stat.ctime, mtime: stat.mtime, size: stat.size };
@@ -222,7 +242,8 @@ export class Vault extends Events {
 	}
 
 	async modifyBinary(file: TFile, data: ArrayBuffer): Promise<void> {
-		const stat = await this.host.fs.writeBinary(file.path, data);
+		if (file.extension === 'md' && this.crypt?.isEncrypted(file.path)) return this.modify(file, new TextDecoder().decode(data));
+		const stat = await this.host.fs.writeBinary(file.path, data, this.crypt?.onWriteFile(file.path) ?? false);
 		this.written.set(file.path, stat.mtime);
 		this.cache.delete(file.path);
 		file.stat = { ctime: stat.ctime, mtime: stat.mtime, size: stat.size };
@@ -230,7 +251,7 @@ export class Vault extends Events {
 	}
 
 	async append(file: TFile, data: string): Promise<void> {
-		// A locked note is one sealed block: append by rewriting it.
+		// A locked file is sealed as a whole: append by rewriting it.
 		if (this.crypt?.isEncrypted(file.path)) { await this.modify(file, (await this.read(file)) + data); return; }
 		const stat = await this.host.fs.append(file.path, data);
 		this.written.set(file.path, stat.mtime);
@@ -289,20 +310,27 @@ export class Vault extends Events {
 		const to = normalizePath(newPath);
 		if (to === file.path) return;
 		this.assertFree(to);
+		this.crypt?.beforeMove(file, to);
 		await this.ensureFolder(parentOf(to));
 		await this.whileLeaving(file.path, async () => {
 			await this.host.fs.rename(file.path, to);
 			this.moveEntry(file, to);
 		});
+		// Moved into a locked folder: locked on disk before the move counts as done.
+		await this.crypt?.settled();
 	}
 
 	async copy(file: TFile, newPath: string): Promise<TFile> {
 		const to = normalizePath(newPath);
 		this.assertFree(to);
+		this.crypt?.beforeMove(file, to);
 		await this.host.fs.copy(file.path, to);
 		this.crypt?.onCopy(file.path, to);
 		const stat = await this.host.fs.stat(to);
-		return this.addEntry({ path: to, type: 'file', size: stat?.size ?? 0, mtime: stat?.mtime ?? Date.now(), ctime: stat?.ctime ?? Date.now() }, true) as TFile;
+		const copy = this.addEntry({ path: to, type: 'file', size: stat?.size ?? 0, mtime: stat?.mtime ?? Date.now(), ctime: stat?.ctime ?? Date.now() }, true) as TFile;
+		this.crypt?.onArrived(to);
+		await this.crypt?.settled();
+		return copy;
 	}
 
 	// ---------------------------------------------------------------------------------------------

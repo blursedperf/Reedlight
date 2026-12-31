@@ -62,10 +62,16 @@ export interface PagePicture {
 /** Pictures loaded, by path, while unchanged (a page preview is drawn again as you type). */
 const pictureCache = new Map<string, { mtime: number; picture: PagePicture | null }>();
 
+/** Drop the pictures of these files from memory (locked now). */
+export function forgetPictures(paths: Iterable<string>): void {
+	for (const p of paths) pictureCache.delete(p);
+}
+
 /** A picture in the trove, for a page (Word takes PNG, JPEG and GIF); null if it cannot be read. */
 export async function pagePicture(app: App, path: string): Promise<PagePicture | null> {
 	const file = app.vault.getFileByPath(path);
 	if (!file) return null;
+	if (app.isLocked(file)) return null;
 	const cached = pictureCache.get(path);
 	if (cached && cached.mtime === file.stat.mtime) return cached.picture;
 	let picture: PagePicture | null = null;
@@ -97,6 +103,8 @@ export async function pagePicture(app: App, path: string): Promise<PagePicture |
 	} catch (e) {
 		console.warn(`The picture ${path} could not be read`, e);
 	}
+	// Locked while it was being read: not kept.
+	if (app.isLocked(file)) return null;
 	pictureCache.set(path, { mtime: file.stat.mtime, picture });
 	return picture;
 }

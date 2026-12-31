@@ -118,6 +118,10 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 		cmd('app:rename-file', 'Rename…', { file: f }), cmd('app:move-file', 'Move to…', { file: f }), cmd('app:delete-file', 'Delete…', { file: f }),
 		cmd('app:show-in-folder', 'Show in file manager', { file: f }), ...pluginFileActions(app, f),
 	].filter((a): a is ActionItem => !!a);
+	const attachmentActions = (f: TFile) => [
+		...[cmd('app:lock-attachment', 'Lock attachment', { file: f }), cmd('app:remove-attachment-lock', 'Remove attachment lock', { file: f })].filter((a): a is ActionItem => !!a),
+		...common(f),
+	];
 	/** Rows for `folder`'s contents into `into`: a folder that is open gets a list of its own, which takes drops too. */
 	const draw = (folder: TFolder, level: number, into: HTMLElement) => {
 		const folders = folder.children.filter((c): c is TFolder => c instanceof TFolder && !c.name.startsWith('.')).sort(byName);
@@ -156,7 +160,7 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 				void openFileIn(app, f, where);
 			}, {
 				icon: locked ? 'lock' : fileIcon(f), level,
-				actions: () => (f.extension === 'md' ? (locked ? [] : noteActions(app, jetty, f)) : common(f)),
+				actions: () => (f.extension === 'md' ? (locked ? [] : noteActions(app, jetty, f)) : attachmentActions(f)),
 			});
 			r.dataset.path = f.path;
 			if (locked) { r.addClass('is-locked'); r.setAttribute('aria-description', 'Locked: Enter asks for the passphrase'); }

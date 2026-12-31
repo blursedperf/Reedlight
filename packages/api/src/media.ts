@@ -91,6 +91,8 @@ export function createPlayer(app: App, file: TFile, opts: { start?: number | nul
 	root.className = `ragstone-player ragstone-player-${kind}`;
 	root.dataset.path = file.path;
 	if (opts.width) root.style.width = `${opts.width}px`;
+	// Nothing plays while it is locked (App.redrawLocked follows the lock).
+	root.toggleClass('is-locked', app.isLocked(file));
 	root.appendChild(el);
 	const captions = captionsFor(app, file);
 	if (captions) {

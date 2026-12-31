@@ -15,6 +15,8 @@ struct AppFiles {
 		var bytes: Range<Int>?
 		/** A trove file: read through NSFileCoordinator, in pieces. */
 		var fromTrove = false
+		/** Opens it, when it is a locked attachment (LockedFile); `bytes` is then of the file inside. */
+		var key: Data?
 
 		static func error(_ status: Int) -> Answer {
 			Answer(status: status, file: nil, headers: ["Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store"])
@@ -126,7 +128,7 @@ struct AppFiles {
 			guard let file = try? fs.resolve(rest.joined(separator: "/")) else { return .error(403) }
 			// Not downloaded yet: ask iCloud for it; the page shows it once it arrives.
 			if fs.isPending(file) { fs.startDownload(file); return .error(404) }
-			return serveRanges(file: file, type: type, method: method, range: range)
+			return serveRanges(file: file, type: type, method: method, range: range, key: fs.fileKey)
 		}
 		if parts == ["pdf", "worker.js"] {
 			guard let workerCSP else { return .error(500) }
@@ -165,10 +167,15 @@ struct AppFiles {
 		return serve(file: file, type: type, extra: extra)
 	}
 
-	/** A trove file: byte ranges honoured (media seeks with them), read in pieces. */
-	private func serveRanges(file: URL, type: String, method: String, range: String?) -> Answer {
+	/** A trove file: byte ranges honoured (media seeks with them), read in pieces; a locked one opened with `key`. */
+	private func serveRanges(file: URL, type: String, method: String, range: String?, key: Data?) -> Answer {
 		guard let a = try? FileManager.default.attributesOfItem(atPath: file.path), (a[.type] as? FileAttributeType) == .typeRegular else { return .error(404) }
-		let size = (a[.size] as? NSNumber)?.intValue ?? 0
+		var size = (a[.size] as? NSNumber)?.intValue ?? 0
+		let locked = LockedFile.isLocked(at: file)
+		if locked {
+			guard key != nil, let plain = try? LockedFile.measure(size).plain else { return .error(403) }
+			size = plain
+		}
 		var headers = [
 			"Content-Type": type, "Accept-Ranges": "bytes", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store",
 			"Content-Security-Policy": Self.vaultCSP,
@@ -183,7 +190,7 @@ struct AppFiles {
 		headers["Content-Length"] = String(length)
 		if r != .whole { headers["Content-Range"] = "bytes \(start)-\(end)/\(size)" }
 		let bytes = method.uppercased() == "HEAD" ? start..<start : start..<(start + length)
-		return Answer(status: r == .whole ? 200 : 206, file: file, headers: headers, bytes: bytes, fromTrove: true)
+		return Answer(status: r == .whole ? 200 : 206, file: file, headers: headers, bytes: bytes, fromTrove: true, key: locked ? key : nil)
 	}
 
 	private func serve(file: URL, type: String? = nil, extra: [String: String] = [:]) -> Answer {

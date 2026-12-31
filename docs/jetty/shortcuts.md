@@ -98,7 +98,7 @@ The trove's name at the left of the status bar opens the same list.
 |---|---|
 | Mod+L | Lock now |
 
-Lock a note or folder from its actions (→ in the Jetty), or with "Lock note" / "Lock folder". Unlock by
+Lock a note, folder or attachment from its actions (→ in the Jetty), or with "Lock note" / "Lock folder" / "Lock attachment". Unlock by
 opening a locked note, from the status bar lock, or with "Unlock".
 
 ## In Stashes

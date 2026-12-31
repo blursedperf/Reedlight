@@ -18,7 +18,7 @@ is the privacy policy for the app on macOS, Windows, Linux and iPhone; the websi
 - **Logs never contain your notes**: no note text, note names or searches.
 - **Spelling dictionaries, fonts, the PDF viewer and the flashcard chime** all come with the app. The browser's own
   spellchecker, which downloads dictionaries, stays off.
-- **Locked notes** are encrypted on disk. See [Locking notes](./guide/locking).
+- **Locked notes and attachments** are encrypted on disk. See [Locking notes](./guide/locking).
 
 ## What Ragstone cannot stop
 

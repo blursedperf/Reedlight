@@ -9,6 +9,7 @@ import * as fsp from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import { isLockedFile, lockBytes, lockFile, readTroveFile, unlockFile } from './locked-files';
 import { resolveInside, serveVaultFile, vaultType } from './trove-files';
 import { installExample } from './example';
 import { cloudTroves, cloudTrovesFolder } from './icloud';
@@ -123,7 +124,11 @@ interface Trove {
 	sharedAllowed: boolean;
 	/** Pages being printed to PDF, by id (app:printToPdf). */
 	readonly printPages: Map<string, string>;
+	/** Opens its locked attachments (locked-files.ts): only while the page has the trove unlocked, and never on disk. */
+	fileKey: Buffer | null;
 }
+/** The key to its locked attachments, or null while it is locked. A copy: locking wipes the key itself. */
+const keyCopy = (t: Trove): Buffer | null => t.fileKey && Buffer.from(t.fileKey);
 /** The open troves, in the order they were opened. */
 const troves = new Set<Trove>();
 /** The trove a test run makes its checks in. */
@@ -317,7 +322,7 @@ async function openTrove(p: string, from: Trove | null): Promise<boolean> {
 /** A new window for a trove, or the welcome window (nulls). */
 async function addTrove(root: string | null, real: string | null): Promise<Trove> {
 	const slot = sessionFor(partitionOf(real, !SMOKE));
-	const t: Trove = { root, real, session: slot.session, win: null, watcher: null, watcherTimer: null, closing: false, sharedAllowed: false, printPages: new Map() };
+	const t: Trove = { root, real, session: slot.session, win: null, watcher: null, watcherTimer: null, closing: false, sharedAllowed: false, printPages: new Map(), fileKey: null };
 	slot.trove = t;
 	troves.add(t);
 	if (SMOKE) smokeTrove ??= t;
@@ -387,10 +392,13 @@ function registerIpc() {
 	handle('fs:tree', async (t, rel: string) => tree(t.root!, await resolvePath(t, rel)));
 	handle('fs:stat', async (t, rel: string) => statOf(await resolvePath(t, rel)));
 	handle('fs:exists', async (t, rel: string) => existsSync(await resolvePath(t, rel)));
-	handle('fs:read', async (t, rel: string) => fsp.readFile(await resolvePath(t, rel), 'utf8'));
-	handle('fs:readBinary', async (t, rel: string) => new Uint8Array(await fsp.readFile(await resolvePath(t, rel))));
+	handle('fs:read', async (t, rel: string) => (await readTroveFile(await resolvePath(t, rel), keyCopy(t))).toString('utf8'));
+	handle('fs:readBinary', async (t, rel: string) => new Uint8Array(await readTroveFile(await resolvePath(t, rel), keyCopy(t))));
 	handle('fs:write', async (t, rel: string, data: string) => atomicWrite(await resolvePath(t, rel), String(data)));
-	handle('fs:writeBinary', async (t, rel: string, data: Uint8Array) => atomicWrite(await resolvePath(t, rel), Buffer.from(data)));
+	handle('fs:writeBinary', async (t, rel: string, data: Uint8Array, locked?: boolean) => {
+		const abs = await resolvePath(t, rel);
+		return atomicWrite(abs, locked ? lockBytes(fileKeyOf(t), data) : Buffer.from(data));
+	});
 	handle('fs:append', async (t, rel: string, data: string) => atomicWrite(await resolvePath(t, rel), String(data), true));
 	handle('fs:mkdir', async (t, rel: string) => { await fsp.mkdir(await resolvePath(t, rel), { recursive: true }); });
 	handle('fs:list', async (t, rel: string) => {
@@ -424,6 +432,33 @@ function registerIpc() {
 		const abs = await resolvePath(t, rel);
 		if (abs === t.root) throw new Error('Cannot remove the trove');
 		try { await shell.trashItem(abs); return true; } catch { return false; }
+	});
+
+	// Locked attachments: the page gives the key when the trove is unlocked, and takes it back when it locks.
+	// Each use has a copy: locking wipes the key, and a file half-way through being locked must not go on with a blank one.
+	const fileKeyOf = (t: Trove): Buffer => {
+		const key = keyCopy(t);
+		if (!key) throw new Error('locked: Unlock to change locked files.');
+		return key;
+	};
+	handle('lock:key', (t, key: Uint8Array | null) => {
+		t.fileKey?.fill(0);
+		t.fileKey = key ? Buffer.from(key) : null;
+		if (t.fileKey && t.fileKey.length !== 32) { t.fileKey = null; throw new Error('Not a key'); }
+	});
+	handle('lock:file', async (t, rel: string, settled: boolean) => {
+		const abs = await resolvePath(t, rel);
+		return await lockFile(abs, fileKeyOf(t), !!settled) ? statOf(abs) : null;
+	});
+	handle('lock:open', async (t, rel: string) => {
+		const abs = await resolvePath(t, rel);
+		await unlockFile(abs, fileKeyOf(t));
+		return statOf(abs);
+	});
+	handle('lock:which', async (t, rels: string[]) => {
+		const out: string[] = [];
+		for (const rel of rels) if (await isLockedFile(await resolvePath(t, rel).catch(() => ''))) out.push(rel);
+		return out;
 	});
 
 	handle('plugins:list', async (t) => {
@@ -747,7 +782,7 @@ function registerProtocol(slot: SessionSlot) {
 			if (!vaultType(rel)) return new Response('Forbidden', { status: 403 });
 			const abs = t ? await resolvePath(t, rel).catch(() => null) : null;
 			if (!abs) return new Response('Not found', { status: 404 });
-			const res = await serveVaultFile(abs, req);
+			const res = await serveVaultFile(abs, req, t ? keyCopy(t) : null);
 			if (SMOKE && res.status === 206) partialResponses++;
 			return res;
 		}
@@ -910,6 +945,8 @@ function createWindow(t: Trove, instead?: BrowserWindow) {
 	w.on('closed', () => {
 		if (t.win !== w) return; // another has taken its place (replaceWindow)
 		t.win = null;
+		t.fileKey?.fill(0);
+		t.fileKey = null;
 		troves.delete(t);
 		stopWatching(t);
 		const slot = [...sessions.values()].find((o) => o.trove === t);

@@ -130,8 +130,7 @@ stay plain Markdown, which matches Ragstone's plain-files rule).
 - **Quote with pinpoint** (command and selection menu): inserts a blockquote plus a link; with the AGLC4
   plugin, a footnote using the PDF's page labels (`getPageLabels`) or the detected paragraph number.
 - **Search**: extract PDF text into the in-memory search index (same privacy rules: never logged).
-- **Locking**: attachments are not encrypted today. A locked stash full of PDFs leaks them; either encrypt
-  attachments in locked folders or warn clearly.
+- **Locking**: attachments are encrypted with their note or folder since 2027-01-01 (`docs/jetty/locking.md`).
 
 ## 5. Lecture video (and audio) embeds
 
@@ -177,7 +176,6 @@ offline-only fork of the idea, which confirms demand for exactly Ragstone's cons
 | 9 | Exam mode; flashcards port; whisper.cpp plugin | Polish and opt-ins | M–L |
 
 Open questions for you:
-- Encrypt attachments in locked folders, or only warn?
 - Keep pdf.js on the main thread (no CSP change) or allow a same-origin worker?
 - Should scaffolds be plain template notes (user-editable Markdown) or schemas (Inline Schema Expander
   style)? Recommendation: schemas define fields, a template note defines layout, as the Obsidian plugin does.

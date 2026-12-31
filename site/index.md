@@ -47,7 +47,7 @@ const shot = (name) => withBase(`/screenshots/${name}.png`);
 <h2>Other features</h2>
 <div class="three">
 <div><h3>Formatting as you type</h3><p>Headings, tables and check boxes appear formatted. Marks such as ** show only next to the cursor.</p></div>
-<div><h3>Locked notes</h3><p>Lock a note or a folder with a passphrase. It is stored encrypted.</p></div>
+<div><h3>Locked notes</h3><p>Lock a note with its attachments, or a whole folder, with a passphrase. They are stored encrypted.</p></div>
 <div><h3>Links between notes</h3><p>Type <code>[[</code> to link to a note. If you rename or move that note in Ragstone, the links to it are updated.</p></div>
 <div><h3>PDFs, audio and video</h3><p>Open them beside a note or inside it. Quote a PDF with its page number, or link to a moment in a recording.</p></div>
 <div><h3>Tables and boards</h3><p>A database lists your notes by their properties, as a table or a board. Editing it changes the notes.</p></div>
