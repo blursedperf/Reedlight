@@ -438,7 +438,7 @@ function registerIpc() {
 	// Each use has a copy: locking wipes the key, and a file half-way through being locked must not go on with a blank one.
 	const fileKeyOf = (t: Trove): Buffer => {
 		const key = keyCopy(t);
-		if (!key) throw new Error('locked: Unlock to change locked files.');
+		if (!key) throw new Error('locked: Unlock Ragstone to change encrypted files.');
 		return key;
 	};
 	handle('lock:key', (t, key: Uint8Array | null) => {
@@ -493,7 +493,7 @@ function registerIpc() {
 		if (on !== true) {
 			if (!restricted(t)) return true;
 			const yes = await confirmInSystem(t, `Turn off restricted mode in “${dialogLine(path.basename(root))}”?`,
-				'Plugins kept in a trove are programs written by other people. One you approve can read and change every note in the trove, including locked notes while they are unlocked, and read the clipboard.\n\nRagstone will still ask before it runs each one, and again if one changes. Your other troves are not affected.',
+				'Plugins kept in a trove are programs written by other people. One you approve can read and change every note in the trove, including encrypted notes while Ragstone is unlocked, and read the clipboard.\n\nRagstone will still ask before it runs each one, and again if one changes. Your other troves are not affected.',
 				'Turn Off');
 			if (!yes) return false;
 			config.outsidePlugins = withOutside(config.outsidePlugins, root, true);

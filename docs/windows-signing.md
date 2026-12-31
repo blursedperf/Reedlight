@@ -37,7 +37,7 @@ ordinary folders and stay.
 > - Search notes, headings and commands from the keyboard
 > - Cite in AGLC4 or Bluebook, with footnotes, checks and Word export
 > - Plan your days, track tasks and revise with flashcards
-> - Lock chosen notes with a passphrase
+> - Encrypt chosen notes with a passphrase
 >
 > Ragstone is in alpha: it changes quickly, so keep a backup of your notes.
 

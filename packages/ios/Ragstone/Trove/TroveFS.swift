@@ -317,7 +317,7 @@ final class TroveFS {
 
 	// MARK: Locked attachments (LockedFile.swift)
 
-	static let lockedError = TroveError("This file is locked. Unlock to open it.", code: "locked")
+	static let lockedError = TroveError("This file is encrypted. Unlock Ragstone to open it.", code: "locked")
 	/** How long a file must have been left alone before `lock` with `settled` touches it. */
 	static let settleTime: TimeInterval = 30
 

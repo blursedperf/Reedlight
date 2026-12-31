@@ -190,6 +190,6 @@ export async function open(key: TroveKey, sealed: string): Promise<string> {
 		const plain = await subtle().decrypt({ name: 'AES-GCM', iv: both.slice(0, 12), additionalData: AAD }, key.notes, both.slice(12));
 		return dec.decode(plain);
 	} catch {
-		throw new SealError('This locked note cannot be opened with this trove\'s key, or it was changed outside Ragstone.');
+		throw new SealError('This encrypted note cannot be opened with this trove\'s key, or it was changed outside Ragstone.');
 	}
 }

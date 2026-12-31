@@ -10,7 +10,7 @@ hand. Do it in this order.
 
 ::: danger Ragstone cannot open notes locked by Reedlight
 While you still have Reedlight, open each locked note or folder and run **Remove note lock** or **Remove folder lock**
-from the Jetty, so that it is plain text again. You can lock them again in Ragstone.
+from the Jetty, so that it is plain text again. You can encrypt them again in Ragstone.
 :::
 
 ## 2. Install Ragstone
@@ -27,7 +27,7 @@ kept for that folder:
 - **Planks:** show and order the ones you want with **Arrange the Jetty's planks** (see [Troves](/guide/troves)).
 - **Plugins:** turn on the built-in plugins you use (Settings → Plugins). If the folder has plugins of its own, turn off
   *Restricted mode* there first, then approve each one.
-- **Locked notes:** lock again what you unlocked in step 1 ([Locking notes](/guide/locking)).
+- **Locked notes:** encrypt again what you unlocked in step 1 ([Encrypting notes](/guide/locking)).
 - **Themes and snippets:** move the `themes` and `snippets` folders from the trove's hidden `.reedlight` folder into its
   new `.ragstone` folder, and in each CSS file replace `--rl-` with `--rs-`.
 

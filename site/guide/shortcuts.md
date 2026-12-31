@@ -36,7 +36,7 @@ Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings i
 | **⌥⌘F** (Win+Alt+F on Windows, Super+Alt+F on Linux) | Insert footnote: the Cite plank, at the kinds of source |
 | **/** | The insert menu (at the start of a line or after a space) |
 | **⇧⌘O** | Switch trove |
-| **⌘L** | Lock now |
+| **⌘L** | Lock Ragstone (encrypted notes need your passphrase) |
 | **⇧F10** (or the menu key) | Open the right-click menu for what is selected, or for the word at the cursor |
 | *Preview the link at the cursor* (a command) | Show the link's preview; **Esc** closes it |
 

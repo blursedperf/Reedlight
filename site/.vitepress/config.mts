@@ -60,7 +60,7 @@ export default defineConfig({
 					{ text: 'Troves', link: '/guide/troves' },
 					{ text: 'Panes and layouts', link: '/guide/panes' },
 					{ text: 'PDFs and recordings', link: '/guide/sources' },
-					{ text: 'Locking notes', link: '/guide/locking' },
+					{ text: 'Encrypting notes', link: '/guide/locking' },
 					{ text: 'Appearance', link: '/guide/appearance' },
 				],
 			},

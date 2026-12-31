@@ -243,7 +243,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		// The trove's name says it opens a menu.
 		const hint = document.querySelector('.jetty-plank .jetty-trove-name .jetty-trove-menu-hint');
 		if (hint?.textContent !== 'Menu') problems.push(`the trove name shows no "Menu" (${hint?.textContent ?? 'none'})`);
-		if (rowsText().some((t) => /^(Set up locking|Switch trove|Settings)/.test(t))) problems.push('trove tools are still rows in the plank');
+		if (rowsText().some((t) => /^(Set up encryption|Switch trove|Settings)/.test(t))) problems.push('trove tools are still rows in the plank');
 		// Everything, attachments and other files too.
 		const files = rowsText();
 		if (!files.includes('attachments') || !files.includes('Welcome') || !files.includes('Folder')) problems.push(`Files: ${files.slice(0, 12).join(' | ')}`);
@@ -258,7 +258,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 			await sleep(100);
 			const items = [...document.querySelectorAll('.menu .menu-item-title')].map((t) => t.textContent ?? '');
 			for (const want of ['Switch trove…', 'New trove…', 'Open the trove folder', ...(isCompact() ? [] : ['Arrange planks…']), 'Settings']) if (!items.includes(want)) problems.push(`the trove menu has no "${want}" (${items.join(', ')})`);
-			if (!items.some((t) => /^(Set up locking…|Lock now|Unlock…)$/.test(t))) problems.push('the trove menu has nothing for locking');
+			if (!items.some((t) => /^(Set up encryption…|Lock now|Unlock…)$/.test(t))) problems.push('the trove menu has nothing for locking');
 			window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
 			await sleep(30);
 			document.querySelectorAll('.menu').forEach((m) => m.remove());
@@ -267,7 +267,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		focusRow('Folder');
 		press('ArrowRight');
 		await sleep(60);
-		if (app.lock.isSetUp && !titles().includes('Lock folder')) problems.push(`no Lock folder in a folder's actions: ${titles().join(' | ')}`);
+		if (app.lock.isSetUp && !titles().includes('Encrypt folder')) problems.push(`no Encrypt folder in a folder's actions: ${titles().join(' | ')}`);
 		press('Escape'); press('Escape'); press('Escape');
 		return problems.length === 0 || problems.join('; ');
 	});

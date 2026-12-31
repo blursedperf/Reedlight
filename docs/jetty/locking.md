@@ -3,17 +3,24 @@
 Decided with the user on 2026-11-25. Notes and folders can be locked; locked notes are encrypted on disk. Attachments too since
 2027-01-01 (*Attachments* below).
 
+## The words
+
+Decided with the owner on 2027-01-01, as one word for both was confusing. **Encrypt** and **Decrypt** change the file: an encrypted file is
+unreadable outside Ragstone until it is decrypted. **Lock** and **Unlock** are Ragstone's: whether it can open encrypted files now.
+Unlocking never decrypts a file on disk. Everything a person reads keeps to this. Further down, “a locked note” or “a locked folder”
+is an encrypted one.
+
 ## What the user sees
 
-- **Set up locking** once: choose a passphrase. Ragstone shows a **recovery key** once, to print or store
-  safely. Forget the passphrase and lose the recovery key, and locked notes cannot be read by anyone.
-- **Lock a note or a folder** (a stash or topic): its notes are encrypted on disk. New notes made in a
-  locked folder are encrypted too. **Remove the lock** decrypts them again.
-- **Locking something locks Ragstone too** (the owner, 2027-01-01): *Lock note*, *Lock folder* and *Lock attachment* end by forgetting the
-  key, so a click on what was just locked asks for the passphrase. If part of a folder could not be locked yet, Ragstone stays unlocked to
+- **Set up encryption** once: choose a passphrase. Ragstone shows a **recovery key** once, to print or store
+  safely. Forget the passphrase and lose the recovery key, and encrypted notes cannot be read by anyone.
+- **Encrypt a note or a folder**: its notes are encrypted on disk. New notes made in an
+  encrypted folder are encrypted too. **Decrypt** makes them ordinary files again.
+- **Encrypting something locks Ragstone too** (the owner, 2027-01-01): *Encrypt note*, *Encrypt folder* and *Encrypt attachment* end by forgetting the
+  key, so a click on what was just encrypted asks for the passphrase. If part of a folder could not be encrypted yet, Ragstone stays unlocked to
   try again, and says so.
-- **Unlocked / locked**: one passphrase opens every locked note for the session; **Lock now** (Mod+L)
-  forgets it. While locked, locked notes are listed by name in Stashes with a lock, and nothing else about them
+- **Unlocked / locked**: one passphrase opens every encrypted note for the session; **Lock now** (Mod+L)
+  forgets it. While locked, encrypted notes are listed by name in Trove › Files with a lock, and nothing else about them
   appears anywhere: not in search, Authorities, links, mentions, previews, embeds, exports, the usage record
   or logs. Opening one asks for the passphrase.
 - **Auto-lock**: after a set idle time (15 minutes by default) and when the computer sleeps or the screen
@@ -59,7 +66,7 @@ Asked for by the owner on 2027-01-01. Pictures, PDFs, recordings and every other
 - **What is locked.** Everything in a locked folder. With a note locked by itself, the attachments it links to or shows (and a
   recording's `.vtt`), except those a readable note uses too, which are named in the notice; pasted files go to a shared
   `attachments/` folder, so folder locks alone would miss most of them. A file added to a locked note is locked from the start.
-  *Lock attachment* does one file. Databases are not locked with a note. Removing a note's lock takes it off the attachments no
+  *Encrypt attachment* does one file. Databases are not locked with a note. Removing a note's lock takes it off the attachments no
   other locked note uses.
 - **Which are locked** outside locked folders is listed in `lock.json` (`files`), since finding out means reading each file. The
   names are readable on disk anyway. A locked file moves, and is copied, with its lock.

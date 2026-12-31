@@ -190,7 +190,7 @@ export class Commands {
 		if (!this.isAvailable(cmd, args)) return false;
 		const ctx = this.context(args);
 		if (cmd.requiresUnlocked && this.app.isLocked(ctx.file)) {
-			new Notice(`${cmd.name}: unlock first.`);
+			new Notice(`${cmd.name}: unlock Ragstone first.`);
 			return false;
 		}
 		const go = () => this.runNow(cmd, ctx);

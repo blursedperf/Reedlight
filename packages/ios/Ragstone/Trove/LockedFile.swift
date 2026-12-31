@@ -14,7 +14,7 @@ enum LockedFile {
 	private static let tag = 16
 	private static let sealedPiece = piece + tag
 
-	private static let damaged = TroveError("This locked file cannot be opened with this trove's key, or it was changed outside Ragstone.")
+	private static let damaged = TroveError("This encrypted file cannot be opened with this trove's key, or it was changed outside Ragstone.")
 
 	static func isLocked(_ data: Data) -> Bool { data.starts(with: magic) }
 

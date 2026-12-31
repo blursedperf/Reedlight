@@ -24,8 +24,8 @@ const SEALED_PIECE = PIECE + TAG;
 export const SETTLE_MS = 30_000;
 
 /** The page looks for "locked: " (isLockedFile in packages/api/src/host.ts). */
-const lockedError = () => new Error('locked: This file is locked. Unlock to open it.');
-const damagedError = () => new Error('This locked file cannot be opened with this trove\'s key, or it was changed outside Ragstone.');
+const lockedError = () => new Error('locked: This file is encrypted. Unlock Ragstone to open it.');
+const damagedError = () => new Error('This encrypted file cannot be opened with this trove\'s key, or it was changed outside Ragstone.');
 
 const keyFor = (key: Uint8Array, salt: Uint8Array): Buffer => Buffer.from(hkdfSync('sha256', key, salt, 'ragstone-attachment-v1', 32));
 

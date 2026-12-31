@@ -69,8 +69,8 @@ If the trove is synced or shared, so is anything a plugin writes. A plugin must 
 find there.
 
 **A plugin cannot reach the network.** The app refuses every request.
-Plugins should also respect locked notes: `app.isLocked(file)` says a note is locked, and the `lock-change` event
-says when that changes, so a plugin can avoid keeping a copy of what is in one.
+Plugins should also respect encrypted notes: `app.isEncrypted(file)` says a note is encrypted on disk, `app.isLocked(file)` says it
+cannot be read now, as Ragstone is locked, and the `lock-change` event says when Ragstone locks or unlocks, so a plugin can avoid keeping a copy of what is in one.
 
 ## Learning more
 

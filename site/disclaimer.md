@@ -20,7 +20,7 @@ liability is limited to the extent that law permits.
   date. Check anything you submit against the guide itself and your institution's rules.
 - **It is not legal advice.** Ragstone is a notes app. Nothing in it, its example trove, its guide or this website is
   legal advice.
-- **Locked notes stay locked.** If you lose both your passphrase and your recovery key, no one can open your locked
+- **Encrypted notes stay encrypted.** If you lose both your passphrase and your recovery key, no one can open your encrypted
   notes, including the author.
 - **Plugins are their authors' responsibility.** Plugins kept in a trove, not built into Ragstone, are written by
   other people. Ragstone runs none of them unless you turn off restricted mode; approve only those you trust.

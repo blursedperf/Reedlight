@@ -119,7 +119,7 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 		cmd('app:show-in-folder', 'Show in file manager', { file: f }), ...pluginFileActions(app, f),
 	].filter((a): a is ActionItem => !!a);
 	const attachmentActions = (f: TFile) => [
-		...[cmd('app:lock-attachment', 'Lock attachment', { file: f }), cmd('app:remove-attachment-lock', 'Remove attachment lock', { file: f })].filter((a): a is ActionItem => !!a),
+		...[cmd('app:encrypt-attachment', 'Encrypt attachment', { file: f }), cmd('app:decrypt-attachment', 'Decrypt attachment', { file: f })].filter((a): a is ActionItem => !!a),
 		...common(f),
 	];
 	/** Rows for `folder`'s contents into `into`: a folder that is open gets a list of its own, which takes drops too. */
@@ -129,11 +129,11 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 		for (const f of folders) {
 			const expanded = open.has(f.path);
 			const r = row(into, jetty, f.name, () => { if (expanded) open.delete(f.path); else open.add(f.path); void jetty.refreshPlank(); }, {
-				icon: expanded ? 'folder-open-solid' : 'folder-solid', level, cls: 'jetty-folder', badge: `${app.lock.isFolderLocked(f) ? 'locked · ' : ''}${countFiles(f)}`,
+				icon: expanded ? 'folder-open-solid' : 'folder-solid', level, cls: 'jetty-folder', badge: `${app.lock.isFolderLocked(f) ? 'encrypted · ' : ''}${countFiles(f)}`,
 				actions: () => [
 					{ title: 'New note here (N)', icon: 'square-pen', stay: true, run: () => newNote(f) },
 					{ title: 'New folder here (F)', icon: 'folder-plus', stay: true, run: () => newFolder(f) },
-					...[cmd('app:lock-folder', 'Lock folder', { folder: f }), cmd('app:remove-folder-lock', 'Remove folder lock', { folder: f })].filter((a): a is ActionItem => !!a),
+					...[cmd('app:encrypt-folder', 'Encrypt folder', { folder: f }), cmd('app:decrypt-folder', 'Decrypt folder', { folder: f })].filter((a): a is ActionItem => !!a),
 					...common(f),
 				],
 			});

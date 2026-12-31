@@ -18,8 +18,8 @@ fixes within 7 days.
 ## What Ragstone protects, and what it doesn't
 
 - The app blocks every network request, from itself and from plugins.
-- Locked notes are encrypted on disk. Notes that are not locked, attachments, and the names of files and folders are not:
-  use your computer's disk encryption too (BitLocker or FileVault).
+- Notes and attachments you encrypt are encrypted on disk, even while Ragstone is unlocked. Other files, and the names of files and
+  folders, are not: use your computer's disk encryption too (BitLocker or FileVault).
 - Plugins kept in a trove run only after you approve them. One you approve can read and change every note in that trove.
 - Someone who can run programs as you while Ragstone is unlocked can read what you can.
 

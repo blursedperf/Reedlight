@@ -135,7 +135,7 @@ export function welcomeNote(today: string): string {
 		"",
 		"- **Split** a pane with ⌘\\\\ and drag tabs between panes.",
 		"- **Settings › Appearance** has palettes, fonts and density.",
-		"- **Lock** a note to encrypt it with a password (Settings › Security).",
+		"- **Encrypt** a note so that only Ragstone can open it, with your passphrase (Settings › Security).",
 		"- **Save planks as trove template…** (in the Jetty) keeps this trove's planks, to start your next trove with.",
 		"- **Open example trove** (in the Jetty) opens a term of sample study notes with every part of Ragstone working, and the whole guide.",
 		"",
