@@ -12,6 +12,8 @@ export class SettingsModal extends Modal {
 	private currentEl: HTMLElement;
 	private searchEl: HTMLInputElement;
 	private searching = false;
+	/** The search was just emptied: the page comes back, and the keyboard stays in the search. */
+	private clearing = false;
 
 	constructor(app: App) {
 		super(app);
@@ -99,7 +101,11 @@ export class SettingsModal extends Modal {
 	search(query: string): void {
 		const words = query.toLowerCase().split(/\s+/).filter(Boolean);
 		if (words.length === 0) {
-			if (this.searching) { this.searching = false; this.openTab(this.current ?? this.coreTabs[0]!); }
+			if (!this.searching) return;
+			this.searching = false;
+			this.clearing = true;
+			this.openTab(this.current ?? this.coreTabs[0]!);
+			this.clearing = false;
 			return;
 		}
 		this.searching = true;
@@ -128,6 +134,11 @@ export class SettingsModal extends Modal {
 			for (const row of rows) results.appendChild(row);
 		}
 		if (found === 0) results.createDiv({ cls: 'settings-search-empty', text: `No settings match “${query.trim()}”.` });
+	}
+
+	/** The keyboard to a page's field once the page is drawn; not while searching, which draws every page as each letter is typed. */
+	focusField(el: HTMLElement): void {
+		if (!this.searching && !this.clearing) window.setTimeout(() => el.focus(), 0);
 	}
 
 	openTab(tab: SettingTab): void {

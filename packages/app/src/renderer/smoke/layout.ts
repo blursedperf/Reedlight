@@ -157,6 +157,26 @@ export async function layoutChecks(app: App, check: CheckFn): Promise<void> {
 		app.setting.close();
 		return (appearance.includes('Accent colour') && plugin > 0 && none) || `appearance=${appearance.join('|')} plugin=${plugin} none=${none}`;
 	});
+	await check('typing in the settings search keeps the keyboard there; the Hotkeys page itself starts at its filter', async () => {
+		const problems: string[] = [];
+		const at = () => document.activeElement as HTMLElement | null;
+		// From the Hotkeys page, which comes back when the search is emptied.
+		if (Platform.isMobileApp) app.setting.open(); else app.setting.openTabById('hotkeys');
+		await sleep(50);
+		if (!Platform.isMobileApp && at()?.getAttribute('placeholder') !== 'Filter commands…') problems.push(`Hotkeys starts at ${at()?.className}`);
+		const search = document.querySelector<HTMLInputElement>('.settings-search')!;
+		search.focus();
+		// Letters that find rows on every page, the filter for commands and the font fields among them.
+		for (const typed of ['f', 'fo', 'f', 'c', 'command', '']) {
+			search.value = typed;
+			search.dispatchEvent(new Event('input', { bubbles: true }));
+			await sleep(40);
+			if (at() !== search) { problems.push(`after “${typed}” the keyboard was on ${at()?.getAttribute('placeholder') ?? at()?.className}`); search.focus(); }
+		}
+		app.setting.openTabById('editor');
+		app.setting.close();
+		return problems.length === 0 || problems.join('; ');
+	});
 	await check('an empty tab is reused for "open in new tab"', async () => {
 		const blank = workspace.getLeaf('tab');
 		if (blank.view.getViewType() !== 'empty') return 'no blank tab';

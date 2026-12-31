@@ -5,6 +5,7 @@
 - **Work through the Tasker from the keyboard.** **Space** now changes a task's state from any column: done, under way,
   cancelled, then to do again. The task stays put, with the keyboard on it, until you move to another. Before, a task left the
   list at the first press. **Enter** opens the task's note with its line highlighted until the cursor leaves it.
+- **Settings search keeps the keyboard.** Typing in it no longer jumps to the box that filters commands.
 
 ## v3.5.1
 

@@ -259,7 +259,7 @@ class AppearanceTab extends SettingTab {
 			if (typing) {
 				row.addText((t) => {
 					t.setPlaceholder('Font name, as installed').setValue(String(c[key] ?? '')).onChange((v) => { show(v.trim()); void set(key, v.trim()); });
-					window.setTimeout(() => t.inputEl.focus(), 0);
+					this.app.setting.focusField(t.inputEl);
 				});
 				row.addExtraButton((b) => b.setIcon('list').setTooltip('Choose from the installed fonts').onClick(() => { this.typingFonts.delete(key); this.display(); }));
 			}
@@ -460,7 +460,7 @@ class HotkeysTab extends SettingTab {
 		new Setting(el).setName('Find a command').setDesc('Click + and press the keys to add a hotkey; × removes one; the arrow goes back to the default. Saved in this trove (.ragstone/hotkeys.json).')
 			.addSearch((s) => {
 				s.setPlaceholder('Filter commands…').setValue(this.filter).onChange((v) => { this.filter = v; this.renderList(list); });
-				window.setTimeout(() => s.inputEl.focus(), 0);
+				this.app.setting.focusField(s.inputEl);
 			});
 		const list = el.createDiv({ cls: 'hotkey-list' });
 		this.renderList(list);
