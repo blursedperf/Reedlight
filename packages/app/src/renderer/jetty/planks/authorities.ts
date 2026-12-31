@@ -97,11 +97,11 @@ export function authoritiesPlank(app: App, jetty: Jetty, store: AuthorityStore, 
 						const src = sourceFromAuthority(a);
 						return [
 							{ title: 'Next place in this note', icon: 'arrow-down', run: () => go(a) },
-							{ title: 'Every note citing this', icon: 'files', run: () => citing(a) },
+							{ title: 'Every note citing this', icon: 'files', stay: true, run: () => citing(a) },
 							...(src ? [{ title: 'Cite this', icon: 'quote', run: () => cite(src) }] : []),
-							...(a.confirmed ? [] : [{ title: 'Confirm', icon: 'check', run: async () => { await store.confirm(a.key); await jetty.refreshPlank(); } }]),
-							...(others.length ? [{ title: 'Merge into…', icon: 'merge', run: () => jetty.showActionList(`Merge ${a.name} into`, others.map((o) => ({ title: o.name, run: async () => { await store.merge(a.key, o.key); await jetty.refreshPlank(); } }))) }] : []),
-							{ title: 'Copy name', icon: 'copy', run: () => app.host.clipboard.writeText(a.name) },
+							...(a.confirmed ? [] : [{ title: 'Confirm', icon: 'check', stay: true, run: async () => { await store.confirm(a.key); await jetty.refreshPlank(); } }]),
+							...(others.length ? [{ title: 'Merge into…', icon: 'merge', stay: true, run: () => jetty.showActionList(`Merge ${a.name} into`, others.map((o) => ({ title: o.name, stay: true, run: async () => { await store.merge(a.key, o.key); await jetty.refreshPlank(); } }))) }] : []),
+							{ title: 'Copy name', icon: 'copy', stay: true, run: () => app.host.clipboard.writeText(a.name) },
 						];
 					};
 					const r = row(sec, jetty, a.name, (where) => {

@@ -453,10 +453,7 @@ export class JettySidebars {
 			section,
 			empty,
 			refresh: () => this.renderBody(side, plankId),
-			showActions: (title, actions) => {
-				if (!this.jetty.isOpen) this.jetty.open();
-				this.jetty.showActionList(title, actions);
-			},
+			showActions: (title, actions) => this.jetty.showActionList(title, actions),
 			close: () => undefined,
 		};
 		try {

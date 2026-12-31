@@ -68,6 +68,7 @@ function stepTabs(jetty: Jetty, by: 1 | -1, move: boolean): boolean {
 
 export function onKey(jetty: Jetty, e: KeyboardEvent): void {
 	if (e.isComposing) return;
+	jetty.letGo();
 	const mod = Platform.isMacOS ? e.metaKey : e.ctrlKey;
 	const zone = currentZone(jetty);
 	const listy = zone === 'input' || zone === 'results';
@@ -92,11 +93,12 @@ export function onKey(jetty: Jetty, e: KeyboardEvent): void {
 	switch (e.key) {
 		case 'Escape':
 			handled();
-			if (jetty.results.actions) jetty.results.leaveActions();
+			if (jetty.results.actions) void jetty.results.leaveActions();
 			else if (zone !== 'input') focusZone(jetty, 'input');
 			else if (jetty.only) { jetty.only = null; void jetty.results.update(); }
 			else if (jetty.custom && jetty.inputEl.value) { jetty.inputEl.value = ''; void jetty.results.update(); }
 			else if (jetty.custom?.onBack) { const back = jetty.custom.onBack; jetty.custom = null; jetty.inputEl.value = ''; back(); }
+			else if (jetty.custom && jetty.hasRowToReturnTo) { jetty.custom = null; void jetty.leaveActionList(); }
 			else if (jetty.custom) { jetty.custom = null; jetty.inputEl.value = ''; void jetty.results.update(); }
 			else if (jetty.inputEl.value) { jetty.inputEl.value = ''; void jetty.results.update(); }
 			else jetty.close();
@@ -189,7 +191,8 @@ export function onKey(jetty: Jetty, e: KeyboardEvent): void {
 				handled();
 				return;
 			}
-			if (e.key === 'ArrowLeft' && jetty.results.actions && (zone !== 'input' || jetty.inputEl.selectionStart === 0)) { handled(); jetty.results.leaveActions(); return; }
+			if (e.key === 'ArrowLeft' && jetty.results.actions && (zone !== 'input' || jetty.inputEl.selectionStart === 0)) { handled(); void jetty.results.leaveActions(); return; }
+			if (e.key === 'ArrowLeft' && jetty.custom && !jetty.custom.onBack && jetty.hasRowToReturnTo && !jetty.inputEl.value) { handled(); jetty.custom = null; void jetty.leaveActionList(); return; }
 			// Tabs along the top, nothing typed: ← and → move to the previous or next plank.
 			if (zone === 'input' && !isColumn(jetty.tabsEl) && !jetty.inputEl.value && !jetty.results.actions && !jetty.custom && !jetty.plankEl.hasAttribute('hidden') && !e.shiftKey && !mod && !e.altKey) {
 				// Past the first or last, to the buttons beside the field.

@@ -88,7 +88,6 @@ function renderDailyPlank(
 	}, { cls: 'jetty-chip', icon: todayFile ? 'file-text' : 'file-plus' });
 
 	ui.row(bar, '+ Add', () => {
-		ui.close();
 		plugin.openQuickAdd({ date: selected });
 	}, { cls: 'jetty-chip', label: `Add task or time block to ${selected}` });
 
@@ -133,13 +132,14 @@ function renderDailyPlank(
 
 	const noteActions = (): JettyAction[] => [
 		{ title: summary.file ? 'Open daily note' : 'Create daily note', icon: 'file-text', run: () => { ui.close(); void plugin.openDailyNote(selected, 'current'); } },
-		{ title: 'Open to the right', icon: 'separator-vertical', run: () => { ui.close(); void plugin.openDailyNote(selected, 'right'); } },
+		{ title: 'Open to the right', icon: 'separator-vertical', stay: !document.body.hasClass('is-compact'), run: () => { ui.close(); void plugin.openDailyNote(selected, 'right'); } },
 		{ title: 'Open in Daily Planner tab', icon: 'calendar-days', run: () => { ui.close(); void plugin.activatePlannerView({ date: selected }); } },
-		{ title: 'Add time block…', icon: 'clock', run: () => { ui.close(); plugin.openQuickAdd({ date: selected, mode: 'block' }); } },
-		{ title: 'Add task…', icon: 'plus', run: () => { ui.close(); plugin.openQuickAdd({ date: selected, mode: 'task' }); } },
+		{ title: 'Add time block…', icon: 'clock', stay: true, run: () => { plugin.openQuickAdd({ date: selected, mode: 'block' }); } },
+		{ title: 'Add task…', icon: 'plus', stay: true, run: () => { plugin.openQuickAdd({ date: selected, mode: 'task' }); } },
 		{
 			title: 'Carry over unfinished tasks',
 			icon: 'arrow-down',
+			stay: true,
 			run: async () => {
 				const res = await plugin.carryOver(selected);
 				new Notice(res.added > 0 ? `Carried over ${res.added} ${res.added === 1 ? 'task' : 'tasks'}.` : 'No unfinished tasks to carry over.');
@@ -216,7 +216,7 @@ function renderDailyPlank(
 					actions: () => [
 						{ title: 'Open daily note', icon: 'file-text', run: () => { ui.close(); void plugin.openDailyNote(d, 'current'); } },
 						{ title: 'Open in Daily Planner tab', icon: 'calendar-days', run: () => { ui.close(); void plugin.activatePlannerView({ date: d }); } },
-						{ title: 'Show in plank', icon: 'calendar', run: () => { selectDate(state, d); void ui.refresh(); } },
+						{ title: 'Show in plank', icon: 'calendar', stay: true, run: () => { selectDate(state, d); void ui.refresh(); } },
 					],
 				},
 			);
@@ -436,9 +436,9 @@ function renderBlockRow(
 		detail: `${block.start}–${block.end}`,
 		cls: `dp-plank-row${closed ? ' is-done' : ''}`,
 		actions: () => [
-			...(block.isTask ? [{ title: `Mark ${taskState(nextTaskState(block.mark)).name.toLowerCase()}`, icon: 'check-square', run: toggle }] : []),
+			...(block.isTask ? [{ title: `Mark ${taskState(nextTaskState(block.mark)).name.toLowerCase()}`, icon: 'check-square', stay: true, run: toggle }] : []),
 			{ title: 'Open in daily note', icon: 'file-text', run: () => open('current') },
-			{ title: 'Open to the right', icon: 'separator-vertical', run: () => open('right') },
+			{ title: 'Open to the right', icon: 'separator-vertical', stay: !document.body.hasClass('is-compact'), run: () => open('right') },
 		],
 	});
 
@@ -479,12 +479,13 @@ function renderTaskRow(
 		badge: isOverdue ? 'overdue' : undefined,
 		cls: `dp-plank-row${closed ? ' is-done' : ''}${isOverdue ? ' is-overdue' : ''} is-p${task.priority}`,
 		actions: () => [
-			{ title: `Mark ${taskState(nextTaskState(task.mark)).name.toLowerCase()}`, icon: 'check-square', run: toggle },
+			{ title: `Mark ${taskState(nextTaskState(task.mark)).name.toLowerCase()}`, icon: 'check-square', stay: true, run: toggle },
 			{ title: 'Open in note', icon: 'file-text', run: () => open('current') },
-			{ title: 'Open to the right', icon: 'separator-vertical', run: () => open('right') },
+			{ title: 'Open to the right', icon: 'separator-vertical', stay: !document.body.hasClass('is-compact'), run: () => open('right') },
 			...(task.fromDailyNote && !closed ? [{
 				title: `Move to ${relativeDayLabel(tomorrow, today).toLowerCase()}`,
 				icon: 'arrow-right',
+				stay: true,
 				run: async () => {
 					await plugin.store.moveDailyTaskToDate(task, tomorrow);
 					new Notice(`Moved task to ${tomorrow}.`);

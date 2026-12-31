@@ -77,12 +77,17 @@ export interface ResultAction {
 	title: string;
 	icon?: string;
 	appliesTo(result: SearchResult): boolean;
+	/** Leaves the Jetty open, back at the result (see JettyAction). */
+	stay?: boolean;
 	run(result: SearchResult): unknown;
 	source?: string;
 }
 
-/** An action offered for a row (→ or Mod+.), or in a list of actions. */
-export interface JettyAction { title: string; icon?: string; run(): unknown }
+/**
+ * An action offered for a row (→ or Mod+.), or in a list of actions. It closes the Jetty, unless it `stay`s: then the
+ * keyboard goes back to the row it was for, ready for the next (a rename, a due date).
+ */
+export interface JettyAction { title: string; icon?: string; stay?: boolean; run(): unknown }
 
 export interface JettyRowOptions {
 	/** A second line of smaller text, or text after the title. */

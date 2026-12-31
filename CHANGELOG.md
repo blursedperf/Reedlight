@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **Rows in the Jetty show that they have actions.** The highlighted note, folder, task or authority, or the one you point at,
+  now shows **→ actions**. Press **→** or click it to rename, move, delete and so on. A narrow sidebar shows the arrow alone.
+- **Going back from a row's actions returns to that row.** **←** and **Esc** used to go to the top of the plank. **→** also
+  works in a plank pinned to a sidebar while the Jetty is closed.
+- **The Jetty stays open after you rename, move, delete or change something in it.** You go back to the same row, so you can
+  rename several notes one after another. The same goes for exporting a note, adding a task or a card, linking a mention, closing
+  or moving a tab, and cancelling a dialog. Opening a note to the right, below or in a new tab keeps it open too, so you can open
+  several. **Enter** still opens the note and closes the Jetty, and **Esc** goes to the note you opened last.
+- For plugins: a Jetty action with `stay: true` leaves the Jetty open and returns to its row; `setStay()` does the same for an
+  item in a file's menu.
+
 ## v3.6.0
 
 - **Work through the Tasker from the keyboard.** **Space** now changes a task's state from any column: done, under way,

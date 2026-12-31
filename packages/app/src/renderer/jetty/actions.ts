@@ -5,6 +5,7 @@
  */
 import { type App, Menu, Notice, type SearchResult, TFile, TFolder, escapeRegExp } from '@ragstone/api';
 import type { ActionItem, Jetty } from './jetty';
+import { opensBeside } from './planks/common';
 import { openFileIn } from './providers';
 
 /** Pin and archive, as commands (so they are in the Jetty, the palette and Hotkeys). */
@@ -61,25 +62,26 @@ async function archive(app: App, f: TFile): Promise<void> {
 export function pluginFileActions(app: App, file: TFile | TFolder): ActionItem[] {
 	const menu = new Menu();
 	app.workspace.trigger('file-menu', menu, file, 'jetty', null);
-	return menu.listItems().map((i) => ({ title: i.title, icon: i.icon ?? undefined, run: () => i.run() }));
+	return menu.listItems().map((i) => ({ title: i.title, icon: i.icon ?? undefined, stay: i.stay, run: () => i.run() }));
 }
 
 /** Everything that can be done to a note. */
 export function noteActions(app: App, jetty: Jetty, file: TFile): ActionItem[] {
-	const cmd = (id: string, title?: string): ActionItem | null => {
+	const cmd = (id: string, title?: string, stay = true): ActionItem | null => {
 		const c = app.commands.findCommand(id);
 		const args = { file };
 		if (!c || !app.commands.isAvailable(c, args)) return null;
-		return { title: title ?? c.name, icon: c.icon, run: () => app.commands.executeCommand(c, args) };
+		return { title: title ?? c.name, icon: c.icon, stay, run: () => app.commands.executeCommand(c, args) };
 	};
+	const beside = opensBeside('right');
 	const list: (ActionItem | null)[] = [
 		{ title: 'Open', icon: 'arrow-right', run: () => openFileIn(app, file, 'current') },
-		{ title: 'Open to the right', icon: 'separator-vertical', run: () => openFileIn(app, file, 'right') },
-		{ title: 'Open below', icon: 'separator-horizontal', run: () => openFileIn(app, file, 'below') },
-		cmd('app:open-in-new-tab'),
-		{ title: 'Notes linking here', icon: 'link', run: () => showLinksTo(app, jetty, file) },
-		{ title: 'Links from this note', icon: 'arrow-up-right', run: () => showLinksFrom(app, jetty, file) },
-		{ title: 'Mentions (not linked)', icon: 'text-search', run: () => showMentions(app, jetty, file) },
+		{ title: 'Open to the right', icon: 'separator-vertical', stay: beside, run: () => openFileIn(app, file, 'right') },
+		{ title: 'Open below', icon: 'separator-horizontal', stay: beside, run: () => openFileIn(app, file, 'below') },
+		cmd('app:open-in-new-tab', undefined, beside),
+		{ title: 'Notes linking here', icon: 'link', stay: true, run: () => showLinksTo(app, jetty, file) },
+		{ title: 'Links from this note', icon: 'arrow-up-right', stay: true, run: () => showLinksFrom(app, jetty, file) },
+		{ title: 'Mentions (not linked)', icon: 'text-search', stay: true, run: () => showMentions(app, jetty, file) },
 		cmd('app:toggle-pin-note', isPinned(app, file) ? 'Unpin from Trove' : 'Pin to Trove'),
 		cmd('app:rename-file', 'Rename…'),
 		cmd('app:move-file', 'Move to…'),
@@ -188,14 +190,14 @@ export async function linkMention(app: App, target: TFile, m: Mention): Promise<
 }
 
 /** Unlinked mentions of `file`, in the Jetty; → on one offers "Turn into a link". */
-export async function showMentions(app: App, jetty: Jetty, file: TFile): Promise<void> {
+export async function showMentions(app: App, jetty: Jetty, file: TFile, again = false): Promise<void> {
 	const list = (await findMentions(app, file)) ?? [];
 	const results: SearchResult[] = list.map((m) => ({
 		...noteResult(app, m.file, m.line, { from: m.from, to: m.to }),
 		id: `mention:${m.file.path}:${m.from}`,
 	}));
 	const byId = new Map(results.map((r, i) => [r.id, list[i]!]));
-	jetty.showList(`Mentions of ${file.basename}`, results);
+	jetty.showList(`Mentions of ${file.basename}`, results, { preserve: again });
 	mentionTargets.set(jetty, { file, byId });
 }
 
@@ -204,13 +206,15 @@ const mentionTargets = new WeakMap<Jetty, { file: TFile; byId: Map<string, Menti
 /** The "Turn into a link" action on mentions. */
 export function registerMentionAction(app: App, jetty: Jetty): () => void {
 	return app.jetty.addResultAction({
-		id: 'core:link-mention', title: 'Turn into a link', icon: 'link', source: 'core',
+		id: 'core:link-mention', title: 'Turn into a link', icon: 'link', source: 'core', stay: true,
 		appliesTo: (r) => !!mentionTargets.get(jetty)?.byId.has(r.id),
 		run: async (r) => {
 			const t = mentionTargets.get(jetty);
 			const m = t?.byId.get(r.id);
 			if (!t || !m) return;
 			new Notice((await linkMention(app, t.file, m)) ? `Linked to ${t.file.basename}.` : 'The note changed; look again and retry.');
+			// Read again: the rest of that note's mentions have moved along. On to the next.
+			await showMentions(app, jetty, t.file, true);
 		},
 	});
 }

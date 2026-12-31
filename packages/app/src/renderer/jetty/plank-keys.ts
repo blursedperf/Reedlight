@@ -20,17 +20,35 @@ export function plankStep(body: HTMLElement, from: HTMLElement | null, key: Arro
 	return nearestInDirection(from, items, key);
 }
 
-/** Where the keyboard is among a plank's items: the item's key and its place. Null if it is not on one. */
-export function savePlankFocus(body: HTMLElement): { key: string | undefined; index: number } | null {
-	const active = document.activeElement as HTMLElement | null;
-	if (!active || !body.contains(active) || active.dataset.jettyItem === undefined) return null;
-	return { key: active.dataset.jettyKey, index: Array.from(body.querySelectorAll('[data-jetty-item]')).indexOf(active) };
+/** An item's place in its plank, to find it again: its key, its file or folder, and how far down it is. */
+export interface PlankPlace { key?: string; path?: string; index: number }
+
+/** Files and folders renamed or moved, old path to new, so the keyboard stays on one whose row has changed place. */
+const moved = new Map<string, string>();
+export function noteMoved(from: string, to: string): void {
+	moved.delete(to);
+	moved.set(from, to);
 }
 
-/** The item to put the keyboard back on after drawing the plank again: the one with the same key, else the same place. */
-export function findPlankFocus(body: HTMLElement, saved: { key?: string; index: number }): HTMLElement | null {
+/** Where the keyboard is among a plank's items. Null if it is not on one. */
+export function savePlankFocus(body: HTMLElement): PlankPlace | null {
+	const active = document.activeElement as HTMLElement | null;
+	if (!active || !body.contains(active) || active.dataset.jettyItem === undefined) return null;
+	return { key: active.dataset.jettyKey, path: active.dataset.path, index: Array.from(body.querySelectorAll('[data-jetty-item]')).indexOf(active) };
+}
+
+/**
+ * The item to put the keyboard back on after drawing the plank again: the one with the same key, else the same file or
+ * folder (the nearest row for it, as a note can be in Pinned and in Files), else the same place.
+ */
+export function findPlankFocus(body: HTMLElement, saved: PlankPlace): HTMLElement | null {
 	const items = Array.from(body.querySelectorAll<HTMLElement>('[data-jetty-item]'));
 	if (!items.length) return null;
 	const byKey = saved.key !== undefined ? items.find((el) => el.dataset.jettyKey === saved.key) : undefined;
-	return byKey ?? items[Math.max(0, Math.min(items.length - 1, saved.index))]!;
+	if (byKey) return byKey;
+	for (let path = saved.path, n = 0; path !== undefined && n < 20; path = moved.get(path), n++) {
+		const rows = items.map((el, i) => ({ el, far: Math.abs(i - saved.index) })).filter((r) => r.el.dataset.path === path);
+		if (rows.length) return rows.reduce((a, b) => (b.far < a.far ? b : a)).el;
+	}
+	return items[Math.max(0, Math.min(items.length - 1, saved.index))]!;
 }
