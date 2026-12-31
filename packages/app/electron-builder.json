@@ -1,7 +1,7 @@
 {
   "appId": "io.github.blursedperf.ragstone",
   "productName": "Ragstone",
-  "electronVersion": "45.8.2",
+  "electronVersion": "45.8.3",
   "directories": {
     "output": "release",
     "buildResources": "packaging"
