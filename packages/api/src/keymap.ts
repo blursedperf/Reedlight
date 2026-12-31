@@ -47,6 +47,8 @@ export function isRecordableHotkey(h: unknown): h is Hotkey {
 export function physicalKey(e: { altKey: boolean; shiftKey: boolean; key: string; code?: string }): string {
 	// Alt and the number pad type a character by its code on Windows (Alt+0233 is é): never a hotkey's digit.
 	if (e.altKey && e.code && /^Numpad\d$/.test(e.code)) return e.code;
+	// ⌥Space on macOS types a space that does not break.
+	if (e.code === 'Space') return ' ';
 	if ((e.shiftKey || e.altKey) && e.code && CODE_KEYS[e.code] && !/^[a-z0-9]$/i.test(e.key)) return CODE_KEYS[e.code]!;
 	if (e.altKey && e.code && /^Key[A-Z]$/.test(e.code) && !/^[a-z]$/i.test(e.key)) return e.code.slice(3).toLowerCase();
 	return e.key;
@@ -98,7 +100,7 @@ export function parseHotkey(s: string): Hotkey {
 	const key = parts.pop() ?? '';
 	const valid: Modifier[] = ['Mod', 'Ctrl', 'Meta', 'Shift', 'Alt'];
 	const modifiers = parts.filter((m): m is Modifier => (valid as string[]).includes(m));
-	return { modifiers, key: key.length === 1 ? key.toLowerCase() : key };
+	return { modifiers, key: key === 'Space' ? ' ' : key.length === 1 ? key.toLowerCase() : key };
 }
 
 /**
@@ -142,7 +144,7 @@ export function defaultJettyModeKey(p: Platformish): Hotkey {
 	return { modifiers: [...k.modifiers, 'Shift'], key: k.key };
 }
 
-/** The key that opens the Jetty at its `n`th plank, from anywhere: ⌘ and the number (Ctrl on Linux); Alt on Windows. */
+/** The key that opens the Jetty at its `n`th plank, from anywhere (1 goes to its search instead: the first plank is ↓ from there): ⌘ and the number (Ctrl on Linux); Alt on Windows. */
 export function defaultPlankKey(p: Platformish, n: number): Hotkey {
 	return { modifiers: [p.isWin ? 'Alt' : 'Mod'], key: String(n) };
 }

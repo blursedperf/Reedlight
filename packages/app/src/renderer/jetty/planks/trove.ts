@@ -1,5 +1,5 @@
 /**
- * Trove (Mod+1, the first plank in every layout): the trove's files. Its name at the top opens the trove menu
+ * Trove (the first plank in every layout): the trove's files. Its name at the top opens the trove menu
  * (troves.ts); then versions from other devices to settle, pinned and recent notes, and every file and folder.
  */
 import { addIcon, type App, type JettyPlank, Notice, TFile, TFolder, isMedia, setIcon } from '@ragstone/api';

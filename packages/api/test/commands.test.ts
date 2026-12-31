@@ -341,6 +341,11 @@ describe('the Jetty key and the Super key', () => {
 		expect(formatHotkey(defaultJettyModeKey(linux), linux)).toBe('Super+Shift+J');
 		expect(formatHotkey(defaultJettyModeKey(win), win)).toBe('Ctrl+Shift+P');
 	});
+	it('reads ⌥Space, which types a space that does not break on macOS, as Alt+Space', () => {
+		const pressed = eventString({ altKey: true, ctrlKey: false, metaKey: false, shiftKey: false, key: '\u00a0', code: 'Space' });
+		expect(pressed).toBe(hotkeyString({ modifiers: ['Alt'], key: ' ' }, mac));
+		expect(reservedFor({ modifiers: ['Mod'], key: ' ' }, mac)).toBe('Spotlight');
+	});
 	it('opens a plank with ⌘ and its number, Alt on Windows, where headings then take Ctrl', () => {
 		expect([mac, win, linux].map((p) => formatHotkey(defaultPlankKey(p, 2), p))).toEqual(['⌘2', 'Alt+2', 'Ctrl+2']);
 		expect([mac, win, linux].map((p) => formatHotkey(defaultHeadingKey(p, 2), p))).toEqual(['⌥2', 'Ctrl+2', 'Alt+2']);

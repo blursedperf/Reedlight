@@ -92,7 +92,7 @@ On a Mac, you can use other sync services in the same way, such as Syncthing, Dr
 
 ## The Trove plank
 
-The **Trove** plank (**⌘1**, or **Alt+1** on Windows) shows your notes and files:
+The **Trove** plank (**⌘1** then **↓**, or **Alt+1** then **↓** on Windows) shows your notes and files:
 
 - **The trove's name**, and how many notes and folders it has. Click it, or press **Enter** on it, to open the **trove
   menu**: switch trove, make a new one, open the folder, refresh, locking, arrange the planks, and settings. The trove's name at the

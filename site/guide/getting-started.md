@@ -72,7 +72,7 @@ Start with one of these characters to search for one kind of thing:
 The tabs down its left side are called **planks**. A new trove shows **Trove**, **Daily**, **Tasks**, **Flashcards**, **Properties** and
 **Layout**. You can show others, such as Outline or Cite, or make your own.
 
-Press **⌘1** to **⌘9** (**Alt+1** to **Alt+9** on Windows) anywhere in the app to open the Jetty at that plank. If the search box is empty, you can also press **←** and **→**. Use **↑ ↓** and
+Press **⌘1** (**Alt+1** on Windows) anywhere in the app to search, then **↓** for the first plank, Trove. **⌘2** to **⌘9** open the Jetty at the second plank, the third and so on. If the search box is empty, you can also press **←** and **→**. Use **↑ ↓** and
 **Enter** inside a plank, as you do in the results.
 
 To keep the Jetty open above your note while you write, press **⇧⌘J**.
