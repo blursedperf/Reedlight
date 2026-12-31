@@ -158,7 +158,15 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		const before = rootLeaves();
 		press('Enter', { mod: true });
 		await sleep(200);
-		const opened = rootLeaves() === before + 1 && workspace.getActiveFile()?.basename === 'Renamed note';
+		let opened = rootLeaves() === before + 1 && workspace.getActiveFile()?.basename === 'Renamed note';
+		// The search stays for the next one, with the keyboard; closed, the keyboard goes to the note just opened.
+		if (!isCompact()) {
+			await sleep(400);
+			opened &&= !!ui()?.isOpen && !!document.activeElement?.closest('.jetty');
+			press('Escape'); press('Escape');
+			await sleep(50);
+			opened &&= !ui()?.isOpen && !!workspace.activeLeaf?.view.containerEl.contains(document.activeElement);
+		}
 		commands.executeCommandById('app:close-tab');
 		await sleep(50);
 		await workspace.getLeaf(false).openFile(essay);
@@ -180,6 +188,185 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		return ok || `end=${JSON.stringify(text.slice(-20))} focus=${ed.dom.contains(document.activeElement)}`;
 	});
 
+	await check('jetty: the highlighted row or result says → shows its actions; a click on that shows them too', async () => {
+		const problems: string[] = [];
+		const seen = (el: Element | null | undefined) => !!el && getComputedStyle(el).display !== 'none';
+		ui()?.open({ query: 'Welcome' });
+		await sleep(200);
+		const hints = () => [...document.querySelectorAll<HTMLElement>('.jetty-results .jetty-more-hint')];
+		if (hints().length !== 1 || !seen(document.querySelector('.jetty-option.is-selected > .jetty-more-hint'))) problems.push(`${hints().length} hints in the results`);
+		press('ArrowDown');
+		if (hints().length > 1) problems.push('the hint stayed on the last result');
+		ui()?.open({ query: '>split' });
+		await sleep(200);
+		if (hints().length) problems.push('a command offers actions');
+		ui()?.close(true);
+		app.commands.executeCommandById('app:reveal-file');
+		await sleep(200);
+		const row = document.querySelector<HTMLElement>('.jetty-plank .jetty-item.is-focus[data-path$=".md"]');
+		const hint = row?.querySelector<HTMLElement>('.jetty-more-hint');
+		row?.focus({ preventScroll: true, focusVisible: true } as FocusOptions);
+		if (!row || !hint) problems.push('no hint on a note in Trove');
+		else {
+			if (row.matches(':focus-visible') && !seen(hint)) problems.push('not shown on the highlighted row');
+			if (hint.textContent) problems.push('the hint is part of the row\'s text');
+			const before = workspace.getActiveFile()?.path;
+			hint.click();
+			await sleep(50);
+			if (!titles().includes('Open to the right')) problems.push(`a click showed ${titles().join('|')}`);
+			if (workspace.getActiveFile()?.path !== before || !ui()?.isOpen) problems.push('a click on the hint opened the row');
+		}
+		ui()?.close(true);
+		return problems.length === 0 || problems.join('; ');
+	});
+	await check('jetty: ← and Esc go back from a row\'s actions to that row, in the Jetty and in a pinned sidebar', async () => {
+		const problems: string[] = [];
+		const rows = (body: Element | null) => [...(body?.querySelectorAll<HTMLElement>('[data-jetty-item]') ?? [])];
+		const goBack = async (where: string, body: () => HTMLElement | null, key: string) => {
+			const all = rows(body());
+			// The last with actions: far from the first, where going back used to go.
+			const at = all.map((r) => r.dataset.jettyActions !== undefined).lastIndexOf(true);
+			if (at < 1) { problems.push(`${where}: no row to try`); return; }
+			all[at]!.focus();
+			const name = all[at]!.textContent, scroll = body()!.scrollTop;
+			press('ArrowRight');
+			await sleep(150);
+			if (!ui()?.isOpen || !document.querySelector('.jetty-results .jetty-option')) problems.push(`${where}: → showed no actions`);
+			press(key);
+			await sleep(200);
+			const now = document.activeElement as HTMLElement | null;
+			if (!now || rows(body()).indexOf(now) !== at || now.textContent !== name) problems.push(`${where}, ${key}: went back to "${now?.textContent?.slice(0, 40)}", not "${name}"`);
+			else if (Math.abs(body()!.scrollTop - scroll) > 1) problems.push(`${where}, ${key}: scrolled ${scroll} → ${body()!.scrollTop}`);
+		};
+		const tray = () => document.querySelector<HTMLElement>('.jetty .jetty-plank');
+		ui()?.open({ plank: 'core:trove' });
+		await sleep(200);
+		await goBack('Jetty', tray, 'ArrowLeft');
+		await goBack('Jetty', tray, 'Escape');
+		ui()?.close(true);
+		// Sidebars belong on a wider window.
+		if (isCompact()) return problems.length === 0 || problems.join('; ');
+		// Pinned beside the notes, with the Jetty closed: → opens it for the list, and going back closes it again.
+		const sidebars = (app as unknown as { jettySidebars?: { pin(id: string, side: 'left' | 'right'): void; unpin(id: string): void } }).jettySidebars!;
+		sidebars.pin('core:trove', 'right');
+		await sleep(150);
+		await goBack('sidebar', () => document.querySelector<HTMLElement>('.jetty-pinned-sidebar.mod-right .jetty-pinned-body'), 'ArrowLeft');
+		if (ui()?.isOpen) problems.push('the Jetty stayed open over the sidebar');
+		sidebars.unpin('core:trove');
+		await sleep(50);
+		return problems.length === 0 || problems.join('; ');
+	});
+	await check('jetty: a row\'s action that opens nothing leaves the Jetty open, on that row: two notes renamed in a row, one deleted', async () => {
+		const problems: string[] = [];
+		const on = () => (document.activeElement as HTMLElement | null)?.dataset.path ?? document.activeElement?.className ?? '';
+		const rowOf = (path: string) => document.querySelector<HTMLElement>(`.jetty .jetty-plank .jetty-tree [data-path="${path}"]`);
+		const act = async (title: string) => {
+			press('ArrowRight');
+			await sleep(50);
+			const at = titles().indexOf(title);
+			if (at < 0) { problems.push(`no ${title}: ${titles().join('|')}`); return; }
+			for (let i = 0; i < at; i++) press('ArrowDown');
+			press('Enter');
+			await sleep(120);
+		};
+		const rename = async (to: string) => {
+			await act('Rename…');
+			const input = document.querySelector<HTMLInputElement>('.modal input');
+			if (!input) { problems.push('no rename dialog'); return; }
+			input.value = to;
+			input.dispatchEvent(new Event('input'));
+			input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+			await sleep(400);
+		};
+		const was = workspace.getActiveFile(), wasLeaf = workspace.activeLeaf;
+		await vault.createFolder('Rename run').catch(() => undefined);
+		for (const n of ['A one', 'B two', 'C three']) await vault.create(`Rename run/${n}.md`, n).catch(() => undefined);
+		ui()?.open({ plank: 'core:trove' });
+		await sleep(200);
+		rowOf('Rename run')?.focus();
+		press('Enter');
+		await sleep(150);
+		rowOf('Rename run/A one.md')?.focus();
+		// To the end of the folder: the keyboard goes with the note, not to whatever took its place.
+		await rename('Z last');
+		if (!ui()?.isOpen) problems.push('renaming closed the Jetty');
+		if (on() !== 'Rename run/Z last.md') problems.push(`after the first rename the keyboard is on ${on()}`);
+		press('ArrowUp');
+		if (on() !== 'Rename run/C three.md') problems.push(`↑ went to ${on()}`);
+		await rename('C again');
+		if (on() !== 'Rename run/C again.md') problems.push(`after the second rename the keyboard is on ${on()}`);
+		// Esc in the dialog leaves the name, and goes back to the row too.
+		await act('Rename…');
+		press('Escape');
+		await sleep(100);
+		if (!ui()?.isOpen || on() !== 'Rename run/C again.md') problems.push(`Esc in the dialog: open=${ui()?.isOpen} on ${on()}`);
+		// A deleted note's place is taken by the next.
+		await act('Delete…');
+		document.querySelector<HTMLButtonElement>('.modal .modal-button-container button:last-child')?.click();
+		await sleep(400);
+		if (!ui()?.isOpen || on() !== 'Rename run/Z last.md') problems.push(`after deleting: open=${ui()?.isOpen} on ${on()}`);
+		// Dialogs opened from a row, left with Esc: an export, a new note.
+		for (const title of ['Export as Markdown or HTML…', 'New note here (N)']) {
+			const row = title.startsWith('New') ? 'Rename run' : 'Rename run/Z last.md';
+			rowOf(row)?.focus();
+			await act(title);
+			if (!document.querySelector('.modal')) problems.push(`${title}: no dialog`);
+			press('Escape');
+			await sleep(100);
+			if (!ui()?.isOpen || on() !== row) problems.push(`${title}, Esc: open=${ui()?.isOpen} on ${on()}`);
+		}
+		// A list opened from a row (the notes linking to it) goes back to the row, by Esc and by ←.
+		for (const key of ['Escape', 'ArrowLeft']) {
+			rowOf('Rename run/Z last.md')?.focus();
+			await act('Notes linking here');
+			if (document.querySelector('.jetty .jetty-plank:not([hidden])')) problems.push('Notes linking here: no list');
+			press(key);
+			await sleep(150);
+			if (!ui()?.isOpen || on() !== 'Rename run/Z last.md') problems.push(`${key} from a list: open=${ui()?.isOpen} on ${on()}`);
+		}
+		// Layout: closing a tab goes on to the next row, with the keyboard still in the Jetty.
+		if (!isCompact()) {
+			await workspace.getLeaf('tab').openFile(vault.getFileByPath('Welcome.md')!);
+			ui()?.open({ plank: 'core:layout' });
+			await sleep(150);
+			let count = 0;
+			const leaves = () => { count = 0; workspace.iterateRootLeaves(() => { count++; }); return count; };
+			const before = leaves();
+			[...document.querySelectorAll<HTMLElement>('.jetty .jetty-plank [data-jetty-key^="tab:"]')].at(-1)?.focus();
+			await act('Close');
+			await sleep(150);
+			if (leaves() !== before - 1) problems.push(`Close: ${before} tabs, then ${leaves()}`);
+			if (!ui()?.isOpen || !document.activeElement?.closest('.jetty .jetty-plank')) problems.push(`Close: open=${ui()?.isOpen} on ${on()}`);
+			ui()?.open({ plank: 'core:trove' });
+			await sleep(150);
+			rowOf('Rename run/Z last.md')?.focus();
+		}
+		// Opened beside the note, twice, from two rows: both open, and the keyboard stays on the row.
+		if (!isCompact()) {
+			await vault.create('Rename run/Y also.md', 'y').catch(() => undefined);
+			await sleep(400);
+			const before = rootLeaves();
+			for (const [path, title] of [['Rename run/Y also.md', 'Open to the right'], ['Rename run/Z last.md', 'Open in new tab']] as const) {
+				rowOf(path)?.focus();
+				await act(title);
+				await sleep(600);
+				if (!ui()?.isOpen || on() !== path) problems.push(`${title}: open=${ui()?.isOpen} on ${on()}`);
+			}
+			if (rootLeaves() !== before + 2) problems.push(`opened ${rootLeaves() - before} of 2`);
+		}
+		// Opening the note is leaving.
+		await act('Open');
+		await sleep(200);
+		if (ui()?.isOpen) problems.push('Open left the Jetty open');
+		// The note as it was, with the keyboard in it, for the checks after this.
+		if (wasLeaf) workspace.setActiveLeaf(wasLeaf, { focus: true });
+		if (was) await workspace.getLeaf(false).openFile(was);
+		const folder = vault.getFolderByPath('Rename run');
+		if (folder) await vault.trash(folder, true);
+		await sleep(80);
+		workspace.activeEditor?.editor?.focus();
+		return problems.length === 0 || problems.join('; ');
+	});
 	await check('jetty: → shows actions for a result; Esc goes back', async () => {
 		pressJettyKey();
 		await type('renamed');

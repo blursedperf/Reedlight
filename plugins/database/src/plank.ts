@@ -73,7 +73,7 @@ function render(host: PlankHost, state: PlankState, el: HTMLElement, ui: JettyPl
 				cls: 'jetty-folder',
 				label: `${p.key}: ${kind.name.toLowerCase()}, in ${p.count} ${p.count === 1 ? 'note' : 'notes'}. Enter shows its values`,
 				actions: () => [
-					{ title: open ? 'Hide its values' : 'Show its values', icon: open ? 'chevron-up' : 'chevron-down', run: () => toggle(pid) },
+					{ title: open ? 'Hide its values' : 'Show its values', icon: open ? 'chevron-up' : 'chevron-down', stay: true, run: () => toggle(pid) },
 					{ title: `New database grouped by ${p.key}`, icon: 'table', run: () => host.databaseFor(p.key) },
 				],
 			});

@@ -466,6 +466,22 @@ body:not(.is-compact) .jetty:not(.is-sidebar) > .jetty-tabs:not(.is-column) > .j
 .jetty-option-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .jetty-option-detail { flex: 0 1 auto; min-width: 0; font-size: var(--text-xs); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .jetty-option-hint { flex-shrink: 0; }
+/* "→ actions" on the highlighted row, or the one pointed at: after the row's text, not at the far edge. */
+.jetty-more-hint {
+	display: none; order: 1; flex-shrink: 0; align-items: center; gap: var(--space-1); margin-left: var(--space-1);
+	font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-muted); white-space: nowrap;
+}
+.jetty-more-hint::before {
+	content: "→"; padding: 0 var(--space-1); line-height: 1.5; color: var(--text-normal);
+	border: var(--border-width) solid var(--rs-border-strong); border-radius: var(--radius-s);
+	box-shadow: var(--key-foot, inset 0 -1px 0 var(--rs-line));
+}
+.jetty-more-hint::after { content: "actions"; }
+.jetty-more-hint:hover { color: var(--text-normal); }
+:is(.jetty-item:is(:hover, :focus-visible), .jetty-option:is(:hover, .is-selected)) > .jetty-more-hint { display: inline-flex; }
+/* In a narrow sidebar the key alone, to leave the name its room; on a touch screen a long press shows the actions. */
+.jetty.is-sidebar .jetty-more-hint::after, .jetty-pinned-sidebar .jetty-more-hint::after { display: none; }
+.is-touch .jetty-more-hint { display: none !important; }
 /* A command's keys follow its name and group, not the far edge of a wide window. */
 .jetty-option:has(> .jetty-option-hint) > .jetty-option-text { flex: 0 1 auto; }
 .jetty-option:has(> .jetty-option-hint) .jetty-option-detail { flex: 0 1 auto; }

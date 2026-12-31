@@ -875,7 +875,7 @@ export function registerCore(app: App): { reveal(): void } {
 	// Share… in every file menu (tabs, the Jetty's rows, a view's More options), where the system can share.
 	workspace.on('file-menu', (menu: Menu, file: TAbstractFile) => {
 		if (!canShare(app) || !(file instanceof TFile)) return;
-		menu.addItem((i) => i.setTitle('Share…').setIcon('share').onClick(() => { void shareFile(app, file.path); }));
+		menu.addItem((i) => i.setTitle('Share…').setIcon('share').setStay().onClick(() => { void shareFile(app, file.path); }));
 	});
 	const editorCmd = (id: string, name: string, key: string, before: string, after = before) => add({
 		id, name, section: 'Edit', context: 'editor', hotkeys: [{ modifiers: ['Mod'], key }], editorCallback: () => wrapSelection(app, before, after),

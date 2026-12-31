@@ -4,6 +4,7 @@ import {
 	Menu, Notice, Platform, TFile, groupResults, isPluginPrefix, mergeResults, parsePrefix, pointerMoved, setIcon,
 } from '@ragstone/api';
 import { noteActions } from './actions';
+import { actionsHint, opensBeside } from './planks/common';
 import type { ActionItem, Jetty } from './jetty';
 import { appendMarked, renderTree, revealInList } from './render';
 import { syncScrollFades } from './sizing';
@@ -237,14 +238,22 @@ export class JettyResults {
 		if (prev && prev !== next) {
 			prev.removeClass('is-selected');
 			prev.setAttribute('aria-selected', 'false');
+			prev.querySelector('.jetty-more-hint')?.remove();
 		}
 		if (next && this.jetty.resultsEl.contains(next)) {
 			next.addClass('is-selected');
 			next.setAttribute('aria-selected', 'true');
+			if (!next.querySelector('.jetty-more-hint') && this.offersActions(this.items[this.selected])) actionsHint(next, () => { this.showActions(); });
 			if (scroll) revealInList(this.jetty.resultsEl, next);
 		}
 		this.jetty.inputEl.setAttribute('aria-activedescendant', `jetty-opt-${this.selected}`);
 		this.jetty.resultsEl.setAttribute('aria-activedescendant', `jetty-opt-${this.selected}`);
+	}
+
+	/** Whether a result says it has actions. A command's are only ways to run it, so it doesn't. */
+	private offersActions(r: SearchResult | undefined): boolean {
+		if (!r || this.actions || r.type === 'Commands' || r.id.startsWith('jetty:more:')) return false;
+		return !!(r.open || r.file || r.insert) || this.jetty.app.jetty.actionsFor(r).length > 0;
 	}
 
 	whereFor(e: KeyboardEvent | MouseEvent): Where {
@@ -259,6 +268,7 @@ export class JettyResults {
 		if (this.actions) {
 			const a = this.actions[this.selected];
 			if (!a) return;
+			if (a.stay) { void this.stayAnd(a); return; }
 			this.jetty.close();
 			void Promise.resolve(a.run()).catch((e: unknown) => new Notice(e instanceof Error ? e.message : String(e)));
 			return;
@@ -273,6 +283,8 @@ export class JettyResults {
 			return;
 		}
 		if (!r.open) return;
+		// Beside this note, or below: the list stays for the next.
+		if (r.file && opensBeside(where)) { void this.jetty.keepingRow(() => r.open!(where)).catch((e: unknown) => new Notice(e instanceof Error ? e.message : String(e))); return; }
 		if (!this.jetty.custom?.stay) this.jetty.close();
 		void Promise.resolve(r.open(where)).catch((e: unknown) => new Notice(e instanceof Error ? e.message : String(e)));
 	}
@@ -319,14 +331,14 @@ export class JettyResults {
 		const list: ActionItem[] = [];
 		if (r.open) {
 			list.push({ title: 'Open', icon: 'arrow-right', run: () => r.open!('current') });
-			list.push({ title: 'Open to the right', icon: 'separator-vertical', run: () => r.open!('right') });
-			list.push({ title: 'Open below', icon: 'separator-horizontal', run: () => r.open!('below') });
+			list.push({ title: 'Open to the right', icon: 'separator-vertical', stay: !!r.file && opensBeside('right'), run: () => r.open!('right') });
+			list.push({ title: 'Open below', icon: 'separator-horizontal', stay: !!r.file && opensBeside('below'), run: () => r.open!('below') });
 		}
 		// A note: everything that can be done to it (file commands, links, plugins' file actions).
 		if (r.file instanceof TFile) list.push(...noteActions(this.jetty.app, this.jetty, r.file).filter((a) => !/^Open( to the right| below)?$/.test(a.title)));
 		const targetCm = this.jetty.targetEditor;
 		if (r.insert?.()) list.push({ title: 'Insert as a link', icon: 'link', run: () => { const cm = targetCm?.dom.isConnected ? targetCm : this.jetty.targetEditor; const t = r.insert!(); if (cm && t) { cm.dispatch(cm.state.replaceSelection(t)); cm.focus(); } } });
-		for (const a of this.jetty.app.jetty.actionsFor(r)) list.push({ title: a.title, icon: a.icon, run: () => a.run(r) });
+		for (const a of this.jetty.app.jetty.actionsFor(r)) list.push({ title: a.title, icon: a.icon, stay: a.stay, run: () => a.run(r) });
 		return list;
 	}
 
@@ -347,7 +359,13 @@ export class JettyResults {
 		this.jetty.liveEl.setText(`${title}: ${list.length} actions`);
 	}
 
-	leaveActions(): void {
+	/** Run an action that stays: back to its row first, so a dialog it opens gives the keyboard back to that row. */
+	private async stayAnd(a: ActionItem): Promise<void> {
+		await this.leaveActions();
+		try { await this.jetty.keepingRow(() => a.run()); } catch (e) { new Notice(e instanceof Error ? e.message : String(e)); }
+	}
+
+	async leaveActions(): Promise<void> {
 		const of = this.actionsOf;
 		const prevQuery = this.savedQuery;
 		this.actions = null;
@@ -356,9 +374,10 @@ export class JettyResults {
 		this.actionsOf = null;
 		if (prevQuery !== null) this.jetty.inputEl.value = prevQuery;
 		if (of?.id === 'jetty:plank') {
-			void this.update().then(() => this.jetty.focusZone('plank'));
+			await this.jetty.leaveActionList();
 			return;
 		}
-		void this.update().then(() => this.select(Math.max(0, this.items.findIndex((r) => r.id === of?.id && r.type === of?.type))));
+		await this.update();
+		this.select(Math.max(0, this.items.findIndex((r) => r.id === of?.id && r.type === of?.type)));
 	}
 }

@@ -324,6 +324,7 @@ export class MenuItem {
 	private handler: ((evt: MouseEvent | KeyboardEvent) => unknown) | null = null;
 	section = '';
 	disabled = false;
+	stay = false;
 
 	constructor(private menu: Menu) {
 		this.dom = createDiv({ cls: 'menu-item', attr: { role: 'menuitem', tabindex: '-1' } });
@@ -352,6 +353,8 @@ export class MenuItem {
 		return this;
 	}
 	setWarning(warning: boolean): this { this.dom.toggleClass('is-warning', warning); return this; }
+	/** In a file's menu: chosen from the Jetty, it leaves the Jetty open at the file's row (an export). Not for one that opens something. */
+	setStay(stay = true): this { this.stay = stay; return this; }
 	/** The key that does the same, shown as a keycap at the item's right (a Hotkey, or a string such as "Mod+Z"); null for none. */
 	setHotkey(keys: KeyLike | null): this {
 		this.dom.querySelector('.menu-item-hotkey')?.remove();
@@ -415,11 +418,12 @@ export class Menu extends Component {
 	}
 
 	/** The items added so far (for offering a menu's actions elsewhere, such as in the Jetty). */
-	listItems(): { title: string; icon: string | null; warning: boolean; run(): void }[] {
+	listItems(): { title: string; icon: string | null; warning: boolean; stay: boolean; run(): void }[] {
 		return this._items.filter((i): i is MenuItem => i !== 'separator' && !i.disabled).map((i) => ({
 			title: i.dom.querySelector('.menu-item-title')?.textContent ?? '',
 			icon: (i.dom.querySelector('.menu-item-icon') as HTMLElement | null)?.dataset.icon ?? null,
 			warning: i.dom.classList.contains('is-warning'),
+			stay: i.stay,
 			run: () => i.dom.click(),
 		}));
 	}

@@ -21,9 +21,10 @@ import { applyHeight, applySidebarWidth, resize, resizeKeys, startResize, syncSc
 import { empty, row, section } from './planks/common';
 import { type JettyDock, parseJettyDock } from './sidebars-model';
 import { revealInList } from './render';
-import { findPlankFocus } from './plank-keys';
+import { type PlankPlace, findPlankFocus, noteMoved, savePlankFocus } from './plank-keys';
 
-export interface ActionItem { title: string; icon?: string; run: () => unknown }
+/** `stay`: the Jetty stays open and the keyboard goes back to the row (JettyAction). */
+export interface ActionItem { title: string; icon?: string; stay?: boolean; run: () => unknown }
 
 /** How long the Jetty takes to roll up (jetty.css, .is-closing). */
 const BLIND_UP_MS = 260;
@@ -165,6 +166,8 @@ export class Jetty {
 		document.addEventListener('mousedown', this.onOutsideMouseDown, true);
 		this.detach.push(() => document.removeEventListener('mousedown', this.onOutsideMouseDown, true));
 		this.results.describePrefixes();
+		const moves = app.vault.on('rename', (f, old: string) => noteMoved(old, f.path));
+		this.detach.push(() => app.vault.offref(moves));
 		const ref = app.jetty.on('changed', () => {
 			this.results.describePrefixes();
 			if (this.opened) {
@@ -299,7 +302,8 @@ export class Jetty {
 
 	/** Close (peek, or `hide`), or in pinned/sidebar mode give the keyboard back to the editor while staying open. */
 	close(hide = this.mode === 'peek' && !this.isSidebar): void {
-		if (!this.opened) return;
+		// What a row runs closes the Jetty itself; not when the row is to be gone back to.
+		if (!this.opened || this.holding) return;
 		if (hide) {
 			this.opened = false;
 			this.shownPlank?.hide?.();
@@ -326,6 +330,7 @@ export class Jetty {
 			return;
 		}
 		this.app.jettyOpen = inside;
+		if (this.holding) return;
 		if (inside || !this.opened || this.mode !== 'peek' || this.isSidebar) return;
 		// Peek keeps the keyboard until dismissed: moving focus elsewhere (into the note, say) dismisses it.
 		// A dialog or menu opened from it (a confirmation) is not leaving.
@@ -334,6 +339,7 @@ export class Jetty {
 	}
 
 	private dismissPeek(): void {
+		this.letGo();
 		this.opened = false;
 		this.shownPlank?.hide?.();
 		this.shownPlank = null;
@@ -471,6 +477,7 @@ export class Jetty {
 		const prevQuery = keep ? this.inputEl.value : '';
 		const prevSelected = keep ? this.results.selected : 0;
 		const prevScroll = keep ? this.resultsEl.scrollTop : 0;
+		if (!keep) this.actionsFrom = this.rowNow();
 		if (!this.opened) this.open();
 		this.custom = { title, items, onBack: opts.onBack, stay: opts.stay };
 		this.results.actions = null;
@@ -486,9 +493,58 @@ export class Jetty {
 		focusZone(this, 'input');
 	}
 
-	/** Show a list of actions (for a plank item); Esc or ← returns to the plank. */
+	/** The row a list of actions was opened from, to go back to: its plank (here or in a pinned sidebar), place and scroll. */
+	private actionsFrom: { body: HTMLElement; at: PlankPlace; scroll: number; opened: boolean } | null = null;
+
+	/** The plank row with the keyboard, here or in a pinned sidebar. */
+	private rowNow(): Jetty['actionsFrom'] {
+		const body = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('.jetty-plank');
+		const at = body ? savePlankFocus(body) : null;
+		return body && at ? { body, at, scroll: body.scrollTop, opened: !this.opened } : null;
+	}
+
+	/** Whether the list shown was opened from a row to go back to. */
+	get hasRowToReturnTo(): boolean { return !!this.actionsFrom; }
+
+	/** While something it ran may move the keyboard into the notes, which would otherwise close it. A key ends it. */
+	private holding: object | null = null;
+	letGo(): void { this.holding = null; }
+
+	/**
+	 * Run something with the Jetty staying open, and the keyboard brought back to where it is now: the row (or the
+	 * search) it was run from. A note opened beside this one takes the keyboard in steps, so it is watched for a
+	 * moment; a dialog keeps it, and gives it back itself. Closing the Jetty then goes to what was opened.
+	 */
+	async keepingRow(run: () => unknown): Promise<void> {
+		const from = this.rowNow(), el = document.activeElement as HTMLElement | null;
+		const home = from?.body ?? this.el;
+		const mine = this.holding = {};
+		try {
+			await run();
+			let until = performance.now() + 500;
+			while (this.holding === mine && performance.now() < until) {
+				if (topModal() || document.querySelector('.menu')) break;
+				if (!home.contains(document.activeElement) && !this.el.contains(document.activeElement)) {
+					if (this.opened) this.focusMemory.saveFocus();
+					const row = from ? findPlankFocus(from.body, from.at) : null;
+					(row ?? (el?.isConnected ? el : this.inputEl)).focus({ preventScroll: true, focusVisible: true } as FocusOptions);
+					if (from && row) { from.body.scrollTop = from.scroll; revealInList(from.body, row); }
+					until = performance.now() + 200;
+				}
+				await new Promise((r) => window.setTimeout(r, 16));
+			}
+		} finally {
+			window.setTimeout(() => { if (this.holding === mine) this.holding = null; }, 0);
+		}
+	}
+
+	/** Show a list of actions (for a plank item); Esc or ← returns to the item. */
 	showActionList(title: string, actions: ActionItem[]): void {
 		if (!actions.length) return;
+		// A list opened from another list goes back to the row the first came from.
+		if (!this.opened || !this.results.actions) this.actionsFrom = this.rowNow();
+		// From a pinned sidebar, with the Jetty closed.
+		if (!this.opened) this.open();
 		this.results.savedQuery = this.inputEl.value;
 		this.inputEl.value = '';
 		this.results.allActions = actions;
@@ -496,6 +552,19 @@ export class Jetty {
 		this.results.actionsOf = { id: 'jetty:plank', type: '', title };
 		this.results.renderActions();
 		focusZone(this, 'input');
+	}
+
+	/** Back from a list to the row it was opened from, where it was. */
+	async leaveActionList(): Promise<void> {
+		const from = this.actionsFrom;
+		this.actionsFrom = null;
+		if (from?.opened) this.close();
+		else await this.results.update();
+		const row = from ? findPlankFocus(from.body, from.at) : null;
+		if (!from || !row) { if (this.opened) focusZone(this, 'plank'); return; }
+		from.body.scrollTop = from.scroll;
+		row.focus({ preventScroll: true, focusVisible: true } as FocusOptions);
+		revealInList(from.body, row);
 	}
 
 	renderPlank(): Promise<void> {
@@ -536,7 +605,7 @@ export class Jetty {
 		const rows = () => Array.from(this.plankEl.querySelectorAll<HTMLElement>('[data-jetty-item]'));
 		const now = rows().indexOf(document.activeElement as HTMLElement);
 		// An item with a key (data-jetty-key) is found again by it, wherever it is drawn.
-		const key = now >= 0 ? (document.activeElement as HTMLElement).dataset.jettyKey : undefined;
+		const { key, path } = now >= 0 ? savePlankFocus(this.plankEl)! : { key: undefined, path: undefined };
 		// Focus may have dropped to the page (a confirmation closed, its row deleted): use the last row it was on.
 		const dropped = !this.el.contains(document.activeElement) && (document.activeElement === document.body || !document.activeElement) && this.lastPlankRow >= 0;
 		const at = focusIndex ?? (now >= 0 ? now : dropped ? this.lastPlankRow : -1);
@@ -549,7 +618,7 @@ export class Jetty {
 		this.plankEl.scrollTop = scroll;
 		const list = rows();
 		if ((wasPlank || focusIndex !== undefined) && list.length) {
-			const row = (focusIndex === undefined ? findPlankFocus(this.plankEl, { key, index: at }) : null) ?? list[Math.max(0, Math.min(list.length - 1, at))]!;
+			const row = (focusIndex === undefined ? findPlankFocus(this.plankEl, { key, path, index: at }) : null) ?? list[Math.max(0, Math.min(list.length - 1, at))]!;
 			row.focus({ preventScroll: true, focusVisible: now >= 0 ? shown : true } as FocusOptions);
 			revealInList(this.plankEl, row);
 		}

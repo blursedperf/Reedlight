@@ -52,8 +52,8 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 	parent.addClass('jetty-tree');
 	/** New note in `folder`: the name first (the same dialog as Ctrl+N, with the place chosen). */
 	const newNote = (folder: TFolder) => {
-		jetty.close();
-		new NewNoteModal(app, folder, notePlaces(app, archiveRoot(app))).open();
+		// The Jetty stays under the dialog, for Cancel to go back to; making the note opens it.
+		new NewNoteModal(app, folder, notePlaces(app, archiveRoot(app)), { onSubmit: () => jetty.close() }).open();
 	};
 	/** New folder in `folder`: the name first; shown, opened, in the tree afterwards. */
 	const newFolder = (folder: TFolder) => {
@@ -112,7 +112,7 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 	}
 	const cmd = (id: string, title: string, args: Record<string, unknown>): ActionItem | null => {
 		const c = app.commands.findCommand(id);
-		return c && app.commands.isAvailable(c, args) ? { title, icon: c.icon, run: () => app.commands.executeCommand(c, args) } : null;
+		return c && app.commands.isAvailable(c, args) ? { title, icon: c.icon, stay: true, run: () => app.commands.executeCommand(c, args) } : null;
 	};
 	const common = (f: TFile | TFolder) => [
 		cmd('app:rename-file', 'Rename…', { file: f }), cmd('app:move-file', 'Move to…', { file: f }), cmd('app:delete-file', 'Delete…', { file: f }),
@@ -127,8 +127,8 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 			const r = row(into, jetty, f.name, () => { if (expanded) open.delete(f.path); else open.add(f.path); void jetty.refreshPlank(); }, {
 				icon: expanded ? 'folder-open-solid' : 'folder-solid', level, cls: 'jetty-folder', badge: `${app.lock.isFolderLocked(f) ? 'locked · ' : ''}${countFiles(f)}`,
 				actions: () => [
-					{ title: 'New note here (N)', icon: 'square-pen', run: () => newNote(f) },
-					{ title: 'New folder here (F)', icon: 'folder-plus', run: () => newFolder(f) },
+					{ title: 'New note here (N)', icon: 'square-pen', stay: true, run: () => newNote(f) },
+					{ title: 'New folder here (F)', icon: 'folder-plus', stay: true, run: () => newFolder(f) },
 					...[cmd('app:lock-folder', 'Lock folder', { folder: f }), cmd('app:remove-folder-lock', 'Remove folder lock', { folder: f })].filter((a): a is ActionItem => !!a),
 					...common(f),
 				],
@@ -171,8 +171,8 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 	const top = row(parent, jetty, root.isRoot() ? app.vault.getName() : root.name, () => { if (shown) open.add(ROOT_SHUT); else open.delete(ROOT_SHUT); void jetty.refreshPlank(); }, {
 		icon: shown ? 'folder-open-solid' : 'folder-solid', cls: 'jetty-folder jetty-tree-root',
 		actions: () => [
-			{ title: 'New note here (N)', icon: 'square-pen', run: () => newNote(root) },
-			{ title: 'New folder here (F)', icon: 'folder-plus', run: () => newFolder(root) },
+			{ title: 'New note here (N)', icon: 'square-pen', stay: true, run: () => newNote(root) },
+			{ title: 'New folder here (F)', icon: 'folder-plus', stay: true, run: () => newFolder(root) },
 		],
 	});
 	top.setAttribute('aria-expanded', String(shown));
@@ -229,15 +229,15 @@ export function trovePlank(app: App, jetty: Jetty): JettyPlank {
 				const versions = section(el, 'Versions from other devices', conflicts.list.length);
 				for (const c of conflicts.list) {
 					const name = app.vault.getFileByPath(c.path)?.basename ?? c.path;
-					const compare = () => { jetty.close(); new CompareModal(app, conflicts, c).open(); };
+					const compare = () => { new CompareModal(app, conflicts, c).open(); };
 					const keep = (k: 'mine' | 'theirs' | 'both') => () => conflicts.resolve(c, k).catch((e: unknown) => new Notice(`Could not settle it: ${e instanceof Error ? e.message : String(e)}`));
 					row(versions, jetty, name, compare, {
 						icon: 'merge', detail: `From ${c.from} · ${savedWhen(c.mtime)} · compare and choose`,
 						actions: () => [
-							{ title: 'Compare…', icon: 'columns-3', run: compare },
-							{ title: 'Keep this device\'s', icon: 'check', run: keep('mine') },
-							{ title: `Keep ${c.from}'s`, icon: 'arrow-left-right', run: keep('theirs') },
-							{ title: 'Keep both', icon: 'copy', run: keep('both') },
+							{ title: 'Compare…', icon: 'columns-3', stay: true, run: compare },
+							{ title: 'Keep this device\'s', icon: 'check', stay: true, run: keep('mine') },
+							{ title: `Keep ${c.from}'s`, icon: 'arrow-left-right', stay: true, run: keep('theirs') },
+							{ title: 'Keep both', icon: 'copy', stay: true, run: keep('both') },
 						],
 					});
 				}

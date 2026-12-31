@@ -22,6 +22,22 @@ export interface RowOptions {
 	tip?: string | null;
 }
 
+/**
+ * "→ actions" on a row, shown while the row is highlighted or pointed at; a click shows them, as → does. Its words are
+ * drawn by the styles, so they are never part of the row's own text.
+ */
+export function actionsHint(parent: HTMLElement, show: () => void): HTMLElement {
+	const el = parent.createSpan({ cls: 'jetty-more-hint', attr: { 'aria-hidden': 'true' } });
+	el.title = 'Show its actions (→)';
+	el.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); show(); });
+	return el;
+}
+
+/** Whether opening something there leaves the Jetty open for the next. Not on a phone, where the Jetty would cover it. */
+export function opensBeside(where: Where): boolean {
+	return (where === 'right' || where === 'below') && !document.body.hasClass('is-compact');
+}
+
 /** A row: arrows move between rows, Enter (and Mod/Alt/Shift+Enter) or a click runs it, → its actions. */
 export function row(parent: HTMLElement, jetty: Jetty, title: string, run: (where: Where) => unknown, o: RowOptions = {}): HTMLElement {
 	const el = parent.createEl('button', { cls: `jetty-item${o.cls ? ` ${o.cls}` : ''}`, attr: { type: 'button', 'data-jetty-item': '' } });
@@ -38,19 +54,20 @@ export function row(parent: HTMLElement, jetty: Jetty, title: string, run: (wher
 	if (o.italic) t.addClass('is-italic');
 	if (o.detail) text.createSpan({ cls: 'jetty-option-detail', text: o.detail });
 	if (o.badge) el.createSpan({ cls: 'jetty-badge', text: o.badge });
+	const go = (where: Where) => { if (opensBeside(where)) void jetty.keepingRow(() => run(where)); else run(where); };
 	el.addEventListener('click', (e) => {
 		const where: Where = e.shiftKey ? 'insert' : (Platform.isMacOS ? e.metaKey : e.ctrlKey) ? 'right' : e.altKey ? 'below' : 'current';
-		run(where);
+		go(where);
 	});
-	el.addEventListener('jetty-choose', (e) => run((e as CustomEvent<Where>).detail));
+	el.addEventListener('jetty-choose', (e) => go((e as CustomEvent<Where>).detail));
 	// Right-click: the row's actions as a menu; a file's row (data-path) offers opening it first.
 	el.addEventListener('contextmenu', (e) => {
 		const items: ActionItem[] = [];
 		const file = el.dataset.path ? jetty.app.vault.getFileByPath(el.dataset.path) : null;
 		if (file) {
 			items.push({ title: 'Open', icon: 'arrow-right', run: () => run('current') });
-			items.push({ title: 'Open to the right', icon: 'separator-vertical', run: () => run('right') });
-			items.push({ title: 'Open below', icon: 'separator-horizontal', run: () => run('below') });
+			items.push({ title: 'Open to the right', icon: 'separator-vertical', run: () => go('right') });
+			items.push({ title: 'Open below', icon: 'separator-horizontal', run: () => go('below') });
 		}
 		const more = o.actions?.() ?? [];
 		items.push(...more.filter((a) => !(file && /^Open( to the right| below)?$/.test(a.title))));
@@ -60,7 +77,10 @@ export function row(parent: HTMLElement, jetty: Jetty, title: string, run: (wher
 	if (o.actions) {
 		el.dataset.jettyActions = '';
 		el.setAttribute('aria-description', o.tip ? `${o.tip}. More actions: right arrow` : 'More actions: right arrow');
-		el.addEventListener('jetty-actions', () => jetty.showActionList(title, o.actions!()));
+		const show = () => jetty.showActionList(title, o.actions!());
+		el.addEventListener('jetty-actions', show);
+		// On the row first: going back returns to what had the keyboard.
+		actionsHint(el, () => { el.focus({ preventScroll: true }); show(); });
 	}
 	return el;
 }

@@ -154,7 +154,7 @@ export class NewNoteModal extends Modal {
 	/** The template file chosen, a built-in scaffold id, or empty for a blank note. */
 	private templateChoice: string;
 	/** `template`: a template note, or the key of a template (a note's path, or a plugin template's id). */
-	constructor(app: App, private folder: TFolder, private places: TFolder[], private from?: { title?: string; content?: (title: string) => string | Promise<string>; template?: TFile | string } & NewNoteOptions) {
+	constructor(app: App, private folder: TFolder, private places: TFolder[], private from?: { /** Before the note is made and opened. */ onSubmit?: () => void; title?: string; content?: (title: string) => string | Promise<string>; template?: TFile | string } & NewNoteOptions) {
 		super(app);
 		this.setTitle(from?.title ?? 'New note');
 		this.templateChoice = typeof from?.template === 'string' ? from.template : from?.template?.path ?? '';
@@ -175,6 +175,7 @@ export class NewNoteModal extends Modal {
 			if (!clean) return;
 			if (/[\\/:]/.test(clean)) { new Notice('A name cannot contain / \\ or :'); return; }
 			this.close();
+			this.from?.onSubmit?.();
 			const make = content();
 			const props = this.from?.properties;
 			const fill = props && Object.keys(props).length ? async (title: string) => withProperties(make ? await make(title) : '', props) : make;

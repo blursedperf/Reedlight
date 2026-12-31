@@ -104,7 +104,7 @@ export default class Aglc4Plugin extends Plugin {
 		this.registerEvent(this.app.workspace.on('editor-menu', (menu: Menu, _editor: unknown, view: { file?: TFile | null }) => {
 			const file = view?.file ?? null;
 			if (!this.isMarkdown(file) || !this.enabledFor(file)) return;
-			menu.addItem((item) => item.setTitle('Export to PDF with AGLC4 footnotes').setIcon('file-down').onClick(() => { void exportFile(this, file, 'pdf'); }));
+			menu.addItem((item) => item.setTitle('Export to PDF with AGLC4 footnotes').setIcon('file-down').setStay().onClick(() => { void exportFile(this, file, 'pdf'); }));
 		}));
 		this.registerEvent(this.app.workspace.on('file-menu', (menu: Menu, file: TAbstractFile) => {
 			if (file instanceof TFile && file.extension === 'docx') {
@@ -117,9 +117,9 @@ export default class Aglc4Plugin extends Plugin {
 			menu.addItem((item) => item.setTitle('Version history').setIcon('history').onClick(() => { void openHistory(this, file); }));
 			// The exports are for notes AGLC4 is on for; there its PDF export stands in for Ragstone's own.
 			if (!this.enabledFor(file)) return;
-			menu.addItem((item) => item.setTitle('Export to Word with AGLC4 footnotes').setIcon('file-output').onClick(() => { void exportFile(this, file, 'docx'); }));
-			menu.addItem((item) => item.setTitle('Export to HTML with AGLC4 footnotes').setIcon('file-code').onClick(() => { void exportFile(this, file, 'html'); }));
-			menu.addItem((item) => item.setTitle('Export to PDF with AGLC4 footnotes').setIcon('file-down').onClick(() => { void exportFile(this, file, 'pdf'); }));
+			menu.addItem((item) => item.setTitle('Export to Word with AGLC4 footnotes').setIcon('file-output').setStay().onClick(() => { void exportFile(this, file, 'docx'); }));
+			menu.addItem((item) => item.setTitle('Export to HTML with AGLC4 footnotes').setIcon('file-code').setStay().onClick(() => { void exportFile(this, file, 'html'); }));
+			menu.addItem((item) => item.setTitle('Export to PDF with AGLC4 footnotes').setIcon('file-down').setStay().onClick(() => { void exportFile(this, file, 'pdf'); }));
 		}));
 		this.registerEvent(this.app.vault.on('delete', (file) => { if (this.prompts.customSets.delete(file.path)) this.refreshEditors(); }));
 		this.registerEvent(this.app.vault.on('rename', (file, old) => {

@@ -79,6 +79,6 @@ export function registerExportNote(app: App, add: (c: Parameters<App['commands']
 	});
 	app.workspace.on('file-menu', (menu: Menu, file: TAbstractFile) => {
 		if (!isNote(file) || app.isLocked(file)) return;
-		menu.addItem((i) => i.setTitle('Export as Markdown or HTML…').setIcon('file-output').onClick(() => new ExportModal(app, file).open()));
+		menu.addItem((i) => i.setTitle('Export as Markdown or HTML…').setIcon('file-output').setStay().onClick(() => new ExportModal(app, file).open()));
 	});
 }

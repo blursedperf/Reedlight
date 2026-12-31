@@ -77,7 +77,11 @@ citations, authorities are included. Each group shows its best few results. Choo
 
 ## Actions
 
-Press **→** on a result or row, or right-click it, to see what you can do with it. Press **←** or **Esc** to go back.
+The highlighted row shows **→ actions** when there is more you can do with it. Press **→**, click **→ actions** or
+right-click the row to see the list. Press **←** or **Esc** to go back to
+the row. Renaming, moving, deleting, exporting and other changes also bring you back to it, with the Jetty
+still open. So does opening a note to the right, below or in a new tab, so you can open several. **Enter** opens the note and
+closes the Jetty.
 
 - **A note**: open it to the right or below, pin, rename, move, copy, archive, lock or delete it. You can also see the notes
   that link to it, and places that mention it without a link. Press **→** on a mention to turn it into a link. Plugins add

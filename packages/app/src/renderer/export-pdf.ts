@@ -186,7 +186,7 @@ export function registerExportPdf(app: App, add: (c: Parameters<App['commands'][
 	});
 	app.workspace.on('file-menu', (menu: Menu, file: TAbstractFile) => {
 		if (!isNote(file) || !app.host.app.printToPdf || pdfExportClaimed(file)) return;
-		menu.addItem((i) => i.setTitle('Export to PDF').setIcon('file-down').onClick(() => { void exportNoteToPdf(app, file); }));
+		menu.addItem((i) => i.setTitle('Export to PDF').setIcon('file-down').setStay().onClick(() => { void exportNoteToPdf(app, file); }));
 	});
 	app.workspace.on('editor-menu', (menu: Menu, _editor: unknown, view: { file?: TFile | null }) => {
 		const file = view?.file;

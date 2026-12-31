@@ -247,15 +247,15 @@ export default class BluebookPlugin extends Plugin {
 		this.registerEvent(this.app.workspace.on('editor-menu', (menu, _editor, view) => {
 			const file = view?.file ?? null;
 			if (!file || !this.enabledFor(file)) return;
-			menu.addItem((item) => item.setTitle('Export to PDF with Bluebook footnotes').setIcon('file-down').onClick(() => { void this.exportNotePdf(file); }));
+			menu.addItem((item) => item.setTitle('Export to PDF with Bluebook footnotes').setIcon('file-down').setStay().onClick(() => { void this.exportNotePdf(file); }));
 		}));
 		this.registerEvent(this.app.workspace.on('file-menu', (menu, file) => {
 			if (!(file instanceof TFile)) return;
 			if (file.extension === 'md') {
 				if (!this.enabledFor(file)) return;
-				menu.addItem((item) => item.setTitle('Export to Word with Bluebook footnotes').setIcon('file-output').onClick(() => { void this.exportNoteDocx(file); }));
-				menu.addItem((item) => item.setTitle('Export to HTML with Bluebook footnotes').setIcon('file-code').onClick(() => { void this.exportNoteHtml(file); }));
-				menu.addItem((item) => item.setTitle('Export to PDF with Bluebook footnotes').setIcon('file-down').onClick(() => { void this.exportNotePdf(file); }));
+				menu.addItem((item) => item.setTitle('Export to Word with Bluebook footnotes').setIcon('file-output').setStay().onClick(() => { void this.exportNoteDocx(file); }));
+				menu.addItem((item) => item.setTitle('Export to HTML with Bluebook footnotes').setIcon('file-code').setStay().onClick(() => { void this.exportNoteHtml(file); }));
+				menu.addItem((item) => item.setTitle('Export to PDF with Bluebook footnotes').setIcon('file-down').setStay().onClick(() => { void this.exportNotePdf(file); }));
 			} else if (file.extension === 'docx') {
 				menu.addItem((item) => item.setTitle('Import as note with Bluebook footnotes').setIcon('file-up').onClick(() => { void this.importDocxFile(file); }));
 			}

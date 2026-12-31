@@ -52,7 +52,6 @@ function render(plugin: PomodoroFlashcardsPlugin, el: HTMLElement, ui: JettyPlan
 	});
 	ui.row(bar, "Skip", () => { plugin.pomodoro.skipPhase(); void ui.refresh(); }, { cls: "jetty-chip", icon: "skip-forward", label: "Skip to the next phase" });
 	ui.row(bar, "+ New card", () => {
-		ui.close();
 		new CreateFlashcardModal(plugin.app, plugin, { onCardCreated: () => plugin.refreshStudyViews() }).open();
 	}, { cls: "jetty-chip" });
 

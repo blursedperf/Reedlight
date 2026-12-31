@@ -65,21 +65,21 @@ function render(plugin: TasksPlugin, state: PlankState, el: HTMLElement, ui: Jet
 		b.setAttribute("aria-pressed", String(state.status === value));
 	}
 	ui.row(bar, `Sort: ${SORT_OPTIONS[state.sort]}`, () => ui.showActions("Sort tasks by", (Object.keys(SORT_OPTIONS) as SortMode[]).map((k) => ({
-		title: SORT_OPTIONS[k], icon: k === state.sort ? "check" : undefined, run: () => { state.sort = k; redraw(); },
+		title: SORT_OPTIONS[k], icon: k === state.sort ? "check" : undefined, stay: true, run: () => { state.sort = k; redraw(); },
 	}))), { cls: "jetty-chip" });
 	ui.row(bar, `Group: ${GROUP_OPTIONS[state.group]}`, () => ui.showActions("Group tasks by", (Object.keys(GROUP_OPTIONS) as GroupMode[]).map((k) => ({
-		title: GROUP_OPTIONS[k], icon: k === state.group ? "check" : undefined, run: () => { state.group = k; state.expanded.clear(); redraw(); },
+		title: GROUP_OPTIONS[k], icon: k === state.group ? "check" : undefined, stay: true, run: () => { state.group = k; state.expanded.clear(); redraw(); },
 	}))), { cls: "jetty-chip" });
 	const all = plugin.index.isReady ? plugin.index.all() : [];
 	const folders = [...new Set(all.map((t) => (t.path.includes("/") ? t.path.slice(0, t.path.indexOf("/")) : "")).filter(Boolean))].sort();
 	if (folders.length) {
 		if (state.folder && !folders.includes(state.folder)) state.folder = "";
 		ui.row(bar, `Folder: ${state.folder || "All"}`, () => ui.showActions("Filter tasks by folder", [
-			{ title: "All folders", icon: !state.folder ? "check" : undefined, run: () => { state.folder = ""; state.expanded.clear(); redraw(); } },
-			...folders.map((f) => ({ title: f, icon: state.folder === f ? "check" : undefined, run: () => { state.folder = f; state.expanded.clear(); redraw(); } })),
+			{ title: "All folders", icon: !state.folder ? "check" : undefined, stay: true, run: () => { state.folder = ""; state.expanded.clear(); redraw(); } },
+			...folders.map((f) => ({ title: f, icon: state.folder === f ? "check" : undefined, stay: true, run: () => { state.folder = f; state.expanded.clear(); redraw(); } })),
 		]), { cls: `jetty-chip${state.folder ? " is-active" : ""}` });
 	}
-	ui.row(bar, "+ Add task", () => { ui.close(); plugin.openAddTask(); }, { cls: "jetty-chip" });
+	ui.row(bar, "+ Add task", () => plugin.openAddTask(), { cls: "jetty-chip" });
 
 	if (!plugin.index.isReady) { ui.empty(el, "Collecting tasks…"); return; }
 	const scoped = state.folder ? all.filter((t) => t.path.startsWith(`${state.folder}/`)) : all;
@@ -123,19 +123,21 @@ function taskRow(plugin: TasksPlugin, ui: JettyPlankUI, parent: HTMLElement, t: 
 		actions: () => {
 			const later = (days: number) => addDays(today, days);
 			return [
-				{ title: closed ? "Reopen" : "Check off", icon: closed ? "square" : "check-square", run: () => plugin.toggleTask(t) },
+				{ title: closed ? "Reopen" : "Check off", icon: closed ? "square" : "check-square", stay: true, run: () => plugin.toggleTask(t) },
 				{ title: "Open in its note", icon: "file-text", run: () => open("current") },
-				{ title: "Due today", icon: "calendar-check", run: () => plugin.setDue(t, today, t.time ?? null) },
-				{ title: "Due tomorrow", icon: "calendar-plus", run: () => plugin.setDue(t, later(1), t.time ?? null) },
-				{ title: "Due in a week", icon: "calendar-days", run: () => plugin.setDue(t, later(7), t.time ?? null) },
-				{ title: "Set due date…", icon: "calendar-clock", run: () => { ui.close(); new DueDateModal(plugin.app, t, (date, time) => void plugin.setDue(t, date, time)).open(); } },
-				...(t.due ? [{ title: "Clear due date", icon: "calendar-x", run: () => plugin.setDue(t, null, null) }] : []),
+				{ title: "Due today", icon: "calendar-check", stay: true, run: () => plugin.setDue(t, today, t.time ?? null) },
+				{ title: "Due tomorrow", icon: "calendar-plus", stay: true, run: () => plugin.setDue(t, later(1), t.time ?? null) },
+				{ title: "Due in a week", icon: "calendar-days", stay: true, run: () => plugin.setDue(t, later(7), t.time ?? null) },
+				{ title: "Set due date…", icon: "calendar-clock", stay: true, run: () => { new DueDateModal(plugin.app, t, (date, time) => void plugin.setDue(t, date, time)).open(); } },
+				...(t.due ? [{ title: "Clear due date", icon: "calendar-x", stay: true, run: () => plugin.setDue(t, null, null) }] : []),
 				...([5, 4, 3, 2, 1, 0] as Priority[]).filter((p) => p !== t.priority).map((p) => ({
-					title: `Priority: ${PRIORITY_NAMES[p]}`, icon: "flag", run: () => plugin.setPriority(t, p),
+					title: `Priority: ${PRIORITY_NAMES[p]}`, icon: "flag", stay: true, run: () => plugin.setPriority(t, p),
 				})),
 			];
 		},
 	});
+	// The keyboard stays with the task when a change moves its row.
+	row.dataset.jettyKey = `${t.path}:${t.line}`;
 	// Checking it off from the list: a click on its box, or Space on its row (Enter still opens it).
 	const box = row.querySelector<HTMLElement>(".jetty-option-icon");
 	if (box) {
