@@ -44,7 +44,8 @@ body.is-touch { --status-bar-effective: max(var(--status-h), 36px); }
 .status-bar-item.mod-settings:hover { color: var(--text-normal); background: var(--rs-chrome-hover); }
 .status-bar-item.mod-clickable { cursor: var(--cursor); }
 .status-bar-item.mod-clickable:hover { background: var(--rs-chrome-hover); color: var(--text-normal); }
-.status-bar-item .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
+/* A block, so no line of text around it lifts it above the words beside it. */
+.status-bar-item .svg-icon { display: block; width: var(--icon-sm); height: var(--icon-sm); }
 .status-bar-item.mod-word-count.is-warn { color: var(--rs-orange-text, var(--rs-orange)); }
 .status-bar-item.mod-word-count.is-over { color: var(--rs-red-text, var(--rs-red)); font-weight: var(--font-semibold); }
 /* An item with several readings (a timer and a count): each is an icon and its figure, set apart by space, not dots. */

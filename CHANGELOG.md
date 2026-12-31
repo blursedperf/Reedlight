@@ -9,6 +9,8 @@
 - **The Flashcards plank no longer uses more memory each time it is opened.**
 - **Properties in an exported PDF read properly.** Each value is beside its name, and the items of a list are set apart by
   commas. They used to be stacked down the page, with list items run together.
+- **Tidier details.** The icons in the status bar line up with their words, and the Daily Planner's dates with the names of the days. The
+  Properties plank has an icon of its own (it had Outline's), and About is the last page of Ragstone's own in Settings.
 
 ## v3.7.0
 

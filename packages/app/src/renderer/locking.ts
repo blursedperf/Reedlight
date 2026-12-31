@@ -227,7 +227,7 @@ class SecurityTab extends SettingTab {
 export function registerLocking(app: App): void {
 	const { lock, commands } = app;
 	lock.prompt = () => promptUnlock(app);
-	app.setting.addCoreTab(new SecurityTab(app));
+	app.setting.addCoreTab(new SecurityTab(app), 'about');
 
 	const add = (c: Parameters<typeof commands.addCommand>[0]) => commands.addCommand({ section: 'Trove', ...c });
 	const fileArg = (args: Record<string, unknown>) => (args.file instanceof TFile ? args.file : app.workspace.getActiveFile());

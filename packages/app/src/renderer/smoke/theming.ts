@@ -1,5 +1,6 @@
 /** Smoke checks: theming: icons, palettes, snippets, themes and density. */
 import { type App, MarkdownView } from '@ragstone/api';
+import { noteToPrintHtml } from '../export-pdf';
 import { type CheckFn, sleep } from './harness';
 
 /** Theming: icons, palettes, snippets, themes and density. */
@@ -296,6 +297,27 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		name.removeAttribute('style');
 		document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
 		jetty?.close(true);
+		return problems.length === 0 || problems.join('; ');
+	});
+	await check('small things line up: status bar icons with their words, About last in Settings; exported properties are side by side', async () => {
+		const problems: string[] = [];
+		const middle = (el: Element) => { const r = el.getBoundingClientRect(); return (r.top + r.bottom) / 2; };
+		for (const item of document.querySelectorAll<HTMLElement>('.status-bar-item')) {
+			for (const icon of item.querySelectorAll('.svg-icon')) if (icon.getBoundingClientRect().height && Math.abs(middle(icon) - middle(item)) > 1) problems.push(`the icon by "${item.textContent}" is ${(middle(icon) - middle(item)).toFixed(1)}px off`);
+		}
+		const pages = (app.setting as unknown as { coreTabs: { id: string }[] }).coreTabs;
+		if (pages.at(-1)?.id !== 'about') problems.push(`Settings ends with ${pages.at(-1)?.id}`);
+		const file = await vault.create('Lines up.md', '---\ntopics: [duty, breach]\ncourse: Torts\n---\nText.\n');
+		const page = new DOMParser().parseFromString(await noteToPrintHtml(app, file), 'text/html');
+		const host = document.body.createDiv();
+		const root = host.attachShadow({ mode: 'open' });
+		root.append(...page.querySelectorAll('style'), page.querySelector('article')!);
+		const key = root.querySelector('.metadata-property-key')!.getBoundingClientRect();
+		const value = root.querySelector('.metadata-property-value')!.getBoundingClientRect();
+		if (Math.abs(key.top - value.top) > 2 || value.left <= key.right) problems.push('an exported property\'s value is not beside its name');
+		if (!getComputedStyle(root.querySelector('.metadata-chip')!, '::after').content.includes(',')) problems.push('an exported list runs together');
+		host.remove();
+		await vault.delete(file);
 		return problems.length === 0 || problems.join('; ');
 	});
 }
