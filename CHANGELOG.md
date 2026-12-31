@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.10.0
 
 - **Attachments can be locked.** Lock a note, and the pictures, PDFs, recordings and other files it uses are encrypted with it. One that
   a note you have not locked also uses stays readable, and Ragstone says which. Lock a folder, and everything in it is encrypted, with
@@ -22,8 +22,9 @@
 - **A link by name leads to your own file before an exported copy of it.**
 - **Exports from a locked folder are saved outside it**, as everything inside is encrypted and other apps could not open them.
 
-For plugins: `app.fileManager.renameFile` takes a note's attachments with it into and out of locked folders. `vault.read`, `readBinary` and `getResourcePath` open locked attachments while the trove is unlocked, and `app.isEncrypted(file)`
-and `app.isLocked(file)` answer for them too. `app.lock.readableFolder(path)` says where to put a file that other apps should open.
+For plugins: `app.fileManager.renameFile` takes a note's attachments with it into and out of locked folders. `vault.read`, `readBinary` and
+`getResourcePath` open locked attachments while the trove is unlocked, and `app.isEncrypted(file)` and `app.isLocked(file)` answer for
+them too. `app.lock.readableFolder(path)` says where to put a file that other apps should open.
 
 ## v3.9.0
 
