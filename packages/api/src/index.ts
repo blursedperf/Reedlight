@@ -47,7 +47,7 @@ export { Editor, editorInfoField, minimalChange, type EditorPosition, type Edito
 export { MarkdownView, type MarkdownViewModeType } from './markdown-view';
 export { MarkdownRenderer, type MarkdownPostProcessor, type MarkdownPostProcessorContext } from './markdown-render';
 export { type CodeBlockProcessor, type EmbedContext, type EmbedCreator, addEmbedCreator } from './code-blocks';
-export type { LockResult } from './lock/service';
+export type { Brought, LockResult } from './lock/service';
 export { EditorSuggest, type EditorSuggestContext, type EditorSuggestTriggerInfo } from './editor-suggest';
 export {
 	Notice, Modal, topModal, SuggestModal, FuzzySuggestModal, Menu, MenuItem, Setting, SettingTab, PluginSettingTab, plankSetting,
@@ -86,7 +86,7 @@ export { HOVER_DELAY, HOVER_DELAY_RANGE, HoverPreview, type HoverMode } from './
 export { Spellchecker, SPELL_LANGUAGES, spellRefresh } from './spellcheck';
 export { LEGAL_WORDS } from './legal-words';
 export { VIDEO_EXTENSIONS, AUDIO_EXTENSIONS, mediaKind, isMedia, parseTimestamp, formatTimestamp, timeFromSubpath, timestampLink, SPEEDS, nextSpeed, captionsFor, createPlayer, MediaPlayers, MediaView } from './media';
-export { IMAGE_EXTENSIONS, isImage, attachmentFolder, availablePath, saveAttachment, attachFiles, embedMarkdown } from './attachments';
+export { IMAGE_EXTENSIONS, isAttachment, isImage, attachmentFolder, availablePath, saveAttachment, attachFiles, embedMarkdown } from './attachments';
 
 /** This API's version. */
 export const apiVersion = '3.9.0';

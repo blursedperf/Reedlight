@@ -45,10 +45,11 @@ function splitSubpath(target: string): [string, string] {
 }
 
 /** The new path text for a link whose path part was `written`, from the note at `sourcePath`. */
-function newPathText(written: string, oldPath: string, newPath: string, sourcePath: string, oldSourcePath: string): string {
+function newPathText(written: string, oldPath: string, newPath: string, sourcePath: string, oldSourcePath: string, full: boolean): string {
 	const w = written.trim();
 	const withExt = !oldPath.endsWith('.md') || /\.md$/i.test(w);
 	const strip = (p: string) => (withExt ? p : p.replace(/\.md$/, ''));
+	if (full) return strip(newPath);
 	if (!w.includes('/')) return strip(nameOf(newPath));
 	const lower = (p: string) => p.toLowerCase();
 	const asWritten = normalizePath(w.replace(/^\//, ''));
@@ -63,13 +64,14 @@ function newPathText(written: string, oldPath: string, newPath: string, sourcePa
 /**
  * `original` (a `[[wikilink]]`, `![[embed]]`, `[text](path)` or `![](path)` in the note at `sourcePath`)
  * rewritten to point at `newPath` instead of `oldPath`. Returns `original` when it is not one of those.
- * `oldSourcePath` is where the note was when the link was written, if it moved too (a folder renamed).
+ * `oldSourcePath` is where the note was when the link was written, if it moved too (a folder renamed). `full` writes
+ * the whole path, for when the form it was written in would lead to another file of the same name.
  */
-export function rewriteLink(original: string, oldPath: string, newPath: string, sourcePath: string, oldSourcePath = sourcePath): string {
+export function rewriteLink(original: string, oldPath: string, newPath: string, sourcePath: string, oldSourcePath = sourcePath, full = false): string {
 	const wiki = WIKI.exec(original);
 	if (wiki) {
 		const [path, sub] = splitSubpath(wiki[2]!);
-		return `${wiki[1]}${newPathText(path, oldPath, newPath, sourcePath, oldSourcePath)}${sub}${wiki[3]}`;
+		return `${wiki[1]}${newPathText(path, oldPath, newPath, sourcePath, oldSourcePath, full)}${sub}${wiki[3]}`;
 	}
 	const md = MD.exec(original);
 	if (md) {
@@ -77,7 +79,7 @@ export function rewriteLink(original: string, oldPath: string, newPath: string, 
 		let decoded = raw;
 		try { decoded = decodeURIComponent(raw); } catch { /* keep as written */ }
 		const [path, sub] = splitSubpath(decoded);
-		let next = newPathText(path, oldPath, newPath, sourcePath, oldSourcePath);
+		let next = newPathText(path, oldPath, newPath, sourcePath, oldSourcePath, full);
 		// Written encoded ("My%20clip.mp4"), or with a character a Markdown link cannot hold bare: encode.
 		if (raw !== decoded || /[\s()<>]/.test(next)) next = encodeURI(next).replace(/[()]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
 		return `${md[1]}${next}${sub}${md[3]}`;

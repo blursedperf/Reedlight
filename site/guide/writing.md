@@ -165,7 +165,9 @@ Click the book icon at the top of a note to switch to **reading view**, which sh
 To share a note, choose one of these from its menu or its actions in the Jetty:
 
 - **Export to PDF** saves the note as A4 pages, in the same folder.
-- **Export as Markdown or HTML…** saves a copy in *Exports/*. You can leave out comments, properties or names you list.
+- **Export as Markdown or HTML…** saves a copy in *Exports/*. You can leave out comments, properties or names you list. If the note
+  has pictures, PDFs or other attachments, the export is a folder with copies of them, and the links work in other apps. Turn off any
+  you do not want to include. Names are not blacked out inside attachments.
 - **Citation exports** are available in notes that use the [AGLC4](./aglc4) or [Bluebook](./bluebook) plugin. They export to
   Word, HTML or PDF with footnotes and a bibliography. In those notes, the plugin's PDF export replaces the usual one.
 

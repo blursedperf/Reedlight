@@ -337,7 +337,7 @@ hidden. Items the iPad also needs (export with Share, the PDF viewer, settings) 
       `app.shareFile?(path)` to `HostBridge` that opens the share sheet on iOS, and offer "Share…" after an
       export. Desktop leaves it out and keeps its current behaviour. Export to PDF on iOS: `printToPdf` with
       WebKit's own PDF output (`WKWebView.createPDF`), a page that runs no scripts, as desktop.
-      Done: `app:shareFile` hands the share sheet a temporary copy (no dot-folders, no folders), and Share… is in
+      Done: `app:shareFile` hands the share sheet a temporary copy (no dot-folders; a folder goes as a zip), and Share… is in
       the notice after any export and in every file menu. `app:printToPdf` is `Printer.swift`: a web view with
       scripts off, the offline rules and its own scheme handler, paginated by `UIPrintPageRenderer` (the print
       formatter keeps CSS page breaks, which `createPDF`'s one tall page would not), page numbers at the foot.

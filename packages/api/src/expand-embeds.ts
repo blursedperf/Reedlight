@@ -16,8 +16,11 @@ const EMBED_LINE = /^\s*!\[\[([^\]|\n]+)(?:\|[^\]\n]*)?\]\]\s*$/;
 /** A line that is only a Markdown picture: `![alt](path)`. */
 const IMAGE_LINE = /^\s*!\[[^\]\n]*\]\(<?([^)>\n]+)>?\)\s*$/;
 
-/** `markdown` with each embed on a line of its own set inline (see above). */
-export async function expandEmbeds(app: App, markdown: string, sourcePath: string): Promise<string> {
+/**
+ * `markdown` with each embed on a line of its own set inline (see above). `keepPictures` leaves the note's own
+ * pictures as written, with their sizes and captions.
+ */
+export async function expandEmbeds(app: App, markdown: string, sourcePath: string, { keepPictures = false } = {}): Promise<string> {
 	let n = 0;
 	const expand = async (text: string, from: string, depth: number, seen: Set<string>): Promise<string> => {
 		const out: string[] = [];
@@ -27,11 +30,12 @@ export async function expandEmbeds(app: App, markdown: string, sourcePath: strin
 			if (f) fence = fence === null ? f[1]! : line.trim().startsWith(fence) ? null : fence;
 			const m = fence === null && !f ? EMBED_LINE.exec(line) ?? IMAGE_LINE.exec(line) : null;
 			if (!m) { out.push(line); continue; }
-			const target = decodeURI(m[1]!.trim());
+			let target = m[1]!.trim();
+			try { target = decodeURI(target); } catch { /* a name with a % in it */ }
 			const hash = target.search(/[#^]/);
 			const dest = app.metadataCache.getFirstLinkpathDest(hash === -1 ? target : target.slice(0, hash), from);
 			if (!(dest instanceof TFile)) { out.push(line); continue; }
-			if (isImage(dest.path)) { out.push(`![[${dest.path}]]`); continue; }
+			if (isImage(dest.path)) { if (keepPictures && depth === 0) out.push(line); else out.push(`![[${dest.path}]]`); continue; }
 			if (dest.extension !== 'md' || !EMBED_LINE.test(line)) { out.push(line); continue; }
 			if (depth >= 3 || seen.has(dest.path) || app.isLocked(dest)) continue;
 			const whole = splitFrontMatter(await app.vault.cachedRead(dest)).body;

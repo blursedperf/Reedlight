@@ -254,6 +254,111 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('locking: a note\'s attachments go with it into a locked folder and out again; one another note uses stays; locking a folder brings its notes\' in', async () => {
+		const problems: string[] = [];
+		if (!app.lock.isUnlocked) await app.lock.unlock(PASS);
+		const png = await picture();
+		const links = (n: TFile, ...to: TFile[]) => until(() => to.every((f) => !!app.metadataCache.resolvedLinks[n.path]?.[f.path]), 4000);
+		await vault.createFolder('Bring sealed');
+		const own = await vault.createBinary('attachments/Bring own.png', png);
+		const shared = await vault.createBinary('attachments/Bring shared.png', png);
+		const wav = await vault.createBinary('attachments/Bring talk.wav', silentWav(2));
+		const vtt = await vault.create('attachments/Bring talk.vtt', 'WEBVTT\n');
+		const late = await vault.createBinary('attachments/Bring late.png', png);
+		// A file of the same name with a shorter path: a bare link would lead to it once the picture has moved.
+		const decoy = await vault.createBinary('Bring own.png', png);
+		const note = await vault.create('Bring note.md', '![[attachments/Bring own.png|30]]\n\n![](attachments/Bring%20shared.png)\n\n![[Bring talk.wav]]\n');
+		const other = await vault.create('Bring other.md', '![[Bring shared.png]]\n');
+		const raws = await vault.create('Bring raw.md', '![[Bring late.png]]\n');
+		try {
+			await links(note, own, shared, wav); await links(other, shared); await links(raws, late);
+			await app.lock.lockFolder(vault.getFolderByPath('Bring sealed')!);
+			await app.fileManager.renameFile(note, 'Bring sealed/Bring note.md');
+			const inside = [own, wav, vtt].map((f) => f.path).join();
+			if (inside !== 'Bring sealed/attachments/Bring own.png,Bring sealed/attachments/Bring talk.wav,Bring sealed/attachments/Bring talk.vtt') problems.push(`moved in: ${inside}`);
+			for (const f of [own, wav, vtt]) if (!(await lockedOnDisk(f.path))) problems.push(`${f.path} is readable on disk`);
+			if (shared.path !== 'attachments/Bring shared.png' || app.isEncrypted(shared)) problems.push('the shared picture moved, or was locked');
+			if (!(await links(note, own, wav, shared))) problems.push(`links after moving in: ${await vault.read(note)}`);
+			if ((await raw(note.path)).includes('Bring own')) problems.push('the note is readable on disk');
+			// Moved without its links being followed (a plugin, say): locked where it is.
+			await vault.rename(raws, 'Bring sealed/Bring raw.md');
+			if (late.path !== 'attachments/Bring late.png' || !(await lockedOnDisk(late.path))) problems.push('a note moved by a plugin left its picture readable');
+			// While locked it asks first; refused, nothing moves.
+			await app.lock.lock();
+			const going = app.fileManager.renameFile(note, 'Bring note.md').then(() => 'moved', (e: Error) => e.name);
+			await until(() => modalInputs().length > 0, 2000);
+			[...document.querySelectorAll<HTMLButtonElement>('.modal button')].find((b) => b.textContent === 'Cancel')?.click();
+			if ((await going) !== 'LockedError' || note.path !== 'Bring sealed/Bring note.md') problems.push('moved out while locked');
+			await app.lock.unlock(PASS);
+			await app.learnt;
+			await app.fileManager.renameFile(note, 'Bring note.md');
+			const back = [own, wav, vtt].map((f) => f.path).join();
+			if (back !== 'attachments/Bring own.png,attachments/Bring talk.wav,attachments/Bring talk.vtt') problems.push(`moved out: ${back}`);
+			for (const f of [own, wav, vtt]) if (!app.isEncrypted(f) || !(await lockedOnDisk(f.path))) problems.push(`${f.path} lost its lock`);
+			if (!app.isEncrypted(note) || (await raw(note.path)).includes('Bring own')) problems.push('the note lost its lock');
+			if (!(await links(note, own, wav, shared))) problems.push(`links after moving out: ${await vault.read(note)}`);
+			await app.lock.removeNoteLock(note);
+			if (app.isEncrypted(own) || !same(await vault.readBinary(own), png)) problems.push('the picture did not come back whole');
+			// A folder locked round a note.
+			await app.lock.removeFolderLock(vault.getFolderByPath('Bring sealed')!);
+			await app.fileManager.renameFile(note, 'Bring sealed/Bring note.md');
+			if (own.path !== 'attachments/Bring own.png') problems.push('attachments moved into a folder that is not locked');
+			await links(note, own, wav, shared);
+			const r = await app.lock.lockFolder(vault.getFolderByPath('Bring sealed')!);
+			if (own.path !== 'Bring sealed/attachments/Bring own.png' || !(await lockedOnDisk(own.path)) || r.moved < 3) problems.push(`locking the folder: ${own.path}, ${r.moved} moved`);
+			if (!(await links(note, own, wav))) problems.push(`links after locking the folder: ${await vault.read(note)}`);
+		} finally {
+			if (!app.lock.isUnlocked) await app.lock.unlock(PASS);
+			await binned([own, shared, wav, vtt, late, decoy, note, other, raws].map((f) => f.path).concat('Bring sealed'));
+		}
+		return problems.length === 0 || problems.join('; ');
+	});
+
+	await check('locking: a locked note is exported with readable copies of its attachments, and links to them; one left out is not there', async () => {
+		const problems: string[] = [];
+		const png = await picture();
+		await vault.createFolder('Export sealed');
+		await app.lock.lockFolder(vault.getFolderByPath('Export sealed')!);
+		const own = await vault.createBinary('Export sealed/Smith pic.png', png);
+		const pdf = await vault.createBinary('Export sealed/Left out.pdf', tinyPdf(['x'], 1));
+		const wav = await vault.createBinary('Export sealed/Talk (1).wav', silentWav(2));
+		const inner = await vault.create('Export sealed/Inner 5%.md', 'Smith inside. %%hidden%%\n');
+		const note = await vault.create('Export sealed/Export me.md', 'By Smith.\n\n![[Smith pic.png|30]]\n\n![[Left out.pdf]]\n\n![[Talk (1).wav]]\n\n![[Inner 5%]]\n\n[[Inner 5%|a note]]\n');
+		const run = async (format: string) => {
+			commands.executeCommandById('app:export-note', { file: note });
+			if (!(await until(() => document.querySelectorAll('.export-attachments .setting-item').length === 4, 4000))) problems.push('the attachments are not listed');
+			const modal = [...document.querySelectorAll<HTMLElement>('.modal')].pop()!;
+			if (!/attachments included, will not be encrypted/.test(modal.textContent ?? '')) problems.push('no warning');
+			const area = modal.querySelector('textarea')!;
+			area.value = 'Smith'; area.dispatchEvent(new Event('input'));
+			const select = modal.querySelector('select')!;
+			select.value = format; select.dispatchEvent(new Event('change'));
+			const row = [...modal.querySelectorAll<HTMLElement>('.export-attachments .setting-item')].find((x) => x.textContent?.includes('Left out.pdf'));
+			row?.querySelector<HTMLElement>('.checkbox-container, input[type="checkbox"]')?.click();
+			[...modal.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'Export')?.click();
+			if (!(await until(() => !modal.isConnected, 6000))) problems.push(`${format}: did not finish`);
+			return raw(`Exports/Export me/Export me.${format}`).catch(() => '');
+		};
+		try {
+			const md = await run('md');
+			if (/Smith|hidden|Left out/.test(md) || !md.includes('![Attachment 1.png](attachments/Attachment%201.png)') || !md.includes('](attachments/Talk%20%281%29.wav)') || !md.includes('█████ inside.') || !md.includes('(attachment not included)')) problems.push(`Markdown: ${md}`);
+			const there = () => (vault.getFolderByPath('Exports/Export me/attachments')?.children ?? []).map((f) => f.name).sort().join();
+			if (there() !== 'Attachment 1.png,Talk (1).wav') problems.push(`copies: ${there()}`);
+			const copy = vault.getFileByPath('Exports/Export me/attachments/Attachment 1.png');
+			if (!copy || app.isEncrypted(copy) || await lockedOnDisk(copy.path) || !same(await vault.readBinary(copy), png)) problems.push('the copy is not a readable copy');
+			if (!(await lockedOnDisk(own.path))) problems.push('the original lost its lock');
+			const html = await run('html');
+			const page = new DOMParser().parseFromString(html, 'text/html');
+			if (/Smith|hidden|Left out|ragstone/.test(html) || page.querySelector('img')?.getAttribute('src') !== 'attachments/Attachment%201.png' || page.querySelector('audio')?.getAttribute('src') !== 'attachments/Talk%20%281%29.wav' || page.querySelector('a[data-href]') || !html.includes('█████ inside.')) problems.push(`HTML: ${html}`);
+			if (vault.getFileByPath('Exports/Export me/Export me.md')) problems.push('the earlier export is still there');
+			if (app.metadataCache.getFirstLinkpathDest('Talk (1).wav', 'Welcome.md') !== wav) problems.push('a link leads to the exported copy');
+		} finally {
+			for (const m of document.querySelectorAll<HTMLElement>('.modal')) [...m.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'Cancel')?.click();
+			await binned([own, pdf, wav, inner, note].map((f) => f.path).concat('Export sealed', 'Exports/Export me'));
+		}
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('locking: the recovery key unlocks and sets a new passphrase; the old one stops working', async () => {
 		await app.lock.lock();
 		const p = app.lock.requestUnlock();

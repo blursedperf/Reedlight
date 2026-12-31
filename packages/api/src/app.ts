@@ -774,7 +774,7 @@ export class App extends Events {
 		this.lock = new LockService(this);
 		this.lock.on('before-lock', (wait: (p: Promise<unknown>) => void) => wait(this.closeLockedViews()));
 		this.lock.on('locked', () => this.forgetLocked());
-		this.lock.on('unlocked', () => { void this.learnUnlocked(); });
+		this.lock.on('unlocked', () => { this.learnt = this.learnUnlocked(); });
 	}
 
 	/** Before locking: save, then close, every tab showing a locked note or attachment. */
@@ -805,6 +805,9 @@ export class App extends Events {
 		this.redrawLocked();
 		this.trigger('lock-change', true);
 	}
+
+	/** When what was locked has been read again after the last unlock, so its links are known. */
+	learnt: Promise<void> = Promise.resolve();
 
 	/** After unlocking: locked notes are read again, so links, search and outline see them. */
 	private async learnUnlocked(): Promise<void> {
