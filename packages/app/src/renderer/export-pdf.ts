@@ -159,7 +159,7 @@ export async function exportNoteToPdf(app: App, file: TFile): Promise<TFile | nu
 	if (app.isLocked(file) || app.isEncrypted(file) || hasLockedEmbed) {
 		const go = await new Promise<boolean>((resolve) => {
 			const m = new Modal(app);
-			m.setTitle(hasLockedEmbed && !app.isEncrypted(file) ? `${file.basename} includes a locked note` : `${file.basename} is locked`);
+			m.setTitle(hasLockedEmbed && !app.isEncrypted(file) ? `${file.basename} includes something locked` : `${file.basename} is locked`);
 			m.contentEl.createEl('p', { text: 'The PDF will not be encrypted: anyone who can open it can read it.' });
 			let chosen = false;
 			new Setting(m.contentEl)
@@ -173,7 +173,9 @@ export async function exportNoteToPdf(app: App, file: TFile): Promise<TFile | nu
 	// An open note is exported as it is now, saved or not.
 	const editor = app.workspace.editorForFile(file);
 	const html = await noteToPrintHtml(app, file, editor?.getValue());
-	const folder = file.parent && !file.parent.isRoot() ? `${file.parent.path}/` : '';
+	// Beside the note, or outside its locked folder, where everything is encrypted and no other app could open it.
+	const place = app.lock.readableFolder(file.parent?.path ?? '');
+	const folder = place ? `${place}/` : '';
 	const out = await exportHtmlToPdf(app, html, `${folder}${file.basename}.pdf`);
 	if (out) exportedNotice(app, out.path, `Exported ${out.path}.`);
 	return out;

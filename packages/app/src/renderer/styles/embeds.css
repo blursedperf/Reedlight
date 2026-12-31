@@ -114,6 +114,9 @@
 	background: var(--rs-bg-alt); border: var(--border-width) solid var(--rs-border-subtle); border-radius: var(--radius-m);
 	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-normal);
 }
+/* A locked recording: its controls give way to a line saying so. */
+.ragstone-player.is-locked > * { display: none; }
+.ragstone-player.is-locked::before { content: 'This recording is locked.'; display: block; padding: var(--space-3); color: var(--text-muted); }
 .ragstone-player:focus-visible { box-shadow: var(--rs-selected-ring); }
 .ragstone-player .media-embed { display: block; max-width: 100%; }
 .ragstone-player-audio .media-embed { display: none; }

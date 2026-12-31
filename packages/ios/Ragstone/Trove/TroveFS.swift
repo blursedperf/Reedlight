@@ -39,6 +39,13 @@ final class TroveFS {
 	/** For the conflict guard: the modification time Ragstone last read or wrote, by trove path. */
 	private var known: [String: Int] = [:]
 	private let knownLock = NSLock()
+	private var key: Data?
+	private let keyLock = NSLock()
+	/** Opens the trove's locked attachments: only while the page has the trove unlocked, and never on disk. */
+	var fileKey: Data? {
+		get { keyLock.lock(); defer { keyLock.unlock() }; return key }
+		set { keyLock.lock(); defer { keyLock.unlock() }; key = newValue }
+	}
 	/** How long reading a file waits for iCloud to download it. */
 	var downloadWait: TimeInterval = 60
 	/**
@@ -264,7 +271,16 @@ final class TroveFS {
 		return text
 	}
 
+	/** A file's contents, a locked one opened. */
 	func readBinary(_ rel: Any?) throws -> Data {
+		let data = try readRaw(rel)
+		guard LockedFile.isLocked(data) else { return data }
+		guard let key = fileKey else { throw Self.lockedError }
+		return try LockedFile.open(data, key: key)
+	}
+
+	/** A file's bytes as they are on disk. */
+	private func readRaw(_ rel: Any?) throws -> Data {
 		let url = try resolve(rel)
 		let path = relative(url)
 		try ensureDownloaded(url)
@@ -294,6 +310,74 @@ final class TroveFS {
 				throw error
 			}
 			guard let st = statOf(u) else { throw TroveError("Could not save \(relative(u))") }
+			remember(path, st.mtime)
+			return st
+		}
+	}
+
+	// MARK: Locked attachments (LockedFile.swift)
+
+	static let lockedError = TroveError("This file is locked. Unlock to open it.", code: "locked")
+	/** How long a file must have been left alone before `lock` with `settled` touches it. */
+	static let settleTime: TimeInterval = 30
+
+	/** Write `data` as a locked file. */
+	func writeLocked(_ rel: Any?, _ data: Data) throws -> HostStat {
+		guard let key = fileKey else { throw Self.lockedError }
+		return try write(rel, try LockedFile.lock(data, key: key))
+	}
+
+	/** Lock a file on disk. With `settled`, nil if it changed so lately that it may still be being copied in. */
+	func lock(_ rel: Any?, settled: Bool) throws -> HostStat? {
+		guard let key = fileKey else { throw Self.lockedError }
+		let url = try resolve(rel)
+		if settled {
+			if isPending(url) { return nil }
+			var st = Darwin.stat()
+			guard fstatat(AT_FDCWD, url.path, &st, 0) == 0 else { throw TroveError("Not found: \(relative(url))") }
+			let changed = max(st.st_ctimespec.tv_sec, st.st_mtimespec.tv_sec)
+			if !LockedFile.isLocked(at: url), abs(Date().timeIntervalSince1970 - Double(changed)) < Self.settleTime { return nil }
+		}
+		return try rewrite(url, unless: { LockedFile.isLocked(at: $0) }) { try LockedFile.lock(from: $0, to: $1, key: key) }
+	}
+
+	/** Take a file's lock off on disk: every piece is checked before the locked file is replaced. */
+	func unlock(_ rel: Any?) throws -> HostStat {
+		guard let key = fileKey else { throw Self.lockedError }
+		return try rewrite(try resolve(rel), unless: { !LockedFile.isLocked(at: $0) }) { try LockedFile.unlock(from: $0, to: $1, key: key) }
+	}
+
+	/** Which of these files are locked on disk. Ones not downloaded yet are left out. */
+	func locked(among rels: [String]) -> [String] {
+		rels.filter { rel in
+			guard let url = try? resolve(rel), !isPending(url) else { return false }
+			return LockedFile.isLocked(at: url)
+		}
+	}
+
+	/** Put what `body` writes in the place of a file, whole or not at all; refused if the file changed meanwhile. */
+	private func rewrite(_ url: URL, unless done: (URL) -> Bool, _ body: (FileHandle, FileHandle) throws -> Void) throws -> HostStat {
+		let path = relative(url)
+		try ensureDownloaded(url)
+		return try writing(url) { u in
+			guard let before = statOf(u), before.type == "file" else { throw TroveError("Not found: \(path)") }
+			if done(u) { return before }
+			let tmp = u.deletingLastPathComponent().appendingPathComponent(".\(u.lastPathComponent).\(UUID().uuidString).ragstone-tmp")
+			do {
+				guard fm.createFile(atPath: tmp.path, contents: nil) else { throw TroveError("Could not save \(path)") }
+				let from = try FileHandle(forReadingFrom: u)
+				defer { try? from.close() }
+				let to = try FileHandle(forWritingTo: tmp)
+				defer { try? to.close() }
+				try body(from, to)
+				try to.synchronize()
+				guard statOf(u) == before else { throw TroveError("“\(path)” was changed by another app. Try again in a moment.") }
+				guard Darwin.rename(tmp.path, u.path) == 0 else { throw TroveError("Could not save \(path): \(String(cString: strerror(errno)))") }
+			} catch {
+				try? fm.removeItem(at: tmp)
+				throw error
+			}
+			guard let st = statOf(u) else { throw TroveError("Could not save \(path)") }
 			remember(path, st.mtime)
 			return st
 		}
@@ -371,7 +455,8 @@ final class TroveFS {
 
 	/** Copy a file; replaces what is at `to`, atomically. */
 	func copy(_ from: Any?, _ to: Any?) throws {
-		let data = try readBinary(from)
+		// As it is on disk: a copy of a locked file is locked.
+		let data = try readRaw(from)
 		try write(to, data)
 	}
 

@@ -31,7 +31,7 @@ const bridge = {
 		read: (p: string) => call('fs:read', p),
 		readBinary: async (p: string) => toArrayBuffer(await call<Uint8Array>('fs:readBinary', p)),
 		write: (p: string, data: string) => call('fs:write', p, data),
-		writeBinary: (p: string, data: ArrayBuffer) => call('fs:writeBinary', p, new Uint8Array(data)),
+		writeBinary: (p: string, data: ArrayBuffer, locked?: boolean) => call('fs:writeBinary', p, new Uint8Array(data), !!locked),
 		append: (p: string, data: string) => call('fs:append', p, data),
 		mkdir: (p: string) => call('fs:mkdir', p),
 		list: (p: string) => call('fs:list', p),
@@ -40,6 +40,10 @@ const bridge = {
 		rename: (a: string, b: string) => call('fs:rename', a, b),
 		copy: (a: string, b: string) => call('fs:copy', a, b),
 		trash: (p: string) => call('fs:trash', p),
+		setLockKey: (key: ArrayBuffer | null) => call('lock:key', key && new Uint8Array(key)),
+		lockFile: (p: string, settled?: boolean) => call('lock:file', p, !!settled),
+		unlockFile: (p: string) => call('lock:open', p),
+		lockedFiles: (paths: string[]) => call('lock:which', paths),
 	},
 	onFsEvents: (cb: (events: unknown[]) => void) => {
 		ipcRenderer.on('fs:events', (_e, events: unknown[]) => cb(events));

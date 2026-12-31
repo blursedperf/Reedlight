@@ -4,7 +4,7 @@
  * bar, the Security settings page, and auto-locking after idle time and when the computer sleeps or its
  * screen locks. The keys and the encryption are in @ragstone/api (lock/service.ts). See docs/jetty/locking.md.
  */
-import { type App, Menu, Modal, Notice, Setting, SettingTab, Platform, TFile, TFolder, setIcon, setTooltip } from '@ragstone/api';
+import { type App, type LockResult, Menu, Modal, Notice, Setting, SettingTab, Platform, TFile, TFolder, setIcon, setTooltip } from '@ragstone/api';
 
 const MIN_PASSPHRASE = 10;
 
@@ -56,7 +56,7 @@ export class SetUpLockModal extends Modal {
 	}
 	override onOpen(): void {
 		const { contentEl } = this;
-		contentEl.createEl('p', { text: 'Locked notes and folders are encrypted on this computer. One passphrase unlocks them all; you will also get a recovery key. Without both, locked notes cannot be opened by anyone, including you.' });
+		contentEl.createEl('p', { text: 'Locked notes, folders and attachments are encrypted on this computer. One passphrase unlocks them all; you will also get a recovery key. Without both, locked notes cannot be opened by anyone, including you.' });
 		const say = error(contentEl);
 		const submit = async () => {
 			if (this.a.length < MIN_PASSPHRASE) { say(`Use at least ${MIN_PASSPHRASE} characters. A few unrelated words work well.`); return; }
@@ -65,7 +65,7 @@ export class SetUpLockModal extends Modal {
 			try {
 				const key = await this.app.lock.setUp(this.a);
 				this.close();
-				new RecoveryKeyModal(this.app, key, () => { new Notice('Locking is set up. Lock a note or folder from its actions (→), or with “Lock note”.'); this.after?.(); }).open();
+				new RecoveryKeyModal(this.app, key, () => { new Notice('Locking is set up. Lock a note, folder or attachment from its actions (→), or with “Lock note”.'); this.after?.(); }).open();
 			} catch (e) {
 				say(e instanceof Error ? e.message : String(e));
 			}
@@ -206,7 +206,7 @@ class SecurityTab extends SettingTab {
 			new Setting(el).setName('Set up locking').setDesc('Encrypt chosen notes and folders on this computer, opened with a passphrase.')
 				.addButton((b) => b.setButtonText('Set up…').onClick(() => { new SetUpLockModal(this.app, () => this.display()).open(); }));
 		} else {
-			new Setting(el).setName(lock.isUnlocked ? 'Unlocked' : 'Locked').setDesc(`${lock.sealedNotes.length} locked note(s), ${lock.lockedFolders.length} locked folder(s).`)
+			new Setting(el).setName(lock.isUnlocked ? 'Unlocked' : 'Locked').setDesc(`${lock.sealedNotes.length} locked note(s), ${lock.lockedAttachments.length} locked attachment(s), ${lock.lockedFolders.length} locked folder(s).`)
 				.addButton((b) => b.setButtonText(lock.isUnlocked ? 'Lock now' : 'Unlock…').onClick(async () => { if (lock.isUnlocked) await lock.lock(); else await promptUnlock(this.app); this.display(); }));
 			new Setting(el).setName('Change passphrase').addButton((b) => b.setButtonText('Change…').onClick(() => new ChangePassphraseModal(this.app).open()));
 		}
@@ -233,6 +233,13 @@ export function registerLocking(app: App): void {
 	const fileArg = (args: Record<string, unknown>) => (args.file instanceof TFile ? args.file : app.workspace.getActiveFile());
 	const folderArg = (args: Record<string, unknown>) => (args.folder instanceof TFolder ? args.folder : null);
 	const report = (e: unknown) => new Notice(e instanceof Error ? e.message : String(e));
+	/** What was locked, and what could not be because notes that are not locked use it. */
+	const tell = (what: string, r: LockResult) => {
+		const with_ = r.attachments ? `, with ${r.attachments} ${r.attachments === 1 ? 'attachment' : 'attachments'}` : '';
+		const some = r.shared.slice(0, 3).map((f) => `“${f.name}”`).join(', ') + (r.shared.length > 3 ? ` and ${r.shared.length - 3} more` : '');
+		const left = r.shared.length ? ` Not locked, as other notes use ${r.shared.length === 1 ? 'it' : 'them'} too: ${some}.` : '';
+		new Notice(`${what}${with_}: encrypted on disk.${left}`, left ? 10_000 : undefined);
+	};
 	/** Locking needs setting up, and unlocking, first: ask for whatever is missing, then go on. */
 	const ready = async (): Promise<boolean> => {
 		if (!lock.isSetUp) { new SetUpLockModal(app).open(); return false; }
@@ -249,43 +256,55 @@ export function registerLocking(app: App): void {
 		run: async (ctx) => {
 			const f = fileArg(ctx.args)!;
 			if (!(await ready())) return;
-			await lock.lockNote(f).then(() => new Notice(`Locked “${f.basename}”: encrypted on disk.`)).catch(report);
+			await lock.lockNote(f).then((r) => tell(`Locked “${f.basename}”`, r)).catch(report);
 		},
 	});
 	add({
 		id: 'app:remove-note-lock', name: 'Remove note lock', icon: 'lock-open', aliases: ['Decrypt note'],
-		when: (ctx) => { const f = fileArg(ctx.args); return !!f && lock.isEncrypted(f.path); },
-		confirm: (ctx) => `Decrypt “${fileArg(ctx.args)?.basename}” on disk? Other apps will be able to read it again.`, confirmAction: 'Remove lock', danger: true,
+		when: (ctx) => { const f = fileArg(ctx.args); return !!f && f.extension === 'md' && lock.isEncrypted(f.path); },
+		confirm: (ctx) => `Decrypt “${fileArg(ctx.args)?.basename}”, and attachments no other locked note uses, on disk? Other apps will be able to read them again.`, confirmAction: 'Remove lock', danger: true,
 		run: async (ctx) => {
 			const f = fileArg(ctx.args)!;
 			if (!(await promptUnlock(app))) return;
 			await lock.removeNoteLock(f).then(() => new Notice(`“${f.basename}” is no longer locked.`)).catch(report);
 		},
 	});
-	const hasAttachments = (folder: TFolder | null | undefined): boolean => {
-		if (!folder) return false;
-		const prefix = `${folder.path}/`;
-		return app.vault.getFiles().some((f) => f.path.startsWith(prefix) && f.extension !== 'md');
-	};
+	add({
+		id: 'app:lock-attachment', name: 'Lock attachment', icon: 'lock', aliases: ['Encrypt attachment'],
+		when: (ctx) => { const f = fileArg(ctx.args); return !!f && f.extension !== 'md' && !lock.isEncrypted(f.path); },
+		run: async (ctx) => {
+			const f = fileArg(ctx.args)!;
+			if (!(await ready())) return;
+			await lock.lockAttachment(f).then(() => new Notice(`Locked “${f.name}”: encrypted on disk.`)).catch(report);
+		},
+	});
+	add({
+		id: 'app:remove-attachment-lock', name: 'Remove attachment lock', icon: 'lock-open', aliases: ['Decrypt attachment'],
+		when: (ctx) => { const f = fileArg(ctx.args); return !!f && f.extension !== 'md' && lock.isEncrypted(f.path); },
+		confirm: (ctx) => `Decrypt “${fileArg(ctx.args)?.name}” on disk? Other apps will be able to open it again.`, confirmAction: 'Remove lock', danger: true,
+		run: async (ctx) => {
+			const f = fileArg(ctx.args)!;
+			if (!(await promptUnlock(app))) return;
+			await lock.removeAttachmentLock(f).then(() => new Notice(`“${f.name}” is no longer locked.`)).catch(report);
+		},
+	});
 	add({
 		id: 'app:lock-folder', name: 'Lock folder', icon: 'folder-lock',
 		when: (ctx) => { const f = folderArg(ctx.args); return !!f && !f.isRoot() && !lock.isFolderLocked(f); },
 		confirm: (ctx) => {
-			const f = folderArg(ctx.args);
-			const extra = hasAttachments(f) ? ' Attachments (PDFs, pictures, recordings) are not encrypted.' : '';
-			return `Lock “${f?.name}”? Every note in it, and every new note made in it, is encrypted on disk.${extra}`;
+			return `Lock “${folderArg(ctx.args)?.name}”? Everything in it, attachments and new notes included, is encrypted on disk, so other apps cannot open it.`;
 		},
 		confirmAction: 'Lock folder',
 		run: async (ctx) => {
 			const f = folderArg(ctx.args)!;
 			if (!(await ready())) return;
-			await lock.lockFolder(f).then(() => new Notice(`Locked “${f.name}” and its notes.`)).catch(report);
+			await lock.lockFolder(f).then((r) => tell(`Locked “${f.name}” and its notes`, r)).catch(report);
 		},
 	});
 	add({
 		id: 'app:remove-folder-lock', name: 'Remove folder lock', icon: 'lock-open',
 		when: (ctx) => { const f = folderArg(ctx.args); return !!f && lock.isFolderLocked(f) && lock.lockedFolders.includes(f.path); },
-		confirm: (ctx) => `Decrypt every note in “${folderArg(ctx.args)?.name}” on disk? Other apps will be able to read them again.`, confirmAction: 'Remove lock', danger: true,
+		confirm: (ctx) => `Decrypt everything in “${folderArg(ctx.args)?.name}” on disk? Other apps will be able to read them again.`, confirmAction: 'Remove lock', danger: true,
 		run: async (ctx) => {
 			const f = folderArg(ctx.args)!;
 			if (!(await promptUnlock(app))) return;
@@ -314,7 +333,10 @@ export function registerLocking(app: App): void {
 		if (lock.isUnlocked) menu.addItem((i) => i.setTitle('Lock now').setIcon('lock').setHotkey(app.commands.hotkeyFor('app:lock-now')).onClick(run('app:lock-now')));
 		else menu.addItem((i) => i.setTitle('Unlock…').setIcon('lock-open').onClick(run('app:unlock')));
 		const file = app.workspace.getActiveFile();
-		if (file && file.extension === 'md' && !app.isLocked(file)) {
+		if (file && file.extension !== 'md' && !app.isLocked(file)) {
+			if (app.isEncrypted(file)) menu.addItem((i) => i.setTitle(`Remove lock from “${file.name}”…`).setIcon('lock-open').onClick(run('app:remove-attachment-lock', { file })));
+			else menu.addItem((i) => i.setTitle(`Lock “${file.name}”`).setIcon('lock').onClick(run('app:lock-attachment', { file })));
+		} else if (file && !app.isLocked(file)) {
 			if (app.isEncrypted(file)) menu.addItem((i) => i.setTitle(`Remove lock from “${file.basename}”…`).setIcon('lock-open').onClick(run('app:remove-note-lock', { file })));
 			else menu.addItem((i) => i.setTitle(`Lock “${file.basename}”`).setIcon('lock').onClick(run('app:lock-note', { file })));
 		}

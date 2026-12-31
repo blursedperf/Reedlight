@@ -47,10 +47,12 @@ export function pastedName(ext: string): string {
 	return `Pasted image ${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${ext}`;
 }
 
-/** Save `data` as an attachment of the note at `sourcePath`; returns the new file. */
+/** Save `data` as an attachment of the note at `sourcePath`, locked if the note is; returns the new file. */
 export async function saveAttachment(app: App, data: ArrayBuffer, name: string, sourcePath: string): Promise<TFile> {
 	const folder = attachmentFolder(app, sourcePath);
-	return app.vault.createBinary(availablePath(app, folder, safeFileName(name)), data);
+	const path = availablePath(app, folder, safeFileName(name));
+	const make = () => app.vault.createBinary(path, data);
+	return app.lock.isEncrypted(sourcePath) ? app.lock.makeAttachment(path, make) : make();
 }
 
 /** The Markdown that embeds (pictures, audio, video) or links (anything else) `file` from the note at `sourcePath`. */

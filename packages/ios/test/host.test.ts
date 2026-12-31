@@ -53,7 +53,7 @@ describe('nativeFs', () => {
 		expect([...new Uint8Array(await fs.readBinary('a.bin'))]).toEqual([1, 2, 3]);
 		await fs.writeBinary('b.bin', new Uint8Array([104, 105]).buffer);
 		await fs.rmdir('f', true);
-		expect(calls).toEqual([['fs:read', ['a.md']], ['fs:write', ['a.md', 'text']], ['fs:readBinary', ['a.bin']], ['fs:writeBinary', ['b.bin', 'aGk=']], ['fs:rmdir', ['f', true]]]);
+		expect(calls).toEqual([['fs:read', ['a.md']], ['fs:write', ['a.md', 'text']], ['fs:readBinary', ['a.bin']], ['fs:writeBinary', ['b.bin', 'aGk=', false]], ['fs:rmdir', ['f', true]]]);
 	});
 });
 

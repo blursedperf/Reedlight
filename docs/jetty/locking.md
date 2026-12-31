@@ -1,6 +1,7 @@
 # Locking and encryption
 
-Decided with the user on 2026-11-25. Notes and folders can be locked; locked notes are encrypted on disk.
+Decided with the user on 2026-11-25. Notes and folders can be locked; locked notes are encrypted on disk. Attachments too since
+2027-01-01 (*Attachments* below).
 
 ## What the user sees
 
@@ -48,9 +49,36 @@ Decided with the user on 2026-11-25. Notes and folders can be locked; locked not
   while locked. `app.isEncrypted(file)` tells them a note is locked so they can avoid copying it (the AGLC4
   plugin keeps no version history of locked notes, and erases it when a note is locked).
 
+## Attachments
+
+Asked for by the owner on 2027-01-01. Pictures, PDFs, recordings and every other file that is not a note.
+
+- **What is locked.** Everything in a locked folder. With a note locked by itself, the attachments it links to or shows (and a
+  recording's `.vtt`), except those a readable note uses too, which are named in the notice; pasted files go to a shared
+  `attachments/` folder, so folder locks alone would miss most of them. A file added to a locked note is locked from the start.
+  *Lock attachment* does one file. Databases are not locked with a note. Removing a note's lock takes it off the attachments no
+  other locked note uses.
+- **Which are locked** outside locked folders is listed in `lock.json` (`files`), since finding out means reading each file. The
+  names are readable on disk anyway. A locked file moves, and is copied, with its lock.
+- **Who encrypts.** The host (`locked-files.ts`; `LockedFile.swift` on iOS), not the page: it serves pictures and recordings by
+  address, with byte ranges, and works a piece at a time, so a recording of any size plays, seeks and is locked without being
+  held in memory, and no readable copy is written to disk (a large `blob:` would be).
+- **The host's key** is made from the trove key (HKDF-SHA-256, info `ragstone-attachments-key-v1`), so the host can never open a
+  note. The page gives it on unlocking (`setLockKey`) and takes it back on locking; it is in memory only, one for each trove's window.
+- **A locked file** keeps its name. It is `RAGSTONE-LOCKED-1` and a newline, a 32-byte salt, then each 64 KiB sealed with AES-256-GCM (its
+  tag after it) under HKDF-SHA-256(host key, salt, `ragstone-attachment-v1`). The nonce is seven zero bytes, the piece's number
+  (32 bits, big-endian) and 1 for the last piece, so pieces cannot be reordered, dropped or cut off unnoticed. Both apps have a test with
+  the same file in it.
+- **Replacing a file** is atomic, and refused if another app changed it meanwhile. Files other apps put in a locked folder are left
+  until they have not changed for 30 seconds: they may still be being copied in. What was missed is locked after the next unlock
+  (`lockStrays`).
+- **Locking the trove** closes their tabs, puts a drawing of a lock in place of their pictures in other notes, and stops their players.
+- **Exports** go in the nearest folder that is not locked (`readableFolder`), as another app must be able to open them.
+
 ## Not covered
 
-- File and folder names, attachments (pictures, PDFs) and the folder structure are not encrypted.
+- File and folder names and the folder structure are not encrypted.
+- A file another app puts in a locked folder is readable until it is locked (above).
 - Someone who can run code as you while Ragstone is unlocked can read what Ragstone can.
 - Copies made before a note was locked (other backups, sync services) are outside Ragstone's reach.
 

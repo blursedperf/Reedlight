@@ -68,12 +68,13 @@ export function fromBase64(b64: string): Uint8Array {
 const toBuffer = (u8: Uint8Array): ArrayBuffer => u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength) as ArrayBuffer;
 
 /**
- * Native's errors arrive as text. One it codes (`conflict: …`, a file that changed on disk since Ragstone read it)
- * becomes an Error with that `code`, as the renderer expects (isConflict in @ragstone/api).
+ * Native's errors arrive as text. One it codes (`conflict: …`, a file that changed on disk since Ragstone read it;
+ * `locked: …`, a locked attachment) becomes an Error with that `code`, as the renderer expects (isConflict and
+ * isLockedFile in @ragstone/api).
  */
 export function hostError(e: unknown): unknown {
 	const message = e instanceof Error ? e.message : typeof e === 'string' ? e : null;
-	const m = message ? /^(conflict): ([\s\S]*)$/.exec(message) : null;
+	const m = message ? /^(conflict|locked): ([\s\S]*)$/.exec(message) : null;
 	return m ? Object.assign(new Error(m[2]), { code: m[1] }) : e;
 }
 
@@ -90,7 +91,7 @@ export function nativeFs(native: Native): HostFs {
 		read: (p) => call('fs:read', p),
 		readBinary: async (p) => toBuffer(fromBase64(await call<string>('fs:readBinary', p))),
 		write: (p, data) => call('fs:write', p, data),
-		writeBinary: (p, data) => call<HostStat>('fs:writeBinary', p, toBase64(data)),
+		writeBinary: (p, data, locked) => call<HostStat>('fs:writeBinary', p, toBase64(data), !!locked),
 		append: (p, data) => call('fs:append', p, data),
 		mkdir: (p) => call('fs:mkdir', p),
 		list: (p) => call('fs:list', p),
@@ -99,6 +100,10 @@ export function nativeFs(native: Native): HostFs {
 		rename: (a, b) => call('fs:rename', a, b),
 		copy: (a, b) => call('fs:copy', a, b),
 		trash: (p) => call('fs:trash', p),
+		setLockKey: (key) => call('lock:key', key && toBase64(key)),
+		lockFile: (p, settled) => call('lock:file', p, !!settled),
+		unlockFile: (p) => call('lock:open', p),
+		lockedFiles: (paths) => call('lock:which', paths),
 		conflicts: () => call<HostConflict[]>('fs:conflicts'),
 		readConflict: (id) => call('fs:readConflict', id),
 		resolveConflict: (id, keep, copyPath) => call('fs:resolveConflict', id, keep, copyPath ?? null),

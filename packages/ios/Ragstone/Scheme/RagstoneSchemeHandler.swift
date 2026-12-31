@@ -95,6 +95,16 @@ final class RagstoneSchemeHandler: NSObject, WKURLSchemeHandler {
 			do {
 				let handle = try FileHandle(forReadingFrom: u)
 				defer { try? handle.close() }
+				if let key = answer.key {
+					guard let res = response(url, answer.status, answer.headers) else { throw URLError(.cannotParseResponse) }
+					send(task, id) { task.didReceive(res) }
+					sentHeaders = true
+					try LockedFile.read(handle, key: key, bytes: bytes) { data in
+						if !data.isEmpty { send(task, id) { task.didReceive(data) } }
+						return isLive(id)
+					}
+					return
+				}
 				try handle.seek(toOffset: UInt64(bytes.lowerBound))
 				guard let res = response(url, answer.status, answer.headers) else { throw URLError(.cannotParseResponse) }
 				send(task, id) { task.didReceive(res) }

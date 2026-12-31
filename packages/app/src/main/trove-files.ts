@@ -10,6 +10,7 @@ import { createReadStream, lstatSync } from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as path from 'node:path';
 import { Readable } from 'node:stream';
+import { type LockedRead, openLocked } from './locked-files';
 
 /** Whether `p` is `root` or inside it. */
 function inside(root: string, p: string): boolean {
@@ -87,8 +88,11 @@ export function parseRange(header: string | null | undefined, size: number): Byt
 	return { start, end };
 }
 
-/** Stream a trove file of a served type, honouring Range. `abs` must already be checked to lie in the trove. */
-export async function serveVaultFile(abs: string, req: { method?: string; headers: { get(name: string): string | null } }): Promise<Response> {
+/**
+ * Stream a trove file of a served type, honouring Range. `abs` must already be checked to lie in the trove. A locked
+ * file is opened with `key` as it is sent, and refused without it.
+ */
+export async function serveVaultFile(abs: string, req: { method?: string; headers: { get(name: string): string | null } }, key: Uint8Array | null = null): Promise<Response> {
 	const type = vaultType(abs);
 	if (!type) return new Response('Forbidden', { status: 403 });
 	let size: number;
@@ -99,6 +103,9 @@ export async function serveVaultFile(abs: string, req: { method?: string; header
 	} catch {
 		return new Response('Not found', { status: 404 });
 	}
+	let locked: LockedRead | null;
+	try { locked = await openLocked(abs, key); } catch { return new Response('Locked', { status: 403 }); }
+	if (locked) size = locked.size;
 	const headers: Record<string, string> = {
 		'content-type': type,
 		'accept-ranges': 'bytes',
@@ -117,6 +124,6 @@ export async function serveVaultFile(abs: string, req: { method?: string; header
 	if (range) headers['content-range'] = `bytes ${start}-${end}/${size}`;
 	const status = range ? 206 : 200;
 	if (req.method === 'HEAD' || length === 0) return new Response(null, { status, headers });
-	const body = Readable.toWeb(createReadStream(abs, { start, end })) as unknown as ReadableStream<Uint8Array>;
+	const body = Readable.toWeb(locked ? Readable.from(locked.bytes(start, end), { objectMode: false }) : createReadStream(abs, { start, end })) as unknown as ReadableStream<Uint8Array>;
 	return new Response(body, { status, headers });
 }

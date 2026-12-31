@@ -20,11 +20,13 @@ export interface HostFs {
 	tree(path: string): Promise<HostEntry[]>;
 	stat(path: string): Promise<HostStat | null>;
 	exists(path: string): Promise<boolean>;
+	/** `read` and `readBinary` open a locked attachment while the host has the key (setLockKey); without it they reject (see isLockedFile). */
 	read(path: string): Promise<string>;
 	readBinary(path: string): Promise<ArrayBuffer>;
 	/** Atomic write; creates missing parent folders. Returns the new stat. */
 	write(path: string, data: string): Promise<HostStat>;
-	writeBinary(path: string, data: ArrayBuffer): Promise<HostStat>;
+	/** `locked`: written as a locked attachment (setLockKey first). */
+	writeBinary(path: string, data: ArrayBuffer, locked?: boolean): Promise<HostStat>;
 	append(path: string, data: string): Promise<HostStat>;
 	mkdir(path: string): Promise<void>;
 	/** Direct children of a folder, as vault paths (includes hidden names). */
@@ -35,6 +37,17 @@ export interface HostFs {
 	copy(from: string, to: string): Promise<void>;
 	/** Move to the system trash. */
 	trash(path: string): Promise<boolean>;
+	/**
+	 * Locked attachments (docs/jetty/locking.md): the key that opens them, kept by the host in memory only, for as long
+	 * as the trove is unlocked; null forgets it. The host locks, unlocks and serves the files, so one of any size works.
+	 */
+	setLockKey(key: ArrayBuffer | null): Promise<void>;
+	/** Lock an attachment on disk. With `settled`, null (and nothing done) if it changed so lately that it may still be being copied in. */
+	lockFile(path: string, settled?: boolean): Promise<HostStat | null>;
+	/** Take an attachment's lock off on disk. */
+	unlockFile(path: string): Promise<HostStat>;
+	/** Which of these files are locked on disk (works without the key). */
+	lockedFiles(paths: string[]): Promise<string[]>;
 	/**
 	 * The host refuses to overwrite a file that changed on disk since Ragstone last read or wrote it (iOS, where
 	 * iCloud brings changes from other devices): `write` and `writeBinary` then reject with an error whose `code`
@@ -70,6 +83,11 @@ export interface HostConflict {
 /** A write the host refused because the file changed on disk meanwhile (HostFs.guardsConflicts). */
 export function isConflict(e: unknown): boolean {
 	return typeof e === 'object' && e !== null && (e as { code?: unknown }).code === 'conflict';
+}
+
+/** A read or write the host refused because the attachment is locked and it does not have the key. */
+export function isLockedFile(e: unknown): boolean {
+	return typeof e === 'object' && e !== null && ((e as { code?: unknown }).code === 'locked' || /(^|: )locked: /.test(String((e as { message?: unknown }).message ?? '')));
 }
 
 export interface HostFsEvent {
