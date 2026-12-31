@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.11.0
 
 - **Two styles, Focus and Air** (Settings › Appearance › Style). *Focus*, the default, has joined tabs, outlined buttons and fields, and a
   solid highlight on the row the keyboard is on. *Air* has floating tabs, soft buttons and fields with only a touch of a line round them, dark tooltips,
