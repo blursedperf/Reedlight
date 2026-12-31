@@ -16,6 +16,7 @@ compare two drafts.
 | **⇧⌘Enter** | Make this pane fill the window, and back |
 | **⌘W** / **⇧⌘T** | Close a tab / open the last closed tab again |
 | **Ctrl+Tab** | Next tab in the pane |
+| **⌥⌘L** (**Ctrl+Shift+L** on Linux) | Turn [looseleaf tabs](#looseleaf-tabs) on or off in the pane |
 
 In the Jetty, press **⌘Enter** to open a result to the right, or **⌥Enter** to open it below. If the same note is open in two
 panes, both show your changes as you type.
@@ -23,12 +24,12 @@ panes, both show your changes as you type.
 With a mouse, drag a tab to reorder it, or drop it on another pane to move it there. Drop it on the edge of a pane or of the
 window to make a new pane. From the keyboard, press **⌥←** or **⌥→** (Alt on Windows and Linux) on a tab to move it one place.
 
-Tabs in a pane are all the same width, and narrow together as you open more. When they get narrow, only the current tab shows
 With the keyboard on a tab, the plain arrows carry on from one pane's tabs to the next pane's: **←** and **→** with tabs along
 the top, **↑** and **↓** with vertical tabs. **↑** from a tab goes to the pane above, or to the Jetty from the top pane, and
 **←** from a vertical tab goes to the pane on its left. **⌥⌘ arrows** also go from tabs to tabs, in any direction. Press
 **Enter** to open the tab you are on; a looseleaf page opens as you reach its spine.
 
+Tabs in a pane are all the same width, and narrow together as you open more. When they get narrow, only the current tab shows
 its close button. To close another one, go to it first, or right-click it.
 
 ## A new tab
@@ -39,8 +40,8 @@ shortcut, if it has one. **↑** and **↓** move through the list and **Enter**
 
 ## Looseleaf tabs
 
-**Toggle looseleaf tabs** shows a pane's tabs side by side as pages, and you scroll sideways between them. It is also in a
-tab's menu. Pages that don't fit are folded to narrow strips with their titles on them, called spines. Click a spine to show
+**Toggle looseleaf tabs** shows a pane's tabs side by side as pages, and you scroll sideways between them. Press **⌥⌘L**
+(**Ctrl+Alt+L** on Windows, **Ctrl+Shift+L** on Linux), or use a tab's menu. Pages that don't fit are folded to narrow strips with their titles on them, called spines. Click a spine to show
 its page.
 
 To keep the usual row of tabs above the pages, turn on **Tab strip in looseleaf tabs** in Settings → Files and links.
