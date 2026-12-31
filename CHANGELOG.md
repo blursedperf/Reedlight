@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.8.0
 
 - **Two High Contrast palettes.** *High Contrast Dark* is bright white on black, and *High Contrast Light* black on white, both with strong
   lines and an azure blue accent. Choose them in Settings › Appearance, or type `palette` in the Jetty.
