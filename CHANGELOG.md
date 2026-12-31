@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.7.0
 
 - **Rows in the Jetty show that they have actions.** The highlighted note, folder, task or authority, or the one you point at,
   now shows **→ actions**. Press **→** or click it to rename, move, delete and so on. A narrow sidebar shows the arrow alone.
