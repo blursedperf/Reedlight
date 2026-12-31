@@ -154,6 +154,8 @@ export function registerJetty(app: App): { start(): void; get(): Jetty | null } 
 	for (const ev of ['create', 'delete', 'rename'] as const) app.vault.on(ev, follow);
 	// Locking or unlocking changes what planks may show.
 	app.on('lock-change', () => { if (jetty?.isOpen) void jetty.refreshPlank(); });
+	// What Settings changed while it was open over the Jetty.
+	app.on('settings-closed', () => window.setTimeout(() => { if (jetty?.isOpen) void jetty.refresh(); }, 0));
 	app.on('config-changed', (key: string) => {
 		if (key === 'jetty') apply();
 		if (key === 'jettyMode') jetty?.applyModeFromConfig();

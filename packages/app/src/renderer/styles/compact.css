@@ -48,7 +48,7 @@
 .is-compact .jetty.is-open { box-shadow: 0 0 0 100vmax var(--rs-scrim), var(--rs-shadow); }
 .is-compact .compact-jetty-grab { display: block; flex-shrink: 0; width: var(--space-8); height: 5px; margin: var(--space-2) auto var(--space-1); border-radius: 3px; background: var(--rs-border-strong); }
 .is-compact .jetty-head { border-radius: 0; }
-.is-compact .jetty-foot, .is-compact .jetty-resize, .is-compact .jetty-mode, .is-compact .jetty-dock,
+.is-compact .jetty-foot, .is-compact .jetty-resize, .is-compact .jetty-mode, .is-compact .jetty-dock, .is-compact .jetty-settings,
 .is-compact .jetty-sidebar-rail, .is-compact .jetty-pinned-sidebar, .is-compact .jetty-sidebar-dropzone { display: none; }
 .is-compact .jetty-head .clickable-icon { min-width: 44px; min-height: 44px; }
 /* The plank row scrolls. Only an end that hides tabs fades (jetty.ts marks them): a band of the row's own colour held

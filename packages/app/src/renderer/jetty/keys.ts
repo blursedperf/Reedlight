@@ -73,6 +73,8 @@ export function onKey(jetty: Jetty, e: KeyboardEvent): void {
 	const zone = currentZone(jetty);
 	const listy = zone === 'input' || zone === 'results';
 	const handled = () => { e.preventDefault(); e.stopPropagation(); };
+	// A setting with a slider: ← and → move it, once the row was gone to or moved (before that ← is the search field's).
+	if (listy && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !mod && !e.altKey && !e.shiftKey && jetty.results.steps(e.key === 'ArrowRight' ? 1 : -1)) { handled(); return; }
 	if (zone === 'tabs' && isColumn(jetty.tabsEl) && /^Arrow/.test(e.key) && e.key !== 'ArrowLeft' && !mod && !e.shiftKey) {
 		// Tabs down the side: ↑ ↓ along them (⌥ moves one), → into the plank.
 		handled();
@@ -132,6 +134,7 @@ export function onKey(jetty: Jetty, e: KeyboardEvent): void {
 				handled();
 				// Up from the first result goes back to the search input (no wrapping round to the bottom).
 				if (step === -1 && jetty.results.selected === 0) { if (zone === 'results') focusZone(jetty, 'input'); return; }
+				jetty.results.onRow = true;
 				jetty.results.select(Math.min(jetty.results.selected + step, (jetty.results.actions ? jetty.results.actions.length : jetty.results.items.length) - 1));
 				return;
 			}
@@ -139,7 +142,7 @@ export function onKey(jetty: Jetty, e: KeyboardEvent): void {
 			if (zone === 'buttons') {
 				if (step === -1) return;
 				handled();
-				if (document.activeElement === jetty.prefixEl && isColumn(jetty.tabsEl)) focusZone(jetty, 'tabs');
+				if (document.activeElement?.matches('.jetty-prefix, .jetty-settings') && isColumn(jetty.tabsEl)) focusZone(jetty, 'tabs');
 				else enterPlank(jetty);
 				return;
 			}

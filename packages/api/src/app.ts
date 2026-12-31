@@ -586,6 +586,8 @@ export interface AppConfig {
 	jettyWidth: 'readable' | 'window';
 	/** The Jetty's plank tabs down its left side, laid like the planks of a jetty (the default), rather than along its top. */
 	jettyVerticalTabs: boolean;
+	/** Settings the Jetty's search finds can be changed there, not only opened. */
+	jettyChangesSettings: boolean;
 	/** The last plank shown. */
 	jettyPlank: string;
 	/** The first-run hint ("Press the Jetty key for everything") was seen. */
@@ -701,6 +703,7 @@ export const DEFAULT_CONFIG: AppConfig = {
 	jettyHeight: 0.7,
 	jettyWidth: 'readable',
 	jettyVerticalTabs: true,
+	jettyChangesSettings: true,
 	jettyPlank: 'core:outline',
 	jettyHintSeen: false,
 	pinnedNotes: [],

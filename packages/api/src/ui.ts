@@ -519,6 +519,8 @@ abstract class ValueComponent<T> {
 	abstract setValue(v: T): this;
 	onChange(cb: (v: T) => unknown): this { this.changeHandlers.push(cb); return this; }
 	protected changed(): void { const v = this.getValue(); for (const h of this.changeHandlers) h(v); }
+	/** Set it as the user would, so what listens for a change hears of it. */
+	change(v: T): void { this.setValue(v); this.changed(); }
 	registerOptionListener(listeners: Record<string, (value?: T) => T>, key: string): this {
 		this.onChange((v) => listeners[key]?.(v));
 		return this;
@@ -680,6 +682,11 @@ export class ColorComponent extends ValueComponent<string> {
 	setDisabled(d: boolean): this { this.disabled = d; this.colorPickerEl.disabled = d; this.colorPickerEl.parentElement?.toggleClass('is-disabled', d); return this; }
 }
 
+/** The setting each row on a page was drawn for. */
+const settingsByRow = new WeakMap<Element, Setting>();
+/** The setting drawn as the row `el`, with its controls (for the Jetty's search, which can change them). */
+export function settingOf(el: Element): Setting | undefined { return settingsByRow.get(el); }
+
 /** One row of a settings page: a name, a description and controls. */
 export class Setting {
 	settingEl: HTMLElement;
@@ -691,6 +698,7 @@ export class Setting {
 
 	constructor(containerEl: HTMLElement) {
 		this.settingEl = containerEl.createDiv({ cls: 'setting-item' });
+		settingsByRow.set(this.settingEl, this);
 		this.infoEl = this.settingEl.createDiv({ cls: 'setting-item-info' });
 		this.nameEl = this.infoEl.createDiv({ cls: 'setting-item-name' });
 		this.descEl = this.infoEl.createDiv({ cls: 'setting-item-description' });

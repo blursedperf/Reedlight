@@ -65,6 +65,7 @@ Start with one of these characters to search for one kind of thing:
 | `#` | Find folders and tags |
 | `/` | Go to a heading in this note |
 | `~` | Search inside your outlines (needs the Whole-Tree Search plugin) |
+| `,` | Find a setting and change it: `,palette` |
 | `?` | See every shortcut |
 
 ### Planks

@@ -135,6 +135,7 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 				{ keys: '/', label: 'Headings in note' },
 				{ keys: '@', label: 'Authorities in note' },
 				{ keys: '+', label: 'New note' },
+				{ keys: ',', label: 'Settings' },
 				{ keys: '?', label: 'All shortcuts' },
 			]);
 			return { heading: 'Jetty · Search', groups };

@@ -378,6 +378,9 @@ class AppearanceTab extends SettingTab {
 		new Setting(el).setName('Vertical plank tabs')
 			.setDesc('The plank tabs down the Jetty\'s left side, laid side by side like the planks of a jetty. Off: along its top. In a sidebar they show their icons alone.')
 			.addToggle((t) => t.setValue(c.jettyVerticalTabs !== false).onChange((v) => { void this.app.setConfig('jettyVerticalTabs', v); }));
+		new Setting(el).setName('Change settings from search')
+			.setDesc('A setting found in the Jetty\'s search shows what it is set to. Enter switches it or shows its choices, and ← and → move a slider. Off: Enter opens its page here.')
+			.addToggle((t) => t.setValue(c.jettyChangesSettings !== false).onChange((v) => { void this.app.setConfig('jettyChangesSettings', v); }));
 		new Setting(el).setName('Mode')
 			.setDesc(`When docked at the top — Peek: over the note, closing when you are done. Pinned: docked above the note. ${keyText(this.app, 'app:jetty-toggle-mode') || 'A hotkey'} switches.`)
 			.addDropdown((d) => d.addOption('peek', 'Peek').addOption('pinned', 'Pinned').setValue(c.jettyMode === 'pinned' ? 'pinned' : 'peek').onChange((v) => { void this.app.setConfig('jettyMode', v as 'peek' | 'pinned'); }));

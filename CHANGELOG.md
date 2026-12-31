@@ -4,10 +4,22 @@
 
 - **Two High Contrast palettes.** *High Contrast Dark* is bright white on black, and *High Contrast Light* black on white, both with strong
   lines and an azure blue accent. Choose them in Settings › Appearance, or type `palette` in the Jetty.
+- **Settings from the Jetty.** A cog at the left of the Jetty's search opens Settings (← twice from the empty search field), and Esc there brings you back to the Jetty.
+- **Change settings from the Jetty's search.** A setting's row shows what it is set to. Enter switches it, or shows its choices, and
+  ← and → move a slider, with the Jetty staying open. The Security page's settings still open in Settings. To have Enter always open
+  Settings, turn off Settings › Appearance › Jetty › *Change settings from search*.
+- **`,` in the Jetty searches settings alone.** `,palette` finds the palettes, and `,` by itself lists every setting.
 - **A plank's number puts the keyboard on its tab.** After ⌘2 to ⌘9 (Alt on Windows) the arrows go on from that plank, as they do when
   you step along the tabs. Esc goes to the search field, and Esc again closes the Jetty.
 - **⌘1 goes straight to the Jetty's search** (Alt+1 on Windows), from a note, a plank or its tab, ready to type. It used to open the first
   plank, Trove, which is now ⌘1 then ↓. ⌘2 to ⌘9 open the other planks, as before.
+- **The Jetty's search finds a plugin's settings as soon as it is turned on**, not only after a restart.
+- **Smoother and tidier.** The Jetty opens without a hitch in its slide, its Outline, Authorities and Cite planks no longer show their
+  contents twice when they are drawn twice in quick succession, and a list of choices says when nothing matches what you type.
+
+For plugins: a search result can have a value that is changed from its row (`SearchResult.edit`), its own actions (`actions`), and
+can leave the Jetty open (`stay`). A setting with one switch, drop-down or slider can be changed from the search with nothing to add. A plank
+that waits for something before it draws can ask `isCurrent()` whether it is still wanted.
 
 ## v3.7.1
 

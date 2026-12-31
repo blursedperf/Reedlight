@@ -20,9 +20,10 @@ const EMPTY: Record<string, string> = {
 	'/': 'No headings in this note match.',
 	'?': 'No shortcuts match.',
 	'+': 'Type the new note\'s name, then Enter (→ to choose where it goes).',
+	',': 'No settings match.',
 };
 
-const PREFIX_LABEL: Record<string, string> = { '': 'All', '>': 'Commands', '@': 'Authorities', '#': 'Folders & tags', '/': 'Headings', '?': 'Shortcuts', '+': 'New note' };
+const PREFIX_LABEL: Record<string, string> = { '': 'All', '>': 'Commands', '@': 'Authorities', '#': 'Folders & tags', '/': 'Headings', '?': 'Shortcuts', '+': 'New note', ',': 'Settings' };
 
 /** The Jetty's result list: what is shown, which row is chosen, and a result's actions in place of the list. */
 export class JettyResults {
@@ -35,6 +36,10 @@ export class JettyResults {
 	savedQuery: string | null = null;
 	actionsOf: SearchResult | null = null;
 	selected = 0;
+	/** The chosen row was gone to with the arrows or changed, not only offered first as the search was typed. */
+	onRow = false;
+	/** The heading of a list of a setting's choices, in place of "Actions for …". */
+	private choosing: string | null = null;
 	/** The row being dragged to reorder a list, while it is. */
 	dragged: SearchResult | null = null;
 
@@ -59,6 +64,7 @@ export class JettyResults {
 			['/', '/  Headings'],
 			['@', '@  Authorities'],
 			['+', '+  New note'],
+			[',', ',  Settings'],
 		];
 		for (const pre of [...new Set(this.pluginPrefixes())]) {
 			const title = this.providerFor(pre)?.title ?? 'Plugin';
@@ -160,9 +166,9 @@ export class JettyResults {
 	/** The search's placeholder and label: the Jetty's prefixes, then those plugins add ("~"). */
 	describePrefixes(): void {
 		const extra = [...new Set(this.pluginPrefixes())];
-		this.jetty.inputEl.placeholder = `Search, or type ${['>', '#', '/', '@', '+', ...extra, '?'].join(' ')}`;
+		this.jetty.inputEl.placeholder = `Search, or type ${['>', '#', '/', '@', '+', ',', ...extra, '?'].join(' ')}`;
 		const theirs = extra.map((p) => `, ${p} for ${(this.providerFor(p)?.title ?? 'a plugin').toLowerCase()}`).join('');
-		this.jetty.inputEl.setAttribute('aria-label', `Search notes, commands and more. Type > for commands, # for folders and tags, / for headings${theirs}, ? for shortcuts.`);
+		this.jetty.inputEl.setAttribute('aria-label', `Search notes, commands and more. Type > for commands, # for folders and tags, / for headings, a comma for settings${theirs}, ? for shortcuts.`);
 	}
 
 	/** Prefixes plugins' search providers answer ("~"), besides the Jetty's own. */
@@ -195,6 +201,7 @@ export class JettyResults {
 			if (g.total > shown) head.createSpan({ cls: 'jetty-group-more', text: `${shown} of ${g.total}` });
 			for (const r of g.items) {
 				const el = this.renderOption(group, i++, r.title, r.tree ? undefined : r.detail, r.icon, r.hint, r.detailRanges);
+				if (r.edit) el.createSpan({ cls: `jetty-badge jetty-option-value${r.edit.step ? ' mod-step' : ''}`, text: r.edit.value });
 				if (r.tip) { el.title = r.tip; el.setAttribute('aria-description', r.tip); }
 				if (r.detailRanges?.length && !r.tree) el.addClass('mod-two-line');
 				if (r.tree) renderTree(el, r.tree);
@@ -213,6 +220,7 @@ export class JettyResults {
 	renderOption(parent: HTMLElement, i: number, title: string, detail?: string, icon?: string, hint?: string, ranges?: [number, number][]): HTMLElement {
 		const opt = parent.createDiv({ cls: 'jetty-option', attr: { role: 'option', id: `jetty-opt-${i}`, 'aria-selected': 'false' } });
 		if (icon) setIcon(opt.createSpan({ cls: 'jetty-option-icon' }), icon);
+		else if (icon === '') opt.createSpan({ cls: 'jetty-option-icon mod-none' });
 		const text = opt.createDiv({ cls: 'jetty-option-text' });
 		text.createDiv({ cls: 'jetty-option-title', text: title });
 		if (detail) appendMarked(text.createDiv({ cls: 'jetty-option-detail' }), detail, ranges ?? []);
@@ -252,7 +260,7 @@ export class JettyResults {
 
 	/** Whether a result says it has actions. A command's are only ways to run it, so it doesn't. */
 	private offersActions(r: SearchResult | undefined): boolean {
-		if (!r || this.actions || r.type === 'Commands' || r.id.startsWith('jetty:more:')) return false;
+		if (!r || this.actions || r.type === 'Commands' || r.edit?.step || r.id.startsWith('jetty:more:')) return false;
 		return !!(r.open || r.file || r.insert) || this.jetty.app.jetty.actionsFor(r).length > 0;
 	}
 
@@ -282,11 +290,54 @@ export class JettyResults {
 			this.jetty.insertText(text);
 			return;
 		}
+		if (r.edit && where === 'current') {
+			if (r.edit.toggle) { void this.jetty.keepingRow(() => this.changed(r, r.edit!.toggle!())); return; }
+			if (r.edit.choices) { this.showChoices(r); return; }
+		}
 		if (!r.open) return;
+		if (r.stay) { void this.jetty.keepingRow(() => r.open!(where)); return; }
 		// Beside this note, or below: the list stays for the next.
 		if (r.file && opensBeside(where)) { void this.jetty.keepingRow(() => r.open!(where)).catch((e: unknown) => new Notice(e instanceof Error ? e.message : String(e))); return; }
 		if (!this.jetty.custom?.stay) this.jetty.close();
 		void Promise.resolve(r.open(where)).catch((e: unknown) => new Notice(e instanceof Error ? e.message : String(e)));
+	}
+
+	/** A result was changed from its row: show what it is now, and again in a moment for a change that takes one (a theme). */
+	private changed(r: SearchResult, value: string | null): void {
+		const show = (v: string | null) => {
+			if (v === null || !r.edit) return;
+			r.edit.value = v;
+			const i = this.actions ? -1 : this.items.findIndex((x) => x.id === r.id && x.type === r.type);
+			if (i < 0) return;
+			this.items[i]!.edit!.value = v;
+			document.getElementById(`jetty-opt-${i}`)?.querySelector('.jetty-option-value')?.setText(v);
+		};
+		show(value);
+		if (value !== null) this.jetty.liveEl.setText(`${r.title}: ${value}`);
+		window.clearTimeout(this.settling);
+		this.settling = window.setTimeout(() => { if (this.jetty.opened) show(r.edit?.read() ?? null); }, 400);
+	}
+	private settling = 0;
+
+	/** Move the chosen row's slider one step. False if it has none, or the key still belongs to the search field. */
+	steps(by: 1 | -1): boolean {
+		const r = this.actions || this.jetty.resultsEl.hasAttribute('hidden') ? undefined : this.items[this.selected];
+		if (!r?.edit?.step) return false;
+		const { inputEl } = this.jetty;
+		const atEnd = inputEl.selectionStart === inputEl.value.length && inputEl.selectionEnd === inputEl.value.length;
+		if (!this.onRow && document.activeElement === inputEl && !(by === 1 && atEnd)) return false;
+		this.onRow = true;
+		this.changed(r, r.edit.step(by));
+		return true;
+	}
+
+	/** A setting's choices in place of the results, the one it is set to chosen; Esc or ← goes back to its row. */
+	private showChoices(r: SearchResult): void {
+		const choices = r.edit!.choices!();
+		if (!choices.length) return;
+		this.choosing = r.title;
+		this.showList(r, choices.map((c) => ({ title: c.title, icon: c.current ? 'check' : '', stay: true, run: () => this.changed(r, c.choose()) })));
+		this.select(Math.max(0, choices.findIndex((c) => c.current)));
 	}
 
 	/** Every result of one group. Esc returns to all groups. */
@@ -302,14 +353,20 @@ export class JettyResults {
 		if (!r || this.actions || r.id.startsWith('jetty:more:')) return false;
 		const list = this.resultActions(r);
 		if (!list.length) return false;
+		this.choosing = null;
+		this.showList(r, list);
+		return true;
+	}
+
+	/** Show a list to choose from in place of the results; what is typed narrows it. */
+	private showList(of: SearchResult, list: ActionItem[]): void {
 		this.savedQuery = this.jetty.inputEl.value;
 		this.jetty.inputEl.value = '';
 		this.allActions = list;
 		this.actions = list;
-		this.actionsOf = r;
+		this.actionsOf = of;
 		this.renderActions();
 		this.jetty.focusZone('input');
-		return true;
 	}
 
 	/**
@@ -328,6 +385,7 @@ export class JettyResults {
 
 	/** What can be done with a result: open it here, to the right or below; a note's actions; plugins' actions. */
 	resultActions(r: SearchResult): ActionItem[] {
+		if (r.actions) return [...r.actions(), ...this.jetty.app.jetty.actionsFor(r).map((a) => ({ title: a.title, icon: a.icon, stay: a.stay, run: () => a.run(r) }))];
 		const list: ActionItem[] = [];
 		if (r.open) {
 			list.push({ title: 'Open', icon: 'arrow-right', run: () => r.open!('current') });
@@ -347,16 +405,17 @@ export class JettyResults {
 		this.jetty.plankEl.setAttribute('hidden', '');
 		this.jetty.resultsEl.removeAttribute('hidden');
 		this.jetty.resultsEl.empty();
-		const title = `Actions for ${this.actionsOf?.title ?? ''}`;
+		const title = this.actionsOf?.edit && this.choosing ? this.choosing : `Actions for ${this.actionsOf?.title ?? ''}`;
 		this.jetty.resultsEl.setAttribute('aria-label', title);
 		const group = this.jetty.resultsEl.createDiv({ cls: 'jetty-group', attr: { role: 'group', 'aria-label': title } });
 		const head = group.createDiv({ cls: 'jetty-group-title', attr: { 'aria-hidden': 'true' } });
 		head.createSpan({ text: title });
 		head.createSpan({ cls: 'jetty-group-more', text: '← back' });
 		list.forEach((a, i) => this.renderOption(group, i, a.title, undefined, a.icon));
+		if (!list.length) group.createDiv({ cls: 'jetty-empty', text: 'Nothing matches.' });
 		this.select(0);
 		syncScrollFades(this.jetty);
-		this.jetty.liveEl.setText(`${title}: ${list.length} actions`);
+		this.jetty.liveEl.setText(`${title}: ${list.length} ${this.choosing ? 'choices' : 'actions'}`);
 	}
 
 	/** Run an action that stays: back to its row first, so a dialog it opens gives the keyboard back to that row. */
@@ -372,6 +431,8 @@ export class JettyResults {
 		this.allActions = null;
 		this.savedQuery = null;
 		this.actionsOf = null;
+		this.choosing = null;
+		this.onRow = true;
 		if (prevQuery !== null) this.jetty.inputEl.value = prevQuery;
 		if (of?.id === 'jetty:plank') {
 			await this.jetty.leaveActionList();

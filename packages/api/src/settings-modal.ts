@@ -1,5 +1,12 @@
 import type { App } from './app';
-import { Modal, type SettingTab } from './ui';
+import { type ListedSetting, type SettingState, changeSetting, settingState } from './listed-settings';
+import { Modal, type SettingTab, settingOf } from './ui';
+
+/** A setting's name, without what is beside it (a command's section, on the Hotkeys page). */
+function nameOf(el: Element | null): string {
+	const own = [...(el?.childNodes ?? [])].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent ?? '').join('').trim();
+	return own || (el?.textContent?.trim() ?? '');
+}
 
 /** The settings dialog: core pages, then a page per plugin that has one. */
 export class SettingsModal extends Modal {
@@ -79,30 +86,52 @@ export class SettingsModal extends Modal {
 		group('Plugin options', [...this.pluginTabs].sort((a, b) => a.name.localeCompare(b.name)));
 	}
 
-	/**
-	 * Show the settings of every page whose name or description has all the words of `query`, grouped
-	 * by page. The rows are the pages' own, so their controls work as usual.
-	 */
-	/**
-	 * Every setting by page: its name and description, read by drawing each page off screen (as the
-	 * settings search does). For the Jetty's search. Empty while the dialog is open.
-	 */
-	listSettings(): { tabId: string; tabName: string; name: string; desc: string }[] {
-		if (this.isOpen) return [];
-		const out: { tabId: string; tabName: string; name: string; desc: string }[] = [];
-		for (const tab of [...this.coreTabs, ...this.pluginTabs].filter((t) => t.shown())) {
-			tab.containerEl.empty();
-			try { tab.display(); } catch { console.error(`Settings page ${tab.name} failed`); continue; }
-			for (const row of tab.containerEl.querySelectorAll<HTMLElement>('.setting-item:not(.setting-item-heading):not(.mod-buttons)')) {
-				const name = row.querySelector('.setting-item-name')?.textContent?.trim() ?? '';
-				if (name) out.push({ tabId: tab.id, tabName: tab.name, name, desc: row.querySelector('.setting-item-description')?.textContent?.trim() ?? '' });
-			}
+	/** Draw a page out of sight, give its settings to `read`, and clear it away. Not while the dialog is open. */
+	private offScreen<T>(tab: SettingTab, read: (rows: HTMLElement[]) => T): T | undefined {
+		tab.containerEl.empty();
+		try { tab.display(); } catch { console.error(`Settings page ${tab.name} failed`); return undefined; }
+		try { return read([...tab.containerEl.querySelectorAll<HTMLElement>('.setting-item:not(.setting-item-heading):not(.mod-buttons)')]); } finally {
 			try { tab.hide(); } catch { /* nothing to undo */ }
 			tab.containerEl.empty();
+		}
+	}
+
+	/** The settings on a page, as its rows say them. */
+	private listed(tab: SettingTab, rows: HTMLElement[]): ListedSetting[] {
+		const seen = new Map<string, number>();
+		const out: ListedSetting[] = [];
+		for (const row of rows) {
+			const name = nameOf(row.querySelector('.setting-item-name'));
+			if (!name) continue;
+			const at = seen.get(name) ?? 0;
+			seen.set(name, at + 1);
+			out.push({ tabId: tab.id, tabName: tab.name, name, at, desc: row.querySelector('.setting-item-description')?.textContent?.trim() ?? '', state: settingState(settingOf(row)) });
 		}
 		return out;
 	}
 
+	/** Every setting by page, for the Jetty's search. Empty while the dialog is open. */
+	listSettings(): ListedSetting[] {
+		if (this.isOpen) return [];
+		return [...this.coreTabs, ...this.pluginTabs].filter((t) => t.shown()).flatMap((tab) => this.offScreen(tab, (rows) => this.listed(tab, rows)) ?? []);
+	}
+
+	/** A listed setting as it is now, first changed to what `change` answers, if given. Null if it is no longer there. */
+	readSetting(s: ListedSetting, change?: (now: SettingState) => SettingState['value']): ListedSetting | null {
+		const tab = [...this.coreTabs, ...this.pluginTabs].find((t) => t.id === s.tabId && t.shown());
+		if (this.isOpen || !tab) return null;
+		return this.offScreen(tab, (rows) => {
+			const now = () => this.listed(tab, rows).find((x) => x.name === s.name && x.at === s.at) ?? null;
+			const state = change && now()?.state;
+			if (state) changeSetting(rows.map(settingOf).filter((x) => x && nameOf(x.nameEl) === s.name)[s.at], change(state));
+			return now();
+		}) ?? null;
+	}
+
+	/**
+	 * Show the settings of every page whose name or description has all the words of `query`, grouped
+	 * by page. The rows are the pages' own, so their controls work as usual.
+	 */
 	search(query: string): void {
 		const words = query.toLowerCase().split(/\s+/).filter(Boolean);
 		if (words.length === 0) {
@@ -179,5 +208,6 @@ export class SettingsModal extends Modal {
 	override onClose(): void {
 		this.isOpen = false;
 		this.current?.hide();
+		this.app.trigger('settings-closed');
 	}
 }

@@ -3,9 +3,9 @@
  * full text and ranking by use). Locked notes are left out here and again by the Jetty itself.
  */
 import {
-	type App, type Command, type OpenWhere, type SearchResult, MarkdownView, Platform, TFile,
+	type App, type Command, type ListedSetting, type OpenWhere, type ResultEdit, type SearchResult, type SettingState, MarkdownView, Platform, TFile,
 	consolidateNoteHits, formatHotkey, fuzzyScore, getAllTags, isPluginPrefix, wordMatch, FileView, type WorkspaceLeaf,
-	commandLabel,
+	commandLabel, settingText, stepNumber,
 } from '@ragstone/api';
 import type { Jetty } from './jetty';
 import { countNotes } from './planks/common';
@@ -95,9 +95,38 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 		return tags;
 	};
 
-	// Settings: read once a session, when the Jetty first opens (drawing every page takes a moment).
-	let settings: ReturnType<typeof app.setting.listSettings> | null = null;
-	const warm = app.on('jetty-open', () => { window.setTimeout(() => { settings ??= app.setting.listSettings(); tagCounts(); }, 0); });
+	// Settings: read again as the Jetty opens, after a change and after the Settings dialog closes, so what each is set to is right.
+	let settings: ListedSetting[] | null = null;
+	let warming = 0;
+	const warm = app.on('jetty-open', () => {
+		settings = null;
+		// Ready before anything is typed, but not while the Jetty slides down: each page is drawn to read it.
+		window.clearTimeout(warming);
+		warming = window.setTimeout(() => { settings ??= app.setting.listSettings(); tagCounts(); }, 350);
+	});
+	const closed = app.on('settings-closed', () => { settings = null; });
+	const changed = app.on('config-changed', () => { settings = null; });
+	const openSetting = (st: ListedSetting) => { app.setting.open(); app.setting.search(st.name); };
+	/** How a setting is changed from its row. The Security page's are left to the page, where their warnings are. */
+	const editSetting = (st: ListedSetting): ResultEdit | undefined => {
+		const state = st.state;
+		if (!state || st.tabId === 'security' || app.config.jettyChangesSettings === false) return undefined;
+		const said = (now: ListedSetting | null) => {
+			if (now) st.state = now.state;
+			return now?.state ? settingText(now.state) : null;
+		};
+		const set = (to: (now: SettingState) => SettingState['value']) => said(app.setting.readSetting(st, to));
+		return {
+			value: settingText(state),
+			read: () => said(app.setting.readSetting(st)),
+			...(state.kind === 'switch' ? { toggle: () => set((now) => !now.value) } : {}),
+			...(state.kind === 'choice' ? { choices: () => {
+				const now = app.setting.readSetting(st)?.state;
+				return now?.kind === 'choice' ? now.options.map((o) => ({ title: o.label, current: o.value === now.value, choose: () => set(() => o.value) })) : [];
+			} } : {}),
+			...(state.kind === 'number' ? { step: (by: 1 | -1) => set((now) => (now.kind === 'number' ? stepNumber(now, by) : now.value)) } : {}),
+		};
+	};
 
 	/** Notes with a tag (or a tag under it: #torts finds #torts/duty). */
 	const notesTagged = (tag: string): SearchResult[] => {
@@ -258,17 +287,20 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 			},
 		}),
 		jetty.addSearchProvider({
-			id: 'core:settings', title: 'Settings', prefixes: [''], source: 'core',
-			search: ({ text }) => {
-				if (text.length < 2) return [];
+			id: 'core:settings', title: 'Settings', prefixes: ['', ','], source: 'core',
+			search: ({ text, prefix }) => {
+				if (text.length < 2 && !prefix) return [];
 				settings ??= app.setting.listSettings();
 				const out: SearchResult[] = [];
 				for (const st of settings) {
-					const s = best(text, [st.name, st.tabName, st.desc], wordMatch);
+					// "," alone lists them in the pages' order, without a row for every command's keys.
+					if (!text && st.tabId === 'hotkeys') continue;
+					const s = text ? best(text, [st.name, st.tabName, st.desc], wordMatch) : 1000 - out.length;
 					if (s === null || s < 50) continue; // close matches only: descriptions are long
 					out.push({
-						id: `${st.tabId}:${st.name}`, type: 'Settings', title: st.name, detail: st.tabName, icon: 'settings', score: s,
-						open: () => { app.setting.open(); app.setting.search(st.name); },
+						id: `${st.tabId}:${st.name}:${st.at}`, type: 'Settings', title: st.name, detail: st.tabName, icon: 'settings', score: s, stay: true,
+						open: () => openSetting(st), actions: () => [{ title: 'Open in Settings', icon: 'settings', stay: true, run: () => openSetting(st) }],
+						edit: editSetting(st),
 					});
 				}
 				return out;
@@ -358,6 +390,7 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 					['Prefixes', '@', 'Authorities in this note'],
 					['Prefixes', '?', 'This cheat sheet'],
 					['Prefixes', '+', 'New note: type its name, Enter'],
+					['Prefixes', ',', 'Settings'],
 				];
 				// Prefixes plugins add ("~"), under the provider's title.
 				for (const p of jetty.providers.values()) for (const pre of p.prefixes.filter(isPluginPrefix)) fixed.push(['Prefixes', pre, p.title]);
@@ -388,6 +421,8 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 	];
 	return () => {
 		app.offref(warm);
+		app.offref(closed);
+		app.offref(changed);
 		metadataCache.offref(tagsStale[0]!); metadataCache.offref(tagsStale[1]!); vault.offref(tagsStale[2]!);
 		for (const r of removers) r();
 	};

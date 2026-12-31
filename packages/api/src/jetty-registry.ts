@@ -32,6 +32,12 @@ export interface SearchResult {
 	/** Shortcut text to show (commands). */
 	hint?: string;
 	open?(where: OpenWhere): unknown;
+	/** Opening it leaves the Jetty open, back at this row afterwards (a dialog). */
+	stay?: boolean;
+	/** Its actions, in place of Open, Open to the right and Open below. */
+	actions?(): JettyAction[];
+	/** What it is set to, and how to change it from its row (a setting). */
+	edit?: ResultEdit;
 	/** Markdown to insert at the cursor (Shift+Enter): a link or a citation. */
 	insert?(): string | null;
 	/**
@@ -41,6 +47,19 @@ export interface SearchResult {
 	reorder?: { group: string; index: number; move(to: number): unknown };
 }
 
+/**
+ * A result with a value, shown at the end of its row and changed there with the Jetty staying open: Enter switches it or
+ * shows its choices; ← and → step it. Each change answers the new value in words.
+ */
+export interface ResultEdit {
+	value: string;
+	/** Read it again, for a change that takes a moment. */
+	read(): string | null;
+	toggle?(): string | null;
+	choices?(): { title: string; current: boolean; choose(): string | null }[];
+	step?(by: 1 | -1): string | null;
+}
+
 export interface SearchResultLine { text: string; depth: number; match?: boolean; ranges?: [number, number][] }
 
 export interface SearchQuery {
@@ -48,7 +67,7 @@ export interface SearchQuery {
 	text: string;
 	/** Only this group is wanted ("show all"): providers may return more of it. */
 	only?: string;
-	/** "", ">", "@", "#", "/", "?", "+", or a plugin's own prefix. */
+	/** "", ">", "@", "#", "/", "?", "+", ",", or a plugin's own prefix. */
 	prefix: string;
 }
 

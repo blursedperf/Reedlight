@@ -42,6 +42,8 @@ search box, **↓** goes to the first plank. **↑** and **↓** move between th
 
 **Tab** goes from the search box to the plank, its tab, then the Jetty's buttons, and round again.
 
+The **cog** at the left of the search box opens Settings. From the empty search box, press **←** twice to reach it. **Esc** there brings you back to the Jetty.
+
 To reach the folded strip from the keyboard, press **←** past the
 first tab or spine next to it (**→** for a right sidebar). In the strip, **↑** and **↓** move between buttons, **Enter** opens
 a plank, and **→** (**←** for a right sidebar) goes back to your notes.
@@ -53,6 +55,7 @@ citations, authorities are included. Each group shows its best few results. Choo
 
 - `"project plan"` finds these words together, in this order.
 - `meeting -archive` leaves out notes containing *archive*. For a phrase, use `-"some words"`.
+- A setting shows what it is set to, and you can change it there (see [Changing settings](#changing-settings)).
 - If no note has that name, **Create note “…”** makes one. Press **→** on it to choose its folder.
 
 | Keys | |
@@ -74,7 +77,20 @@ citations, authorities are included. Each group shows its best few results. Choo
 | `/` | Headings in the note you are in |
 | `~` | [Outlines](./outlines) (needs Whole-Tree Search) |
 | `@` | Cited authorities (needs a citation plugin) |
+| `,` | Settings: `,palette`. On its own, all of them |
 | `?` | Every shortcut, as you have set them. Enter runs one |
+
+### Changing settings
+
+Type a setting's name, such as `live preview`. To search settings alone, start with a comma: `,preview`. Its row shows what it is set to. The Jetty stays open while you change it.
+
+- **On or off**: press **Enter** to switch it.
+- **A choice**: press **Enter** to see the choices, then **Enter** on the one you want. **Esc** goes back without changing it.
+- **A number**: go to its row with **↓**, then press **←** or **→** to lower or raise it.
+- **Anything else**, and everything on the Security page: **Enter** opens it in Settings. **Esc** there brings you back.
+
+To open the setting's page instead, choose **Open in Settings** from its actions. If you would rather Enter always opened
+Settings, turn off **Settings → Appearance → Jetty → Change settings from search**.
 
 ## Actions
 
