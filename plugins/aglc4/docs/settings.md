@@ -2,6 +2,13 @@
 
 Open **Settings → AGLC4 Citations**. Many style settings can also be set for one note in its properties ([a note's own style](notes.md#a-notes-own-style)).
 
+## Jetty planks
+
+- **Cite plank**: show the plank with a form for each kind of source. Hidden, **Insert footnote** still opens it.
+- **Authorities plank**: show the plank that lists the sources cited in the note.
+
+Turning the plugin on shows both. The settings are for the trove you are in.
+
 ## Getting started
 
 - **Create AGLC4 example essay**: adds an example essay to try the plugin on ([getting started](getting-started.md)).

@@ -101,6 +101,9 @@ export abstract class Plugin extends Component {
 
 	override onload(): void | Promise<void> {}
 
+	/** Called after `onload` when the user turns the plugin on, not each time the app starts: for what it sets up once. */
+	onUserEnable(): void {}
+
 	addCommand(command: Command): Command {
 		const full: Command = {
 			section: this.manifest.name,

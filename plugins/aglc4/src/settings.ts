@@ -1,4 +1,4 @@
-import { type App, PluginSettingTab, Setting, type SettingDefinitionItem } from '@ragstone/api';
+import { type App, PluginSettingTab, Setting, plankSetting, type SettingDefinitionItem } from '@ragstone/api';
 import type { HeadingScheme, TopLevel } from './layout/headings';
 import type { Scope } from './scope';
 import type Aglc4Plugin from './main';
@@ -230,6 +230,9 @@ export class Aglc4SettingTab extends PluginSettingTab {
 	display(): void {
 		const { containerEl } = this;
 		containerEl.empty();
+		new Setting(containerEl).setName('Jetty planks').setHeading();
+		plankSetting(this.app, containerEl, 'core:cite', 'Cite plank', 'A form for each kind of source, which writes the citation as a footnote. For this trove. Hidden, “Insert footnote” still opens it.');
+		plankSetting(this.app, containerEl, 'core:authorities', 'Authorities plank', 'The cases, legislation and secondary sources cited in the note you are in, and where. For this trove.');
 		new Setting(containerEl).setName('Getting started').setHeading();
 		new Setting(containerEl).setName(EXAMPLE.name).setDesc(EXAMPLE.desc)
 			.addButton((b) => b.setButtonText('Create').onClick(() => { void this.plugin.createExampleEssay(); }));

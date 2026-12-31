@@ -373,3 +373,7 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 106. **`,` searches settings alone** (as in ⌘,); on its own it lists every setting, without the Hotkeys page's rows.
 107. **⌘1 goes to the search field** (`app:jetty-search`), not to the first plank, which is ↓ from there; ⌘2 … ⌘9 are as they were.
      Not ⌥Space, which systems and launchers take, nor ⌘`, which macOS keeps for switching windows and Chromium never passes on.
+108. **The Outline plank has a setting** (Appearance › Jetty) and is on in new Generic troves (owner's request, 2026-12-31). It edits the trove's
+     `planks.json`, as Arrange planks does, so there is one record of what is shown. Existing troves are not changed. The Cite and
+     Authorities planks have the same at the top of AGLC4's and Bluebook's settings, and are hidden in new Generic troves until
+     either plugin is turned on, which shows both (`onUserEnable`); turning it off leaves them.

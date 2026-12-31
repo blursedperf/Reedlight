@@ -536,7 +536,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		await drag(optEl('File tree: the whole trove'), optEl('Commands: 0 commands'));
 		const saved = await vault.adapter.read('.ragstone/planks.json');
 		if (!(saved.indexOf('"files"') >= 0 && saved.indexOf('"files"') < saved.indexOf('"commands"'))) problems.push(`elements: ${saved.slice(0, 160)}`);
-		// The Generic layout: Trove, Daily, Tasks, Flashcards, Properties and Layout, first and in that order (those whose plugin is on).
+		// The Generic layout: Trove, Daily, Tasks, Flashcards, Properties, Outline and Layout, first and in that order (those whose plugin is on).
 		const generic = genericPlanks();
 		await vault.adapter.write('.ragstone/planks.json', JSON.stringify(generic));
 		await app.setConfig('jetty', false);
@@ -551,6 +551,44 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		if (!want.includes('tasks:tasks') || !want.includes('database:properties')) problems.push(`Tasks or Properties not on: ${want.join(',')}`);
 		const shownHidden = generic.hidden.filter((id) => app.jetty.orderedPlanks().some((p) => p.id === id));
 		if (shownHidden.length) problems.push(`hidden planks shown: ${shownHidden.join(',')}`);
+		// A plank's setting hides it and shows it again, and the trove keeps it: the Outline's in Appearance (not on a phone),
+		// Cite's and Authorities' on the pages of AGLC4 and Bluebook, whichever is on.
+		const both = ['aglc-citations', 'bluebook-citations'];
+		const off = both.filter((id) => !app.plugins.enabledPlugins.has(id));
+		for (const id of off) await app.plugins.enablePlugin(id);
+		const settings = app.setting.listSettings();
+		const plankSettings = [
+			...(isCompact() ? [] : [['appearance', 'Outline plank', 'core:outline']]),
+			...both.flatMap((id) => [[id, 'Cite plank', 'core:cite'], [id, 'Authorities plank', 'core:authorities']]),
+		] as [string, string, string][];
+		for (const [page, name, id] of plankSettings) {
+			const setting = settings.find((s) => s.tabId === page && s.name === name);
+			if (!setting) { problems.push(`no "${name}" on ${page}`); continue; }
+			const shown = () => app.jetty.orderedPlanks().some((p) => p.id === id);
+			const first = shown();
+			for (const on of [!first, first]) {
+				const now = app.setting.readSetting(setting, () => on)?.state?.value;
+				await sleep(100);
+				const hidden = (JSON.parse(await vault.adapter.read('.ragstone/planks.json')) as { hidden: string[] }).hidden.includes(id);
+				if (now !== on || shown() !== on || hidden === on) problems.push(`${page}, ${name} set ${on}: says ${now}, ${shown() ? 'shown' : 'hidden'}, saved ${hidden ? 'hidden' : 'shown'}`);
+			}
+		}
+		// Turning a citation plugin on shows its two planks; one hidden since stays hidden when the app starts it again.
+		const cited = () => ['core:cite', 'core:authorities'].filter((id) => app.jetty.orderedPlanks().some((p) => p.id === id)).length;
+		for (const id of both) {
+			for (const p of ['core:cite', 'core:authorities']) app.jetty.setPlankShown(p, false);
+			await app.plugins.disablePluginAndSave(id);
+			if (cited()) problems.push(`${id} off: its planks were not hidden`);
+			await app.plugins.enablePluginAndSave(id);
+			if (cited() !== 2) problems.push(`${id} turned on: ${cited()} of its 2 planks shown`);
+			app.jetty.setPlankShown('core:cite', false);
+			await app.plugins.disablePlugin(id);
+			await app.plugins.enablePlugin(id);
+			if (cited() !== 1) problems.push(`${id} started again: a hidden plank came back`);
+		}
+		await sleep(100);
+		if (!(JSON.parse(await vault.adapter.read('.ragstone/planks.json')) as { hidden: string[] }).hidden.includes('core:cite')) problems.push('the last change was not the one saved');
+		for (const id of off) await app.plugins.disablePluginAndSave(id);
 		// Back as it was.
 		await vault.adapter.remove('.ragstone/planks.json');
 		await app.setConfig('jetty', false);

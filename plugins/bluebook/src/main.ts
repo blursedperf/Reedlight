@@ -647,6 +647,11 @@ export default class BluebookPlugin extends Plugin {
 		return created;
 	}
 
+	/** Turned on: the planks it is used through join the Jetty's tabs (its settings hide them again). */
+	override onUserEnable(): void {
+		for (const id of ['core:cite', 'core:authorities']) this.app.jetty.setPlankShown(id, true);
+	}
+
 	async createExamplePaper(): Promise<void> {
 		const existing = this.app.vault.getAbstractFileByPath(EXAMPLE_PAPER_NAME);
 		const file = existing instanceof TFile
