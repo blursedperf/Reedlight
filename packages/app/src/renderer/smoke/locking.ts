@@ -64,13 +64,23 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
-	await check('locking: a locked note is encrypted on disk; while unlocked it reads, edits and saves (still encrypted)', async () => {
+	await check('locking: Lock note encrypts it on disk, closes it and locks Ragstone, so opening it asks for the passphrase; unlocked, it reads, edits and saves (still encrypted)', async () => {
 		const note = await vault.create('Client matter.md', `# Client matter\n\n${SECRET}\n\nSee [[Welcome]].\n`);
 		await workspace.getLeaf(false).openFile(note);
 		await sleep(100);
+		// Even just after unlocking, while Ragstone is still reading what was locked.
+		await app.lock.lock();
+		await app.lock.unlock(PASS);
 		commands.executeCommandById('app:lock-note', { file: note });
 		await until(async () => (await raw(note.path)).includes('ragstone-encrypted'), 8000);
 		const disk = await raw(note.path);
+		const shut = await until(() => !app.lock.isUnlocked && !workspace.getLeavesOfType('markdown').some((l) => (l.view as MarkdownView).file === note), 4000);
+		const opening = workspace.getLeaf(false).openFile(note);
+		const asked = await until(() => modalInputs().some((i) => i.type === 'password'), 2000);
+		const input = modalInputs().find((i) => i.type === 'password');
+		fill(input, PASS); enter(input);
+		await opening;
+		await sleep(100);
 		const readable = (await vault.read(note)).includes(SECRET);
 		const view = workspace.getActiveViewOfType(MarkdownView)!;
 		view.editor.replaceRange('Added while unlocked. ', { line: 2, ch: 0 });
@@ -81,8 +91,8 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(300);
 		const plugin = app.plugins.getPlugin('aglc-citations') as unknown as { history?: { versions(p: string): Promise<unknown[]> } } | null;
 		const versions = plugin?.history ? (await plugin.history.versions(note.path)).length : -1;
-		return (disk.includes('This note is encrypted by Ragstone') && !disk.includes(SECRET) && readable && after.includes('ragstone-encrypted') && !after.includes('Added while unlocked') && versions === 0)
-			|| `sealed=${disk.includes('ragstone-encrypted')} plainOnDisk=${disk.includes(SECRET)} readable=${readable} afterSealed=${after.includes('ragstone-encrypted')} historyVersions=${versions}`;
+		return (shut && asked && disk.includes('This note is encrypted by Ragstone') && !disk.includes(SECRET) && readable && after.includes('ragstone-encrypted') && !after.includes('Added while unlocked') && versions === 0)
+			|| `shut=${shut} asked=${asked} sealed=${disk.includes('ragstone-encrypted')} plainOnDisk=${disk.includes(SECRET)} readable=${readable} afterSealed=${after.includes('ragstone-encrypted')} historyVersions=${versions}`;
 	});
 
 	await check('locking: Lock now closes it and hides it everywhere; opening asks for the passphrase; a wrong one is refused', async () => {

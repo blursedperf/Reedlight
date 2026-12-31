@@ -9,6 +9,9 @@ Decided with the user on 2026-11-25. Notes and folders can be locked; locked not
   safely. Forget the passphrase and lose the recovery key, and locked notes cannot be read by anyone.
 - **Lock a note or a folder** (a stash or topic): its notes are encrypted on disk. New notes made in a
   locked folder are encrypted too. **Remove the lock** decrypts them again.
+- **Locking something locks Ragstone too** (the owner, 2027-01-01): *Lock note*, *Lock folder* and *Lock attachment* end by forgetting the
+  key, so a click on what was just locked asks for the passphrase. If part of a folder could not be locked yet, Ragstone stays unlocked to
+  try again, and says so.
 - **Unlocked / locked**: one passphrase opens every locked note for the session; **Lock now** (Mod+L)
   forgets it. While locked, locked notes are listed by name in Stashes with a lock, and nothing else about them
   appears anywhere: not in search, Authorities, links, mentions, previews, embeds, exports, the usage record

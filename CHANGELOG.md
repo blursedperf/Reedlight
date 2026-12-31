@@ -9,6 +9,8 @@
 - **Folders you have already locked:** their attachments are encrypted soon after you next unlock. For a note you locked by itself, lock its
   attachments from Trove › Files.
 - **A note moved into a locked folder is encrypted straight away.** It used to stay readable on disk until it was next changed.
+- **Locking something locks it straight away.** *Lock note*, *Lock folder* and *Lock attachment* now lock Ragstone too, so opening what you
+  locked asks for your passphrase. It used to stay open to you until you pressed ⌘L. Other locked notes you have open close as well.
 - **Attachments go with their notes.** Move a note into a locked folder, or lock a folder, and the attachments that only its notes use move
   in too, with their links kept right. Move the note out and they come with it. Everything stays encrypted until you choose *Remove note lock*.
 - **Export as Markdown or HTML includes attachments.** A note with pictures, PDFs or recordings is exported as a folder with copies of them,

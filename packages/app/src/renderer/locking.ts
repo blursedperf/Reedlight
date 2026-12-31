@@ -236,10 +236,12 @@ export function registerLocking(app: App): void {
 	const names = (files: TFile[]) => files.slice(0, 3).map((f) => `“${f.name}”`).join(', ') + (files.length > 3 ? ` and ${files.length - 3} more` : '');
 	const counted = (n: number) => `${n} ${n === 1 ? 'attachment' : 'attachments'}`;
 	/** What was locked, and what could not be because notes that are not locked use it. */
-	const tell = (what: string, r: LockResult) => {
+	const tell = async (what: string, r: LockResult) => {
 		const with_ = r.attachments ? `, with ${counted(r.attachments)}${r.moved ? ` (${r.moved} moved into it)` : ''}` : '';
 		const left = r.shared.length ? ` Not locked, as other notes use ${r.shared.length === 1 ? 'it' : 'them'} too: ${names(r.shared)}.` : '';
-		new Notice(`${what}${with_}: encrypted on disk.${left}`, left ? 10_000 : undefined);
+		// "Lock" means locked now: the next click asks for the passphrase.
+		await lock.lock();
+		new Notice(`${what}${with_}. Ragstone is locked: opening anything locked asks for your passphrase.${left}`, left ? 10_000 : undefined);
 	};
 	// A note moved into or out of a locked folder: what went with it, and what did not.
 	lock.on('brought', (b: Brought) => {
@@ -284,7 +286,7 @@ export function registerLocking(app: App): void {
 		run: async (ctx) => {
 			const f = fileArg(ctx.args)!;
 			if (!(await ready())) return;
-			await lock.lockAttachment(f).then(() => new Notice(`Locked “${f.name}”: encrypted on disk.`)).catch(report);
+			await lock.lockAttachment(f).then(() => tell(`Locked “${f.name}”`, { attachments: 0, moved: 0, shared: [] })).catch(report);
 		},
 	});
 	add({
@@ -301,7 +303,7 @@ export function registerLocking(app: App): void {
 		id: 'app:lock-folder', name: 'Lock folder', icon: 'folder-lock',
 		when: (ctx) => { const f = folderArg(ctx.args); return !!f && !f.isRoot() && !lock.isFolderLocked(f); },
 		confirm: (ctx) => {
-			return `Lock “${folderArg(ctx.args)?.name}”? Everything in it, attachments and new notes included, is encrypted on disk, so other apps cannot open it. Attachments that only its notes use move into it.`;
+			return `Lock “${folderArg(ctx.args)?.name}”? Everything in it, attachments and new notes included, is encrypted on disk, so other apps cannot open it. Attachments that only its notes use move into it. Ragstone then locks, and asks for your passphrase to open it.`;
 		},
 		confirmAction: 'Lock folder',
 		run: async (ctx) => {
