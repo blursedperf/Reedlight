@@ -156,11 +156,13 @@ export class CellEditor {
 
 	/** Set a row's property, remembering it for undo. */
 	async write(id: string, key: string, value: unknown): Promise<void> {
+		this.ctx.letGo();
 		this.remember(await this.ctx.rows.write(id, key, value));
 	}
 
 	/** Tick a row off (or what its box does), remembering it for undo. */
 	async toggle(id: string): Promise<void> {
+		this.ctx.hold(id);
 		this.remember(await this.ctx.rows.toggle?.(id) ?? null);
 	}
 

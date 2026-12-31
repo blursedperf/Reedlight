@@ -259,8 +259,8 @@ export default class TasksPlugin extends Plugin {
 		const file = this.app.vault.getFileByPath(task.path);
 		if (!(file instanceof TFile)) return;
 		const leaf = this.app.workspace.getLeaf(where);
-		// The caret at the end of the task's line, ready to add to it.
-		await leaf.openFile(file, { eState: { line: task.line, ch: task.raw.length } });
+		// The caret at the end of the task's line, ready to add to it, and the line picked out.
+		await leaf.openFile(file, { eState: { line: task.line, ch: task.raw.length, mark: true } });
 	}
 
 	/* ---------- editing in the note ---------- */

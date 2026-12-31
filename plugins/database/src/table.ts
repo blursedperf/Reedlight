@@ -142,10 +142,16 @@ export function focusCell(ctx: BodyContext, td: HTMLElement | null | undefined):
 	td.focus();
 }
 
-/** Keys on a cell: arrows move, Enter or F2 edits (opens a note's name), Space ticks, Delete clears, typing replaces. */
+/**
+ * Keys on a cell: arrows move, Enter or F2 edits (a name, or a cell that can't be edited, opens the note), Space ticks (rows
+ * with a box: from any cell), Delete clears, typing replaces.
+ */
 function cellKey(ctx: BodyContext, e: KeyboardEvent): void {
 	const td = (e.target as HTMLElement).closest<HTMLElement>('tbody td');
-	if (!td || e.target !== td) return;
+	if (!td) return;
+	// The name, clicked, has the keyboard itself: its cell takes it, so Space ticks and the arrows move.
+	if ((e.target as HTMLElement).matches('.database-note')) focusCell(ctx, td);
+	else if (e.target !== td) return;
 	const tr = td.parentElement!;
 	const cells = [...tr.querySelectorAll<HTMLElement>('td')];
 	const col = cells.indexOf(td);
@@ -159,12 +165,16 @@ function cellKey(ctx: BodyContext, e: KeyboardEvent): void {
 		case 'Home': e.preventDefault(); focusCell(ctx, mod ? ctx.contentEl.querySelector<HTMLElement>('.database-table tbody td') : cells[0]); return;
 		case 'End': e.preventDefault(); focusCell(ctx, mod ? [...ctx.contentEl.querySelectorAll<HTMLElement>('.database-table tbody tr:last-child td')].pop() : cells[cells.length - 1]); return;
 	}
-	if (pid === 'file.name') {
-		if (e.key === 'Enter') { e.preventDefault(); void ctx.openNote(tr.dataset.row!, !mod); }
-		else if (e.key === ' ' && ctx.rows.toggle && !mod && !e.altKey) { e.preventDefault(); if (!e.repeat) void ctx.cells.toggle(tr.dataset.row!); }
+	if (e.key === ' ' && ctx.rows.toggle && !mod && !e.altKey && !td.hasClass('is-checkbox')) {
+		e.preventDefault();
+		if (!e.repeat) void ctx.cells.toggle(tr.dataset.row!);
 		return;
 	}
-	if (!pid.startsWith('note.') || !ctx.rows.editable(pid.slice(5)) || mod || e.altKey) return;
+	if (!pid.startsWith('note.') || !ctx.rows.editable(pid.slice(5))) {
+		if (e.key === 'Enter' && !e.altKey) { e.preventDefault(); void ctx.openNote(tr.dataset.row!, !mod); }
+		return;
+	}
+	if (mod || e.altKey) return;
 	const kind = ctx.cells.editKind(tr.dataset.row!, pid.slice(5));
 	if (kind === 'checkbox' && (e.key === ' ' || e.key === 'Enter')) {
 		e.preventDefault();

@@ -119,7 +119,9 @@ function card(ctx: BodyContext, parent: HTMLElement, r: Row, col: Group, columns
 		ctx.activeKey = card.dataset.focusKey ?? null;
 	});
 	card.addEventListener('keydown', (e) => {
-		if (e.target !== card) return;
+		// The name, clicked, has the keyboard itself: the card takes it.
+		if ((e.target as HTMLElement).matches('.database-note')) card.focus();
+		else if (e.target !== card) return;
 		if (e.key === 'Enter') { e.preventDefault(); void ctx.openNote(id, !(e.metaKey || e.ctrlKey)); return; }
 		if (e.key === ' ' && ctx.rows.toggle && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); if (!e.repeat) void ctx.cells.toggle(id); return; }
 		if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { e.preventDefault(); const b = card.getBoundingClientRect(); menu({ x: b.left, y: b.bottom }); return; }

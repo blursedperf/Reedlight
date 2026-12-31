@@ -12,6 +12,7 @@ import { createPlayer, isMedia, timeFromSubpath } from './media';
 import { type LivePreviewOptions, livePreview } from './live-preview';
 import { type TitleHandlers, destroyTitleElement, inlineTitle, sameTitle, setTitle, titleElement, titleHeading } from './inline-title';
 import { spellcheckExtension, wordAt } from './spellcheck';
+import { markLine, markedLine } from './marked-line';
 import { Menu } from './ui';
 import { bodyStart, drawPropertiesAgain } from './properties-editor';
 import { parseFrontMatter } from './metadata';
@@ -156,6 +157,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 			}, (e, embed) => this.showEditorMenu(e, embed.from)),
 			embedArrowKeys,
 			this.find.extension,
+			markedLine,
 			Prec.highest(keymap.of(app.suggestKeymap())),
 			this.pluginCompartment.of(app.getEditorExtensions()),
 			EditorView.updateListener.of((u) => {
@@ -729,7 +731,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 	}
 
 	/**
-	 * Go to a place in the note: `{ line }` (0-based), or `{ from, to }` offsets to select (as search
+	 * Go to a place in the note: `{ line }` (0-based; with `mark`, picked out in colour until the cursor leaves it), or `{ from, to }` offsets to select (as search
 	 * results and backlinks do), or `{ subpath: "#Heading" }`.
 	 */
 	/** Where the cursor is (for Back and Forward). */
@@ -739,7 +741,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 	}
 
 	override setEphemeralState(state: unknown): void {
-		const s = (state ?? {}) as { line?: number; ch?: number; from?: number; to?: number; subpath?: string; focus?: boolean };
+		const s = (state ?? {}) as { line?: number; ch?: number; mark?: boolean; from?: number; to?: number; subpath?: string; focus?: boolean };
 		if (this.mode !== 'source' && (s.line !== undefined || s.from !== undefined)) void this.setMode('source');
 		const cm = this.editor.cm;
 		if (typeof s.from === 'number') {
@@ -751,6 +753,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 			const line = Math.max(0, Math.min(this.editor.lineCount() - 1, s.line));
 			const pos = { line, ch: Math.max(0, Math.min(this.editor.getLine(line).length, s.ch ?? 0)) };
 			this.editor.setCursor(pos);
+			if (s.mark) cm.dispatch({ effects: markLine.of(cm.state.doc.line(line + 1).from) });
 			this.editor.scrollIntoView({ from: pos, to: pos }, true);
 		} else if (typeof s.subpath === 'string') {
 			this.scrollToSubpath(s.subpath);

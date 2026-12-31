@@ -44,6 +44,10 @@ export interface BodyContext {
 	focusNext: string | null;
 	/** A field open in a cell: redraws wait until it closes. */
 	editing: boolean;
+	/** Keep the row the keyboard is on where it is while its box is ticked, until the keyboard leaves it. */
+	hold(id: string): void;
+	/** Let a held row go where its values put it, when the view is next drawn. */
+	letGo(): void;
 	render(): void;
 	change(next: ViewSpec): Promise<void>;
 	find(selector: string): HTMLElement | null;
