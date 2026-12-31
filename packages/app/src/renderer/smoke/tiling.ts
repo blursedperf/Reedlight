@@ -1,6 +1,6 @@
 /** Smoke checks: tiling, from the keyboard only. */
 import { type App, MarkdownView, paneRects, Platform, type WorkspaceLeaf, type WorkspaceSplit, WorkspaceTabs } from '@ragstone/api';
-import { type CheckFn, press, sleep } from './harness';
+import { type CheckFn, press, sleep, until } from './harness';
 
 /** Tiling, from the keyboard only (Phase 5). */
 export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
@@ -587,6 +587,8 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		const extra = Math.ceil(strip.parentElement!.clientWidth / 80) + 4;
 		for (let i = 0; i < extra; i++) workspace.setActiveLeaf(workspace.createLeafInTabs(tabs), { focus: false });
 		await sleep(500); // the strip glides to the new tab
+		// Longer on a machine that draws late (it failed 3.6.0's first release run).
+		await until(() => strip.hasClass('mod-hidden-start') && !strip.hasClass('mod-hidden-end'), 3000);
 		const last = tabs.activeLeaf!;
 		if (!tabs.headerEl.hasClass('mod-overflowing') || !button.offsetParent) problems.push('many tabs: no tab list button');
 		if (!inView(last)) problems.push('the new tab is out of view');
