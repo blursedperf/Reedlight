@@ -120,6 +120,8 @@ export class Jetty {
 		this.railEl.addEventListener('keydown', (e) => railKeys(this, e));
 
 		this.prefixEl.addEventListener('click', () => this.results.showPrefixMenu());
+		// Settings opens over the Jetty; Esc there comes back to this button.
+		parts.settingsBtn.addEventListener('click', () => { parts.settingsBtn.focus(); app.setting.open(); });
 		this.dockBtn.addEventListener('click', () => showDockMenu(this));
 		this.modeBtn.addEventListener('click', () => this.toggleMode());
 		this.closeBtn.addEventListener('click', () => this.close(true));
@@ -150,6 +152,7 @@ export class Jetty {
 			}
 			this.results.actions = null;
 			this.results.actionsOf = null;
+			this.results.onRow = false;
 			if (!this.inputEl.value) this.only = null;
 			void this.results.update();
 		});

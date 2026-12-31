@@ -19,6 +19,7 @@ import { aglc4Checks } from './smoke/aglc4';
 import { layoutChecks } from './smoke/layout';
 import { themingChecks } from './smoke/theming';
 import { jettyChecks } from './smoke/jetty';
+import { jettySettingsChecks } from './smoke/jetty-settings';
 import { tilingChecks } from './smoke/tiling';
 import { lockingChecks } from './smoke/locking';
 import { titleChecks } from './smoke/titles';
@@ -66,6 +67,7 @@ export async function runSmoke(app: App): Promise<void> {
 	await themingChecks(app, check);
 
 	await jettyChecks(app, check);
+	await jettySettingsChecks(app, check);
 	await plannerChecks(app, check);
 	await tilingChecks(app, check);
 	await lockingChecks(app, check);

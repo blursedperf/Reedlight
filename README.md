@@ -43,7 +43,7 @@ sections. Notes tile into panes from the keyboard.
 ## What is in it
 
 - **The Jetty**: search, commands and planks in one tray or dockable sidebar, with prefixes (`>` commands, `+` new
-  note, `#` folders and tags, `/` headings, `~` outlines, `?` every shortcut). [Guide](https://blursedperf.github.io/ragstone/guide/jetty)
+  note, `#` folders and tags, `/` headings, `~` outlines, `,` settings, `?` every shortcut). [Guide](https://blursedperf.github.io/ragstone/guide/jetty)
 - **Writing**: live preview, a `/` menu for headings, lists, tables, tasks, links, footnotes and a built-in calculator,
   properties, templates, offline spelling, PDFs with page quotes, audio recordings with timestamps, and export to PDF.
 - **Locking**: lock a note or a whole folder and it is encrypted on disk.

@@ -361,3 +361,15 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 
 102. **⌘1 … ⌘9 work anywhere** (Alt+1 … Alt+9 on Windows, Ctrl+1 … Ctrl+9 on Linux): closed, the Jetty opens at that plank.
      This replaces decision 24. On Windows, Alt+1 … Alt+6 were the heading keys, so headings are Ctrl+1 … Ctrl+6 there.
+
+## Settings from the Jetty (user request, 2026-12-31)
+
+103. **A cog, not a plank**: Settings is too wide for a sidebar. The cog opens the dialog over the Jetty, and Esc comes back to it.
+     It is left of the search mode (“All”), so ← reaches it from the search field.
+104. **Settings are changed from the search** (`jettyChangesSettings`, on by default): Enter switches one or shows its choices,
+     ← and → step a slider, and the Jetty stays at the row. Each change goes through the setting's own control
+     (`listed-settings.ts`). The Security page's settings always open the dialog, where their warnings are.
+105. **⌘2 … ⌘9 put the keyboard on the plank's tab**, as stepping to it with the arrows does (it was in the search field).
+106. **`,` searches settings alone** (as in ⌘,); on its own it lists every setting, without the Hotkeys page's rows.
+107. **⌘1 goes to the search field** (`app:jetty-search`), not to the first plank, which is ↓ from there; ⌘2 … ⌘9 are as they were.
+     Not ⌥Space, which systems and launchers take, nor ⌘`, which macOS keeps for switching windows and Chromium never passes on.

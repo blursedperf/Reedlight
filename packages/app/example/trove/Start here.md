@@ -27,6 +27,7 @@ Each row is one part of Ragstone: open the note and try what it says. After an u
 | Tables | [[Tables]] | Tab moves between cells; handles at the edge move or add rows and columns |
 | Links and embeds | [[Links and embeds]] | Hover previews (click in one to edit the note there), another note and a section of one shown inline, a picture, a footnote |
 | Databases | [[Databases]] and [[Books.base]] | Tables of notes by their properties: filter, group, sort, edit values |
+| Settings from the Jetty | Type `,live preview` in the Jetty (`,` finds settings alone) | Its row says **On**; Enter switches it and the Jetty stays open. The cog at the top opens Settings, and Esc comes back |
 | The Properties plank | The Jetty's **Properties** plank | Every property by kind, then its values, then the notes with each |
 | Find in a note | [[Formatting]] | **⌘F** (Ctrl+F) goes to the search field beside Back and Forward; Enter goes to the next match, Esc back to the note |
 | Tasks | [[Tasks]] | The Jetty's **Tasks** plank lists them overdue first; Space ticks one off |

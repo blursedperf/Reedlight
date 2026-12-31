@@ -71,10 +71,11 @@ export { AUTHORITIES_FILE, type AuthorityGroup, addToAuthorities, authorityGroup
 export { Positions, type Position, resumeTime, trimPositions } from './positions';
 export { CITATION_STYLES, AGLC4, planCitation, footnoteChanges, noteFootnotes, type CitationStyle, type FieldDef, type Source, type SourceKind, type SourceKindDef } from './cite';
 export { Usage, frecency, type UsageEntry } from './usage';
-export { JettyRegistry, arrangePlanks, type PlankArrangement, type JettyPlank, type JettyPlankUI, type JettyAction, type JettyRowOptions, type SearchProvider, type SearchResult, type SearchResults, type SearchResultLine, type SearchQuery, type ResultAction, type OpenWhere } from './jetty-registry';
+export { JettyRegistry, arrangePlanks, type PlankArrangement, type JettyPlank, type JettyPlankUI, type JettyAction, type JettyRowOptions, type SearchProvider, type SearchResult, type SearchResults, type SearchResultLine, type ResultEdit, type SearchQuery, type ResultAction, type OpenWhere } from './jetty-registry';
 export { canShare, shareFile, exportedNotice } from './share';
 export { App, Commands, PluginManager, DEFAULT_CONFIG, formatHotkey, type AppConfig } from './app';
 export { SettingsModal } from './settings-modal';
+export { type ListedSetting, type SettingState, settingText, stepNumber } from './listed-settings';
 export { getHost, isConflict, type FormFactor, type HostBridge, type HostFs, type HostStat, type HostEntry, type HostFsEvent, type HostConflict, type HostRefreshResult, type NewTroveLayout, type HostPluginInfo, type PluginManifestData } from './host';
 export { baseExtensions, ragstoneHighlight, linkAt } from './cm-setup';
 export { addProperty, editFrontmatter } from './properties-editor';

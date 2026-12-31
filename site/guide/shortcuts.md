@@ -24,7 +24,7 @@ You can change any shortcut in **Settings → Hotkeys**. To see the current ones
 | **Esc** | Back one step, or close |
 
 Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings in this note · `@` authorities ·
-`~` outlines · `?` shortcuts
+`~` outlines · `,` settings · `?` shortcuts
 
 ## Notes
 

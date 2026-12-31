@@ -1147,7 +1147,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			"a row's actions: results q=\"\" prefix=\"Smoke list\" groups=Actions for Smoke row rows=First|Second chosen=First keys=input",
 			"Esc in the row's actions: results q=\"\" prefix=\"Smoke list\" groups=Smoke list rows=One|Two chosen=One keys=input",
 			"opened again: plank q=\"\" prefix=\"All\" groups= rows= chosen= keys=input",
-			"prefix menu: All|>  Commands|#  Folders & tags|/  Headings|@  Authorities|+  New note|~  Whole-tree search|?  Shortcuts",
+			"prefix menu: All|>  Commands|#  Folders & tags|/  Headings|@  Authorities|+  New note|,  Settings|~  Whole-tree search|?  Shortcuts",
 			"the Commands prefix: results q=\">\" prefix=\"Commands\" groups=Recently used,Notes,Search rows= chosen= keys=input",
 			"Mod+. on a result: results q=\"\" prefix=\"All\" groups=Actions for Renamed note rows=Open|Open to the right|Open below chosen=Open keys=input",
 		];

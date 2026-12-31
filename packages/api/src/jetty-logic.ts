@@ -5,7 +5,7 @@
 import type { SearchResult } from './jetty-registry';
 import type { HeadingHit, IndexedHeading, NameHit, TextHit } from './search-index';
 
-export const JETTY_PREFIXES = ['>', '@', '#', '/', '?', '+'] as const;
+export const JETTY_PREFIXES = ['>', '@', '#', '/', '?', '+', ','] as const;
 
 /** A plugin's own prefix: one character that is not a letter, digit or space, and not one of the Jetty's. */
 export const isPluginPrefix = (p: string): boolean => p.length === 1 && !/[\p{L}\p{N}\s]/u.test(p) && !(JETTY_PREFIXES as readonly string[]).includes(p);

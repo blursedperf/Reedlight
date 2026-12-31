@@ -182,6 +182,7 @@ describe('jetty logic', () => {
 		expect(parsePrefix('~duty', [])).toEqual({ prefix: '', text: '~duty' });
 		expect(parsePrefix('xduty', ['x'])).toEqual({ prefix: '', text: 'xduty' });
 		expect(parsePrefix('mabo')).toEqual({ prefix: '', text: 'mabo' });
+		expect(parsePrefix(',palette')).toEqual({ prefix: ',', text: 'palette' });
 		expect(parsePrefix('?')).toEqual({ prefix: '?', text: '' });
 	});
 	it('finds the case name under the cursor', () => {

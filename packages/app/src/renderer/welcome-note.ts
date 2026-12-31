@@ -40,6 +40,7 @@ export function welcomeNote(today: string): string {
 		"| `/` | Headings in this note |",
 		"| `~` | Outlines, keeping each point's branch (Whole-Tree Search) |",
 		"| `@` | Cases and other authorities your notes cite (AGLC4 or Bluebook) |",
+		"| `,` | Settings, to change there and then (`,palette`) |",
 		"| `?` | Every keyboard shortcut |",
 		"",
 		"With nothing typed, **← →** moves between its planks: Trove, Daily, Tasks, Flashcards, Properties and Layout. **⌘N** makes a new note anywhere.",
