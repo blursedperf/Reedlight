@@ -230,6 +230,9 @@ export class JettyRegistry extends Events {
 		this.changed();
 	}
 
+	/** Show the plank `id` as a tab, or hide it (saved with the trove's arrangement, as from Arrange planks). */
+	setPlankShown(id: string, shown: boolean): void { this.trigger('set-plank-shown', id, shown); }
+
 	/** Every plank, shown or not: in the order chosen, then the rest in their default order. */
 	allPlanks(): JettyPlank[] {
 		const all = [...this.planks.values()];

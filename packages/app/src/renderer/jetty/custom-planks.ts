@@ -49,10 +49,14 @@ export function registerCustomPlanks(app: App, jetty: Jetty): () => void {
 		}
 		apply();
 	};
+	let writing: Promise<unknown> = Promise.resolve();
 	const save = async (next: PlanksConfig) => {
 		config = next;
-		await app.vault.adapter.write(path(), JSON.stringify(config, null, '\t'));
 		apply();
+		// One write at a time, so that of two quick changes the last is the one kept.
+		const write = writing.then(() => app.vault.adapter.write(path(), JSON.stringify(next, null, '\t')));
+		writing = write.catch(() => undefined);
+		await write;
 	};
 	const update = (pid: string, f: (p: CustomPlank) => CustomPlank) => save({ ...config, planks: config.planks.map((p) => (p.id === pid ? f(p) : p)) });
 
@@ -180,6 +184,11 @@ export function registerCustomPlanks(app: App, jetty: Jetty): () => void {
 		jetty.showList("Arrange the Jetty's planks", items, { stay: true });
 	};
 
+	const setShown = async (id: string, shown: boolean) => {
+		if (config.hidden.includes(id) !== shown) return;
+		await save({ ...config, hidden: [...config.hidden.filter((h) => h !== id), ...(shown ? [] : [id])] });
+	};
+
 	const plankMenu = (id: string) => {
 		const p = app.jetty.planks.get(id);
 		if (!p) { arrange(); return; }
@@ -189,8 +198,8 @@ export function registerCustomPlanks(app: App, jetty: Jetty): () => void {
 		const move = (by: number) => save({ ...config, order: moveItem(ids, at, by) }).then(() => plankMenu(id));
 		const items: SearchResult[] = [
 			hidden
-				? item('plank:show', p.title, 'Show it as a tab', 'eye', undefined, () => save({ ...config, hidden: config.hidden.filter((h) => h !== id) }).then(() => plankMenu(id)))
-				: item('plank:hide', p.title, 'Hide it', 'eye-off', 'It can still be opened by its command', () => save({ ...config, hidden: [...config.hidden, id] }).then(() => plankMenu(id))),
+				? item('plank:show', p.title, 'Show it as a tab', 'eye', undefined, () => setShown(id, true).then(() => plankMenu(id)))
+				: item('plank:hide', p.title, 'Hide it', 'eye-off', 'It can still be opened by its command', () => setShown(id, false).then(() => plankMenu(id))),
 		];
 		if (at > 0) items.push(item('plank:earlier', p.title, 'Move it earlier', 'arrow-up', undefined, () => move(-1)));
 		if (at < ids.length - 1) items.push(item('plank:later', p.title, 'Move it later', 'arrow-down', undefined, () => move(1)));
@@ -318,11 +327,14 @@ export function registerCustomPlanks(app: App, jetty: Jetty): () => void {
 		void save({ ...config, order: moveItem(ids, from, to - from) });
 	});
 
+	const shownSet = app.jetty.on('set-plank-shown', (id: string, shown: boolean) => { void setShown(id, shown); });
+
 	app.commands.addCommand({ id: 'app:arrange-planks', name: "Arrange planks", icon: 'layout-list', section: 'Jetty', aliases: ['Customise planks', 'Hide plank', 'Reorder planks', 'Edit planks'], run: () => arrange() });
 	app.commands.addCommand({ id: 'app:new-plank', name: 'New plank…', icon: 'plus', section: 'Jetty', aliases: ['Custom plank', 'Make a plank'], run: () => newPlank() });
 	void load();
 	return () => {
 		app.workspace.offref(tabMoved);
+		app.jetty.offref(shownSet);
 		for (const r of registered) r();
 		registered = [];
 		app.jetty.setArrangement({ order: [], hidden: [] });

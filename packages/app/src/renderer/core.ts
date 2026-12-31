@@ -6,7 +6,7 @@ import { EditorSelection } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
 import { Vim } from '@replit/codemirror-vim';
 import {
-	type App, type AppConfig, type Command, type CommandContext, fontStack, TAbstractFile, WorkspaceLeaf, FuzzySuggestModal, type FuzzyMatch, MarkdownView, Notice, type Palette, Setting, SettingTab,
+	type App, type AppConfig, type Command, type CommandContext, fontStack, TAbstractFile, WorkspaceLeaf, FuzzySuggestModal, type FuzzyMatch, MarkdownView, Notice, type Palette, plankSetting, Setting, SettingTab,
 	TFile, TFolder, canShare, shareFile, formatHotkey, installTooltips, themedSelects, getIconPacks, defaultHeadingKey, defaultJettyKey, physicalKey, setIcon, type Hotkey, type Modifier, Platform, Modal, SPELL_LANGUAGES, type Menu, type TableOp, tableHere, tableOp, wrapActiveTableCell, addProperty, HoverPreview, HOVER_DELAY, HOVER_DELAY_RANGE,
 	commandLabel, isRecordableHotkey, countWords, countableText, paletteAbout,
 } from '@ragstone/api';
@@ -378,6 +378,8 @@ class AppearanceTab extends SettingTab {
 		new Setting(el).setName('Vertical plank tabs')
 			.setDesc('The plank tabs down the Jetty\'s left side, laid side by side like the planks of a jetty. Off: along its top. In a sidebar they show their icons alone.')
 			.addToggle((t) => t.setValue(c.jettyVerticalTabs !== false).onChange((v) => { void this.app.setConfig('jettyVerticalTabs', v); }));
+		plankSetting(this.app, el, 'core:outline', 'Outline plank',
+			'A plank with the headings of the note you are in, to go to one or move its section. For this trove. Arrange planks shows, hides and reorders the others.');
 		new Setting(el).setName('Change settings from search')
 			.setDesc('A setting found in the Jetty\'s search shows what it is set to. Enter switches it or shows its choices, and ← and → move a slider. Off: Enter opens its page here.')
 			.addToggle((t) => t.setValue(c.jettyChangesSettings !== false).onChange((v) => { void this.app.setConfig('jettyChangesSettings', v); }));

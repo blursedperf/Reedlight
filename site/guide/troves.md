@@ -25,8 +25,8 @@ iPhone and iPad, only one trove is open at a time.
 
 **Create a new trove** asks which planks to start with:
 
-- **Generic** *(default)*: Trove, Daily, Tasks, Flashcards, Properties and Layout. Every built-in plugin is on but the legal
-  citation ones, AGLC4 and Bluebook. You can show the other planks, such as Outline or Cite, with *Arrange the Jetty's planks*.
+- **Generic** *(default)*: Trove, Daily, Tasks, Flashcards, Properties, Outline and Layout. Every built-in plugin is on but the legal
+  citation ones, AGLC4 and Bluebook. You can show the other planks, such as Cite, with *Arrange the Jetty's planks*.
 - **Legal**: Trove, Authorities, Outline, Cite and Layout, for law notes and legal citations.
 - **Your own templates**: set up a trove's planks as you like them, then run **Save this trove's planks as a template…**. New
   troves can then start with the same planks, and with the folders those planks show.
