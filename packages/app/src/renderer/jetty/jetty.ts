@@ -567,11 +567,15 @@ export class Jetty {
 		revealInList(from.body, row);
 	}
 
+	/** Counts the plank's drawings, so that one still waiting when the next begins draws nothing. */
+	private drawing = 0;
+
 	renderPlank(): Promise<void> {
 		const plank = this.app.jetty.planks.get(this.plankId) ?? null;
 		if (this.shownPlank && this.shownPlank !== plank) this.shownPlank.hide?.();
 		this.shownPlank = plank;
 		this.plankEl.empty();
+		const drawing = ++this.drawing;
 		if (!plank) { this.plankEl.createDiv({ cls: 'jetty-empty', text: 'No planks.' }); return Promise.resolve(); }
 		try {
 			const ui: JettyPlankUI = {
@@ -581,7 +585,7 @@ export class Jetty {
 				showActions: (title, actions) => this.showActionList(title, actions),
 				close: () => this.close(),
 			};
-			return Promise.resolve(plank.render(this.plankEl, { focus: this.plankFocus, ui }))
+			return Promise.resolve(plank.render(this.plankEl, { focus: this.plankFocus, ui, isCurrent: () => drawing === this.drawing }))
 				.catch(() => console.error(`Jetty plank ${plank.id} failed`))
 				.finally(() => { drawBranches(this.plankEl); syncScrollFades(this); });
 		} catch {

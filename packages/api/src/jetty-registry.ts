@@ -135,8 +135,11 @@ export interface JettyPlank {
 	 * case name under the cursor for the Authorities plank. Items marked `data-jetty-item` can be reached
 	 * with the arrow keys, by where they are drawn (Enter sends one `jetty-choose`); one marked `data-jetty-key` is
 	 * found again by that key when the plank is drawn again.
+	 *
+	 * A plank that waits for something before drawing asks `isCurrent` afterwards, and stops if it is false: the plank
+	 * was drawn again, or another shown, in the meantime.
 	 */
-	render(el: HTMLElement, opts: { focus?: string; ui?: JettyPlankUI }): void | Promise<void>;
+	render(el: HTMLElement, opts: { focus?: string; ui?: JettyPlankUI; isCurrent?: () => boolean }): void | Promise<void>;
 	/** Called when the plank is hidden. */
 	hide?(): void;
 	source?: string;

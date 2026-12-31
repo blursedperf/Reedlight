@@ -65,12 +65,14 @@ export function authoritiesPlank(app: App, jetty: Jetty, store: AuthorityStore, 
 
 	return {
 		id: 'core:authorities', title: 'Authorities', icon: 'scale', order: 1, source: 'core',
-		render: async (el, { focus }) => {
+		render: async (el, { focus, isCurrent }) => {
 			const note = await currentNote(app, jetty);
+			if (isCurrent?.() === false) return;
 			if (!note) { empty(el, 'Open a note to see the authorities it cites.'); return; }
 			if (note.file.path !== lastPath) { lastPath = note.file.path; filter = null; }
 			if (app.isLocked(note.file)) { empty(el, 'This note is locked.'); return; }
 			const decisions = await store.load();
+			if (isCurrent?.() === false) return;
 			const all = findAuthorities(note.text, decisions);
 			if (!all.length) { empty(el, 'No cases, legislation or secondary sources found in this note.'); return; }
 
