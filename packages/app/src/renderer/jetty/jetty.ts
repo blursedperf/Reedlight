@@ -10,6 +10,7 @@ import {
 } from '@ragstone/api';
 
 import { FocusMemory } from './focus-memory';
+import { lockButton } from '../locking';
 import { buildJetty } from './build';
 import { type Zone, focusZone, onKey } from './keys';
 import { JettyResults } from './results';
@@ -120,6 +121,8 @@ export class Jetty {
 		this.railEl.addEventListener('keydown', (e) => railKeys(this, e));
 
 		this.prefixEl.addEventListener('click', () => this.results.showPrefixMenu());
+		// Locks as ⌘L does, or asks for the passphrase to unlock; the Jetty stays open.
+		this.detach.push(lockButton(app, parts.lockBtn));
 		// Settings opens over the Jetty; Esc there comes back to this button.
 		parts.settingsBtn.addEventListener('click', () => { parts.settingsBtn.focus(); app.setting.open(); });
 		this.dockBtn.addEventListener('click', () => showDockMenu(this));

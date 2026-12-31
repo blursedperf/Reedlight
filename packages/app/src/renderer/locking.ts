@@ -224,6 +224,27 @@ class SecurityTab extends SettingTab {
 	}
 }
 
+/**
+ * Make `el` the lock's button (the status bar's, the Jetty's): its state, once locking is set up; a click locks, as
+ * Lock now does, or asks to unlock. The returned function stops it following the lock.
+ */
+export function lockButton(app: App, el: HTMLElement, more = ''): () => void {
+	const { lock } = app;
+	const paint = () => {
+		el.toggle(lock.isSetUp);
+		el.empty();
+		setIcon(el, lock.isUnlocked ? 'lock-open' : 'lock');
+		setTooltip(el, `${lock.isUnlocked ? 'Unlocked: click to lock' : 'Locked: click to unlock'}${more}`,
+			lock.isUnlocked ? { hotkey: app.commands.hotkeyFor('app:lock-now') } : undefined);
+		el.toggleClass('is-unlocked', lock.isUnlocked);
+	};
+	el.addEventListener('click', () => { app.commands.executeCommandById(lock.isUnlocked ? 'app:lock-now' : 'app:unlock'); });
+	const refs = [lock.on('unlocked', paint), lock.on('locked', paint)];
+	const config = app.on('config-changed', paint);
+	paint();
+	return () => { for (const r of refs) lock.offref(r); app.offref(config); };
+}
+
 export function registerLocking(app: App): void {
 	const { lock, commands } = app;
 	lock.prompt = () => promptUnlock(app);
@@ -326,17 +347,8 @@ export function registerLocking(app: App): void {
 	// The status bar: the lock's state, once locking is set up; click to lock or unlock, right-click (or the menu key)
 	// for the rest of locking.
 	const item = app.statusBarEl.createDiv({ cls: 'status-bar-item mod-clickable lock-indicator', attr: { role: 'button', tabindex: '0' } });
-	const paint = () => {
-		item.toggle(lock.isSetUp);
-		item.empty();
-		setIcon(item, lock.isUnlocked ? 'lock-open' : 'lock');
-		setTooltip(item, lock.isUnlocked ? 'Unlocked: click to lock, right-click for more' : 'Locked: click to unlock, right-click for more',
-			lock.isUnlocked ? { hotkey: app.commands.hotkeyFor('app:lock-now') } : undefined);
-		item.toggleClass('is-unlocked', lock.isUnlocked);
-	};
-	const toggle = () => { void (lock.isUnlocked ? lock.lock() : promptUnlock(app)); };
-	item.addEventListener('click', toggle);
-	item.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+	lockButton(app, item, ', right-click for more');
+	item.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); item.click(); } });
 	item.addEventListener('contextmenu', (e) => {
 		e.preventDefault();
 		const menu = new Menu();
@@ -356,10 +368,6 @@ export function registerLocking(app: App): void {
 		menu.addItem((i) => i.setTitle('Locking settings').setIcon('settings').onClick(() => { app.setting.open(); app.setting.openTabById('security'); }));
 		menu.showAtMouseEvent(e);
 	});
-	lock.on('unlocked', paint);
-	lock.on('locked', paint);
-	paint();
-	app.on('config-changed', () => paint());
 
 	// Auto-lock: after idle time, and when the computer sleeps or its screen locks.
 	let last = Date.now();

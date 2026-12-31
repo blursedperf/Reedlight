@@ -653,7 +653,7 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 }
 .lock-recovery-btn { margin-right: auto; background: transparent; border-color: transparent; box-shadow: none; color: var(--text-muted); }
 .lock-recovery-btn:hover { background: var(--rs-hover); border-color: transparent; color: var(--text-normal); }
-.lock-indicator.is-unlocked { color: var(--rs-orange-text, var(--text-normal)); }
+.lock-indicator.is-unlocked, .jetty-lock.is-unlocked { color: var(--rs-orange-text, var(--text-normal)); }
 .markdown-embed.is-locked { opacity: 0.8; }
 
 /* Dragging tabs: where the tab will land (over .workspace, which is position: relative). */

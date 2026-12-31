@@ -44,6 +44,8 @@ search box, **↓** goes to the first plank. **↑** and **↓** move between th
 
 The **cog** at the left of the search box opens Settings. From the empty search box, press **←** twice to reach it. **Esc** there brings you back to the Jetty.
 
+Once you have [set up locking](./locking), a **padlock** beside the cog locks your notes, as **⌘L** does. Click it again to unlock.
+
 To reach the folded strip from the keyboard, press **←** past the
 first tab or spine next to it (**→** for a right sidebar). In the strip, **↑** and **↓** move between buttons, **Enter** opens
 a plank, and **→** (**←** for a right sidebar) goes back to your notes.

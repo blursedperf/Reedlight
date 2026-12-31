@@ -12,6 +12,7 @@ export interface JettyParts {
 	el: HTMLElement;
 	prefixEl: HTMLElement;
 	inputEl: HTMLInputElement;
+	lockBtn: HTMLElement;
 	settingsBtn: HTMLElement;
 	dockBtn: HTMLElement;
 	modeBtn: HTMLElement;
@@ -45,7 +46,8 @@ export function buildJetty(): JettyParts {
 
 	const el = createDiv({ cls: 'jetty', attr: { role: 'dialog', 'aria-label': 'Jetty', hidden: '' } });
 	const head = el.createDiv({ cls: 'jetty-head' });
-	// Left of the search mode, so that ← goes to it from the search field.
+	// Left of the search mode, so that ← goes to them from the search field.
+	const lockBtn = head.createEl('button', { cls: 'clickable-icon jetty-lock', attr: { type: 'button' } });
 	const settingsBtn = head.createEl('button', { cls: 'clickable-icon jetty-settings', attr: { type: 'button', 'aria-label': 'Settings', title: 'Settings' } });
 	setIcon(settingsBtn, 'settings');
 	const prefixEl = head.createEl('button', { cls: 'jetty-prefix', attr: { type: 'button', 'aria-label': 'Choose search mode', 'aria-haspopup': 'menu' } });
@@ -68,5 +70,5 @@ export function buildJetty(): JettyParts {
 	const plankEl = body.createDiv({ cls: 'jetty-plank', attr: { role: 'tabpanel', tabindex: '-1' } });
 	const resizeEl = el.createDiv({ cls: 'jetty-resize', attr: { role: 'separator', tabindex: '0', 'aria-orientation': 'horizontal', 'aria-label': 'Jetty height', 'aria-valuemin': '20', 'aria-valuemax': '80' } });
 	const liveEl = el.createDiv({ cls: 'sr-only', attr: { 'aria-live': 'polite', role: 'status' } });
-	return { containerEl, handleEl, handleIconEl, railEl, railBtn, railTabsEl, el, prefixEl, inputEl, settingsBtn, dockBtn, modeBtn, closeBtn, tabsEl, resultsEl, plankEl, resizeEl, liveEl, handleBtn, handleKeyEl };
+	return { containerEl, handleEl, handleIconEl, railEl, railBtn, railTabsEl, el, prefixEl, inputEl, lockBtn, settingsBtn, dockBtn, modeBtn, closeBtn, tabsEl, resultsEl, plankEl, resizeEl, liveEl, handleBtn, handleKeyEl };
 }

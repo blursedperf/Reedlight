@@ -142,7 +142,7 @@ export function onKey(jetty: Jetty, e: KeyboardEvent): void {
 			if (zone === 'buttons') {
 				if (step === -1) return;
 				handled();
-				if (document.activeElement?.matches('.jetty-prefix, .jetty-settings') && isColumn(jetty.tabsEl)) focusZone(jetty, 'tabs');
+				if (document.activeElement?.matches('.jetty-prefix, .jetty-settings, .jetty-lock') && isColumn(jetty.tabsEl)) focusZone(jetty, 'tabs');
 				else enterPlank(jetty);
 				return;
 			}

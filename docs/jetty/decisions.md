@@ -366,7 +366,8 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
 ## Settings from the Jetty (user request, 2026-12-31)
 
 103. **A cog, not a plank**: Settings is too wide for a sidebar. The cog opens the dialog over the Jetty, and Esc comes back to it.
-     It is left of the search mode (“All”), so ← reaches it from the search field.
+     It is left of the search mode (“All”), so ← reaches it from the search field. Left of it, once locking is set up, is the
+     lock (user request, 2027-01-01): it locks as ⌘L does, or asks to unlock.
 104. **Settings are changed from the search** (`jettyChangesSettings`, on by default): Enter switches one or shows its choices,
      ← and → step a slider, and the Jetty stays at the row. Each change goes through the setting's own control
      (`listed-settings.ts`). The Security page's settings always open the dialog, where their warnings are.

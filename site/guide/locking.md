@@ -32,7 +32,7 @@ them, including the maker of Ragstone.
 - **Moving a note out of a locked folder does not decrypt it.** It and its attachments stay encrypted until you choose *Remove note lock*.
 - **To lock one attachment**, choose *Lock attachment* from its actions in Trove › Files. A note that is not locked can still show it
   while Ragstone is unlocked.
-- **To lock everything now**, press **⌘L** or click the lock in the status bar. Open locked notes are saved and closed, and
+- **To lock everything now**, press **⌘L**, or click the padlock in the Jetty or the status bar. Open locked notes are saved and closed, and
   their contents are removed from memory.
 - **To unlock**, open a locked note or click the lock again, then enter the passphrase. It opens everything locked in the trove, until
   Ragstone locks again.
