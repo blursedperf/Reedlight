@@ -7,6 +7,8 @@
 - **Typing in a very long note is quick again.** In a note of about 150,000 words with many footnotes and code spans, the AGLC4 and
   Bluebook checks held up every letter for more than half a second. They now take a few hundredths of one, with the same results.
 - **The Flashcards plank no longer uses more memory each time it is opened.**
+- **Properties in an exported PDF read properly.** Each value is beside its name, and the items of a list are set apart by
+  commas. They used to be stacked down the page, with list items run together.
 
 ## v3.7.0
 
