@@ -4,7 +4,7 @@
  */
 import { contextBridge, ipcRenderer } from 'electron';
 
-const info = ipcRenderer.sendSync('host:info') as { platform: string; appVersion: string; fromStore: boolean; vault: { path: string; name: string } | null; isSmoke: boolean; isShots: boolean; isBench: boolean; frameless: boolean; launch: { kind: 'upgrade' | 'downgrade'; from?: string; backup?: string } | null };
+const info = ipcRenderer.sendSync('host:info') as { platform: string; appVersion: string; store: 'Mac App Store' | 'Microsoft Store' | null; vault: { path: string; name: string } | null; isSmoke: boolean; isShots: boolean; isBench: boolean; frameless: boolean; launch: { kind: 'upgrade' | 'downgrade'; from?: string; backup?: string } | null };
 
 const call = <T>(channel: string, ...args: unknown[]): Promise<T> => ipcRenderer.invoke(channel, ...args) as Promise<T>;
 
@@ -22,7 +22,7 @@ ipcRenderer.on('app:before-quit', (_e, token: string) => {
 const bridge = {
 	platform: info.platform,
 	appVersion: info.appVersion,
-	fromStore: info.fromStore,
+	store: info.store,
 	vault: info.vault,
 	fs: {
 		tree: (p: string) => call('fs:tree', p),

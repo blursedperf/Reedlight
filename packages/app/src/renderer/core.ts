@@ -602,7 +602,7 @@ class AboutTab extends SettingTab {
 		new Setting(el).setName('Offline').setDesc('Ragstone makes no network requests. Every request from the app or a plugin is blocked by the app itself, and there are no updates, accounts, telemetry or crash reports.');
 		new Setting(el).setName('Privacy policy').setDesc('Ragstone collects no data.')
 			.addButton((b) => b.setButtonText('Read it').onClick(() => new PrivacyPolicyModal(this.app).open()));
-		if (this.app.host.fromStore) new Setting(el).setName('Upgrading').setDesc('The Microsoft Store brings new versions. Your notes stay in your troves and your settings are kept.');
+		if (this.app.host.store) new Setting(el).setName('Upgrading').setDesc(`The ${this.app.host.store} brings new versions. Your notes stay in your troves and your settings are kept.`);
 		else if (!Platform.isMobileApp) new Setting(el).setName('Upgrading').setDesc('To upgrade, download the new version and replace this one (on a Mac, drag it into Applications and choose Replace). Your notes stay in your troves and your settings are kept. The first time the new version opens, it keeps a copy of your settings from before and shows what changed.');
 		if (!Platform.isMobileApp) new Setting(el).setName('Developer tools').setDesc('F12 or Ctrl+Shift+I opens the developer tools, for plugin authors.');
 		new Setting(el).setName('Licences').setDesc('Ragstone is MIT-licensed. It includes libraries, icons and spelling dictionaries under their own licences.')

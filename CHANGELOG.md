@@ -6,6 +6,10 @@
   cancelled, then to do again. The task stays put, with the keyboard on it, until you move to another. Before, a task left the
   list at the first press. **Enter** opens the task's note with its line highlighted until the cursor leaves it.
 - **Settings search keeps the keyboard.** Typing in it no longer jumps to the box that filters commands.
+- **Ready for the Mac App Store.** Ragstone can now run in Apple's sandbox, with no permission to use the network, and keeps
+  access to the folders you choose. It isn't in the store yet; the download from the website works as before.
+- For plugins: `app.host.store` names the store a copy came from (`Mac App Store` or `Microsoft Store`), in place of
+  `app.host.fromStore`.
 
 ## v3.5.1
 

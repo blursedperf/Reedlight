@@ -120,8 +120,8 @@ export type NewTroveLayout = 'legal' | 'generic' | { planks: string; folders?: s
 export interface HostBridge {
 	platform: string;
 	appVersion: string;
-	/** Installed from the Microsoft Store, which brings new versions by itself. */
-	fromStore?: boolean;
+	/** The store this copy was installed from, which brings new versions by itself; null or left out for a download. */
+	store?: 'Mac App Store' | 'Microsoft Store' | null;
 	/** Desktop leaves it out ('desktop'). Each kind of device keeps its own pane layout (layoutFiles). */
 	formFactor?: FormFactor;
 	vault: { path: string; name: string } | null;

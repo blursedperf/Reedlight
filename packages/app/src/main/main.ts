@@ -12,6 +12,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { resolveInside, serveVaultFile, vaultType } from './trove-files';
 import { installExample } from './example';
 import { cloudTroves, cloudTrovesFolder } from './icloud';
+import { neededAccess, startAccess, withAccess } from './folder-access';
 import { nudgeTrove } from './sync-nudge';
 import { CONFIG_NAME, USER_DATA_NAME } from './user-data';
 import { checkLaunch, type LaunchCheck } from './upgrade';
@@ -35,6 +36,8 @@ const SMOKE = process.argv.includes('--smoke') || SHOTS || BENCH;
  */
 const FROM_SOURCE = !app.isPackaged;
 app.setPath('userData', path.join(app.getPath('appData'), FROM_SOURCE ? `${USER_DATA_NAME} Dev` : USER_DATA_NAME));
+/** The store this copy came from, which brings its new versions; null for one downloaded from the website. */
+const STORE = process.mas ? 'Mac App Store' as const : process.windowsStore ? 'Microsoft Store' as const : null;
 const DEAD_PROXY = 'http://127.0.0.1:9';
 const ALLOWED_SCHEMES = ['ragstone:', 'devtools:', 'data:', 'blob:', 'chrome-extension:'];
 
@@ -268,6 +271,24 @@ async function realFolder(p: string): Promise<string | null> {
 	return (await statOf(p))?.type === 'folder' ? fsp.realpath(p).catch(() => null) : null;
 }
 
+/** The troves the Mac App Store copy must be able to open again: the recent ones and those open now or at the start. */
+function knownFolders(): string[] {
+	return [...config.recent.map((r) => r.path), ...trovesAtStart(config), ...[...troves].flatMap((t) => t.root ?? [])];
+}
+
+/** Ask for a folder in the system's dialog; null if none is chosen. The Mac App Store copy keeps its access to it. */
+async function pickFolder(t: Trove, options: Electron.OpenDialogOptions): Promise<string | null> {
+	const r = await dialog.showOpenDialog(t.win!, { ...options, securityScopedBookmarks: process.mas === true });
+	const p = r.filePaths[0];
+	if (r.canceled || !p) return null;
+	const bookmark = r.bookmarks?.[0];
+	if (process.mas && bookmark) {
+		config.folderAccess = withAccess(config.folderAccess, p, bookmark);
+		if (!SMOKE) await saveConfig();
+	}
+	return p;
+}
+
 /** Bring a trove's window to the front. */
 function showTrove(t: Trove) {
 	if (!t.win || SMOKE) return;
@@ -346,7 +367,7 @@ function registerIpc() {
 		e.returnValue = {
 			platform: process.platform,
 			appVersion: app.getVersion(),
-			fromStore: process.windowsStore === true,
+			store: STORE,
 			vault: t?.root ? { path: t.root, name: path.basename(t.root) } : null,
 			isSmoke: checks,
 			isShots: checks && SHOTS,
@@ -518,21 +539,28 @@ function registerIpc() {
 	});
 	handle('app:forgetVault', async (t, p: string) => {
 		config.recent = config.recent.filter((r) => r.path !== p);
+		if (process.mas) config.folderAccess = neededAccess(config.folderAccess, knownFolders());
 		if (config.last === p) config.last = t.root;
 		if (!SMOKE) await saveConfig();
 	});
 	// The example trove: copied into Documents the first time, opened as it is after that.
 	handle('app:openExample', async (t) => {
-		const dest = await installExample(path.join(APP_DIR, 'example-trove'), app.getPath('documents'));
+		let parent = app.getPath('documents');
+		if (process.mas) {
+			// The sandbox's own Documents is out of sight: ask for the real one, or another folder.
+			const picked = await pickFolder(t, { title: 'Where to put the example trove', message: 'Choose where to put the example trove', buttonLabel: 'Put it here', properties: ['openDirectory', 'createDirectory'], defaultPath: path.join(os.userInfo().homedir, 'Documents') });
+			if (!picked) return '';
+			parent = picked;
+		}
+		const dest = await installExample(path.join(APP_DIR, 'example-trove'), parent);
 		await openTrove(dest, t);
 		return dest;
 	});
 	handle('app:chooseVault', async (t, create: boolean, layout?: unknown) => {
 		// A new trove: in the iPhone app's iCloud folder first, when there is one, so it is on the iPhone and iPad too.
 		const cloud = create ? cloudTrovesFolder() : null;
-		const r = await dialog.showOpenDialog(t.win!, { title: create ? 'Create a trove in a folder' : 'Open a folder as a trove', properties: ['openDirectory', 'createDirectory'], ...(cloud ? { defaultPath: cloud } : {}) });
-		const p = r.filePaths[0];
-		if (r.canceled || !p) return false;
+		const p = await pickFolder(t, { title: create ? 'Create a trove in a folder' : 'Open a folder as a trove', properties: ['openDirectory', 'createDirectory'], ...(cloud ? { defaultPath: cloud } : {}) });
+		if (!p) return false;
 		// One that is open already is only shown: its window has its own planks and notes.
 		const real = await realFolder(p);
 		if ([...troves].some((o) => o.real === real)) return openTrove(p, t);
@@ -1046,7 +1074,7 @@ async function finishSmoke(report: Record<string, unknown>) {
 		// A test run must not change the user's own settings (recent troves, hotkeys).
 		const settingsUntouched = (await fsp.readFile(configFile(), 'utf8').catch(() => null)) === configAtStart;
 		if (!settingsUntouched) exitCode = 1;
-		const out = { ...report, electron: process.versions.electron, fromStore: process.windowsStore === true, startupMain, mainFetchBlocked, webrtcBlocked, proxies, troveProblems, mediaRanges, settingsUntouched, logsClean, logLeaks: leaks.length, blockedRequests: blocked, consoleErrors: errors.map((m) => m.message), screenshot: shot, screenshotError };
+		const out = { ...report, electron: process.versions.electron, store: STORE, startupMain, mainFetchBlocked, webrtcBlocked, proxies, troveProblems, mediaRanges, settingsUntouched, logsClean, logLeaks: leaks.length, blockedRequests: blocked, consoleErrors: errors.map((m) => m.message), screenshot: shot, screenshotError };
 		if (!mainFetchBlocked) exitCode = 1;
 		console.log(`RAGSTONE_SMOKE ${JSON.stringify(out, null, 2)}`);
 	} catch (e) {
@@ -1125,6 +1153,12 @@ app.whenReady().then(async () => {
 		launch = await checkLaunch(app.getPath('userData'), config, app.getVersion(), hadSettings)
 			.catch((e) => { console.error('The version check at launch failed', e); return null; });
 		if (launch?.save) await saveConfig().catch((e) => console.error('Settings not saved', e));
+	}
+	// The Mac App Store copy: open again the folders picked before, or its troves could not be read.
+	if (process.mas && !SMOKE) {
+		config.folderAccess = neededAccess(config.folderAccess, knownFolders());
+		const refused = startAccess(config.folderAccess, (b) => app.startAccessingSecurityScopedResource(b));
+		if (refused.length) console.error(`macOS no longer gives access to ${refused.length} folder(s)`);
 	}
 	// --trove=<folder> opens a folder directly.
 	const asked = askedTrove(process.argv);
