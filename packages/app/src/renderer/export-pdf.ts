@@ -45,11 +45,14 @@ table { border-collapse: collapse; margin: 1em 0; }
 th, td { border: 0.5pt solid #bbb; padding: 3pt 8pt; text-align: left; vertical-align: top; }
 th { background: #f0f0f0; }
 img { max-width: 100%; }
-.metadata-container { display: grid; grid-template-columns: max-content 1fr; gap: 2pt 14pt; margin: 0 0 1.4em; padding: 6pt 10pt;
-	font-size: 9pt; background: #f6f6f6; border-left: 2pt solid #bbb; }
+.metadata-container { margin: 0 0 1.4em; padding: 6pt 10pt; font-size: 9pt; background: #f6f6f6; border-left: 2pt solid #bbb; }
+.metadata-header, .metadata-more-row { display: none; }
+.metadata-properties { display: grid; grid-template-columns: max-content 1fr; gap: 2pt 14pt; }
 .metadata-property { display: contents; }
 .metadata-property-key { color: #555; }
 .metadata-property-type { display: none; }
+.metadata-property-value input { margin: 0; vertical-align: middle; }
+.metadata-chip:not(:last-child)::after { content: ', '; }
 sup.footnote-ref a { text-decoration: none; color: inherit; }
 .markdown-embed { margin: 1em 0; padding: 0.2em 0 0.2em 1em; border-left: 1.5pt solid #ccc; }
 .markdown-embed-title { font-size: 9pt; color: #666; margin-bottom: 0.3em; }
