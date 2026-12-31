@@ -13,6 +13,12 @@ describe('layout tree', () => {
 		expect(r.get('A')).toEqual({ x: 0, y: 0, w: 2 / 3, h: 1 });
 		expect(r.get('C')!.y).toBeCloseTo(0.5);
 	});
+	it('goes back to the pane it came from, when that is as near as the others', () => {
+		expect(neighbour(tree, 'A', 'right', 'C')).toBe('C');
+		expect(neighbour(tree, 'A', 'right', 'B')).toBe('B');
+		expect(neighbour(tree, 'B', 'down', 'A')).toBe('C'); // not that way: no say
+	});
+
 	it('finds neighbours in every direction', () => {
 		expect(neighbour(tree, 'A', 'right')).toBe('B'); // equal overlap: nearest centre is a tie, first wins
 		expect(neighbour(tree, 'B', 'left')).toBe('A');

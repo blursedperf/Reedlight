@@ -29,14 +29,14 @@ export function paneRects(node: LayoutNode, box: Rect = { x: 0, y: 0, w: 1, h: 1
 
 /**
  * The pane next to `id` in a direction: the nearest one beyond that edge that overlaps it across the
- * other axis (most overlap first, then nearest centre).
+ * other axis (most overlap first, then nearest centre). `prefer`: a pane to choose over the others just as near.
  */
-export function neighbour(root: LayoutNode, id: string, dir: Direction): string | null {
+export function neighbour(root: LayoutNode, id: string, dir: Direction, prefer?: string): string | null {
 	const rects = paneRects(root);
 	const me = rects.get(id);
 	if (!me) return null;
 	const eps = 1e-6;
-	let best: { id: string; gap: number; overlap: number; dist: number } | null = null;
+	let best: { id: string; gap: number; overlap: number; dist: number } | null = null, preferred = Infinity;
 	for (const [other, r] of rects) {
 		if (other === id) continue;
 		let gap: number;
@@ -50,10 +50,11 @@ export function neighbour(root: LayoutNode, id: string, dir: Direction): string 
 		}
 		if (gap < -eps || overlap <= eps) continue;
 		const dist = dir === 'left' || dir === 'right' ? Math.abs((r.y + r.h / 2) - (me.y + me.h / 2)) : Math.abs((r.x + r.w / 2) - (me.x + me.w / 2));
+		if (other === prefer) preferred = gap;
 		const cand = { id: other, gap, overlap, dist };
 		if (!best || gap < best.gap - eps || (Math.abs(gap - best.gap) <= eps && (overlap > best.overlap + eps || (Math.abs(overlap - best.overlap) <= eps && dist < best.dist)))) best = cand;
 	}
-	return best?.id ?? null;
+	return best && prefer !== undefined && preferred <= best.gap + eps ? prefer : best?.id ?? null;
 }
 
 /** The path (child indexes from the root) to the pane, or null. */

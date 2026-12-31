@@ -109,7 +109,7 @@ export class WorkspaceLeaf extends Events {
 					e.preventDefault();
 					this.focusFromStrip();
 				} else if (e.key === 'ArrowUp') {
-					if (this.parent.focusNewTab()) e.preventDefault();
+					if (this.parent.focusNewTab() || this.parent.leaveStrip(this.spineEl!)) e.preventDefault();
 				}
 			});
 			// A folded spine the keyboard comes to slides into view, as a click would bring it.
