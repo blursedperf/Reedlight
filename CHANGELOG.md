@@ -16,6 +16,10 @@
   arrow takes you back to the pane you came from.
 - **A shortcut for looseleaf tabs:** **⌥⌘L** (Ctrl+Alt+L on Windows, Ctrl+Shift+L on Linux) turns them on or off in the pane you are
   in. Change it in Settings → Hotkeys.
+- **Looseleaf pages slide evenly and stay in their pane.** In a small window, a page with a wide table in it slid over the tabs
+  before it and out of the window; the table now scrolls inside its page. Pages fit between the spines, stop in the same place
+  going left and right, and the last one ends flush with the pane. Turning round while they are still sliding brings you back
+  to the right one.
 - For plugins: a Jetty action with `stay: true` leaves the Jetty open and returns to its row; `setStay()` does the same for an
   item in a file's menu.
 

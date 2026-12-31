@@ -801,7 +801,7 @@ body.is-dragging-table-part, body.is-dragging-table-part * { cursor: grabbing !i
    the pane (one or two left after others are closed) grow to share its width, so no empty space is left beside them.
    The tab strip, when Settings keeps it (layout.css), brings a sheet forward and slides it into view (selectTab,
    revealStacked). */
-.workspace-tabs.mod-stacked { --stack-width: min(44rem, 85%); --spine-width: var(--space-8); }
+.workspace-tabs.mod-stacked { --spine-width: var(--space-8); }
 .workspace-tabs.mod-stacked .workspace-tab-container { display: flex; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .workspace-tabs.mod-stacked .workspace-tab-container::-webkit-scrollbar { display: none; }
 /* Its scrollbar, drawn over the foot of the pages and spines (WorkspaceTabs.buildStackBar) rather than taking a strip
@@ -816,7 +816,12 @@ body.is-dragging-table-part, body.is-dragging-table-part * { cursor: grabbing !i
 }
 .workspace-stack-scrollbar:hover .workspace-stack-scrollbar-thumb { background: color-mix(in srgb, var(--rs-border-strong) 72%, transparent); }
 .workspace-stack-scrollbar-thumb.is-dragging { background: var(--rs-blue); }
+/* A page takes the room the other pages' spines leave, so it shows whole between them; with too many to leave it 15rem,
+   the pages after it lie over its end. Whole pixels: parts of one would add up along the row, and nudge the last spine. */
 .workspace-tabs.mod-stacked .workspace-tab-container > .workspace-leaf {
+	--stack-width: round(up, min(44rem, 85%, max(15rem, 100% - (var(--stack-before) + var(--stack-after)) * var(--spine-width))), 1px);
+	/* Never as wide as what is in it: a page held open by a wide table slides over the others and out of the window. */
+	min-width: 0;
 	display: flex; flex: 1 0 var(--stack-width); flex-direction: row; position: sticky;
 	left: calc(var(--stack-before) * var(--spine-width));
 	right: calc(var(--stack-after) * var(--spine-width) - var(--stack-width) + var(--spine-width));

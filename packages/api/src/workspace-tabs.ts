@@ -359,6 +359,9 @@ export class WorkspaceTabs extends WorkspaceItem {
 		this.updateOverflow();
 	}
 
+	/** Where looseleaf tabs are sliding to, and when they will be there at the latest. */
+	private slide = { to: 0, until: 0 };
+
 	/**
 	 * Slide looseleaf tabs so a tab is in full view, clear of the spines folded at either side. The tabs are sticky,
 	 * so scrollIntoView takes a folded one for shown: work from where each would sit unstuck instead.
@@ -375,8 +378,15 @@ export class WorkspaceTabs extends WorkspaceItem {
 		// Shown in full when its left edge is past the spines before it and its right edge short of those after it.
 		const lo = x + w - s.clientWidth + (this.children.length - 1 - i) * spine;
 		const hi = x - i * spine;
-		const to = Math.max(0, Math.min(max, s.scrollLeft > hi ? hi : s.scrollLeft < lo ? lo : s.scrollLeft));
-		if (Math.abs(to - s.scrollLeft) > 1) s.scrollTo({ left: to, behavior: smooth ? 'smooth' : 'auto' });
+		// Too many spines to show it whole: its start, whichever way it is come to; the last tab, which has none after
+		// it, flush with the end.
+		const crowded = i === this.children.length - 1 ? lo : hi;
+		// Part-way through a slide, go by where it is heading: a tab in view now may be about to be covered.
+		const from = performance.now() < this.slide.until ? this.slide.to : s.scrollLeft;
+		const to = Math.max(0, Math.min(max, lo > hi ? crowded : from > hi ? hi : from < lo ? lo : from));
+		if (Math.abs(to - from) <= 1 && Math.abs(to - s.scrollLeft) <= 1) return;
+		this.slide = { to, until: smooth ? performance.now() + 1000 : 0 };
+		s.scrollTo({ left: to, behavior: smooth ? 'smooth' : 'auto' });
 	}
 
 	/** The tab list button's menu: every tab in the pane, the shown one ticked. */
@@ -420,6 +430,7 @@ export class WorkspaceTabs extends WorkspaceItem {
 	 */
 	leaveStrip(from: HTMLElement): boolean {
 		const column = isColumn(this.tabsEl);
+		if (stepToPaneTabs(this.workspace, this, column ? 'left' : 'up', false)) return true;
 		const e = new CustomEvent(column ? 'ragstone-tabs-edge' : 'ragstone-tabs-up', { bubbles: true, cancelable: true, detail: -1 });
 		from.dispatchEvent(e);
 		return e.defaultPrevented;
@@ -430,8 +441,8 @@ export class WorkspaceTabs extends WorkspaceItem {
 
 	/** The keyboard from the page up past a column of tabs, to the pane above or the Jetty. False when the tabs are above the page. */
 	leaveTop(from: HTMLElement): boolean {
-		if (stepToPaneTabs(this.workspace, this, column ? 'left' : 'up', false)) return true;
 		if (!this.tabsBeside) return false;
+		if (stepToPaneTabs(this.workspace, this, 'up', from.getAttribute('role') === 'tab')) return true;
 		const up = new CustomEvent('ragstone-tabs-up', { bubbles: true, cancelable: true });
 		from.dispatchEvent(up);
 		return up.defaultPrevented;
@@ -442,10 +453,11 @@ export class WorkspaceTabs extends WorkspaceItem {
 	 * With no pane there, up past the first of a column sends `ragstone-tabs-up`, as ↑ from a bar does, and past either
 	 * end of a bar it sends `ragstone-tabs-edge` (detail: the direction), so a folded sidebar's strip beside it can take the keyboard, by cancelling it. False when nothing did.
 	 */
-		if (stepToPaneTabs(this.workspace, this, 'up', from.getAttribute('role') === 'tab')) return true;
 	stepStrip(from: HTMLElement, dir: 1 | -1): boolean {
 		const stops = this.stripStops();
 		const next = stops[stops.indexOf(from) + dir];
+		// The last looseleaf spine leads straight to the next pane's first, the two rows as one: New tab is above, by ↑.
+		if (this.stacked && dir > 0 && from.matches('.workspace-leaf-spine') && !next?.matches('.workspace-leaf-spine') && stepToPaneTabs(this.workspace, this, 'right', true)) return true;
 		if (next) { next.focus(); return true; }
 		if (isColumn(this.tabsEl)) return dir < 0 ? this.leaveTop(from) : stepToPaneTabs(this.workspace, this, 'down', true);
 		if (stepToPaneTabs(this.workspace, this, dir < 0 ? 'left' : 'right', true)) return true;
@@ -457,8 +469,6 @@ export class WorkspaceTabs extends WorkspaceItem {
 	/** The keyboard to `leaf`'s tab from below (its spine in looseleaf tabs). False when it does not show. */
 	focusStrip(leaf: WorkspaceLeaf): boolean {
 		const to = this.tabOf(leaf);
-		// The last looseleaf spine leads straight to the next pane's first, the two rows as one: New tab is above, by ↑.
-		if (this.stacked && dir > 0 && from.matches('.workspace-leaf-spine') && !next?.matches('.workspace-leaf-spine') && stepToPaneTabs(this.workspace, this, 'right', true)) return true;
 		if (!this.stripStops().includes(to)) return false;
 		to.focus();
 		return true;
