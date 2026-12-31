@@ -1,5 +1,5 @@
 /** Bluebook Citations plugin settings and Settings tab. */
-import { type App, PluginSettingTab, Setting, type SettingDefinitionItem } from '@ragstone/api';
+import { type App, PluginSettingTab, Setting, plankSetting, type SettingDefinitionItem } from '@ragstone/api';
 import type { BluebookMode, EmphasisStyle } from './bluebook/types';
 
 export type PaperSize = 'letter' | 'a4';
@@ -191,6 +191,9 @@ export class BluebookSettingTab extends PluginSettingTab {
 	display(): void {
 		const { containerEl } = this;
 		containerEl.empty();
+		new Setting(containerEl).setName('Jetty planks').setHeading();
+		plankSetting(this.app, containerEl, 'core:cite', 'Cite plank', 'Bluebook\'s tools, and a form that writes citations as footnotes (in AGLC4 style only, for now). For this trove. Hidden, “Insert footnote” still opens it.');
+		plankSetting(this.app, containerEl, 'core:authorities', 'Authorities plank', 'The cases, legislation and secondary sources cited in the note you are in, and where. For this trove.');
 		new Setting(containerEl).setName('Bluebook Citations (21st ed.)').setHeading();
 		new Setting(containerEl)
 			.setName('Example Bluebook paper')

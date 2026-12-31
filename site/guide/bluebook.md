@@ -4,6 +4,9 @@ The built-in **Bluebook Citations** plugin helps you write and check footnotes t
 Citation* (21st ed). It is off in a new trove. Turn it on in **Settings → Plugins**. If you also use [AGLC4](./aglc4), see
 [Which notes it checks](#which-notes-it-checks).
 
+Turning it on adds the **Cite** and **Authorities** planks to the Jetty. To hide either, use the settings at the top of
+**Settings → Bluebook Citations**.
+
 ::: tip Try the example
 Run **Create Bluebook example paper** (`>bluebook example` in the Jetty). It adds a paper on equal protection with a Table of
 Authorities, and a practice part with deliberate mistakes for you to fix.

@@ -3,6 +3,9 @@
 The built-in **AGLC4 Citations** plugin helps you write and check footnotes that follow the *Australian Guide to Legal
 Citation* (4th ed). It is off in a new trove. Turn it on in **Settings → Plugins**.
 
+Turning it on adds the **Cite** and **Authorities** planks to the Jetty. To hide either, use the settings at the top of
+**Settings → AGLC4 Citations**.
+
 ::: tip Try the example
 Run **Create AGLC4 example essay** (`>example essay` in the Jetty). It adds a five-page essay with every kind of source. One
 part has deliberate mistakes for you to fix, and there is a list of things to try.

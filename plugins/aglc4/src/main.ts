@@ -277,6 +277,11 @@ export default class Aglc4Plugin extends Plugin {
 	// -----------------------------------------------------------------------------------------------------
 	// Settings
 
+	/** Turned on: the planks it is used through join the Jetty's tabs (its settings hide them again). */
+	override onUserEnable(): void {
+		for (const id of ['core:cite', 'core:authorities']) this.app.jetty.setPlankShown(id, true);
+	}
+
 	onunload() {
 		this.history.flushAll();
 	}

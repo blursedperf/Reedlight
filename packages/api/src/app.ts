@@ -473,8 +473,10 @@ export class PluginManager {
 			if (!(await this.approve([id])).includes(id)) return false;
 			this.waiting = this.waiting.filter((w) => w !== id);
 		}
+		const wasOn = !!this.plugins[id];
 		const ok = await this.enablePlugin(id);
 		await this.save();
+		if (ok && !wasOn) try { this.plugins[id]?.onUserEnable(); } catch (e) { console.error(`Plugin ${id} failed as it was turned on`, e); }
 		this.app.workspace.updateOptions();
 		return ok;
 	}

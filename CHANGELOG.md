@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **The Outline plank is a setting, and new troves show it.** Settings › Appearance › Jetty › *Outline plank* shows or hides the plank with
+  your note's headings, for the trove you are in. New Generic troves start with it, between Properties and Layout. Troves you already have
+  stay as they are: turn it on there.
+- **Turning on AGLC4 or Bluebook shows the Cite and Authorities planks** in the Jetty. *Cite plank* and *Authorities plank*, at the top of
+  each plugin's settings, hide or show them for the trove you are in. If a citation plugin is already on, look there to add them.
+
+For plugins: `app.jetty.setPlankShown(id, shown)` shows a plank as a tab or hides it, and `plankSetting()` draws a setting for it.
+`onUserEnable()` is called when someone turns the plugin on, not each time the app starts (as in Obsidian).
+
 ## v3.8.0
 
 - **Two High Contrast palettes.** *High Contrast Dark* is bright white on black, and *High Contrast Light* black on white, both with strong
