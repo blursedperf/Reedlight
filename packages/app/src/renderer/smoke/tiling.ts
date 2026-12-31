@@ -110,6 +110,13 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		await walk('side', 'b1', '↑jetty');
 		await everywhere('side');
 		await app.setConfig('verticalTabs', false);
+		// The shortcut, for the pane in use: on, off, on.
+		const looseleaf = () => press('l', Platform.isLinux ? { mod: true, shift: true } : { mod: true, alt: true });
+		workspace.setActiveLeaf(at.a2!, { focus: true });
+		looseleaf();
+		if (!pane('a').stacked || pane('b').stacked) problems.push('the shortcut did not turn on looseleaf tabs in its pane alone');
+		looseleaf();
+		if (pane('a').stacked) problems.push('the shortcut did not turn looseleaf tabs off');
 		for (const p of 'abc') pane(p).setStacked(true);
 		await sleep(300);
 		await walk('looseleaf', 'b1', '←a3', '→b1', '←a3', '←a2');

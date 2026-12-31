@@ -14,6 +14,8 @@
   **→** carry on past the last tab, from the last looseleaf page straight to the next pane's first, and **↑** goes to the pane
   above. **⌥⌘ arrows** (Ctrl+Alt on Windows and Linux) pressed on a tab go to the tabs of the pane that way, and the opposite
   arrow takes you back to the pane you came from.
+- **A shortcut for looseleaf tabs:** **⌥⌘L** (Ctrl+Alt+L on Windows, Ctrl+Shift+L on Linux) turns them on or off in the pane you are
+  in. Change it in Settings → Hotkeys.
 - For plugins: a Jetty action with `stay: true` leaves the Jetty open and returns to its row; `setStay()` does the same for an
   item in a file's menu.
 

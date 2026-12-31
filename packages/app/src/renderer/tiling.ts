@@ -70,6 +70,8 @@ export function registerTiling(app: App): { applyPreset(p: Preset): Promise<void
 	});
 	add({
 		id: 'app:toggle-stacked-tabs', name: 'Toggle looseleaf tabs', icon: 'layers', aliases: ['Looseleaf tabs', 'Stacked tabs', 'Stack tabs', 'Sliding panes', 'Unstack tabs'],
+		// Ctrl+Alt+L locks the screen on some Linux desktops.
+		hotkeys: [{ modifiers: Platform.isLinux ? ['Mod', 'Shift'] : ['Mod', 'Alt'], key: 'l' }],
 		when: () => !!pane()?.parent, run: () => { const t = pane()?.parent; if (t) t.setStacked(!t.stacked); },
 	});
 	add({
