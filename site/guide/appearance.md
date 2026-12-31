@@ -6,16 +6,17 @@ To change how Ragstone looks, click the **gear** at the bottom left to open Sett
 
 ## Palettes
 
-There are twenty-five colour palettes. Choose one for light mode and one for dark mode. **Mode** sets which is used: light,
+There are twenty-seven colour palettes. Choose one for light mode and one for dark mode. **Mode** sets which is used: light,
 dark, or the same as your computer.
 
 The defaults, **Ragstone Light** and **Ragstone Dark**, have high contrast between text and background, and a green accent.
 Ragstone Light has moss green bars.
-**Plain Light** and **Plain Dark** have the highest contrast.
+**High Contrast Light** (black on white) and **High Contrast Dark** (bright white on black) have the highest contrast, with
+strong lines and an azure blue accent. **Plain Light** and **Plain Dark** come next.
 
-- **Dark**: Ragstone Dark, Plain Dark, Reeds Night, Crisp Dark, Doom One, Doom Vibrant, Dracula, Tokyo Night, Gruvbox,
+- **Dark**: Ragstone Dark, Plain Dark, High Contrast Dark, Reeds Night, Crisp Dark, Doom One, Doom Vibrant, Dracula, Tokyo Night, Gruvbox,
   Cyberpunk, Retro Terminal, Suit and Tie, Chambers Dark.
-- **Light**: Ragstone Light, Plain Light, Reeds Day, Reeds Young, Crisp Light, Doom One Light, Nord Light, Gruvbox Light,
+- **Light**: Ragstone Light, Plain Light, High Contrast Light, Reeds Day, Reeds Young, Crisp Light, Doom One Light, Nord Light, Gruvbox Light,
   Solarized Light, Tomorrow Day, Suit and Tie Light, Chambers Light.
 
 <div class="shots">
