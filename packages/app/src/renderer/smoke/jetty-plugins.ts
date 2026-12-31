@@ -136,6 +136,11 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 		await sleep(200);
 		const rows = [...document.querySelectorAll<HTMLElement>('.pomo-fc-plank [data-jetty-item]')].map((r) => r.textContent ?? '');
 		if (!rows.some((r) => r.startsWith('Focus')) || !rows.some((r) => r.startsWith('Smoke deck') && r.includes('1 due')) || !rows.some((r) => r.startsWith('All decks'))) problems.push(`plank: ${rows.join(' | ')}`);
+		// Opened again and again, the plank keeps one countdown, not one for each time.
+		const listening = () => (app.plugins.getPlugin('pomodoro-flashcards') as unknown as { pomodoro: { listeners: Set<unknown> } }).pomodoro.listeners.size;
+		const once = listening();
+		for (let i = 0; i < 4; i++) { ui()?.close(true); await sleep(30); ui()?.open({ plank: 'pomodoro-flashcards:flashcards' }); await sleep(60); }
+		if (listening() !== once) problems.push(`the plank left ${listening() - once} countdowns behind`);
 		// Its main button opens the study view.
 		const main = [...document.querySelectorAll<HTMLElement>('.pomo-fc-plank .jetty-chip.mod-cta')];
 		if (main.length !== 1 || !main[0]!.matches(':first-child') || !main[0]!.textContent?.includes('Open Flashcards')) problems.push(`its main button: ${main.map((b) => b.textContent).join(' | ')}`);
