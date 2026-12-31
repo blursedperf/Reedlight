@@ -216,6 +216,8 @@ body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-con
 /* The search field in a note's header (note-find.ts), beside Back and Forward: quiet until used. While it has words it
    shows how many matches there are, and buttons to go between them. */
 .view-header.has-find { container: note-header / inline-size; }
+/* No room beside the buttons in the narrowest looseleaf pages. */
+@container note-header (max-width: 15rem) { .mod-root .view-header-title { visibility: hidden; } }
 .view-header.has-find .view-header-nav { display: flex; align-items: center; min-width: 0; justify-self: stretch; }
 .view-header.has-find .view-header-nav > button { flex-shrink: 0; }
 .note-find {

@@ -142,6 +142,71 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('tiling: five looseleaf tabs in half a window each show whole between the spines, in one place from either side', async () => {
+		const problems: string[] = [];
+		await single();
+		const first = workspace.getLeaf(false);
+		await first.openFile(essay);
+		const other = await workspace.duplicateLeaf(first, 'vertical');
+		const tabs = first.parent!;
+		for (let i = 0; i < 4; i++) await workspace.createLeafInTabs(tabs).openFile(essay);
+		tabs.setStacked(true);
+		const pages = [...tabs.children], box = tabs.contentEl;
+		/** Until the pages have stopped sliding. */
+		const still = async () => { for (let was = -1, same = 0; same < 4;) { await sleep(50); same = box.scrollLeft === was ? same + 1 : 0; was = box.scrollLeft; } };
+		// Half a pixel over, as half of a 1512px window is.
+		tabs.containerEl.style.flex = `0 0 ${Math.floor(tabs.containerEl.getBoundingClientRect().width) - 0.5}px`;
+		await still();
+		const stops: number[][] = [[], []];
+		for (const back of [0, 1]) for (const i of back ? [4, 3, 2, 1, 0] : [0, 1, 2, 3, 4]) {
+			tabs.revealStacked(pages[i]!, false);
+			await sleep(30);
+			stops[back]![i] = box.scrollLeft;
+			const lefts = pages.map((l) => l.containerEl.getBoundingClientRect().left), end = box.getBoundingClientRect().right;
+			const page = pages[i]!.containerEl.getBoundingClientRect(), way = back ? 'going left' : 'going right';
+			if (page.right > (lefts[i + 1] ?? end) + 3) problems.push(`page ${i + 1}, ${way}: ${Math.round(page.right - (lefts[i + 1] ?? end))}px of it covered`);
+			const spine = pages[0]!.spine!.offsetWidth;
+			// The spines folded at the right stay exactly where they are until their page is the one come to.
+			lefts.forEach((x, k) => { const off = end - (5 - k) * spine - x; if (k > i && Math.abs(off) > 0.1) problems.push(`page ${i + 1}, ${way}: spine ${k + 1} nudged ${off.toFixed(1)}px`); });
+			lefts.forEach((x, k) => { if (k !== i && (lefts[k + 1] ?? end) - x < spine - 3) problems.push(`page ${i + 1}, ${way}: spine ${k + 1} covered`); });
+		}
+		stops[0]!.forEach((x, i) => { if (Math.abs(x - stops[1]![i]!) > 2) problems.push(`page ${i + 1} stops at ${x} going right, ${stops[1]![i]} going left`); });
+		// A wide table in the second page must not hold it open: it slid over the first, and out of the window.
+		const wide = await vault.create('Wide table.md', `| ${'Unbreakablecolumnname | '.repeat(9)}\n| ${'--- | '.repeat(9)}\n| ${'cell | '.repeat(9)}\n`);
+		await pages[1]!.openFile(wide);
+		await still();
+		// In a small window: the last page ends flush with the pane, however little room there is; whole while it can be.
+		for (const width of [449.5, 399.5, 329.5]) {
+			tabs.containerEl.style.flex = `0 0 ${width}px`;
+			await still();
+			for (const i of [3, 4]) { tabs.revealStacked(pages[i]!); await still(); }
+			const last = pages[4]!.containerEl.getBoundingClientRect(), pane = box.getBoundingClientRect();
+			if (Math.abs(last.right - pane.right) > 1) problems.push(`in ${width}px the last page ends ${Math.round(last.right - pane.right)}px past the pane`);
+			const left = pages[1]!.containerEl.getBoundingClientRect().left - pane.left, spine = pages[0]!.spine!.offsetWidth;
+			if (Math.abs(left - spine) > 1) problems.push(`in ${width}px the second page, with a wide table, is at ${Math.round(left)}px, not ${spine}`);
+			if (width > 368 && last.left - pages[3]!.spine!.getBoundingClientRect().right < -1) problems.push(`in ${width}px the last page covers the spine before it`);
+		}
+		tabs.containerEl.style.flex = '';
+		await pages[1]!.openFile(essay);
+		await vault.trash(wide, true);
+		// Turning round before a slide has got going, with room to spare: back to the page, not on to the next.
+		for (const l of pages.slice(3)) l.detach();
+		await sleep(80);
+		tabs.revealStacked(pages[0]!);
+		await still();
+		tabs.revealStacked(pages[1]!);
+		tabs.revealStacked(pages[0]!);
+		await still();
+		const over = pages[0]!.containerEl.getBoundingClientRect().right - pages[1]!.containerEl.getBoundingClientRect().left;
+		if (over > 3) problems.push(`turning round at once: ${Math.round(over)}px of page 1 covered`);
+		tabs.setStacked(false);
+		if (other.parent !== tabs) other.detach();
+		await sleep(80);
+		await single();
+		focusEditor();
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('tiling: a tab moved to a new pane takes the highlight with it, at once', async () => {
 		await single();
 		const second = vault.getMarkdownFiles().find((f) => f !== essay)!;
