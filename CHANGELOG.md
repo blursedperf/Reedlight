@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Two styles, Focus and Air** (Settings › Appearance › Style). *Focus*, the default, has joined tabs, outlined buttons and fields, and a
+  solid highlight on the row the keyboard is on. *Air* has floating tabs, soft buttons and fields with only a touch of a line round them, dark tooltips,
+  and a light highlight with a bar at its left. Each works with any palette.
+- **Four new palettes for them.** *Focus Light* and *Focus Dark*, now the defaults, have deep green bars round the page. *Air Light* and *Air
+  Dark* have fresh green ones. A palette you have chosen stays yours; Ragstone Light and Ragstone Dark are still in the list.
+- **Every palette tidied, for both styles.** The bars are now in each palette's own colour, where many were grey: Dracula's are purple, Nord's
+  blue. *Nord Dark* and *Solarized Dark* are new. *Doom One* is now *One Dark*, *Doom One Light* is *One Light* and *Gruvbox* is *Gruvbox Dark*. *Doom
+  Vibrant* and *Tomorrow Day*, which were nearly the same as One Dark and One Light, are gone: if you used one, Ragstone shows the default.
+- **Switches that are off** are easier to see, in every palette.
+- **The mouse and keyboard no longer highlight two rows alike.** Whichever you used last leads: use a key, and the row under a still
+  mouse is not highlighted; move the mouse to another row, and the keyboard's becomes a thin outline.
+- **The status bar runs from the left**, with the word count alone at the far right, so nothing moves as you type.
+- **Buttons, fields and drop-downs match**: one height, one corner, one ring for the keyboard. A button that deletes something is outlined
+  in red in Focus and filled in Air.
 - **Clearer words for encryption.** *Lock* used to mean two things. Now you **encrypt** and **decrypt** files, and you **lock** and **unlock**
   Ragstone. An encrypted file stays encrypted on disk, and only Ragstone can open it, until you decrypt it: unlocking does not change
   that. *Lock note* is now *Encrypt note*, *Remove note lock* is *Decrypt note*, and the same for folders and attachments. ⌘L and the

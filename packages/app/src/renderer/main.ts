@@ -124,8 +124,9 @@ function frameless(host: ReturnType<typeof getHost>, app?: App): void {
 	if (!host.app.frameless) return;
 	document.body.addClass('is-frameless');
 	const color = () => {
-		const s = getComputedStyle(document.body);
-		const bg = s.getPropertyValue('--rs-base0').trim() || '#0e1116';
+		// The top bar's own colours, which a palette may set apart from the page's.
+		const s = getComputedStyle(document.querySelector('.jetty-handle') ?? document.body);
+		const bg = s.getPropertyValue('--rs-chrome').trim() || '#0e1116';
 		const fg = s.getPropertyValue('--rs-text-muted').trim() || '#d4dce7';
 		void host.app.setTitleBarColors?.(bg, fg);
 	};

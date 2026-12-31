@@ -201,6 +201,8 @@ export interface HostBridge {
 		isSmoke: boolean;
 		/** Screenshot mode (--shots), and a capture of the window in smoke modes. */
 		isShots?: boolean;
+		/** A screenshot run of every palette in both styles (npm run looks). */
+		isLooks?: boolean;
 		/** The App Store's screenshots (iOS, npm run shots:store): runShots takes its store tour instead. */
 		isStoreShots?: boolean;
 		/** The system title bar is hidden: the window buttons are drawn over the top bar, which moves the window. */

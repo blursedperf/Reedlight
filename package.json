@@ -19,6 +19,7 @@
     "typecheck": "tsc -p packages/api --noEmit && tsc -p packages/app --noEmit && tsc -p packages/ios --noEmit && npm exec -w plugins -- tsc --noEmit",
     "dist": "npm run build && npm run dist -w @ragstone/app",
     "shots": "npm run build && npm run shots -w @ragstone/app",
+    "looks": "npm run build && npm run looks -w @ragstone/app",
     "lint:css": "node scripts/css-lint.mjs",
     "shots:diff": "node scripts/shots-diff.mjs",
     "check:example": "npm run build && node scripts/check-example.mjs",

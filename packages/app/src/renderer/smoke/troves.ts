@@ -46,6 +46,13 @@ export async function troveChecks(app: App, check: CheckFn): Promise<void> {
 		if (!bar) return 'no trove in the status bar';
 		if (!bar.textContent?.includes(app.host.vault!.name)) return `status bar says ${bar.textContent}`;
 		if (!bar.previousElementSibling?.classList.contains('status-bar-badge')) return 'the trove is not beside the mode badge';
+		// The items run from the left, side by side, with the word count alone at the far right.
+		const words = document.querySelector<HTMLElement>('.status-bar .mod-word-count');
+		const inBar = [...document.querySelectorAll<HTMLElement>('.status-bar > *')].filter((el) => el !== words && el.getClientRects().length).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+		const gap = inBar.slice(1).findIndex((el, i) => el.getBoundingClientRect().left - inBar[i]!.getBoundingClientRect().right > 12);
+		if (gap >= 0) return `a gap in the status bar before ${inBar[gap + 1]!.className}`;
+		const edge = document.querySelector('.status-bar')!.getBoundingClientRect().right;
+		if (words?.getClientRects().length && edge - words.getBoundingClientRect().right > 12) return 'the word count is not at the far right of the status bar';
 		// The settings gear comes next, and opens settings.
 		const gear = bar.nextElementSibling as HTMLElement | null;
 		if (!gear?.classList.contains('mod-settings') || !gear.querySelector('svg')) return 'no settings gear after the trove';

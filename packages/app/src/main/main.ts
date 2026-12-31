@@ -27,7 +27,9 @@ import { approvalOf, dialogLine, dialogName, isPluginFile, isPluginId, outsideAl
 const APP_DIR = __dirname; // dist/
 const RENDERER_DIR = path.join(APP_DIR, 'renderer');
 const BUILTIN_PLUGINS = path.join(APP_DIR, 'plugins');
-const SHOTS = process.argv.includes('--shots');
+const SHOTS = process.argv.includes('--shots') || process.argv.includes('--looks');
+/** Every palette in both styles (npm run looks): a screenshot run of its own. */
+const LOOKS = process.argv.includes('--looks');
 const BENCH = process.argv.includes('--bench');
 const SMOKE = process.argv.includes('--smoke') || SHOTS || BENCH;
 /**
@@ -376,6 +378,7 @@ function registerIpc() {
 			vault: t?.root ? { path: t.root, name: path.basename(t.root) } : null,
 			isSmoke: checks,
 			isShots: checks && SHOTS,
+			isLooks: checks && LOOKS,
 			isBench: checks && BENCH,
 			frameless: config.windowFrame !== 'native' && !SMOKE,
 			launch: news && (news.kind === 'upgrade' || news.kind === 'downgrade') ? { kind: news.kind, from: news.from, backup: news.backup } : null,

@@ -3,6 +3,7 @@ import { type App, MarkdownView, Platform, saveAttachment, type TFile, topModal,
 import { isExampleTrove, runExampleCheck } from '../example-check';
 import { enableSuitePlugins, sleep, until } from './harness';
 import { revealInTroveFiles } from '../jetty/planks/trove';
+import { runLooks } from './looks';
 import { applyKeyboard } from '../layout-mode';
 import { LongPress } from '../long-press';
 
@@ -40,6 +41,7 @@ async function sideTabsShots(app: App, shot: (name: string) => Promise<void>): P
  * for design review. Files go to RAGSTONE_SMOKE_OUT.
  */
 export async function runShots(app: App): Promise<void> {
+	if (app.host.app.isLooks) { await runLooks(app); return; }
 	if (app.host.app.isStoreShots) { await runStoreShots(app); return; }
 	if (await isExampleTrove(app)) { await runExampleCheck(app); return; }
 	if (Platform.isPhone) { await runPhoneShots(app); return; }
@@ -95,17 +97,17 @@ export async function runShots(app: App): Promise<void> {
 		await shot('01-aglc-tooltip-dark');
 	});
 	await until(() => !document.querySelector('.aglc-tooltip'), 1500);
-	for (const p of ['reeds-night', 'crisp-dark', 'doom-one', 'dracula', 'tokyo-night', 'gruvbox', 'retro-terminal', 'cyberpunk']) {
-		await app.setConfig('darkPalette', p.replace(/^doom-/, ''));
+	for (const p of ['reeds-night', 'crisp-dark', 'one', 'dracula', 'tokyo-night', 'gruvbox', 'retro-terminal', 'cyberpunk']) {
+		await app.setConfig('darkPalette', p);
 		await shot(`02-palette-${p}`);
 	}
-	await app.setConfig('darkPalette', 'ragstone-dark');
+	await app.setConfig('darkPalette', 'focus-dark');
 	await app.setConfig('theme', 'light');
 	for (const p of ['reeds-day', 'crisp-light', 'solarized-light', 'nord-light', 'gruvbox-light']) {
 		await app.setConfig('lightPalette', p);
 		await shot(`03-palette-${p}`);
 	}
-	await app.setConfig('lightPalette', 'ragstone-light');
+	await app.setConfig('lightPalette', 'focus-light');
 	for (const d of ['compact', 'spacious'] as const) {
 		await app.setConfig('density', d);
 		await shot(`04-density-${d}`);
@@ -198,6 +200,23 @@ export async function runShots(app: App): Promise<void> {
 	await shot('60-raised');
 	jetty.close(true);
 	await app.setConfig('depth', 'flat');
+	// Settings › Appearance › Style: Air, in its own colours, light and dark.
+	for (const [mode, key] of [['light', 'lightPalette'], ['dark', 'darkPalette']] as const) {
+		await app.setConfig('style', 'air');
+		await app.setConfig(key, `air-${mode}`);
+		await app.setConfig('theme', mode);
+		await shot(`68-air-${mode}`);
+		jetty.open({ plank: 'core:trove' });
+		await shot(`68-air-${mode}-jetty`);
+		jetty.close(true);
+		app.setting.open();
+		app.setting.openTabById('appearance');
+		await shot(`68-air-${mode}-settings`);
+		app.setting.close();
+		await app.setConfig(key, `focus-${mode}`);
+	}
+	await app.setConfig('style', 'focus');
+	await app.setConfig('theme', 'light');
 	// Jetty and popups in dark mode: light.
 	await app.setConfig('theme', 'dark');
 	await app.setConfig('chromeColoursDark', 'light');
@@ -689,6 +708,16 @@ async function runPhoneShots(app: App): Promise<void> {
 	await until(() => !!tasks()?.querySelector('.database-board'), 3000);
 	blur();
 	await shot('09-phone-tasks-board');
+	// The other style, in its own colours: a list and the Jetty, light and dark.
+	await app.setConfig('style', 'air');
+	await app.setConfig('lightPalette', 'air-light');
+	await app.setConfig('darkPalette', 'air-dark');
+	await shot('11-phone-air');
+	jetty.open({ plank: 'core:trove' });
+	await shot('12-phone-air-jetty');
+	await app.setConfig('theme', 'dark');
+	await shot('13-phone-air-jetty-dark');
+	jetty.close(true);
 	app.host.app.smokeReport?.({ ok: true, checks: [], notices: [] });
 }
 

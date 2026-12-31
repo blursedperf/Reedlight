@@ -9,7 +9,8 @@ load anything from outside the app (a web font, `@import`, a remote image) is re
 | Setting | What it does |
 |---|---|
 | **Mode** | Light, dark, or follow the system. |
-| **Dark palette / Light palette** | The colours for each mode, each with a line on where it comes from. Built in: Ragstone Dark (default), Plain Dark, High Contrast Dark, Reeds Night, Crisp Dark, Doom One, Doom Vibrant, Dracula, Tokyo Night, Gruvbox, Cyberpunk, Retro Terminal, Suit and Tie, Chambers Dark; Ragstone Light (default), Plain Light, High Contrast Light, Reeds Day, Reeds Young, Crisp Light, Doom One Light, Nord Light, Gruvbox Light, Solarized Light, Tomorrow Day, Suit and Tie Light, Chambers Light. |
+| **Style** | The shape of tabs, buttons, fields and highlights, whatever the palette: Focus (joined tabs, outlined controls, a solid highlight; the default) or Air (floating tabs, soft controls, a light highlight). |
+| **Dark palette / Light palette** | The colours for each mode, each with a line on where it comes from. Built in: Focus Dark (default), Air Dark, Ragstone Dark, Plain Dark, High Contrast Dark, Reeds Night, Crisp Dark, One Dark, Nord Dark, Solarized Dark, Dracula, Tokyo Night, Gruvbox Dark, Cyberpunk, Retro Terminal, Suit and Tie, Chambers Dark; Focus Light (default), Air Light, Ragstone Light, Plain Light, High Contrast Light, Reeds Day, Reeds Young, Crisp Light, One Light, Nord Light, Gruvbox Light, Solarized Light, Suit and Tie Light, Chambers Light. |
 | **Accent colour** | Replace the palette's accent (links, the active tab, selection, buttons, the modeline bar). The reset button returns to the palette's own. |
 | **Interface / text / monospace font** | Any font installed on the computer. |
 | **Text size**, **Density** | Note text size; compact, comfortable or spacious spacing. |
@@ -53,11 +54,14 @@ body.theme-dark {
 | Modeline | `--rs-modeline-bar`, `--rs-modeline-badge-bg`, `--rs-modeline-badge-fg` |
 | Spacing and sizes | `--space-1` … `--space-8`, `--text-xs` … `--text-lg`, `--header-band`, `--subheader-band`, `--row-h`, `--control-h`, `--status-h`, `--icon-sm` … `--icon-lg`, `--control-width` (see `packages/app/src/renderer/styles/tokens.css`) |
 
+The bars (top bar, tab bars, bottom bar, the Jetty's head, Settings' page list) take `--rs-chrome`. Focus Light and Focus Dark
+give theirs colours of their own (`Palette.bars`); while a CSS theme is chosen those are left out, so the theme's show.
+
 The full list for each built-in palette is in `packages/api/src/themes/palettes.ts`. The standard
 variables plugins use (`--background-primary`, `--text-muted`, `--interactive-accent`, `--color-red` …)
 are derived from these, so plugin styles follow any theme.
 
-Body classes a theme can target: `theme-dark` / `theme-light`, `density-compact` / `-comfortable` /
+Body classes a theme can target: `theme-dark` / `theme-light`, `style-focus` / `style-air`, `density-compact` / `-comfortable` /
 `-spacious`, `has-css-theme`, `is-readable-line-width`; `data-palette-dark`, `data-palette-light` and
 `data-icon-set` attributes on `<body>`.
 

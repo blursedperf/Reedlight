@@ -141,13 +141,13 @@ describe('themes', () => {
 		expect(darkChromeAccentVars('nope')).toBeNull();
 	});
 	it('has complete palettes', () => {
-		expect(BUILTIN_PALETTES).toHaveLength(27);
+		expect(BUILTIN_PALETTES).toHaveLength(31);
 		// Optional: heading colours (without them, the accent, magenta, violet, orange, green and teal), a blue for
-		// plugins apart from the accent (without it, the accent), a chrome colour of its own (without it, worked out), a header colour (without it, the chrome), lines of its own (without them, worked out), a note title colour (without it, the text's), and a Jetty button's colours, and bold and italic colours (without them, orange and green).
-		const tokens = (vars: Record<string, string>) => Object.keys(vars).filter((k) => !/^(?:h[1-6]-color|color-blue(?:-rgb)?|rs-chrome|rs-header|rs-line|rs-title|rs-jetty-button(?:-fg|-line|-hover|-key|-key-rgb)?|rs-strong|rs-em)$/.test(k)).sort();
+		// plugins apart from the accent (without it, the accent), a chrome colour of its own (without it, worked out), lines of its own (without them, worked out), a note title colour (without it, the text's), and a Jetty button's colours, and bold and italic colours (without them, orange and green).
+		const tokens = (vars: Record<string, string>) => Object.keys(vars).filter((k) => !/^(?:h[1-6]-color|color-blue(?:-rgb)?|rs-chrome|rs-line|rs-title|rs-jetty-button(?:-fg|-line|-hover|-key|-key-rgb)?|rs-strong|rs-em)$/.test(k)).sort();
 		const keys = tokens(BUILTIN_PALETTES[0]!.vars);
 		for (const p of BUILTIN_PALETTES) expect(tokens(p.vars)).toEqual(keys);
-		expect(BUILTIN_PALETTES.filter((p) => p.mode === 'dark')).toHaveLength(14);
+		expect(BUILTIN_PALETTES.filter((p) => p.mode === 'dark')).toHaveLength(17);
 	});
 
 	it('a palette\'s own chrome (Ragstone\'s timber Jetty) is readable and has firm lines', async () => {
@@ -193,7 +193,7 @@ describe('themes', () => {
 	});
 });
 
-import { CHROME_SURFACES } from '../src/themes/manager';
+import { BAR_PAGES, BARS, CHROME_SURFACES, SURFACE_BAR_PAGES, SURFACE_BARS } from '../src/themes/manager';
 import { CHROME_STEP, CONTRAST_PAIRS, contrastFixes, contrastRatio, finishPalette, LINE_CONTRAST, lightness, parseHex, resolveToken, surfaceVars } from '../src/themes/contrast';
 import { readFileSync } from 'node:fs';
 
@@ -221,8 +221,8 @@ describe('contrast', () => {
 		for (const p of BUILTIN_PALETTES) {
 			const v = finishPalette(p.vars);
 			const [bg, chrome, line] = ['rs-bg', 'rs-chrome', 'rs-line'].map((t) => parseHex(resolveToken(v, t) ?? '')!);
-			// Plain Light's near white is close to the note (the owner's choice): set apart from the note by its lines.
-			if (p.id !== 'plain-light') expect(Math.abs(lightness(chrome!) - lightness(bg!)), p.id).toBeGreaterThanOrEqual(CHROME_STEP - 0.01);
+			// Plain Light's near white and Air Light's pale green are close to the note (the owner's choices): set apart from it by their lines.
+			if (!['plain-light', 'air-light'].includes(p.id)) expect(Math.abs(lightness(chrome!) - lightness(bg!)), p.id).toBeGreaterThanOrEqual(CHROME_STEP - 0.01);
 			else expect(Math.abs(lightness(chrome!) - lightness(bg!)), p.id).toBeGreaterThan(0);
 			expect(contrastRatio(line!, bg!), p.id).toBeGreaterThanOrEqual(LINE_CONTRAST - 0.01);
 			// Raised in a dark palette, set back in a light one.
@@ -230,7 +230,7 @@ describe('contrast', () => {
 		}
 	});
 	it('keeps the default palettes at high contrast: text 14:1 on the note and 12:1 on the chrome, quiet text 7:1 on the note', () => {
-		for (const id of ['ragstone-light', 'ragstone-dark']) {
+		for (const id of ['focus-light', 'focus-dark', 'ragstone-light', 'ragstone-dark']) {
 			const v = finishPalette(BUILTIN_PALETTES.find((p) => p.id === id)!.vars);
 			const ratio = (a: string, b: string) => contrastRatio(parseHex(resolveToken(v, a)!)!, parseHex(resolveToken(v, b)!)!);
 			expect(ratio('rs-fg', 'rs-bg'), id).toBeGreaterThan(14);
@@ -274,6 +274,23 @@ describe('contrast', () => {
 			}
 		}
 		expect(bleeding).toEqual([]);
+	});
+	it('a palette\'s own bars meet every pairing as designed, and stand well apart from its page', () => {
+		const own = BUILTIN_PALETTES.filter((p) => p.bars);
+		expect(own.map((p) => p.id)).toEqual(['focus-dark', 'focus-light']);
+		for (const p of own) {
+			const v = finishPalette(p.bars!);
+			expect(check(v).filter((x) => !x.startsWith('rs-comment')), p.id).toEqual([]); // no comments on a bar
+			expect(contrastFixes({ ...p.bars!, ...surfaceVars(p.bars!) }), p.id).toEqual({});
+			// Every colour the bars use is their own: none is left to the page's.
+			expect(Object.keys(finishPalette(BUILTIN_PALETTES.find((q) => q.id === 'crisp-dark')!.vars)).filter((k) => /^rs-(?!base[4-8]|modeline|highlight|comment|fg-alt|title|strong|em)/.test(k) && !(k in v)), p.id).toEqual([]);
+		}
+	});
+	it('the stylesheet works its colours out again on every bar a palette may colour', () => {
+		const css = readFileSync(new URL('../../app/src/renderer/styles/tokens.css', import.meta.url), 'utf8');
+		for (const list of [`body.has-bars :is(${[...BARS, ...BAR_PAGES].join(', ')}),`, `body.has-surface-bars :is(${[...SURFACE_BARS, ...SURFACE_BAR_PAGES].join(', ')}),`]) {
+			expect(css.split(list).length - 1, list).toBe(2);
+		}
 	});
 	it('the stylesheet colours the same surfaces as the Jetty as the palettes do', () => {
 		const styles = (f: string) => readFileSync(new URL(`../../app/src/renderer/styles/${f}`, import.meta.url), 'utf8');

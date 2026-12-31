@@ -39,6 +39,21 @@ Text on them: muted text 7:1 on the note and popups and 6:1 on the chrome; faint
 (`CONTRAST_PAIRS`). The stylesheet's own Crisp defaults (`tokens.css`) and the dark Jetty and dialogs in light mode
 (`jetty.css`) carry the values the rules give; a unit test keeps `tokens.css` in step.
 
+**Style** (2027-01-01, `AppConfig.style`; `styles/styles.css`) is shape, apart from colour, so any palette works with either:
+
+| | Focus (the default) | Air |
+|---|---|---|
+| Tabs | Joined to the page | Floating on the bar |
+| Buttons, drop-downs, fields | `--rs-control`, `--rs-field`: the page's colour, with a firm line | The same tokens tinted by `--control-tint`, with a touch of a line (`--control-line`, `--control-line-strength`) |
+| The keyboard's row | Filled with the accent, its words in `--rs-on-accent` | Tinted, with a bar at its left |
+| Tooltips | A small menu | The other way round from the page |
+
+In both, pointing is a grey tint (`--rs-hover`), and whichever of the mouse and the keyboard was used last leads
+(`keyboard-lead.ts`). Air keeps its outlines with the High Contrast palettes. **A palette's bars** (`Palette.bars`,
+Focus Light and Dark) set every token again on the bars, and the page's own on the shown tab, which opens onto the page;
+`npm run looks` captures every palette in both styles and lists words too faint, words off centre and controls with no
+edge: run it after changing a palette or a control. `BARS` and `SURFACE_BARS` in `themes/manager.ts` list them, and a unit test keeps `tokens.css` in step.
+
 **Plugins' colours are `--rs-*` tokens only** (`npm run lint:css` fails otherwise): text `--rs-fg`, `--rs-text-muted`,
 `--rs-text-faint`, `--rs-blue-text`, `--rs-red-text`…; surfaces `--rs-bg`, `--rs-bg-alt`, `--rs-chrome`, `--rs-field`;
 lines `--rs-line`, `--rs-hairline`, `--rs-border-subtle`; fills `--rs-blue-fill` with `--rs-on-accent`; highlights
@@ -57,7 +72,8 @@ previews is exempt.
   (`tab-frame.ts`) and all tab motion shares `--tab-time` and `--tab-ease`.
   The pane you are not in steps back: its tabs, header line and spines in fainter text, the shown tab's accent gone.
 - **Header line under the tabs** and plugins' view toolbars: part of the note, no line beneath.
-- **Top bar**: chrome; the Jetty is a framed button in it. **Bottom bar**: chrome with a firm line on top.
+- **Top bar**: chrome; the Jetty is a framed button in it. **Bottom bar**: chrome with a firm line on top;
+  its items run from the left, with the word count alone at the far right.
 - **Looseleaf**: the strip keeps a tab for each page; spines are chrome with an accent edge on the shown page; pages
   have a firm line and a short shadow.
 - **Jetty and popups**: firm frame (`--rs-line`), small corners, short shadow; the Jetty's plank rows are connected tabs.

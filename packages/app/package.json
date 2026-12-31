@@ -10,7 +10,8 @@
     "start": "electron .",
     "smoke": "electron . --smoke",
     "dist": "electron-builder --config electron-builder.json --publish never",
-    "shots": "electron . --shots"
+    "shots": "electron . --shots",
+    "looks": "electron . --looks"
   },
   "productName": "Ragstone",
   "description": "Quiet, offline Markdown notes, extensible with plugins.",

@@ -53,8 +53,8 @@ button {
 	font: inherit;
 	font-size: var(--text-sm);
 	color: var(--text-normal);
-	/* Controls are filled with the chrome and framed by a firm line. */
-	background: var(--rs-chrome);
+	/* Buttons, fields and drop-downs are one family: the same height, corners, line and focus ring (styles.css has Air's). */
+	background: var(--rs-control);
 	border: var(--border-width) solid var(--rs-line);
 	border-radius: var(--radius-m);
 	/* Raised a little, and set in while pressed. A button drawn flat (a row, a heading) says box-shadow: none. */
@@ -64,17 +64,16 @@ button {
 }
 button:active:not(:disabled) { --button-depth: var(--rs-shadow-sunken); }
 button:disabled { --button-depth: none; }
-button:hover { background: var(--rs-chrome-hover); border-color: var(--rs-border-strong); }
+button:hover { background: var(--rs-control-hover); border-color: var(--rs-border-strong); }
 button:disabled { opacity: 0.5; cursor: default; }
 button.mod-cta {
 	background: var(--interactive-accent); color: var(--text-on-accent); border-color: transparent; font-weight: var(--font-semibold);
 }
 button.mod-cta:hover { background: var(--interactive-accent-hover); border-color: transparent; }
 button.mod-warning {
-	background: var(--rs-red); color: var(--rs-base0); border-color: transparent; font-weight: var(--font-semibold);
+	background: transparent; color: var(--rs-red-text, var(--rs-red)); border-color: currentColor; font-weight: var(--font-semibold);
 }
-body.theme-light button.mod-warning { background: var(--rs-red-text, var(--rs-red)); color: #ffffff; }
-button.mod-warning:hover { background: color-mix(in srgb, var(--rs-red) 84%, black); border-color: transparent; }
+button.mod-warning:hover { background: var(--rs-red-wash); border-color: currentColor; }
 button.mod-icon { padding: 0 var(--space-2); }
 
 /* A key, the same wherever it is shown: the Jetty, menus, tooltips, buttons, suggestion lists, Settings › Hotkeys
@@ -122,7 +121,7 @@ input[type="text"], input[type="search"], input[type="number"], input[type="pass
 }
 /* Set in a little: somewhere to type. (:where, so a field drawn flat only has to say box-shadow: none.) */
 :where(input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="date"], input[type="time"], input:not([type]), textarea) { box-shadow: var(--rs-shadow-sunken); }
-input:not([type="checkbox"], [type="radio"], [type="range"]):focus, textarea:focus, select:focus { border-color: var(--rs-blue); box-shadow: 0 0 0 2px rgba(var(--rs-blue-rgb), 0.3); outline: none; }
+input:not([type="checkbox"], [type="radio"], [type="range"]):focus, textarea:focus, select:focus { border-color: var(--rs-blue); box-shadow: 0 0 0 1px var(--rs-blue); outline: none; }
 textarea { height: auto; padding: var(--space-2); resize: vertical; min-height: 60px; font-family: var(--font-monospace); line-height: 1.5; }
 /* Radio buttons in the accent colour (the system's blue otherwise), whatever the palette. */
 input[type="radio"] { accent-color: var(--rs-blue); }
@@ -155,8 +154,8 @@ select {
 	background-size: 5px 5px;
 	background-repeat: no-repeat;
 }
-select { background-color: var(--rs-chrome); box-shadow: var(--rs-shadow-raised); }
-select:hover { background-color: var(--rs-chrome-hover); border-color: var(--rs-border-strong); }
+select { background-color: var(--rs-control); box-shadow: var(--rs-shadow-raised); }
+select:hover { background-color: var(--rs-control-hover); border-color: var(--rs-border-strong); }
 select option, select optgroup { background: var(--rs-base1); color: var(--text-normal); }
 /* Number boxes: narrow, no spin buttons, the unit after them ("15 minutes"). */
 input[type="number"] { width: 5em; text-align: right; -moz-appearance: textfield; }

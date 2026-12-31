@@ -1,7 +1,8 @@
 /** Smoke checks: theming: icons, palettes, snippets, themes and density. */
 import { type App, MarkdownView } from '@ragstone/api';
 import { noteToPrintHtml } from '../export-pdf';
-import { type CheckFn, sleep } from './harness';
+import { type CheckFn, sleep, until } from './harness';
+import { faintEdges, offCentre, unreadable } from './looks';
 
 /** Theming: icons, palettes, snippets, themes and density. */
 export async function themingChecks(app: App, check: CheckFn): Promise<void> {
@@ -22,20 +23,20 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		await app.setConfig('iconWeight', 'regular');
 		return (lucide === '0 0 24 24' && back === '0 0 256 256') || `${lucide} / ${back}`;
 	});
-	await check('palettes: 27 built in, switching applies', async () => {
-		if (app.customCss.getPalettes().length !== 27) return `${app.customCss.getPalettes().length} palettes`;
+	await check('palettes: 31 built in, switching applies', async () => {
+		if (app.customCss.getPalettes().length !== 31) return `${app.customCss.getPalettes().length} palettes`;
 		await app.setConfig('theme', 'dark');
 		await app.setConfig('darkPalette', 'dracula');
 		const bg = cssVar('--rs-bg');
 		const primary = cssVar('--background-primary');
-		await app.setConfig('darkPalette', 'ragstone-dark');
+		await app.setConfig('darkPalette', 'focus-dark');
 		return (bg === '#282a36' && primary === '#282a36') || `${bg} ${primary}`;
 	});
 	await check('light mode uses the light palette', async () => {
 		await app.setConfig('theme', 'light');
 		await app.setConfig('lightPalette', 'solarized-light');
 		const ok = document.body.hasClass('theme-light') && cssVar('--rs-bg') === '#fdf6e3';
-		await app.setConfig('lightPalette', 'ragstone-light');
+		await app.setConfig('lightPalette', 'focus-light');
 		await app.setConfig('theme', 'dark');
 		return ok || cssVar('--rs-bg');
 	});
@@ -82,10 +83,88 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		await app.setConfig('chromeColoursDark', 'theme');
 		return seen.join(' ') === '#fdfcfa #102026 #151817 #fdfcfa' || seen.join(' ');
 	});
+	await check('Style: Focus and Air change the shapes and keep the palette you chose; their own palettes change with them', async () => {
+		const problems: string[] = [];
+		const choose = async (style: string) => {
+			app.setting.open();
+			app.setting.openTabById('appearance');
+			const select = [...document.querySelectorAll<HTMLElement>('.mod-settings .setting-item')].find((s) => s.querySelector('.setting-item-name')?.textContent === 'Style')?.querySelector('select');
+			if (!select) { problems.push('no Style setting'); return; }
+			select.value = style;
+			select.dispatchEvent(new Event('change', { bubbles: true }));
+			await until(() => document.body.hasClass(`style-${style}`) && app.config.lightPalette !== (style === 'air' ? 'focus-light' : 'air-light'), 2000);
+			app.setting.close();
+		};
+		await app.setConfig('darkPalette', 'dracula');
+		await choose('air');
+		if (app.config.darkPalette !== 'dracula' || app.config.lightPalette !== 'air-light') problems.push(`Air: ${app.config.darkPalette}, ${app.config.lightPalette}`);
+		if (cssVar('--rs-bg') !== '#282a36' || document.body.hasClass('style-focus')) problems.push('Air does not show the palette chosen');
+		await choose('focus');
+		if (app.config.darkPalette !== 'dracula' || app.config.lightPalette !== 'focus-light') problems.push(`Focus: ${app.config.darkPalette}, ${app.config.lightPalette}`);
+		await app.setConfig('darkPalette', 'focus-dark');
+		return problems.length === 0 || problems.join('; ');
+	});
+	await check('Style: words and icons are readable, in the middle of their controls, and every control has an edge, in both styles and any palette', async () => {
+		const problems = new Set<string>();
+		const scan = (label: string, roots: string) => { for (const p of [...unreadable(roots), ...offCentre(roots), ...faintEdges(roots, 1.2)]) problems.add(`${label}: ${p}`); };
+		const jetty = (app as unknown as { jettyUI: { open(o?: { query?: string }): number; close(hide?: boolean): void } }).jettyUI;
+		const looks = [['focus', 'light', 'focus-light'], ['focus', 'dark', 'focus-dark'], ['air', 'light', 'air-light'], ['air', 'dark', 'air-dark'], ['air', 'light', 'focus-light'], ['focus', 'light', 'nord-light'], ['focus', 'dark', 'dracula'], ['focus', 'dark', 'contrast-dark'], ['air', 'light', 'contrast-light']] as const;
+		for (const [style, mode, palette] of looks) {
+			await app.setConfig('style', style);
+			await app.setConfig(mode === 'light' ? 'lightPalette' : 'darkPalette', palette);
+			await app.setConfig('theme', mode);
+			const label = `${style}, ${palette}`;
+			jetty.open({ query: 'note' });
+			await until(() => !!document.querySelector('.jetty-option.is-selected'), 3000);
+			await sleep(200);
+			scan(label, '.jetty-handle, .workspace-tab-header-container, .status-bar, .jetty');
+			jetty.close(true);
+			app.setting.open();
+			app.setting.openTabById('appearance');
+			await sleep(200);
+			scan(label, '.modal.mod-settings');
+			app.setting.close();
+		}
+		await app.setConfig('style', 'focus');
+		await app.setConfig('lightPalette', 'focus-light');
+		await app.setConfig('darkPalette', 'focus-dark');
+		await app.setConfig('theme', 'dark');
+		return problems.size === 0 || [...problems].slice(0, 14).join('; ');
+	});
+	await check('highlights: one row leads, the keyboard\'s or the mouse\'s, whichever was used last', async () => {
+		// In the Jetty: a window without the keyboard matches no :focus, and its rows are marked by a class.
+		const jetty = (app as unknown as { jettyUI: { open(o?: { query?: string }): number; close(hide?: boolean): void } }).jettyUI;
+		jetty.open({ query: 'note' });
+		await until(() => document.querySelectorAll('.jetty-option').length > 2 && !!document.querySelector('.jetty-option.is-selected'), 3000);
+		const input = document.querySelector<HTMLInputElement>('.jetty-input')!;
+		const key = (k: string) => input.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+		const current = () => document.querySelector<HTMLElement>('.jetty-option.is-selected')!;
+		const other = () => [...document.querySelectorAll<HTMLElement>('.jetty-option:not(.is-selected)')].at(-1)!;
+		const back = (el: HTMLElement) => getComputedStyle(el).backgroundColor;
+		const move = (el: HTMLElement, movementX: number) => el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', movementX }));
+		const problems: string[] = [];
+		key('ArrowDown');
+		await sleep(250);
+		const led = back(current());
+		if (!document.body.hasClass('keys-lead') || document.body.hasClass('mouse-leads')) problems.push('a key does not lead');
+		if (led === 'rgba(0, 0, 0, 0)') problems.push('the keyboard\'s row is not highlighted');
+		move(other(), 0);
+		if (!document.body.hasClass('keys-lead')) problems.push('a mouse lying still takes the lead');
+		move(other(), 3);
+		await sleep(250);
+		if (document.body.hasClass('keys-lead') || !document.body.hasClass('mouse-leads') || back(current()) === led) problems.push('the mouse does not lead');
+		move(current(), 3);
+		if (document.body.hasClass('mouse-leads')) problems.push('the mouse on the keyboard\'s own row fades it');
+		jetty.close(true);
+		return problems.length === 0 || problems.join('; ');
+	});
 	await check('accent colour override', async () => {
 		await app.setConfig('accentColor', '#ff8800');
 		const ok = cssVar('--rs-blue') === '#ff8800' && cssVar('--interactive-accent') === '#ff8800';
+		// On the bars too, which have colours of their own in the default palettes.
+		const bar = getComputedStyle(document.querySelector('.status-bar')!).getPropertyValue('--rs-blue').trim();
 		await app.setConfig('accentColor', '');
+		if (bar !== '#ff8800') return `on the bars: ${bar}`;
 		return ok || `${cssVar('--rs-blue')} ${cssVar('--interactive-accent')}`;
 	});
 	await check('CSS snippet applies; one that loads from the web is refused', async () => {
@@ -105,11 +184,13 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 	await check('CSS theme from a starter template', async () => {
 		const css = app.customCss;
 		const name = await css.createThemeTemplate();
-		await vault.adapter.write(`${css.themesFolder}/${name}/theme.css`, 'body.theme-dark { --rs-bg: #010203; }');
+		await vault.adapter.write(`${css.themesFolder}/${name}/theme.css`, 'body.theme-dark { --rs-bg: #010203; --rs-chrome: #040506; }');
 		await css.load();
 		await css.setTheme(name);
 		const ok = cssVar('--rs-bg') === '#010203';
+		const bar = getComputedStyle(document.querySelector('.status-bar')!).backgroundColor;
 		await css.setTheme('');
+		if (bar !== 'rgb(4, 5, 6)') return `the theme's bars: ${bar}`;
 		return ok || cssVar('--rs-bg');
 	});
 	await check('headings: the default palettes colour each level; Coloured headings off puts them in the text colour', async () => {
