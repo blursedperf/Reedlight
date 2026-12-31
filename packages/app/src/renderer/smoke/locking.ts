@@ -1,10 +1,12 @@
 /** Smoke checks: locking with real encryption, end to end (docs/jetty/locking.md). */
 import { type App, MarkdownView, type TFile, saveAttachment, topModal } from '@ragstone/api';
-import { type CheckFn, modKeys, silentWav, sleep, tinyPdf, until } from './harness';
+import { type CheckFn, isCompact, modKeys, press, silentWav, sleep, tinyPdf, until } from './harness';
+import { jettyKit } from './jetty-kit';
 
 /** Locking with real encryption, end to end (docs/jetty/locking.md). */
 export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 	const { vault, workspace, commands } = app;
+	const { ui } = jettyKit(app);
 	const PASS = 'correct horse battery staple';
 	const SECRET = 'PRIVILEGED-CLIENT-ADVICE-4417';
 	let recoveryKey = '';
@@ -121,6 +123,39 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 		const reindexed = Object.keys(app.metadataCache.resolvedLinks[note.path] ?? {}).length > 0;
 		return (closed && refused && noLinks && notIndexed && !wrong && stillLocked && asked && opened && reindexed)
 			|| `closed=${closed} refused=${refused} noLinks=${noLinks} notIndexed=${notIndexed} wrongAccepted=${wrong} asked=${asked} opened=${opened} reindexed=${reindexed}`;
+	});
+
+	await check('Jetty: the lock left of its cog locks as ⌘L does and asks for the passphrase to unlock, with the Jetty open; ← goes to it', async () => {
+		const btn = () => document.querySelector<HTMLElement>('.jetty-lock')!;
+		if (isCompact()) return btn().offsetParent === null || 'it shows on a phone';
+		const problems: string[] = [];
+		if (!app.lock.isUnlocked) await app.lock.unlock(PASS);
+		const note = vault.getFileByPath('Client matter.md')!;
+		await workspace.getLeaf(false).openFile(note);
+		ui()?.open();
+		await sleep(300);
+		const cog = document.querySelector<HTMLElement>('.jetty-settings')!;
+		if (btn().offsetParent === null || btn().getBoundingClientRect().right > cog.getBoundingClientRect().left) problems.push('it is not left of the cog');
+		cog.focus();
+		press('ArrowLeft');
+		if (document.activeElement !== btn()) problems.push(`← from the cog went to ${document.activeElement?.className}`);
+		btn().click();
+		if (!(await until(() => !app.lock.isUnlocked, 3000))) problems.push('it did not lock');
+		await sleep(100);
+		if (workspace.getLeavesOfType('markdown').some((l) => (l.view as MarkdownView).file === note)) problems.push('the note is still open');
+		if (!/^Locked/.test(btn().getAttribute('aria-label') ?? '') || btn().hasClass('is-unlocked')) problems.push(`locked, but labelled "${btn().getAttribute('aria-label')}"`);
+		if (document.querySelector('.jetty')!.hasAttribute('hidden')) problems.push('the Jetty closed');
+		btn().click();
+		await until(() => modalInputs().some((i) => i.type === 'password'), 2000);
+		const input = modalInputs().find((i) => i.type === 'password');
+		fill(input, PASS); enter(input);
+		if (!(await until(() => app.lock.isUnlocked, 8000))) problems.push('it did not unlock');
+		await app.learnt;
+		await sleep(100);
+		ui()?.close(true);
+		await sleep(300);
+		await workspace.getLeaf(false).openFile(note);
+		return problems.length === 0 || problems.join('; ');
 	});
 
 	await check('locking: a locked folder encrypts its notes and new ones; nothing can be added while locked', async () => {
