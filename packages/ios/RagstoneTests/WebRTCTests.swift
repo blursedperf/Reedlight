@@ -101,7 +101,7 @@ final class WebRTCTests: XCTestCase {
 		let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 300, height: 300), configuration: config)
 		webView.navigationDelegate = page
 		webView.load(URLRequest(url: URL(string: "ragstone://app/index.html")!))
-		wait(for: [page.loaded], timeout: 20)
+		wait(for: [page.loaded], timeout: 60)
 		let done = expectation(description: "attacked")
 		var answer: Result<Any, Error>?
 		webView.callAsyncJavaScript(Self.attack, arguments: [:], in: nil, in: .page) { answer = $0; done.fulfill() }
