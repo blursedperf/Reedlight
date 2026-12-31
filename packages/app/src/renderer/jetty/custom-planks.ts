@@ -144,9 +144,12 @@ export function registerCustomPlanks(app: App, jetty: Jetty): () => void {
 	function makePlank(p: CustomPlank): JettyPlank {
 		return {
 			id: plankId(p), title: p.title, icon: p.icon ?? 'layout-list', source: 'custom',
-			render: async (el) => {
+			render: async (el, { isCurrent }) => {
 				if (!p.elements.length) empty(el, 'This plank is empty: add commands, a file tree, a note list or a built-in section.');
-				for (const [i, e] of p.elements.entries()) await drawElement(p, e, i, section(el, elementHeading(e, title)));
+				for (const [i, e] of p.elements.entries()) {
+					await drawElement(p, e, i, section(el, elementHeading(e, title)));
+					if (isCurrent?.() === false) return;
+				}
 				row(el, jetty, 'Customise this plank…', () => editContents(p.id), { icon: 'settings-2', cls: 'is-command', tip: 'Add, change, move or remove what it shows' });
 			},
 		};

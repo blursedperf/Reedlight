@@ -60,9 +60,10 @@ export function citePlank(app: App, jetty: Jetty): CitePlank {
 			focusForm = true;
 			jetty.showPlank('core:cite');
 		},
-		render: async (el) => {
+		render: async (el, { isCurrent }) => {
 			const st = style();
 			const note = await currentNote(app, jetty);
+			if (isCurrent?.() === false) return;
 			if (!kind) {
 				// What it will do: a footnote at the cursor in the note being written (or a citation to copy).
 				const sec = section(el, note?.cm ? `New footnote in ${note.file.basename} · ${st.name}` : `New citation to copy · ${st.name}`);

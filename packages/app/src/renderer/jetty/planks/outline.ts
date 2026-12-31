@@ -19,8 +19,9 @@ function apply(cm: EditorView, text: string, line: number): void {
 export function outlinePlank(app: App, jetty: Jetty): JettyPlank {
 	return {
 		id: 'core:outline', title: 'Outline', icon: 'list-tree', order: 2, source: 'core',
-		render: async (el) => {
+		render: async (el, { isCurrent }) => {
 			const note = await currentNote(app, jetty);
+			if (isCurrent?.() === false) return;
 			if (!note) { empty(el, 'Open a note to see its outline.'); return; }
 			if (app.isLocked(note.file)) { empty(el, 'This note is locked.'); return; }
 			const { file, text, cm } = note;
