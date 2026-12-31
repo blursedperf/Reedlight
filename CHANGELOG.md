@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **No tooltip that only repeats a name.** Moving along the planks' tabs with the arrows no longer brings up a tooltip with the name
+  already on the tab. A tab with its icon alone, or with its name cut short, still has one, and so do buttons without words.
+
 ## v3.7.0
 
 - **Rows in the Jetty show that they have actions.** The highlighted note, folder, task or authority, or the one you point at,

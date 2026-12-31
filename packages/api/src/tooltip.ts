@@ -25,8 +25,24 @@ const GAP = 6;
 
 const CONTROL = 'button, [role="button"], [role="tab"], [role="radio"], .clickable-icon, a';
 
-/** The text a tooltip would show for an element, or null for none. */
+/** Whether an element already shows `text` itself, all of it: not hidden (a tab with its icon alone) or cut short. */
+function showsInFull(el: HTMLElement, text: string): boolean {
+	const label = [el, ...el.querySelectorAll<HTMLElement>('*')].filter((e) => e.textContent?.trim() === text).pop();
+	if (!label || !label.offsetWidth) return false;
+	for (let e: HTMLElement = label; ; e = e.parentElement!) {
+		if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible') return false;
+		if (e === el) return true;
+	}
+}
+
+/** The text a tooltip would show for an element, or null for none: a name it shows anyway is not said twice. */
 function tipFor(el: HTMLElement): string | null {
+	const text = nameFor(el);
+	return text && !el.dataset.tooltipKey && showsInFull(el, text) ? null : text;
+}
+
+/** An element's tooltip text, whether or not it is needed. */
+function nameFor(el: HTMLElement): string | null {
 	// A button showing its label needs no tooltip, unless there is a key to show (a toolbar button with its label hidden when narrow).
 	const shown = el.querySelector<HTMLElement>(':scope > .toolbar-button-label');
 	if (shown && shown.offsetWidth > 0 && !el.dataset.tooltipKey) return null;
