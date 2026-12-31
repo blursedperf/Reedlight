@@ -85,7 +85,8 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 				if (where() !== to) { problems.push(`${label}: ${all}${k} from ${was} went to ${where()}, not ${to}`); return; }
 				if (/^[abc]\d$/.test(to!)) {
 					if (workspace.activeLeaf?.parent !== pane(to![0]!)) problems.push(`${label}: ${to}'s pane is not the active one`);
-					for (const p of 'abc') if (pane(p).activeLeaf !== at[`${p}2`]) problems.push(`${label}: passing over ${to} opened it`);
+					// A looseleaf page opens as the keyboard reaches its spine (where the window has the focus, as on an iPhone).
+					for (const p of 'abc') if (!pane(p).stacked && pane(p).activeLeaf !== at[`${p}2`]) problems.push(`${label}: passing over ${to} opened it`);
 				}
 				was = to!;
 			}

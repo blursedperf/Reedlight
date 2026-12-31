@@ -190,7 +190,8 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 
 	await check('jetty: the highlighted row or result says → shows its actions; a click on that shows them too', async () => {
 		const problems: string[] = [];
-		const seen = (el: Element | null | undefined) => !!el && getComputedStyle(el).display !== 'none';
+		// On a touch screen it never shows: a long press gives the actions.
+		const seen = (el: Element | null | undefined) => !!el && (getComputedStyle(el).display !== 'none') !== document.body.hasClass('is-touch');
 		ui()?.open({ query: 'Welcome' });
 		await sleep(200);
 		const hints = () => [...document.querySelectorAll<HTMLElement>('.jetty-results .jetty-more-hint')];
@@ -228,6 +229,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			const at = all.map((r) => r.dataset.jettyActions !== undefined).lastIndexOf(true);
 			if (at < 1) { problems.push(`${where}: no row to try`); return; }
 			all[at]!.focus();
+			await sleep(50); // WebKit scrolls to it a moment later
 			const name = all[at]!.textContent, scroll = body()!.scrollTop;
 			press('ArrowRight');
 			await sleep(150);
