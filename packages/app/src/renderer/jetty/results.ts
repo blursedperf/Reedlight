@@ -77,6 +77,9 @@ export class JettyResults {
 		const r = this.jetty.prefixEl.getBoundingClientRect();
 		menu.onHide(() => { if (this.jetty.opened && !this.jetty.el.contains(document.activeElement)) this.jetty.focusZone('input'); });
 		menu.showAtPosition({ x: r.left, y: r.bottom + 2 });
+		// The keyboard goes to the mode in use, so Enter chooses.
+		const now = Math.max(0, entries.findIndex(([pre]) => pre === this.jetty.inputEl.value.slice(0, 1)));
+		menu.dom.querySelectorAll<HTMLElement>('.menu-item')[now]?.focus();
 	}
 
 	/** Let `el` (result `r`) be dragged onto rows of the same group to put the list in another order. */

@@ -367,6 +367,8 @@ export class MenuItem {
 
 /** A context menu. */
 export class Menu extends Component {
+	/** The menu showing now: another takes its place, never opens over it. */
+	private static open: Menu | null = null;
 	dom: HTMLElement;
 	private _items: (MenuItem | 'separator')[] = [];
 	private _hideCallbacks: (() => unknown)[] = [];
@@ -405,10 +407,11 @@ export class Menu extends Component {
 			e.preventDefault();
 			e.stopPropagation();
 			enabled[enabled.length - 1]?.focus();
-		} else if ((e.key === 'Enter' || e.key === ' ') && at >= 0) {
+		} else if (e.key === 'Enter' || e.key === ' ') {
+			// With no item chosen yet, into the menu: the button that opened it still has the keyboard, and would open it again.
 			e.preventDefault();
 			e.stopPropagation();
-			enabled[at]?.click();
+			if (at >= 0) enabled[at]?.click(); else enabled[0]?.focus();
 		}
 	};
 
@@ -448,6 +451,8 @@ export class Menu extends Component {
 	}
 
 	showAtPosition(pos: { x: number; y: number }): this {
+		if (Menu.open !== this) Menu.open?.hide();
+		Menu.open = this;
 		this.dom.empty();
 		let last: 'separator' | null = 'separator';
 		for (const it of this._items) {
@@ -485,6 +490,7 @@ export class Menu extends Component {
 	}
 
 	hide(): this {
+		if (Menu.open === this) Menu.open = null;
 		if (this._attachTimer !== null) {
 			window.clearTimeout(this._attachTimer);
 			this._attachTimer = null;
