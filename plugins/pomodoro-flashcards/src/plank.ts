@@ -36,6 +36,9 @@ export function deckDetail(cards: Flashcard[], now: number): string {
 	return due ? `${due} due · ${n}` : `${n}, none due`;
 }
 
+/** What stops the countdown drawn last in each place the plank shows: a paused timer never ticks, to let go by itself. */
+const countdowns = new WeakMap<HTMLElement, () => void>();
+
 function render(plugin: PomodoroFlashcardsPlugin, el: HTMLElement, ui: JettyPlankUI): void {
 	el.addClass("pomo-fc-plank");
 	const now = Date.now();
@@ -59,11 +62,13 @@ function render(plugin: PomodoroFlashcardsPlugin, el: HTMLElement, ui: JettyPlan
 	const title = timer.querySelector(".jetty-option-title") ?? timer;
 	let running = state.isRunning;
 	let phase = state.phase;
+	countdowns.get(el)?.();
 	const stop = plugin.pomodoro.subscribe((s) => {
 		if (!timer.isConnected) { stop(); return; }
 		title.setText(timerText(s));
 		if (s.isRunning !== running || s.phase !== phase) { running = s.isRunning; phase = s.phase; stop(); void ui.refresh(); }
 	});
+	countdowns.set(el, stop);
 
 	const cards = plugin.cards;
 	if (!cards.length) {
