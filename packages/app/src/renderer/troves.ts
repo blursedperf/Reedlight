@@ -294,7 +294,7 @@ export function showTroveMenu(app: App, at: { x: number; y: number }, before?: (
 		cmd('app:lock-now', 'Lock now');
 		cmd('app:unlock', 'Unlock…');
 		cmd('app:change-passphrase', 'Change passphrase…');
-	} else cmd('app:lock-setup', 'Set up locking…');
+	} else cmd('app:set-up-encryption', 'Set up encryption…');
 	menu.addSeparator();
 	cmd('app:arrange-planks', 'Arrange planks…');
 	cmd('app:save-trove-template', 'Save planks as trove template…');

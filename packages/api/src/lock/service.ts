@@ -39,7 +39,7 @@ export interface ToBring { files: { file: TFile; with: Companion }[]; shared: TF
 
 /** Thrown when a locked note is read or written while the trove is locked. Never names the note. */
 export class LockedError extends Error {
-	constructor(message = 'This note is locked. Unlock to open it.') { super(message); this.name = 'LockedError'; }
+	constructor(message = 'This note is encrypted. Unlock Ragstone to open it.') { super(message); this.name = 'LockedError'; }
 }
 
 /** What the vault asks of locking (kept small so the vault does not depend on crypto). */
@@ -186,14 +186,14 @@ export class LockService extends Events implements VaultCrypt {
 
 	async onWrite(path: string, plain: string): Promise<string> {
 		if (!this.isEncrypted(path)) return plain;
-		if (!this.key) throw new LockedError('Unlock to change locked notes.');
+		if (!this.key) throw new LockedError('Unlock Ragstone to change encrypted notes.');
 		this.sealed.add(path);
 		return seal(this.key, plain);
 	}
 
 	onWriteFile(path: string): boolean {
 		if (!this.isEncrypted(path)) return false;
-		if (!this.key) throw new LockedError('Unlock to change locked files.');
+		if (!this.key) throw new LockedError('Unlock Ragstone to change encrypted files.');
 		this.ours.add(path);
 		return true;
 	}
@@ -201,13 +201,13 @@ export class LockService extends Events implements VaultCrypt {
 	onRefused(path: string): Error {
 		if (!this.isEncrypted(path)) { this.attachments.add(path); void this.save(); }
 		this.sealed.add(path);
-		return new LockedError('This file is locked. Unlock to open it.');
+		return new LockedError('This file is encrypted. Unlock Ragstone to open it.');
 	}
 
 	beforeMove(file: TAbstractFile, to: string): void {
 		if (this.key || !this.inLockedFolder(to)) return;
 		const readable = (f: TAbstractFile): boolean => (f instanceof TFolder ? f.children.some(readable) : !this.isEncrypted(f.path));
-		if (readable(file)) throw new LockedError('That folder is locked. Unlock to put files in it.');
+		if (readable(file)) throw new LockedError('That folder is encrypted. Unlock Ragstone to put files in it.');
 	}
 
 	onCopy(from: string, to: string): void {
@@ -319,7 +319,7 @@ export class LockService extends Events implements VaultCrypt {
 
 	/** Set up locking with a passphrase; returns the recovery key, to show once. */
 	async setUp(passphrase: string): Promise<string> {
-		if (this.lockFile) throw new Error('Locking is already set up.');
+		if (this.lockFile) throw new Error('Encryption is already set up.');
 		const { lock, key, recoveryKey } = await createLock(passphrase, this.iterations);
 		this.lockFile = lock;
 		await this.save();
@@ -377,8 +377,8 @@ export class LockService extends Events implements VaultCrypt {
 	// --- locking notes and folders -----------------------------------------------------------------------
 
 	private requireKey(): void {
-		if (!this.lockFile) throw new Error('Set up locking first.');
-		if (!this.key) throw new LockedError('Unlock first.');
+		if (!this.lockFile) throw new Error('Set up encryption first.');
+		if (!this.key) throw new LockedError('Unlock Ragstone first.');
 	}
 
 	private users(): Map<string, string[]> {
@@ -422,21 +422,21 @@ export class LockService extends Events implements VaultCrypt {
 	private async unlockAttachmentsOf(notes: TFile[]): Promise<void> {
 		const users = this.users();
 		for (const f of this.attachmentsOf(notes)) {
-			if (this.attachments.has(f.path) && !(users.get(f.path) ?? []).some((n) => this.isEncrypted(n))) await this.removeAttachmentLock(f);
+			if (this.attachments.has(f.path) && !(users.get(f.path) ?? []).some((n) => this.isEncrypted(n))) await this.decryptAttachment(f);
 		}
 	}
 
 	/** Encrypt a note on disk, and the attachments only locked notes use. */
-	async lockNote(file: TFile): Promise<LockResult> {
+	async encryptNote(file: TFile): Promise<LockResult> {
 		this.requireKey();
 		if (file.extension !== 'md') return { attachments: 0, moved: 0, shared: [] };
 		return this.queue(async () => { await this.lockOnDisk(file); return this.lockAttachmentsOf([file]); });
 	}
 
 	/** Decrypt a note on disk for good (not inside a locked folder: remove the folder's lock instead), and its attachments. */
-	async removeNoteLock(file: TFile): Promise<void> {
+	async decryptNote(file: TFile): Promise<void> {
 		this.requireKey();
-		if (this.inLockedFolder(file.path)) throw new Error('This note is in a locked folder: remove the folder\'s lock instead.');
+		if (this.inLockedFolder(file.path)) throw new Error('This note is in an encrypted folder: decrypt the folder instead.');
 		if (!this.sealed.has(file.path)) return;
 		await this.queue(() => this.openOnDisk(file));
 		await this.unlockAttachmentsOf([file]);
@@ -469,7 +469,7 @@ export class LockService extends Events implements VaultCrypt {
 	}
 
 	/** Encrypt an attachment on disk. */
-	async lockAttachment(file: TFile): Promise<void> {
+	async encryptAttachment(file: TFile): Promise<void> {
 		this.requireKey();
 		await this.queue(() => this.lockListed(file));
 	}
@@ -488,9 +488,9 @@ export class LockService extends Events implements VaultCrypt {
 	}
 
 	/** Decrypt an attachment on disk for good (not inside a locked folder). */
-	async removeAttachmentLock(file: TFile): Promise<void> {
+	async decryptAttachment(file: TFile): Promise<void> {
 		this.requireKey();
-		if (this.inLockedFolder(file.path)) throw new Error('This file is in a locked folder: remove the folder\'s lock instead.');
+		if (this.inLockedFolder(file.path)) throw new Error('This file is in an encrypted folder: decrypt the folder instead.');
 		await this.queue(async () => {
 			this.app.vault.rewritten(file, await this.app.host.fs.unlockFile(file.path));
 			this.sealed.delete(file.path);
@@ -548,7 +548,7 @@ export class LockService extends Events implements VaultCrypt {
 		const dest = normalizePath(to);
 		let notes = this.notesMoving(file, dest);
 		if (notes.length && !this.key) {
-			if (!(await this.requestUnlock())) throw new LockedError('Unlock to move notes into or out of a locked folder.');
+			if (!(await this.requestUnlock())) throw new LockedError('Unlock Ragstone to move notes into or out of an encrypted folder.');
 			await this.app.learnt;
 			notes = this.notesMoving(file, dest);
 		}
@@ -585,12 +585,12 @@ export class LockService extends Events implements VaultCrypt {
 	async copyReadable(file: TFile, to: string): Promise<TFile> {
 		if (this.isEncrypted(file.path)) this.requireKey();
 		const copy = await this.app.vault.copy(file, to);
-		if (this.isEncrypted(copy.path)) await this.removeAttachmentLock(copy);
+		if (this.isEncrypted(copy.path)) await this.decryptAttachment(copy);
 		return copy;
 	}
 
 	/** Lock a folder: every note and attachment in it now, and new ones; attachments elsewhere that only its notes use move into it. */
-	async lockFolder(folder: TFolder): Promise<LockResult> {
+	async encryptFolder(folder: TFolder): Promise<LockResult> {
 		this.requireKey();
 		const lf = this.lockFile!;
 		if (!lf.folders.includes(folder.path)) lf.folders = [...lf.folders.filter((x) => !x.startsWith(`${folder.path}/`)), folder.path];
@@ -611,13 +611,13 @@ export class LockService extends Events implements VaultCrypt {
 		this.app.trigger('attachment-lock', null);
 		if (failed.length) {
 			this.lookSoon();
-			throw new Error(`These could not be locked yet, and can still be read by other apps: ${failed.join(', ')}. Ragstone will try again while it is unlocked.`);
+			throw new Error(`These could not be encrypted yet, and can still be read by other apps: ${failed.join(', ')}. Ragstone will try again while it is unlocked.`);
 		}
 		return { attachments: result.attachments + others.attachments, moved: brought.moved.length, shared: others.shared };
 	}
 
 	/** Remove a folder's lock: what it holds is decrypted (unless another locked folder holds it). */
-	async removeFolderLock(folder: TFolder): Promise<void> {
+	async decryptFolder(folder: TFolder): Promise<void> {
 		this.requireKey();
 		const lf = this.lockFile!;
 		lf.folders = lf.folders.filter((x) => x !== folder.path);
@@ -626,7 +626,7 @@ export class LockService extends Events implements VaultCrypt {
 		// Listed by themselves until each is done: stopped half-way, the rest are still known to be locked.
 		for (const f of attachments) this.attachments.add(f.path);
 		await this.save();
-		for (const f of attachments) await this.removeAttachmentLock(f);
+		for (const f of attachments) await this.decryptAttachment(f);
 		const notes = files.filter((f) => f.extension === 'md');
 		for (const f of notes) if (this.sealed.has(f.path)) await this.queue(() => this.openOnDisk(f));
 		await this.unlockAttachmentsOf(notes);

@@ -14,8 +14,8 @@ one trove for everything, or one for each subject.
 Ragstone blocks every network request, including any made by a plugin. Each version is checked for code that could use the
 network, and the build fails if any is found. There is no account, no analytics and no crash reporting.
 
-You can also lock notes and their attachments with a passphrase. They are stored encrypted, and are left out of search until you unlock
-them. See [Privacy](/privacy) and [Locking notes](/guide/locking).
+You can also encrypt notes and their attachments. Only Ragstone can open them, with your passphrase, and they are left out of search
+while Ragstone is locked. See [Privacy](/privacy) and [Encrypting notes](/guide/locking).
 
 ## You can do everything from the keyboard
 

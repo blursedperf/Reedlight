@@ -81,6 +81,6 @@ change these times in Settings → Pomodoro Flashcards.
 Cards are hidden during a break, but you can choose to keep going. A sound marks each change. The status bar shows the time left
 and how many cards are due.
 
-## Locked notes
+## Encrypted notes
 
-Cards in a [locked note](./locking) are not shown while it is locked. They come back when you unlock it.
+Cards in an [encrypted note](./locking) are not shown while Ragstone is locked. They come back when you unlock it.

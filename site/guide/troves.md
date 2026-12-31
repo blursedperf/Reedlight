@@ -83,7 +83,7 @@ How syncing works:
 - **If you change a note on two devices at once, both versions are kept.** On iPhone and iPad, Ragstone saves yours beside
   the other as *Note (conflict date)*. If iCloud has kept two versions, Ragstone shows you both and you choose which to
   keep. On a Mac, iCloud saves the other version as a separate file beside the note.
-- **Locked notes stay encrypted.** iCloud stores only the encrypted file. File and folder names are not encrypted.
+- **Encrypted notes stay encrypted.** iCloud stores only the encrypted file. File and folder names are not encrypted.
 - **A trove's settings sync with it**, including its planks, templates and themes. Each kind of device keeps its own
   arrangement of panes.
 - **If a file is not on the device**, Ragstone asks iCloud for it, and adds it to search when it arrives.
@@ -95,13 +95,13 @@ On a Mac, you can use other sync services in the same way, such as Syncthing, Dr
 The **Trove** plank (**⌘1** then **↓**, or **Alt+1** then **↓** on Windows) shows your notes and files:
 
 - **The trove's name**, and how many notes and folders it has. Click it, or press **Enter** on it, to open the **trove
-  menu**: switch trove, make a new one, open the folder, refresh, locking, arrange the planks, and settings. The trove's name at the
+  menu**: switch trove, make a new one, open the folder, refresh, encryption, arrange the planks, and settings. The trove's name at the
   bottom left of the window opens the same menu.
 - **Pinned**: notes you have pinned. To pin a note, press **→** on it, or choose *Pin in Trove*.
 - **Recent**: the notes you opened last. Click it, or press **Enter** on it, to show or hide them.
 - **Files**: every file and folder.
 
-![The Trove plank, opened to the folder of a locked note](/screenshots/37-trove-locked-note.png){.shot}
+![The Trove plank, opened to the folder of an encrypted note](/screenshots/37-trove-locked-note.png){.shot}
 
 Each note's header shows the folders it is in. Click one to see it in Trove › Files.
 

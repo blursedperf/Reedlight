@@ -103,7 +103,7 @@ class ExportModal extends Modal {
 	override onOpen(): void {
 		const { contentEl, app } = this;
 		if (app.lock.readableFolder(FOLDER) !== FOLDER) {
-			contentEl.createEl('p', { text: `The ${FOLDER} folder is locked, so other apps could not open an export saved there. Remove its lock first.` });
+			contentEl.createEl('p', { text: `The ${FOLDER} folder is encrypted, so other apps could not open an export saved there. Decrypt the folder first.` });
 			return;
 		}
 		const where = contentEl.createEl('p', { cls: 'setting-item-description' });
@@ -114,7 +114,7 @@ class ExportModal extends Modal {
 			const there = folder ? app.vault.getAbstractFileByPath(folder) : app.vault.getFileByPath(target);
 			const earlier = !there ? '' : folder ? `. The “${folder}” folder there now goes to the Trash` : ', replacing the earlier export';
 			where.setText(`Writes ${target}${n ? ` with ${n} ${n === 1 ? 'attachment' : 'attachments'} beside it` : ''} in this trove${earlier}. Nothing leaves this computer.`);
-			const locked = app.isEncrypted(this.file) ? 'This note is locked.' : this.chosen.some((f) => app.isEncrypted(f)) ? 'Some of these attachments are locked.' : '';
+			const locked = app.isEncrypted(this.file) ? 'This note is encrypted.' : this.chosen.some((f) => app.isEncrypted(f)) ? 'Some of these attachments are encrypted.' : '';
 			warn.setText(locked ? `${locked} The export${n ? ', attachments included,' : ''} will not be encrypted: anyone who can open it can read it.` : '');
 			warn.toggle(!!locked);
 		};

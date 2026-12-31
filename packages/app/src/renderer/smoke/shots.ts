@@ -590,7 +590,7 @@ export async function runShots(app: App): Promise<void> {
 	app.setting.close();
 	await app.lock.setUp('screenshot passphrase');
 	const matter = await app.vault.create('Torts/Negligence/Client matter.md', '# Client matter\n\nPrivate.\n');
-	await app.lock.lockNote(matter);
+	await app.lock.encryptNote(matter);
 	await app.lock.lock();
 	// Trove › Files, opened to the folder the locked note is in.
 	revealInTroveFiles('Torts/Negligence');

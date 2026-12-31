@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **Clearer words for encryption.** *Lock* used to mean two things. Now you **encrypt** and **decrypt** files, and you **lock** and **unlock**
+  Ragstone. An encrypted file stays encrypted on disk, and only Ragstone can open it, until you decrypt it: unlocking does not change
+  that. *Lock note* is now *Encrypt note*, *Remove note lock* is *Decrypt note*, and the same for folders and attachments. ⌘L and the
+  padlock still lock Ragstone. What you have already locked is encrypted as before. If you set your own shortcut for one of the renamed
+  commands, set it again in Settings.
+- **Enter on *All* in the Jetty** opens its list once, with the keyboard in it. Each press used to open another list on top.
+
+For plugins: the commands are now `app:encrypt-note`, `app:decrypt-note` and so on, and `app.lock` has `encryptNote`, `decryptNote`,
+`encryptFolder`, `decryptFolder`, `encryptAttachment` and `decryptAttachment` in place of the `lock…` and `remove…Lock` ones.
+
 ## v3.10.0
 
 - **Attachments can be locked.** Lock a note, and the pictures, PDFs, recordings and other files it uses are encrypted with it. One that

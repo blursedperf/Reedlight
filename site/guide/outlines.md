@@ -30,4 +30,4 @@ In Settings → Whole-Tree Search, you can choose:
 - folders to leave out, such as templates;
 - whether a blank line ends an outline. Turn this off if your lists have blank lines between points.
 
-Locked notes are not searched.
+Encrypted notes are not searched while Ragstone is locked.

@@ -159,7 +159,7 @@ export async function exportNoteToPdf(app: App, file: TFile): Promise<TFile | nu
 	if (app.isLocked(file) || app.isEncrypted(file) || hasLockedEmbed) {
 		const go = await new Promise<boolean>((resolve) => {
 			const m = new Modal(app);
-			m.setTitle(hasLockedEmbed && !app.isEncrypted(file) ? `${file.basename} includes something locked` : `${file.basename} is locked`);
+			m.setTitle(hasLockedEmbed && !app.isEncrypted(file) ? `${file.basename} includes something encrypted` : `${file.basename} is encrypted`);
 			m.contentEl.createEl('p', { text: 'The PDF will not be encrypted: anyone who can open it can read it.' });
 			let chosen = false;
 			new Setting(m.contentEl)
@@ -168,7 +168,7 @@ export async function exportNoteToPdf(app: App, file: TFile): Promise<TFile | nu
 			m.onClose = () => resolve(chosen);
 			m.open();
 		});
-		if (!go || app.isLocked(file)) { if (go) new Notice('Unlock the note to export it.'); return null; }
+		if (!go || app.isLocked(file)) { if (go) new Notice('Unlock Ragstone to export this note.'); return null; }
 	}
 	// An open note is exported as it is now, saved or not.
 	const editor = app.workspace.editorForFile(file);

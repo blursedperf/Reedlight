@@ -18,7 +18,7 @@ is the privacy policy for the app on macOS, Windows, Linux and iPhone; the websi
 - **Logs never contain your notes**: no note text, note names or searches.
 - **Spelling dictionaries, fonts, the PDF viewer and the flashcard chime** all come with the app. The browser's own
   spellchecker, which downloads dictionaries, stays off.
-- **Locked notes and attachments** are encrypted on disk. See [Locking notes](./guide/locking).
+- **Notes and attachments you encrypt** can be opened only in Ragstone, with your passphrase. See [Encrypting notes](./guide/locking).
 
 ## What Ragstone cannot stop
 
@@ -28,7 +28,7 @@ Ragstone itself cannot reach the internet, but your notes can still leave your d
   wherever that service sends it, including to anyone the folder is shared with.
 - **Plugins you add.** By default only Ragstone's built-in plugins run. A plugin kept in a trove runs only if you turn off
   [restricted mode](./plugins#restricted-mode) in that trove and approve it, and has to be approved again if it changes. Once it runs, it
-  can read every note in the trove, including locked ones while they are unlocked, and what you copy to the clipboard.
+  can read every note in the trove, including encrypted ones while Ragstone is unlocked, and what you copy to the clipboard.
   It can also write to the trove, and if the trove is synced, what it writes is synced too. Approve a plugin only if you
   wrote it or trust the person who did.
   Ragstone's built-in plugins are part of Ragstone and checked like the rest of it.

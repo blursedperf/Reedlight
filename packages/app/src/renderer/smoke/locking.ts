@@ -27,7 +27,7 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 	};
 
 	await check('locking: set up with a passphrase; the recovery key is shown once', async () => {
-		commands.executeCommandById('app:lock-setup');
+		commands.executeCommandById('app:set-up-encryption');
 		await sleep(60);
 		const [a, b] = modalInputs().filter((i) => i.type === 'password');
 		fill(a, PASS); fill(b, PASS);
@@ -53,7 +53,7 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 		item.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 600, clientY: 800 }));
 		await sleep(80);
 		const titles = [...document.querySelectorAll('.menu .menu-item-title')].map((t) => t.textContent ?? '');
-		for (const want of ['Lock now', 'Change passphrase…', 'Locking settings']) if (!titles.includes(want)) problems.push(`menu has no "${want}" (${titles.join(', ')})`);
+		for (const want of ['Lock now', 'Change passphrase…', 'Encryption settings']) if (!titles.includes(want)) problems.push(`menu has no "${want}" (${titles.join(', ')})`);
 		window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
 		await sleep(30);
 		document.querySelectorAll('.menu').forEach((m) => m.remove());
@@ -66,14 +66,14 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
-	await check('locking: Lock note encrypts it on disk, closes it and locks Ragstone, so opening it asks for the passphrase; unlocked, it reads, edits and saves (still encrypted)', async () => {
+	await check('locking: Encrypt note encrypts it on disk, closes it and locks Ragstone, so opening it asks for the passphrase; unlocked, it reads, edits and saves (still encrypted)', async () => {
 		const note = await vault.create('Client matter.md', `# Client matter\n\n${SECRET}\n\nSee [[Welcome]].\n`);
 		await workspace.getLeaf(false).openFile(note);
 		await sleep(100);
 		// Even just after unlocking, while Ragstone is still reading what was locked.
 		await app.lock.lock();
 		await app.lock.unlock(PASS);
-		commands.executeCommandById('app:lock-note', { file: note });
+		commands.executeCommandById('app:encrypt-note', { file: note });
 		await until(async () => (await raw(note.path)).includes('ragstone-encrypted'), 8000);
 		const disk = await raw(note.path);
 		const shut = await until(() => !app.lock.isUnlocked && !workspace.getLeavesOfType('markdown').some((l) => (l.view as MarkdownView).file === note), 4000);
@@ -162,7 +162,7 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 		await vault.createFolder('Matters').catch(() => undefined);
 		const before = await vault.create('Matters/Old file note.md', `Before: ${SECRET}\n`);
 		const folder = vault.getFolderByPath('Matters')!;
-		await app.lock.lockFolder(folder);
+		await app.lock.encryptFolder(folder);
 		const fresh = await vault.create('Matters/New file note.md', `After: ${SECRET}\n`);
 		const both = !(await raw(before.path)).includes(SECRET) && !(await raw(fresh.path)).includes(SECRET);
 		await app.lock.lock();
@@ -194,7 +194,7 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 		let added: TFile | null = null;
 		try {
 			await until(() => !!app.metadataCache.resolvedLinks[other.path]?.[shared.path] && !!app.metadataCache.resolvedLinks[note.path]?.[own.path], 3000);
-			const r = await app.lock.lockNote(note);
+			const r = await app.lock.encryptNote(note);
 			if (r.attachments !== 1 || r.shared[0] !== shared) problems.push(`locked ${r.attachments}, shared ${r.shared.map((f) => f.name).join()}`);
 			if (!(await lockedOnDisk(own.path)) || await lockedOnDisk(shared.path)) problems.push('the wrong files are encrypted');
 			if (!same(await vault.readBinary(own), png)) problems.push('the picture does not read back');
@@ -207,7 +207,7 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 			if (served) problems.push('served while locked');
 			await app.lock.unlock(PASS);
 			await until(() => !!app.metadataCache.resolvedLinks[note.path]?.[own.path], 4000);
-			await app.lock.removeNoteLock(note);
+			await app.lock.decryptNote(note);
 			if (await lockedOnDisk(own.path) || app.isEncrypted(own)) problems.push('removing the note\'s lock left its picture locked');
 			if (!same(await vault.readBinary(own), png)) problems.push('the picture changed');
 		} finally {
@@ -226,7 +226,7 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 		const note = await vault.create('Lock shown.md', '![[Shown lock.png]]\n\n![[Shown lock.pdf]]\n\n![[Shown lock.wav]]\n');
 		const all = [png, pdf, wav];
 		try {
-			for (const f of all) await app.lock.lockAttachment(f);
+			for (const f of all) await app.lock.encryptAttachment(f);
 			for (const f of all) if (!(await lockedOnDisk(f.path))) problems.push(`${f.name} is readable on disk`);
 			const leaf = workspace.getLeaf(false);
 			await leaf.openFile(note, { state: { mode: 'preview' } });
@@ -266,7 +266,7 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 		const waiting = await vault.createBinary('Waiting.png', png);
 		const paths = ['Sealed files', 'Moved in.png', 'Moved in.md', 'Moved out.png', 'Waiting.png', 'Copied out.png'];
 		try {
-			await app.lock.lockFolder(folder);
+			await app.lock.encryptFolder(folder);
 			const made = await vault.createBinary('Sealed files/New.png', png);
 			await vault.rename(outside, 'Sealed files/Moved in.png');
 			await vault.rename(plainNote, 'Sealed files/Moved in.md');
@@ -288,10 +288,10 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 			// The list of files locked one by one survives a restart.
 			const kept = JSON.parse(await raw('.ragstone/lock.json')) as { files?: string[] };
 			if (kept.files?.join() !== 'Copied out.png,Moved out.png') problems.push(`the lock file lists ${kept.files?.join()}`);
-			await app.lock.removeFolderLock(folder);
+			await app.lock.decryptFolder(folder);
 			for (const f of [text, outside, copy]) if (await lockedOnDisk(f.path) || app.isEncrypted(f)) problems.push(`${f.path} is still locked`);
 			if (!same(await vault.readBinary(outside), png)) problems.push('a picture changed');
-			for (const f of [made, out]) { await app.lock.removeAttachmentLock(f); if (!same(await vault.readBinary(f), png)) problems.push(`${f.path} changed`); }
+			for (const f of [made, out]) { await app.lock.decryptAttachment(f); if (!same(await vault.readBinary(f), png)) problems.push(`${f.path} changed`); }
 		} finally {
 			if (!app.lock.isUnlocked) await app.lock.unlock(PASS);
 			await binned(paths);
@@ -317,7 +317,7 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 		const raws = await vault.create('Bring raw.md', '![[Bring late.png]]\n');
 		try {
 			await links(note, own, shared, wav); await links(other, shared); await links(raws, late);
-			await app.lock.lockFolder(vault.getFolderByPath('Bring sealed')!);
+			await app.lock.encryptFolder(vault.getFolderByPath('Bring sealed')!);
 			await app.fileManager.renameFile(note, 'Bring sealed/Bring note.md');
 			const inside = [own, wav, vtt].map((f) => f.path).join();
 			if (inside !== 'Bring sealed/attachments/Bring own.png,Bring sealed/attachments/Bring talk.wav,Bring sealed/attachments/Bring talk.vtt') problems.push(`moved in: ${inside}`);
@@ -342,14 +342,14 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 			for (const f of [own, wav, vtt]) if (!app.isEncrypted(f) || !(await lockedOnDisk(f.path))) problems.push(`${f.path} lost its lock`);
 			if (!app.isEncrypted(note) || (await raw(note.path)).includes('Bring own')) problems.push('the note lost its lock');
 			if (!(await links(note, own, wav, shared))) problems.push(`links after moving out: ${await vault.read(note)}`);
-			await app.lock.removeNoteLock(note);
+			await app.lock.decryptNote(note);
 			if (app.isEncrypted(own) || !same(await vault.readBinary(own), png)) problems.push('the picture did not come back whole');
 			// A folder locked round a note.
-			await app.lock.removeFolderLock(vault.getFolderByPath('Bring sealed')!);
+			await app.lock.decryptFolder(vault.getFolderByPath('Bring sealed')!);
 			await app.fileManager.renameFile(note, 'Bring sealed/Bring note.md');
 			if (own.path !== 'attachments/Bring own.png') problems.push('attachments moved into a folder that is not locked');
 			await links(note, own, wav, shared);
-			const r = await app.lock.lockFolder(vault.getFolderByPath('Bring sealed')!);
+			const r = await app.lock.encryptFolder(vault.getFolderByPath('Bring sealed')!);
 			if (own.path !== 'Bring sealed/attachments/Bring own.png' || !(await lockedOnDisk(own.path)) || r.moved < 3) problems.push(`locking the folder: ${own.path}, ${r.moved} moved`);
 			if (!(await links(note, own, wav))) problems.push(`links after locking the folder: ${await vault.read(note)}`);
 		} finally {
@@ -363,7 +363,7 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 		const problems: string[] = [];
 		const png = await picture();
 		await vault.createFolder('Export sealed');
-		await app.lock.lockFolder(vault.getFolderByPath('Export sealed')!);
+		await app.lock.encryptFolder(vault.getFolderByPath('Export sealed')!);
 		const own = await vault.createBinary('Export sealed/Smith pic.png', png);
 		const pdf = await vault.createBinary('Export sealed/Left out.pdf', tinyPdf(['x'], 1));
 		const wav = await vault.createBinary('Export sealed/Talk (1).wav', silentWav(2));
@@ -435,7 +435,7 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 			found = await until(has, 4000);
 			// Start unlocked: locking a note needs the key, and an earlier check (or the idle timer) may have locked it.
 			if (!app.lock.isUnlocked) await app.lock.unlock(PASS);
-			await app.lock.lockNote(note);
+			await app.lock.encryptNote(note);
 			await app.lock.lock();
 			gone = await until(() => !has(), 4000);
 			unlocked = await app.lock.unlock(PASS);
@@ -443,7 +443,7 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 		} finally {
 			// Whatever happened, leave the trove unlocked and the note gone, or every later check waits on a lock.
 			if (!app.lock.isUnlocked) await app.lock.unlock(PASS);
-			if (app.lock.isUnlocked) await app.lock.removeNoteLock(note).catch(() => undefined);
+			if (app.lock.isUnlocked) await app.lock.decryptNote(note).catch(() => undefined);
 			await vault.trash(note, true).catch(() => undefined);
 		}
 		return (found && gone && unlocked && back) || `found=${found} goneWhenLocked=${gone} unlocked=${unlocked} backWhenUnlocked=${back}`;
@@ -455,9 +455,9 @@ export async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 		const slept = !app.lock.isUnlocked;
 		await app.lock.unlock(PASS);
 		const note = vault.getFileByPath('Client matter.md')!;
-		await app.lock.removeNoteLock(note);
+		await app.lock.decryptNote(note);
 		const plain = (await raw(note.path)).includes(SECRET);
-		await app.lock.removeFolderLock(vault.getFolderByPath('Matters')!);
+		await app.lock.decryptFolder(vault.getFolderByPath('Matters')!);
 		const folderPlain = (await raw('Matters/New file note.md')).includes(SECRET);
 		for (const p of ['Client matter.md', 'Matters/Old file note.md', 'Matters/New file note.md']) { const f = vault.getFileByPath(p); if (f) await vault.trash(f, true); }
 		return (slept && plain && folderPlain) || `slept=${slept} notePlain=${plain} folderPlain=${folderPlain}`;

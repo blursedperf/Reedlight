@@ -28,7 +28,7 @@ support it on [Patreon](https://patreon.com/Blursedperf).
 A quiet, keyboard-first Markdown notes app that runs **entirely offline**: notes are plain
 `.md` files in a folder of your own (a **trove**), and the app cannot reach the network. Every request is blocked
 by the app itself, whatever a plugin tries. By default only the built-in plugins run; plugins you add yourself can read
-your notes, including locked ones while they are unlocked. Free for macOS, Windows and Linux.
+your notes, including encrypted ones while Ragstone is unlocked. Free for macOS, Windows and Linux.
 
 ![Ragstone: Markdown notes in live preview with tiling panes](test/visual/linux/01-main-light.png)
 
@@ -46,7 +46,7 @@ sections. Notes tile into panes from the keyboard.
   note, `#` folders and tags, `/` headings, `~` outlines, `,` settings, `?` every shortcut). [Guide](https://blursedperf.github.io/ragstone/guide/jetty)
 - **Writing**: live preview, a `/` menu for headings, lists, tables, tasks, links, footnotes and a built-in calculator,
   properties, templates, offline spelling, PDFs with page quotes, audio recordings with timestamps, and export to PDF.
-- **Locking**: lock a note or a whole folder and it is encrypted on disk.
+- **Encryption**: encrypt a note with its attachments, or a whole folder, and only Ragstone can open it, with your passphrase.
   [Guide](https://blursedperf.github.io/ragstone/guide/locking)
 - **Troves**: starts with a clean *Generic* plank layout by default, with an optional *Legal* preset (Trove,
   Authorities, Outline, Cite and Layout) or templates saved from your own troves. On a computer each trove opens in its
@@ -97,7 +97,7 @@ each.
   with *Share…*; PDFs zoom with a pinch. A touch screen keeps its own Density (*Spacious* to start).
 - **Left on the computer:** splitting panes, arranging and making Jetty planks, AGLC4's page preview, the Hotkeys
   page and Vim key bindings.
-- **Locking:** leaving the app locks it, when locking is on (Settings → Security).
+- **Locking:** leaving the app locks it, when encryption is set up (Settings → Security).
 - **iPad:** an iPad can run it as an iPhone app. An app made for the iPad comes later.
 
 The app is a Swift shell around the same page as the desktop app, in [packages/ios](packages/ios). Building it needs

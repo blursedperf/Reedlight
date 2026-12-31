@@ -553,7 +553,7 @@ export default class BluebookPlugin extends Plugin {
 	async exportNoteDocx(file: TFile): Promise<string | null> {
 		const appAny = this.app as unknown as { isEncrypted?: (f: TFile) => boolean };
 		if (appAny.isEncrypted?.(file)) {
-			new Notice('Note is locked/encrypted: the exported Word file will be written unencrypted.');
+			new Notice('This note is encrypted, but the exported Word file is not: anyone who can open it can read it.');
 		}
 		const { markdown, style } = await this.forPages(file, await this.readNoteText(file));
 		const bytes = await exportDocx(markdown, style);

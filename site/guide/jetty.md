@@ -44,7 +44,7 @@ search box, **↓** goes to the first plank. **↑** and **↓** move between th
 
 The **cog** at the left of the search box opens Settings. From the empty search box, press **←** twice to reach it. **Esc** there brings you back to the Jetty.
 
-Once you have [set up locking](./locking), a **padlock** beside the cog locks your notes, as **⌘L** does. Click it again to unlock.
+Once you have [set up encryption](./locking), a **padlock** beside the cog locks Ragstone, as **⌘L** does, so that encrypted notes need your passphrase. Click it again to unlock.
 
 To reach the folded strip from the keyboard, press **←** past the
 first tab or spine next to it (**→** for a right sidebar). In the strip, **↑** and **↓** move between buttons, **Enter** opens
@@ -102,7 +102,7 @@ the row. Renaming, moving, deleting, exporting and other changes also bring you 
 still open. So does opening a note to the right, below or in a new tab, so you can open several. **Enter** opens the note and
 closes the Jetty.
 
-- **A note**: open it to the right or below, pin, rename, move, copy, archive, lock or delete it. You can also see the notes
+- **A note**: open it to the right or below, pin, rename, move, copy, archive, encrypt or delete it. You can also see the notes
   that link to it, and places that mention it without a link. Press **→** on a mention to turn it into a link. Plugins add
   their own actions, such as *Export to Word*.
 - **An authority**: go to the next place it is cited, list every note that cites it, or cite it again.

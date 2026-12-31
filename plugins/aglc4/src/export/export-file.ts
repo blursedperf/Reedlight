@@ -78,7 +78,7 @@ async function changedSinceExport(plugin: Aglc4Plugin, path: string): Promise<bo
 export async function exportFile(plugin: Aglc4Plugin, file: TFile, format: ExportFormat, lockedOk = false) {
 	// A locked (encrypted) note: the export is readable by anyone, so ask first.
 	if (!lockedOk && (plugin.app as unknown as { isEncrypted?: (f: TFile) => boolean }).isEncrypted?.(file)) {
-		new ChoiceModal(plugin.app, `${file.basename} is locked`, `The ${FORMAT_NAMES[format]} file will not be encrypted: anyone who can open it can read it.`, [
+		new ChoiceModal(plugin.app, `${file.basename} is encrypted`, `The ${FORMAT_NAMES[format]} file will not be encrypted: anyone who can open it can read it.`, [
 			{ label: 'Export anyway', cta: true, action: () => { void exportFile(plugin, file, format, true); } },
 		]).open();
 		return;

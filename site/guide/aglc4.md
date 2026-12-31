@@ -91,7 +91,7 @@ You can also **import** a Word document with its footnotes.
 The plugin keeps earlier versions of your notes, so you can get back an old draft, a deleted note or an overwritten export.
 
 Run **Show version history** to list them. **↑ ↓** shows what changed in each. **Enter** offers *Restore*, *Restore as a copy*
-and *Name*. Locked notes are not kept in the history.
+and *Name*. Encrypted notes are not kept in the history.
 
 ## Paragraph guides
 
