@@ -3,6 +3,7 @@
  * Given the active/hovered region, plank, caret context, and a live command hotkey lookup, returns
  * the concise set of shortcuts available right where the user is working.
  */
+import { Platform } from '@ragstone/api';
 
 export type ShortcutRegion =
 	| 'jetty-search'
@@ -143,7 +144,8 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 			const name = snap.plankTitle || 'Plank';
 			addGroup(name, plankSpecificItems(snap.plankId, snap.isMac));
 			addGroup('Jetty', [
-				{ keys: `${mod}1–9`, label: 'Switch plank' },
+				cmdEntry(snap, 'app:jetty-search', 'Search'),
+				{ keys: `${Platform.isWin ? alt : mod}2–9`, label: 'Switch plank' },
 				{ keys: '← →', label: 'Switch planks (in tab bar)' },
 				!snap.jettyIsSidebar && cmdEntry(snap, 'app:jetty-toggle-mode', 'Pin / peek above editor'),
 				cmdEntry(snap, 'app:jetty', snap.jettyIsSidebar ? 'Collapse or focus sidebar' : 'Close the Jetty'),

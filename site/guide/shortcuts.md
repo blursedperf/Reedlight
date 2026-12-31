@@ -10,9 +10,10 @@ You can change any shortcut in **Settings → Hotkeys**. To see the current ones
 | Keys | |
 |---|---|
 | **⌘J** | Open or close the Jetty |
+| **⌘1** (**Alt+1** on Windows) | Go straight to the Jetty's search box, from anywhere. **↓** from there is Trove |
 | **⇧⌘J** | Peek or pinned |
 | **⇧⌘/** | Show the shortcuts for what you are using |
-| **⌘1** … **⌘9** (**Alt+1** … **Alt+9** on Windows) | Open the Jetty at that plank, from anywhere |
+| **⌘2** … **⌘9** (**Alt+2** … **Alt+9** on Windows) | Open the Jetty at the second plank, the third …, from anywhere |
 | **⌥⌘↓ / ↑** | Taller / shorter |
 | **↑ ↓** | Move through results and rows |
 | **↓** (nothing typed) | First plank; then **↑ ↓** move along them and **→** goes into one. With the plank tabs along the top, **← →** go to the previous / next plank |

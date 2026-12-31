@@ -9,7 +9,8 @@ Mod is Ctrl on Linux and Windows, ⌘ on macOS. All can be changed in Settings �
 |---|---|
 | Super+D (⌘D on macOS, Ctrl+P on Windows) | Open or close the Jetty (change it under Settings → Hotkeys → Jetty key; it applies to every trove) |
 | Super+Shift+D (⇧⌘D, Ctrl+Shift+P on Windows) | Switch between peek and pinned |
-| Mod+1 … Mod+9 (Alt+1 … Alt+9 on Windows) | Open the Jetty at that plank, from anywhere |
+| Mod+1 (Alt+1 on Windows) | To the Jetty's search field, from anywhere; ↓ from there is the first plank |
+| Mod+2 … Mod+9 (Alt+2 … Alt+9 on Windows) | Open the Jetty at that plank, from anywhere |
 | Mod+Alt+↓ / ↑ | Taller / shorter |
 | ↑ ↓ | Move through results and plank rows; ↑ at the top goes back to the search |
 | ← → (nothing typed) | Previous / next plank |

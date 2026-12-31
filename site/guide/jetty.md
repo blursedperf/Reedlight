@@ -14,6 +14,7 @@ Point at a row to see a tooltip with more about it.
 | Keys | |
 |---|---|
 | **⌘J** (Ctrl+P on Windows, Super+J on Linux) | Open or close the Jetty |
+| **⌘1** (Alt+1 on Windows) | Go straight to the search box, from a note, a plank or its tab |
 | **⇧⌘J** (Ctrl+Shift+P on Windows, Super+Shift+J on Linux) | Switch between **peek** (over the note, closes when you are done) and **pinned** (stays open above the note) |
 | **⌥⌘↓ / ⌥⌘↑** | Make it taller or shorter (or drag its lower edge) |
 | **Esc** | Go back one step: from actions to results, then clear the search, then close |
@@ -94,8 +95,8 @@ closes the Jetty.
 The tabs down the left are planks. New **Generic** troves show **Trove**, **Daily**, **Tasks**, **Flashcards**, **Properties** and
 **Layout**. Use **Arrange planks** to show others.
 
-Press **⌘1** to **⌘9** (**Alt+1** to **Alt+9** on Windows) anywhere in the app to open the Jetty at that plank: the number is its place in the
-row. With the Jetty open, you can also press **↓** when the search box is empty (**←** and **→** when the plank tabs are along the top). Inside a plank, **↑ ↓** move
+Press **⌘2** to **⌘9** (**Alt+2** to **Alt+9** on Windows) anywhere in the app to open the Jetty at that plank: the number is its place in the
+row. **⌘1** is the search box, and **↓** from there is the first plank, Trove. The keyboard is then on the plank's tab, so the arrows go on from there. With the Jetty open, you can also press **↓** when the search box is empty (**←** and **→** when the plank tabs are along the top). Inside a plank, **↑ ↓** move
 and **Enter** opens or runs the row.
 
 | Plank | What it shows |

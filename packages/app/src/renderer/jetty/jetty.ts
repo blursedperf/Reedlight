@@ -242,6 +242,12 @@ export class Jetty {
 		else this.close(true);
 	}
 
+	/** To the search field from anywhere, a plank or its tab included; what is typed there is selected. */
+	focusSearch(): void {
+		if (!this.opened) this.open();
+		else { focusZone(this, 'input'); this.inputEl.select(); }
+	}
+
 	/**
 	 * Open, with the cursor in the input (unless `focus` is false: a phone's Jetty button, so no keyboard rises
 	 * and the planks can be scrolled; tapping the search field brings it). Returns how long it took (ms).
@@ -427,10 +433,9 @@ export class Jetty {
 	showPlankNumber(n: number): boolean {
 		const p = this.app.jetty.orderedPlanks()[n - 1];
 		if (!p) return false;
-		// Open already but the keyboard elsewhere (pinned, or a sidebar): it comes to the Jetty, as when it opens.
-		const away = this.opened && !this.el.contains(document.activeElement);
 		this.showPlank(p.id);
-		if (away) focusZone(this, 'input');
+		// The keyboard goes to the plank's tab, as when the arrows step to it.
+		focusZone(this, 'tabs');
 		return true;
 	}
 

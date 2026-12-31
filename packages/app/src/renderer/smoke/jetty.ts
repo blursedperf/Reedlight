@@ -393,8 +393,16 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			pressPlankKey(n);
 			await sleep(60);
 			if (!shown().isOpen || shown().activePlankId !== planks[n - 1]) problems.push(`${n}: open=${shown().isOpen}, ${shown().activePlankId}, not ${planks[n - 1]}`);
-			if (!document.activeElement?.closest('.jetty')) problems.push(`${n}: the keyboard is not in the Jetty`);
+			if ((document.activeElement as HTMLElement | null)?.dataset.plank !== planks[n - 1] || !document.activeElement?.matches('.jetty-tab.is-active')) problems.push(`${n}: the keyboard is at ${document.activeElement?.className}, not the plank's tab`);
 		}
+		// From there the arrows go on along the tabs (2 to 3), and into the plank.
+		press(sideTabs() ? 'ArrowDown' : 'ArrowRight');
+		await sleep(60);
+		if (shown().activePlankId !== planks[2] || (document.activeElement as HTMLElement | null)?.dataset.plank !== planks[2]) problems.push(`the next arrow showed ${shown().activePlankId}`);
+		press(intoPlank());
+		await sleep(30);
+		if (!document.activeElement?.closest('.jetty-plank')) problems.push('the arrow into the plank did not go there');
+		press('Escape'); // to the search field
 		press('Escape');
 		await sleep(60);
 		if (shown().isOpen) problems.push('Esc did not close it');
@@ -418,6 +426,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(50);
 		const outline = document.querySelectorAll('.jetty-outline-item').length > 3;
 		const tabActive = document.querySelector('.jetty-tab.is-active')?.textContent?.includes('Outline');
+		input().focus();
 		press('Tab');
 		const inPlank = !!document.activeElement?.closest('.jetty-plank');
 		press('ArrowDown');
@@ -709,6 +718,7 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 		await app.plugins.enablePlugin('database');
 		remove();
 		pressPlankKey(2);
+		press('Escape'); // from the plank's tab to the search field
 		press('Escape');
 		return (help && plugin) || `help=${help} plugin=${plugin}`;
 	});

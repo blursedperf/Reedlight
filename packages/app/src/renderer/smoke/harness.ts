@@ -243,10 +243,21 @@ export function modKeys(): { ctrlKey: boolean; metaKey: boolean } {
 	return { ctrlKey: !Platform.isMacOS, metaKey: Platform.isMacOS };
 }
 
-/** Press the key of the Jetty's `n`th plank (⌘1; Alt+1 on Windows). */
+/** Press the key of the Jetty's `n`th plank (⌘2; Alt+2 on Windows). The first has none: open the Jetty and click its tab. */
 export function pressPlankKey(n: number): void {
+	if (n === 1) {
+		if (!document.querySelector('.jetty.is-open')) pressSearchKey();
+		document.querySelector<HTMLElement>('.jetty-tabs .jetty-tab')?.click();
+		return;
+	}
 	const alt = defaultPlankKey(Platform, n).modifiers.includes('Alt');
 	press(String(n), { mod: !alt, alt });
+}
+
+/** Press the key to the Jetty's search (⌘1; Alt+1 on Windows). */
+export function pressSearchKey(): void {
+	const alt = defaultPlankKey(Platform, 1).modifiers.includes('Alt');
+	press('1', { mod: !alt, alt });
 }
 
 /** Press a key where the keyboard is. `mod` is Mod (⌘ on macOS, Ctrl elsewhere); `ctrl` is the Ctrl key itself. */

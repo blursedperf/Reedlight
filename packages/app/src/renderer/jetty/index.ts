@@ -28,6 +28,10 @@ export function registerJetty(app: App): { start(): void; get(): Jetty | null } 
 		hotkeys: [defaultJettyKey(Platform)], when: on, run: () => jetty?.toggle(),
 	});
 	add({
+		id: 'app:jetty-search', name: 'Search everything', icon: 'search', aliases: ['Universal search', 'Jetty search'],
+		hotkeys: [defaultPlankKey(Platform, 1)], when: on, run: () => jetty?.focusSearch(),
+	});
+	add({
 		id: 'app:jetty-toggle-mode', name: 'Jetty peek or pinned', icon: 'pin',
 		hotkeys: [defaultJettyModeKey(Platform)], when: on, run: () => { jetty?.toggleMode(); if (!jetty?.isOpen) jetty?.open(); },
 	});
@@ -60,7 +64,7 @@ export function registerJetty(app: App): { start(): void; get(): Jetty | null } 
 	add({ id: 'app:jetty-shorter', name: 'Make Jetty shorter', context: 'jetty', hotkeys: [{ modifiers: ['Mod', 'Alt'], key: 'ArrowUp' }], when: () => !!jetty?.isOpen, run: () => jetty?.resize(-0.05) });
 	for (let n = 1; n <= 9; n++) {
 		add({
-			id: `app:jetty-plank-${n}`, name: `Show plank ${n}`, hotkeys: [defaultPlankKey(Platform, n)],
+			id: `app:jetty-plank-${n}`, name: `Show plank ${n}`, hotkeys: n > 1 ? [defaultPlankKey(Platform, n)] : [], // 1 is the search's
 			// From anywhere: closed, the Jetty opens at it.
 			when: () => on() && !!jetty && app.jetty.orderedPlanks().length >= n,
 			run: () => jetty?.showPlankNumber(n),

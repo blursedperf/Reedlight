@@ -4,6 +4,10 @@
 
 - **Two High Contrast palettes.** *High Contrast Dark* is bright white on black, and *High Contrast Light* black on white, both with strong
   lines and an azure blue accent. Choose them in Settings › Appearance, or type `palette` in the Jetty.
+- **A plank's number puts the keyboard on its tab.** After ⌘2 to ⌘9 (Alt on Windows) the arrows go on from that plank, as they do when
+  you step along the tabs. Esc goes to the search field, and Esc again closes the Jetty.
+- **⌘1 goes straight to the Jetty's search** (Alt+1 on Windows), from a note, a plank or its tab, ready to type. It used to open the first
+  plank, Trove, which is now ⌘1 then ↓. ⌘2 to ⌘9 open the other planks, as before.
 
 ## v3.7.1
 
