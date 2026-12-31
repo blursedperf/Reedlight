@@ -589,10 +589,8 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 	border: var(--border-width) solid var(--rs-line);
 	border-radius: var(--radius-l); box-shadow: var(--rs-shadow);
 }
-.jetty-hint-close { margin-left: var(--space-2); }
 /* A narrow window (an iPhone): the hint wraps and stays on screen, its × in reach. */
 .is-compact .jetty-hint { display: block; white-space: normal; width: max-content; max-width: calc(100vw - 2 * var(--space-3)); line-height: 1.6; }
-.is-compact .jetty-hint-close { float: right; margin: 0 0 0 var(--space-2); }
 
 .jetty-folder .jetty-option-title { font-weight: var(--font-semibold); }
 

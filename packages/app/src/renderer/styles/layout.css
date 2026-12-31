@@ -284,6 +284,8 @@ input.note-find-input {
 .toolbar-group { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
 .toolbar-spacer { flex: 1 1 0; min-width: var(--space-2); }
 .toolbar-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+/* Words at the start of the line stand in from the pane's edge, as a button's do. */
+.view-toolbar > .toolbar-text:first-child { padding-left: var(--space-2); }
 .view-toolbar :is(button, select, input) { height: var(--toolbar-h); }
 .view-toolbar select { padding-block: 0; }
 .toolbar-button { gap: var(--space-1); padding: 0 var(--space-2); font-size: var(--text-sm); }

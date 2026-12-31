@@ -351,11 +351,6 @@
 	border-color: var(--rs-blue-line-strong);
 }
 
-.dp-btn-glyph {
-	display: flex;
-}
-
-.dp-btn-glyph .svg-icon,
 .dp-card-icon .svg-icon,
 .dp-icon-btn .svg-icon,
 .dp-rollover-icon .svg-icon {
@@ -994,8 +989,6 @@ body.is-touch .dp-task-defer {
 .dp-week-num {
 	display: inline-flex;
 	align-items: center;
-	justify-content: center;
-	min-width: 22px;
 	height: 22px;
 	border-radius: var(--radius-s);
 	font-size: var(--text-md);
@@ -1004,6 +997,8 @@ body.is-touch .dp-task-defer {
 }
 
 .dp-week-col.is-today .dp-week-num {
+	justify-content: center;
+	min-width: 22px;
 	background: var(--rs-blue-fill, var(--rs-blue-fill));
 	color: var(--rs-on-accent, var(--rs-on-accent));
 }
@@ -1334,9 +1329,6 @@ body.is-touch .dp-week-note-btn {
 	}
 	.dp-body {
 		padding: var(--space-2) var(--space-2) var(--space-6);
-	}
-	.dp-btn-label {
-		display: none;
 	}
 }
 

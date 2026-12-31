@@ -35,7 +35,12 @@ export class SettingsModal extends Modal {
 		this.pageEl = wrap.createDiv({ cls: 'vertical-tab-content-container' });
 	}
 
-	addCoreTab(tab: SettingTab): void { this.coreTabs.push(tab); if (this.isOpen) this.renderNav(); }
+	/** Add one of Ragstone's own pages: last, or just above the page with the id `before`. */
+	addCoreTab(tab: SettingTab, before?: string): void {
+		const at = this.coreTabs.findIndex((t) => t.id === before);
+		this.coreTabs.splice(at < 0 ? this.coreTabs.length : at, 0, tab);
+		if (this.isOpen) this.renderNav();
+	}
 
 	addSettingTab(tab: SettingTab): void {
 		this.pluginTabs.push(tab);

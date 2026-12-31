@@ -26,7 +26,7 @@ export function propertiesPlank(host: PlankHost, state: PlankState): JettyPlank 
 	return {
 		id: 'properties',
 		title: 'Properties',
-		icon: 'list-tree',
+		icon: 'tag',
 		render: (el, { ui }) => {
 			if (ui) render(host, state, el, ui);
 		},

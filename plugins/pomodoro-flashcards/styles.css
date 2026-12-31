@@ -762,7 +762,7 @@ body.is-touch {
 }
 
 /* The dialog has its own Cancel / Save bar: hide the close control and the empty header. */
-.mod-mobile .modal.pomo-fc-modal-dialog :is(.modal-close-button, .modal-header-button),
+.mod-mobile .modal.pomo-fc-modal-dialog .modal-close-button,
 .mod-mobile .modal.pomo-fc-modal-dialog > .modal-header.pomo-fc-empty-header {
 	display: none;
 }
