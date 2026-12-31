@@ -10,6 +10,10 @@
   rename several notes one after another. The same goes for exporting a note, adding a task or a card, linking a mention, closing
   or moving a tab, and cancelling a dialog. Opening a note to the right, below or in a new tab keeps it open too, so you can open
   several. **Enter** still opens the note and closes the Jetty, and **Esc** goes to the note you opened last.
+- **The arrows go from one pane's tabs to the next pane's**, with tabs along the top, down the side, looseleaf or mixed. **←** and
+  **→** carry on past the last tab, from the last looseleaf page straight to the next pane's first, and **↑** goes to the pane
+  above. **⌥⌘ arrows** (Ctrl+Alt on Windows and Linux) pressed on a tab go to the tabs of the pane that way, and the opposite
+  arrow takes you back to the pane you came from.
 - For plugins: a Jetty action with `stay: true` leaves the Jetty open and returns to its row; `setStay()` does the same for an
   item in a file's menu.
 

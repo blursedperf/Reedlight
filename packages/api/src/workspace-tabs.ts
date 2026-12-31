@@ -6,6 +6,7 @@ import { type FrameBox, frameBox, glideFrame, isColumn, markLongTitles, placeTab
 import { Menu } from './ui';
 import type { Workspace } from './workspace';
 import { motionOK, WorkspaceItem } from './workspace-item';
+import { stepToPaneTabs } from './workspace-panes';
 import type { WorkspaceLeaf } from './workspace-leaf';
 import type { WorkspaceSplit } from './workspace-split';
 
@@ -407,7 +408,16 @@ export class WorkspaceTabs extends WorkspaceItem {
 		return key === back ? { by: -1 } : key === on ? { by: 1 } : key === into ? 'in' : key === out ? 'out' : null;
 	}
 
-	/** The keyboard out of the tabs: from a bar, up (to the Jetty); from a column, left (to a folded sidebar's strip). */
+	/** Whether the keyboard is on this pane's tabs: a tab, a looseleaf spine or one of the bar's buttons. */
+	get hasStripFocus(): boolean {
+		const el = document.activeElement;
+		return !!el && (this.headerEl.contains(el) || !!el.closest('.workspace-leaf-spine') && this.containerEl.contains(el));
+	}
+
+	/**
+	 * The keyboard out of the tabs: from a bar, up; from a column, left. To the tabs of the pane there, else to what is
+	 * at the window's edge (the Jetty, or a folded sidebar's strip).
+	 */
 	leaveStrip(from: HTMLElement): boolean {
 		const column = isColumn(this.tabsEl);
 		const e = new CustomEvent(column ? 'ragstone-tabs-edge' : 'ragstone-tabs-up', { bubbles: true, cancelable: true, detail: -1 });
@@ -418,8 +428,9 @@ export class WorkspaceTabs extends WorkspaceItem {
 	/** Whether this pane's tabs run down its left side. */
 	get tabsBeside(): boolean { return isColumn(this.tabsEl) && !this.stacked; }
 
-	/** The keyboard from the page up past a column of tabs, to the Jetty. False when the tabs are above the page. */
+	/** The keyboard from the page up past a column of tabs, to the pane above or the Jetty. False when the tabs are above the page. */
 	leaveTop(from: HTMLElement): boolean {
+		if (stepToPaneTabs(this.workspace, this, column ? 'left' : 'up', false)) return true;
 		if (!this.tabsBeside) return false;
 		const up = new CustomEvent('ragstone-tabs-up', { bubbles: true, cancelable: true });
 		from.dispatchEvent(up);
@@ -427,15 +438,17 @@ export class WorkspaceTabs extends WorkspaceItem {
 	}
 
 	/**
-	 * ← → (↑ ↓ in a column) from `from` to the next stop along the tab bar. Up past the first of a column sends
-	 * `ragstone-tabs-up`, as ↑ from a bar does. Past either end of a bar it sends `ragstone-tabs-edge` (detail: the
-	 * direction), so a folded sidebar's strip beside it can take the keyboard, by cancelling it. False when nothing did.
+	 * ← → (↑ ↓ in a column) from `from` to the next stop along the tab bar, then on to the tabs of the pane beside it.
+	 * With no pane there, up past the first of a column sends `ragstone-tabs-up`, as ↑ from a bar does, and past either
+	 * end of a bar it sends `ragstone-tabs-edge` (detail: the direction), so a folded sidebar's strip beside it can take the keyboard, by cancelling it. False when nothing did.
 	 */
+		if (stepToPaneTabs(this.workspace, this, 'up', from.getAttribute('role') === 'tab')) return true;
 	stepStrip(from: HTMLElement, dir: 1 | -1): boolean {
 		const stops = this.stripStops();
 		const next = stops[stops.indexOf(from) + dir];
 		if (next) { next.focus(); return true; }
-		if (isColumn(this.tabsEl)) return dir < 0 && this.leaveTop(from);
+		if (isColumn(this.tabsEl)) return dir < 0 ? this.leaveTop(from) : stepToPaneTabs(this.workspace, this, 'down', true);
+		if (stepToPaneTabs(this.workspace, this, dir < 0 ? 'left' : 'right', true)) return true;
 		const edge = new CustomEvent('ragstone-tabs-edge', { bubbles: true, cancelable: true, detail: dir });
 		from.dispatchEvent(edge);
 		return edge.defaultPrevented;
@@ -444,6 +457,8 @@ export class WorkspaceTabs extends WorkspaceItem {
 	/** The keyboard to `leaf`'s tab from below (its spine in looseleaf tabs). False when it does not show. */
 	focusStrip(leaf: WorkspaceLeaf): boolean {
 		const to = this.tabOf(leaf);
+		// The last looseleaf spine leads straight to the next pane's first, the two rows as one: New tab is above, by ↑.
+		if (this.stacked && dir > 0 && from.matches('.workspace-leaf-spine') && !next?.matches('.workspace-leaf-spine') && stepToPaneTabs(this.workspace, this, 'right', true)) return true;
 		if (!this.stripStops().includes(to)) return false;
 		to.focus();
 		return true;

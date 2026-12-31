@@ -1,5 +1,6 @@
 /** The main area's panes as commands: the layout tree, moving between panes and tabs, resizing, zoom, swapping, closing. */
 import { type Direction, type LayoutNode, neighbour, resizePane } from './layout-tree';
+import { isColumn } from './tab-frame';
 import type { SplitDirection, Workspace } from './workspace';
 import type { WorkspaceItem } from './workspace-item';
 import type { WorkspaceLeaf } from './workspace-leaf';
@@ -118,15 +119,42 @@ export function insertBeside(ws: Workspace, target: WorkspaceTabs, fresh: Worksp
 	}
 }
 
-/** Give the keyboard to the pane next to the active one. */
-export function focusPane(ws: Workspace, dir: Direction): boolean {
-	const leaf = ws.activeRootLeaf();
-	if (!leaf?.parent) return false;
+const OPPOSITE: Record<Direction, Direction> = { left: 'right', right: 'left', up: 'down', down: 'up' };
+/** For each pane, the one the keyboard came to it from, so the opposite arrow goes back there, not to one beside it. */
+const cameFrom = new WeakMap<WorkspaceTabs, { dir: Direction; pane: WorkspaceTabs }>();
+
+/** The pane next to `pane` in a direction. */
+export function paneBeside(ws: Workspace, pane: WorkspaceTabs | null | undefined, dir: Direction): WorkspaceTabs | null {
 	const { tree, panes, idOf } = ws.layoutTree();
-	const id = idOf(leaf.parent);
-	const next = id ? neighbour(tree, id, dir) : null;
-	const target = next ? panes.get(next)?.activeLeaf : null;
-	if (!target) return false;
+	const id = idOf(pane), back = pane ? cameFrom.get(pane) : undefined;
+	const next = id ? neighbour(tree, id, dir, back?.dir === dir ? idOf(back.pane) : undefined) : null;
+	return next ? panes.get(next) ?? null : null;
+}
+
+/**
+ * The keyboard from one pane's tabs to those of the next pane in a direction, which becomes the active pane. `along`:
+ * the arrow runs the way the tabs do, so it lands on the nearest tab if the next pane's run that way too, as if they
+ * were one row; else on the tab that shows. False when no pane shows there.
+ */
+export function stepToPaneTabs(ws: Workspace, from: WorkspaceTabs, dir: Direction, along: boolean): boolean {
+	const to = paneBeside(ws, from, dir), leaf = to?.activeLeaf;
+	if (!to || !leaf || !to.containerEl.getClientRects().length) return false;
+	const nearest = along && isColumn(to.tabsEl) === isColumn(from.tabsEl);
+	const land = nearest ? to.children[dir === 'left' || dir === 'up' ? to.children.length - 1 : 0]! : leaf;
+	ws.setActiveLeaf(leaf, { focus: false });
+	if (!to.focusStrip(land)) return false;
+	cameFrom.set(to, { dir: OPPOSITE[dir], pane: from });
+	return true;
+}
+
+/** Give the keyboard to the pane next to the active one: from its tabs, to that pane's tabs. */
+export function focusPane(ws: Workspace, dir: Direction): boolean {
+	const strip = ws.rootTabs().find((t) => t.hasStripFocus);
+	if (strip && stepToPaneTabs(ws, strip, dir, false)) return true;
+	const from = strip ?? ws.activeRootLeaf()?.parent;
+	const to = paneBeside(ws, from, dir), target = to?.activeLeaf;
+	if (!from || !to || !target) return false;
+	cameFrom.set(to, { dir: OPPOSITE[dir], pane: from });
 	ws.setActiveLeaf(target, { focus: true });
 	return true;
 }

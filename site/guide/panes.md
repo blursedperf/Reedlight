@@ -24,6 +24,11 @@ With a mouse, drag a tab to reorder it, or drop it on another pane to move it th
 window to make a new pane. From the keyboard, press **⌥←** or **⌥→** (Alt on Windows and Linux) on a tab to move it one place.
 
 Tabs in a pane are all the same width, and narrow together as you open more. When they get narrow, only the current tab shows
+With the keyboard on a tab, the plain arrows carry on from one pane's tabs to the next pane's: **←** and **→** with tabs along
+the top, **↑** and **↓** with vertical tabs. **↑** from a tab goes to the pane above, or to the Jetty from the top pane, and
+**←** from a vertical tab goes to the pane on its left. **⌥⌘ arrows** also go from tabs to tabs, in any direction. Press
+**Enter** to open the tab you are on; a looseleaf page opens as you reach its spine.
+
 its close button. To close another one, go to it first, or right-click it.
 
 ## A new tab
@@ -43,7 +48,8 @@ To keep the usual row of tabs above the pages, turn on **Tab strip in looseleaf 
 From the keyboard:
 
 - **↑** from a page's Back button goes to its spine, and **↑** again goes to **New tab**. **↓** goes back.
-- **← →** move between spines, and on to **New tab**.
+- **← →** move between spines, and straight on to the spines of the pane beside it. With no pane on the right, **→** goes on to
+  **New tab**.
 - **↓** goes into a spine's page, and **Enter** shows it.
 
 ## Vertical tabs

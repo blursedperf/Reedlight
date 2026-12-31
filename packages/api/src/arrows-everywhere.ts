@@ -11,6 +11,9 @@ import type { WorkspaceLeaf } from './workspace-leaf';
 /** Edges to drag: Tab reaches them, and the arrows pass them by. */
 const EDGES = '[role="separator"], .workspace-leaf-resize-handle, .jetty-resize, .jetty-pinned-resize';
 
+/** A tab holds its Close button, but is a stop itself: the arrows go to the tab, never to the button in it. */
+const TAB = '.workspace-tab-header, .workspace-leaf-spine';
+
 /** Whether what has the keyboard uses this arrow itself. */
 function keeps(el: HTMLElement, key: ArrowKey): boolean {
 	const vertical = key === 'ArrowUp' || key === 'ArrowDown';
@@ -34,7 +37,7 @@ function keeps(el: HTMLElement, key: ArrowKey): boolean {
 /** The controls the arrows stop on in `root`: not the edges to drag, a box round other controls, nor what is in a note's text. */
 function stopsIn(root: HTMLElement): HTMLElement[] {
 	const all = Array.from(root.querySelectorAll<HTMLElement>(`${FOCUSABLE}, .cm-content`)).filter((el) => {
-		if (el.matches(EDGES)) return false;
+		if (el.matches(EDGES) || el.parentElement?.closest(TAB)) return false;
 		if (el.matches('.cm-content')) return el.getClientRects().length > 0 && !el.closest('[inert]') && !el.parentElement?.closest('.cm-content');
 		return usable(el) && (!el.closest('.cm-editor') || el.matches('.inline-title'));
 	});

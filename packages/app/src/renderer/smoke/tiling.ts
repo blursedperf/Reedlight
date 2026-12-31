@@ -50,6 +50,91 @@ export async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		return (wider && saved && equal && zoomed && back) || `wider=${wider} saved=${saved} equal=${equal} zoomed=${zoomed} back=${back}`;
 	});
 
+	await check('tiling: the arrows go from one pane\'s tabs to the next pane\'s, along the top, down the side, looseleaf and mixed', async () => {
+		const problems: string[] = [];
+		await single();
+		const at: Record<string, WorkspaceLeaf> = {};
+		const names = ['a1', 'a2', 'a3', 'b1', 'b2', 'b3', 'c1', 'c2', 'c3'];
+		for (const n of names) await vault.create(`Arrow ${n}.md`, n).catch(() => undefined);
+		const show = (l: WorkspaceLeaf, n: string) => { at[n] = l; return l.openFile(vault.getFileByPath(`Arrow ${n}.md`)!); };
+		// a on the left; b above c on the right. The second of each pane's three tabs is the one shown.
+		await show(workspace.getLeaf(false), 'a1');
+		await show(await workspace.duplicateLeaf(at.a1!, 'vertical'), 'b1');
+		await show(await workspace.duplicateLeaf(at.b1!, 'horizontal'), 'c1');
+		for (const p of 'abc') for (const i of [2, 3]) await show(workspace.createLeafInTabs(at[`${p}1`]!.parent!), `${p}${i}`);
+		const pane = (p: string) => at[`${p}1`]!.parent!;
+		const stop = (n: string) => {
+			if (/\d$/.test(n)) return pane(n[0]!).stacked ? at[n]!.spine! : at[n]!.tabHeaderEl;
+			const buttons = [...pane(n[0]!).headerEl.querySelectorAll<HTMLElement>(':scope > .clickable-icon[tabindex]')].filter((el) => el.getClientRects().length);
+			return n.endsWith('new') ? buttons[0]! : buttons.at(-1)!;
+		};
+		const where = () => {
+			const el = document.activeElement;
+			return [...names, 'anew', 'bnew', 'cnew'].find((n) => stop(n) === el) ?? (el?.closest('.jetty-handle') ? 'jetty' : `${el?.className} "${el?.getAttribute('aria-label') ?? ''}"`);
+		};
+		/** Start on a stop, then each arrow and where it should go (⌥⌘ as `*`). */
+		const walk = async (label: string, start: string, ...steps: string[]) => {
+			for (const p of 'abc') pane(p).selectTab(at[`${p}2`]!);
+			workspace.setActiveLeaf(at[`${start[0]}2`]!, { focus: false });
+			stop(start).focus({ preventScroll: true });
+			let was = start;
+			for (const s of steps) {
+				const [, all, k, to] = /^(\*?)([←→↑↓])(.*)$/.exec(s)!;
+				press({ '←': 'ArrowLeft', '→': 'ArrowRight', '↑': 'ArrowUp', '↓': 'ArrowDown' }[k!]!, all ? { mod: true, alt: true } : {});
+				await sleep(20);
+				if (where() !== to) { problems.push(`${label}: ${all}${k} from ${was} went to ${where()}, not ${to}`); return; }
+				if (/^[abc]\d$/.test(to!)) {
+					if (workspace.activeLeaf?.parent !== pane(to![0]!)) problems.push(`${label}: ${to}'s pane is not the active one`);
+					for (const p of 'abc') if (pane(p).activeLeaf !== at[`${p}2`]) problems.push(`${label}: passing over ${to} opened it`);
+				}
+				was = to!;
+			}
+		};
+		const everywhere = async (label: string) => {
+			// ⌥⌘ and an arrow: from tabs to tabs, back to the pane come from, however the tabs run.
+			await walk(label, 'b2', '*↓c2', '*↑b2', '*←a2', '*→b2');
+			await walk(label, 'c2', '*←a2', '*→c2');
+			if (pane('b').stacked) await walk(label, 'bnew', '↑jetty');
+		};
+		await sleep(300);
+		await walk('top', 'b1', '←a3');
+		await walk('top', 'c1', '←a3');
+		await walk('top', 'aend', '→c1');
+		await walk('top', 'c3', '↑b2', '↑jetty');
+		await everywhere('top');
+		await app.setConfig('verticalTabs', true);
+		await sleep(300);
+		await walk('side', 'b3', '←a2');
+		await walk('side', 'c1', '↑b3');
+		await walk('side', 'bend', '↓c1');
+		await walk('side', 'b1', '↑jetty');
+		await everywhere('side');
+		await app.setConfig('verticalTabs', false);
+		for (const p of 'abc') pane(p).setStacked(true);
+		await sleep(300);
+		await walk('looseleaf', 'b1', '←a3', '→b1', '←a3', '←a2');
+		await walk('looseleaf', 'aend', '→b1');
+		await walk('looseleaf', 'b3', '→bnew');
+		await walk('looseleaf', 'cnew', '↑b2');
+		await everywhere('looseleaf');
+		await app.setConfig('verticalTabs', true);
+		pane('a').setStacked(false);
+		pane('c').setStacked(false);
+		await sleep(300);
+		await walk('mixed', 'b1', '←a2');
+		await walk('mixed', 'c1', '↑b2');
+		await walk('mixed', 'c3', '←a2');
+		await everywhere('mixed');
+		await app.setConfig('verticalTabs', false);
+		pane('b').setStacked(false);
+		await single();
+		await workspace.getLeaf(false).openFile(essay);
+		for (const n of names) { const f = vault.getFileByPath(`Arrow ${n}.md`); if (f) await vault.trash(f, true); }
+		await sleep(80);
+		focusEditor();
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('tiling: a tab moved to a new pane takes the highlight with it, at once', async () => {
 		await single();
 		const second = vault.getMarkdownFiles().find((f) => f !== essay)!;
