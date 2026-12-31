@@ -5,7 +5,7 @@
  */
 import { type Extension, Prec, StateEffect, type Text } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate, WidgetType, closeHoverTooltips, hoverTooltip, keymap } from '@codemirror/view';
-import { editorInfoField } from '@ragstone/api';
+import { coveredBy, editorInfoField } from '@ragstone/api';
 import { type DocumentAnalysis, analyseDocument } from '../aglc/document';
 import type { Issue } from '../aglc/types';
 import { excludedRanges, footnoteKeys, relabelKeys, remapCrossReferences, renumberInPlace, scanFootnotes, type FootnoteScan, type Note } from '../footnotes';
@@ -53,13 +53,13 @@ class HeadingNumberWidget extends WidgetType {
 
 /** Positions and AGLC4 numbers of the headings in a note. */
 function headingNumbers(text: string, top: TopLevel): { at: number; number: string }[] {
-	const excluded = excludedRanges(text);
+	const isExcluded = coveredBy(excludedRanges(text));
 	const found: { level: number; at: number; text: string }[] = [];
 	const re = /^(#{1,6})[ \t]+(.*)$/gm;
 	let m: RegExpExecArray | null;
 	while ((m = re.exec(text))) {
 		const at = m.index;
-		if (excluded.some(([a, b]) => at >= a && at < b)) continue;
+		if (isExcluded(at)) continue;
 		found.push({ level: m[1]!.length, at: at + m[0].length - m[2]!.length, text: m[2]! });
 	}
 	const numbers = numberHeadings(found.map((f) => f.level), top, backMatterIndex(found.map((f) => f.text)));

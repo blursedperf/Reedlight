@@ -5,6 +5,7 @@
  * "footnote N" here always means the N-th footnote in reading order. Cross-references "(n N)" use the
  * same numbering.
  */
+import { coveredBy } from '@ragstone/api';
 import { BIBLIOGRAPHY_HEADING, stripTypedNumber } from './layout/headings';
 
 export interface FootnoteRef {
@@ -54,22 +55,23 @@ export interface FootnoteScan {
 const DEF_RE = /^\[\^([^\]\s]+)\]:[ \t]?/;
 const REF_RE = /\[\^([^\]\s]+)\](?!:)/g;
 
-/** Ranges of fenced code, frontmatter, %% comments %% and inline code, which are never scanned. */
 /**
  * Offset of the line of the note's bibliography heading (see BIBLIOGRAPHY_HEADING), or -1. The
  * bibliography is kept after the footnote definitions, at the very end of the note.
  */
 export function bibliographyStart(text: string, excluded = excludedRanges(text)): number {
 	const re = /^#{1,6}[ \t]+(.*)$/gm;
+	const isExcluded = coveredBy(excluded);
 	let m: RegExpExecArray | null;
 	while ((m = re.exec(text))) {
 		const at = m.index;
-		if (excluded.some(([a, b]) => at >= a && at < b)) continue;
+		if (isExcluded(at)) continue;
 		if (BIBLIOGRAPHY_HEADING.test(stripTypedNumber(m[1]!.trim()))) return at;
 	}
 	return -1;
 }
 
+/** Ranges of fenced code, frontmatter, %% comments %% and inline code, which are never scanned. */
 export function excludedRanges(text: string): [number, number][] {
 	const out: [number, number][] = [];
 	const fm = /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/.exec(text);
@@ -79,20 +81,13 @@ export function excludedRanges(text: string): [number, number][] {
 	while ((m = fence.exec(text))) out.push([m.index, m.index + m[0].length]);
 	const comment = /%%[\s\S]*?(?:%%|$)/g;
 	while ((m = comment.exec(text))) out.push([m.index, m.index + m[0].length]);
+	const before = coveredBy(out);
 	const code = /(`+)(?!`)[^\n]*?[^`]\1(?!`)/g;
 	while ((m = code.exec(text))) {
 		const at = m.index;
-		if (!out.some(([a, b]) => at >= a && at < b)) out.push([at, at + m[0].length]);
+		if (!before(at)) out.push([at, at + m[0].length]);
 	}
 	return out.sort((a, b) => a[0] - b[0]);
-}
-
-function inRanges(ranges: [number, number][], at: number): boolean {
-	for (const [a, b] of ranges) {
-		if (at >= a && at < b) return true;
-		if (a > at) break;
-	}
-	return false;
 }
 
 /** Find the closing bracket of an inline footnote starting at `open` (the "[" after "^"). */
@@ -113,6 +108,7 @@ function closeBracket(text: string, open: number): number {
 
 export function scanFootnotes(text: string): FootnoteScan {
 	const excluded = excludedRanges(text);
+	const isExcluded = coveredBy(excluded);
 	const defs: FootnoteDef[] = [];
 	const defRanges: [number, number][] = [];
 
@@ -123,7 +119,7 @@ export function scanFootnotes(text: string): FootnoteScan {
 		const line = lines[i]!;
 		const lineStart = offset;
 		offset += line.length + 1;
-		if (inRanges(excluded, lineStart)) continue;
+		if (isExcluded(lineStart)) continue;
 		const m = DEF_RE.exec(line);
 		if (!m) continue;
 		let end = lineStart + line.length;
@@ -146,18 +142,19 @@ export function scanFootnotes(text: string): FootnoteScan {
 		i = j - 1;
 	}
 
+	const skipped = coveredBy([...excluded, ...defRanges]);
 	const refs: FootnoteRef[] = [];
 	let m: RegExpExecArray | null;
 	REF_RE.lastIndex = 0;
 	while ((m = REF_RE.exec(text))) {
-		if (inRanges(excluded, m.index) || defRanges.some(([a, b]) => m!.index >= a && m!.index < b)) continue;
+		if (skipped(m.index)) continue;
 		refs.push({ label: m[1]!, from: m.index, to: m.index + m[0].length });
 	}
 
 	const inlines: InlineFootnote[] = [];
 	const inlineRe = /\^\[/g;
 	while ((m = inlineRe.exec(text))) {
-		if (inRanges(excluded, m.index) || defRanges.some(([a, b]) => m!.index >= a && m!.index < b)) continue;
+		if (skipped(m.index)) continue;
 		const close = closeBracket(text, m.index + 1);
 		if (close < 0) continue;
 		inlines.push({ from: m.index, to: close + 1, contentFrom: m.index + 2, content: text.slice(m.index + 2, close) });

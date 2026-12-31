@@ -7,7 +7,8 @@
  * - In Bluepages mode with `checkInline`, also checks inline brief/memo citation sentences in body prose
  * - Multi-pass non-overlapping `applyFixes()`.
  */
-import { type FootnoteDef, excludedRanges, inRanges, scanFootnotes } from '../footnotes';
+import { coveredBy } from '@ragstone/api';
+import { type FootnoteDef, excludedRanges, scanFootnotes } from '../footnotes';
 import { type FootnoteAnalysis, analyseFootnote } from './citation';
 import { US_REPORTERS, escapeRegExp } from './data';
 import { type BluebookOptions, type Fix, type Issue, shiftIssue } from './types';
@@ -249,10 +250,10 @@ export function analyseDocument(doc: string, opts: BluebookOptions, cursor = -1)
 
 	// Bluepages mode: optionally check inline citation sentences in body prose (court briefs / memos).
 	if (opts.mode === 'bluepages' && opts.checkInline) {
-		const skip = [...excludedRanges(doc), ...scan.defs.map((d): [number, number] => [d.from, d.to])].sort((a, b) => a[0] - b[0]);
+		const skipped = coveredBy([...excludedRanges(doc), ...scan.defs.map((d): [number, number] => [d.from, d.to])]);
 		for (const m of doc.matchAll(INLINE_CITE_RE)) {
 			const from = m.index ?? 0;
-			if (inRanges(from, skip)) continue;
+			if (skipped(from)) continue;
 			const raw = m[0];
 			const inProg = cursor >= from && cursor <= from + raw.length;
 			const fa = analyseFootnote(raw, opts, inProg);
