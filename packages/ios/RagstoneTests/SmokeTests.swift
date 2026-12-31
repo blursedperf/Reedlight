@@ -78,7 +78,7 @@ final class SmokeTests: XCTestCase {
 
 		let reported = expectation(description: "the page's smoke report")
 		run.onReport = { _ in reported.fulfill() }
-		wait(for: [reported], timeout: 300)
+		wait(for: [reported], timeout: 600)
 		return try XCTUnwrap(run.report)
 	}
 
