@@ -65,7 +65,7 @@ export class TabGhost {
 		set('height', `${this.height}px`);
 		set('font-size', style.fontSize);
 		set('gap', style.columnGap);
-		if (inRow) { set('--ghost-padding', `0 ${style.paddingRight} 0 ${style.paddingLeft}`); set('--ghost-align', style.justifyContent); }
+		if (inRow) { set('--ghost-padding', `0 ${style.paddingRight} ${style.paddingBottom} ${style.paddingLeft}`); set('--ghost-align', style.justifyContent); }
 		if (e?.dataTransfer) {
 			// An empty picture, which must be in the page to be used.
 			const none = document.body.createDiv({ cls: 'workspace-tab-drag-none' });

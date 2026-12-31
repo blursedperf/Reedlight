@@ -297,7 +297,7 @@ input.note-find-input {
 .toolbar-button.is-active { color: var(--rs-blue-text); background: var(--rs-blue-wash); border-color: var(--rs-blue-line); }
 .toolbar-button.is-active .toolbar-button-icon { color: inherit; }
 .toolbar-button.is-disabled { opacity: 0.45; cursor: default; }
-.toolbar-button.is-disabled:hover { background: var(--rs-chrome); border-color: var(--rs-line); }
+.toolbar-button.is-disabled:hover { background: var(--rs-control); border-color: var(--rs-line); }
 @container view-toolbar (max-width: 520px) {
 	.toolbar-button:has(.toolbar-button-icon) { min-width: var(--toolbar-h); padding: 0 var(--space-1); }
 	.toolbar-button:has(.toolbar-button-icon) .toolbar-button-label { display: none; }
@@ -308,7 +308,7 @@ input.note-find-input {
 /* One choice of several, side by side (toolbar.ts Segments): a framed group; the chosen one in the accent's wash. */
 .segments {
 	display: inline-flex; align-items: stretch; gap: 2px; height: var(--toolbar-h, var(--control-h)); padding: 2px;
-	background: var(--rs-chrome); border: var(--border-width) solid var(--rs-line); border-radius: var(--radius-m);
+	background: var(--rs-control); border: var(--border-width) solid var(--rs-line); border-radius: var(--radius-m);
 	box-shadow: var(--rs-shadow-sunken);
 }
 .segments > .segment, .view-toolbar .segments > .segment {
@@ -316,7 +316,7 @@ input.note-find-input {
 	background: transparent; border: var(--border-width) solid transparent; border-radius: var(--radius-s);
 	box-shadow: none;
 }
-.segments > .segment:hover { color: var(--text-normal); background: var(--rs-chrome-hover); border-color: transparent; }
+.segments > .segment:hover { color: var(--text-normal); background: var(--rs-hover); border-color: transparent; }
 .segments > .segment.is-active, .view-toolbar .segments > .segment.is-active {
 	color: var(--rs-blue-text); font-weight: var(--font-medium); background: var(--rs-blue-wash); border-color: var(--rs-blue-line);
 	box-shadow: var(--rs-shadow-raised);

@@ -67,6 +67,10 @@ body {
 	--tab-time: 180ms;
 	--tab-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
+	/* How much of the chrome's colour is in buttons and fields (styles.css sets Air's). */
+	--control-tint: 0%;
+	--control-line-strength: 100%;
+
 	/* Widths. */
 	--control-width: 200px;
 	--file-line-width: 78ch;
@@ -171,6 +175,9 @@ body.theme-light {
 /* --------------------------------------------- shared variables, derived from the palette */
 /* Also worked out again on the light Jetty and popups in dark mode (Settings), whose palette is set there: a variable
    derived on body keeps body's dark value inside. */
+/* And on the bars, and the shown tab on them, when the palette gives those their own colours (themes/manager.ts). */
+body.has-bars :is(.jetty-handle, .workspace-tab-header-container, .workspace-leaf-spine, .status-bar, .compact-jetty-button, .workspace-tab-header.is-active),
+body.has-surface-bars :is(.jetty-head, .jetty-tabs, .jetty-pinned-head, .jetty-sidebar-rail, .settings-titlebar, .mod-settings > .modal-close-button, .vertical-tab-sidebar, .jetty-tabs:not(.is-searching) > .jetty-tab.is-active, .jetty-pinned-tab.is-active),
 body.theme-dark, body.theme-light,
 body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
 	--background-primary: var(--rs-bg);
@@ -178,10 +185,10 @@ body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pin
 	--background-secondary: var(--rs-bg-alt);
 	--background-secondary-alt: var(--rs-base0);
 	--background-modifier-hover: rgba(var(--rs-blue-rgb), 0.12);
-	/* Highlights, one of each kind everywhere: pointing at a row or tab (a tint, no edge), and the chosen one (the
+	/* Highlights, one of each kind everywhere: pointing at a row or tab (a grey tint, no edge), and the chosen one (the
 	   keyboard's row, the open tab, the selected item: a stronger tint with an accent hairline). Where you already
 	   are (the open note in a list) is not highlighted; its icon is the accent colour. */
-	--rs-hover: rgba(var(--rs-blue-rgb), 0.09);
+	--rs-hover: color-mix(in srgb, var(--rs-fg) 8%, transparent);
 	/* Pointing at something that sits on the chrome (a tab, a bottom-bar item, a settings page): a step toward the text. */
 	--rs-chrome-hover: color-mix(in srgb, var(--rs-chrome) 86%, var(--rs-fg));
 	--rs-selected: linear-gradient(90deg, rgba(var(--rs-blue-rgb), 0.2), rgba(var(--rs-blue-rgb), 0.11));
@@ -191,7 +198,12 @@ body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pin
 	--background-modifier-border-hover: var(--rs-border-strong);
 	--background-modifier-border-focus: var(--rs-blue);
 	/* Text fields: set a little into the surface, a step from the chrome-filled buttons beside them. */
-	--rs-field: color-mix(in srgb, var(--rs-chrome) 45%, var(--rs-bg));
+	--rs-field: color-mix(in srgb, var(--rs-chrome) var(--control-tint), var(--rs-bg));
+	/* Buttons and drop-downs: the page's colour in Focus, a tint of the chrome in Air. */
+	--rs-control: color-mix(in srgb, var(--rs-chrome) var(--control-tint), var(--rs-bg));
+	--rs-control-hover: color-mix(in srgb, var(--rs-control) 92%, var(--rs-fg));
+	/* Their outline: firm in Focus, a touch of a line in Air. */
+	--control-line: color-mix(in srgb, var(--rs-line) var(--control-line-strength), transparent);
 	--background-modifier-form-field: var(--rs-field);
 	--background-modifier-error: rgba(var(--rs-red-rgb), 0.18);
 	--background-modifier-success: rgba(var(--rs-green-rgb), 0.18);
@@ -234,6 +246,8 @@ body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pin
 /* Accent and red tints, by what they are for. Plugins use these, never rgba(var(--rs-blue-rgb), …) of their own
    (scripts/css-lint.mjs). Worked out again on each surface with colours of its own (the Jetty, dialogs, popups):
    a tint mixed on body would keep the page's accent there. */
+body.has-bars :is(.jetty-handle, .workspace-tab-header-container, .workspace-leaf-spine, .status-bar, .compact-jetty-button, .workspace-tab-header.is-active),
+body.has-surface-bars :is(.jetty-head, .jetty-tabs, .jetty-pinned-head, .jetty-sidebar-rail, .settings-titlebar, .mod-settings > .modal-close-button, .vertical-tab-sidebar, .jetty-tabs:not(.is-searching) > .jetty-tab.is-active, .jetty-pinned-tab.is-active),
 body.theme-dark, body.theme-light,
 .jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip {
 	--rs-blue-wash: rgba(var(--rs-blue-rgb), 0.12);        /* a chosen chip, a time block, the current day */

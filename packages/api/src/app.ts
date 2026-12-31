@@ -554,6 +554,8 @@ export interface AppConfig {
 	textFont: string;
 	interfaceFont: string;
 	monospaceFont: string;
+	/** The shape of tabs, controls and highlights, apart from their colours: Focus (outlined, firm) or Air (floating, soft). */
+	style: 'focus' | 'air';
 	/** Palette ids for dark and light mode. */
 	darkPalette: string;
 	lightPalette: string;
@@ -686,8 +688,9 @@ export const DEFAULT_CONFIG: AppConfig = {
 	textFont: '',
 	interfaceFont: '',
 	monospaceFont: '',
-	darkPalette: 'ragstone-dark',
-	lightPalette: 'ragstone-light',
+	style: 'focus',
+	darkPalette: 'focus-dark',
+	lightPalette: 'focus-light',
 	accentColor: '',
 	iconSet: 'phosphor',
 	iconWeight: 'regular',

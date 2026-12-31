@@ -291,7 +291,7 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 				if (b.height < 44) problems.push(`the Jetty button is ${Math.round(b.height)}px tall`);
 				if (b.bottom < window.innerHeight - 2) problems.push(`the Jetty button is not at the bottom (${Math.round(b.bottom)} of ${window.innerHeight})`);
 				// In the palette's Jetty button colours (timber in Ragstone's), as the desktop's button.
-				const probe = document.body.createDiv();
+				const probe = button.createDiv();
 				probe.style.background = 'var(--rs-jetty-button, var(--rs-chrome))';
 				const want = getComputedStyle(probe).backgroundColor;
 				probe.remove();

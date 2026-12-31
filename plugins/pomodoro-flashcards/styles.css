@@ -422,10 +422,10 @@ body.is-touch {
 	cursor: var(--cursor);
 	/* Filled and framed as the app's buttons are, with their hover; each keeps its coloured foot. */
 	border: var(--border-width) solid var(--rs-line);
-	background: var(--rs-chrome);
+	background: var(--rs-control);
 }
 .pomo-fc-rate-btn:hover {
-	background: var(--rs-chrome-hover);
+	background: var(--rs-control-hover);
 	border-color: var(--rs-border-strong);
 }
 @media (prefers-reduced-motion: no-preference) {

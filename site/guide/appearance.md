@@ -4,20 +4,34 @@ To change how Ragstone looks, click the **gear** at the bottom left to open Sett
 
 ![Settings, Appearance](/screenshots/10-settings-appearance.png){.shot}
 
+## Style
+
+**Style** sets the shape of tabs, buttons, fields and highlights. It is separate from the colours.
+
+- **Focus** (the default): tabs joined to the page, outlined buttons and fields, and a solid highlight on the row the keyboard is on.
+- **Air**: floating tabs, soft buttons and fields with a light outline, and a light highlight with a bar at its left.
+
+Each style has a light and a dark palette of its own. Change style, and those change with it. If you have chosen another palette, it
+stays. To go back to the style's own colours, choose **Use them** under **Style**.
+
+![Air, in its own light palette](/screenshots/68-air-light-jetty.png){.shot}
+
+In a list, whichever you used last leads: the keyboard's row is highlighted until you move the mouse to another.
+
 ## Palettes
 
-There are twenty-seven colour palettes. Choose one for light mode and one for dark mode. **Mode** sets which is used: light,
+There are thirty-one colour palettes, and each works with either style. Choose one for light mode and one for dark mode. **Mode** sets which is used: light,
 dark, or the same as your computer.
 
-The defaults, **Ragstone Light** and **Ragstone Dark**, have high contrast between text and background, and a green accent.
-Ragstone Light has moss green bars.
+The defaults, **Focus Light** and **Focus Dark**, have deep green bars round the page, with high contrast between text and background.
+**Air Light** and **Air Dark** have fresh green bars. **Ragstone Light** and **Ragstone Dark** have quieter ones.
 **High Contrast Light** (black on white) and **High Contrast Dark** (bright white on black) have the highest contrast, with
 strong lines and an azure blue accent. **Plain Light** and **Plain Dark** come next.
 
-- **Dark**: Ragstone Dark, Plain Dark, High Contrast Dark, Reeds Night, Crisp Dark, Doom One, Doom Vibrant, Dracula, Tokyo Night, Gruvbox,
+- **Dark**: Focus Dark, Air Dark, Ragstone Dark, Plain Dark, High Contrast Dark, Reeds Night, Crisp Dark, One Dark, Nord Dark, Solarized Dark, Dracula, Tokyo Night, Gruvbox Dark,
   Cyberpunk, Retro Terminal, Suit and Tie, Chambers Dark.
-- **Light**: Ragstone Light, Plain Light, High Contrast Light, Reeds Day, Reeds Young, Crisp Light, Doom One Light, Nord Light, Gruvbox Light,
-  Solarized Light, Tomorrow Day, Suit and Tie Light, Chambers Light.
+- **Light**: Focus Light, Air Light, Ragstone Light, Plain Light, High Contrast Light, Reeds Day, Reeds Young, Crisp Light, One Light, Nord Light, Gruvbox Light,
+  Solarized Light, Suit and Tie Light, Chambers Light.
 
 <div class="shots">
 

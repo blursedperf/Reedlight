@@ -27,6 +27,7 @@ import { registerTemplates, templateSlashItems } from './templates';
 import { registerExportPdf } from './export-pdf';
 import { registerExportNote } from './export-note';
 import { registerLocking } from './locking';
+import { followLead } from './keyboard-lead';
 import { NameModal, NewNoteModal, type NewNoteOptions, createNote, freePath, notePlaces, promptRename } from './dialogs';
 import { LinkSuggest } from './link-suggest';
 import { caretAfterEdit, cycleHeading, toggleTask } from './line-edits';
@@ -179,6 +180,27 @@ class AppearanceTab extends SettingTab {
 		new Setting(el).setName('Mode').setDesc('Light or dark, or follow the system setting.')
 			.addDropdown((d) => d.addOptions({ system: 'Follow the system', light: 'Light', dark: 'Dark' }).setValue(c.theme)
 				.onChange((v) => set('theme', v as AppConfig['theme'])));
+		const style = c.style === 'air' ? 'air' : 'focus';
+		const own = { darkPalette: `${style}-dark`, lightPalette: `${style}-light` };
+		new Setting(el).setName('Style')
+			.setDesc('The shape of tabs, buttons, fields and highlights. Focus: joined tabs, outlined controls and a solid highlight. Air: floating tabs, soft controls and a light highlight. Each has colours of its own, and works with any palette below.')
+			.addDropdown((d) => d.addOption('focus', 'Focus').addOption('air', 'Air').setValue(style).onChange((v) => {
+				const next = v === 'air' ? 'air' : 'focus';
+				// A style's own colours change with it; a palette you chose stays.
+				void (async () => {
+					await app.setConfig('style', next);
+					if (c.darkPalette === own.darkPalette) await app.setConfig('darkPalette', `${next}-dark`);
+					if (c.lightPalette === own.lightPalette) await app.setConfig('lightPalette', `${next}-light`);
+					this.display();
+				})();
+			}));
+		if (c.darkPalette !== own.darkPalette || c.lightPalette !== own.lightPalette) {
+			new Setting(el).setName(`${style === 'air' ? 'Air' : 'Focus'}’s own colours`)
+				.setDesc('The two palettes made for this style, light and dark, in place of the ones below.')
+				.addButton((b) => b.setButtonText('Use them').onClick(() => {
+					void app.setConfig('darkPalette', own.darkPalette).then(() => app.setConfig('lightPalette', own.lightPalette)).then(() => this.display());
+				}));
+		}
 		for (const mode of ['dark', 'light'] as const) {
 			const key = mode === 'dark' ? 'darkPalette' : 'lightPalette';
 			const palettes = css.getPalettes(mode);
@@ -982,6 +1004,7 @@ export function registerCore(app: App): { reveal(): void } {
 	jettyBtn.addEventListener('click', () => app.commands.executeCommandById('app:jetty'));
 
 	registerLocking(app);
+	followLead();
 	const hover = new HoverPreview(app, () => app.config.hoverPreview ?? 'mod', () => app.config.hoverDelay ?? HOVER_DELAY);
 	hover.install();
 	// The keyboard's hover: the link at the cursor, previewed beside it (Escape closes it).

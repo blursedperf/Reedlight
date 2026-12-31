@@ -57,6 +57,7 @@ npm run check:example   # a fresh copy of the example trove, opened in the app: 
 - The smoke run has a 600-second guard (`packages/app/src/main/main.ts`; `--smoke-limit=<seconds>` changes it, and
   the release's packaged-app check uses 600, as GitHub's Intel Mac ran past 180); it takes about 5 minutes on
   the owner's Mac and on GitHub (300 s was raised on 2026-12-31, when it stopped the 3.7.1 release in the last check).
+  `npm run looks` captures every palette in both styles and measures them (contrast, centring, edges).
   Stop a dev app started with `npm start` before running it: the two together run past the guard.
 - **The example trove** (`packages/app/example/trove`) has a working example of every part of the app; its
   *Start here* note is a checklist of them. Keep it up to date when you add or change a feature, and its check in
@@ -106,7 +107,7 @@ npm run check:example   # a fresh copy of the example trove, opened in the app: 
 6. Rebase the working branch onto the new `master` (`git rebase --onto origin/master <old release commit> <branch>`)
    and push it with `--force-with-lease`; delete `release-X.Y.Z` on GitHub.
 
-Ragstone Light and Dark (`ragstone-light`, `ragstone-dark` in `themes/palettes.ts`) are the default palettes, at high contrast (held by a test in `core.test.ts`); depth is by `--rs-shadow-raised`, `-sunken` and `-card` (`docs/design/crisp.md`); the icon's source is `docs/design/app-icon-source.png` (cropped by the commands at the top of `scripts/app-icon*.swift`); the website's home page is plain HTML in `site/index.md`, styled as `.rs-home` in `custom.css`.
+Style (`AppConfig.style`, `focus` or `air`; `styles/styles.css`) is the shape of tabs, controls and highlights, and is separate from the palette: any palette works with either. `focus-light` and `focus-dark` are the default palettes, `air-light` and `air-dark` are Air's own (`themes/style-palettes.ts`, built from Ragstone Light and Dark), at high contrast (held by a test in `core.test.ts`); a palette's `bars` colours its bars apart from its page; depth is by `--rs-shadow-raised`, `-sunken` and `-card` (`docs/design/crisp.md`); the icon's source is `docs/design/app-icon-source.png` (cropped by the commands at the top of `scripts/app-icon*.swift`); the website's home page is plain HTML in `site/index.md`, styled as `.rs-home` in `custom.css`.
 
 The Mac App Store copy (sandboxed, no network entitlement; `folder-access.ts`): `docs/mac-app-store.md`. The optional update notifier is a separate app in its own repository (`~/Work/ragstone-notifier`): it never looks at Ragstone, and the app must not refer to it or depend on it (only the website may).
 

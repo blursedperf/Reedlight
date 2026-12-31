@@ -8,7 +8,7 @@
 	position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; height: var(--space-6);
 	/* The line below stays: without it, a divider between panes stopped short in the middle of the band beside a
 	   looseleaf pane (which has no tab strip under the top bar). */
-	background: var(--rs-header, var(--rs-chrome)); border-bottom: var(--border-width) solid var(--rs-line);
+	background: var(--rs-chrome); border-bottom: var(--border-width) solid var(--rs-line);
 }
 .jetty-handle-button {
 	display: flex; align-items: center; gap: var(--space-2); height: calc(100% - var(--space-1)); min-width: 160px; justify-content: center;
@@ -118,6 +118,9 @@ body.theme-light:not(.light-chrome) .tooltip {
 	--background-modifier-border-hover: #5f818e;
 	--background-modifier-border-focus: #22d3ee;
 	--rs-field: #0d1c22;
+	--rs-control: color-mix(in srgb, var(--rs-chrome) var(--control-tint), var(--rs-bg));
+	--rs-control-hover: color-mix(in srgb, var(--rs-control) 92%, var(--rs-fg));
+	--control-line: color-mix(in srgb, var(--rs-line) var(--control-line-strength), transparent);
 	--background-modifier-form-field: #0d1c22;
 	--background-modifier-hover: rgba(34, 211, 238, 0.14);
 	--background-modifier-active-hover: rgba(34, 211, 238, 0.2);
