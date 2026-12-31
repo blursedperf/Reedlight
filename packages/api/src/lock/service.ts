@@ -178,7 +178,10 @@ export class LockService extends Events implements VaultCrypt {
 		if (!isSealed(raw)) return raw;
 		this.sealed.add(path);
 		if (!this.key) throw new LockedError();
-		return open(this.key, raw);
+		const text = await open(this.key, raw);
+		// Locked while it was being decrypted: whoever asked must not keep it.
+		if (!this.key) throw new LockedError();
+		return text;
 	}
 
 	async onWrite(path: string, plain: string): Promise<string> {

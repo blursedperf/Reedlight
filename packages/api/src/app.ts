@@ -814,6 +814,8 @@ export class App extends Events {
 		this.redrawLocked();
 		for (const f of this.vault.getFiles()) {
 			if (!this.isEncrypted(f)) continue;
+			// Locked again meanwhile.
+			if (!this.lock.isUnlocked) return;
 			try {
 				if (f.extension === 'md') await this.metadataCache.update(f);
 				await this.search.reindex(f);
@@ -821,6 +823,7 @@ export class App extends Events {
 				console.error('Could not read a locked note after unlocking');
 			}
 		}
+		if (!this.lock.isUnlocked) return;
 		this.trigger('lock-change', false);
 		await this.lock.lockStrays(true);
 	}

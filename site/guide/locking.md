@@ -21,7 +21,8 @@ them, including the maker of Ragstone.
 ## Locking and unlocking
 
 - **To lock a note or folder**, choose *Lock note* or *Lock folder* from its actions (→ in the Jetty). New notes you make in a
-  locked folder are locked too.
+  locked folder are locked too. Ragstone locks straight away, so opening it again asks for your passphrase, and any other locked
+  notes you have open close.
 - **Attachments are locked with the note** that uses them: its pictures, PDFs, recordings and other files. One that a note you
   have not locked also uses stays readable, and Ragstone tells you which. Files you add to a locked note are locked from the start.
 - **Everything in a locked folder is encrypted**, attachments included, and so is anything you move into it. A file another app
@@ -33,7 +34,8 @@ them, including the maker of Ragstone.
   while Ragstone is unlocked.
 - **To lock everything now**, press **⌘L** or click the lock in the status bar. Open locked notes are saved and closed, and
   their contents are removed from memory.
-- **To unlock**, open a locked note or click the lock again, then enter the passphrase.
+- **To unlock**, open a locked note or click the lock again, then enter the passphrase. It opens everything locked in the trove, until
+  Ragstone locks again.
 - **To stop encrypting something**, choose *Remove note lock*, *Remove folder lock* or *Remove attachment lock* from its actions.
   Removing a note's lock also removes it from attachments that no other locked note uses.
 
