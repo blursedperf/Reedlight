@@ -7,8 +7,11 @@ import { readdirSync, statSync, existsSync } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 
-/** The folder the iOS app's container syncs to on a Mac (its Documents), or null when there is none. */
-export function cloudTrovesFolder(platform = process.platform, home = os.homedir()): string | null {
+/**
+ * The folder the iOS app's container syncs to on a Mac (its Documents), or null when there is none. By the account's own
+ * home folder: in the Mac App Store copy `homedir()` is the sandbox's.
+ */
+export function cloudTrovesFolder(platform = process.platform, home = os.userInfo().homedir): string | null {
 	if (platform !== 'darwin') return null;
 	const folder = path.join(home, 'Library', 'Mobile Documents', 'iCloud~io~github~blursedperf~ragstone', 'Documents');
 	return existsSync(folder) ? folder : null;

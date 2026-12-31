@@ -64,6 +64,11 @@
     "entitlements": "packaging/entitlements.mac.plist",
     "entitlementsInherit": "packaging/entitlements.mac.plist"
   },
+  "mas": {
+    "hardenedRuntime": false,
+    "entitlements": "packaging/entitlements.mas.plist",
+    "entitlementsInherit": "packaging/entitlements.mas.inherit.plist"
+  },
   "win": {
     "target": [
       {

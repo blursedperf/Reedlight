@@ -35,7 +35,7 @@ try {
 	if (Test-Path $log) { Get-Content $log -Tail 60 }
 	if (-not (Test-Path $done)) { throw 'The app did not finish its checks' }
 	$text = Get-Content $log -Raw
-	if ($text -notmatch '"fromStore": true') { throw 'The app did not run as a Store app' }
+	if ($text -notmatch '"store": "Microsoft Store"') { throw 'The app did not run as a Store app' }
 	$start = $text.IndexOf('RAGSTONE_SMOKE {')
 	if ($start -lt 0) { throw 'The app gave no report' }
 	# Each check that failed, by name: the end of the log above does not reach them.

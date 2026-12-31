@@ -77,7 +77,7 @@ export async function layoutChecks(app: App, check: CheckFn): Promise<void> {
 		showOldVersion(app, new Date(Date.now() + 400 * 24 * 60 * 60 * 1000));
 		const late = shown();
 		for (const e of late) e.click();
-		const want = app.host.fromStore ? 0 : 1; // the Microsoft Store brings new versions
+		const want = app.host.store ? 0 : 1; // a store brings new versions
 		return (early === 0 && late.length === want) || `before ${early}, after ${late.length}`;
 	});
 	await check('the fonts shipped with Ragstone load, and are the defaults', async () => {

@@ -41,9 +41,9 @@ export class WhatsNewModal extends Modal {
 	}
 }
 
-/** What to say when this copy is old, or null. Not where a store brings new versions: iPhone, iPad and the Microsoft Store. */
+/** What to say when this copy is old, or null. Not where a store brings new versions: iPhone, iPad, the Mac App Store and the Microsoft Store. */
 export function oldVersionNote(app: App, now = new Date()): string | null {
-	return Platform.isMobileApp || app.host.fromStore ? null : oldVersionText(app.host.appVersion, buildDate, now);
+	return Platform.isMobileApp || app.host.store ? null : oldVersionText(app.host.appVersion, buildDate, now);
 }
 
 /** At the start of an old copy: say that a newer version may have security fixes. */
