@@ -76,9 +76,12 @@ tab offers to turn it on.
 
 | Keys | |
 |---|---|
-| **Enter** | Open the task in its note, in a new tab |
-| **Space** | Change its state, as a click on its box does |
+| **Enter** | Open the task's note in a new tab, with its line highlighted. On a due date or priority, change it instead |
+| **Space** | Change its state: done, under way, cancelled, then to do again |
 | **⌘Z** | Undo the last change |
+
+A task you finish with **Space** stays where it is until you move to another, so you can press **Space** again. The highlight
+in the note goes when the cursor leaves the line.
 
 Filter, Group, Sort and Layout work as they do in [a database](/guide/database), and are remembered. To reset them, go to
 **Settings › Tasks › Tasks tab**.

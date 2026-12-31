@@ -80,6 +80,8 @@ body.heading-rules .cm-line.cm-lp-h2 { border-bottom: 1px solid var(--rs-hairlin
 .cm-panel.cm-search label { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text-muted); }
 .cm-panel.cm-search [name=close] { position: static; margin-left: auto; border: none; background: none; font-size: 18px; }
 .cm-searchMatch { background: rgba(var(--rs-yellow-rgb), 0.3); outline: 1px solid rgba(var(--rs-yellow-rgb), 0.6); }
+/* The line a task was opened at, until the cursor leaves it (marked-line.ts). */
+.cm-line.is-marked-line { background: rgba(var(--rs-yellow-rgb), 0.3); }
 .cm-searchMatch-selected { background: rgba(var(--rs-orange-rgb), 0.45); }
 /* Tooltips in the theme's colours. CodeMirror's own theme (light grey, as the editor is never marked dark) has a
    stronger selector, so this one names the editor and the body to win over it. */

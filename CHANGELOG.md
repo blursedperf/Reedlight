@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Work through the Tasker from the keyboard.** **Space** now changes a task's state from any column: done, under way,
+  cancelled, then to do again. The task stays put, with the keyboard on it, until you move to another. Before, a task left the
+  list at the first press. **Enter** opens the task's note with its line highlighted until the cursor leaves it.
+
 ## v3.5.1
 
 - **A plank's number opens the Jetty at it.** **⌘1** to **⌘9** (**Alt+1** to **Alt+9** on Windows) now work anywhere: with the Jetty closed,

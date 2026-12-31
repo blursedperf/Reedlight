@@ -10,7 +10,7 @@ import {
 	type Base, type ViewSpec, type Group, linesOf, layoutOf, movedValue, propertyId,
 	readBase, run,
 } from './base';
-import { isEmpty, text } from './expr';
+import { type Row, isEmpty, rowId, text } from './expr';
 import { filterList, newNoteDefaults, parseCondition, requiredFilters } from './filters';
 import { NoteRows } from './rows';
 import { focusCell, linkText, table } from './table';
@@ -67,6 +67,8 @@ export class DatabaseBody extends Component implements BodyContext, DataView {
 	readonly filters = new FilterEditor(this);
 	/** Editing the cells, and undo (cell-editor.ts). */
 	readonly cells = new CellEditor(this);
+	/** The row being ticked from the keyboard, as it was: it stays in the view, and in its place in a table, for more presses. */
+	private held: Row | null = null;
 	private readonly redraw = debounce(() => { if (this.editing) this.redraw(); else this.render(); }, 150, true);
 	/** The drop-down shown under the toolbar: the filters' (the Filter button pressed, even with none yet) or the sorts'. */
 	popover: OpenPopover = null;
@@ -138,6 +140,8 @@ export class DatabaseBody extends Component implements BodyContext, DataView {
 			e.preventDefault();
 			this.newNote(this.shownColumns);
 		});
+		// The keyboard gone from a row held in place: the row goes where it belongs.
+		for (const where of this.parts()) for (const what of ['focusout', 'keydown'] as const) this.registerDomEvent(where, what, () => { if (this.held) window.setTimeout(() => this.afterHeld(), 0); });
 		for (const where of this.parts()) this.registerDomEvent(where, 'keydown', (e) => {
 			if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).closest('input')) {
 				e.preventDefault();
@@ -193,6 +197,37 @@ export class DatabaseBody extends Component implements BodyContext, DataView {
 		await this.saveGuard.save(() => this.source.write(yaml), saveFailed);
 	}
 
+	hold(id: string): void {
+		if (this.held && rowId(this.held) === id) return;
+		this.held = this.keyboardRow() === id ? this.rows.rows().find((r) => rowId(r) === id) ?? null : null;
+	}
+
+	letGo(): void { this.held = null; }
+
+	/** The row the keyboard is on. */
+	private keyboardRow(): string | undefined {
+		const at = document.activeElement;
+		return at && this.contentEl.contains(at) ? at.closest<HTMLElement>('[data-row]')?.dataset.row : undefined;
+	}
+
+	/** Draw a held row where it belongs, once the keyboard is somewhere else (not nowhere, nor in a menu). */
+	private afterHeld(): void {
+		const at = document.activeElement;
+		if (!this.held || !this.loaded || this.editing || !at || at === document.body || at.closest('.menu, .modal-container')) return;
+		if (this.keyboardRow() === rowId(this.held)) return;
+		this.held = null;
+		this.render();
+	}
+
+	/** The rows to draw: a held one as it was in a table, so it keeps its place, and as it is on a board. */
+	private rowsNow(): Row[] {
+		const rows = this.rows.rows();
+		const { held } = this;
+		if (!held) return rows;
+		if (!rows.some((r) => rowId(r) === rowId(held))) this.held = null;
+		return layoutOf(this.view) === 'kanban' ? rows : rows.map((r) => (rowId(r) === rowId(held) ? { ...r, props: held.props } : r));
+	}
+
 	// ---------------------------------------------------------------------------------------------
 	// Drawing
 
@@ -218,7 +253,7 @@ export class DatabaseBody extends Component implements BodyContext, DataView {
 			if (this.readError) box.createDiv({ cls: 'database-problem-detail', text: this.readError });
 			return;
 		}
-		const result = run(this.base, this.view, this.rows.rows(), (id) => (id.startsWith('note.') ? this.rows.values?.(id.slice(5)) : null));
+		const result = run(this.base, this.view, this.rowsNow(), (id) => (id.startsWith('note.') ? this.rows.values?.(id.slice(5)) : null), this.held ? rowId(this.held) : undefined);
 		this.shownColumns = result.columns;
 		// More than one line in a cell: values wrap, cut short with … after that many lines (0: never).
 		const lines = linesOf(this.view);
@@ -252,7 +287,7 @@ export class DatabaseBody extends Component implements BodyContext, DataView {
 				if (next?.matches('tr')) focusCell(this, next.querySelector<HTMLElement>(`td[data-col="${CSS.escape(column ?? '')}"]`) ?? next.querySelector<HTMLElement>('td'));
 				else if (next) next.focus();
 				else this.focusToolbar();
-			}
+			} else if (active?.matches('.database-group-toggle')) this.focus(); // its group went with its last row
 			if (caret && back instanceof HTMLInputElement) { try { back.setSelectionRange(caret[0], caret[1]); } catch { /* not a text field */ } }
 		}
 	}
@@ -262,6 +297,7 @@ export class DatabaseBody extends Component implements BodyContext, DataView {
 		// Chosen from the keyboard: it stays on the views, on the one now shown.
 		if ((document.activeElement as HTMLElement | null)?.closest('.database-views')) this.focusNext = `view-${i}`;
 		this.viewIndex = i;
+		this.held = null;
 		this.collapsed.clear();
 		this.render();
 		this.opts.onViewChange?.(this.view.name);

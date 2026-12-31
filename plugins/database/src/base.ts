@@ -12,7 +12,7 @@
  *       sort: [{ property: note.year, direction: DESC }]
  *       groupBy: { property: note.court, direction: ASC }
  */
-import { ExprError, type Formulas, type Row, compare, evaluate, compiled, isEmpty, test, text } from './expr';
+import { ExprError, type Formulas, type Row, compare, evaluate, compiled, isEmpty, rowId, test, text } from './expr';
 
 export type Filter = string | { and: Filter[] } | { or: Filter[] } | { not: Filter[] };
 export type Direction = 'ASC' | 'DESC';
@@ -172,9 +172,9 @@ export function compareValues(values: readonly string[] | null | undefined, a: u
 
 /**
  * The view's notes: filtered (the base's filters and the view's), sorted, grouped, and the columns to show.
- * Columns not chosen are Name and the properties the notes found use most.
+ * Columns not chosen are Name and the properties the notes found use most. `keep` is a row shown whatever the filters say.
  */
-export function run(base: Base, view: ViewSpec, rows: Row[], order?: ValueOrder): Result {
+export function run(base: Base, view: ViewSpec, rows: Row[], order?: ValueOrder, keep?: string): Result {
 	const formulas = base.formulas ?? {};
 	let error = problem(base, view);
 	const safe = (f: Filter | undefined) => (row: Row) => {
@@ -182,7 +182,7 @@ export function run(base: Base, view: ViewSpec, rows: Row[], order?: ValueOrder)
 	};
 	const keepBase = error ? () => true : safe(base.filters);
 	const keepView = error ? () => true : safe(view.filters);
-	let found = rows.filter((r) => keepBase(r) && keepView(r));
+	let found = rows.filter((r) => (keep !== undefined && rowId(r) === keep) || (keepBase(r) && keepView(r)));
 	const value = (r: Row, id: string): unknown => { try { return valueOf(base, r, id); } catch { return null; } };
 
 	const sorts = (view.sort ?? []).filter((s) => s && typeof s.property === 'string');

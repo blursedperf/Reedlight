@@ -90,13 +90,15 @@ export async function tasksTabChecks(app: App, check: CheckFn): Promise<void> {
 		if (groupOf('Tab alpha') !== 'Overdue' || groupOf('Tab beta') !== 'No date') problems.push(`groups: ${groupOf('Tab alpha')}, ${groupOf('Tab beta')}`);
 		if (row('Tab recent') || row('Tab dropped')) problems.push('finished tasks are in the list');
 		if (!row('Tab alpha')?.querySelector('[data-task=" "]')) problems.push('no box on the row');
-		// Space ticks it: gone from the list, dated in its note, the keyboard on a row still; ⌘Z puts the very line back.
+		// Space ticks it: dated in its note, and gone from the list once the keyboard moves on; ⌘Z puts the very line back.
 		const before = await line(1);
 		row('Tab beta')?.querySelector<HTMLElement>('td')?.focus();
 		await press(' ');
 		if (!(await has(1, /^- \[x\] Tab beta ✅ \d{4}-\d{2}-\d{2}$/))) problems.push(`Space wrote ${await line(1)}`);
+		if (!row('Tab beta')?.contains(at())) problems.push('ticked, it left the keyboard');
+		await press('ArrowUp');
 		await until(() => !row('Tab beta'), 2000);
-		if (row('Tab beta')) problems.push('ticked, it stayed in the list');
+		if (row('Tab beta')) problems.push('ticked and left, it stayed in the list');
 		if (!at()?.closest('.database-table tr[data-row]')) problems.push(`the keyboard went to ${at()?.className || at()?.tagName}`);
 		await press('z', { metaKey: true });
 		if (!(await until(async () => (await line(1)) === before, 2500))) problems.push(`undo gave ${await line(1)}`);
@@ -112,6 +114,50 @@ export async function tasksTabChecks(app: App, check: CheckFn): Promise<void> {
 		const low = [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent === 'Low');
 		if (!low) problems.push('no menu of priorities'); else low.click();
 		if (!(await has(0, /🔽/))) problems.push(`priority: ${await line(0)}`);
+		await tidy();
+		return problems.length === 0 || problems.join('; ');
+	});
+
+	await check('Tasks tab: Space goes through every state from any cell or card, the keyboard staying on the task; Enter opens its note with the line picked out', async () => {
+		const problems: string[] = [];
+		await setUp();
+		if (!row('Tab alpha')) await view(0);
+		const cycle = [/^- \[x\] Tab beta ✅/, /^- \[\/\] Tab beta$/, /^- \[-\] Tab beta$/, /^- \[ \] Tab beta$/];
+		for (const col of ['file.name', 'note.Due', 'note.Priority', 'note.Note']) {
+			row('Tab beta')?.querySelector<HTMLElement>(`[data-col="${col}"]`)?.focus();
+			for (const [i, want] of cycle.entries()) {
+				await press(' ');
+				if (!(await has(1, want))) problems.push(`${col}, press ${i + 1}: ${await line(1)}`);
+				if (document.querySelector('.menu')) problems.push(`${col}: Space opened a menu`);
+				if (at()?.closest<HTMLElement>('td')?.dataset.col !== col || !row('Tab beta')?.contains(at())) problems.push(`${col}, press ${i + 1}: the keyboard went to ${at()?.className || at()?.tagName}`);
+			}
+		}
+		if (/^- \[ \] Tab gamma/.test(await line(2)) || !/^- \[ \] Tab alpha/.test(await line(0))) problems.push('another task changed');
+		await view(1);
+		card('Tab beta')?.focus();
+		for (const [i, want] of cycle.entries()) {
+			await press(' ');
+			if (!(await has(1, want))) problems.push(`card, press ${i + 1}: ${await line(1)}`);
+			if (!card('Tab beta') || at() !== card('Tab beta')) problems.push(`card, press ${i + 1}: the keyboard did not stay on it`);
+		}
+		await view(0);
+		for (const col of ['file.name', 'note.Note']) {
+			workspace.setActiveLeaf(workspace.getLeavesOfType(TYPE)[0]!, { focus: true });
+			row('Tab gamma')?.querySelector<HTMLElement>(`[data-col="${col}"]`)?.focus();
+			await press('Enter');
+			const open = () => (workspace.activeLeaf?.view instanceof MarkdownView && workspace.activeLeaf.view.file?.path === PATH ? workspace.activeLeaf : null);
+			const marked = () => [...open()?.view.containerEl.querySelectorAll('.is-marked-line') ?? []].map((e) => e.textContent ?? '');
+			await until(() => marked().length > 0, 3000);
+			const leaf = open();
+			if (marked().length !== 1 || !marked()[0]!.includes('Tab gamma')) problems.push(`${col}: Enter picked out ${JSON.stringify(marked())}`);
+			if (!leaf) continue;
+			const { editor } = leaf.view as MarkdownView;
+			if (editor.getCursor().line !== 2 || !leaf.view.containerEl.contains(at())) problems.push(`${col}: the cursor is on line ${editor.getCursor().line}, the keyboard on ${at()?.className}`);
+			editor.setCursor({ line: 0, ch: 0 });
+			if (marked().length) problems.push('the line stayed picked out once the cursor left it');
+			leaf.detach();
+			await sleep(80);
+		}
 		await tidy();
 		return problems.length === 0 || problems.join('; ');
 	});
