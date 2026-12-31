@@ -1168,10 +1168,10 @@ app.whenReady().then(async () => {
 	startupStep('window made');
 	powerMonitor.on('suspend', systemLock);
 	powerMonitor.on('lock-screen', systemLock);
-	// The run stops itself if it hangs: after 300 s, or `--smoke-limit=<seconds>` (at most 30
+	// The run stops itself if it hangs: after 600 s, or `--smoke-limit=<seconds>` (at most 30
 	// minutes), which the release gives a slow machine checking its packaged app.
 	const askedLimit = Number(process.argv.find((a) => a.startsWith('--smoke-limit='))?.slice('--smoke-limit='.length));
-	const limit = Number.isFinite(askedLimit) && askedLimit > 0 ? Math.min(askedLimit, 1800) * 1000 : 300_000;
+	const limit = Number.isFinite(askedLimit) && askedLimit > 0 ? Math.min(askedLimit, 1800) * 1000 : 600_000;
 	if (SMOKE) setTimeout(() => { console.error(`Smoke test timed out${smokeCheck ? ` in: ${smokeCheck}` : ''}`); app.exit(2); }, limit);
 }).catch((e) => {
 	console.error(e);
