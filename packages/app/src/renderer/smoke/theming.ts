@@ -270,4 +270,32 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		return (text === 'Settings' && !!key && !titled && second === 'Back' && !backTitled && gone)
 			|| `text=${text} key=${key} titled=${titled} second=${second} backTitled=${backTitled} gone=${gone}`;
 	});
+
+	await check('tooltips: a plank tab that shows its name has none; one with its icon alone, or its name cut short, does', async () => {
+		const jetty = (app as unknown as { jettyUI?: { open(o?: object): void; close(restore?: boolean): void } }).jettyUI;
+		jetty?.open({ plank: 'core:trove' });
+		await sleep(300);
+		const tab = document.querySelector<HTMLElement>('.jetty-tab:not(.is-active)'), name = tab?.querySelector<HTMLElement>('.jetty-tab-title');
+		if (!tab || !name) { jetty?.close(true); return 'no plank tab'; }
+		const said = async () => {
+			document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+			tab.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+			await sleep(650);
+			return document.querySelector('.tooltip .tooltip-text')?.textContent ?? '';
+		};
+		const problems: string[] = [];
+		if (name.offsetWidth) {
+			const whole = await said();
+			if (whole) problems.push(`"${whole}" on a tab that says so`);
+			if (tab.hasAttribute('title')) problems.push('the system\'s own would show');
+			name.setAttribute('style', 'flex: none; width: 12px; overflow: hidden; white-space: nowrap');
+			if (await said() !== name.textContent) problems.push('none on a name cut short');
+		}
+		name.setAttribute('style', 'display: none');
+		if (await said() !== name.textContent) problems.push('none on an icon alone');
+		name.removeAttribute('style');
+		document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+		jetty?.close(true);
+		return problems.length === 0 || problems.join('; ');
+	});
 }
