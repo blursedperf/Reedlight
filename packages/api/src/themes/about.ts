@@ -8,6 +8,8 @@ const ABOUT: Record<string, string> = {
 	'ragstone-light': 'Ragstone\'s own, the default: near-white limestone with black text at high contrast, moss green bars and a deep green accent.',
 	'plain-dark': 'Ragstone\'s own: very dark grey with light text at high contrast and a green accent.',
 	'plain-light': 'Ragstone\'s own: white with dark text at high contrast, very light chrome and a green accent.',
+	'contrast-dark': 'Ragstone\'s own, the highest contrast: bright white on black, with strong lines and an azure blue accent.',
+	'contrast-light': 'Ragstone\'s own, the highest contrast: black on white, with strong lines and an azure blue accent.',
 	'reeds-night': 'Deep blue water by night, with a timber Jetty.',
 	'reeds-day': 'White notes among fresh green reeds, with a rich walnut Jetty and sharp gold.',
 	'reeds-young': 'Light blue water by day, with a new timber Jetty (Reeds Day until 2.4).',

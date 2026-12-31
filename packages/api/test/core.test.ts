@@ -141,13 +141,13 @@ describe('themes', () => {
 		expect(darkChromeAccentVars('nope')).toBeNull();
 	});
 	it('has complete palettes', () => {
-		expect(BUILTIN_PALETTES).toHaveLength(25);
+		expect(BUILTIN_PALETTES).toHaveLength(27);
 		// Optional: heading colours (without them, the accent, magenta, violet, orange, green and teal), a blue for
-		// plugins apart from the accent (without it, the accent), a chrome colour of its own (without it, worked out), a header colour (without it, the chrome), a note title colour (without it, the text's), and a Jetty button's colours, and bold and italic colours (without them, orange and green).
-		const tokens = (vars: Record<string, string>) => Object.keys(vars).filter((k) => !/^(?:h[1-6]-color|color-blue(?:-rgb)?|rs-chrome|rs-header|rs-title|rs-jetty-button(?:-fg|-line|-hover|-key|-key-rgb)?|rs-strong|rs-em)$/.test(k)).sort();
+		// plugins apart from the accent (without it, the accent), a chrome colour of its own (without it, worked out), a header colour (without it, the chrome), lines of its own (without them, worked out), a note title colour (without it, the text's), and a Jetty button's colours, and bold and italic colours (without them, orange and green).
+		const tokens = (vars: Record<string, string>) => Object.keys(vars).filter((k) => !/^(?:h[1-6]-color|color-blue(?:-rgb)?|rs-chrome|rs-header|rs-line|rs-title|rs-jetty-button(?:-fg|-line|-hover|-key|-key-rgb)?|rs-strong|rs-em)$/.test(k)).sort();
 		const keys = tokens(BUILTIN_PALETTES[0]!.vars);
 		for (const p of BUILTIN_PALETTES) expect(tokens(p.vars)).toEqual(keys);
-		expect(BUILTIN_PALETTES.filter((p) => p.mode === 'dark')).toHaveLength(13);
+		expect(BUILTIN_PALETTES.filter((p) => p.mode === 'dark')).toHaveLength(14);
 	});
 
 	it('a palette\'s own chrome (Ragstone\'s timber Jetty) is readable and has firm lines', async () => {
@@ -208,7 +208,7 @@ describe('contrast', () => {
 		for (const p of BUILTIN_PALETTES) expect(check(finishPalette(p.vars)), p.id).toEqual([]);
 	});
 	it('leaves the Crisp and Plain palettes as designed', () => {
-		for (const id of ['crisp-dark', 'crisp-light', 'plain-dark', 'plain-light', 'ragstone-dark', 'ragstone-light']) {
+		for (const id of ['crisp-dark', 'crisp-light', 'plain-dark', 'plain-light', 'ragstone-dark', 'ragstone-light', 'contrast-dark', 'contrast-light']) {
 			const p = BUILTIN_PALETTES.find((q) => q.id === id)!;
 			expect(contrastFixes({ ...p.vars, ...surfaceVars(p.vars) }), id).toEqual({});
 		}
@@ -236,6 +236,17 @@ describe('contrast', () => {
 			expect(ratio('rs-fg', 'rs-bg'), id).toBeGreaterThan(14);
 			expect(ratio('rs-fg', 'rs-chrome'), id).toBeGreaterThan(12);
 			expect(ratio('rs-text-faint', 'rs-bg'), id).toBeGreaterThan(7);
+		}
+	});
+	it('the High Contrast palettes: pure black and white, all text 7:1 or more wherever it is, lines 7:1', () => {
+		for (const [id, bg, fg] of [['contrast-dark', '#000000', '#ffffff'], ['contrast-light', '#ffffff', '#000000']] as const) {
+			const v = finishPalette(BUILTIN_PALETTES.find((p) => p.id === id)!.vars);
+			const ratio = (a: string, b: string) => contrastRatio(parseHex(resolveToken(v, a)!)!, parseHex(resolveToken(v, b)!)!);
+			expect([v['rs-bg'], v['rs-fg']]).toEqual([bg, fg]);
+			for (const [text, surface] of CONTRAST_PAIRS) expect(ratio(text, surface), `${id} ${text} on ${surface}`).toBeGreaterThanOrEqual(text === 'rs-fg' ? 15 : 7 - 0.01);
+			expect(ratio('rs-line', 'rs-bg'), id).toBeGreaterThanOrEqual(7);
+			expect(ratio('rs-hairline', 'rs-bg'), id).toBeGreaterThanOrEqual(3);
+			expect(ratio('rs-fg', 'rs-highlight-bg'), id).toBeGreaterThanOrEqual(7);
 		}
 	});
 	it("the stylesheet's own Crisp defaults are the surfaces worked out for them", () => {

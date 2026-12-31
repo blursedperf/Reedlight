@@ -142,9 +142,13 @@ export function surfaceVars(vars: Record<string, string>): Record<string, string
 	const chrome = stepToward(bg, fg, (c) => Math.abs(lightness(c) - base) >= CHROME_STEP);
 	const line = stepToward(bg, fg, (c) => contrastRatio(c, bg) >= LINE_CONTRAST);
 	const hairline = stepToward(bg, fg, (c) => contrastRatio(c, bg) >= HAIRLINE_CONTRAST);
+	// The High Contrast palettes bring stronger lines of their own.
+	const own = parseHex(vars['rs-line'] ?? '');
+	const lines = own && contrastRatio(own, bg) >= LINE_CONTRAST ? { 'rs-line': vars['rs-line']!, 'rs-hairline': vars['rs-hairline']!, 'rs-border-subtle': vars['rs-line']! }
+		: { 'rs-line': toHex(line), 'rs-hairline': toHex(hairline), 'rs-border-subtle': toHex(line) };
 	return {
-		// A palette may choose its own chrome (Ragstone's deeper blue); lines are worked out for every palette.
-		'rs-chrome': parseHex(vars['rs-chrome'] ?? '') ? vars['rs-chrome']! : toHex(chrome), 'rs-line': toHex(line), 'rs-hairline': toHex(hairline), 'rs-border-subtle': toHex(line),
+		// A palette may choose its own chrome (Ragstone's deeper blue).
+		'rs-chrome': parseHex(vars['rs-chrome'] ?? '') ? vars['rs-chrome']! : toHex(chrome), ...lines,
 	};
 }
 

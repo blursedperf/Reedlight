@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Two High Contrast palettes.** *High Contrast Dark* is bright white on black, and *High Contrast Light* black on white, both with strong
+  lines and an azure blue accent. Choose them in Settings › Appearance, or type `palette` in the Jetty.
+
 ## v3.7.1
 
 - **No tooltip that only repeats a name.** Moving along the planks' tabs with the arrows no longer brings up a tooltip with the name
