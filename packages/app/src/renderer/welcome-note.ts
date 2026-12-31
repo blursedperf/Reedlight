@@ -43,7 +43,7 @@ export function welcomeNote(today: string): string {
 		"| `,` | Settings, to change there and then (`,palette`) |",
 		"| `?` | Every keyboard shortcut |",
 		"",
-		"With nothing typed, **← →** moves between its planks: Trove, Daily, Tasks, Flashcards, Properties and Layout. **⌘N** makes a new note anywhere.",
+		"With nothing typed, **← →** moves between its planks: Trove, Daily, Tasks, Flashcards, Properties, Outline and Layout. **⌘N** makes a new note anywhere.",
 		"",
 		"## Writing",
 		"",

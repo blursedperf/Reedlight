@@ -108,8 +108,8 @@ closes the Jetty.
 
 ## Planks
 
-The tabs down the left are planks. New **Generic** troves show **Trove**, **Daily**, **Tasks**, **Flashcards**, **Properties** and
-**Layout**. Use **Arrange planks** to show others.
+The tabs down the left are planks. New **Generic** troves show **Trove**, **Daily**, **Tasks**, **Flashcards**, **Properties**,
+**Outline** and **Layout**. Use **Arrange planks** to show others.
 
 Press **⌘2** to **⌘9** (**Alt+2** to **Alt+9** on Windows) anywhere in the app to open the Jetty at that plank: the number is its place in the
 row. **⌘1** is the search box, and **↓** from there is the first plank, Trove. The keyboard is then on the plank's tab, so the arrows go on from there. With the Jetty open, you can also press **↓** when the search box is empty (**←** and **→** when the plank tabs are along the top). Inside a plank, **↑ ↓** move
@@ -119,7 +119,7 @@ and **Enter** opens or runs the row.
 |---|---|
 | **Trove** | Pinned notes, recent notes, and all your files and folders. See [Troves](./troves#the-trove-plank). |
 | **Layout** | Ready-made and saved pane layouts. See [Panes](./panes). |
-| **Outline** | The note's headings. Enter goes to one; **⌥↑ ↓** moves a section; **⌥← →** changes its level. Hidden at first in Generic troves. |
+| **Outline** | The note's headings. Enter goes to one; **⌥↑ ↓** moves a section; **⌥← →** changes its level. To show or hide it, use Settings → Appearance → Jetty → **Outline plank**. |
 | **Tasks** | Every task in the trove, by due date (Tasks plugin, on in new troves). See [Tasks](./tasks). |
 | **Flashcards** | The focus timer and your flashcard decks (Pomodoro Flashcards plugin, on in new troves). See [Study](./study). |
 | **Properties** | Every property your notes use, with its values and the notes that have them (Database plugin, on in new troves). See [Databases](./database#the-properties-plank). |

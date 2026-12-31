@@ -106,6 +106,7 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 	});
 	const closed = app.on('settings-closed', () => { settings = null; });
 	const changed = app.on('config-changed', () => { settings = null; });
+	const arranged = app.jetty.on('changed', () => { settings = null; });
 	const openSetting = (st: ListedSetting) => { app.setting.open(); app.setting.search(st.name); };
 	/** How a setting is changed from its row. The Security page's are left to the page, where their warnings are. */
 	const editSetting = (st: ListedSetting): ResultEdit | undefined => {
@@ -423,6 +424,7 @@ export function registerCoreProviders(app: App, ui: Jetty): () => void {
 		app.offref(warm);
 		app.offref(closed);
 		app.offref(changed);
+		app.jetty.offref(arranged);
 		metadataCache.offref(tagsStale[0]!); metadataCache.offref(tagsStale[1]!); vault.offref(tagsStale[2]!);
 		for (const r of removers) r();
 	};

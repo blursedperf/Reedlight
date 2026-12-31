@@ -759,6 +759,12 @@ export abstract class PluginSettingTab extends SettingTab {
 	}
 }
 
+/** A setting that shows a plank of the Jetty as a tab, or hides it, in the trove that is open (as Arrange planks does). */
+export function plankSetting(app: App, containerEl: HTMLElement, id: string, name: string, desc: string): Setting {
+	return new Setting(containerEl).setName(name).setDesc(desc)
+		.addToggle((t) => t.setValue(!app.jetty.arrangement.hidden.includes(id)).onChange((shown) => { app.jetty.setPlankShown(id, shown); }));
+}
+
 /**
  * A settings page described as data (the declarative form, as Obsidian 1.13 has it): groups of settings, each with
  * a control bound to a settings key. Ragstone does not draw these itself: plugins also define `display()`, which is

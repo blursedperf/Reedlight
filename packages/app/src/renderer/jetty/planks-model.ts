@@ -159,14 +159,14 @@ export function genericPluginsFile(): string {
 }
 
 /**
- * The Generic layout: Trove (first, as in every layout), Daily, Tasks, Flashcards, Properties and Layout. The others are hidden,
- * not removed: "Arrange the Jetty's planks" shows them again.
+ * The Generic layout: Trove (first, as in every layout), Daily, Tasks, Flashcards, Properties, Outline and Layout. The others are
+ * hidden, not removed: "Arrange the Jetty's planks" shows them again, as does turning a citation plugin on.
  */
 export function genericPlanks(): PlanksConfig {
 	return {
 		planks: [],
-		order: ['core:trove', 'daily-planner:daily', 'tasks:tasks', 'pomodoro-flashcards:flashcards', 'database:properties', 'core:layout'],
-		hidden: ['core:authorities', 'core:outline', 'core:cite'],
+		order: ['core:trove', 'daily-planner:daily', 'tasks:tasks', 'pomodoro-flashcards:flashcards', 'database:properties', 'core:outline', 'core:layout'],
+		hidden: ['core:authorities', 'core:cite'],
 	};
 }
 

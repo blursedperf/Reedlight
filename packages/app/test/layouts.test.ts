@@ -11,10 +11,10 @@ const tmp = mkdtempSync(join(tmpdir(), 'ragstone-layout-'));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
 describe('trove layouts', () => {
-	it('Generic: Trove, Daily, Tasks, Flashcards, Properties and Layout, the rest hidden; it reads back as written', () => {
+	it('Generic: Trove, Daily, Tasks, Flashcards, Properties, Outline and Layout, the rest hidden; it reads back as written', () => {
 		const g = genericPlanks();
-		expect(g.order).toEqual(['core:trove', 'daily-planner:daily', 'tasks:tasks', 'pomodoro-flashcards:flashcards', 'database:properties', 'core:layout']);
-		expect(g.hidden.sort()).toEqual(['core:authorities', 'core:cite', 'core:outline']);
+		expect(g.order).toEqual(['core:trove', 'daily-planner:daily', 'tasks:tasks', 'pomodoro-flashcards:flashcards', 'database:properties', 'core:outline', 'core:layout']);
+		expect(g.hidden.sort()).toEqual(['core:authorities', 'core:cite']);
 		expect(parsePlanksConfig(JSON.stringify(g))).toEqual(g);
 	});
 	it('Generic: every built-in plugin is on but the citation ones', () => {

@@ -17,7 +17,7 @@ first time you open Ragstone, it asks you to choose one:
 - **Open a folder as a trove**: use a folder of Markdown notes you already have.
 - **Create a new trove**: make an empty folder. It starts with a *Welcome* note that shows how to use Ragstone. You also
   choose which planks (sections of the Jetty) it starts with:
-  - **Generic** *(default)*: Trove, Daily, Tasks, Flashcards, Properties and Layout. Every built-in plugin is on but the
+  - **Generic** *(default)*: Trove, Daily, Tasks, Flashcards, Properties, Outline and Layout. Every built-in plugin is on but the
     legal citation ones, AGLC4 and Bluebook.
   - **Legal**: Trove, Authorities, Outline, Cite and Layout, for law notes and legal citations.
 - **Try the example trove**: a set of sample study notes that uses every part of Ragstone. It is copied to
@@ -70,8 +70,8 @@ Start with one of these characters to search for one kind of thing:
 
 ### Planks
 
-The tabs down its left side are called **planks**. A new trove shows **Trove**, **Daily**, **Tasks**, **Flashcards**, **Properties** and
-**Layout**. You can show others, such as Outline or Cite, or make your own.
+The tabs down its left side are called **planks**. A new trove shows **Trove**, **Daily**, **Tasks**, **Flashcards**, **Properties**,
+**Outline** and **Layout**. You can show others, such as Cite, or make your own.
 
 Press **⌘1** (**Alt+1** on Windows) anywhere in the app to search, then **↓** for the first plank, Trove. **⌘2** to **⌘9** open the Jetty at the second plank, the third and so on. If the search box is empty, you can also press **←** and **→**. Use **↑ ↓** and
 **Enter** inside a plank, as you do in the results.
