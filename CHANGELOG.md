@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.7.1
 
 - **No tooltip that only repeats a name.** Moving along the planks' tabs with the arrows no longer brings up a tooltip with the name
   already on the tab. A tab with its icon alone, or with its name cut short, still has one, and so do buttons without words.
