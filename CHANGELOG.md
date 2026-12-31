@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.6.0
 
 - **Work through the Tasker from the keyboard.** **Space** now changes a task's state from any column: done, under way,
   cancelled, then to do again. The task stays put, with the keyboard on it, until you move to another. Before, a task left the
