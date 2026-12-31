@@ -4,6 +4,8 @@
  * things: anything without a citation to back it is marked unconfirmed, for the user to confirm or merge.
  */
 
+import { coveredBy } from './covered';
+
 export type AuthorityKind = 'case' | 'legislation' | 'secondary';
 export const JURISDICTIONS = ['Cth', 'NSW', 'Vic', 'Qld', 'WA', 'SA', 'Tas', 'ACT', 'NT'] as const;
 export type Jurisdiction = (typeof JURISDICTIONS)[number];
@@ -67,11 +69,10 @@ const SHORT = /\s*\((?:['‘]\*?([^'’*]{2,60})\*?['’])\)/y;
 
 /** Same text with code, comments and frontmatter blanked out (offsets kept), and footnote spans. */
 function prepare(text: string): { clean: string; footnotes: [number, number][] } {
-	let clean = text;
-	const blank = (from: number, to: number) => { clean = clean.slice(0, from) + clean.slice(from, to).replace(/[^\n]/g, ' ') + clean.slice(to); };
+	const blank = (s: string) => s.replace(/[^\n]/g, ' ');
 	const fm = /^---\n[\s\S]*?\n---(?:\n|$)/.exec(text);
-	if (fm) blank(0, fm[0].length);
-	for (const m of text.matchAll(/```[\s\S]*?```|`[^`\n]*`|%%[\s\S]*?%%|<!--[\s\S]*?-->/g)) blank(m.index, m.index + m[0].length);
+	let clean = text.replace(/```[\s\S]*?```|`[^`\n]*`|%%[\s\S]*?%%|<!--[\s\S]*?-->/g, blank);
+	if (fm) clean = blank(fm[0]) + clean.slice(fm[0].length);
 	// Emphasis markers would split names ("*Mabo* v Queensland"); blank them too.
 	clean = clean.replace(/[*_]/g, ' ');
 	const footnotes: [number, number][] = [];
@@ -87,7 +88,7 @@ export function normaliseName(name: string): string {
 /** Find the authorities in `text`, in order of first appearance. */
 export function findAuthorities(text: string, decisions: AuthorityDecisions = {}): Authority[] {
 	const { clean, footnotes } = prepare(text);
-	const inFn = (at: number) => footnotes.some(([a, b]) => at >= a && at < b);
+	const inFn = coveredBy(footnotes);
 	const byKey = new Map<string, Authority>();
 	const add = (kind: AuthorityKind, name: string, from: number, to: number, extra: Partial<Authority> = {}) => {
 		const key = `${kind}:${normaliseName(name)}`;

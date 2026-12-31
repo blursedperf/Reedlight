@@ -4,6 +4,8 @@
 
 - **No tooltip that only repeats a name.** Moving along the planks' tabs with the arrows no longer brings up a tooltip with the name
   already on the tab. A tab with its icon alone, or with its name cut short, still has one, and so do buttons without words.
+- **Typing in a very long note is quick again.** In a note of about 150,000 words with many footnotes and code spans, the AGLC4 and
+  Bluebook checks held up every letter for more than half a second. They now take a few hundredths of one, with the same results.
 
 ## v3.7.0
 

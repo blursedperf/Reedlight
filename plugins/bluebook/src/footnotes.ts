@@ -2,6 +2,7 @@
  * Footnote scanning, bottom tidying, sequential renumbering, and automatic `supra note X` /
  * `infra note X` cross-reference remapping.
  */
+import { coveredBy } from '@ragstone/api';
 
 export interface FootnoteRef {
 	label: string;
@@ -63,27 +64,21 @@ export function excludedRanges(doc: string): [number, number][] {
 
 	// %%comments%% and inline `code` outside already-excluded ranges
 	for (const re of [/%%[\s\S]*?%%/g, /`+[^`\n]+`+/g]) {
+		const before = coveredBy(ranges);
 		for (const m of doc.matchAll(re)) {
 			const s = m.index ?? 0;
 			const e = s + m[0].length;
-			if (!inRanges(s, ranges)) ranges.push([s, e]);
+			if (!before(s)) ranges.push([s, e]);
 		}
 	}
 	ranges.sort((a, b) => a[0] - b[0]);
 	return ranges;
 }
 
-export function inRanges(pos: number, ranges: [number, number][]): boolean {
-	for (const [a, b] of ranges) {
-		if (pos < a) return false;
-		if (pos >= a && pos < b) return true;
-	}
-	return false;
-}
-
 /** Scan all footnote definitions (`[^label]: ...`) and references (`[^label]` and `^[inline]`). */
 export function scanFootnotes(doc: string): ScannedFootnotes {
 	const skip = excludedRanges(doc);
+	const isExcluded = coveredBy(skip);
 	const bodyStart = skip.length > 0 && skip[0]![0] === 0 ? skip[0]![1] : 0;
 	const defs: FootnoteDef[] = [];
 	const defLineRanges: [number, number][] = [];
@@ -93,7 +88,7 @@ export function scanFootnotes(doc: string): ScannedFootnotes {
 	for (let i = 0; i < lines.length; i++) {
 		const line = lines[i]!;
 		const lineEnd = offset + line.length;
-		if (!inRanges(offset, skip)) {
+		if (!isExcluded(offset)) {
 			const dm = /^\[\^([^\]]+)\]:[ \t]*(.*)$/.exec(line);
 			if (dm) {
 				const label = dm[1]!;
@@ -125,18 +120,18 @@ export function scanFootnotes(doc: string): ScannedFootnotes {
 	}
 
 	const refs: FootnoteRef[] = [];
-	const combinedSkip = [...skip, ...defLineRanges].sort((a, b) => a[0] - b[0]);
+	const skipped = coveredBy([...skip, ...defLineRanges]);
 
 	// Standard [^label] references
 	for (const m of doc.matchAll(/\[\^([^\]]+)\](?!:)/g)) {
 		const from = m.index ?? 0;
-		if (inRanges(from, combinedSkip)) continue;
+		if (skipped(from)) continue;
 		refs.push({ label: m[1]!, from, to: from + m[0].length, inline: false });
 	}
 	// Inline ^[body] footnotes
 	for (const m of doc.matchAll(/\^\[([^\]]+)\]/g)) {
 		const from = m.index ?? 0;
-		if (inRanges(from, combinedSkip)) continue;
+		if (skipped(from)) continue;
 		refs.push({ label: `__inline_${from}`, from, to: from + m[0].length, inline: true, inlineBody: m[1]! });
 	}
 	refs.sort((a, b) => a.from - b.from);
