@@ -988,6 +988,30 @@ export async function jettyChecks(app: App, check: CheckFn): Promise<void> {
 			|| `fromResults=${fromResults} fromPlank=${fromPlank} next=${next} prev=${prev} appeared=${appeared} renamed=${renamed} question="${question}" danger=${danger} gone=${gone} keyboardBack=${keyboardBack}`;
 	});
 
+	await check('Jetty: Enter on All opens one menu, with the keyboard in it; opened again, it takes the place of the first', async () => {
+		ui()?.open();
+		const problems: string[] = [];
+		const btn = document.querySelector<HTMLElement>('.jetty-prefix')!;
+		const open = () => document.querySelectorAll('.menu').length;
+		btn.focus();
+		btn.click();
+		await sleep(50);
+		if (open() !== 1 || document.activeElement?.textContent?.trim() !== 'All') problems.push(`${open()} open, the keyboard on "${document.activeElement?.textContent}"`);
+		btn.focus();
+		btn.click();
+		btn.click();
+		await sleep(50);
+		if (open() !== 1) problems.push(`${open()} open after two more`);
+		// The keyboard left on the button: Enter goes into the menu, and does not reach the button.
+		btn.focus();
+		press('Enter');
+		if (open() !== 1 || !document.activeElement?.matches('.menu-item')) problems.push('Enter on the button did not go into the menu');
+		press('Escape');
+		if (open()) problems.push('Esc left a menu open');
+		ui()?.close(true);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('cheat sheet: "?" lists the Jetty keys, prefixes and every shortcut by section', async () => {
 		pressJettyKey();
 		await type('?');
