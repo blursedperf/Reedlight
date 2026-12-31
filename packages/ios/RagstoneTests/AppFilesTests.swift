@@ -503,8 +503,23 @@ final class ChannelsTests: XCTestCase {
 		XCTAssertEqual(shared?.text, "# Essay")
 		XCTAssertFalse(shared!.url.path.hasPrefix(folder.path), "the trove file itself was handed over")
 		XCTAssertFalse(FileManager.default.fileExists(atPath: shared!.url.path), "the copy stays after the sheet closed")
-		// Not Ragstone's own files, not a folder, nothing outside the trove.
-		for path in [".ragstone/planks.json", "Torts", "../../escape.md", "Missing.md"] {
+		// A folder goes as a zip.
+		try Data("# Duty".utf8).write(to: folder.appendingPathComponent("Torts/Duty.md"))
+		var head = Data()
+		let closed = expectation(description: "the folder was shared")
+		c.shareFile = { url, done in
+			shared = (url, "")
+			head = (try? Data(contentsOf: url).prefix(2)) ?? Data()
+			done()
+		}
+		c.answerLater("app:shareFile", ["Torts"]) { result = $0; closed.fulfill() }
+		wait(for: [closed], timeout: 10)
+		XCTAssertNoThrow(try result?.get())
+		XCTAssertEqual(shared?.url.lastPathComponent, "Torts.zip")
+		XCTAssertEqual(head, Data("PK".utf8))
+		XCTAssertFalse(FileManager.default.fileExists(atPath: shared!.url.path), "the zip stays after the sheet closed")
+		// Not Ragstone's own files, not the whole trove, nothing outside it.
+		for path in [".ragstone/planks.json", "", "../../escape.md", "Missing.md"] {
 			result = nil
 			c.answerLater("app:shareFile", [path]) { result = $0 }
 			XCTAssertThrowsError(try result?.get(), path)

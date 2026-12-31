@@ -26,6 +26,9 @@ them, including the maker of Ragstone.
   have not locked also uses stays readable, and Ragstone tells you which. Files you add to a locked note are locked from the start.
 - **Everything in a locked folder is encrypted**, attachments included, and so is anything you move into it. A file another app
   puts there is encrypted about half a minute after it is all there, or when you next unlock.
+- **Attachments go with their notes.** Move a note into a locked folder, or lock the folder it is in, and the attachments that only
+  its notes use move into that folder too. One that a note elsewhere uses stays where it is.
+- **Moving a note out of a locked folder does not decrypt it.** It and its attachments stay encrypted until you choose *Remove note lock*.
 - **To lock one attachment**, choose *Lock attachment* from its actions in Trove › Files. A note that is not locked can still show it
   while Ragstone is unlocked.
 - **To lock everything now**, press **⌘L** or click the lock in the status bar. Open locked notes are saved and closed, and
@@ -52,5 +55,5 @@ flashcards, tasks or outlines.
 - **Update Ragstone on all your devices** before you lock attachments. Versions before this one show them as damaged.
 - **Older copies**, such as those in backups or a sync service's history, are not encrypted if they were made before you
   locked the note or attachment.
-- **Exports** are not encrypted. Ragstone warns you before you export a locked note, and saves an export from a locked folder
+- **Exports** are not encrypted, and nor are the copies of attachments that go with them. Ragstone warns you before you export a locked note, and saves an export from a locked folder
   outside it.

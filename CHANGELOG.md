@@ -9,9 +9,17 @@
 - **Folders you have already locked:** their attachments are encrypted soon after you next unlock. For a note you locked by itself, lock its
   attachments from Trove › Files.
 - **A note moved into a locked folder is encrypted straight away.** It used to stay readable on disk until it was next changed.
+- **Attachments go with their notes.** Move a note into a locked folder, or lock a folder, and the attachments that only its notes use move
+  in too, with their links kept right. Move the note out and they come with it. Everything stays encrypted until you choose *Remove note lock*.
+- **Export as Markdown or HTML includes attachments.** A note with pictures, PDFs or recordings is exported as a folder with copies of them,
+  and links that work in other apps. You can leave out any you choose. From a locked note, the copies are not encrypted, and Ragstone says
+  so first. On iPhone and iPad, *Share…* sends the folder as a zip.
+- **Redact covers embedded notes too.** The text of a note embedded in the one you export is now in a Markdown export, and has comments
+  removed and names blacked out as well. An HTML export used to leave both in it.
+- **A link by name leads to your own file before an exported copy of it.**
 - **Exports from a locked folder are saved outside it**, as everything inside is encrypted and other apps could not open them.
 
-For plugins: `vault.read`, `readBinary` and `getResourcePath` open locked attachments while the trove is unlocked, and `app.isEncrypted(file)`
+For plugins: `app.fileManager.renameFile` takes a note's attachments with it into and out of locked folders. `vault.read`, `readBinary` and `getResourcePath` open locked attachments while the trove is unlocked, and `app.isEncrypted(file)`
 and `app.isLocked(file)` answer for them too. `app.lock.readableFolder(path)` says where to put a file that other apps should open.
 
 ## v3.9.0

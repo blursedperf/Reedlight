@@ -7,21 +7,35 @@
 import type { App } from '../app';
 import { Events } from '../events';
 import { TFile, TFolder, type TAbstractFile } from '../files';
-import { isImage } from '../attachments';
+import { attachmentFolder, isAttachment } from '../attachments';
 import { isMedia } from '../media';
+import { normalizePath } from '../util';
+import { type Companion, type MovedNote, companions } from './companions';
 import { type LockFile, type TroveKey, PBKDF2_ITERATIONS, changePassphrase, createLock, isSealed, open, recover, seal, unlockWithPassphrase } from './crypto';
-
-/** Attachments a note's lock covers with it: not databases, which show other notes. */
-const ATTACHED = /\.(pdf|vtt|docx?|xlsx?|pptx?|odt|ods|odp|rtf|txt|csv|zip|eml|msg|heic|tiff?)$/i;
-const isAttachment = (f: TFile): boolean => isImage(f.name) || isMedia(f.name) || ATTACHED.test(f.name);
 
 /** What locking a note or a folder did besides its notes. */
 export interface LockResult {
 	/** Attachments locked with it. */
 	attachments: number;
+	/** Those of them that moved into the locked folder. */
+	moved: number;
 	/** Attachments left readable, because a note that is not locked uses them too. */
 	shared: TFile[];
 }
+
+/** What went with notes that moved into or out of a locked folder. */
+export interface Brought {
+	/** The attachments moved with them. */
+	moved: TFile[];
+	/** Attachments that could not be moved: still locked if they were to be. */
+	failed: TFile[];
+	shared: TFile[];
+	/** Whether they went into a locked folder. */
+	into: boolean;
+}
+
+/** Attachments to move, worked out before their notes move. */
+export interface ToBring { files: { file: TFile; with: Companion }[]; shared: TFile[]; into: boolean }
 
 /** Thrown when a locked note is read or written while the trove is locked. Never names the note. */
 export class LockedError extends Error {
@@ -204,7 +218,9 @@ export class LockService extends Events implements VaultCrypt {
 		if (!this.key || !this.isEncrypted(path) || this.sealed.has(path)) return;
 		void this.queue(async () => {
 			const f = this.app.vault.getFileByPath(path);
-			if (f && !this.sealed.has(path)) await this.lockOnDisk(f);
+			if (!f || this.sealed.has(path)) return;
+			await this.lockOnDisk(f);
+			if (f.extension === 'md') await this.lockAttachmentsOf([f]);
 		}).catch(() => { console.error('Could not lock a file moved into a locked folder'); this.lookSoon(); });
 	}
 
@@ -261,11 +277,16 @@ export class LockService extends Events implements VaultCrypt {
 			}
 			if (found) await this.save();
 			let again = false;
+			const notes: TFile[] = [];
 			for (const f of unknown) {
 				if (!this.key) return;
 				if (this.sealed.has(f.path) || !this.isEncrypted(f.path) || vault.getFileByPath(f.path) !== f) continue;
-				try { if (!(await this.lockOnDisk(f, true))) again = true; } catch { again = true; console.error('Could not lock a file in a locked folder'); }
+				try {
+					if (!(await this.lockOnDisk(f, true))) again = true;
+					else if (f.extension === 'md') notes.push(f);
+				} catch { again = true; console.error('Could not lock a file in a locked folder'); }
 			}
+			if (notes.length) await this.lockAttachmentsOf(notes);
 			if (again) this.lookSoon();
 		});
 	}
@@ -372,7 +393,7 @@ export class LockService extends Events implements VaultCrypt {
 		for (const n of notes) {
 			for (const to of Object.keys(metadataCache.resolvedLinks[n.path] ?? {})) {
 				const f = vault.getFileByPath(to);
-				if (!f || !isAttachment(f)) continue;
+				if (!f || !isAttachment(f.name)) continue;
 				out.add(f);
 				const captions = isMedia(f.name) ? vault.getFileByPath(f.path.replace(/[^.]+$/, 'vtt')) : null;
 				if (captions) out.add(captions);
@@ -381,14 +402,14 @@ export class LockService extends Events implements VaultCrypt {
 		return [...out];
 	}
 
-	/** Lock the attachments of `notes` (locked by now) that no readable note uses. */
+	/** Lock the attachments of `notes` (locked by now) that no readable note uses, where they are. Runs in the queue. */
 	private async lockAttachmentsOf(notes: TFile[]): Promise<LockResult> {
 		const users = this.users();
-		const result: LockResult = { attachments: 0, shared: [] };
+		const result: LockResult = { attachments: 0, moved: 0, shared: [] };
 		for (const f of this.attachmentsOf(notes)) {
 			if (this.isEncrypted(f.path)) continue;
 			if ((users.get(f.path) ?? []).some((n) => !this.isEncrypted(n))) { result.shared.push(f); continue; }
-			await this.lockAttachment(f);
+			await this.lockListed(f);
 			result.attachments++;
 		}
 		return result;
@@ -405,9 +426,8 @@ export class LockService extends Events implements VaultCrypt {
 	/** Encrypt a note on disk, and the attachments only locked notes use. */
 	async lockNote(file: TFile): Promise<LockResult> {
 		this.requireKey();
-		if (file.extension !== 'md') return { attachments: 0, shared: [] };
-		await this.queue(() => this.lockOnDisk(file));
-		return this.lockAttachmentsOf([file]);
+		if (file.extension !== 'md') return { attachments: 0, moved: 0, shared: [] };
+		return this.queue(async () => { await this.lockOnDisk(file); return this.lockAttachmentsOf([file]); });
 	}
 
 	/** Decrypt a note on disk for good (not inside a locked folder: remove the folder's lock instead), and its attachments. */
@@ -448,11 +468,15 @@ export class LockService extends Events implements VaultCrypt {
 	/** Encrypt an attachment on disk. */
 	async lockAttachment(file: TFile): Promise<void> {
 		this.requireKey();
+		await this.queue(() => this.lockListed(file));
+	}
+
+	private async lockListed(file: TFile): Promise<void> {
 		const listed = this.isEncrypted(file.path);
 		// Listed first: stopped half-way, it is locked at the next unlock.
 		if (!listed) { this.attachments.add(file.path); await this.save(); }
 		try {
-			await this.queue(() => this.lockOnDisk(file));
+			await this.lockOnDisk(file);
 		} catch (e) {
 			if (!listed) { this.attachments.delete(file.path); await this.save(); }
 			throw e;
@@ -477,7 +501,92 @@ export class LockService extends Events implements VaultCrypt {
 		return folder.children.flatMap((c) => (c instanceof TFolder ? this.filesIn(c) : c instanceof TFile ? [c] : []));
 	}
 
-	/** Lock a folder: every note and attachment in it now, and new ones; and attachments elsewhere that only its notes use. */
+	// --- attachments that go with their notes ------------------------------------------------------------
+
+	/** The outermost locked folder `path` is in. */
+	private lockedFolder(path: string): string | null {
+		return (this.lockFile?.folders ?? []).filter((f) => path.startsWith(`${f}/`)).sort((a, b) => a.length - b.length)[0] ?? null;
+	}
+
+	/** Moving `file` to `to` takes notes into or out of a locked folder: where each goes. */
+	private notesMoving(file: TAbstractFile, to: string): MovedNote[] {
+		const notes = file instanceof TFolder ? this.filesIn(file) : file instanceof TFile ? [file] : [];
+		return notes.filter((n) => n.extension === 'md').flatMap((n) => {
+			const was = this.lockedFolder(n.path);
+			// Its locked folder moves with it.
+			if (was !== null && (was === file.path || was.startsWith(`${file.path}/`))) return [];
+			const dest = to + n.path.slice(file.path.length);
+			const now = this.lockedFolder(dest);
+			return was === now ? [] : [{ from: n.path, to: dest, was, now }];
+		});
+	}
+
+	private toBring(notes: MovedNote[]): ToBring {
+		const { vault, metadataCache } = this.app;
+		const { move, shared } = companions(notes, {
+			links: metadataCache.resolvedLinks,
+			isAttachment,
+			lockedFolder: (p) => this.lockedFolder(p),
+			isEncrypted: (p) => this.isEncrypted(p),
+		});
+		const files = (paths: string[]) => paths.map((p) => vault.getFileByPath(p)).filter((f) => f !== null);
+		return {
+			files: move.flatMap((c) => files([c.path]).map((file) => ({ file, with: c }))),
+			shared: files(shared),
+			into: notes.some((n) => n.now !== null),
+		};
+	}
+
+	/**
+	 * The attachments to bring when `file` moves to `to`, asked before it moves, while its links still lead to them.
+	 * Asks to unlock first if a locked folder is entered or left: which attachments are a note's is known only then.
+	 */
+	async beforeBring(file: TAbstractFile, to: string): Promise<ToBring> {
+		const dest = normalizePath(to);
+		let notes = this.notesMoving(file, dest);
+		if (notes.length && !this.key) {
+			if (!(await this.requestUnlock())) throw new LockedError('Unlock to move notes into or out of a locked folder.');
+			await this.app.learnt;
+			notes = this.notesMoving(file, dest);
+		}
+		const bring = this.toBring(notes);
+		// What is in the folder that moves goes with it.
+		const inside = (f: TFile) => f === file || f.path.startsWith(`${file.path}/`);
+		return { ...bring, files: bring.files.filter((b) => !inside(b.file)), shared: bring.shared.filter((f) => !inside(f)) };
+	}
+
+	/** Move the attachments of `b` to where their notes are now. They stay encrypted, or are encrypted as they arrive. */
+	async bring(b: ToBring): Promise<Brought> {
+		const { vault } = this.app;
+		const out: Brought = { moved: [], failed: [], shared: b.shared, into: b.into };
+		for (const { file, with: c } of b.files) {
+			let folder = attachmentFolder(this.app, c.note);
+			if (c.now !== null && folder !== c.now && !folder.startsWith(`${c.now}/`)) folder = `${c.now}/attachments`;
+			// A recording's captions are found by its name, so they keep the same one.
+			const captions = isMedia(file.name) ? vault.getFileByPath(file.path.replace(/[^.]+$/, 'vtt')) : null;
+			const at = (f: TFile, n: number) => normalizePath(`${folder ? `${folder}/` : ''}${f.basename}${n ? ` ${n}` : ''}.${f.extension}`);
+			const group = captions ? [file, captions] : [file];
+			let n = 0;
+			while (group.some((f) => { const there = vault.getAbstractFileByPath(at(f, n)); return there && there !== f; })) n++;
+			for (const f of group) {
+				try { await vault.rename(f, at(f, n)); if (!out.moved.includes(f)) out.moved.push(f); } catch { out.failed.push(f); }
+			}
+		}
+		return out;
+	}
+
+	/**
+	 * Copy an attachment to `to` (a free path) readable, for an export. Copied as it is on disk, then decrypted
+	 * there by the host, so any size works.
+	 */
+	async copyReadable(file: TFile, to: string): Promise<TFile> {
+		if (this.isEncrypted(file.path)) this.requireKey();
+		const copy = await this.app.vault.copy(file, to);
+		if (this.isEncrypted(copy.path)) await this.removeAttachmentLock(copy);
+		return copy;
+	}
+
+	/** Lock a folder: every note and attachment in it now, and new ones; attachments elsewhere that only its notes use move into it. */
 	async lockFolder(folder: TFolder): Promise<LockResult> {
 		this.requireKey();
 		const lf = this.lockFile!;
@@ -485,20 +594,23 @@ export class LockService extends Events implements VaultCrypt {
 		const files = this.filesIn(folder);
 		for (const f of files) this.attachments.delete(f.path);
 		await this.save();
-		const result: LockResult = { attachments: 0, shared: [] };
+		const result: LockResult = { attachments: 0, moved: 0, shared: [] };
 		const failed: string[] = [];
 		for (const f of files) {
 			if (f.pending || this.sealed.has(f.path)) continue;
 			// One that cannot be locked now does not stop the rest.
 			try { await this.queue(() => this.lockOnDisk(f)); if (f.extension !== 'md') result.attachments++; } catch { failed.push(f.name); }
 		}
-		const others = await this.lockAttachmentsOf(files.filter((f) => f.extension === 'md'));
+		// Locked where they are first, then moved in.
+		const notes = files.filter((f) => f.extension === 'md');
+		const others = await this.queue(() => this.lockAttachmentsOf(notes));
+		const brought = await this.app.fileManager.bringAttachments({ ...this.toBring(notes.map((n) => ({ from: n.path, to: n.path, was: null, now: this.lockedFolder(n.path) }))), shared: [] });
 		this.app.trigger('attachment-lock', null);
 		if (failed.length) {
 			this.lookSoon();
 			throw new Error(`These could not be locked yet, and can still be read by other apps: ${failed.join(', ')}. Ragstone will try again while it is unlocked.`);
 		}
-		return { attachments: result.attachments + others.attachments, shared: others.shared };
+		return { attachments: result.attachments + others.attachments, moved: brought.moved.length, shared: others.shared };
 	}
 
 	/** Remove a folder's lock: what it holds is decrypted (unless another locked folder holds it). */

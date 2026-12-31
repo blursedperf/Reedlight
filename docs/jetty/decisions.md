@@ -154,7 +154,8 @@ Where the plan (`docs/jetty/PLAN.md`) meets the real codebase, and what was deci
     words "Stash" and "Topic" live in one place (`STASH_LABELS`) for clients and matters later.
 45. **Export** (Trove plank) writes Markdown or HTML to `Exports/` in the trove after a dialog that says
     exactly what will be written, with options to drop comments and properties and to black out listed names
-    or phrases (█). Nothing leaves the computer.
+    or phrases (█). Nothing leaves the computer. Since 2027-01-01 a note with attachments is exported as a folder,
+    `Exports/<note>/`, with readable copies of them and links that work outside Ragstone; each can be left out.
 46. **Plank items have actions**: → or Mod+. on a row opens its actions in the Jetty (Esc or ← returns);
     planks can show a list of results ("Notes citing …", "Links to …") the same way. Note actions everywhere
     include the plugins' `file-menu` items, read through a new `Menu.listItems()`.

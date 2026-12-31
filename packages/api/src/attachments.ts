@@ -10,6 +10,14 @@ export function isImage(name: string): boolean {
 	return IMAGE_EXTENSIONS.has(name.slice(name.lastIndexOf('.') + 1).toLowerCase());
 }
 
+/** Files that go with a note that uses them, besides pictures and recordings: not databases, which show other notes. */
+const ATTACHED = /\.(pdf|vtt|docx?|xlsx?|pptx?|odt|ods|odp|rtf|txt|csv|zip|eml|msg|heic|tiff?)$/i;
+
+/** Whether a file is an attachment of the notes that link to it: locked, moved and exported with them. */
+export function isAttachment(name: string): boolean {
+	return isImage(name) || isMedia(name) || ATTACHED.test(name);
+}
+
 /**
  * The folder for attachments of the note at `sourcePath`, from the setting "Folder for attachments":
  * a path from the trove root ("attachments"), "./" for the note's own folder, or "./name" for a

@@ -4,7 +4,7 @@
  * bar, the Security settings page, and auto-locking after idle time and when the computer sleeps or its
  * screen locks. The keys and the encryption are in @ragstone/api (lock/service.ts). See docs/jetty/locking.md.
  */
-import { type App, type LockResult, Menu, Modal, Notice, Setting, SettingTab, Platform, TFile, TFolder, setIcon, setTooltip } from '@ragstone/api';
+import { type App, type Brought, type LockResult, Menu, Modal, Notice, Setting, SettingTab, Platform, TFile, TFolder, setIcon, setTooltip } from '@ragstone/api';
 
 const MIN_PASSPHRASE = 10;
 
@@ -233,13 +233,22 @@ export function registerLocking(app: App): void {
 	const fileArg = (args: Record<string, unknown>) => (args.file instanceof TFile ? args.file : app.workspace.getActiveFile());
 	const folderArg = (args: Record<string, unknown>) => (args.folder instanceof TFolder ? args.folder : null);
 	const report = (e: unknown) => new Notice(e instanceof Error ? e.message : String(e));
+	const names = (files: TFile[]) => files.slice(0, 3).map((f) => `“${f.name}”`).join(', ') + (files.length > 3 ? ` and ${files.length - 3} more` : '');
+	const counted = (n: number) => `${n} ${n === 1 ? 'attachment' : 'attachments'}`;
 	/** What was locked, and what could not be because notes that are not locked use it. */
 	const tell = (what: string, r: LockResult) => {
-		const with_ = r.attachments ? `, with ${r.attachments} ${r.attachments === 1 ? 'attachment' : 'attachments'}` : '';
-		const some = r.shared.slice(0, 3).map((f) => `“${f.name}”`).join(', ') + (r.shared.length > 3 ? ` and ${r.shared.length - 3} more` : '');
-		const left = r.shared.length ? ` Not locked, as other notes use ${r.shared.length === 1 ? 'it' : 'them'} too: ${some}.` : '';
+		const with_ = r.attachments ? `, with ${counted(r.attachments)}${r.moved ? ` (${r.moved} moved into it)` : ''}` : '';
+		const left = r.shared.length ? ` Not locked, as other notes use ${r.shared.length === 1 ? 'it' : 'them'} too: ${names(r.shared)}.` : '';
 		new Notice(`${what}${with_}: encrypted on disk.${left}`, left ? 10_000 : undefined);
 	};
+	// A note moved into or out of a locked folder: what went with it, and what did not.
+	lock.on('brought', (b: Brought) => {
+		const parts: string[] = [];
+		if (b.moved.length) parts.push(b.into ? `${counted(b.moved.length)} moved into the locked folder too.` : `${counted(b.moved.length)} came out too. Everything is still encrypted: use “Remove note lock” to change that.`);
+		if (b.shared.length) parts.push(`Not moved or locked, as other notes use ${b.shared.length === 1 ? 'it' : 'them'} too: ${names(b.shared)}.`);
+		if (b.failed.length) parts.push(`Could not be moved: ${names(b.failed)}.`);
+		new Notice(parts.join(' '), 10_000);
+	});
 	/** Locking needs setting up, and unlocking, first: ask for whatever is missing, then go on. */
 	const ready = async (): Promise<boolean> => {
 		if (!lock.isSetUp) { new SetUpLockModal(app).open(); return false; }
@@ -292,7 +301,7 @@ export function registerLocking(app: App): void {
 		id: 'app:lock-folder', name: 'Lock folder', icon: 'folder-lock',
 		when: (ctx) => { const f = folderArg(ctx.args); return !!f && !f.isRoot() && !lock.isFolderLocked(f); },
 		confirm: (ctx) => {
-			return `Lock “${folderArg(ctx.args)?.name}”? Everything in it, attachments and new notes included, is encrypted on disk, so other apps cannot open it.`;
+			return `Lock “${folderArg(ctx.args)?.name}”? Everything in it, attachments and new notes included, is encrypted on disk, so other apps cannot open it. Attachments that only its notes use move into it.`;
 		},
 		confirmAction: 'Lock folder',
 		run: async (ctx) => {

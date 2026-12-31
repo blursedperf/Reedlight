@@ -195,27 +195,57 @@ final class Channels {
 
 	/**
 	 * app:shareFile(path): the share sheet, with a copy of the trove file (read under coordination), so the app
-	 * it goes to needs no access to the trove. The copy is removed when the sheet closes.
+	 * it goes to needs no access to the trove. A folder (an export with its attachments) goes as a zip, which Mail and
+	 * Messages take. The copy is removed when the sheet closes.
 	 */
 	private func shareLater(_ args: [Any], _ reply: @escaping (Result<Any, Error>) -> Void) {
 		guard let fs = troves.fs else { reply(.failure(BridgeError("No trove is open"))); return }
 		guard let shareFile else { reply(.failure(BridgeError("Sharing is not available"))); return }
 		do {
 			let url = try fs.resolve(args.first)
-			guard let path = args.first as? String, !path.split(separator: "/").contains(where: { $0.hasPrefix(".") }) else { throw BridgeError("That file cannot be shared") }
-			guard !TroveFS.isFolder(url.path) else { throw BridgeError("A folder cannot be shared") }
-			let data = try fs.readBinary(path)
+			guard let path = args.first as? String, !path.isEmpty, !path.split(separator: "/").contains(where: { $0.hasPrefix(".") }) else { throw BridgeError("That file cannot be shared") }
 			let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Share-\(UUID().uuidString)", isDirectory: true)
 			try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-			let copy = folder.appendingPathComponent(url.lastPathComponent)
-			try data.write(to: copy, options: .atomic)
-			shareFile(copy) {
-				try? FileManager.default.removeItem(at: folder)
-				reply(.success(NSNull()))
+			let share = { (copy: URL) in
+				shareFile(copy) {
+					try? FileManager.default.removeItem(at: folder)
+					reply(.success(NSNull()))
+				}
 			}
+			if TroveFS.isFolder(url.path) {
+				let copy = folder.appendingPathComponent("\(url.lastPathComponent).zip")
+				DispatchQueue.global(qos: .userInitiated).async {
+					let made = Result { try Self.zip(url, to: copy) }
+					DispatchQueue.main.async {
+						switch made {
+						case .success: share(copy)
+						case .failure(let error):
+							try? FileManager.default.removeItem(at: folder)
+							reply(.failure(error))
+						}
+					}
+				}
+				return
+			}
+			let copy = folder.appendingPathComponent(url.lastPathComponent)
+			do { try fs.readBinary(path).write(to: copy, options: .atomic) } catch {
+				try? FileManager.default.removeItem(at: folder)
+				throw error
+			}
+			share(copy)
 		} catch {
 			reply(.failure(error))
 		}
+	}
+
+	/** A zip of `folder` at `copy`, made by the system as it does for an upload. */
+	static func zip(_ folder: URL, to copy: URL) throws {
+		var refused: NSError?
+		var failed: Error?
+		NSFileCoordinator().coordinate(readingItemAt: folder, options: .forUploading, error: &refused) { made in
+			do { try FileManager.default.copyItem(at: made, to: copy) } catch { failed = error }
+		}
+		if let error = refused ?? failed { throw error }
 	}
 
 	#if DEBUG

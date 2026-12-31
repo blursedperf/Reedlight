@@ -4,7 +4,7 @@ import { TFile, TFolder, type TAbstractFile } from './files';
 import type { App } from './app';
 import { attachmentFolder, availablePath, safeFileName } from './attachments';
 import { errorSummary, normalizePath } from './util';
-import { LockedError } from './lock/service';
+import { type Brought, LockedError, type ToBring } from './lock/service';
 import { type LinkEdit, applyLinkEdits, rewriteLink } from './link-rewrite';
 
 export interface Loc { line: number; col: number; offset: number; }
@@ -372,13 +372,15 @@ export class MetadataCache extends Events {
 			if (f) return f;
 		}
 		// Anywhere in the trove: the file with that name (and trailing folders, if given) and the shortest path.
+		// An exported copy only when there is no other.
+		const exported = (f: TFile) => f.path.startsWith('Exports/');
 		const name = target.toLowerCase();
 		const last = name.slice(name.lastIndexOf('/') + 1);
 		let best: TFile | null = null;
 		for (const f of this.filesNamed(last)) {
 			const p = f.path.toLowerCase();
 			const matches = p === name || p === `${name}.md` || p.endsWith(`/${name}`) || p.endsWith(`/${name}.md`);
-			if (matches && (!best || f.path.length < best.path.length)) best = f;
+			if (matches && (!best || (exported(f) === exported(best) ? f.path.length < best.path.length : exported(best)))) best = f;
 		}
 		return best;
 	}
@@ -539,6 +541,9 @@ export function updateFrontMatter(text: string, fn: (frontmatter: Record<string,
 	return `---\n${out}${out.endsWith('\n') ? '' : '\n'}---\n${body}`;
 }
 
+/** A link to a file that is about to move. */
+interface Ref { source: TFile; oldSource: string; target: TFile; oldPath: string; link: ReferenceCache }
+
 export class FileManager {
 	constructor(private app: App) {}
 
@@ -575,26 +580,30 @@ export class FileManager {
 		}
 	}
 
-	async renameFile(file: TAbstractFile, newPath: string): Promise<void> {
-		const update = this.app.vault.getConfig('alwaysUpdateLinks') !== false;
-		// Before the move, while they still resolve: every link to the file (or to a file in the folder),
-		// of any kind (a note, a recording, a picture), with its old path and the note it is in.
-		const refs: { source: TFile; oldSource: string; target: TFile; oldPath: string; link: ReferenceCache }[] = [];
-		if (update) {
-			const targets = file instanceof TFile ? [file] : file instanceof TFolder ? filesIn(file) : [];
-			for (const target of targets) {
-				for (const [sourcePath, links] of this.app.metadataCache.getBacklinksForFile(target)) {
-					const source = this.app.vault.getFileByPath(sourcePath);
-					if (source) for (const link of links) refs.push({ source, oldSource: sourcePath, target, oldPath: target.path, link });
-				}
+	/** Every link to `targets`, of any kind (a note, a recording, a picture), with where it and its note are now. */
+	private refsTo(targets: TFile[]): Ref[] {
+		const refs: Ref[] = [];
+		for (const target of targets) {
+			for (const [sourcePath, links] of this.app.metadataCache.getBacklinksForFile(target)) {
+				const source = this.app.vault.getFileByPath(sourcePath);
+				if (source) for (const link of links) refs.push({ source, oldSource: sourcePath, target, oldPath: target.path, link });
 			}
 		}
-		await this.app.vault.rename(file, newPath);
-		if (refs.length === 0) return;
+		return refs;
+	}
+
+	/** Write each link again to lead to where its target is now. */
+	private async rewriteRefs(refs: Ref[]): Promise<void> {
 		const bySource = new Map<TFile, LinkEdit[]>();
 		for (const r of refs) {
 			// A link in a note that moved with the folder is written from the note's new place.
-			const insert = rewriteLink(r.link.original, r.oldPath, r.target.path, r.source.path, r.oldSource);
+			const write = (full: boolean) => rewriteLink(r.link.original, r.oldPath, r.target.path, r.source.path, r.oldSource, full);
+			let insert = write(false);
+			if (r.target.path !== r.oldPath && r.target.extension !== 'md') {
+				const link = [...parseMetadata(insert).embeds ?? [], ...parseMetadata(insert).links ?? []][0]?.link;
+				const dest = link === undefined ? null : this.app.metadataCache.getFirstLinkpathDest(parseLinktext(link).path, r.source.path);
+				if (dest && dest !== r.target) insert = write(true);
+			}
 			if (insert === r.link.original) continue;
 			const edits = bySource.get(r.source) ?? [];
 			edits.push({ from: r.link.position.start.offset, to: r.link.position.end.offset, original: r.link.original, insert });
@@ -608,6 +617,27 @@ export class FileManager {
 			if (editor) editor.replaceWhole(next);
 			else await this.app.vault.modify(f, next);
 		}
+	}
+
+	/** Move or rename a file or folder, and the links to it. Into or out of a locked folder, a note's attachments go with it. */
+	async renameFile(file: TAbstractFile, newPath: string): Promise<void> {
+		const update = this.app.vault.getConfig('alwaysUpdateLinks') !== false;
+		const bring = await this.app.lock.beforeBring(file, newPath);
+		// Before the move, while they still resolve: every link to the file (or to a file in the folder).
+		const targets = !update ? [] : file instanceof TFile ? [file] : file instanceof TFolder ? filesIn(file) : [];
+		const refs = this.refsTo([...targets, ...bring.files.map((b) => b.file)]);
+		await this.app.vault.rename(file, newPath);
+		const brought = await this.app.lock.bring(bring);
+		await this.rewriteRefs(refs);
+		if (brought.moved.length || brought.failed.length || brought.shared.length) this.app.lock.trigger('brought', brought);
+	}
+
+	/** Move attachments to their notes' locked folder, with the links to them. */
+	async bringAttachments(bring: ToBring): Promise<Brought> {
+		const refs = this.refsTo(bring.files.map((b) => b.file));
+		const brought = await this.app.lock.bring(bring);
+		await this.rewriteRefs(refs);
+		return brought;
 	}
 
 	generateMarkdownLink(file: TFile, sourcePath: string, subpath = '', alias = ''): string {

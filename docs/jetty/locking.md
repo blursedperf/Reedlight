@@ -74,6 +74,19 @@ Asked for by the owner on 2027-01-01. Pictures, PDFs, recordings and every other
   (`lockStrays`).
 - **Locking the trove** closes their tabs, puts a drawing of a lock in place of their pictures in other notes, and stops their players.
 - **Exports** go in the nearest folder that is not locked (`readableFolder`), as another app must be able to open them.
+  *Export as Markdown or HTML* copies the note's attachments beside it, decrypted (`copyReadable`); the window lists them and says so.
+
+### Attachments go with their notes
+
+Agreed with the owner on 2027-01-01. The rules are in `lock/companions.ts`; `FileManager.renameFile` applies them.
+
+- **Into a locked folder**, by moving a note there or locking a folder round it: attachments that only notes in that folder use move
+  into it, to the folder the attachment setting names if that is inside, or else its `attachments/`. The links to them are rewritten.
+- **One that a note elsewhere uses stays where it is**, and readable if any of those notes is; the notice names it.
+- **Out of one**: attachments no note left there uses come out too. The note and its attachments **stay encrypted** until its lock is
+  removed: dragging a note must not decrypt it.
+- Entering or leaving a locked folder asks to unlock first, as a note's links are known only then.
+- A note that arrives otherwise (`vault.rename` from a plugin, another app) has its attachments locked where they are, not moved.
 
 ## Not covered
 
