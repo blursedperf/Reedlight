@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.9.0
 
 - **The Outline plank is a setting, and new troves show it.** Settings › Appearance › Jetty › *Outline plank* shows or hides the plank with
   your note's headings, for the trove you are in. New Generic troves start with it, between Properties and Layout. Troves you already have

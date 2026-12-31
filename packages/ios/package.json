@@ -1,6 +1,6 @@
 {
   "name": "@ragstone/ios",
-  "version": "3.8.0",
+  "version": "3.9.0",
   "private": true,
   "type": "module",
   "description": "Ragstone for iPhone: the web side of the native shell (docs/mobile/PLAN.md).",
