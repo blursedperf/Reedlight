@@ -101,7 +101,7 @@ const KEYBOARD = /:focus(?:-visible)?\b(?!-)|\.(?:jetty-option|suggestion-item|a
 /** Selector fragments let off, with why. */
 const KEYBOARD_ALLOW = [
 	['.cm-content :focus::selection', "selected words in a table's cell, not where the keyboard is"],
-	['.aglc-hist-row.is-selected', "the version shown, whether or not the list has the keyboard; Phase 4 gives it the app's chosen look"],
+	['.aglc-hist-row.is-selected', "the version shown is chosen, whether or not the list has the keyboard (keyboard.css marks it when it does)"],
 ];
 for (const file of new Set([...FILES, ...PLUGIN_STYLES])) {
 	if (file.endsWith('/keyboard.css')) continue;

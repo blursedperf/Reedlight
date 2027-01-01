@@ -18,7 +18,7 @@ The plan and audit for one app-wide framework. A session picking this up reads t
   - [x] One function derives every accent colour, for palettes and a chosen accent alike. Second accents go. Palette tests.
 - [x] **2. Structure apart from style.** `style-focus.css`, `style-air.css`; `styles.css` goes. `shots-diff.mjs` compares two folders; captures match.
 - [x] **3. The keyboard marker.** Faults 1 to 10 below; no `!important` left in `keyboard.css`; regions; the window losing focus.
-- [ ] **4. Plugins.** All seven on the same marker and tokens; their own state rules gone.
+- [x] **4. Plugins.** All seven on the same marker and tokens; their own state rules gone.
 - [ ] **5. Finesse the two styles.** *Stop: before and after captures for the owner, before the commit.*
 - [ ] **6. Enforce and document.** Lints, tests, docs, website, example trove, the theme starter, changelog.
 
@@ -241,7 +241,7 @@ One attribute on one element, `data-keyboard-region`, kept by `keyboard-lead.ts`
 
 - [x] `css-lint`: outside `keyboard.css`, no rule on `:focus`, `:focus-visible` or the keyboard's row sets outline, box-shadow, border or background (today: outline and shadow, on `:focus` only). Outside the style files, no `style-focus` or `style-air`. Exceptions in one short list, with reasons.
 - [x] Unit: both styles set the same tokens; one accent in each palette, hues within 8°; marker 3:1 on every surface, in every palette, and with pale yellow `#fff3a0`, near-black `#111111` and mid grey `#808080` chosen.
-- [x] Smoke (`smoke/marker.ts`; the plugins' own views join it in Phase 4): the sweep above, made permanent, with focus emulated: one marker, the standard ring, not clipped or covered, the right region. Both styles, light and dark. To keep the run short, one of each kind in each place.
+- [x] Smoke (`smoke/marker.ts`, the plugins' pages too): the sweep above, made permanent, with focus emulated: one marker, the standard ring, not clipped or covered, the right region. Both styles, light and dark. To keep the run short, one of each kind in each place.
 - [x] `npm run looks` (`look-states-*`): a sheet of each kind in each of the five states, in both styles.
 - [x] `shots-diff.mjs`: compare two folders.
 

@@ -10,6 +10,10 @@
 - **The part of the window you are in** has a thin accent line on its edge: a pane, the Jetty, a sidebar, a dialog, the top or bottom bar.
 - **With another app in front**, the ring stays where it was, and is fainter.
 - **The line of a note the cursor is on** has a light grey tint.
+- **The Daily Planner's calendars** show the chosen day with a light tint in Day, Week and Month alike. Today has an accent bar under it, or its
+  number filled.
+- **In a narrow pane**, a toolbar scrolls to show the whole of the button the keyboard is on, and the Flashcards drop-downs no longer run under
+  the buttons beside them.
 - **If you click something and then use the keyboard**, its ring appears at the first key.
 - **Pointing and pressing**: what you point at has a grey tint, never the accent, and what you press is a step darker. Buttons no longer shrink.
 - **The Daily Planner keeps what you are typing** when it is drawn again, as when a note changes on another device: the words, the cursor and

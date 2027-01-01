@@ -58,6 +58,9 @@ of stop and measures the ring; the CSS lint keeps every other stylesheet off `:f
 **The part of the window with the keyboard** has a thin accent line on its own edge (`data-keyboard-region`, kept by `keyboard-lead.ts`); a pane's is
 over its shown tab. `.mod-active` is another thing: the pane that commands act on.
 
+**Chosen** is a quiet wash with a hairline (`--rs-selected`, `--rs-selected-ring`), or a bar: in the planner's calendars too, where today is marked in the accent
+(a bar, or its number filled). **Where something dragged would go** is a dashed line, never a solid ring.
+
 **Pressed** is a step darker than pointed at, and nothing shrinks. **Pointing** never uses the accent.
 
 In both, pointing is a grey tint (`--rs-hover`); with the mouse on another row the keyboard's keeps its ring without the tint
