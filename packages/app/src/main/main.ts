@@ -964,6 +964,11 @@ function createWindow(t: Trove, instead?: BrowserWindow) {
 		}
 	});
 	if (SMOKE && t === smokeTrove) {
+		// A window never shown has no keyboard focus: pretended, so the keyboard's ring shows and can be measured.
+		if (LOOKS) {
+			w.webContents.debugger.attach();
+			void w.webContents.debugger.sendCommand('Emulation.setFocusEmulationEnabled', { enabled: true });
+		}
 		w.webContents.setFrameRate(30);
 		w.webContents.on('paint', (_e, _dirty, image) => {
 			if (image.isEmpty()) return;

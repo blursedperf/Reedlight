@@ -79,7 +79,6 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 .metadata-header { border-radius: var(--radius-s); }
 .metadata-header:hover { background: var(--rs-hover); }
 .metadata-toggle:hover { color: var(--text-normal); background: transparent; }
-.metadata-toggle:focus-visible { background: transparent; box-shadow: none; outline: none; }
 .metadata-toggle:focus-visible .metadata-toggle-icon { color: var(--rs-blue-text); }
 .metadata-toggle-icon { display: flex; flex-shrink: 0; color: var(--text-faint); }
 .metadata-toggle-icon .svg-icon { width: 12px; height: 12px; }
@@ -139,9 +138,7 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 }
 .markdown-rendered .metadata-property-type { display: inline-flex; align-items: center; justify-content: center; }
 .metadata-property-type .svg-icon { width: 12px; height: 12px; }
-.cm-properties .metadata-property-type:hover, .cm-properties .metadata-property-type:focus-visible { color: var(--rs-blue-text); background: rgba(var(--rs-blue-rgb), 0.12); }
-/* Reached with ← from the name: the same ring as a name or value, on the icon alone. */
-.cm-properties .metadata-property-type:focus-visible { outline: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--table-accent) 70%, transparent); }
+.cm-properties .metadata-property-type:hover { color: var(--rs-blue-text); background: rgba(var(--rs-blue-rgb), 0.12); }
 /* ▾ after a text or list field: the values this property has in other notes. */
 .cm-properties .metadata-property-dropdown {
 	flex-shrink: 0; width: 18px; height: 18px; min-width: 18px; min-height: 18px; padding: 0; border-radius: var(--radius-s);
@@ -153,19 +150,6 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 .cm-properties .metadata-property-key input { color: var(--text-muted); font-weight: var(--font-medium); text-overflow: ellipsis; field-sizing: content; min-width: 3ch; }
 .cm-properties .metadata-property:hover > .metadata-property-key input,
 .cm-properties .metadata-property-key input:focus { color: var(--rs-blue-text); }
-/* Editing: no ring or border, only the row being edited tinted, the way a table's row is on hover, and the caret. */
-.cm-properties input:not([type="checkbox"]):focus { box-shadow: none; background: transparent; outline: none; }
-.cm-properties .metadata-property:has(input:focus) { background: color-mix(in srgb, var(--table-accent) 9%, transparent); }
-/* Moving through the properties from the keyboard (↑ ↓ ← →): what is reached (the heading, a name, a value or
-   "+ Add property") has one look, edge to edge across its part of the box: an accent ring and tint. Enter edits a
-   name or value, folds the properties at the heading, and adds one at the +. */
-.cm-properties :is(.metadata-property-key, .metadata-property-value):focus,
-.metadata-container .metadata-header:has(.metadata-toggle:focus-visible),
-.metadata-container :is(.metadata-more-button, .metadata-add-button):focus-visible {
-	outline: none; border-radius: var(--radius-s);
-	background: color-mix(in srgb, var(--table-accent) 16%, transparent);
-	box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--table-accent) 70%, transparent);
-}
 .cm-properties .metadata-property-key:focus input,
 .metadata-container .metadata-toggle:focus-visible,
 .metadata-container :is(.metadata-more-button, .metadata-add-button):focus-visible { color: var(--rs-blue-text); }
@@ -196,11 +180,8 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 .cm-properties .metadata-kind-icon .svg-icon { width: 12px; height: 12px; }
 .cm-properties .metadata-kind:hover { background: var(--rs-hover); color: var(--text-normal); }
 .cm-properties .metadata-kind[aria-checked="true"] { color: var(--rs-blue-text); }
-.cm-editor .cm-properties .metadata-kind[aria-checked="true"]:focus-visible, .cm-editor .cm-properties .metadata-kind[aria-checked="true"]:focus {
-	background: var(--rs-selected); box-shadow: var(--rs-selected-ring); outline: none;
-}
 /* A note without properties: a quiet "+ Add property" under the title, reached with ↓ from the title or ↑ from the
-   first line (properties-editor.ts). Pointed at or focused, it takes the app's hover and selected look. */
+   first line (properties-editor.ts). Pointed at, it takes the app's hover look. */
 .cm-add-property-wrap { padding: 0 0 var(--space-2); }
 .cm-add-property {
 	display: inline-flex; align-items: center; gap: var(--space-1); height: auto; min-height: 0;
@@ -211,9 +192,6 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 .cm-add-property-icon { display: flex; }
 .cm-add-property-icon .svg-icon { width: 14px; height: 14px; }
 .cm-add-property:hover { background: var(--rs-hover); color: var(--text-muted); }
-.cm-editor .cm-add-property:focus-visible {
-	background: var(--rs-selected); box-shadow: var(--rs-selected-ring); color: var(--rs-blue-text); outline: none;
-}
 /* The heading's </> shows while the box is pointed at or being edited (always on touch screens). */
 .cm-properties .metadata-header-actions { opacity: 0; }
 .cm-properties:is(:hover, :focus-within) .metadata-header-actions, .is-touch .cm-properties .metadata-header-actions { opacity: 1; }

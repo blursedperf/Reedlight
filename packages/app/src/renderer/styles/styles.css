@@ -1,46 +1,14 @@
 /* ---------------------------------------------------------------------------------------- styles
-   Settings › Appearance › Style: the shape of tabs, controls and highlights, in whatever palette's colours. Most of Focus
-   is the rest of the stylesheet; Air's differences, and the highlights of both, are here. Colours are tokens only. */
+   Settings › Appearance › Style: the shape of tabs and controls, in whatever palette's colours. Focus is the rest of the
+   stylesheet; Air's differences are here. Where the keyboard is looks the same in both (keyboard.css). Colours are tokens only. */
 body.style-air { --control-tint: 55%; }
 
 /* On a bar with colours of its own, text that takes no colour itself. */
 :where(body.has-bars) :is(.jetty-handle, .workspace-tab-header-container, .workspace-leaf-spine, .status-bar),
 :where(body.has-surface-bars) :is(.jetty-head, .jetty-tabs, .jetty-pinned-head, .jetty-sidebar-rail, .vertical-tab-sidebar) { color: var(--text-normal); }
 
-/* ------------------------------------------------------------------------------ the keyboard's row
-   Where Enter acts, in every list. Focus fills it with the accent; what is in it is drawn in the text colour for the
-   accent. Air tints it, with a bar at its left. (keyboard-lead.ts marks body: .mouse-leads while the mouse is on another
-   row, .keys-lead from a key until the mouse moves.) */
-body.style-focus:not(.mouse-leads) :is(.jetty-option.is-selected, .jetty-item:not(.jetty-chip):focus-visible, .suggestion-item.is-selected, .menu-item:focus, .new-tab-item:focus, .aglc-hist-row.is-selected) {
-	background: var(--interactive-accent) padding-box; box-shadow: none; color: var(--rs-on-accent);
-	--text-normal: var(--rs-on-accent); --text-muted: var(--rs-on-accent); --text-faint: var(--rs-on-accent);
-	--text-accent: var(--rs-on-accent); --text-error: var(--rs-on-accent); --text-warning: var(--rs-on-accent); --text-success: var(--rs-on-accent);
-	--rs-text-muted: var(--rs-on-accent); --rs-text-faint: var(--rs-on-accent); --rs-border-strong: var(--rs-on-accent);
-	--rs-blue-text: var(--rs-on-accent); --rs-red-text: var(--rs-on-accent); --rs-orange-text: var(--rs-on-accent); --rs-yellow-text: var(--rs-on-accent);
-	--rs-green-text: var(--rs-on-accent); --rs-teal-text: var(--rs-on-accent); --rs-cyan-text: var(--rs-on-accent); --rs-violet-text: var(--rs-on-accent); --rs-magenta-text: var(--rs-on-accent);
-	--rs-line: color-mix(in srgb, var(--rs-on-accent) 60%, transparent);
-	--rs-base1: color-mix(in srgb, var(--rs-on-accent) 16%, transparent); --rs-base2: color-mix(in srgb, var(--rs-on-accent) 22%, transparent);
-}
-body.style-air:not(.mouse-leads) :is(.jetty-option.is-selected, .jetty-item:not(.jetty-chip):focus-visible, .suggestion-item.is-selected, .menu-item:focus, .new-tab-item:focus, .aglc-hist-row.is-selected) {
-	background: var(--rs-blue-wash-strong) padding-box; box-shadow: inset 4px 0 0 var(--interactive-accent);
-	-webkit-text-stroke: 0.3px;
-}
-/* The mouse is on another row: the keyboard's keeps its place, as a thin outline. */
-body.mouse-leads :is(.jetty-option.is-selected, .jetty-item:not(.jetty-chip):focus-visible, .suggestion-item.is-selected, .menu-item:focus, .new-tab-item:focus, .aglc-hist-row.is-selected) {
-	background: transparent padding-box; box-shadow: inset 0 0 0 var(--border-width) var(--rs-line);
-}
-/* A menu's rows, pointed at, as every other list's. */
-.menu-item.menu-item:hover:not(:focus) { background: var(--rs-hover) padding-box; box-shadow: none; }
-/* Using the keys: the mouse, lying still, points at nothing. */
-body.keys-lead :is(.jetty-option:hover:not(.is-selected), .jetty-item:not(.jetty-chip):hover:not(:focus-visible), .suggestion-item:hover:not(.is-selected), .menu-item.menu-item:hover:not(:focus), .new-tab-item:hover:not(:focus), .aglc-hist-row:hover:not(.is-selected)) { background: transparent padding-box; }
-body.keys-lead :is(.jetty-option:hover:not(.is-selected), .jetty-item:hover:not(:focus-visible)) > .jetty-more-hint { display: none; }
-
-/* -------------------------------------------------------------------------------------- controls */
-/* One focus ring for them all: the line in the accent, twice as thick. A filled button's stands a little off it. */
-:where(body.style-focus, body.style-air) button:not(.clickable-icon, .mod-cta):focus-visible { border-color: var(--rs-blue); box-shadow: 0 0 0 1px var(--rs-blue); outline: none; }
-:where(body.style-focus, body.style-air) :is(button.mod-cta, .modal .clickable-icon):focus-visible { outline: 2px solid var(--rs-blue); outline-offset: 1px; }
-
-/* Air: tinted, with a touch of a line round it; a field's line is firmer along its foot. The High Contrast palettes keep
+/* -------------------------------------------------------------------------------------- controls
+   Air: tinted, with a touch of a line round it; a field's line is firmer along its foot. The High Contrast palettes keep
    their full outlines. (Each rule no stronger than an element's name, so a control drawn flat stays flat.) */
 body.style-air { --control-line-strength: 42%; --radius-l: 8px; }
 body.style-air:is(.theme-light[data-palette-light="contrast-light"], .theme-dark[data-palette-dark="contrast-dark"]) { --control-line-strength: 100%; }

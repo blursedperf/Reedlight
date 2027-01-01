@@ -97,13 +97,13 @@ export async function runShots(app: App): Promise<void> {
 		await shot('01-aglc-tooltip-dark');
 	});
 	await until(() => !document.querySelector('.aglc-tooltip'), 1500);
-	for (const p of ['reeds-night', 'crisp-dark', 'one', 'dracula', 'tokyo-night', 'gruvbox', 'retro-terminal', 'cyberpunk']) {
+	for (const p of ['reeds-night', 'nord-dark', 'solarized-dark', 'dracula', 'tokyo-night', 'gruvbox', 'retro-terminal', 'cyberpunk']) {
 		await app.setConfig('darkPalette', p);
 		await shot(`02-palette-${p}`);
 	}
 	await app.setConfig('darkPalette', 'focus-dark');
 	await app.setConfig('theme', 'light');
-	for (const p of ['reeds-day', 'crisp-light', 'solarized-light', 'nord-light', 'gruvbox-light']) {
+	for (const p of ['plain-light', 'solarized-light', 'nord-light', 'gruvbox-light']) {
 		await app.setConfig('lightPalette', p);
 		await shot(`03-palette-${p}`);
 	}

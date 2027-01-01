@@ -565,20 +565,25 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 					if (lost.length) problems.push(`in view ${m.toUpperCase()} the arrows cannot reach: ${lost.slice(0, 5).join(', ')}`);
 				}
 				await key('d', root);
-				// Its text fields: the note's background, set in as every field is, no accent or ring when typed in.
+				// Its text fields: the note's background, as every field's (keyboard.css draws its ring).
 				const field = scope.querySelector<HTMLInputElement>('.dp-input-grow');
 				if (field) {
 					const probe = root.createDiv();
 					probe.style.background = 'var(--rs-bg)';
 					const page = getComputedStyle(probe).backgroundColor;
-					probe.style.color = 'var(--rs-blue)';
-					const accent = getComputedStyle(probe).color;
 					probe.remove();
-					const atRest = getComputedStyle(field).boxShadow;
 					field.focus();
 					const fs = getComputedStyle(field);
 					if (fs.backgroundColor !== page) problems.push(`a text field is ${fs.backgroundColor}, not the page's ${page}`);
-					if (fs.boxShadow !== atRest || fs.borderTopColor === accent) problems.push(`a text field typed in is highlighted (${fs.borderTopColor}, ${fs.boxShadow})`);
+					// Drawn again while typed in (a daily note changed): the words, the cursor and the keyboard stay.
+					field.value = 'Half typed';
+					field.setSelectionRange(4, 4);
+					(workspace.getLeavesOfType('daily-planner-view')[0]!.view as unknown as { refresh(): void }).refresh();
+					const now = at() as HTMLInputElement | null;
+					if (field.isConnected || now?.getAttribute('aria-label') !== field.getAttribute('aria-label') || now.value !== 'Half typed' || now.selectionStart !== 4) {
+						problems.push(`drawn again, the field typed in became ${now?.className} “${now?.value ?? ''}”`);
+					}
+					if (now?.matches('input')) now.value = '';
 				}
 				root.focus();
 				await key('ArrowDown', root);

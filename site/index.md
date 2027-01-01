@@ -53,7 +53,7 @@ const shot = (name) => withBase(`/screenshots/${name}.png`);
 <div><h3>Tables and boards</h3><p>A database lists your notes by their properties, as a table or a board. Editing it changes the notes.</p></div>
 <div><h3>Flashcards</h3><p>Write <code>Question :: Answer</code> in any note, then review with spaced repetition. A focus timer is included.</p></div>
 <div><h3>Panes and tabs</h3><p>Split the window to see several notes at once, or lay your tabs side by side.</p></div>
-<div><h3>Themes</h3><p>Twenty-five colour palettes, light and dark. Choose your own accent colour and fonts.</p></div>
+<div><h3>Themes</h3><p>Nineteen colour palettes, light and dark. Choose your own accent colour and fonts.</p></div>
 <div><h3>Outline search</h3><p>Each result shows the heading above it and the points under it.</p></div>
 </div>
 </div></div>

@@ -163,7 +163,7 @@ workflow publishes it to GitHub Pages on every release tag, so its download link
 
 ## Themes
 
-Settings → Appearance has 16 palettes (from DoomEsque), an accent colour, fonts, density and the icon
+Settings → Appearance has 19 palettes (some from DoomEsque), an accent colour, fonts, density and the icon
 set (Phosphor by default). Themes and CSS snippets are files in `<trove>/.ragstone/`; see
 [docs/theming.md](docs/theming.md) and the [Appearance guide](https://blursedperf.github.io/ragstone/guide/appearance). Design notes: [icon sets](docs/design/icons.md),
 [polish plan](docs/design/polish-plan.md).

@@ -2,7 +2,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; overflow: hidden; }
 /* No WebKit tap highlight (iOS): it laid a translucent box over whatever was tapped, washing out a drop-down's or
-   button's text. Controls show a press and a focus ring of their own. */
+   button's text. Controls show a press of their own; keyboard.css draws the ring. */
 html { -webkit-tap-highlight-color: transparent; }
 body {
 	font-family: var(--font-interface);
@@ -24,13 +24,6 @@ body.is-resizing * { pointer-events: none; }
 ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--rs-border-strong) 72%, transparent); }
 ::-webkit-scrollbar-thumb:active { background-color: var(--rs-blue); }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
-
-/* One focus ring for everything that can take keyboard focus. */
-:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
-/* On an accent button the ring is its text's colour, inside its edge; round a link, a little clear of the words. */
-button.mod-cta:focus-visible { outline-color: currentColor; outline-offset: -4px; }
-a:focus-visible { outline-offset: 2px; border-radius: 1px; }
-.cm-editor:focus-visible, .cm-scroller:focus-visible, .cm-content:focus-visible { outline: none; }
 
 .svg-icon { width: var(--icon-size, var(--icon-lg)); height: var(--icon-size, var(--icon-lg)); stroke-width: var(--icon-stroke); flex-shrink: 0; }
 /* A filled set's shapes take a thin outline of their own colour, unless the chosen weight is already heavy. */
@@ -121,7 +114,6 @@ input[type="text"], input[type="search"], input[type="number"], input[type="pass
 }
 /* Set in a little: somewhere to type. (:where, so a field drawn flat only has to say box-shadow: none.) */
 :where(input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="date"], input[type="time"], input:not([type]), textarea) { box-shadow: var(--rs-shadow-sunken); }
-input:not([type="checkbox"], [type="radio"], [type="range"]):focus, textarea:focus, select:focus { border-color: var(--rs-blue); box-shadow: 0 0 0 1px var(--rs-blue); outline: none; }
 textarea { height: auto; padding: var(--space-2); resize: vertical; min-height: 60px; font-family: var(--font-monospace); line-height: 1.5; }
 /* Radio buttons in the accent colour (the system's blue otherwise), whatever the palette. */
 input[type="radio"] { accent-color: var(--rs-blue); }
@@ -142,7 +134,6 @@ input[type="checkbox"]:checked::before {
 	content: ''; box-sizing: border-box; width: 34%; height: 62%; margin-top: -12%;
 	border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
-input[type="checkbox"]:focus-visible { outline: 2px solid rgba(var(--rs-blue-rgb), 0.55); outline-offset: 1px; }
 input[type="checkbox"]:disabled { opacity: 0.5; cursor: default; }
 /* Dropdowns draw their own arrow, in the theme's colour, with room from the right edge (the system's sat against it). */
 select {
@@ -167,7 +158,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .color-picker { position: relative; display: inline-flex; box-sizing: border-box; width: 44px; height: var(--control-h); padding: 2px; border: var(--border-width) solid var(--rs-line); border-radius: var(--radius-s); background: var(--rs-chrome); cursor: var(--cursor); }
 .color-picker-swatch { flex: 1; border-radius: 2px; }
 .color-picker-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: inherit; }
-.color-picker:has(.color-picker-input:focus-visible) { outline: 2px solid rgba(var(--rs-blue-rgb), 0.55); outline-offset: 1px; }
 .color-picker.is-disabled { opacity: 0.5; cursor: default; }
 
 .clickable-icon {
