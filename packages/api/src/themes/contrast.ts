@@ -3,7 +3,7 @@
  * minimum it must meet (more than WCAG's 4.5:1 for most, 10:1 for a note's text, and 5:1 for the accent, which is also
  * the keyboard's ring). When a palette — built in,
  * from a plugin, or with a custom accent — falls short, the text colour is moved toward black or white
- * until it passes. Keep this list in step with the app's stylesheet (packages/app/src/renderer/styles) when a new pairing is added.
+ * until it passes, its hue kept. Keep this list in step with the app's stylesheet (packages/app/src/renderer/styles) when a new pairing is added.
  */
 
 /** [text token, surface token, minimum ratio, where it is used]. */
@@ -77,15 +77,76 @@ export function resolveToken(vars: Record<string, string>, token: string): strin
 	return v ?? null;
 }
 
-/** `fg` moved toward black or white (whichever the surface contrasts with) until it meets `min`. */
+/** A colour as OKLCH: lightness (0 to 1), chroma, and hue in degrees. Equal hues look alike at any lightness, as HSL's do not. */
+export function toOklch(c: RGB): [number, number, number] {
+	const [r, g, b] = c.map((v) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }) as RGB;
+	const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+	const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+	const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+	const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+	const bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+	return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, Math.hypot(a, bb), (Math.atan2(bb, a) * 180 / Math.PI + 360) % 360];
+}
+
+/** An OKLCH colour, with only as much of its chroma as a screen can show at that lightness. */
+export function fromOklch([L, chroma, hue]: [number, number, number]): RGB {
+	const at = (c: number): RGB => {
+		const [a, b] = [c * Math.cos(hue * Math.PI / 180), c * Math.sin(hue * Math.PI / 180)];
+		const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+		const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+		const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+		return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+	};
+	const shown = (c: RGB) => c.every((v) => v >= -0.0005 && v <= 1.0005);
+	let [low, high] = [0, chroma];
+	if (!shown(at(chroma))) for (let i = 0; i < 20; i++) { const mid = (low + high) / 2; if (shown(at(mid))) low = mid; else high = mid; }
+	else low = chroma;
+	return at(low).map((v) => {
+		const x = Math.max(0, Math.min(1, v));
+		return Math.round(255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055));
+	}) as RGB;
+}
+
+/** `fg` made darker or lighter (whichever the surface contrasts with) until it meets `min`, its hue kept. */
 export function meetContrast(fg: RGB, bg: RGB, min: number): RGB {
 	if (contrastRatio(fg, bg) >= min) return fg;
-	const target: RGB = luminance(bg) > 0.18 ? [0, 0, 0] : [255, 255, 255];
-	for (let t = 0.05; t <= 1.0001; t += 0.05) {
-		const c = fg.map((v, i) => v + (target[i]! - v) * t) as RGB;
-		if (contrastRatio(c, bg) >= min) return c;
+	const dark = luminance(bg) > 0.18;
+	const [L, c, h] = toOklch(fg);
+	for (let l = L; dark ? l > 0 : l < 1; l += dark ? -0.005 : 0.005) {
+		const at = fromOklch([l, c, h]);
+		if (contrastRatio(at, bg) >= min) return at;
 	}
-	return target;
+	return dark ? [0, 0, 0] : [255, 255, 255];
+}
+
+/** What the accent must meet as a bar, an icon or a line on the page and on popups: WCAG's 3:1 for UI. */
+export const ACCENT_CONTRAST = 3;
+/** All text in a palette with `strong` set (High Contrast): WCAG AAA. */
+export const STRONG_CONTRAST = 7;
+
+/**
+ * Everything drawn in the accent, from one colour (a palette's `rs-accent`, or the one chosen in Settings) and the surfaces it
+ * is on: the accent itself, the accent as text (also the keyboard's ring), a fill and the text on it, and the bottom bar's
+ * badge. Only its lightness changes, so it is always the same hue. Worked out for each set of surfaces: the page, the
+ * bars, the Jetty.
+ */
+export function accentColours(vars: Record<string, string>, strong = false): Record<string, string> {
+	const chosen = parseHex(vars['rs-accent'] ?? '');
+	const on = (token: string) => parseHex(resolveToken(vars, token) ?? '');
+	const page = on('rs-bg');
+	if (!chosen || !page) return {};
+	const least = (min: number) => (strong ? Math.max(min, STRONG_CONTRAST) : min);
+	const text = CONTRAST_PAIRS.filter(([t]) => t === 'rs-accent-text').reduce((c, [, s, min]) => meetContrast(c, on(s) ?? page, least(min)), chosen);
+	// As it is where it stands out; otherwise as its text, as a colour moved only to the minimum is a dull one.
+	const accent = ['rs-bg', 'rs-bg-alt'].every((s) => contrastRatio(chosen, on(s) ?? page) >= ACCENT_CONTRAST) ? chosen : text;
+	// White on a deep fill where the page is light, near-black on a bright one where it is dark: clear of the page either way.
+	const words: RGB = luminance(page) > 0.18 ? [255, 255, 255] : [11, 16, 24];
+	const fill = meetContrast(accent, words, least(4.5));
+	return {
+		'rs-accent': toHex(accent), 'rs-accent-rgb': accent.join(', '), 'rs-accent-text': toHex(text),
+		'rs-accent-fill': toHex(fill), 'rs-on-accent': toHex(words),
+		'rs-modeline-bar': toHex(accent), 'rs-modeline-badge-bg': toHex(fill), 'rs-modeline-badge-fg': toHex(words),
+	};
 }
 
 /**
@@ -155,10 +216,9 @@ export function surfaceVars(vars: Record<string, string>): Record<string, string
 	};
 }
 
-/** A palette's tokens as the app applies them: its shared surfaces, then nudged where a pairing falls short. */
-export function finishPalette(vars: Record<string, string>): Record<string, string> {
+/** A palette's tokens as the app applies them: its shared surfaces, its accent's colours on them, then nudged where a pairing falls short. */
+export function finishPalette(vars: Record<string, string>, strong = false): Record<string, string> {
 	const v = { ...vars, ...surfaceVars(vars) };
-	// Every palette has a fill for primary buttons and chosen chips: its accent, unless it brings one of its own.
-	if (!v['rs-accent-fill'] && v['rs-accent']) v['rs-accent-fill'] = v['rs-accent'];
+	Object.assign(v, accentColours(v, strong));
 	return { ...v, ...contrastFixes(v) };
 }

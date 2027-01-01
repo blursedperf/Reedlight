@@ -40,7 +40,7 @@ body.theme-dark {
 	--rs-bg-alt: #0a0c0f;      /* the Jetty, dialogs and menus */
 	--rs-accent: #7aa2f7;      /* accent */
 	--rs-accent-rgb: 122, 162, 247;
-	--rs-accent-text: #7aa2f7; /* accent as text: keep 4.5:1 against --rs-bg */
+	--rs-accent-text: #7aa2f7; /* accent as text, and the keyboard's ring: keep 4.5:1 against --rs-bg */
 }
 ```
 
@@ -56,7 +56,7 @@ body.theme-dark {
 | Spacing and sizes | `--space-1` … `--space-8`, `--text-xs` … `--text-lg`, `--header-band`, `--subheader-band`, `--row-h`, `--control-h`, `--status-h`, `--icon-sm` … `--icon-lg`, `--control-width` (see `packages/app/src/renderer/styles/tokens.css`) |
 
 The bars (top bar, tab bars, bottom bar, the Jetty's head, Settings' page list) take `--rs-chrome`. Focus Light and Focus Dark
-give theirs colours of their own (`Palette.bars`); while a CSS theme is chosen those are left out, so the theme's show.
+give theirs surfaces and text of their own (`Palette.bars`), with the same accent; while a CSS theme is chosen those are left out, so the theme's show.
 
 The full list for each built-in palette is in `packages/api/src/themes/palettes.ts`. The standard
 variables plugins use (`--background-primary`, `--text-muted`, `--interactive-accent`, `--color-red` …)
@@ -69,9 +69,17 @@ Body classes a theme can target: `theme-dark` / `theme-light`, `style-focus` / `
 ## Contrast
 
 Whatever the palette or accent, Ragstone checks every pairing of text colour and surface the interface uses
-(listed in `packages/api/src/themes/contrast.ts`) against WCAG AA: 7:1 for note text, 4.5:1 for other
-text. A colour that falls short is moved toward black or white until it passes; palettes that already
+(listed in `packages/api/src/themes/contrast.ts`) against WCAG AA: 10:1 for note text, 4.5:1 or more for other
+text. A colour that falls short is made darker or lighter, its hue kept, until it passes; palettes that already
 pass are used exactly as designed. CSS themes and snippets are loaded after this and are not adjusted.
+
+**One accent.** A palette writes `rs-accent` and no other accent colour. The accent as text, the fill of a button and the words on it,
+the badge and every tint are worked out from it by `accentColours`, for the page, the bars and the Jetty apart, and the same way
+from the accent chosen in Settings. In the interface colour is the accent or a status (red, orange, yellow, green); headings,
+code and callouts in a note keep colours of their own.
+
+A CSS theme is not worked out like this: one that changes `--rs-accent` should set `--rs-accent-rgb`, `--rs-accent-text` and
+`--rs-accent-fill` too. (Up to 3.11.0 they had other names: `docs/names.md`.)
 
 ## What a theme cannot do
 
@@ -84,7 +92,7 @@ file says why in Settings instead of failing silently. Fonts must be installed o
 ```ts
 // Add a palette while the plugin is on.
 // `about` is the line shown under it in Settings.
-this.registerPalette({ id: 'my-dark', name: 'My Dark', mode: 'dark', about: 'After my favourite editor.', vars: { 'rs-bg': '#101010', /* … */ } });
+this.registerPalette({ id: 'my-dark', name: 'My Dark', mode: 'dark', about: 'After my favourite editor.', vars: { 'rs-bg': '#101010', 'rs-fg': '#f0f0f0', 'rs-accent': '#7aa2f7', /* … */ } });
 
 // React to appearance changes.
 this.registerEvent(this.app.customCss.on('css-change', () => this.redraw()));

@@ -144,6 +144,7 @@
 .ragstone-player-captions.is-active { color: var(--rs-accent-text); }
 .ragstone-player:fullscreen { max-width: none; border-radius: 0; background: #000; }
 .ragstone-player:fullscreen .media-embed { flex: 1; max-height: none; object-fit: contain; }
+/* Dark whatever the palette; the accent is made readable on it (PLAYER_BAR in themes/manager.ts). */
 .ragstone-player:fullscreen .ragstone-player-bar {
 	color-scheme: dark;
 	background: #10161c;
@@ -151,8 +152,6 @@
 	color: #eef7f8;
 	--text-normal: #eef7f8;
 	--text-muted: #b7d0d6;
-	--rs-accent: #2dd4bf;
-	--rs-accent-text: #2dd4bf;
 	--rs-border-subtle: #273440;
 	--rs-bg-alt: #10161c;
 }

@@ -54,8 +54,9 @@ open has a hairline or a bar. No other stylesheet draws one (`scripts/css-lint.m
 everything and checks it. `--focus-line` is `--rs-accent-text`, which `CONTRAST_PAIRS` holds to 5:1 on the page, popups, chrome and buttons.
 
 In both, pointing is a grey tint (`--rs-hover`); with the mouse on another row the keyboard's keeps its ring without the tint
-(`keyboard-lead.ts`). Air keeps its outlines with the High Contrast palettes. **A palette's bars** (`Palette.bars`,
-Focus Light and Dark) set every token again on the bars, and the page's own on the shown tab, which opens onto the page;
+(`keyboard-lead.ts`). Air keeps its outlines with the High Contrast palettes. **One accent**: a palette writes `rs-accent`, and `accentColours`
+(`contrast.ts`) works out the rest on each set of surfaces, moving its lightness alone (OKLCH). **A palette's bars** (`Palette.bars`,
+Focus Light and Dark) set surfaces and text again on the bars, and the page's own on the shown tab, which opens onto the page;
 `npm run looks` captures every palette in both styles and lists words too faint, words off centre and controls with no
 edge: run it after changing a palette or a control. `BARS` and `SURFACE_BARS` in `themes/manager.ts` list them, and a unit test keeps `tokens.css` in step.
 

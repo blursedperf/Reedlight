@@ -4,7 +4,7 @@ import { Events, type EventRef } from '../events';
 import { getActiveIconPack, setIconPack } from '../icons';
 import { Notice } from '../ui';
 import { BUILTIN_PALETTES, type Palette } from './palettes';
-import { finishPalette, meetContrast, parseHex, resolveToken, toHex } from './contrast';
+import { accentColours, finishPalette, parseHex } from './contrast';
 
 export type { Palette };
 
@@ -22,47 +22,6 @@ export function cssProblems(css: string): string[] {
 	return [...new Set(problems)];
 }
 
-function hexToRgb(hex: string): [number, number, number] | null {
-	const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
-	if (!m) return null;
-	let h = m[1]!;
-	if (h.length === 3) h = h.split('').map((c) => c + c).join('');
-	return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
-}
-
-function rgbToHsl([r, g, b]: [number, number, number]): [number, number, number] {
-	const [rr, gg, bb] = [r / 255, g / 255, b / 255];
-	const max = Math.max(rr, gg, bb);
-	const min = Math.min(rr, gg, bb);
-	const l = (max + min) / 2;
-	if (max === min) return [0, 0, l * 100];
-	const d = max - min;
-	const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-	const h = max === rr ? (gg - bb) / d + (gg < bb ? 6 : 0) : max === gg ? (bb - rr) / d + 2 : (rr - gg) / d + 4;
-	return [h * 60, s * 100, l * 100];
-}
-
-/** Relative luminance (WCAG). */
-function luminance([r, g, b]: [number, number, number]): number {
-	const c = [r, g, b].map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; });
-	return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
-}
-
-/** Tokens that follow the accent colour, for an accent chosen in Appearance. */
-export function accentVars(hex: string): Record<string, string> | null {
-	const rgb = hexToRgb(hex);
-	if (!rgb) return null;
-	const [h, s, l] = rgbToHsl(rgb);
-	const onAccent = luminance(rgb) > 0.45 ? '#0b1018' : '#ffffff';
-	const c = `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
-	return {
-		'rs-accent': c, 'rs-accent-rgb': rgb.join(', '), 'rs-accent-text': c, 'rs-accent-fill': c,
-		'ragstone-accent-h': h.toFixed(1), 'ragstone-accent-s': `${s.toFixed(1)}%`, 'ragstone-accent-l': `${l.toFixed(1)}%`,
-		'rs-on-accent': onAccent, 'rs-modeline-bar': c, 'rs-modeline-badge-bg': c, 'rs-modeline-badge-fg': onAccent,
-		'ragstone-table-header-text': c,
-	};
-}
-
 /**
  * The surfaces in the Jetty's colours: the Jetty and its sidebars, dialogs, and everything that floats over a note
  * (menus, suggestion lists, notices, hover previews, editor tooltips such as citation problems, hints). The app's
@@ -78,27 +37,19 @@ export const SURFACE_BAR_PAGES = ['.jetty-tabs:not(.is-searching) > .jetty-tab.i
 /** Light mode's dark Jetty and floating surfaces (the app's stylesheet gives them their own dark tokens), unless they take the theme's colours. */
 const DARK_CHROME = `body.theme-light:not(.light-chrome) :is(${CHROME_SURFACES.join(', ')})`;
 /** In dark mode, where a dark palette's own chrome (Reeds Night's timber) goes. */
-const DARK_MODE_CHROME = `body.theme-dark :is(${CHROME_SURFACES.join(', ')})`;
+const DARK_MODE_CHROME = `body.theme-dark.own-chrome :is(${CHROME_SURFACES.join(', ')})`;
 /** In dark mode, the same surfaces in the light palette's colours, when Settings asks for them light. */
 const LIGHT_CHROME_IN_DARK = `body.theme-dark.light-chrome-in-dark :is(${CHROME_SURFACES.join(', ')})`;
-/** The lightest of those surfaces, which the accent must stand out on. */
-const DARK_CHROME_SURFACE: [number, number, number] = [0x13, 0x25, 0x2c];
+/** The controls of a full-screen recording: dark in any palette (embeds.css). */
+const PLAYER_BAR = '.ragstone-player:fullscreen .ragstone-player-bar';
 
-/** The accent for the dark chrome in light mode: the same colour, lightened only as far as reading it there needs. */
-export function darkChromeAccentVars(hex: string, surface: [number, number, number] = DARK_CHROME_SURFACE): Record<string, string> | null {
-	const rgb = parseHex(hex);
-	if (!rgb) return null;
-	const fill = meetContrast(rgb, surface, 3);
-	const text = meetContrast(rgb, surface, 4.5);
-	const hover = meetContrast(text, surface, 7);
-	const on = luminance(fill) > 0.45 ? '#061b1e' : '#ffffff';
-	const [f, t, h] = [toHex(fill), toHex(text), toHex(hover)];
-	return {
-		'rs-accent': f, 'rs-accent-rgb': fill.map(Math.round).join(', '), 'rs-accent-fill': f, 'rs-accent-text': t,
-		'rs-on-accent': on, 'text-on-accent': on, 'text-accent': t, 'text-accent-hover': h,
-		'interactive-accent': f, 'interactive-accent-hover': h,
-	};
-}
+/** Those dark surfaces' colours, as jetty.css has them (a unit test keeps them in step): the accent is worked out on them. */
+export const DARK_CHROME_VARS = {
+	'rs-bg': '#102026', 'rs-bg-alt': '#13252c', 'rs-base0': '#0d1c22', 'rs-base1': '#1a3038', 'rs-base2': '#223c46', 'rs-chrome': '#1d2d33', 'rs-fg': '#eef7f8',
+} as const;
+
+/** A palette's own heading colours, for a note shown on its Jetty's surfaces (a link's preview). */
+const headings = (p: Palette) => Object.fromEntries(Object.entries(p.vars).filter(([k]) => /^h[1-6]-color$/.test(k)));
 
 function block(selector: string, vars: Record<string, string>): string {
 	const lines: string[] = [];
@@ -163,14 +114,13 @@ export class CustomCss extends Events {
 
 	/**
 	 * The bars' own colours: of the palette showing, and of the one the Jetty and dialogs are in (null: the dark ones, which
-	 * have none). A chosen accent shows on them too, made readable there. A CSS theme colours the bars itself, with `rs-chrome`.
+	 * have none). The accent shows on them too, made readable there. A CSS theme colours the bars itself, with `rs-chrome`.
 	 */
-	private barsCss(page: Palette, surface: Palette | null, finish: (vars: Record<string, string>) => Record<string, string>): string {
+	private barsCss(page: Palette, surface: Palette | null, finish: (p: Palette, own?: Record<string, string>) => Record<string, string>): string {
 		const css = (cls: string, p: Palette | null, bars: readonly string[], pages: readonly string[]) => {
 			const own = this.app.config.cssTheme ? undefined : p?.bars;
 			document.body.toggleClass(cls, !!own);
-			const accent = own && this.app.config.accentColor ? darkChromeAccentVars(String(this.app.config.accentColor), parseHex(own['rs-chrome']!)!) : null;
-			return p && own ? block(`body.${cls} :is(${bars.join(', ')})`, finishPalette({ ...own, ...(accent ?? {}) })) + block(`body.${cls} :is(${pages.join(', ')})`, finish(p.vars)) : '';
+			return p && own ? block(`body.${cls} :is(${bars.join(', ')})`, finish(p, own)) + block(`body.${cls} :is(${pages.join(', ')})`, finish(p)) : '';
 		};
 		return css('has-bars', page, BARS, BAR_PAGES) + css('has-surface-bars', surface, SURFACE_BARS, SURFACE_BAR_PAGES);
 	}
@@ -190,22 +140,16 @@ export class CustomCss extends Events {
 
 		const darkP = this.getPalette(String(c.darkPalette)) ?? this.getPalette('focus-dark')!;
 		const lightP = this.getPalette(String(c.lightPalette)) ?? this.getPalette('focus-light')!;
-		const accent = c.accentColor ? accentVars(String(c.accentColor)) : null;
-		// Each mode's tokens, with the accent and the shared surfaces, then nudged where a pairing would fall short of WCAG AA.
-		const finish = (vars: Record<string, string>) => finishPalette({ ...vars, ...(accent ?? {}) });
-		const light = finish(lightP.vars);
-		// The dark chrome in light mode takes the light mode's accent too (yours, or the palette's).
-		// A palette may bring its own chrome for the Jetty and dialogs (Ragstone's timber), with an accent of its own
-		// (gold); a chosen accent colour wins. The accent is measured against that chrome.
-		const ownChrome = (p: typeof lightP, fallback: string): Record<string, string> => {
-			const own = p.chrome ?? {};
-			const surface = parseHex(own['rs-bg'] ?? '') ?? DARK_CHROME_SURFACE;
-			return { ...own, ...(darkChromeAccentVars(String(c.accentColor || own['rs-accent'] || fallback), surface) ?? {}) };
-		};
-		const chrome = ownChrome(lightP, resolveToken(light, 'rs-accent') ?? '');
-		const darkChrome = darkP.chrome ? ownChrome(darkP, '') : null;
-		const css = block('body.theme-dark', finish(darkP.vars)) + block('body.theme-light', light)
-			+ (Object.keys(chrome).length ? block(DARK_CHROME, chrome) : '') + (darkChrome ? block(DARK_MODE_CHROME, darkChrome) : '')
+		// The one accent: yours, or the palette's. On each set of surfaces (the page, or a palette's own bars or Jetty) finishPalette
+		// works out everything drawn in it, then nudges what falls short of its contrast.
+		const chosen = parseHex(String(c.accentColor ?? '')) ? String(c.accentColor) : null;
+		const finish = (p: Palette, own = p.vars) => finishPalette({ ...own, 'rs-accent': chosen ?? p.vars['rs-accent']! }, p.strong);
+		const light = finish(lightP);
+		body.toggleClass('own-chrome', !!darkP.chrome);
+		const css = block('body.theme-dark', finish(darkP)) + block('body.theme-light', light)
+			+ block(DARK_CHROME, lightP.chrome ? { ...headings(lightP), ...finish(lightP, lightP.chrome) } : accentColours({ ...DARK_CHROME_VARS, 'rs-accent': chosen ?? lightP.vars['rs-accent']! }, lightP.strong))
+			+ (darkP.chrome ? block(DARK_MODE_CHROME, { ...headings(darkP), ...finish(darkP, darkP.chrome) }) : '')
+			+ block(PLAYER_BAR, accentColours({ 'rs-bg': '#10161c', 'rs-accent': chosen ?? (dark ? darkP : lightP).vars['rs-accent']! }))
 			// Light Jetty and dialogs in dark mode: the light palette as it is, with its accent (tokens.css works out the rest there).
 			+ block(LIGHT_CHROME_IN_DARK, light)
 			+ this.barsCss(dark ? darkP : lightP, dark && c.chromeColoursDark === 'light' ? lightP : !dark && c.chromeColours !== 'theme' ? null : dark ? darkP : lightP, finish);

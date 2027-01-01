@@ -110,7 +110,7 @@ describe('helpers', () => {
 	});
 });
 
-import { accentVars, cssProblems, darkChromeAccentVars } from '../src/themes/manager';
+import { cssProblems } from '../src/themes/manager';
 import { BUILTIN_PALETTES } from '../src/themes/palettes';
 
 describe('themes', () => {
@@ -123,28 +123,10 @@ describe('themes', () => {
 		expect(cssProblems('/* see https://example.com */ body {}')).toEqual([]);
 		expect(cssProblems('a::after { content: "https://x.y" }')).toEqual(['a web address']);
 	});
-	it('derives accent tokens with readable text on the accent', () => {
-		expect(accentVars('#ffffff')?.['rs-on-accent']).toBe('#0b1018');
-		expect(accentVars('#1b55d6')?.['rs-on-accent']).toBe('#ffffff');
-		expect(accentVars('#f80')?.['rs-accent-rgb']).toBe('255, 136, 0');
-		expect(accentVars('not a colour')).toBeNull();
-	});
-	it('gives light mode\'s dark Jetty and dialogs the same accent, made readable there', () => {
-		const surface = parseHex('#13252c')!;
-		// Already clear on the dark chrome: kept exactly.
-		expect(darkChromeAccentVars('#2dd4bf')?.['rs-accent-fill']).toBe('#2dd4bf');
-		// A dark accent (good on white) is lightened until it stands out: 3:1 for fills, 4.5:1 for text.
-		const navy = darkChromeAccentVars('#1b2a6b')!;
-		expect(contrastRatio(parseHex(navy['rs-accent-fill']!)!, surface)).toBeGreaterThanOrEqual(3);
-		expect(contrastRatio(parseHex(navy['rs-accent-text']!)!, surface)).toBeGreaterThanOrEqual(4.5);
-		expect(navy['interactive-accent']).toBe(navy['rs-accent-fill']);
-		expect(darkChromeAccentVars('nope')).toBeNull();
-	});
 	it('has complete palettes', () => {
 		expect(BUILTIN_PALETTES).toHaveLength(19);
-		// Optional: heading colours (without them, the accent, magenta, violet, orange, green and teal), a blue for
-		// plugins apart from the accent (without it, the accent), a chrome colour of its own (without it, worked out), lines of its own (without them, worked out), a note title colour (without it, the text's), and a Jetty button's colours, and bold and italic colours (without them, orange and green).
-		const tokens = (vars: Record<string, string>) => Object.keys(vars).filter((k) => !/^(?:h[1-6]-color|color-blue(?:-rgb)?|rs-chrome|rs-line|rs-title|rs-jetty-button(?:-fg|-line|-hover|-key|-key-rgb)?|rs-strong|rs-em)$/.test(k)).sort();
+		// Optional: heading colours (without them, the accent, magenta, violet, orange, green and teal), a chrome colour of its own (without it, worked out), lines of its own (without them, worked out), a note title colour (without it, the text's), and a Jetty button's colours, and bold and italic colours (without them, orange and green).
+		const tokens = (vars: Record<string, string>) => Object.keys(vars).filter((k) => !/^(?:h[1-6]-color|rs-chrome|rs-line|rs-title|rs-jetty-button(?:-fg|-line|-hover|-key)?|rs-strong|rs-em)$/.test(k)).sort();
 		const keys = tokens(BUILTIN_PALETTES[0]!.vars);
 		for (const p of BUILTIN_PALETTES) expect(tokens(p.vars)).toEqual(keys);
 		expect(BUILTIN_PALETTES.filter((p) => p.mode === 'dark')).toHaveLength(12);
@@ -157,15 +139,12 @@ describe('themes', () => {
 		for (const p of withChrome) {
 			const c = (k: string) => parseHex(p.chrome![k]!)!;
 			const ratio = (a: string, b: string) => contrastRatio(c(a), c(b));
-			// Gold on the timber, at least 4.5:1.
-			expect(ratio('rs-accent', 'rs-bg')).toBeGreaterThanOrEqual(4.5);
 			for (const surface of ['rs-bg', 'rs-bg-alt', 'rs-chrome']) {
 				expect(ratio('rs-fg', surface)).toBeGreaterThanOrEqual(7);
 				expect(ratio('rs-text-muted', surface)).toBeGreaterThanOrEqual(6);
 				expect(ratio('rs-text-faint', surface)).toBeGreaterThanOrEqual(4.5);
 			}
 			expect(ratio('rs-line', 'rs-bg')).toBeGreaterThanOrEqual(3);
-			expect(p.chrome!['text-normal']).toBe(p.chrome!['rs-fg']);
 		}
 		// A palette's note title colour: as readable as body text on the note.
 		for (const p of BUILTIN_PALETTES.filter((q) => q.vars['rs-title'])) {
@@ -188,13 +167,13 @@ describe('themes', () => {
 			if (!own.length) continue;
 			const bg = parseHex(p.vars['rs-bg']!)!;
 			for (const c of own) expect(contrastRatio(parseHex(c)!, bg), `${p.id} ${c}`).toBeGreaterThanOrEqual(4.5);
-			expect(new Set([...own, p.vars['rs-accent-text']]).size, p.id).toBe(own.length + 1);
+			expect(new Set([...own, finishPalette(p.vars, p.strong)['rs-accent-text']]).size, p.id).toBe(own.length + 1);
 		}
 	});
 });
 
-import { BAR_PAGES, BARS, CHROME_SURFACES, SURFACE_BAR_PAGES, SURFACE_BARS } from '../src/themes/manager';
-import { CHROME_STEP, CONTRAST_PAIRS, contrastFixes, contrastRatio, finishPalette, LINE_CONTRAST, lightness, parseHex, resolveToken, surfaceVars } from '../src/themes/contrast';
+import { BAR_PAGES, BARS, CHROME_SURFACES, DARK_CHROME_VARS, SURFACE_BAR_PAGES, SURFACE_BARS } from '../src/themes/manager';
+import { accentColours, CHROME_STEP, CONTRAST_PAIRS, contrastFixes, contrastRatio, finishPalette, LINE_CONTRAST, lightness, parseHex, resolveToken, surfaceVars, toOklch } from '../src/themes/contrast';
 import { readFileSync } from 'node:fs';
 
 describe('contrast', () => {
@@ -205,30 +184,57 @@ describe('contrast', () => {
 	}).map(([t, s]) => `${t} on ${s}`);
 
 	it('every built-in palette meets every pairing once the guard is applied', () => {
-		for (const p of BUILTIN_PALETTES) expect(check(finishPalette(p.vars)), p.id).toEqual([]);
+		for (const p of BUILTIN_PALETTES) expect(check(finishPalette(p.vars, p.strong)), p.id).toEqual([]);
 	});
 	it('every built-in palette meets the targets as written, without the guard changing it', () => {
 		for (const p of BUILTIN_PALETTES) {
 			const v = { ...p.vars, ...surfaceVars(p.vars) };
-			expect(contrastFixes({ 'rs-accent-fill': v['rs-accent']!, ...v }), p.id).toEqual({});
+			expect(contrastFixes({ ...v, ...accentColours(v, p.strong) }), p.id).toEqual({});
 		}
 	});
 	it('the keyboard\'s ring stands out on every surface it is drawn on, and the words in its tint are readable', () => {
 		const over = (top: [number, number, number], under: [number, number, number], a: number) => top.map((x, i) => x * a + under[i]! * (1 - a)) as [number, number, number];
-		for (const p of BUILTIN_PALETTES) for (const own of [p.vars, p.bars, p.chrome]) {
-			if (!own) continue;
-			// A Jetty of its own colours takes its accent for both (themes/manager.ts).
-			const v = finishPalette({ 'rs-accent-text': own['rs-accent']!, ...own });
+		for (const { name, v } of everySurface()) {
 			const c = (k: string) => parseHex(resolveToken(v, k) ?? '')!;
 			for (const surface of ['rs-bg', 'rs-bg-alt', 'rs-chrome', 'rs-base1'].filter(c)) {
-				expect(contrastRatio(c('rs-accent-text'), c(surface)), `${p.id} ring on ${surface}`).toBeGreaterThanOrEqual(4.5);
-				expect(contrastRatio(c('rs-fg'), over(c('rs-accent-text'), c(surface), 0.16)), `${p.id} words on ${surface}`).toBeGreaterThanOrEqual(4.5);
+				expect(contrastRatio(c('rs-accent-text'), c(surface)), `${name} ring on ${surface}`).toBeGreaterThanOrEqual(4.5);
+				expect(contrastRatio(c('rs-fg'), over(c('rs-accent-text'), c(surface), 0.16)), `${name} words on ${surface}`).toBeGreaterThanOrEqual(4.5);
 			}
 		}
 	});
-	it('fixes a custom accent that is too light for its text', () => {
-		const plain = BUILTIN_PALETTES.find((p) => p.id === 'plain-light')!;
-		expect(check(finishPalette({ ...plain.vars, ...accentVars('#ffee88')! }))).toEqual([]);
+	/** Every set of surfaces the accent is worked out on: each palette's page, bars and Jetty, and light mode's dark Jetty; with the palettes' accents, or these. */
+	function* everySurface(accents?: string[]) {
+		for (const p of BUILTIN_PALETTES) for (const [part, own] of Object.entries({ page: p.vars, bars: p.bars, Jetty: p.chrome, 'dark Jetty': p.mode === 'light' ? DARK_CHROME_VARS : undefined })) {
+			if (own) for (const accent of accents ?? [p.vars['rs-accent']!]) yield { name: `${p.id} ${part} ${accent}`, accent, v: finishPalette({ ...own, 'rs-accent': accent }, p.strong) };
+		}
+	}
+	it('a palette has one accent: nothing else in it is written by hand, on its bars and Jetty neither', () => {
+		for (const p of BUILTIN_PALETTES) {
+			const all = [p.vars, p.bars, p.chrome].flatMap((v) => Object.keys(v ?? {}));
+			expect(all.filter((k) => /^rs-(?:accent|on-accent|modeline-ba|selected|hover)|^(?:interactive|text)-/.test(k)), p.id).toEqual(['rs-accent']);
+		}
+	});
+	it('the accent keeps its hue on every surface, and is clear there, whatever colour is chosen', () => {
+		// As designed, then awkward ones: pale yellow, near black, mid grey, white, navy.
+		for (const list of [undefined, ['#fff3a0', '#111111', '#808080', '#ffffff', '#1b2a6b']]) for (const { name, accent, v } of everySurface(list)) {
+			const c = (k: string) => parseHex(v[k]!)!;
+			const [, chroma, hue] = toOklch(parseHex(accent)!);
+			for (const k of ['rs-accent', 'rs-accent-text', 'rs-accent-fill']) {
+				const [, c1, h1] = toOklch(c(k));
+				// A grey has no hue: it stays grey. So has a colour taken nearly to white.
+				if (chroma < 0.02) expect(c1, `${name} ${k} stays grey`).toBeLessThan(0.02);
+				else if (c1 > 0.03) expect(Math.min(Math.abs(h1 - hue), 360 - Math.abs(h1 - hue)), `${name} ${k} hue`).toBeLessThanOrEqual(8);
+				expect(contrastRatio(c(k), c('rs-bg')), `${name} ${k}`).toBeGreaterThanOrEqual(3);
+			}
+			expect(v['rs-accent-rgb'], name).toBe(c('rs-accent').join(', '));
+			expect(contrastRatio(c('rs-on-accent'), c('rs-accent-fill')), `${name} words on a button`).toBeGreaterThanOrEqual(4.5);
+			expect(check(v).filter((x) => x.startsWith('rs-accent-text') && !x.includes('null')), name).toEqual([]);
+		}
+	});
+	it('light mode\'s dark Jetty has the surfaces its accent is worked out on', () => {
+		const css = readFileSync(new URL('../../app/src/renderer/styles/jetty.css', import.meta.url), 'utf8');
+		const block = css.slice(css.indexOf('body.theme-light:not(.light-chrome) .tooltip {'));
+		for (const [k, v] of Object.entries(DARK_CHROME_VARS)) expect(block.slice(0, block.indexOf('}'))).toContain(`--${k}: ${v};`);
 	});
 	it('gives every palette the same structure: chrome a clear step from the note, lines at 3:1', () => {
 		for (const p of BUILTIN_PALETTES) {
@@ -253,7 +259,7 @@ describe('contrast', () => {
 	});
 	it('the High Contrast palettes: pure black and white, all text 7:1 or more wherever it is, lines 7:1', () => {
 		for (const [id, bg, fg] of [['contrast-dark', '#000000', '#ffffff'], ['contrast-light', '#ffffff', '#000000']] as const) {
-			const v = finishPalette(BUILTIN_PALETTES.find((p) => p.id === id)!.vars);
+			const v = finishPalette(BUILTIN_PALETTES.find((p) => p.id === id)!.vars, true);
 			const ratio = (a: string, b: string) => contrastRatio(parseHex(resolveToken(v, a)!)!, parseHex(resolveToken(v, b)!)!);
 			expect([v['rs-bg'], v['rs-fg']]).toEqual([bg, fg]);
 			for (const [text, surface] of CONTRAST_PAIRS) expect(ratio(text, surface), `${id} ${text} on ${surface}`).toBeGreaterThanOrEqual(text === 'rs-fg' ? 15 : 7 - 0.01);
@@ -262,12 +268,13 @@ describe('contrast', () => {
 			expect(ratio('rs-fg', 'rs-highlight-bg'), id).toBeGreaterThanOrEqual(7);
 		}
 	});
-	it("the stylesheet's own defaults are the surfaces worked out for them", () => {
+	it("the stylesheet's own defaults are the default palettes', as worked out", () => {
 		const css = readFileSync(new URL('../../app/src/renderer/styles/tokens.css', import.meta.url), 'utf8');
 		for (const mode of ['dark', 'light'] as const) {
 			const block = new RegExp(`body\\.theme-${mode} \\{([^}]*)\\}`).exec(css)![1]!;
-			const own = Object.fromEntries([...block.matchAll(/--(rs-(?:bg|fg|chrome)): (#\w+);/g)].map((m) => [m[1]!, m[2]!]));
-			for (const [k, v] of Object.entries(surfaceVars(own))) expect(block, `${mode} --${k}`).toContain(`--${k}: ${v};`);
+			const own = finishPalette(BUILTIN_PALETTES.find((p) => p.id === `focus-${mode}`)!.vars);
+			for (const [, k, v] of block.matchAll(/--(rs-[\w-]+): ([^;]+);/g)) if (own[k!]) expect(v, `${mode} --${k}`).toBe(own[k!]);
+			expect(block).toContain(`--rs-accent-text: ${own['rs-accent-text']};`);
 		}
 	});
 	it('list rows paint their highlight inside the inset, so neighbours\' highlights never touch', () => {
@@ -292,9 +299,11 @@ describe('contrast', () => {
 		const own = BUILTIN_PALETTES.filter((p) => p.bars);
 		expect(own.map((p) => p.id)).toEqual(['focus-dark', 'focus-light']);
 		for (const p of own) {
-			const v = finishPalette(p.bars!);
+			const bars = { ...p.bars!, 'rs-accent': p.vars['rs-accent']! };
+			const v = finishPalette(bars);
 			expect(check(v).filter((x) => !x.startsWith('rs-comment')), p.id).toEqual([]); // no comments on a bar
-			expect(contrastFixes({ ...p.bars!, ...surfaceVars(p.bars!) }), p.id).toEqual({});
+			const made = { ...bars, ...surfaceVars(bars) };
+			expect(contrastFixes({ ...made, ...accentColours(made) }), p.id).toEqual({});
 			// Every colour the bars use is their own: none is left to the page's.
 			expect(Object.keys(finishPalette(BUILTIN_PALETTES.find((q) => q.id === 'plain-dark')!.vars)).filter((k) => /^rs-(?!base[4-8]|modeline|highlight|comment|fg-alt|title|strong|em)/.test(k) && !(k in v)), p.id).toEqual([]);
 		}
@@ -310,9 +319,9 @@ describe('contrast', () => {
 		const jetty = styles('jetty.css');
 		for (const s of CHROME_SURFACES) expect(jetty, s).toContain(`body.theme-light:not(.light-chrome) ${s}`);
 		// Dark mode's light Jetty and popups: the same surfaces, with the shared variables worked out again there.
-		const light = `body.theme-dark.light-chrome-in-dark :is(${CHROME_SURFACES.join(', ')})`;
-		expect(jetty).toContain(light);
-		expect(styles('tokens.css')).toContain(`body.theme-dark, body.theme-light,\n${light} {\n\t--background-primary: var(--rs-bg);`);
+		const light = `:is(${CHROME_SURFACES.join(', ')})`;
+		expect(jetty).toContain(`body.theme-dark.light-chrome-in-dark ${light}`);
+		expect(styles('tokens.css')).toContain(`body.theme-dark, body.theme-light,\nbody:is(.theme-dark.light-chrome-in-dark, .theme-dark.own-chrome, .theme-light:not(.light-chrome)) ${light} {\n\t--background-primary: var(--rs-bg);`);
 		const tints = /\n([^{}\n]*) \{\n\t--rs-accent-wash:/.exec(styles('tokens.css'))![1]!.split(', ');
 		for (const s of CHROME_SURFACES) expect(tints, s).toContain(s);
 	});

@@ -19,10 +19,10 @@ export { Component } from './component';
 export { CALLOUT_KINDS, parseCallout, type Callout, type CalloutKind } from './callouts';
 export { debounce, normalizePath, Platform, applyHostPlatform, layoutMode, COMPACT_WIDTH, escapeRegExp, pointerMoved, fuzzyScore, wordMatch, type Debouncer } from './util';
 export { setIcon, getIcon, addIcon, getIconIds, registerIconPack, getIconPacks, setIconPack, getActiveIconPack, type IconPack, type IconData } from './icons';
-export { CustomCss, cssProblems, accentVars, fontStack, type Palette } from './themes/manager';
+export { CustomCss, cssProblems, fontStack, type Palette } from './themes/manager';
 export { BUILTIN_PALETTES } from './themes/palettes';
 export { paletteAbout } from './themes/about';
-export { CONTRAST_PAIRS, contrastFixes, contrastRatio } from './themes/contrast';
+export { CONTRAST_PAIRS, accentColours, contrastFixes, contrastRatio } from './themes/contrast';
 export { TAbstractFile, TFile, TFolder, type FileStats } from './files';
 export { Vault, DataAdapter, conflictCopyPath } from './vault';
 export {
