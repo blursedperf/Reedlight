@@ -535,6 +535,8 @@ export interface AppConfig {
 	vimMode: boolean;
 	/** Show Markdown formatted while writing (as written only where the cursor is). */
 	livePreview: boolean;
+	/** Editor caret shape: 'bar' (wide vertical bar, default) or 'block' (retro rectangle covering the character). */
+	caretStyle: 'bar' | 'block';
 	/** The note's name as an editable title above its text (editing it renames the file). */
 	inlineTitle: boolean;
 	/** A note with this many properties or more opens with them folded; 0 for never. */
@@ -675,6 +677,7 @@ export const DEFAULT_CONFIG: AppConfig = {
 	verticalTabs: false,
 	vimMode: false,
 	livePreview: true,
+	caretStyle: 'bar',
 	inlineTitle: true,
 	foldPropertiesFrom: 3,
 	foldedPropertiesShown: 3,
@@ -895,7 +898,7 @@ export class App extends Events {
 		this.config[key] = value;
 		this.vault.setConfigValues(this.config);
 		this.applyConfig();
-		if (key === 'vimMode' || key === 'autoPairBrackets' || key === 'livePreview' || key === 'spellcheck' || key === 'inlineTitle') this.workspace.updateOptions();
+		if (key === 'vimMode' || key === 'autoPairBrackets' || key === 'livePreview' || key === 'caretStyle' || key === 'spellcheck' || key === 'inlineTitle') this.workspace.updateOptions();
 		if ((key === 'spellcheck' || key === 'spellcheckLanguage') && this.config.spellcheck) void this.spellchecker.load(this.config.spellcheckLanguage).catch((e: unknown) => console.error(e));
 		if (key === 'spellcheckFootnotes' || key === 'spellcheckNames') this.spellchecker.refreshEditors();
 		if (key === 'spellcheckLegal' && this.config.spellcheck) void this.spellchecker.load(this.config.spellcheckLanguage, true).catch((e: unknown) => console.error(e));

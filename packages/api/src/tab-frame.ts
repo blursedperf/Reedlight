@@ -30,8 +30,10 @@ export function frameBox(row: HTMLElement): FrameBox | null {
 /** Glide the shown tab's frame from `from` to its own place. */
 export function glideFrame(row: HTMLElement, from: FrameBox | null): void {
 	const frame = shownFrame(row);
-	if (!frame || !from || !motionOK()) return;
+	if (!frame) return;
 	for (const a of frame.getAnimations()) a.cancel();
+	// When keyboard focus is on a tab in this strip, snap the frame in lockstep with the instant focus ring so nothing flashes.
+	if (!from || !motionOK() || row.contains(document.activeElement)) return;
 	const to = frame.getBoundingClientRect();
 	if (!to.width) return;
 	const column = isColumn(row);

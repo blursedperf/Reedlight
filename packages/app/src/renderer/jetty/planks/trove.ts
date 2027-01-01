@@ -2,7 +2,7 @@
  * Trove (the first plank in every layout): the trove's files. Its name at the top opens the trove menu
  * (troves.ts); then versions from other devices to settle, pinned and recent notes, and every file and folder.
  */
-import { addIcon, type App, type JettyPlank, Notice, TFile, TFolder, isMedia, setIcon } from '@ragstone/api';
+import { type App, type JettyPlank, Notice, TFile, TFolder, isMedia, setIcon } from '@ragstone/api';
 import type { ActionItem, Jetty } from '../jetty';
 import { archiveRoot, noteActions, pluginFileActions } from '../actions';
 import { NameModal, NewNoteModal, notePlaces, placeName } from '../../dialogs';
@@ -11,13 +11,6 @@ import { showTroveMenu } from '../../troves';
 import { byName, row, section } from './common';
 import { draggablePath, dropIntoFolder } from '../drag';
 import { CompareModal, conflictsStore, savedWhen } from '../../conflicts';
-
-// A folder in the tree is solid, in every icon set, so it stands out from the outlined files.
-addIcon('folder-solid', [['path', { d: 'M2 6.5A1.5 1.5 0 0 1 3.5 5h5.1c.4 0 .78.16 1.06.44L11.2 7h9.3A1.5 1.5 0 0 1 22 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 17.5z', fill: 'currentColor', stroke: 'none' }]]);
-addIcon('folder-open-solid', [
-	['path', { d: 'M2 18V6.5A1.5 1.5 0 0 1 3.5 5h5.1c.4 0 .78.16 1.06.44L11.2 7h7.3A1.5 1.5 0 0 1 20 8.5V18z', fill: 'currentColor', stroke: 'none', opacity: '0.4' }],
-	['path', { d: 'M6.9 11h15.4a.9.9 0 0 1 .84 1.2l-2.05 5.8a1.5 1.5 0 0 1-1.42 1H2.9a.9.9 0 0 1-.85-1.2l3.4-5.8A1.6 1.6 0 0 1 6.9 11z', fill: 'currentColor', stroke: 'none' }],
-]);
 
 /** An icon for a file by its kind: note, PDF, recording, picture, other. */
 function fileIcon(f: TFile): string {
@@ -107,6 +100,27 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 		};
 		hint('N', 'note', newNote);
 		hint('F', 'folder', newFolder);
+		const actionRow = (): HTMLElement | null => {
+			const active = document.activeElement as HTMLElement | null;
+			return (active && parent.contains(active) && active.dataset.jettyActions !== undefined ? active : null)
+				?? parent.querySelector<HTMLElement>('.jetty-item.is-focus[data-jetty-actions]')
+				?? parent.querySelector<HTMLElement>('.jetty-item[data-jetty-actions]');
+		};
+		const act = hints.createEl('button', { cls: 'jetty-tree-hint mod-actions', attr: { type: 'button', tabindex: '-1' } });
+		act.createEl('kbd', { cls: 'keycap', text: '→' });
+		act.createSpan({ text: 'actions' });
+		act.addEventListener('mousedown', (e) => e.preventDefault());
+		act.addEventListener('mouseenter', () => {
+			const target = actionRow();
+			const name = target?.querySelector('.jetty-option-title')?.textContent;
+			act.title = name ? `Actions for ${name} (→ on a row)` : 'Show actions (→ on a row)';
+		});
+		act.addEventListener('click', () => {
+			const target = actionRow();
+			if (!target) return;
+			target.focus({ preventScroll: true });
+			target.dispatchEvent(new CustomEvent('jetty-actions'));
+		});
 		// Dropping a file or folder on the heading puts it at the top of this tree.
 		dropIntoFolder(head, app, root.isRoot() ? '' : root.path);
 	}
@@ -129,7 +143,7 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 		for (const f of folders) {
 			const expanded = open.has(f.path);
 			const r = row(into, jetty, f.name, () => { if (expanded) open.delete(f.path); else open.add(f.path); void jetty.refreshPlank(); }, {
-				icon: expanded ? 'folder-open-solid' : 'folder-solid', level, cls: 'jetty-folder', badge: `${app.lock.isFolderLocked(f) ? 'encrypted · ' : ''}${countFiles(f)}`,
+				icon: 'folder', level, cls: 'jetty-folder', badge: `${app.lock.isFolderLocked(f) ? 'encrypted · ' : ''}${countFiles(f)}`,
 				actions: () => [
 					{ title: 'New note here (N)', icon: 'square-pen', stay: true, run: () => newNote(f) },
 					{ title: 'New folder here (F)', icon: 'folder-plus', stay: true, run: () => newFolder(f) },
@@ -173,7 +187,7 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 	// The tree starts with the trove's own folder (or this tree's), which opens and closes like the others.
 	const shown = !open.has(ROOT_SHUT);
 	const top = row(parent, jetty, root.isRoot() ? app.vault.getName() : root.name, () => { if (shown) open.add(ROOT_SHUT); else open.delete(ROOT_SHUT); void jetty.refreshPlank(); }, {
-		icon: shown ? 'folder-open-solid' : 'folder-solid', cls: 'jetty-folder jetty-tree-root',
+		icon: 'folder', cls: 'jetty-folder jetty-tree-root',
 		actions: () => [
 			{ title: 'New note here (N)', icon: 'square-pen', stay: true, run: () => newNote(root) },
 			{ title: 'New folder here (F)', icon: 'folder-plus', stay: true, run: () => newFolder(root) },

@@ -8,7 +8,7 @@ import { Vim } from '@replit/codemirror-vim';
 import {
 	type App, type AppConfig, type Command, type CommandContext, fontStack, TAbstractFile, WorkspaceLeaf, FuzzySuggestModal, type FuzzyMatch, MarkdownView, Notice, type Palette, plankSetting, Setting, SettingTab,
 	TFile, TFolder, canShare, shareFile, formatHotkey, installTooltips, themedSelects, getIconPacks, defaultHeadingKey, defaultJettyKey, physicalKey, setIcon, type Hotkey, type Modifier, Platform, Modal, SPELL_LANGUAGES, type Menu, type TableOp, tableHere, tableOp, wrapActiveTableCell, addProperty, HoverPreview, HOVER_DELAY, HOVER_DELAY_RANGE,
-	commandLabel, isRecordableHotkey, countWords, countableText, paletteAbout,
+	commandLabel, isRecordableHotkey, countWords, countableText, paletteAbout, effectivePaletteVars,
 } from '@ragstone/api';
 import { registerJetty } from './jetty';
 import { PrivacyPolicyModal } from './privacy-policy';
@@ -139,19 +139,24 @@ class FilesTab extends SettingTab {
 	override hide(): void { this.containerEl.empty(); }
 }
 
-function paletteColor(palette: Palette | null, token: string): string | undefined {
+function paletteColor(palette: Palette | null, token: string, accentColor?: string): string | undefined {
 	if (!palette) return undefined;
-	return palette.vars[token];
+	return effectivePaletteVars(palette, accentColor)[token];
 }
 
-/** A row of colour chips showing a palette. */
-function swatch(parent: HTMLElement, palette: Palette | null) {
+const SWATCH_TOKENS = ['rs-bg', 'rs-chrome', 'rs-base2', 'rs-fg', 'rs-accent', 'rs-magenta', 'rs-violet', 'rs-orange', 'rs-green', 'rs-teal', 'rs-red', 'rs-yellow'] as const;
+
+/** A row of colour chips showing a palette; returns a repaint function for live accent-tint updates. */
+function swatch(parent: HTMLElement, palette: Palette | null, accentColor?: string): (accent?: string) => void {
 	const row = parent.createDiv({ cls: 'palette-swatch' });
-	if (!palette) return;
-	for (const k of ['rs-bg', 'rs-base2', 'rs-fg', 'rs-accent', 'rs-magenta', 'rs-violet', 'rs-orange', 'rs-green', 'rs-teal', 'rs-red', 'rs-yellow']) {
-		const chip = row.createSpan({ cls: 'palette-chip', attr: { title: `--${k}` } });
-		chip.setCssStyles({ background: paletteColor(palette, k) ?? 'transparent' });
-	}
+	if (!palette) return () => {};
+	const chips = SWATCH_TOKENS.map((k) => [k, row.createSpan({ cls: 'palette-chip', attr: { title: `--${k}` } })] as const);
+	const paint = (accent?: string) => {
+		const vars = effectivePaletteVars(palette, accent);
+		for (const [k, chip] of chips) chip.setCssStyles({ background: vars[k] ?? vars['rs-base1'] ?? 'transparent' });
+	};
+	paint(accentColor);
+	return paint;
 }
 
 const ICON_PREVIEW = ['file-text', 'folder-open', 'search', 'history', 'book-open', 'settings', 'square-pen', 'trash-2', 'terminal', 'zoom-in'];
@@ -201,23 +206,35 @@ class AppearanceTab extends SettingTab {
 					void app.setConfig('darkPalette', own.darkPalette).then(() => app.setConfig('lightPalette', own.lightPalette)).then(() => this.display());
 				}));
 		}
+		const repainters: ((accent?: string) => void)[] = [];
+		let usesAccentTint = false;
 		for (const mode of ['dark', 'light'] as const) {
 			const key = mode === 'dark' ? 'darkPalette' : 'lightPalette';
 			const palettes = css.getPalettes(mode);
 			// One that is gone (a plugin's, switched off) shows as the default, which the app is using.
 			const shown = css.getPalette(String(c[key])) ?? css.getPalette(`focus-${mode}`)!;
+			if (shown.tintFromAccent) usesAccentTint = true;
 			const s = new Setting(el).setName(mode === 'dark' ? 'Dark palette' : 'Light palette')
 				.setDesc(`Colours in ${mode} mode. ${paletteAbout(shown)}`.trim())
 				.addDropdown((d) => {
 					for (const p of palettes) d.addOption(p.id, p.name);
 					d.setValue(shown.id).onChange((v) => set(key, v, true));
 				});
-			swatch(s.descEl, shown);
+			repainters.push(swatch(s.descEl, shown, c.accentColor));
 		}
+		const accentDesc = (val: string) => val
+			? `Custom: ${val}. ${usesAccentTint ? 'Shades Accent Tint\'s chrome and surfaces, and colours links, active tabs, selections and buttons.' : 'Links, the active tab, selections and buttons use it.'}`
+			: usesAccentTint
+				? 'The palette\'s own. Pick a colour to shade Accent Tint\'s chrome and surfaces, and use it everywhere the accent shows.'
+				: 'The palette\'s own. Pick a colour to use your own everywhere the accent shows.';
 		const accent = new Setting(el).setName('Accent colour')
-			.setDesc(c.accentColor ? `Custom: ${c.accentColor}. Links, the active tab, selections and buttons use it.` : 'The palette\'s own. Pick a colour to use your own everywhere the accent shows.')
+			.setDesc(accentDesc(c.accentColor))
 			.addColorPicker((p) => p.setValue(c.accentColor || (paletteColor(css.getPalette(String(css.isDark() ? c.darkPalette : c.lightPalette)), 'rs-accent') ?? '#0097a0'))
-				.onChange((v) => set('accentColor', v)));
+				.onChange((v) => {
+					set('accentColor', v);
+					accent.setDesc(accentDesc(v));
+					for (const repaint of repainters) repaint(v);
+				}));
 		if (c.accentColor) accent.addExtraButton((b) => b.setIcon('rotate-ccw').setTooltip('Use the palette\'s accent').onClick(() => set('accentColor', '', true)));
 		new Setting(el).setName('Coloured headings')
 			.setDesc('Each heading level in its own colour, the first in the accent. Turn off for headings in the colour of the text.')
@@ -290,6 +307,9 @@ class AppearanceTab extends SettingTab {
 		font('Monospace font', 'Code, the file tree, tabs and the status bar.', 'monospaceFont', 'JetBrains Mono (default)', true, [['ui-monospace', 'The system\'s monospace font']]);
 		new Setting(el).setName('Text size').setDesc('Size of the text in notes, in pixels.')
 			.addSlider((s) => s.setLimits(10, 30, 1).setValue(c.fontSize).onChange((v) => set('fontSize', v)));
+		new Setting(el).setName('Caret').setDesc('Shape of the text cursor in notes: a wide vertical bar (default), or a retro rectangle covering the character.')
+			.addDropdown((d) => d.addOptions({ bar: 'Bar', block: 'Block (retro)' }).setValue(c.caretStyle === 'block' ? 'block' : 'bar')
+				.onChange((v) => set('caretStyle', v === 'block' ? 'block' : 'bar')));
 		const touch = app.densityKey() === 'touchDensity';
 		new Setting(el).setName('Density').setDesc(touch
 			? 'How much space the interface leaves around rows, tabs and controls, on touch screens (a computer keeps its own).'

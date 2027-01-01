@@ -5,6 +5,7 @@
  * that one (accentColours in contrast.ts), so a palette never writes `rs-accent-text`, a badge or a second accent.
  */
 
+import { EXTRA_PALETTES } from './accent-palettes';
 import { STYLE_PALETTES } from './style-palettes';
 
 export interface Palette {
@@ -15,6 +16,8 @@ export interface Palette {
 	about?: string;
 	/** High contrast: all its text at 7:1 at least (WCAG AAA), the accent's too. */
 	strong?: boolean;
+	/** Dynamically shades chrome, surfaces, borders and headings from the chosen accent colour. */
+	tintFromAccent?: boolean;
 	/** Token name (without "--") to CSS value. */
 	vars: Record<string, string>;
 	/**
@@ -384,7 +387,7 @@ const PALETTES: Palette[] = [
 			"rs-cyan-rgb": "139, 233, 253",
 			"rs-violet-rgb": "189, 147, 249",
 			"rs-modeline-bg": "#3b3750",
-			"rs-modeline-fg": "#bbc2cf",
+			"rs-modeline-fg": "#f8f8f2",
 			"rs-text-faint": "#a4adc8",
 			"rs-text-muted": "#ccccc7",
 			"rs-hairline": "#373844",
@@ -438,7 +441,7 @@ const PALETTES: Palette[] = [
 			"rs-cyan-rgb": "125, 207, 255",
 			"rs-violet-rgb": "157, 124, 216",
 			"rs-modeline-bg": "#252b43",
-			"rs-modeline-fg": "#bbc2cf",
+			"rs-modeline-fg": "#c3c8e2",
 			"rs-text-faint": "#959bbb",
 			"rs-text-muted": "#a9b3d5",
 			"rs-hairline": "#252a3d",
@@ -492,7 +495,7 @@ const PALETTES: Palette[] = [
 			"rs-cyan-rgb": "142, 192, 124",
 			"rs-violet-rgb": "177, 98, 134",
 			"rs-modeline-bg": "#3b3731",
-			"rs-modeline-fg": "#bbc2cf",
+			"rs-modeline-fg": "#ebdbb2",
 			"rs-text-faint": "#b3aa9b",
 			"rs-text-muted": "#cac0b1",
 			"rs-hairline": "#363532",
@@ -546,7 +549,7 @@ const PALETTES: Palette[] = [
 			"rs-cyan-rgb": "0, 240, 255",
 			"rs-violet-rgb": "155, 93, 229",
 			"rs-modeline-bg": "#122429",
-			"rs-modeline-fg": "#bbc2cf",
+			"rs-modeline-fg": "#e2e8f0",
 			"rs-text-faint": "#8990a4",
 			"rs-text-muted": "#b8c4e0",
 			"rs-hairline": "#23252f",
@@ -637,7 +640,7 @@ const PALETTES: Palette[] = [
 			"rs-base8": "#0a0a0a",
 			"rs-fg": "#111111",
 			"rs-fg-alt": "#3d3d3d",
-			"rs-chrome": "#f8f8f8",
+			"rs-chrome": "#f0f0f0",
 			"rs-red": "#b91c1c",
 			"rs-orange": "#b45309",
 			"rs-green": "#15803d",
@@ -654,7 +657,7 @@ const PALETTES: Palette[] = [
 			"rs-orange-rgb": "180, 83, 9",
 			"rs-cyan-rgb": "14, 116, 144",
 			"rs-violet-rgb": "109, 40, 217",
-			"rs-modeline-bg": "#f8f8f8",
+			"rs-modeline-bg": "#f0f0f0",
 			"rs-modeline-fg": "#111111",
 			"rs-text-faint": "#595959",
 			"rs-text-muted": "#333333",
@@ -916,4 +919,4 @@ const PALETTES: Palette[] = [
 	},
 ];
 
-export const BUILTIN_PALETTES: Palette[] = [...STYLE_PALETTES, ...PALETTES];
+export const BUILTIN_PALETTES: Palette[] = [...STYLE_PALETTES, ...EXTRA_PALETTES, ...PALETTES];

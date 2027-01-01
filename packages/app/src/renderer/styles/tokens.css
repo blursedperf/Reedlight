@@ -84,10 +84,10 @@ body {
 	--cursor: pointer;
 
 	/* Table cell sizing (Settings → Appearance → Table density). */
-	--table-pad-y: var(--space-2);
-	--table-pad-x: var(--space-3);
-	--table-cell-h: 2.2em;
-	--table-cell-min-w: 5em;
+	--table-pad-y: 10px;
+	--table-pad-x: var(--space-4);
+	--table-cell-h: 2.4em;
+	--table-cell-min-w: 8em;
 	--table-line-height: 1.45;
 	--table-font-size: 1em;
 }
@@ -100,13 +100,13 @@ body.density-spacious {
 	--line-height-normal: 1.75;
 }
 body.table-density-compact {
-	--table-pad-y: var(--space-1); --table-pad-x: var(--space-2);
-	--table-cell-h: 1.7em; --table-cell-min-w: 3.5em;
+	--table-pad-y: 6px; --table-pad-x: var(--space-3);
+	--table-cell-h: 1.9em; --table-cell-min-w: 6em;
 	--table-line-height: var(--line-height-tight); --table-font-size: 0.92em;
 }
 body.table-density-spacious {
-	--table-pad-y: var(--space-3); --table-pad-x: var(--space-4);
-	--table-cell-h: 2.7em; --table-cell-min-w: 6em;
+	--table-pad-y: 14px; --table-pad-x: calc(var(--space-4) + var(--space-1));
+	--table-cell-h: 2.9em; --table-cell-min-w: 10em;
 	--table-line-height: var(--line-height-normal); --table-font-size: 1em;
 }
 
@@ -137,6 +137,9 @@ body.theme-dark {
 	--rs-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.5), 0 4px 10px -4px rgba(0, 0, 0, 0.45);
 	--rs-scrim: rgba(4, 10, 14, 0.52);
 	--rs-stack-shadow: -2px 0 6px -1px rgba(0, 0, 0, 0.4);
+	/* Mode-aware surface lift (active segment in Air) and tactile off-switch knob. */
+	--rs-surface-lift: var(--rs-chrome);
+	--switch-knob-off: var(--rs-fg);
 }
 body.theme-light {
 	color-scheme: light;
@@ -162,6 +165,8 @@ body.theme-light {
 	--rs-shadow-card: 0 1px 2px rgba(11, 19, 25, 0.1), 0 4px 10px -4px rgba(11, 19, 25, 0.16);
 	--rs-scrim: rgba(11, 25, 29, 0.22);
 	--rs-stack-shadow: -2px 0 6px -1px rgba(11, 19, 25, 0.12);
+	--rs-surface-lift: var(--rs-bg);
+	--switch-knob-off: var(--rs-bg);
 }
 
 /* --------------------------------------------- shared variables, derived from the palette */
@@ -190,14 +195,17 @@ body.own-chrome :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, 
 	--background-modifier-border: var(--rs-border-subtle);
 	--background-modifier-border-hover: var(--rs-border-strong);
 	--background-modifier-border-focus: var(--rs-accent-text);
-	/* Text fields: set a little into the surface, a step from the chrome-filled buttons beside them. */
-	--rs-field: color-mix(in srgb, var(--rs-chrome) var(--control-tint), var(--rs-bg));
-	/* Buttons and drop-downs: the page's colour in Focus, a tint of the chrome in Air. */
+	/* Text fields: clean or lightly tinted, visually distinct from chrome-tinted buttons beside them. */
+	--rs-field: color-mix(in srgb, var(--rs-chrome) var(--field-tint), var(--rs-bg));
+	/* Buttons and drop-downs: subtly tinted in Focus, softly chrome-tinted in Air. */
 	--rs-control: color-mix(in srgb, var(--rs-chrome) var(--control-tint), var(--rs-bg));
 	--rs-control-hover: color-mix(in srgb, var(--rs-control) 92%, var(--rs-fg));
-	/* Their outline: firm in Focus, a touch of a line in Air. */
+	/* Their outlines: firm in Focus, a touch of a line in Air. */
 	--control-line: color-mix(in srgb, var(--rs-line) var(--control-line-strength), transparent);
+	--field-line: color-mix(in srgb, var(--rs-line) var(--field-line-strength), transparent);
 	--card-line: color-mix(in srgb, var(--rs-line) var(--card-line-strength), transparent);
+	--popup-line: color-mix(in srgb, var(--rs-line) var(--popup-line-strength), transparent);
+	--chrome-line: color-mix(in srgb, var(--rs-line) var(--chrome-line-strength), transparent);
 	--rule-line: color-mix(in srgb, var(--rs-hairline) var(--rule-line-strength), transparent);
 	--background-modifier-form-field: var(--rs-field);
 	--background-modifier-error: rgba(var(--rs-red-rgb), 0.18);
@@ -255,7 +263,11 @@ body.theme-dark, body.theme-light,
 	--marker-wash: color-mix(in srgb, var(--marker-ring) 16%, transparent);
 	--marker-ground: var(--rs-bg); /* the gap between the ring and a fill of the accent */
 	--rs-red-wash: rgba(var(--rs-red-rgb), 0.18);          /* behind an error */
+	--rs-orange-wash: rgba(var(--rs-orange-rgb), 0.16);    /* behind a warning */
 	--rs-green-wash: rgba(var(--rs-green-rgb), 0.18);      /* behind something added */
+	/* Shared tag / badge / deck chip surface and border. */
+	--chip-bg: var(--rs-accent-wash);
+	--chip-line: var(--rs-accent-line);
 }
 
 .jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover { --marker-ground: var(--rs-bg-alt); }

@@ -54,9 +54,9 @@
 @property --tab-fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --tab-fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .workspace-tab-header-container-inner {
-	/* Room at each end for the shown tab's feet (below), so they never count as tabs running off the strip. */
+	/* Room at each end for the shown tab's feet in Focus, or a clean strip margin in Air. */
 	display: flex; align-items: flex-end; gap: 0; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
-	padding: var(--space-1) calc(var(--tab-radius) + var(--border-width)) 0;
+	padding: var(--space-1) var(--tab-strip-end-pad) 0;
 	--tab-fade: var(--space-6);
 }
 /* Masked only while tabs are hidden: a mask draws the titles in a layer of their own, a little less sharp. */
@@ -151,6 +151,7 @@
 /* Looseleaf: the spines are the tabs, unless Settings keeps the tab strip (Tab strip in looseleaf tabs). Kept, the strip
    spans only what lies over the pages' bodies, clear of the spines folded at either side (updateStackInsets). */
 body:not(.looseleaf-tab-strip) .workspace-tabs.mod-stacked .workspace-tab-header-container-inner { display: none; }
+body:not(.looseleaf-tab-strip) .workspace-tabs.mod-stacked > .workspace-tab-header-container { padding-left: var(--space-1); }
 body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-container { padding-left: var(--stack-inset-start, 0px); padding-right: var(--stack-inset-end, 0px); }
 .workspace-tab-header-inner-title { flex: 1; }
 .workspace-tab-header-inner-close-button { width: 20px; height: 20px; border-radius: var(--radius-s); }
@@ -221,9 +222,9 @@ body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-con
 .note-find {
 	position: relative;
 	display: flex; align-items: center; flex: 0 1 184px; min-width: 0; box-sizing: border-box; height: calc(var(--subheader-band) - 4px); margin-left: var(--space-1); padding: 0 var(--space-1);
-	color: var(--text-muted); background: var(--find-fill); border: var(--border-width) solid; border-color: var(--find-line) var(--find-line) var(--find-foot); border-radius: var(--radius-m); cursor: text;
+	color: var(--text-muted); background: var(--find-fill); border: var(--border-width) solid var(--find-line); border-radius: var(--control-radius); cursor: text;
 }
-.note-find:hover { border-color: var(--find-line-hover) var(--find-line-hover) var(--rs-line); }
+.note-find:hover { border-color: var(--find-line-hover); }
 .note-find.has-query { flex-basis: 288px; }
 .note-find-icon { display: flex; flex-shrink: 0; padding: 0 var(--space-1); }
 .note-find-icon .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
@@ -310,7 +311,7 @@ input.note-find-input {
 }
 .segments > .segment, .view-toolbar .segments > .segment {
 	height: auto; gap: var(--space-1); padding: 0 var(--space-2); font-size: var(--text-sm); color: var(--text-muted);
-	background: transparent; border: var(--border-width) solid transparent; border-radius: var(--radius-s);
+	background: transparent; border: var(--border-width) solid transparent; border-radius: calc(var(--control-radius) - 2px);
 	box-shadow: none;
 }
 .segments > .segment:hover { color: var(--text-normal); background: var(--rs-hover); border-color: transparent; }

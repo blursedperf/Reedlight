@@ -23,14 +23,20 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		await app.setConfig('iconWeight', 'regular');
 		return (lucide === '0 0 24 24' && back === '0 0 256 256') || `${lucide} / ${back}`;
 	});
-	await check('palettes: 19 built in, switching applies', async () => {
-		if (app.customCss.getPalettes().length !== 19) return `${app.customCss.getPalettes().length} palettes`;
+	await check('palettes: 23 built in, switching applies and Accent Tint shades chrome from accent', async () => {
+		if (app.customCss.getPalettes().length !== 23) return `${app.customCss.getPalettes().length} palettes`;
 		await app.setConfig('theme', 'dark');
 		await app.setConfig('darkPalette', 'dracula');
 		const bg = cssVar('--rs-bg');
 		const primary = cssVar('--background-primary');
+		await app.setConfig('darkPalette', 'accent-tint-dark');
+		await app.setConfig('accentColor', '#e11d48');
+		const roseChrome = cssVar('--rs-chrome');
+		await app.setConfig('accentColor', '#10b981');
+		const emeraldChrome = cssVar('--rs-chrome');
+		await app.setConfig('accentColor', '');
 		await app.setConfig('darkPalette', 'focus-dark');
-		return (bg === '#282a36' && primary === '#282a36') || `${bg} ${primary}`;
+		return (bg === '#282a36' && primary === '#282a36' && roseChrome !== emeraldChrome) || `${bg} ${primary} ${roseChrome}/${emeraldChrome}`;
 	});
 	await check('Settings shows every colour of a palette in its swatches, and its accent in the colour picker', async () => {
 		app.setting.open();
@@ -140,7 +146,7 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		await app.setConfig('theme', 'dark');
 		return problems.size === 0 || [...problems].slice(0, 14).join('; ');
 	});
-	await check('highlights: one row leads, the keyboard\'s or the mouse\'s, whichever was used last', async () => {
+	await check('highlights: keyboard row keeps its fill while mouse hover stays quiet and yields to keys', async () => {
 		// In the Jetty: a window without the keyboard matches no :focus, and its rows are marked by a class.
 		const jetty = (app as unknown as { jettyUI: { open(o?: { query?: string }): number; close(hide?: boolean): void } }).jettyUI;
 		jetty.open({ query: 'note' });
@@ -155,15 +161,14 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		key('ArrowDown');
 		await sleep(250);
 		const led = back(current());
-		if (!document.body.hasClass('keys-lead') || document.body.hasClass('mouse-leads')) problems.push('a key does not lead');
+		if (!document.body.hasClass('keys-lead')) problems.push('a key does not set keys-lead');
 		if (led === 'rgba(0, 0, 0, 0)') problems.push('the keyboard\'s row is not highlighted');
 		move(other(), 0);
-		if (!document.body.hasClass('keys-lead')) problems.push('a mouse lying still takes the lead');
+		if (!document.body.hasClass('keys-lead')) problems.push('a mouse lying still clears keys-lead');
 		move(other(), 3);
 		await sleep(250);
-		if (document.body.hasClass('keys-lead') || !document.body.hasClass('mouse-leads') || back(current()) === led) problems.push('the mouse does not lead');
-		move(current(), 3);
-		if (document.body.hasClass('mouse-leads')) problems.push('the mouse on the keyboard\'s own row fades it');
+		if (document.body.hasClass('keys-lead')) problems.push('moving the mouse does not clear keys-lead');
+		if (back(current()) !== led) problems.push('moving the mouse strips the keyboard row\'s fill');
 		jetty.close(true);
 		return problems.length === 0 || problems.join('; ');
 	});
@@ -337,7 +342,7 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		const spaciousPad = cssVar('--table-pad-y');
 		const hasSpacious = document.body.classList.contains('table-density-spacious');
 		await app.setConfig('tableDensity', was);
-		return (hasCompact && compactPad === '4px' && hasSpacious && spaciousPad === '12px')
+		return (hasCompact && compactPad === '6px' && hasSpacious && spaciousPad === '14px')
 			|| `compact=${compactPad}(${hasCompact}) spacious=${spaciousPad}(${hasSpacious})`;
 	});
 

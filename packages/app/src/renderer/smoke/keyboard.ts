@@ -178,6 +178,55 @@ export async function keyboardChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('keyboard: Settings tabs follow keyboard focus as in the Jetty', async () => {
+		const problems: string[] = [];
+		const compact = isCompact();
+		const nextKey = compact ? 'ArrowRight' : 'ArrowDown';
+		const prevKey = compact ? 'ArrowLeft' : 'ArrowUp';
+		const enterKey = compact ? 'ArrowDown' : 'ArrowRight';
+		const backKey = compact ? 'ArrowUp' : 'ArrowLeft';
+		app.setting.openTabById('editor');
+		await sleep(60);
+		const search = document.querySelector<HTMLInputElement>('.modal.mod-settings .settings-search')!;
+		const title = () => document.querySelector('.settings-titlebar-current')?.textContent ?? '';
+		const activeTab = () => document.querySelector<HTMLElement>('.vertical-tab-nav-item.is-active');
+		search.focus();
+		key(search, 'ArrowDown');
+		await sleep(30);
+		const first = activeTab();
+		if (document.activeElement !== first || first?.textContent !== 'Editor') problems.push(`↓ from search: at ${(document.activeElement as HTMLElement | null)?.textContent}, active ${first?.textContent}`);
+		// Step through several tabs, including Hotkeys (which must not steal focus while stepping).
+		const seen: string[] = [first?.textContent ?? ''];
+		for (let i = 0; i < 4; i++) {
+			key(document.activeElement, nextKey);
+			await sleep(40);
+			const now = activeTab();
+			if (document.activeElement !== now) problems.push(`${nextKey} #${i + 1}: focus at ${(document.activeElement as HTMLElement | null)?.className}, active ${now?.textContent}`);
+			if (title() !== now?.textContent) problems.push(`${nextKey} #${i + 1}: title "${title()}" !== active "${now?.textContent}"`);
+			if (now?.textContent) seen.push(now.textContent);
+		}
+		if (new Set(seen).size < 4) problems.push(`tabs did not advance: ${seen.join(' → ')}`);
+		// Enter the page and return to the active tab (never another tab).
+		const onTab = activeTab();
+		key(document.activeElement, enterKey);
+		await sleep(30);
+		if (!document.querySelector('.vertical-tab-content-container')?.contains(document.activeElement)) problems.push(`${enterKey} did not enter page from ${onTab?.textContent}`);
+		if (!compact) {
+			key(document.activeElement, backKey);
+			await sleep(30);
+			if (document.activeElement !== onTab || activeTab() !== onTab) problems.push(`${backKey} returned to ${(document.activeElement as HTMLElement | null)?.textContent} instead of ${onTab?.textContent}`);
+		}
+		// Step back up to the first tab and past it into search.
+		activeTab()?.focus();
+		for (let i = 0; i < 4; i++) { key(document.activeElement, prevKey); await sleep(20); }
+		if (activeTab()?.textContent !== 'Editor' || document.activeElement !== activeTab()) problems.push(`stepping back landed on ${activeTab()?.textContent}`);
+		key(document.activeElement, 'ArrowUp');
+		await sleep(20);
+		if (document.activeElement !== search) problems.push(`↑ from first tab went to ${(document.activeElement as HTMLElement | null)?.className}`);
+		app.setting.close();
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('keyboard: the arrows resize panes and the Jetty; the status bar takes the keyboard', async () => {
 		const problems: string[] = [];
 		// Pane dividers: a narrow window shows one pane at a time.

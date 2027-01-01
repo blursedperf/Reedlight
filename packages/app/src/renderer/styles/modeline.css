@@ -6,13 +6,13 @@ body.is-touch { --status-bar-effective: max(var(--status-h), 36px); }
 	align-items: center;
 	height: var(--status-h);
 	flex-shrink: 0;
-	padding: 0 var(--space-2);
+	padding: 0 var(--space-3);
 	gap: var(--space-1);
 	font-family: var(--font-chrome);
 	font-size: var(--text-xs);
 	color: var(--rs-fg);
 	background: var(--rs-chrome);
-	border-top: var(--border-width) solid var(--rs-line);
+	border-top: var(--border-width) solid var(--chrome-line);
 }
 /* A narrow window: the status bar scrolls within itself rather than making the page wider. */
 .is-compact .status-bar { overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); }
@@ -23,8 +23,8 @@ body.is-touch { --status-bar-effective: max(var(--status-h), 36px); }
 .status-bar-badge {
 	align-self: center;
 	padding: 0 var(--space-2);
-	line-height: calc(var(--status-h) - 6px);
-	border-radius: var(--radius-s);
+	line-height: calc(var(--status-h) - 8px);
+	border-radius: 999px;
 	background: var(--rs-modeline-badge-bg);
 	color: var(--rs-modeline-badge-fg);
 	font-family: var(--font-monospace);
@@ -32,7 +32,7 @@ body.is-touch { --status-bar-effective: max(var(--status-h), 36px); }
 	letter-spacing: 0.05em;
 	text-transform: uppercase;
 }
-.status-bar-item { display: flex; align-items: center; gap: var(--space-1); height: calc(var(--status-h) - var(--space-1)); padding: 0 var(--space-2); border-radius: var(--radius-s); white-space: nowrap; color: var(--text-muted); font-weight: var(--font-normal); font-variant-numeric: tabular-nums; }
+.status-bar-item { display: flex; align-items: center; gap: var(--space-1); height: calc(var(--status-h) - var(--space-1)); padding: 0 var(--space-2); border-radius: var(--control-radius); white-space: nowrap; color: var(--text-muted); font-weight: var(--font-normal); font-variant-numeric: tabular-nums; }
 .status-bar-item:empty { display: none; }
 /* Everything runs from the left: the mode, the trove, the settings gear, then the rest. The word count alone is at the far
    right, always: its width changes while you type, and there it moves nothing else. */

@@ -49,7 +49,7 @@ body.is-touch {
 }
 
 .pomo-fc-view-root[data-phase="long-break"] {
-	--pomo-phase-accent: var(--rs-accent-fill, var(--rs-accent-fill));
+	--pomo-phase-accent: var(--rs-accent-fill);
 	--pomo-phase-text: var(--rs-accent-text);
 }
 
@@ -263,13 +263,13 @@ body.is-touch {
 }
 
 .pomo-fc-deck-badge {
-	background-color: var(--rs-hover);
+	background-color: var(--chip-bg);
 	color: var(--rs-accent-text);
 	font-size: var(--text-xs);
 	font-weight: var(--font-semibold);
 	padding: 2px var(--space-2);
 	border-radius: var(--chip-radius);
-	border: var(--border-width) solid var(--control-line);
+	border: var(--border-width) solid var(--chip-line);
 	max-width: 160px;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -301,8 +301,9 @@ body.is-touch {
 }
 
 .pomo-fc-source-link:hover {
+	background: var(--rs-control-hover);
 	color: var(--rs-fg);
-	border-color: var(--rs-accent-fill);
+	border-color: var(--control-line-hover);
 }
 
 /* Content is centred with auto margins rather than justify-content: centre, which pushed the top of
@@ -427,7 +428,8 @@ body.is-touch {
 }
 .pomo-fc-rate-btn:hover {
 	background: var(--rs-control-hover);
-	border-color: var(--rs-border-strong);
+	border-top-color: var(--control-line-hover);
+	border-inline-color: var(--control-line-hover);
 }
 @media (prefers-reduced-motion: no-preference) {
 	.pomo-fc-rate-btn { transition: border-color 0.15s ease, background-color 0.15s ease; }
@@ -573,8 +575,8 @@ body.is-touch {
 
 .pomo-fc-modal-meta-box {
 	background: var(--rs-bg-alt);
-	border: var(--border-width) solid var(--rs-border-subtle);
-	border-radius: var(--radius-l);
+	border: var(--border-width) solid var(--card-line);
+	border-radius: var(--card-radius);
 	overflow: hidden;
 	flex-shrink: 0;
 }
@@ -661,9 +663,9 @@ body.is-touch {
 	font-family: var(--font-text);
 	line-height: var(--line-height-normal);
 	padding: var(--space-2) var(--space-3);
-	border-radius: var(--radius-s);
-	border: var(--border-width) solid var(--rs-border-subtle);
-	background: var(--rs-bg);
+	border-radius: var(--control-radius);
+	border: var(--border-width) solid var(--field-line);
+	background: var(--rs-field);
 	color: var(--rs-fg);
 	box-sizing: border-box;
 }

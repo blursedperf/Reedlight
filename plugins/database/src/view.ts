@@ -4,7 +4,7 @@
  * themselves are read from the metadata cache, so the table follows them as they change.
  */
 import {
-	type App, Component, type DataView, type DataViewSource, type TFolder, Notice, PROPERTY_TYPES, type PropertyType, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, stringifyYaml,
+	type App, Component, type DataView, type DataViewSource, Menu, type TFolder, Notice, PROPERTY_TYPES, type PropertyType, type TAbstractFile, type TFile, debounce, formatPropertyDate, parseYaml, propertyType, setIcon, setTooltip, stringifyYaml,
 } from '@ragstone/api';
 import {
 	type Base, type ViewSpec, type Group, linesOf, layoutOf, movedValue, propertyId,
@@ -13,7 +13,7 @@ import {
 import { type Row, isEmpty, rowId, text } from './expr';
 import { filterList, newNoteDefaults, parseCondition, requiredFilters } from './filters';
 import { NoteRows } from './rows';
-import { focusCell, linkText, table } from './table';
+import { MAX_ROWS, focusCell, linkText, table } from './table';
 import type { BodyContext, OpenPopover, PropertyKind } from './body-context';
 import { CellEditor } from './cell-editor';
 import { FilterEditor } from './filter-editor';
@@ -21,6 +21,7 @@ import { closePopovers } from './popover';
 import { toolbar } from './toolbar';
 import { board } from './board';
 import { SaveGuard } from './save-guard';
+import { DEFAULT_SETTINGS, type DatabaseSettings, EMBED_DEFAULT_OPTIONS, EMBED_STEP_OPTIONS, type EmbedPage, embedPage, nextEmbedShown } from './settings';
 
 /** Where a database's settings come from and go: its `.base` file, or a ```base block in a note. */
 export interface BaseSource {
@@ -35,8 +36,14 @@ export interface BaseSource {
 }
 
 export interface BodyOptions {
-	/** Shown inside a note (an embed or a block): a compact frame, at most so tall. */
+	/** Shown inside a note (an embed or a block): a compact frame, paginated with Show more instead of vertical scrolling. */
 	embedded?: boolean;
+	/** Settings for embedded pagination (default rows shown and Show more step). */
+	embedSettings?: () => DatabaseSettings;
+	/** Save updated embedded pagination settings. */
+	setEmbedSettings?: (patch: Partial<DatabaseSettings>) => Promise<void>;
+	/** Subscribe to embedded pagination setting changes; returns an unsubscribe callback. */
+	onEmbedSettingsChange?: (cb: () => void) => () => void;
 	/** The view to show first, by name ("Cases" from ![[Cases.base#Cases]]). */
 	viewName?: string;
 	/** Open the database in a pane (an embed's Open button). */
@@ -74,6 +81,9 @@ export class DatabaseBody extends Component implements BodyContext, DataView {
 	popover: OpenPopover = null;
 	/** The keys of the toolbar drawn last, on a pane's header line. */
 	barKeys: ((e: KeyboardEvent) => void) | null = null;
+	/** Expanded row count for an embedded database (null: use the default setting). */
+	private embedShown: number | null = null;
+	private lastEmbedDefault = DEFAULT_SETTINGS.embedDefaultRows;
 
 	constructor(readonly app: App, readonly contentEl: HTMLElement, readonly source: BaseSource, readonly opts: BodyOptions = {}) {
 		super();
@@ -152,6 +162,19 @@ export class DatabaseBody extends Component implements BodyContext, DataView {
 		this.registerEvent(this.app.vault.on('modify', (f) => {
 			if (this.source.watches?.(f)) void this.reload();
 		}));
+		if (this.opts.embedded) {
+			this.lastEmbedDefault = this.embedSettings().embedDefaultRows;
+			if (this.opts.onEmbedSettingsChange) {
+				this.register(this.opts.onEmbedSettingsChange(() => {
+					const nextDefault = this.embedSettings().embedDefaultRows;
+					if (nextDefault !== this.lastEmbedDefault) {
+						this.lastEmbedDefault = nextDefault;
+						this.embedShown = null;
+					}
+					if (this.base && !this.editing) this.render();
+				}));
+			}
+		}
 		this.drawn = this.reload(true).catch((e) => console.error('The database could not be drawn', e));
 	}
 
@@ -255,12 +278,17 @@ export class DatabaseBody extends Component implements BodyContext, DataView {
 		}
 		const result = run(this.base, this.view, this.rowsNow(), (id) => (id.startsWith('note.') ? this.rows.values?.(id.slice(5)) : null), this.held ? rowId(this.held) : undefined);
 		this.shownColumns = result.columns;
+		const totalRows = result.groups.reduce((n, g) => n + g.rows.length, 0);
+		const page = this.opts.embedded
+			? embedPage(this.embedSettings(), this.embedShown, totalRows, MAX_ROWS)
+			: { limit: MAX_ROWS, remaining: Math.max(0, totalRows - MAX_ROWS), canCollapse: false };
+		const shownRows = Math.min(totalRows, page.limit);
 		// More than one line in a cell: values wrap, cut short with … after that many lines (0: never).
 		const lines = linesOf(this.view);
 		el.toggleClass('has-lines', lines !== 1);
 		el.toggleClass('has-all-lines', lines === 0);
 		el.style.setProperty('--database-lines', String(lines || 1));
-		toolbar(this, el, result);
+		toolbar(this, el, result, this.opts.embedded ? shownRows : undefined);
 		if (result.error) el.createDiv({ cls: 'database-problem', text: `${result.error} Every ${this.rows.noun.one} is shown until it is fixed in the file.` });
 		const scroll = el.createDiv({ cls: 'database-scroll' });
 		if (result.total === 0) {
@@ -270,11 +298,17 @@ export class DatabaseBody extends Component implements BodyContext, DataView {
 				const b = empty.createEl('button', { text: 'Clear filters', attr: { type: 'button', 'data-focus-key': 'clear-filters' } });
 				b.addEventListener('click', () => this.filters.clearFilters());
 			}
-		} else if (layoutOf(this.view) === 'kanban') board(this, scroll, result);
-		else table(this, scroll, result);
-		// A cell scrolled into view stops clear of the first column, which stays put at the left.
+		} else if (layoutOf(this.view) === 'kanban') board(this, scroll, result, page.limit);
+		else table(this, scroll, result, page.limit);
+		if (this.opts.embedded && (page.remaining > 0 || page.canCollapse)) this.renderEmbedFooter(el, totalRows, page);
+		// A cell scrolled into view stops clear of the sticky first column and heading row.
 		const first = scroll.querySelector<HTMLElement>('thead th');
-		if (first) scroll.style.scrollPaddingLeft = `${first.getBoundingClientRect().width + (parseFloat(getComputedStyle(scroll).paddingLeft) || 0)}px`;
+		if (first) {
+			const r = first.getBoundingClientRect();
+			const pad = getComputedStyle(scroll);
+			scroll.style.scrollPaddingLeft = `${Math.floor(r.width + (parseFloat(pad.paddingLeft) || 0))}px`;
+			scroll.style.scrollPaddingTop = `${Math.ceil(r.height + (parseFloat(pad.paddingTop) || 0))}px`;
+		}
 		scroll.scrollTop = top;
 		scroll.scrollLeft = left;
 		if (focusKey) {
@@ -297,10 +331,104 @@ export class DatabaseBody extends Component implements BodyContext, DataView {
 		// Chosen from the keyboard: it stays on the views, on the one now shown.
 		if ((document.activeElement as HTMLElement | null)?.closest('.database-views')) this.focusNext = `view-${i}`;
 		this.viewIndex = i;
+		this.embedShown = null;
 		this.held = null;
 		this.collapsed.clear();
 		this.render();
 		this.opts.onViewChange?.(this.view.name);
+	}
+
+	private embedSettings(): DatabaseSettings {
+		return this.opts.embedSettings?.() ?? DEFAULT_SETTINGS;
+	}
+
+	private renderEmbedFooter(el: HTMLElement, totalRows: number, page: EmbedPage): void {
+		const settings = this.embedSettings();
+		const bar = el.createDiv({ cls: 'database-more-row', attr: { role: 'group', 'aria-label': 'More rows' } });
+		const expandBy = (step: number) => {
+			const before = page.limit;
+			const next = nextEmbedShown(page.limit, step, totalRows, MAX_ROWS);
+			const cap = Math.min(totalRows, MAX_ROWS);
+			this.embedShown = next;
+			this.focusNext = next < cap ? 'show-more' : null;
+			this.render();
+			if (next >= cap) {
+				const allRows = [...this.contentEl.querySelectorAll<HTMLElement>('.database-table tbody tr[data-row], .database-card')];
+				const revealed = allRows[before];
+				if (revealed?.matches('tr')) focusCell(this, revealed.querySelector<HTMLElement>('td'));
+				else revealed?.focus();
+			}
+		};
+		if (page.remaining > 0) {
+			const step = settings.embedShowMoreStep;
+			const add = step > 0 && step < page.remaining ? step : page.remaining;
+			const label = add === page.remaining
+				? (page.remaining === 1 ? 'Show 1 more' : `Show all ${page.remaining.toLocaleString()} more`)
+				: `Show ${add.toLocaleString()} more`;
+			const moreBtn = bar.createEl('button', { cls: 'database-more-button', attr: { type: 'button', 'data-focus-key': 'show-more' } });
+			setIcon(moreBtn.createSpan({ cls: 'database-more-icon' }), 'chevron-down');
+			moreBtn.createSpan({ text: label });
+			if (add < page.remaining) moreBtn.createSpan({ cls: 'database-more-meta', text: `${page.remaining.toLocaleString()} remaining` });
+			moreBtn.addEventListener('click', () => expandBy(step));
+
+			const optBtn = bar.createEl('button', {
+				cls: 'database-more-options',
+				attr: { type: 'button', 'aria-label': 'Options for how many more to show', 'aria-haspopup': 'menu', 'data-focus-key': 'show-more-options' },
+			});
+			setIcon(optBtn.createSpan({ cls: 'database-more-icon' }), 'sliders-horizontal');
+			setTooltip(optBtn, 'Choose how many more to show or change default rows');
+			optBtn.addEventListener('click', () => {
+				const menu = new Menu();
+				menu.addItem((i) => i.setTitle('Show now').setIsLabel(true));
+				for (const n of [5, 10, 25, 50]) {
+					if (n < page.remaining) menu.addItem((i) => i.setTitle(`Show ${n} more`).onClick(() => expandBy(n)));
+				}
+				menu.addItem((i) => i.setTitle(`Show all ${page.remaining.toLocaleString()} more`).onClick(() => expandBy(0)));
+				if (this.opts.setEmbedSettings) {
+					menu.addSeparator();
+					menu.addItem((i) => i.setTitle('Default rows shown').setIsLabel(true));
+					for (const n of EMBED_DEFAULT_OPTIONS) {
+						menu.addItem((i) => i.setTitle(n === 0 ? 'All rows' : `${n} rows`).setChecked(settings.embedDefaultRows === n).onClick(() => {
+							void this.opts.setEmbedSettings?.({ embedDefaultRows: n });
+						}));
+					}
+					menu.addSeparator();
+					menu.addItem((i) => i.setTitle('Show more adds').setIsLabel(true));
+					for (const n of EMBED_STEP_OPTIONS) {
+						menu.addItem((i) => i.setTitle(n === 0 ? 'All remaining' : `${n} more`).setChecked(settings.embedShowMoreStep === n).onClick(() => {
+							void this.opts.setEmbedSettings?.({ embedShowMoreStep: n });
+						}));
+					}
+				}
+				const r = optBtn.getBoundingClientRect();
+				menu.showAtPosition({ x: r.left, y: r.bottom + 4 });
+			});
+		}
+		if (page.canCollapse) {
+			const fewerBtn = bar.createEl('button', { cls: 'database-more-fewer', attr: { type: 'button', 'data-focus-key': 'show-fewer' } });
+			setIcon(fewerBtn.createSpan({ cls: 'database-more-icon' }), 'chevron-up');
+			fewerBtn.createSpan({ text: 'Show fewer' });
+			fewerBtn.addEventListener('click', () => {
+				this.embedShown = null;
+				this.focusNext = 'show-more';
+				this.render();
+			});
+		}
+		bar.addEventListener('keydown', (e) => {
+			if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+			const buttons = [...bar.querySelectorAll<HTMLElement>('button')];
+			const i = buttons.indexOf(e.target as HTMLElement);
+			if (i === -1) return;
+			if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+				const next = buttons[i + (e.key === 'ArrowLeft' ? -1 : 1)];
+				if (next) { e.preventDefault(); next.focus(); }
+			} else if (e.key === 'ArrowUp') {
+				e.preventDefault();
+				this.focusLastRow();
+			} else if (e.key === 'ArrowDown') {
+				if (this.leave(true)) e.preventDefault();
+			}
+		});
 	}
 
 	/** Into the notes from above: the table's cell last used (else its first), or the board's card. False if there are none. */
@@ -313,12 +441,21 @@ export class DatabaseBody extends Component implements BodyContext, DataView {
 		return !!other;
 	}
 
-	/** Into the notes from below (the note's text after a database in it): the last row, or the board's card. */
+	/** Into the notes from below (the note's text after a database in it): Show more if shown, else the last row or card. */
 	private focusLast(): boolean {
+		const more = this.contentEl.querySelector<HTMLElement>('.database-more-row button');
+		if (more) { more.focus(); return true; }
+		return this.focusLastRow();
+	}
+
+	private focusLastRow(): boolean {
 		const rows = [...this.contentEl.querySelectorAll<HTMLElement>('.database-table tbody tr')];
 		const last = rows[rows.length - 1];
 		if (last?.classList.contains('database-group')) { last.querySelector<HTMLElement>('.database-group-toggle')?.focus(); return true; }
 		if (last) { focusCell(this, last.querySelector<HTMLElement>('td')); return true; }
+		const cards = [...this.contentEl.querySelectorAll<HTMLElement>('.database-card')];
+		const lastCard = cards[cards.length - 1];
+		if (lastCard) { lastCard.focus(); return true; }
 		return this.focusContent() || this.focusToolbar();
 	}
 

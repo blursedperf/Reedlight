@@ -638,16 +638,23 @@ export class SliderComponent extends ValueComponent<number> {
 		const wrap = containerEl.createDiv({ cls: 'slider-wrap' });
 		this.sliderEl = wrap.createEl('input', { cls: 'slider', attr: { type: 'range' } });
 		this.valueEl = wrap.createSpan({ cls: 'slider-value' });
-		this.sliderEl.addEventListener('input', () => { this.valueEl.setText(this.sliderEl.value); this.changed(); });
+		this.sliderEl.addEventListener('input', () => { this.paint(); this.valueEl.setText(this.sliderEl.value); this.changed(); });
+		this.paint();
+	}
+	private paint(): void {
+		const min = Number(this.sliderEl.min || 0), max = Number(this.sliderEl.max || 100), val = Number(this.sliderEl.value || 0);
+		const pct = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
+		this.sliderEl.style.setProperty('--slider-pct', `${pct}%`);
 	}
 	setLimits(min: number | null, max: number | null, step: number | 'any'): this {
 		if (min !== null) this.sliderEl.min = String(min);
 		if (max !== null) this.sliderEl.max = String(max);
 		this.sliderEl.step = String(step);
+		this.paint();
 		return this;
 	}
 	getValue(): number { return Number(this.sliderEl.value); }
-	setValue(v: number): this { this.sliderEl.value = String(v); this.valueEl.setText(String(v)); return this; }
+	setValue(v: number): this { this.sliderEl.value = String(v); this.valueEl.setText(String(v)); this.paint(); return this; }
 	setDynamicTooltip(): this { return this; }
 	setInstant(): this { return this; }
 	showTooltip(): void {}

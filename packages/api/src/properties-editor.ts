@@ -436,7 +436,9 @@ class PropertiesWidget extends WidgetType {
 		const existing = rows.querySelector<HTMLElement>('.metadata-property.is-new input:not([readonly]), .metadata-property.is-new .metadata-kind[aria-checked="true"]');
 		if (existing) { existing.focus(); return; }
 		const row = rows.createDiv({ cls: 'metadata-property is-new' });
-		const keyInput = row.createDiv({ cls: 'metadata-property-key' }).createEl('input', { type: 'text', attr: { 'aria-label': 'New property name', placeholder: 'Name', spellcheck: 'false' } });
+		const keyCell = row.createDiv({ cls: 'metadata-property-key' });
+		setIcon(keyCell.createSpan({ cls: 'metadata-property-type', attr: { 'aria-hidden': 'true' } }), 'plus');
+		const keyInput = keyCell.createEl('input', { type: 'text', attr: { 'aria-label': 'New property name', placeholder: 'Name', spellcheck: 'false' } });
 		const valueCell = row.createDiv({ cls: 'metadata-property-value' });
 		let done = false;
 		let choosing = false;

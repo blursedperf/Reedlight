@@ -298,10 +298,10 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 		const left = grid.createDiv({ cls: 'dp-col-main' });
 		drawScheduleCard(this, left, summary.blocks, summary.locked, today);
 
-		// Right column: Tasks, Daily Note Preview & Quick Capture, Mini Calendar.
+		// Right column: Mini Calendar, Tasks, Daily Note Preview & Quick Capture.
 		const right = grid.createDiv({ cls: 'dp-col-side' });
+		drawMiniCalendar(this, right, today);
 		drawTasksCard(this, right, summary, today);
 		drawNotesCard(this, right, summary, this);
-		drawMiniCalendar(this, right, today);
 	}
 }

@@ -8,11 +8,11 @@
 	position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; height: var(--space-6);
 	/* The line below stays: without it, a divider between panes stopped short in the middle of the band beside a
 	   looseleaf pane (which has no tab strip under the top bar). */
-	background: var(--rs-chrome); border-bottom: var(--border-width) solid var(--rs-line);
+	background: var(--rs-chrome); border-bottom: var(--border-width) solid var(--chrome-line);
 }
 .jetty-handle-button {
 	display: flex; align-items: center; gap: var(--space-2); height: calc(100% - var(--space-1)); min-width: 160px; justify-content: center;
-	padding: 0 var(--space-3); border-radius: var(--radius-m);
+	padding: 0 var(--space-3); border-radius: var(--control-radius);
 	/* A palette can colour the button (Ragstone's is timber). */
 	font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--rs-jetty-button-fg, var(--text-muted));
 	background: var(--rs-jetty-button, var(--rs-bg)); border: var(--border-width) solid var(--rs-jetty-button-line, var(--control-line));
@@ -35,7 +35,7 @@
 .jetty {
 	--jetty-height: 35vh;
 	display: flex; flex-direction: column; height: var(--jetty-height); min-height: 0;
-	background: var(--rs-bg-alt); border-bottom: var(--border-width) solid var(--rs-line);
+	background: var(--rs-bg-alt); border-bottom: var(--border-width) solid var(--popup-line);
 }
 /* Dark mode, when Settings asks for it: the same surfaces light, in the light palette's colours (set by
    themes/manager.ts; tokens.css works out the shared variables there). */
@@ -45,6 +45,8 @@ body.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar
 	--rs-shadow-raised: 0 1px 2px rgba(11, 19, 25, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.75);
 	--rs-shadow-sunken: inset 0 1px 2px rgba(11, 19, 25, 0.13);
 	--rs-shadow-card: 0 1px 2px rgba(11, 19, 25, 0.1), 0 4px 10px -4px rgba(11, 19, 25, 0.16);
+	--rs-surface-lift: var(--rs-bg);
+	--switch-knob-off: var(--rs-bg);
 	color: var(--text-normal);
 }
 /* Settings › Appearance › Depth, set to Flat: what you press and type in is drawn with lines alone. Boxes, cards, the
@@ -65,7 +67,7 @@ body.flat-depth:is(.theme-light, .theme-dark) :is(.jetty, .jetty-sidebar-rail, .
 .jetty.is-peek:not(.is-window-width), .jetty.is-pinned:not(.is-window-width) {
 	--jetty-readable-width: calc(max(720px, var(--file-line-width) + 2 * var(--space-6)) + var(--jetty-side-tabs, 0px));
 	width: min(100%, var(--jetty-readable-width)); margin-inline: auto;
-	border-inline: var(--border-width) solid var(--rs-line);
+	border-inline: var(--border-width) solid var(--popup-line);
 	border-radius: 0 0 var(--radius-l) var(--radius-l);
 }
 .jetty.is-pinned:not(.is-window-width) { align-self: center; }
@@ -81,13 +83,15 @@ body.flat-depth:is(.theme-light, .theme-dark) :is(.jetty, .jetty-sidebar-rail, .
 	border-bottom: none;
 }
 .jetty.is-sidebar .jetty-prefix { height: calc(var(--control-h) - var(--space-1)); padding: 0 var(--space-2); font-size: var(--text-xs); }
+.jetty.is-sidebar .jetty-input-wrap { height: var(--control-h); font-size: var(--text-md); }
 .jetty.is-sidebar input.jetty-input { min-width: 0; height: 100%; font-size: var(--text-md); text-overflow: ellipsis; }
+.jetty.is-sidebar input.jetty-input::placeholder { text-align: left; }
 /* Level with the row under the tab bar beside it (.view-header: a band and a space-1), its tabs a space-1 below its top. */
 .jetty.is-sidebar .jetty-tabs { height: calc(var(--subheader-band) + var(--space-1)); flex-shrink: 0; flex-wrap: nowrap; }
 .jetty.is-sidebar .jetty-tabs::-webkit-scrollbar { display: none; }
 .jetty.is-sidebar .jetty-tab { flex-shrink: 0; height: var(--subheader-band); }
 .jetty.is-sidebar .jetty-tab-key { display: none; }
-.jetty.is-sidebar .jetty-tab:not(.is-active):has(.jetty-tab-icon) { width: var(--control-h); padding: 0; justify-content: center; }
+.jetty.is-sidebar .jetty-tab:not(.is-active):has(.jetty-tab-icon) { width: var(--control-h); padding-inline: 0; justify-content: center; }
 .jetty.is-sidebar .jetty-tab:not(.is-active):has(.jetty-tab-icon) .jetty-tab-title { display: none; }
 .jetty.is-sidebar .jetty-foot { display: none; }
 .jetty.is-sidebar .jetty-plank, .jetty.is-sidebar .jetty-results { overflow-x: hidden; padding: var(--space-1); }
@@ -165,7 +169,7 @@ body.flat-depth:is(.theme-light, .theme-dark) :is(.jetty, .jetty-sidebar-rail, .
 }
 .jetty-pinned-tabs { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .jetty-pinned-tabs::-webkit-scrollbar { display: none; }
-.jetty-pinned-tab:not(.is-active):has(.jetty-tab-icon) { width: var(--control-h); padding: 0; justify-content: center; }
+.jetty-pinned-tab:not(.is-active):has(.jetty-tab-icon) { width: var(--control-h); padding-inline: 0; justify-content: center; }
 .jetty-pinned-tab:not(.is-active):has(.jetty-tab-icon) .jetty-pinned-tab-title { display: none; }
 .jetty-pinned-tab.is-dragging { opacity: 0.45; }
 .jetty-pinned-controls { display: flex; align-self: center; align-items: center; gap: var(--space-1); flex-shrink: 0; }
@@ -217,21 +221,44 @@ body:not(.is-compact) .jetty.is-peek.is-rolled { transform: translateY(-100%); c
 }
 .jetty-prefix:hover { color: var(--text-normal); background: var(--rs-base2); }
 .jetty-prefix.is-filtered { color: var(--rs-accent-text); background: rgba(var(--rs-accent-rgb), 0.14); }
-input.jetty-input { flex: 1; height: var(--header-band); padding: 0 var(--space-2); font-family: var(--font-chrome); font-size: var(--text-lg); border: none; background: transparent; box-shadow: none; }
+.jetty-input-wrap { position: relative; flex: 1; min-width: 0; height: var(--control-h); font-family: var(--font-chrome); font-size: var(--text-md); }
+input.jetty-input {
+	width: 100%; height: 100%; padding: 0 var(--space-2); font: inherit;
+	background: var(--jetty-input-fill);
+	border: var(--border-width) solid var(--jetty-input-line);
+	border-radius: var(--control-radius);
+	box-shadow: var(--jetty-input-shadow);
+}
+input.jetty-input:hover:not(:disabled) { border-color: var(--jetty-input-line-hover); }
+input.jetty-input::placeholder { font-size: var(--text-xs); vertical-align: middle; text-align: center; }
+.jetty-caret-clip { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.jetty-caret {
+	position: absolute; top: 50%; left: 0; width: 2px; height: 1.25em;
+	transform: translateY(-50%); background: var(--marker-ring); border-radius: 1px;
+}
+body.caret-block .jetty-caret:not([hidden]) {
+	display: inline-flex; align-items: center; justify-content: center;
+	width: var(--caret-w, 0.6em); height: 1.3em; line-height: 1.3em;
+	background: var(--rs-accent-fill); color: var(--rs-on-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.jetty-caret.is-idle { animation: jetty-caret-blink 1.06s step-end infinite; }
+}
+@keyframes jetty-caret-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 
 /* Plank rows (at the top, docked at a side, pinned): connected tabs, drawn as the workspace's tab bar (layout.css). The
    row is chrome with a line along its foot; the chosen plank takes the Jetty's own colour, framed on three sides,
    over that line, its foot curving out into the plank; a plank under the pointer shows a rounded shape inside it; a
    short divider stands between planks that are not chosen. */
 .jetty-tabs, .jetty-pinned-tabs {
-	display: flex; align-items: flex-end; gap: 0; padding: var(--space-1) var(--space-2) 0; scrollbar-width: none; overflow-x: auto;
+	display: flex; align-items: flex-end; gap: 0; padding: var(--space-1) var(--tab-strip-end-pad) 0; scrollbar-width: none; overflow-x: auto;
 }
 /* Room at the ends for the chosen tab's feet. The line along the foot is the head's (.jetty-pinned-head), so the row is
    clear to show it, under every tab but the chosen one. */
-.jetty-pinned-tabs { padding: var(--space-1) calc(var(--tab-radius) + var(--border-width)) 0; }
+.jetty-pinned-tabs { padding: var(--space-1) var(--tab-strip-end-pad) 0; }
 .jetty-tabs::-webkit-scrollbar { display: none; }
 .jetty-tab, .jetty-pinned-tab {
-	position: relative; display: flex; align-items: center; gap: var(--space-1); height: var(--control-h); padding: 0 var(--space-2);
+	position: relative; display: flex; align-items: center; gap: var(--space-1); height: calc(var(--header-band) - var(--space-1)); padding: 0 var(--space-2);
 	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-muted); background: transparent; box-shadow: none;
 	border: var(--border-width) solid transparent; border-bottom: none; border-radius: var(--tab-radius) var(--tab-radius) 0 0; cursor: var(--cursor);
 }
@@ -252,19 +279,18 @@ body:not(.is-compact) .jetty:not(.is-sidebar) > .jetty-tabs:not(.is-column) > .j
 :is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active)::after { opacity: 1; }
 :is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active)::before,
 :is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active) + :is(.jetty-tab, .jetty-pinned-tab)::before { opacity: 0; }
-/* The chosen plank's frame (.tab-frame in layout.css) is the Jetty's own colour. */
+/* The chosen plank's frame (.tab-frame in layout.css): Jetty surface in Focus, floating pill in Air. */
 :is(.jetty-tab, .jetty-pinned-tab).is-active, :is(.jetty-tab, .jetty-pinned-tab).is-active:hover { color: var(--text-normal); background: transparent; border-color: transparent; }
-:is(.jetty-tab, .jetty-pinned-tab) > .tab-frame { --tab-fill: var(--rs-bg-alt); }
+:is(.jetty-tab, .jetty-pinned-tab) > .tab-frame { --tab-fill: var(--plank-tab-fill); }
 .jetty-tab.is-active .jetty-tab-icon, .jetty-pinned-tab.is-active .jetty-tab-icon { color: var(--rs-accent-text); }
 .jetty-pinned-tab { height: calc(var(--header-band) - var(--space-1)); flex: 0 0 auto; max-width: 160px; }
-/* Searching: the results come from everywhere, not the plank, so the plank isn't shown as chosen; a short accent line
-   marks the one Escape goes back to. */
+/* Searching: in Focus the connected tab steps back to a short accent line; in Air the floating pill stays quietly in place. */
 .jetty-tabs.is-searching .jetty-tab.is-active {
 	color: var(--text-muted);
-	box-shadow: inset 0 -2px 0 rgba(var(--rs-accent-rgb), 0.5);
+	box-shadow: var(--searching-tab-mark);
 }
 .jetty-tabs.is-searching .jetty-tab.is-active .jetty-tab-icon { color: inherit; }
-.jetty-tabs.is-searching .jetty-tab.is-active > .tab-frame { display: none; }
+.jetty-tabs.is-searching .jetty-tab.is-active > .tab-frame { display: var(--searching-tab-frame); }
 .jetty-tab-icon { display: flex; }
 .jetty-tab-icon svg { width: var(--icon-sm); height: var(--icon-sm); }
 /* A choice that is not the one set: room for the tick the set one has. */
@@ -304,16 +330,17 @@ body:not(.is-compact) .jetty:not(.is-sidebar) > .jetty-tabs:not(.is-column) > .j
 	background: var(--rs-bg-alt);
 	font-family: var(--font-chrome); font-size: var(--text-sm); font-weight: var(--font-semibold); color: var(--text-muted);
 }
-.jetty-group-more { font-weight: normal; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-/* The file tree's heading: small hints for a new note (N) and a new folder (F), made where the highlight is. */
-.jetty-tree-hints { display: flex; gap: var(--space-1); margin-left: auto; margin-right: var(--space-2); }
+.jetty-group-more { font-weight: normal; font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+/* The file tree's heading: small hints for new note (N), new folder (F) and row actions (→). */
+.jetty-tree-hints { display: flex; flex-shrink: 0; gap: var(--space-1); margin-left: auto; margin-right: var(--space-2); }
 .jetty-tree-hint {
-	display: inline-flex; align-items: center; gap: 3px; height: auto; padding: 0 var(--space-1);
+	display: inline-flex; align-items: center; gap: 3px; height: auto; padding: 0 var(--space-1); white-space: nowrap;
 	font: inherit; font-weight: normal; text-transform: none; letter-spacing: 0; color: var(--text-faint);
 	background: none; border: none; box-shadow: none; border-radius: var(--radius-s); cursor: var(--cursor);
 }
 .jetty-tree-hint:hover { color: var(--text-muted); background: var(--rs-hover); }
 .jetty-tree-hint > .keycap { margin-left: 0; line-height: 1.3; }
+.jetty.is-sidebar .jetty-tree-hint.mod-actions, .jetty-pinned-sidebar .jetty-tree-hint.mod-actions { display: none; }
 .jetty-section-title.is-drop-target { outline: 2px dashed var(--interactive-accent); outline-offset: -2px; }
 /* An open folder's list while something is dragged over it: tinted under its row's outline, so the drop's place shows. */
 .jetty-tree-group.is-drop-target, .jetty-section.is-drop-target { background: var(--rs-base2); border-radius: var(--radius-s); }
@@ -337,8 +364,8 @@ body:not(.is-compact) .jetty:not(.is-sidebar) > .jetty-tabs:not(.is-column) > .j
 :is(.jetty-item, .jetty-option) > .jetty-badge { margin-left: var(--space-1); }
 /* A count or state beside a row's text: a quiet pill, so it reads as apart from the words. */
 :is(.jetty-item, .jetty-option) > .jetty-badge:not(:empty) {
-	flex-shrink: 0; padding: 0 var(--space-1); border-radius: var(--radius-s); line-height: 1.5;
-	background: var(--rs-base1); font-size: var(--text-xs); font-variant-numeric: tabular-nums;
+	flex-shrink: 0; padding: 1px 3px; border-radius: var(--radius-s); line-height: 1.25;
+	background: var(--rs-base1); font-size: 0.84em; font-variant-numeric: tabular-nums;
 }
 /* What a setting is set to: a long value is cut short before the setting's name is, and in a sidebar the name has the
    room its page's name would take. */
@@ -351,21 +378,18 @@ body:not(.is-compact) .jetty:not(.is-sidebar) > .jetty-tabs:not(.is-column) > .j
 .jetty-option-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .jetty-option-detail { flex: 0 1 auto; min-width: 0; font-size: var(--text-xs); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .jetty-option-hint { flex-shrink: 0; }
-/* "→ actions" on the highlighted row, or the one pointed at: after the row's text, not at the far edge. */
+/* Quiet right-aligned "⋯" actions button on the highlighted or hovered row (click or → opens actions). */
 .jetty-more-hint {
-	display: none; order: 1; flex-shrink: 0; align-items: center; gap: var(--space-1); margin-left: var(--space-1);
-	font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-muted); white-space: nowrap;
+	display: none; order: 1; flex-shrink: 0; align-items: center; justify-content: center;
+	width: 22px; height: 20px; margin-left: auto;
+	border-radius: var(--icon-btn-radius); color: var(--text-muted); cursor: var(--cursor);
 }
 .jetty-more-hint::before {
-	content: "→"; padding: 0 var(--space-1); line-height: 1.5; color: var(--text-normal);
-	border: var(--border-width) solid var(--rs-border-strong); border-radius: var(--radius-s);
-	box-shadow: var(--key-foot, inset 0 -1px 0 var(--rs-line));
+	content: ""; width: 3px; height: 3px; border-radius: 50%; background: currentColor;
+	box-shadow: -5px 0 0 currentColor, 5px 0 0 currentColor;
 }
-.jetty-more-hint::after { content: "actions"; }
-.jetty-more-hint:hover { color: var(--text-normal); }
+.jetty-more-hint:hover { background: color-mix(in srgb, currentColor 14%, transparent); color: var(--text-normal); }
 :is(.jetty-item:is(:hover, :focus-visible), .jetty-option:is(:hover, .is-selected)) > .jetty-more-hint { display: inline-flex; }
-/* In a narrow sidebar the key alone, to leave the name its room; on a touch screen a long press shows the actions. */
-.jetty.is-sidebar .jetty-more-hint::after, .jetty-pinned-sidebar .jetty-more-hint::after { display: none; }
 .is-touch .jetty-more-hint { display: none !important; }
 /* A command's keys follow its name and group, not the far edge of a wide window. */
 .jetty-option:has(> .jetty-option-hint) > .jetty-option-text { flex: 0 1 auto; }
@@ -395,26 +419,29 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 
 /* Jetty planks (Phase 4). */
 .jetty-section { display: flex; flex-direction: column; margin-bottom: var(--space-3); }
-/* A tree's lines (branches.ts), in every plank with one: down from the middle of a row's icon, and across to each row in
-   it, ending in a dot at a row with nothing in it. */
-.jetty-branches { position: absolute; inset: 0; pointer-events: none; --branch-x: 7px; }
+/* A tree's indentation guides (branches.ts): delicate vertical lines down from the parent icon's centre, turning smoothly
+   into each child row with a rounded corner on the last item. */
+.jetty-branches {
+	position: absolute; inset: 0; pointer-events: none; --branch-x: 7px;
+	--tree-guide: color-mix(in srgb, var(--rs-line) 48%, transparent);
+}
 .jetty-outline-item > .jetty-branches { --branch-x: var(--space-1); }
 .jetty-branch {
 	/* Over the row's inset too, so a line does not break between rows. */
 	position: absolute; top: calc(-1 * var(--row-inset)); bottom: calc(-1 * var(--row-inset));
 	left: calc(var(--tree-pad-x) + var(--branch-x) + var(--at) * var(--tree-indent)); border-left: var(--border-width) solid var(--tree-guide);
 }
-.jetty-branch.is-last { bottom: 50%; }
 .jetty-branch.is-own::before {
-	content: ""; position: absolute; left: 0; top: calc(50% - var(--border-width)); border-top: var(--border-width) solid var(--tree-guide);
+	content: ""; position: absolute; left: 0; top: 50%; border-top: var(--border-width) solid var(--tree-guide);
 	width: calc(var(--span) * var(--tree-indent) - var(--branch-x) - var(--space-1));
 }
-.jetty-branch.is-last::before { top: auto; bottom: 0; }
-.jetty-branch.is-leaf::after {
-	content: ""; position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--tree-guide); top: calc(50% - 3px);
-	left: calc(var(--span) * var(--tree-indent) - var(--branch-x) - var(--space-1) - 5px);
+.jetty-branch.is-last {
+	bottom: 50%;
+	width: calc(var(--span) * var(--tree-indent) - var(--branch-x) - var(--space-1));
+	border-bottom: var(--border-width) solid var(--tree-guide);
+	border-bottom-left-radius: var(--radius-m);
 }
-.jetty-branch.is-last.is-leaf::after { top: auto; bottom: -2px; }
+.jetty-branch.is-last::before { display: none; }
 .jetty-option-title.is-italic { font-style: italic; }
 .jetty-badge { flex-shrink: 0; font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .jetty-item.is-unconfirmed .jetty-badge { color: var(--rs-orange-text, var(--rs-orange, var(--text-muted))); }
@@ -468,7 +495,7 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 	display: flex; align-items: center; gap: var(--space-1); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
 	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-normal); white-space: nowrap;
 	background: color-mix(in srgb, var(--rs-bg-alt) 94%, transparent); backdrop-filter: blur(12px) saturate(1.15);
-	border: var(--border-width) solid var(--rs-line);
+	border: var(--border-width) solid var(--popup-line);
 	border-radius: var(--radius-l); box-shadow: var(--rs-shadow);
 }
 /* A narrow window (an iPhone): the hint wraps and stays on screen, its × in reach. */
@@ -481,7 +508,7 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 	position: fixed; z-index: 95; width: min(320px, calc(100vw - 2 * var(--space-3))); max-height: min(420px, calc(100vh - 2 * var(--space-4)));
 	display: flex; flex-direction: column; overflow: hidden;
 	background: color-mix(in srgb, var(--rs-bg-alt) 96%, transparent); backdrop-filter: blur(14px) saturate(1.15);
-	border: var(--border-width) solid var(--rs-line);
+	border: var(--border-width) solid var(--popup-line);
 	border-radius: var(--radius-l); box-shadow: var(--rs-shadow);
 	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-normal);
 }
@@ -589,16 +616,16 @@ textarea.inline-title:hover { border-bottom-color: var(--rs-border-subtle); }
 .welcome-layouts { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-3) 0; text-align: left; }
 .welcome-layouts[hidden] { display: none; }
 .welcome-layouts-title { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
-.welcome-layout { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); text-align: left; height: auto; border: var(--border-width) solid var(--rs-border-subtle); border-radius: var(--radius-l); background: var(--rs-bg-alt); cursor: var(--cursor); }
+.welcome-layout { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); text-align: left; height: auto; border: var(--border-width) solid var(--card-line); border-radius: var(--card-radius); background: var(--rs-bg-alt); cursor: var(--cursor); }
 .welcome-layout:hover { border-color: var(--rs-border-strong); background: var(--rs-base2); box-shadow: var(--rs-shadow-sm); }
 .welcome-layout-icon .svg-icon { width: var(--icon-lg); height: var(--icon-lg); color: var(--rs-accent-text); }
 .welcome-layout-name { font-family: var(--font-chrome); color: var(--rs-accent-text); }
 .welcome-layout-detail { font-size: var(--text-xs); color: var(--text-muted); white-space: normal; }
 
-/* Tables drawn in live preview (tables-editor.ts): edited in place, + along the right/foot, drag handles on hover. */
+/* Tables drawn in live preview (tables-editor.ts): edited in place, quiet + strips and drag handles on hover/need. */
 .cm-table-widget {
-	position: relative; display: block; width: fit-content; max-width: 100%; margin: 0;
-	padding: 0 var(--space-6) var(--space-6) 0;
+	position: relative; display: block; width: fit-content; max-width: calc(100% + var(--space-2)); margin: 0 0 0 calc(-1 * var(--space-2));
+	padding: var(--space-2) calc(var(--space-4) + var(--space-1)) calc(var(--space-4) + var(--space-1)) var(--space-2);
 	overflow: visible;
 }
 .cm-table-scroll { overflow-x: auto; max-width: 100%; scrollbar-width: thin; }
@@ -617,50 +644,55 @@ textarea.inline-title:hover { border-bottom-color: var(--rs-border-subtle); }
 	font-size: var(--table-font-size, 1em); line-height: var(--table-line-height, 1.45);
 	background: var(--background-primary); border: var(--border-width) solid var(--card-line); border-radius: var(--card-radius);
 }
-/* Cells keep a usable size when empty and are edited in place: the cell being edited is tinted (no ring), and its
-   words wrap only between words; a table too wide for the pane scrolls sideways instead. */
+/* Cells keep a usable size when empty and are edited in place: words wrap only between words; a wide table scrolls sideways. */
 .cm-table-widget :is(th, td) {
-	min-width: var(--table-cell-min-w, 4em); height: var(--table-cell-h, 2.2em); padding: var(--table-pad-y, var(--space-2)) var(--table-pad-x, var(--space-3));
+	min-width: var(--table-cell-min-w, 8em); height: var(--table-cell-h, 2.2em); padding: var(--table-pad-y, var(--space-2)) var(--table-pad-x, var(--space-3));
 	cursor: text; vertical-align: top;
 	white-space: pre-wrap; overflow-wrap: normal; word-break: normal; caret-color: var(--table-accent);
 }
-.cm-table-widget th { border-bottom: var(--border-width) solid var(--rule-line); font-weight: var(--font-bold); line-height: var(--line-height-tight); text-align: left; }
 /* No row or cell is highlighted, pointed at or typed in: the caret shows where you are. A block of cells selected
    (dragged across, Shift+click, Shift+arrows) looks like selected text, as it is what copying or deleting takes. */
 .cm-table-widget :is(td, th).is-selected { background: var(--rs-text-selection); }
 .cm-table-widget.has-cell-range { user-select: none; }
 .cm-table-widget.has-cell-range ::selection { background: transparent; }
 .cm-table-keys { position: absolute; top: 0; left: 0; width: 1px; height: 1px; padding: 0; border: 0; box-shadow: none; opacity: 0; resize: none; pointer-events: none; }
-.cm-table-add { position: absolute; display: flex; align-items: center; justify-content: center; padding: 0; border: var(--border-width) solid transparent; border-radius: var(--radius-m); background: none; box-shadow: none; color: var(--text-faint); cursor: var(--cursor); opacity: 0; }
-.cm-table-widget:is(:hover, .is-editing) .cm-table-add, .is-touch .cm-table-widget .cm-table-add { opacity: 0.5; }
-.cm-table-widget .cm-table-add:hover { color: var(--text-normal); border-color: var(--rs-border-subtle); background: var(--rs-base1); }
-.cm-table-widget .cm-table-add:is(:hover, :focus-visible) { opacity: 1; }
-.cm-table-add-column { top: 0; right: 0; bottom: var(--space-6); width: var(--space-4); }
-.cm-table-add-row { left: 0; right: var(--space-6); bottom: 0; height: var(--space-4); }
-.is-touch .cm-table-widget { padding: 0 var(--space-8) var(--space-8) 0; }
+.cm-table-add {
+	position: absolute; display: flex; align-items: center; justify-content: center; padding: 0;
+	border: var(--border-width) dashed transparent; border-radius: var(--control-radius);
+	background: transparent; box-shadow: none; font-size: var(--text-sm); color: var(--text-faint);
+	cursor: var(--cursor); opacity: 0;
+}
+.cm-table-widget:hover .cm-table-add,
+.cm-table-widget:has(tbody tr:last-child:focus-within) .cm-table-add-row,
+.cm-table-widget:has(:is(th, td):last-child:focus-within) .cm-table-add-column,
+.is-touch .cm-table-widget .cm-table-add { opacity: 0.55; border-color: var(--rule-line); }
+.cm-table-widget .cm-table-add:hover { opacity: 1; color: var(--text-normal); border-style: solid; border-color: var(--control-line); background: var(--rs-hover); }
+.cm-table-add-column { top: var(--space-2); right: 0; bottom: calc(var(--space-4) + var(--space-1)); width: var(--space-4); }
+.cm-table-add-row { left: var(--space-2); right: calc(var(--space-4) + var(--space-1)); bottom: 0; height: var(--space-4); }
+.is-touch .cm-table-widget { padding: var(--space-2) var(--space-8) var(--space-8) var(--space-2); }
 .is-touch .cm-table-add-column { bottom: var(--space-8); width: var(--space-8); }
 .is-touch .cm-table-add-row { right: var(--space-8); height: var(--space-8); }
-/* Row and column handles: a small square grip on the table's edge, beside the cell under the pointer (tables are
-   square, so are these). Quiet until pointed at; a wider invisible margin makes them easy to catch. */
+/* Row and column handles: a quiet rounded grip chip on the table's edge beside the hovered cell. */
 .cm-table-handle {
 	position: absolute; display: flex; align-items: center; justify-content: center;
-	padding: 0; border: var(--border-width) solid var(--rs-border-subtle); border-radius: 0;
-	background: var(--background-primary); color: var(--text-faint); cursor: grab; opacity: 0; pointer-events: none; z-index: 3;
+	padding: 0; border: var(--border-width) solid var(--control-line); border-radius: var(--radius-s);
+	background: var(--rs-control); color: var(--text-muted); box-shadow: var(--rs-shadow-raised);
+	cursor: grab; opacity: 0; pointer-events: none; z-index: 3;
 }
 @media (prefers-reduced-motion: no-preference) {
 	.cm-table-handle { transition: opacity 100ms ease-out, color 100ms ease-out, background-color 100ms ease-out, border-color 100ms ease-out; }
 }
 .cm-table-handle::before { content: ""; position: absolute; inset: -6px; }
-.cm-table-handle .svg-icon { width: 14px; height: 14px; stroke-width: 2.25; }
+.cm-table-handle .svg-icon { width: 12px; height: 12px; stroke-width: 2.25; }
 .cm-table-handle.is-visible { opacity: 1; pointer-events: auto; }
 .cm-table-handle:hover, .cm-table-handle.is-dragging { color: var(--text-on-accent); border-color: var(--table-accent); background: var(--table-accent); }
 .cm-table-handle.is-dragging { cursor: grabbing; }
 /* Centred on the table's top and left borders (tables-editor.ts sets their place). Margins, not a transform: a
    held button shrinks a touch (its transform), which would undo the centring and drop the handle into the cell. */
-.cm-table-col-handle { --handle-w: 28px; --handle-h: 14px; }
-.cm-table-row-handle { --handle-w: 14px; --handle-h: 28px; }
+.cm-table-col-handle { --handle-w: 24px; --handle-h: 13px; }
+.cm-table-row-handle { --handle-w: 13px; --handle-h: 24px; }
 .cm-table-handle { width: var(--handle-w); height: var(--handle-h); margin: calc(var(--handle-h) / -2) 0 0 calc(var(--handle-w) / -2); }
-/* While a row or column is dragged: it is dimmed where it was, and a line with square ends shows where it goes. */
+/* While a row or column is dragged: it is dimmed where it was, and a line with round ends shows where it goes. */
 .cm-table-widget.is-moving-part :is(th, td).is-moving { opacity: 0.4; }
 body.is-dragging-table-part, body.is-dragging-table-part * { cursor: grabbing !important; user-select: none; }
 .cm-table-drop-line {
@@ -669,7 +701,7 @@ body.is-dragging-table-part, body.is-dragging-table-part * { cursor: grabbing !i
 	background: var(--table-accent);
 }
 .cm-table-drop-line.is-vertical { transform: translateX(-50%); }
-.cm-table-drop-line::before, .cm-table-drop-line::after { content: ""; position: absolute; width: 7px; height: 7px; background: var(--table-accent); }
+.cm-table-drop-line::before, .cm-table-drop-line::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--table-accent); }
 .cm-table-drop-line:not(.is-vertical)::before { left: -3px; top: -2px; }
 .cm-table-drop-line:not(.is-vertical)::after { right: -3px; top: -2px; }
 .cm-table-drop-line.is-vertical::before { top: -3px; left: -2px; }
@@ -705,22 +737,28 @@ body.is-dragging-table-part, body.is-dragging-table-part * { cursor: grabbing !i
 	display: flex; flex: 1 0 var(--stack-width); flex-direction: row; position: sticky;
 	left: calc(var(--stack-before) * var(--spine-width));
 	right: calc(var(--stack-after) * var(--spine-width) - var(--stack-width) + var(--spine-width));
-	background: var(--rs-bg); border-left: var(--border-width) solid var(--rs-line); box-shadow: var(--rs-stack-shadow);
+	background: var(--rs-bg); border-left: var(--border-width) solid var(--chrome-line); box-shadow: var(--rs-stack-shadow);
 }
 .workspace-tabs.mod-stacked .workspace-leaf > .workspace-leaf-content { flex: 1; min-width: 0; }
 .workspace-leaf-spine {
-	flex: 0 0 var(--spine-width); writing-mode: vertical-rl; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+	position: relative; flex: 0 0 var(--spine-width); writing-mode: vertical-rl; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 	padding: var(--space-2) 0; font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-muted);
-	background: var(--rs-chrome); cursor: var(--cursor); border-right: var(--border-width) solid var(--rs-line); display: flex; align-items: center;
+	background: var(--rs-chrome); cursor: var(--cursor); border-right: var(--border-width) solid var(--chrome-line); display: flex; align-items: center;
 }
 .workspace-leaf-spine-title { flex: 1; min-height: 0; overflow: hidden; text-overflow: ellipsis; }
-.workspace-leaf-spine-close { flex: none; width: 22px; height: 22px; margin-bottom: var(--space-1); display: flex; align-items: center; justify-content: center; opacity: 0; }
+.workspace-leaf-spine-close { flex: none; width: 20px; height: 20px; margin-bottom: var(--space-1); display: flex; align-items: center; justify-content: center; border-radius: var(--icon-btn-radius); }
 .is-touch .workspace-leaf-spine-close { width: 32px; height: 32px; }
 .workspace-leaf-spine-close .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
-.workspace-leaf-spine:hover .workspace-leaf-spine-close, .workspace-leaf.is-stack-active > .workspace-leaf-spine .workspace-leaf-spine-close, .workspace-leaf-spine-close:focus-visible, .is-touch .workspace-leaf-spine-close { opacity: 1; }
+/* Always shown like regular tabs, fainter on inactive spines so titles stay aligned across spines. */
+.workspace-leaf:not(.is-stack-active) > .workspace-leaf-spine:not(:hover, :focus-within) .workspace-leaf-spine-close { color: var(--text-faint); }
 .workspace-leaf-spine:hover { color: var(--text-normal); background: var(--rs-chrome-hover); }
-.workspace-leaf.is-stack-active > .workspace-leaf-spine { color: var(--text-normal); font-weight: var(--font-medium); box-shadow: inset 2px 0 0 var(--rs-accent); }
+/* The shown sheet's spine: keeps full chrome, marked with full-strength title and an accent edge. */
+.workspace-leaf.is-stack-active > .workspace-leaf-spine {
+	color: var(--text-normal); font-weight: var(--font-medium);
+	box-shadow: inset 3px 0 0 var(--rs-accent);
+}
 .workspace-tabs:not(.mod-active) .workspace-leaf-spine { color: var(--text-faint); }
+.workspace-tabs:not(.mod-active) .workspace-leaf.is-stack-active > .workspace-leaf-spine { color: var(--text-muted); box-shadow: inset 3px 0 0 var(--rs-line); }
 
 /* Dialog buttons, one way everywhere: at the right, spaced, the main action last, with room above. */
 .modal-button-container { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
@@ -752,8 +790,7 @@ body.is-frameless .welcome::before { content: ""; position: fixed; inset: 0 0 au
 	--jetty-icon: 15px;
 	--jetty-title-h: calc(var(--row-h) + 2px);
 	--tree-pad-x: var(--space-3);
-	--tree-indent: calc(var(--space-6) + var(--space-1));
-	--tree-guide: color-mix(in srgb, var(--rs-border-strong) 70%, var(--rs-bg-alt));
+	--tree-indent: calc(var(--space-4) + var(--space-1));
 }
 .jetty.is-sidebar, .jetty-pinned-sidebar { --tree-pad-x: var(--space-2); }
 .jetty-group.mod-two-line .jetty-option:not(.is-more), .jetty-option.mod-two-line { height: calc(var(--jetty-row) * 1.6); }

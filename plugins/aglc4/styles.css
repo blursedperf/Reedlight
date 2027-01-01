@@ -34,7 +34,7 @@
 	padding: 0.5em 0.7em;
 	border-left: 2px solid var(--rs-accent);
 	color: var(--rs-text-faint);
-	font-size: var(--font-ui-small);
+	font-size: var(--text-sm);
 	line-height: 1.4;
 	user-select: none;
 	cursor: default;
@@ -65,7 +65,7 @@
 }
 
 .aglc-guide-btn:hover {
-	color: var(--rs-accent-text);
+	color: var(--rs-fg);
 	background-color: var(--rs-hover);
 }
 
@@ -130,7 +130,7 @@
 .aglc-suggestion-top {
 	display: flex;
 	align-items: baseline;
-	gap: var(--size-4-2);
+	gap: var(--space-2);
 }
 
 .aglc-suggestion-label {
@@ -138,7 +138,7 @@
 }
 
 .aglc-suggestion-hint {
-	font-size: var(--font-ui-smaller);
+	font-size: var(--text-xs);
 	color: var(--rs-text-muted);
 	white-space: normal;
 }
@@ -298,14 +298,14 @@
 .aglc-hist-view {
 	display: flex;
 	flex-direction: column;
-	gap: var(--size-4-2);
-	padding: var(--size-4-2);
+	gap: var(--space-2);
+	padding: var(--space-2);
 }
 .aglc-hist-list {
 	max-height: 40%;
 	overflow-y: auto;
-	border: var(--border-width) solid var(--rs-border-subtle);
-	border-radius: var(--radius-s);
+	border: var(--border-width) solid var(--card-line);
+	border-radius: var(--card-radius);
 }
 .aglc-hist-day {
 	position: sticky;
@@ -324,14 +324,14 @@
 	min-height: var(--row-h);
 	gap: var(--space-1) var(--space-2);
 	padding: var(--space-1) var(--space-2);
-	border-radius: var(--radius-s);
+	border-radius: var(--radius-m);
 	cursor: var(--cursor);
 	font-size: var(--text-sm);
 }
 .aglc-hist-row {
 	/* As every list row: the highlight (padding-box, below) stops short of the row's top and bottom, so neighbours' never touch. */
 	border-block: var(--row-inset, 2px) solid transparent;
-	border-radius: var(--radius-s) / calc(var(--radius-s) + var(--row-inset, 2px));
+	border-radius: var(--radius-m) / calc(var(--radius-m) + var(--row-inset, 2px));
 }
 .aglc-hist-row:hover {
 	background: var(--rs-hover) padding-box;
@@ -354,7 +354,7 @@ body.is-touch .aglc-hist-row { min-height: 40px; }
 .aglc-hist-label,
 .aglc-hist-size {
 	color: var(--rs-text-muted);
-	font-size: var(--font-ui-smaller);
+	font-size: var(--text-xs);
 }
 .aglc-hist-row-actions {
 	margin-left: auto;
@@ -364,29 +364,29 @@ body.is-touch .aglc-hist-row { min-height: 40px; }
 	flex-direction: column;
 	flex: 1;
 	min-height: 0;
-	gap: var(--size-4-2);
+	gap: var(--space-2);
 }
 .aglc-hist-detail-title {
 	font-weight: var(--font-semibold);
 }
 .aglc-hist-detail-stats {
 	color: var(--rs-text-muted);
-	font-size: var(--font-ui-smaller);
+	font-size: var(--text-xs);
 }
 .aglc-hist-actions {
 	display: flex;
 	flex-wrap: wrap;
-	gap: var(--size-2-2);
-	margin-top: var(--size-2-2);
+	gap: var(--space-1);
+	margin-top: var(--space-1);
 }
 .aglc-hist-diff {
 	flex: 1;
 	overflow: auto;
 	font-family: var(--font-monospace);
-	font-size: var(--font-ui-smaller);
-	border: var(--border-width) solid var(--rs-border-subtle);
-	border-radius: var(--radius-s);
-	padding: var(--size-2-2);
+	font-size: var(--text-xs);
+	border: var(--border-width) solid var(--card-line);
+	border-radius: var(--card-radius);
+	padding: var(--space-1);
 }
 .aglc-hist-line {
 	white-space: pre-wrap;
@@ -401,18 +401,18 @@ body.is-touch .aglc-hist-row { min-height: 40px; }
 .aglc-hist-skip {
 	color: var(--rs-text-faint);
 	font-style: italic;
-	padding: var(--size-2-1) 0;
+	padding: 2px 0;
 }
 .aglc-hist-empty {
-	padding: var(--size-4-2);
+	padding: var(--space-2);
 }
 .aglc-hist-error {
 	color: var(--rs-red-text);
-	padding: var(--size-4-2);
+	padding: var(--space-2);
 }
 .aglc-hist-footer {
 	color: var(--rs-text-faint);
-	font-size: var(--font-ui-smaller);
+	font-size: var(--text-xs);
 }
 
 .aglc-status.aglc-status-off {
@@ -421,20 +421,20 @@ body.is-touch .aglc-hist-row { min-height: 40px; }
 
 /* What is wrong with a citation, or what a footnote says, on hover (inside CodeMirror's .cm-tooltip card). */
 .aglc-tooltip {
-	max-width: 420px;
+	max-width: 380px;
 	padding: var(--space-2) var(--space-3);
 	font-size: var(--text-sm);
 }
 .aglc-tooltip-item + .aglc-tooltip-item {
-	margin-top: var(--size-4-2);
-	padding-top: var(--size-4-2);
+	margin-top: var(--space-2);
+	padding-top: var(--space-2);
 	border-top: var(--border-width) solid var(--rs-hairline);
 }
 .aglc-tooltip-head {
 	display: flex;
 	justify-content: space-between;
-	gap: var(--size-4-2);
-	margin-bottom: var(--size-2-1);
+	gap: var(--space-2);
+	margin-bottom: 2px;
 }
 .aglc-tooltip-severity { font-weight: var(--font-semibold); }
 .aglc-tooltip-error .aglc-tooltip-severity { color: var(--rs-red-text); }
@@ -444,16 +444,16 @@ body.is-touch .aglc-hist-row { min-height: 40px; }
 .aglc-tooltip-actions {
 	display: flex;
 	flex-wrap: wrap;
-	gap: var(--size-4-1);
-	margin-top: var(--size-4-2);
+	gap: var(--space-1);
+	margin-top: var(--space-2);
 }
 .aglc-tooltip-actions button {
 	height: auto;
-	padding: var(--size-2-1) var(--size-4-2);
-	font-size: var(--font-ui-smaller);
+	padding: 2px var(--space-2);
+	font-size: var(--text-xs);
 }
 .aglc-tooltip-rule {
-	font-size: var(--font-ui-smaller);
+	font-size: var(--text-xs);
 	color: var(--rs-text-faint);
 	background: none;
 	padding: 0;

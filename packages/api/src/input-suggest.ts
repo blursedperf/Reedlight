@@ -5,7 +5,7 @@
  * pressing Enter keeps what was typed. ↑ before anything is chosen or typed closes the list and is left to the field's
  * owner, so it still moves up a table of fields (the properties) when the list opened only because a field was reached.
  */
-import { fuzzyScore, pointerMoved } from './util';
+import { fuzzyScore } from './util';
 
 export interface InputSuggestOptions {
 	/** Everything that could be suggested, best first (filtered by what is typed). */
@@ -68,7 +68,6 @@ export class InputSuggest {
 		this.items.forEach((v, i) => {
 			const row = this.list.createDiv({ cls: 'suggestion-item' });
 			row.createDiv({ cls: 'suggestion-content', text: v });
-			row.addEventListener('mousemove', (e) => { if (pointerMoved(e)) this.select(i); });
 			row.addEventListener('click', () => this.choose(i));
 		});
 		// Nothing chosen until an arrow key is pressed: Enter keeps what was typed.
@@ -93,7 +92,7 @@ export class InputSuggest {
 	private position() {
 		const r = (this.opts.anchor ?? this.input).getBoundingClientRect();
 		const h = this.el.getBoundingClientRect().height;
-		const gap = this.opts.anchor ? 2 : 4;
+		const gap = 4;
 		const top = r.bottom + h + 8 > window.innerHeight ? Math.max(8, r.top - h - gap) : r.bottom + gap;
 		this.el.setCssStyles({ left: `${Math.max(8, r.left)}px`, top: `${top}px`, minWidth: `${Math.max(this.opts.anchor ? 120 : 180, r.width)}px` });
 	}

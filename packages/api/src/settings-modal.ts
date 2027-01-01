@@ -1,4 +1,5 @@
 import type { App } from './app';
+import { FOCUSABLE, focusStop, nearestInDirection, usable } from './arrow-keys';
 import { type ListedSetting, type SettingState, changeSetting, settingState } from './listed-settings';
 import { Modal, type SettingTab, settingOf } from './ui';
 
@@ -21,6 +22,10 @@ export class SettingsModal extends Modal {
 	private searching = false;
 	/** The search was just emptied: the page comes back, and the keyboard stays in the search. */
 	private clearing = false;
+	/** Moving through the section tabs with the keyboard: the page must not steal focus from the tab. */
+	private keepingNavFocus = false;
+	private navItems = new Map<SettingTab, HTMLElement>();
+	private navTabs: SettingTab[] = [];
 
 	constructor(app: App) {
 		super(app);
@@ -36,10 +41,34 @@ export class SettingsModal extends Modal {
 		this.searchEl = side.createEl('input', { cls: 'settings-search', attr: { type: 'search', placeholder: 'Search settings…', spellcheck: 'false', 'aria-label': 'Search settings' } });
 		this.searchEl.addEventListener('input', () => this.search(this.searchEl.value));
 		this.searchEl.addEventListener('keydown', (e) => {
-			if (e.key === 'Escape' && this.searchEl.value) { e.preventDefault(); e.stopPropagation(); this.searchEl.value = ''; this.search(''); }
+			if (e.key === 'Escape' && this.searchEl.value) { e.preventDefault(); e.stopPropagation(); this.searchEl.value = ''; this.search(''); return; }
+			if (e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+			if (!this.searchEl.value && !this.searching) {
+				if (e.key === 'ArrowDown') {
+					const first = this.shownTabs()[0];
+					if (first) { e.preventDefault(); e.stopPropagation(); this.openTab(first, { keepNavFocus: true }); }
+				} else if (e.key === 'ArrowRight' && !this.isHorizontalNav()) {
+					if (this.enterPage()) { e.preventDefault(); e.stopPropagation(); }
+				}
+			}
 		});
 		this.navEl = side.createDiv({ cls: 'vertical-tab-header', attr: { role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': 'Settings sections' } });
 		this.pageEl = wrap.createDiv({ cls: 'vertical-tab-content-container' });
+		this.pageEl.addEventListener('keydown', (e) => {
+			if (e.key !== 'ArrowLeft' || e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+			if (this.isHorizontalNav() || this.searching || !this.current || document.querySelector('.menu')) return;
+			const from = e.target;
+			if (!(from instanceof HTMLElement) || from.closest('textarea, [contenteditable=""], [contenteditable="true"], [role="slider"]')) return;
+			if (from instanceof HTMLInputElement) {
+				if (/^(radio|date|time|month|week|datetime-local|range)$/.test(from.type)) return;
+				if (!/^(checkbox|button|submit|reset|color)$/.test(from.type) && from.value) return;
+			}
+			const row = from.closest<HTMLElement>('.setting-item');
+			const sameRow = row ? Array.from(row.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(usable) : [];
+			if (nearestInDirection(from, sameRow, 'ArrowLeft')) return;
+			const item = this.navItems.get(this.current);
+			if (item) { e.preventDefault(); e.stopPropagation(); focusStop(item); }
+		});
 	}
 
 	/** Add one of Ragstone's own pages: last, or just above the page with the id `before`. */
@@ -60,30 +89,109 @@ export class SettingsModal extends Modal {
 		if (this.isOpen) this.renderNav();
 	}
 
+	private isHorizontalNav(): boolean {
+		return document.body.classList.contains('is-compact');
+	}
+
+	private shownGroups(): [string, SettingTab[]][] {
+		const groups: [string, SettingTab[]][] = [
+			['Options', this.coreTabs.filter((t) => t.shown())],
+			['Plugin options', [...this.pluginTabs].filter((t) => t.shown()).sort((a, b) => a.name.localeCompare(b.name))],
+		];
+		return groups.filter(([, tabs]) => tabs.length > 0);
+	}
+
+	private shownTabs(): SettingTab[] {
+		return this.shownGroups().flatMap(([, tabs]) => tabs);
+	}
+
+	private enterPage(): boolean {
+		const first = Array.from(this.pageEl.querySelectorAll<HTMLElement>(FOCUSABLE)).find(usable);
+		if (!first) return false;
+		focusStop(first);
+		return true;
+	}
+
+	private stepTab(current: SettingTab, by: 1 | -1): void {
+		const tabs = this.shownTabs();
+		const at = tabs.indexOf(current);
+		const nextIndex = at + by;
+		if (nextIndex < 0) {
+			if (!this.isHorizontalNav()) this.searchEl.focus();
+			return;
+		}
+		const next = tabs[nextIndex];
+		if (next) this.openTab(next, { keepNavFocus: true });
+	}
+
+	private onNavKey(tab: SettingTab, e: KeyboardEvent): void {
+		if (e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+		const horizontal = this.isHorizontalNav();
+		if (e.key === 'Enter' || e.key === ' ') {
+			e.preventDefault();
+			this.openTab(tab, { keepNavFocus: true });
+			return;
+		}
+		if (e.key === 'Home' || e.key === 'End') {
+			const tabs = this.shownTabs();
+			const target = e.key === 'Home' ? tabs[0] : tabs[tabs.length - 1];
+			if (target) { e.preventDefault(); this.openTab(target, { keepNavFocus: true }); }
+			return;
+		}
+		if (horizontal ? (e.key === 'ArrowRight' || e.key === 'ArrowLeft') : (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+			e.preventDefault();
+			e.stopPropagation();
+			this.stepTab(tab, (e.key === 'ArrowDown' || e.key === 'ArrowRight') ? 1 : -1);
+			return;
+		}
+		if (horizontal ? e.key === 'ArrowDown' : e.key === 'ArrowRight') {
+			if (this.enterPage()) { e.preventDefault(); e.stopPropagation(); }
+			return;
+		}
+		if (horizontal && e.key === 'ArrowUp') {
+			e.preventDefault();
+			e.stopPropagation();
+			this.searchEl.focus();
+		}
+	}
+
 	private renderNav() {
-		this.navEl.empty();
-		const group = (title: string, tabs: SettingTab[]) => {
-			tabs = tabs.filter((t) => t.shown());
-			if (!tabs.length) return;
-			this.navEl.createDiv({ cls: 'vertical-tab-header-group-title', text: title });
+		const groups = this.shownGroups();
+		const tabs = groups.flatMap(([, list]) => list);
+		this.navEl.setAttr('aria-orientation', this.isHorizontalNav() ? 'horizontal' : 'vertical');
+		const activeTab = !this.searching ? this.current : null;
+		const stopTab = activeTab ?? (this.current && tabs.includes(this.current) ? this.current : tabs[0] ?? null);
+		const same = tabs.length === this.navTabs.length && tabs.every((t, i) => this.navTabs[i] === t && this.navItems.get(t)?.textContent === t.name);
+		if (same) {
 			for (const t of tabs) {
-				const active = t === this.current && !this.searching;
-				const item = this.navEl.createDiv({ cls: 'vertical-tab-nav-item', text: t.name, attr: { role: 'tab', tabindex: '0', 'aria-selected': String(active) } });
-				if (active) item.addClass('is-active');
-				item.addEventListener('click', () => this.openTab(t));
-				item.addEventListener('keydown', (e) => {
-					if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.openTab(t); return; }
-					if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-						// Past the first, the search field above; the last is the last (arrows-everywhere.ts).
-						const items = Array.from(this.navEl.querySelectorAll<HTMLElement>('.vertical-tab-nav-item'));
-						const next = items[items.indexOf(item) + (e.key === 'ArrowDown' ? 1 : -1)];
-						if (next) { e.preventDefault(); next.focus(); }
-					}
-				});
+				const item = this.navItems.get(t)!;
+				const active = t === activeTab;
+				item.toggleClass('is-active', active);
+				item.setAttr('aria-selected', String(active));
+				item.tabIndex = t === stopTab ? 0 : -1;
 			}
-		};
-		group('Options', this.coreTabs);
-		group('Plugin options', [...this.pluginTabs].sort((a, b) => a.name.localeCompare(b.name)));
+			return;
+		}
+		const focusedTab = tabs.find((t) => this.navItems.get(t) === document.activeElement) ?? null;
+		this.navEl.empty();
+		this.navItems.clear();
+		this.navTabs = tabs;
+		for (const [title, list] of groups) {
+			this.navEl.createDiv({ cls: 'vertical-tab-header-group-title', text: title });
+			for (const t of list) {
+				const active = t === activeTab;
+				const item = this.navEl.createDiv({
+					cls: 'vertical-tab-nav-item',
+					text: t.name,
+					attr: { role: 'tab', tabindex: t === stopTab ? '0' : '-1', 'aria-selected': String(active) },
+				});
+				if (active) item.addClass('is-active');
+				this.navItems.set(t, item);
+				item.addEventListener('click', () => this.openTab(t));
+				item.addEventListener('keydown', (e) => this.onNavKey(t, e));
+			}
+		}
+		if (focusedTab) this.navItems.get(focusedTab)?.focus({ preventScroll: true });
 	}
 
 	/** Draw a page out of sight, give its settings to `read`, and clear it away. Not while the dialog is open. */
@@ -170,12 +278,17 @@ export class SettingsModal extends Modal {
 		if (found === 0) results.createDiv({ cls: 'settings-search-empty', text: `No settings match “${query.trim()}”.` });
 	}
 
-	/** The keyboard to a page's field once the page is drawn; not while searching, which draws every page as each letter is typed. */
+	/** The keyboard to a page's field once the page is drawn; not while searching or stepping through section tabs. */
 	focusField(el: HTMLElement): void {
-		if (!this.searching && !this.clearing) window.setTimeout(() => el.focus(), 0);
+		if (!this.searching && !this.clearing && !this.keepingNavFocus) window.setTimeout(() => el.focus(), 0);
 	}
 
-	openTab(tab: SettingTab): void {
+	openTab(tab: SettingTab, opts: { keepNavFocus?: boolean } = {}): void {
+		if (opts.keepNavFocus && tab === this.current && !this.searching && this.pageEl.contains(tab.containerEl)) {
+			const item = this.navItems.get(tab);
+			if (item) focusStop(item);
+			return;
+		}
 		if (this.searching) { this.searching = false; this.searchEl.value = ''; }
 		this.current?.hide();
 		this.current = tab;
@@ -183,9 +296,20 @@ export class SettingsModal extends Modal {
 		this.pageEl.scrollTop = 0;
 		this.pageEl.appendChild(tab.containerEl);
 		tab.containerEl.empty();
-		tab.display();
+		this.keepingNavFocus = !!opts.keepNavFocus;
+		try {
+			tab.display();
+		} finally {
+			this.keepingNavFocus = false;
+		}
 		this.currentEl.setText(tab.name);
 		this.renderNav();
+		if (opts.keepNavFocus) {
+			const item = this.navItems.get(tab);
+			if (item) focusStop(item);
+		} else {
+			this.navItems.get(tab)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+		}
 	}
 
 	openTabById(id: string): void {

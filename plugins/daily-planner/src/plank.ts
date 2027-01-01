@@ -87,9 +87,9 @@ function renderDailyPlank(
 		void plugin.openDailyNote(today, where);
 	}, { cls: 'jetty-chip', icon: todayFile ? 'file-text' : 'file-plus' });
 
-	ui.row(bar, '+ Add', () => {
+	ui.row(bar, 'Add', () => {
 		plugin.openQuickAdd({ date: selected });
-	}, { cls: 'jetty-chip', label: `Add task or time block to ${selected}` });
+	}, { cls: 'jetty-chip', icon: 'plus', label: `Add task or time block to ${selected}` });
 
 	if (rollover) {
 		ui.row(bar, `Carry over (${rollover.count})`, async () => {
@@ -193,7 +193,7 @@ function renderDailyPlank(
 	if (!summary.blocks.length && !dayTasks.length && !summary.overdueTasks.length) {
 		ui.empty(agendaCol, summary.locked
 			? 'This daily note is locked.'
-			: 'Nothing scheduled yet. Press “+ Add” or open the Daily Planner tab to plan this day.');
+			: 'Nothing scheduled yet. Press “Add” or open the Daily Planner tab to plan this day.');
 	}
 
 	// Recent daily notes for quick switching.

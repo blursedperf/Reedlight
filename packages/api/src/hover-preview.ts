@@ -173,8 +173,11 @@ export class HoverPreview {
 		if (!el.isConnected) return;
 		const sourcePath = this.sourcePathOf(el);
 		const bare = linktext.replace(/[#^].*$/, '');
-		const dest = bare ? this.app.metadataCache.getFirstLinkpathDest(bare, sourcePath) : this.app.vault.getFileByPath(sourcePath);
+		const dest = bare
+			? (el.dataset.hoverLink ? this.app.vault.getFileByPath(bare) : null) ?? this.app.metadataCache.getFirstLinkpathDest(bare, sourcePath)
+			: this.app.vault.getFileByPath(sourcePath);
 		this.app.workspace.trigger('hover-link', { event, source: 'editor', hoverParent: this, targetEl: el, linktext, sourcePath });
+		document.querySelectorAll('.tooltip').forEach((t) => t.remove());
 		const pop = document.body.createDiv({ cls: 'hover-popover popover', attr: { role: 'tooltip' } });
 		const editable = dest?.extension === 'md' ? dest : null;
 		if (editable) this.header(pop, editable, linktext, sourcePath);
@@ -188,8 +191,10 @@ export class HoverPreview {
 		} else {
 			// A note (or one of its sections or blocks), a picture or a recording: drawn as its embed would be.
 			const subpath = linktext.slice(bare.length);
-			const target = `${this.app.metadataCache.fileToLinktext(dest, sourcePath, true)}${subpath}`;
-			await MarkdownRenderer.render(this.app, `![[${target}]]`, inner, sourcePath, this.component);
+			// A [data-hover-link] entry inside an embedded database can point to its own host note: preview it cleanly.
+			const renderFrom = el.dataset.hoverLink && dest.path === sourcePath && !subpath ? '' : sourcePath;
+			const target = `${this.app.metadataCache.fileToLinktext(dest, renderFrom, true)}${subpath}`;
+			await MarkdownRenderer.render(this.app, `![[${target}]]`, inner, renderFrom, this.component);
 			if (this.popover !== pop) return;
 			if (!el.isConnected) { this.hide(); return; }
 		}

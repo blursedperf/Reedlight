@@ -7,12 +7,12 @@
 .settings-titlebar {
 	display: flex; align-items: center; gap: var(--space-1); height: var(--header-band); flex-shrink: 0; padding: 0 var(--space-4);
 	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-muted);
-	background: var(--rs-chrome); border-bottom: var(--border-width) solid var(--rs-line);
+	background: var(--rs-chrome); border-bottom: var(--border-width) solid var(--chrome-line);
 }
 .settings-titlebar-current { color: var(--rs-accent-text); font-weight: var(--font-semibold); }
 .vertical-tabs-container { display: flex; flex: 1; min-height: 0; }
-.vertical-tab-sidebar { display: flex; flex-direction: column; width: 220px; flex-shrink: 0; background: var(--rs-chrome); border-right: var(--border-width) solid var(--rs-line); }
-input.settings-search { margin: var(--space-2) var(--space-2) 0; }
+.vertical-tab-sidebar { display: flex; flex-direction: column; width: 220px; flex-shrink: 0; background: var(--rs-chrome); border-right: var(--border-width) solid var(--chrome-line); }
+input.settings-search { margin: var(--space-2) var(--space-2) 0; padding: 0 var(--space-3); }
 .vertical-tab-header { flex: 1; overflow-y: auto; padding: var(--space-2); }
 .settings-search-group .setting-item-name { cursor: var(--cursor); }
 .settings-search-group .setting-item-name:hover { text-decoration: underline; }
@@ -21,16 +21,18 @@ input.settings-search { margin: var(--space-2) var(--space-2) 0; }
 .vertical-tab-nav-item {
 	display: flex; align-items: center; height: var(--row-h); padding: 0 var(--space-3);
 	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-muted);
-	border-radius: var(--radius-m); cursor: var(--cursor);
+	border-radius: var(--control-radius); cursor: var(--cursor);
 }
 .vertical-tab-nav-item:hover:not(.is-active) { background: var(--rs-chrome-hover); color: var(--text-normal); }
-/* The page you are on: an accent bar at its left and its name in full strength. */
+/* The page you are on: crisp bar + wash in Focus, clean floating pill in Air. */
 .vertical-tab-nav-item.is-active {
-	color: var(--text-normal);
+	color: var(--nav-active-color);
 	font-weight: var(--font-medium);
-	border-radius: 0 var(--radius-m) var(--radius-m) 0;
-	box-shadow: inset 2px 0 0 var(--rs-accent);
+	background: var(--nav-active-fill);
+	border-radius: var(--nav-active-radius);
+	box-shadow: var(--nav-active-shadow);
 }
+.vertical-tab-nav-item.is-disabled { opacity: 0.5; pointer-events: none; cursor: default; }
 .vertical-tab-content-container { flex: 1; overflow-y: auto; scrollbar-gutter: stable; padding: var(--space-2) var(--space-8) var(--space-8); }
 /* A narrow window (an iPhone): settings fill the screen; the pages are a row of tabs along the top, under the
    search, and each setting's control goes below its words when it needs the width (a menu, a field). */
@@ -45,7 +47,7 @@ input.settings-search { margin: var(--space-2) var(--space-2) 0; }
 	min-width: 44px; min-height: 44px;
 }
 .is-compact .vertical-tabs-container { flex-direction: column; }
-.is-compact .vertical-tab-sidebar { width: auto; border-right: none; border-bottom: var(--border-width) solid var(--rs-line); }
+.is-compact .vertical-tab-sidebar { width: auto; border-right: none; border-bottom: var(--border-width) solid var(--chrome-line); }
 .is-compact .vertical-tab-header { display: flex; flex: none; gap: var(--space-1); padding-bottom: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); }
 .is-compact .vertical-tab-header::-webkit-scrollbar { display: none; }
 .is-compact .vertical-tab-header-group-title { display: none; }
@@ -95,29 +97,48 @@ input.settings-search { margin: var(--space-2) var(--space-2) 0; }
 	width: 36px;
 	height: 20px;
 	flex-shrink: 0;
+	border: var(--border-width) solid var(--switch-off-line);
 	border-radius: 999px;
-	background: var(--rs-line);
+	background: var(--switch-off-bg);
 	box-shadow: var(--rs-shadow-sunken);
 	cursor: var(--cursor);
 }
+.checkbox-container:hover:not(.is-disabled, .is-enabled) { background: var(--switch-off-hover); border-color: var(--control-line-hover); }
 .checkbox-container input { display: none; }
-.checkbox-container::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 999px; background: var(--rs-bg); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
-.checkbox-container.is-enabled { background: var(--rs-accent-fill, var(--rs-accent)); }
+.checkbox-container::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 999px; background: var(--switch-off-knob); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28); }
+.checkbox-container.is-enabled { background: var(--rs-accent-fill, var(--rs-accent)); border-color: transparent; }
+.checkbox-container.is-enabled:hover:not(.is-disabled) { background: var(--interactive-accent-hover); }
 .checkbox-container.is-enabled::after { transform: translateX(16px); background: var(--rs-on-accent); }
 @media (prefers-reduced-motion: no-preference) {
-	.checkbox-container { transition: background-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-	.checkbox-container::after { transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), width 100ms ease-out; }
+	.checkbox-container { transition: background-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 100ms ease-out; }
+	.checkbox-container::after { transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), width 100ms ease-out, background-color 140ms ease-out; }
 	.checkbox-container:not(.is-disabled):active::after { width: 17px; }
 	.checkbox-container.is-enabled:not(.is-disabled):active::after { width: 17px; transform: translateX(13px); }
 }
 .checkbox-container.is-disabled { opacity: 0.5; pointer-events: none; }
 .slider-wrap { display: flex; align-items: center; gap: var(--space-2); }
-.slider { flex: 1; min-width: 80px; accent-color: var(--rs-accent); }
+.slider {
+	--range-track: linear-gradient(to right, var(--rs-accent-fill) var(--slider-pct, 0%), var(--rs-control) var(--slider-pct, 0%));
+	flex: 1; min-width: 80px; height: 6px; padding: 0; margin: 0;
+	-webkit-appearance: none; appearance: none;
+	border: var(--border-width) solid var(--control-line); border-radius: 999px;
+	background: var(--range-track); box-shadow: var(--rs-shadow-sunken); cursor: var(--cursor);
+}
+.slider:hover:not(:disabled) { border-color: var(--control-line-hover); }
+.slider::-webkit-slider-thumb {
+	-webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
+	background: var(--rs-accent-fill); border: 2px solid var(--rs-bg);
+	box-shadow: 0 0 0 1px var(--rs-accent-fill), 0 1px 2px rgba(0, 0, 0, 0.24);
+	cursor: var(--cursor);
+}
+.slider:hover:not(:disabled)::-webkit-slider-thumb { background: var(--interactive-accent-hover); box-shadow: 0 0 0 1px var(--interactive-accent-hover), 0 1px 3px rgba(0, 0, 0, 0.3); }
+.slider:active:not(:disabled)::-webkit-slider-thumb { transform: scale(1.08); }
+.is-touch .slider::-webkit-slider-thumb { width: 20px; height: 20px; }
 .slider-value { min-width: 28px; text-align: right; font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
 .palette-swatch { display: flex; gap: 3px; margin-top: var(--space-2); }
-.palette-chip { width: 18px; height: 18px; border-radius: var(--radius-s); box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.35); }
+.palette-chip { width: 18px; height: 18px; border-radius: min(var(--swatch-radius), 4px); box-shadow: inset 0 0 0 1px var(--control-line); }
 .icon-preview { display: flex; gap: var(--space-1); margin-top: var(--space-2); color: var(--text-normal); }
-.icon-preview-item { display: inline-flex; padding: var(--space-1); border-radius: var(--radius-s); background: var(--rs-base1); }
+.icon-preview-item { display: inline-flex; padding: var(--space-1); border-radius: var(--control-radius); background: var(--rs-base1); border: var(--border-width) solid var(--rule-line); }
 .icon-preview-item .svg-icon { width: 20px; height: 20px; }
 

@@ -1,6 +1,7 @@
 import * as assert from 'node:assert';
 import { type Row, ExprError, parse, rowId, test } from '../src/expr';
 import { findBlock, replaceBlock } from '../src/blocks';
+import { DEFAULT_SETTINGS, embedPage, nextEmbedShown, readSettings } from '../src/embed-paging';
 import { type Base, addSort, linesOf, withLimit, withLines, boardColumns, columnSizes, layoutOf, movedValue, withLayout, describeFilter, moveColumn, setColumnSize, folderFilter, nextSort, readBase, run, toggleFilter, valueFilter, withSorts } from '../src/base';
 
 let passed = 0;
@@ -207,6 +208,24 @@ it('keeps set values in their own order, and rows of one note apart by id', () =
 	const r = run({ views: [by] }, by, rows.slice(0, 2), order);
 	assert.deepStrictEqual(boardColumns(by, r.groups, levels, levels).map((c) => c.label), levels, 'a column for each, in order');
 	assert.strictEqual(rowId(row('B.md', {})), 'B.md', 'a note is its path');
+});
+
+it('paginates embedded databases cleanly with default count, show-more step, and collapse', () => {
+	assert.deepStrictEqual(readSettings(null), DEFAULT_SETTINGS);
+	assert.deepStrictEqual(readSettings({ embedDefaultRows: 5, embedShowMoreStep: 20 }), { embedDefaultRows: 5, embedShowMoreStep: 20 });
+	assert.deepStrictEqual(readSettings({ embedDefaultRows: -4, embedShowMoreStep: 'bad' }), DEFAULT_SETTINGS);
+
+	const s = { embedDefaultRows: 10, embedShowMoreStep: 10 };
+	assert.deepStrictEqual(embedPage(s, null, 25, 2000), { limit: 10, remaining: 15, canCollapse: false });
+	assert.deepStrictEqual(embedPage(s, null, 8, 2000), { limit: 8, remaining: 0, canCollapse: false });
+	const step1 = nextEmbedShown(10, s.embedShowMoreStep, 25, 2000);
+	assert.strictEqual(step1, 20);
+	assert.deepStrictEqual(embedPage(s, step1, 25, 2000), { limit: 20, remaining: 5, canCollapse: true });
+	const step2 = nextEmbedShown(step1, s.embedShowMoreStep, 25, 2000);
+	assert.strictEqual(step2, 25);
+	assert.deepStrictEqual(embedPage(s, step2, 25, 2000), { limit: 25, remaining: 0, canCollapse: true });
+	assert.strictEqual(nextEmbedShown(10, 0, 25, 2000), 25, 'step 0 reveals all remaining');
+	assert.deepStrictEqual(embedPage({ embedDefaultRows: 0, embedShowMoreStep: 10 }, null, 25, 2000), { limit: 25, remaining: 0, canCollapse: false }, 'default 0 shows all rows');
 });
 
 console.log(`Database tests passed (${passed}).`);
