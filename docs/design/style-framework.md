@@ -254,6 +254,14 @@ One attribute on one element, `data-keyboard-region`, kept by `keyboard-lead.ts`
 5. **Pressed is a step darker, and the shrink goes.** Recommended, so that it is the same on rows and buttons. The press would feel less springy.
 6. **The region cue** is a 1px accent line on the region's edge. Recommended over a tinted background, which would change colours the palettes were measured for.
 
+## After Phase 6
+
+- [ ] **Faster checks** (asked for on 2027-01-01). The app checks take 325 s, and at least 147 s of it is fixed pauses. Where a pause waits for something to appear,
+  wait for that (`until`), with the old time as the limit; where it shows that something did *not* happen, keep it. Start with the 30 slowest checks (156 s). Then
+  run the whole set, and the iPhone's, several times each, to show that none has become unreliable. No check is dropped or weakened.
+- [ ] **"Could not index a note" in the log** (one iPhone run of two, 2027-01-01; not from the overhaul). Probably a note read between leaving the disk and leaving the
+  app's list (`add` in `search-service.ts`, `whileLeaving` in `vault.ts`): wait for the delete or rename to finish before calling it an error.
+
 ## Which reference pictures will change
 
 Phases 1 and 2: those showing Focus's bars, Reeds Night and Gruvbox Light, for the accent alone. Phases 3 to 5: nearly all in `test/visual/linux/` and `test/visual/ios/`.
