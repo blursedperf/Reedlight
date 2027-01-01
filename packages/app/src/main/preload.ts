@@ -65,6 +65,7 @@ const bridge = {
 		setTitleBarColors: (color: string, symbol: string) => call('app:titleBarColors', { color, symbol }),
 		relaunch: () => call('app:relaunch'),
 		capture: (name: string) => call<string | null>('smoke:capture', name),
+		pretendFocus: (on: boolean) => call<void>('smoke:focus', on),
 		pointerAt: (x: number, y: number) => call<void>('smoke:pointer', x, y),
 		getConfig: () => call('app:getConfig'),
 		setConfig: (patch: Record<string, unknown>) => call('app:setConfig', patch),

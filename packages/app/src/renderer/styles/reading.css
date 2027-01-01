@@ -79,10 +79,9 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 .metadata-header { border-radius: var(--radius-s); }
 .metadata-header:hover { background: var(--rs-hover); }
 .metadata-toggle:hover { color: var(--text-normal); background: transparent; }
-.metadata-toggle:focus-visible .metadata-toggle-icon { color: var(--rs-accent-text); }
 .metadata-toggle-icon { display: flex; flex-shrink: 0; color: var(--text-faint); }
 .metadata-toggle-icon .svg-icon { width: 12px; height: 12px; }
-.metadata-toggle:hover .metadata-toggle-icon { color: var(--rs-accent-text); }
+.metadata-toggle:hover .metadata-toggle-icon { color: var(--text-normal); }
 .metadata-toggle-count {
 	font-weight: var(--font-normal); text-transform: none; letter-spacing: 0; color: var(--text-faint);
 }
@@ -116,7 +115,7 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 	/* A line between a property's name and its value, as between rows. */
 	border-right: var(--border-width) solid var(--rs-hairline);
 }
-.metadata-property:hover > .metadata-property-key { color: var(--rs-accent-text); }
+.metadata-property:hover > .metadata-property-key { color: var(--text-normal); }
 .metadata-property-value {
 	display: flex; align-items: center; min-width: 0; padding: 0 var(--space-2);
 	color: var(--text-normal);
@@ -138,7 +137,7 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 }
 .markdown-rendered .metadata-property-type { display: inline-flex; align-items: center; justify-content: center; }
 .metadata-property-type .svg-icon { width: 12px; height: 12px; }
-.cm-properties .metadata-property-type:hover { color: var(--rs-accent-text); background: rgba(var(--rs-accent-rgb), 0.12); }
+.cm-properties .metadata-property-type:hover { color: var(--text-normal); background: var(--rs-hover); }
 /* ▾ after a text or list field: the values this property has in other notes. */
 .cm-properties .metadata-property-dropdown {
 	flex-shrink: 0; width: 18px; height: 18px; min-width: 18px; min-height: 18px; padding: 0; border-radius: var(--radius-s);
@@ -146,14 +145,9 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 }
 .cm-properties .metadata-property-dropdown .svg-icon { width: 12px; height: 12px; }
 .cm-properties .metadata-property:hover .metadata-property-dropdown, .cm-properties .metadata-property-value:focus-within .metadata-property-dropdown, .is-touch .cm-properties .metadata-property-dropdown { opacity: 1; }
-.cm-properties .metadata-property-dropdown:hover { color: var(--rs-accent-text); background: rgba(var(--rs-accent-rgb), 0.12); }
+.cm-properties .metadata-property-dropdown:hover { color: var(--text-normal); background: var(--rs-hover); }
 .cm-properties .metadata-property-key input { color: var(--text-muted); font-weight: var(--font-medium); text-overflow: ellipsis; field-sizing: content; min-width: 3ch; }
-.cm-properties .metadata-property:hover > .metadata-property-key input,
-.cm-properties .metadata-property-key input:focus { color: var(--rs-accent-text); }
-.cm-properties .metadata-property-key:focus input,
-.metadata-container .metadata-toggle:focus-visible,
-.metadata-container :is(.metadata-more-button, .metadata-add-button):focus-visible { color: var(--rs-accent-text); }
-.cm-properties input { caret-color: var(--table-accent); }
+.cm-properties .metadata-property:hover > .metadata-property-key input { color: var(--text-normal); }
 .cm-properties input.is-invalid { color: var(--rs-red-text, var(--rs-red)); }
 .cm-properties .metadata-property-value input[type="date"] { width: auto; }
 .cm-properties .metadata-property-value input[type="checkbox"] { width: 13px; height: 13px; margin: 0 var(--space-1); accent-color: var(--rs-accent); cursor: var(--cursor); }
@@ -223,7 +217,7 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 .cm-properties .metadata-property-value .metadata-chips input.metadata-chip-input { flex: 1 0 1.5em; width: 1.5em; min-width: 1.5em; height: 18px; padding: 0 2px; }
 /* The ▾ takes no room until it shows, so a list's chips and its field keep to one line where they can. */
 .cm-properties .metadata-property-value { position: relative; }
-.cm-properties .metadata-property-value.mod-list .metadata-property-dropdown { position: absolute; right: var(--space-1); top: 50%; transform: translateY(-50%); background: inherit; }
+.cm-properties .metadata-property-value.mod-list .metadata-property-dropdown { position: absolute; right: var(--space-1); top: 50%; transform: translateY(-50%); background-color: inherit; }
 
 
 /* A first heading that only repeats the note's name, under the title that shows it. */

@@ -101,7 +101,8 @@ body.flat-depth:is(.theme-light, .theme-dark) :is(.jetty, .jetty-sidebar-rail, .
 	content: ""; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; background: transparent;
 }
 .jetty.is-sidebar .jetty-resize:hover::after, .jetty.is-sidebar .jetty-resize.is-dragging::after,
-.jetty-pinned-resize:hover::after, .jetty-pinned-resize.is-dragging::after { background: var(--rs-accent); }
+.jetty-pinned-resize:hover::after { background: var(--rs-border-strong); }
+.jetty-pinned-resize.is-dragging::after { background: var(--rs-accent); }
 
 /* Collapsed edge rail when the Jetty itself is docked as a left or right sidebar. */
 .jetty-sidebar-rail {
@@ -248,7 +249,6 @@ body:not(.is-compact) .jetty:not(.is-sidebar) > .jetty-tabs:not(.is-column) > .j
 	background: var(--rs-chrome-hover); border-radius: var(--control-radius); opacity: 0;
 }
 :is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active)::after { opacity: 1; }
-:is(.jetty-tab, .jetty-pinned-tab):active:not(.is-active)::after { background: color-mix(in srgb, var(--rs-chrome-hover) 92%, var(--rs-fg)); }
 :is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active)::before,
 :is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active) + :is(.jetty-tab, .jetty-pinned-tab)::before { opacity: 0; }
 /* The chosen plank's frame (.tab-frame in layout.css) is the Jetty's own colour. */
@@ -273,7 +273,7 @@ body:not(.is-compact) .jetty:not(.is-sidebar) > .jetty-tabs:not(.is-column) > .j
 .jetty-body { flex: 1; min-height: 0; display: flex; }
 .jetty-results, .jetty-plank {
 	--jetty-pad-y: var(--space-2);
-	flex: 1; overflow-y: auto; scrollbar-gutter: stable; padding: var(--jetty-pad-y) var(--space-3); outline: none;
+	flex: 1; overflow-y: auto; scrollbar-gutter: stable; padding: var(--jetty-pad-y) var(--space-3);
 	scroll-padding: var(--jetty-title-h, 20px) 0 var(--jetty-row, 20px);
 }
 .jetty.is-sidebar :is(.jetty-results, .jetty-plank), .jetty-pinned-body { --jetty-pad-y: var(--space-1); }
@@ -328,11 +328,8 @@ body:not(.is-compact) .jetty:not(.is-sidebar) > .jetty-tabs:not(.is-column) > .j
 }
 /* Pointing at a row tints it. Where you are (the open note, the active pane) is not highlighted, only its icon; the
    keyboard's row is in keyboard.css. */
-.jetty-option.is-selected .jetty-option-icon, .jetty-item:focus-visible .jetty-option-icon { color: var(--rs-accent-text); }
-.jetty-option.is-selected .jetty-option-detail, .jetty-item:focus-visible .jetty-option-detail,
-.jetty-option.is-selected .jetty-badge, .jetty-item:focus-visible .jetty-badge { color: var(--text-muted); }
 .jetty-item:hover:not(:focus-visible), .jetty-option:hover:not(.is-selected) { background: var(--rs-hover) padding-box; }
-.jetty-item:hover:not(:focus-visible) .jetty-option-icon, .jetty-option:hover:not(.is-selected) .jetty-option-icon { color: var(--rs-accent-text); }
+.jetty-item:hover:not(:focus-visible) .jetty-option-icon, .jetty-option:hover:not(.is-selected) .jetty-option-icon { color: var(--text-normal); }
 .jetty-option-icon { display: flex; flex-shrink: 0; color: var(--text-faint); }
 .jetty-option-text { display: flex; flex: 0 1 auto; flex-direction: row; align-items: baseline; gap: var(--space-2); min-width: 0; }
 /* A row's badge ("12×", "current", a folder's count) follows its text, not the far edge of a wide window. */
@@ -382,7 +379,7 @@ body:not(.is-compact) .jetty:not(.is-sidebar) > .jetty-tabs:not(.is-column) > .j
 	background: var(--hint-fill); border: var(--border-width) solid var(--control-line); border-radius: var(--control-radius);
 	font-size: var(--text-xs); color: var(--text-muted);
 }
-.jetty-trove-name:hover .jetty-trove-menu-hint, .jetty-trove-name:focus-visible .jetty-trove-menu-hint { color: var(--text-normal); border-color: var(--rs-border-strong); }
+.jetty-trove-name:hover .jetty-trove-menu-hint { color: var(--text-normal); border-color: var(--rs-border-strong); }
 .jetty-trove-menu-icon { display: flex; }
 .jetty-trove-menu-icon svg { width: var(--icon-sm); height: var(--icon-sm); }
 /* A row that folds a list (Recent): set apart from the notes above it, as a section heading is. */
@@ -574,7 +571,7 @@ body.is-dragging-tab .workspace-leaf-spine { cursor: grabbing; }
 /* The note's name as a title above its text (editable; renames the note). */
 .inline-title-wrap { padding: 0 0 var(--space-3); }
 textarea.inline-title {
-	display: block; width: 100%; height: auto; min-height: 0; padding: var(--space-1) 0; margin: 0; outline: none; cursor: text;
+	display: block; width: 100%; height: auto; min-height: 0; padding: var(--space-1) 0; margin: 0; cursor: text;
 	resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; field-sizing: content;
 	font-family: var(--font-text); font-size: var(--h1-size, 1.9em); font-weight: var(--font-bold); line-height: 1.25; letter-spacing: -0.015em;
 	color: var(--rs-title, var(--text-normal)); background: transparent; border: none; border-bottom: var(--border-width) solid transparent; border-radius: 0; box-shadow: none;
@@ -592,7 +589,7 @@ textarea.inline-title:hover { border-bottom-color: var(--rs-border-subtle); }
 .welcome-layouts[hidden] { display: none; }
 .welcome-layouts-title { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
 .welcome-layout { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); text-align: left; height: auto; border: var(--border-width) solid var(--rs-border-subtle); border-radius: var(--radius-l); background: var(--rs-bg-alt); cursor: var(--cursor); }
-.welcome-layout:hover { border-color: var(--rs-accent); background: var(--rs-base2); box-shadow: var(--rs-shadow-sm); }
+.welcome-layout:hover { border-color: var(--rs-border-strong); background: var(--rs-base2); box-shadow: var(--rs-shadow-sm); }
 .welcome-layout-icon .svg-icon { width: var(--icon-lg); height: var(--icon-lg); color: var(--rs-accent-text); }
 .welcome-layout-name { font-family: var(--font-chrome); color: var(--rs-accent-text); }
 .welcome-layout-detail { font-size: var(--text-xs); color: var(--text-muted); white-space: normal; }
@@ -623,7 +620,7 @@ textarea.inline-title:hover { border-bottom-color: var(--rs-border-subtle); }
    words wrap only between words; a table too wide for the pane scrolls sideways instead. */
 .cm-table-widget :is(th, td) {
 	min-width: var(--table-cell-min-w, 4em); height: var(--table-cell-h, 2.2em); padding: var(--table-pad-y, var(--space-2)) var(--table-pad-x, var(--space-3));
-	cursor: text; vertical-align: top; outline: none;
+	cursor: text; vertical-align: top;
 	white-space: pre-wrap; overflow-wrap: normal; word-break: normal; caret-color: var(--table-accent);
 }
 .cm-table-widget th { border-bottom: var(--border-width) solid var(--rs-hairline); font-weight: var(--font-bold); line-height: var(--line-height-tight); text-align: left; }
@@ -635,7 +632,8 @@ textarea.inline-title:hover { border-bottom-color: var(--rs-border-subtle); }
 .cm-table-keys { position: absolute; top: 0; left: 0; width: 1px; height: 1px; padding: 0; border: 0; box-shadow: none; opacity: 0; resize: none; pointer-events: none; }
 .cm-table-add { position: absolute; display: flex; align-items: center; justify-content: center; padding: 0; border: var(--border-width) solid transparent; border-radius: var(--radius-m); background: none; box-shadow: none; color: var(--text-faint); cursor: var(--cursor); opacity: 0; }
 .cm-table-widget:is(:hover, .is-editing) .cm-table-add, .is-touch .cm-table-widget .cm-table-add { opacity: 0.5; }
-.cm-table-widget .cm-table-add:is(:hover, :focus-visible) { opacity: 1; color: var(--text-accent); border-color: var(--rs-border-subtle); background: var(--rs-base1); }
+.cm-table-widget .cm-table-add:hover { color: var(--text-normal); border-color: var(--rs-border-subtle); background: var(--rs-base1); }
+.cm-table-widget .cm-table-add:is(:hover, :focus-visible) { opacity: 1; }
 .cm-table-add-column { top: 0; right: 0; bottom: var(--space-6); width: var(--space-4); }
 .cm-table-add-row { left: 0; right: var(--space-6); bottom: 0; height: var(--space-4); }
 .is-touch .cm-table-widget { padding: 0 var(--space-8) var(--space-8) 0; }

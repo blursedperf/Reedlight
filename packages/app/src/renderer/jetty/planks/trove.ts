@@ -164,7 +164,7 @@ export function filesTree(app: App, jetty: Jetty, parent: HTMLElement, open: Set
 			});
 			r.dataset.path = f.path;
 			if (locked) { r.addClass('is-locked'); r.setAttribute('aria-description', 'Locked: Enter asks for the passphrase'); }
-			if (app.workspace.getActiveFile()?.path === f.path) r.addClass('is-focus');
+			if (app.workspace.getActiveFile()?.path === f.path) { r.addClass('is-focus'); r.setAttribute('aria-current', 'true'); }
 			draggablePath(r, f.path);
 			keys(r, folder);
 		}
@@ -204,7 +204,7 @@ export function trovePlank(app: App, jetty: Jetty): JettyPlank {
 			void openFileIn(app, f, where);
 		}, { icon: app.isEncrypted(f) ? 'lock-open' : 'file-text', level, detail: f.parent && !f.parent.isRoot() ? placeName(f.parent) : undefined, actions: () => noteActions(app, jetty, f) });
 		r.dataset.path = f.path;
-		if (app.workspace.getActiveFile()?.path === f.path) r.addClass('is-focus');
+		if (app.workspace.getActiveFile()?.path === f.path) { r.addClass('is-focus'); r.setAttribute('aria-current', 'true'); }
 		draggablePath(r, f.path);
 	};
 

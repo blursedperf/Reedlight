@@ -77,11 +77,10 @@
 	border: var(--border-width) var(--board-edge) color-mix(in srgb, var(--rs-line) 38%, var(--rs-chrome)); border-right: none;
 }
 .jetty-tabs.is-column > .jetty-tab:hover:not(.is-active)::after { background: var(--rs-chrome-hover); }
-.jetty-tabs.is-column > .jetty-tab:active:not(.is-active)::after { background: color-mix(in srgb, var(--rs-chrome-hover) 92%, var(--rs-fg)); }
 /* The chosen board is the frame, which reaches out onto the plank it shows; searching, it is a board again. */
-.jetty-tabs.is-column:not(.is-searching) > .jetty-tab.is-active::after { opacity: 0; }
+.jetty-tabs.is-column:where(:not(.is-searching)) > .jetty-tab:where(.is-active)::after { opacity: 0; }
 .jetty-tabs.is-column.is-searching > .jetty-tab.is-active { box-shadow: none; }
-.jetty-tabs.is-column.is-searching > .jetty-tab.is-active::after { border-radius: var(--board-corners-marked); box-shadow: inset 2px 0 0 rgba(var(--rs-accent-rgb), 0.5); }
+.jetty-tabs.is-column:where(.is-searching) > .jetty-tab:where(.is-active)::after { border-radius: var(--board-corners-marked); box-shadow: inset 2px 0 0 rgba(var(--rs-accent-rgb), 0.5); }
 /* Docked at a side: icons alone, so the plank keeps its width. */
 .jetty.is-sidebar.has-side-tabs > .jetty-tabs { width: calc(var(--control-h) + var(--space-2)); height: auto; }
 .jetty.is-sidebar.has-side-tabs > .jetty-tabs > .jetty-tab { width: auto; height: var(--control-h); padding: 0; justify-content: center; }

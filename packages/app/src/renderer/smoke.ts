@@ -26,6 +26,7 @@ import { titleChecks } from './smoke/titles';
 import { conflictChecks } from './smoke/conflicts';
 import { compactChecks } from './smoke/compact';
 import { keyboardChecks } from './smoke/keyboard';
+import { markerChecks } from './smoke/marker';
 import { plannerChecks } from './smoke/daily-planner';
 export { runBench } from './smoke/bench';
 export { runShots } from './smoke/shots';
@@ -75,6 +76,8 @@ export async function runSmoke(app: App): Promise<void> {
 	await conflictChecks(app, check);
 	await keyboardChecks(app, check);
 	await compactChecks(app, check);
+	// Last: the window has no focus at all once it stops pretending to be in front, which checks of fields rely on.
+	await markerChecks(app, check);
 
 	// Offline: the page itself must not be able to reach the network.
 	await check('network blocked in the page', async () => {

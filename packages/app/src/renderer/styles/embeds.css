@@ -19,11 +19,11 @@
 	background: var(--rs-bg); box-shadow: var(--shadow-s); font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-normal); white-space: nowrap;
 }
 .pdf-quote-chip[hidden] { display: none; }
-.pdf-quote-chip:hover { background: color-mix(in srgb, var(--rs-accent) 12%, var(--rs-bg)); }
+.pdf-quote-chip:hover { background: color-mix(in srgb, var(--rs-fg) 8%, var(--rs-bg)); }
 .pdf-quote-chip-icon { display: inline-flex; color: var(--rs-accent-text); }
 .pdf-quote-chip-icon .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .pdf-quote-chip-key { font-size: var(--text-xs); color: var(--text-faint); }
-.pdf-body { flex: 1; position: relative; overflow: auto; scrollbar-gutter: stable; background: var(--rs-bg-alt); outline: none; }
+.pdf-body { flex: 1; position: relative; overflow: auto; scrollbar-gutter: stable; background: var(--rs-bg-alt); }
 .pdf-body.is-inverted .pdf-page { background: var(--rs-bg); }
 .pdf-body.is-inverted .pdf-page canvas { filter: invert(0.88) hue-rotate(180deg); }
 .pdf-pages { display: flex; flex-direction: column; align-items: center; gap: var(--pdf-gap); padding: var(--space-3) 0; }
@@ -34,7 +34,7 @@
 .pdf-embed { display: flex; flex-direction: column; max-width: 100%; margin: var(--space-2) 0; border: var(--border-width) solid var(--rs-border-subtle); border-radius: var(--radius-m); overflow: hidden; background: var(--rs-bg); }
 .pdf-embed-title { display: flex; align-items: center; gap: var(--space-2); width: 100%; height: auto; min-height: var(--subheader-band); padding: var(--space-1) var(--space-3); border: none; border-bottom: var(--border-width) solid var(--rs-hairline); border-radius: 0; background: none; box-shadow: none; font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-normal); text-align: left; cursor: var(--cursor); }
 .pdf-embed-title:hover { background: var(--background-modifier-hover); }
-.pdf-embed-title:hover .pdf-embed-name { color: var(--rs-accent-text); }
+.pdf-embed-title:hover .pdf-embed-name { color: var(--text-normal); }
 .pdf-embed-icon, .pdf-embed-open { display: inline-flex; flex: none; color: var(--text-muted); }
 .pdf-embed-icon .svg-icon, .pdf-embed-open .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .pdf-embed-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--font-semibold); }
@@ -110,7 +110,7 @@
 .cm-image-embed:hover .cm-embed-edit, .cm-media-embed:hover .cm-embed-edit, .cm-code-block-widget:hover .cm-embed-edit, .cm-embed-edit:focus-visible, .is-touch .cm-embed-edit { opacity: 1; }
 /* Ragstone's player (media.ts): the recording (a video above, an audio element unseen) and one row of controls. */
 .ragstone-player {
-	display: flex; flex-direction: column; width: 100%; max-width: 46em; overflow: hidden; outline: none;
+	display: flex; flex-direction: column; width: 100%; max-width: 46em; overflow: hidden;
 	background: var(--rs-bg-alt); border: var(--border-width) solid var(--rs-border-subtle); border-radius: var(--radius-m);
 	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-normal);
 }

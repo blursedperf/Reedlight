@@ -31,8 +31,6 @@ input.settings-search { margin: var(--space-2) var(--space-2) 0; }
 	border-radius: 0 var(--radius-m) var(--radius-m) 0;
 	box-shadow: inset 2px 0 0 var(--rs-accent);
 }
-/* With the keyboard, the ring takes the bar's place. */
-.vertical-tab-nav-item.is-active:focus-visible { border-radius: var(--radius-m); box-shadow: none; }
 .vertical-tab-content-container { flex: 1; overflow-y: auto; scrollbar-gutter: stable; padding: var(--space-2) var(--space-8) var(--space-8); }
 /* A narrow window (an iPhone): settings fill the screen; the pages are a row of tabs along the top, under the
    search, and each setting's control goes below its words when it needs the width (a menu, a field). */
@@ -101,7 +99,6 @@ input.settings-search { margin: var(--space-2) var(--space-2) 0; }
 	background: var(--rs-line);
 	box-shadow: var(--rs-shadow-sunken);
 	cursor: var(--cursor);
-	outline: none;
 }
 .checkbox-container input { display: none; }
 .checkbox-container::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 999px; background: var(--rs-bg); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }

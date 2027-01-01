@@ -202,6 +202,14 @@ describe('contrast', () => {
 			}
 		}
 	});
+	it('the keyboard marker is 3:1 against both sides, whatever accent is chosen: the surface outside it, and its fill or the gap inside', () => {
+		for (const { name, v } of everySurface(['#fff3a0', '#111111', '#808080', '#ffffff', '#1b2a6b'])) {
+			const c = (k: string) => parseHex(resolveToken(v, k) ?? '')!;
+			for (const surface of ['rs-bg', 'rs-bg-alt', 'rs-chrome', 'rs-base1'].filter(c)) expect(contrastRatio(c('rs-accent-text'), c(surface)), `${name} ring on ${surface}`).toBeGreaterThanOrEqual(3);
+			// Focus's row and a main button: the gap is the page's colour or a popup's, and the fill has to stand out from it too.
+			for (const gap of ['rs-bg', 'rs-bg-alt']) expect(contrastRatio(c('rs-accent-fill'), c(gap)), `${name} fill beside ${gap}`).toBeGreaterThanOrEqual(3);
+		}
+	});
 	/** Every set of surfaces the accent is worked out on: each palette's page, bars and Jetty; with the palettes' accents, or these. */
 	function* everySurface(accents?: string[]) {
 		for (const p of BUILTIN_PALETTES) for (const [part, own] of Object.entries({ page: p.vars, bars: p.bars, Jetty: p.chrome })) {

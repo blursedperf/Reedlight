@@ -47,11 +47,18 @@ same names with its own values (`styles/style-focus.css`, `styles/style-air.css`
 | Buttons, drop-downs, fields | `--rs-control`, `--rs-field`: the page's colour, with a firm line | The same tokens tinted by `--control-tint`, with a touch of a line (`--control-line`, `--control-line-strength`) |
 | Tooltips | A small menu | The other way round from the page |
 
-**Where the keyboard is** (2027-01-01, `styles/keyboard.css`) is drawn one way in both styles and every palette: a 2px ring
-(`--focus-line`) and a tint (`--focus-wash`) on what the arrows, Enter and Space act on; the ring without the tint on a field,
-where typing goes. While a field has the keyboard, the row Enter takes has both. A ring means nothing else: what is chosen or
-open has a hairline or a bar. No other stylesheet draws one (`scripts/css-lint.mjs`), and `npm run looks` puts the keyboard on
-everything and checks it. `--focus-line` is `--rs-accent-text`, which `CONTRAST_PAIRS` holds to 5:1 on the page, popups, chrome and buttons.
+**The keyboard marker** (`styles/keyboard.css`) shows where the next key acts, one way in both styles and every palette: a 2px ring
+(`--marker-ring`), inside the element's edge, with a wash (`--marker-wash`) on what the arrows, Enter and Space act on and none in a field. There is one
+at a time. On a row in a list the style gives the fill (`--row-keyboard-*`): Focus's is the accent, with a gap inside the ring, Air's the
+wash. A main button has the same gap. While a search field has the keyboard, the row Enter takes has the marker and the field a thin line; in
+a note the caret is the marker, and its line has a grey tint. A window that is not in front draws the ring at half strength. A component may set
+`--marker-inset` (2px for what is too small to hold a ring) and its own corners, nothing else. `smoke/marker.ts` puts the keyboard on every kind
+of stop and measures the ring; the CSS lint keeps every other stylesheet off `:focus`.
+
+**The part of the window with the keyboard** has a thin accent line on its own edge (`data-keyboard-region`, kept by `keyboard-lead.ts`); a pane's is
+over its shown tab. `.mod-active` is another thing: the pane that commands act on.
+
+**Pressed** is a step darker than pointed at, and nothing shrinks. **Pointing** never uses the accent.
 
 In both, pointing is a grey tint (`--rs-hover`); with the mouse on another row the keyboard's keeps its ring without the tint
 (`keyboard-lead.ts`). Air keeps its outlines with the High Contrast palettes (`Palette.strong`, `body.strong-lines`). **One accent**: a palette writes `rs-accent`, and `accentColours`

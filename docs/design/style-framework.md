@@ -17,7 +17,7 @@ The plan and audit for one app-wide framework. A session picking this up reads t
   - [x] Rename `--rs-blue*` to `--rs-accent*`; nothing looks different. Old names into `names-lint.mjs`, a row in `docs/names.md`.
   - [x] One function derives every accent colour, for palettes and a chosen accent alike. Second accents go. Palette tests.
 - [x] **2. Structure apart from style.** `style-focus.css`, `style-air.css`; `styles.css` goes. `shots-diff.mjs` compares two folders; captures match.
-- [ ] **3. The keyboard marker.** Faults 1 to 10 below; no `!important` left in `keyboard.css`; regions; the window losing focus.
+- [x] **3. The keyboard marker.** Faults 1 to 10 below; no `!important` left in `keyboard.css`; regions; the window losing focus.
 - [ ] **4. Plugins.** All seven on the same marker and tokens; their own state rules gone.
 - [ ] **5. Finesse the two styles.** *Stop: before and after captures for the owner, before the commit.*
 - [ ] **6. Enforce and document.** Lints, tests, docs, website, example trove, the theme starter, changelog.
@@ -153,7 +153,7 @@ them), and the CSS lint fails on a style's name anywhere else. Every difference 
   variable worked out on `body` keeps the page's colour inside the Jetty.
 - All in `:where()`, so a CSS theme that sets one on `body` wins.
 - High Contrast gives Air its full outlines by `Palette.strong` (`body.strong-lines`), in place of a test for two palette ids.
-- `--row-keyboard-fill`, `-text` and `--row-chosen-bar` come with the marker in Phase 3.
+- `--row-keyboard-*` came with the marker in Phase 3.
 - Depth's `body.flat-depth` stays as it is.
 
 Checked by swapping the old and new stylesheets on the screens of `npm run looks`, in seven palettes and both styles, and comparing every element's computed styles, at rest and with
@@ -199,7 +199,7 @@ the changelog says so.
 
 ## The keyboard marker
 
-Names: `--marker-line`, `--marker-wash`, `--marker-gap`, `--marker-radius`, `--marker-inset`. They replace `--focus-*`.
+Names: `--marker-width`, `--marker-line`, `--marker-ring` (the line, at half strength in a window not in front), `--marker-wash`, `--marker-ground` (the gap's colour), `--marker-inset`. They replace `--focus-*`.
 
 - **Ring**: 2px, `--marker-line`, full strength, inside the element's edge, so nothing can clip it.
 - **On an accent fill**: the ring is at the edge, then a 2px gap of the surface's colour, then the fill, all inside. This mends fault 4 without moving anything.
@@ -239,10 +239,10 @@ One attribute on one element, `data-keyboard-region`, kept by `keyboard-lead.ts`
 
 ## Checks to add
 
-- [ ] `css-lint`: outside `keyboard.css`, no rule on `:focus`, `:focus-visible` or the keyboard's row sets outline, box-shadow, border or background (today: outline and shadow, on `:focus` only). Outside the style files, no `style-focus` or `style-air`. Exceptions in one short list, with reasons.
-- [ ] Unit: both styles set the same tokens; one accent in each palette, hues within 8°; marker 3:1 on every surface, in every palette, and with pale yellow `#fff3a0`, near-black `#111111` and mid grey `#808080` chosen.
-- [ ] Smoke: the sweep above, made permanent, with focus emulated: one marker, the standard ring, not clipped or covered, the right region. Both styles, light and dark. To keep the run short, one of each kind in each place.
-- [ ] `npm run looks`: a sheet of each kind in each of the five states, in both styles.
+- [x] `css-lint`: outside `keyboard.css`, no rule on `:focus`, `:focus-visible` or the keyboard's row sets outline, box-shadow, border or background (today: outline and shadow, on `:focus` only). Outside the style files, no `style-focus` or `style-air`. Exceptions in one short list, with reasons.
+- [x] Unit: both styles set the same tokens; one accent in each palette, hues within 8°; marker 3:1 on every surface, in every palette, and with pale yellow `#fff3a0`, near-black `#111111` and mid grey `#808080` chosen.
+- [x] Smoke (`smoke/marker.ts`; the plugins' own views join it in Phase 4): the sweep above, made permanent, with focus emulated: one marker, the standard ring, not clipped or covered, the right region. Both styles, light and dark. To keep the run short, one of each kind in each place.
+- [x] `npm run looks` (`look-states-*`): a sheet of each kind in each of the five states, in both styles.
 - [x] `shots-diff.mjs`: compare two folders.
 
 ## For the owner to decide

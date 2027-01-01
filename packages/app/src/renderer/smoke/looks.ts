@@ -118,7 +118,7 @@ export function keyboardMark(): string | null {
 	const name = `${document.body.hasClass('style-air') ? 'air' : 'focus'} ${called(el)}`;
 	if (el.matches('.workspace-leaf-resize-handle, .jetty-resize, .jetty-pinned-resize')) return null;
 	const styles = [getComputedStyle(list), getComputedStyle(list, '::after')];
-	const line = rgba(styles[0]!.getPropertyValue('--focus-line')).slice(0, 3).join();
+	const line = rgba(styles[0]!.getPropertyValue('--marker-line')).slice(0, 3).join();
 	const inset = (s: CSSStyleDeclaration) => /(.+?) 0px 0px 0px 2px inset/.exec(s.boxShadow)?.[1];
 	const ring = styles.map((s) => (s.outlineStyle !== 'none' && s.outlineWidth === '2px' ? s.outlineColor : inset(s))).find(Boolean);
 	if (!ring) return `${name} has no ring`;
@@ -126,11 +126,78 @@ export function keyboardMark(): string | null {
 	if (colour.slice(0, 3).join() !== line) return `${name} has a ring of another colour`;
 	const typed = el.matches('input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), textarea');
 	const outside = parseFloat(styles[0]!.outlineOffset) > 0;
-	const clear = ratio(colour, behind(outside ? list.parentElement : list));
+	// On something filled, a gap in the surface's colour is between the two; the ring is measured against that, and what is outside.
+	const gap = /(?:^|inset, )([^,]*(?:\([^)]*\))?) 0px 0px 0px [34]px inset/.exec(styles[0]!.boxShadow)?.[1];
+	const inner = gap ? over(rgba(gap), behind(list)) : behind(outside ? list.parentElement : list);
+	const clear = gap ? Math.min(ratio(colour, inner), ratio(colour, behind(list.parentElement))) : ratio(colour, inner);
 	if (clear < 3) return `${name} has a faint ring ${clear.toFixed(1)}`;
 	const tinted = styles.some((s) => s.backgroundImage.includes('gradient') || !['rgba(0, 0, 0, 0)', 'transparent'].includes(s.backgroundColor));
-	if (typed ? styles[0]!.backgroundImage !== 'none' : !outside && !tinted) return `${name} ${typed ? 'is tinted, though typed in' : 'has no tint'}`;
+	if (typed ? styles[0]!.backgroundImage !== 'none' : !outside && !gap && !tinted) return `${name} ${typed ? 'is tinted, though typed in' : 'has no tint'}`;
 	return null;
+}
+
+/**
+ * Each kind of control in each state, side by side: at rest, pointed at, chosen, with the keyboard, chosen with the keyboard, pressed,
+ * disabled. Only one thing at a time can be pointed at or have the focus, so the stylesheets' own rules are copied with a class in
+ * place of :hover, :focus-visible and :active.
+ */
+async function stateSheets(app: App, shot: (name: string) => Promise<void>): Promise<void> {
+	// Each copy goes straight after its rule, so the order they win in is the same.
+	const undo: [CSSStyleSheet | CSSGroupingRule, number][] = [];
+	const walk = (list: CSSStyleSheet | CSSGroupingRule) => {
+		for (let i = list.cssRules.length - 1; i >= 0; i--) {
+			const r = list.cssRules[i]!;
+			if (r instanceof CSSStyleRule && /:(?:hover|focus|active)\b/.test(r.selectorText) && !r.selectorText.includes('::-webkit-')) {
+				const as = r.selectorText.replace(/:hover\b/g, '.as-hover').replace(/:focus(?:-visible)?\b(?!-)/g, '.as-focus').replace(/:active\b/g, '.as-active');
+				list.insertRule(r.cssText.replace(r.selectorText, as), i + 1);
+				undo.push([list, i + 1]);
+			} else if (r instanceof CSSMediaRule && matchMedia(r.conditionText).matches) walk(r);
+		}
+	};
+	for (const sheet of document.styleSheets) walk(sheet);
+	const el = (tag: 'button' | 'div' | 'input' | 'select', cls: string, text = '') => {
+		const made = document.createElement(tag);
+		made.className = cls;
+		if (made instanceof HTMLSelectElement) made.createEl('option', { text });
+		else if (made instanceof HTMLInputElement) { if (text) { made.type = 'text'; made.value = text; made.style.width = '90px'; } else made.type = 'checkbox'; }
+		else if (text) made.createSpan({ cls: /jetty-item/.test(cls) ? 'jetty-option-title' : '', text });
+		return made;
+	};
+	const kinds: [string, () => HTMLElement, string?][] = [
+		['Button', () => el('button', '', 'Button')], ['Main button', () => el('button', 'mod-cta', 'Main')], ['Deletes', () => el('button', 'mod-warning', 'Delete')],
+		['Icon', () => el('button', 'clickable-icon', '◆'), 'is-active'], ['Tab', () => el('div', 'workspace-tab-header', 'Negligence'), 'is-active'],
+		['Plank tab', () => el('button', 'jetty-tab', 'Trove'), 'is-active'], ['Field', () => el('input', '', 'A field')], ['Drop-down', () => el('select', '', 'Light')],
+		['Checkbox', () => el('input', ''), 'checked'], ['Switch', () => el('div', 'checkbox-container'), 'is-enabled'],
+		['Jetty row', () => el('button', 'jetty-item', 'Negligence')], ['Menu row', () => el('div', 'menu-item', 'Rename…')],
+		['Settings page', () => el('div', 'vertical-tab-nav-item', 'Editor'), 'is-active'], ['Segment', () => el('button', 'jetty-item jetty-chip', 'Open'), 'is-active'],
+	];
+	const states: [string, string[]][] = [['At rest', []], ['Pointed at', ['as-hover']], ['Chosen', ['chosen']], ['Keyboard', ['as-focus']], ['Chosen, keyboard', ['chosen', 'as-focus']], ['Pressed', ['as-hover', 'as-active']], ['Disabled, keyboard', ['disabled', 'as-focus']]];
+	for (const look of ['focus', 'air'] as const) for (const mode of ['light', 'dark'] as const) {
+		await app.setConfig('style', look);
+		await app.setConfig(mode === 'dark' ? 'darkPalette' : 'lightPalette', `${look}-${mode}`);
+		await app.setConfig('theme', mode);
+		document.body.classList.remove('keys-lead', 'mouse-leads', 'keys-away');
+		const page = document.body.createDiv({ attr: { style: 'position: fixed; inset: 0; z-index: 999; display: grid; grid-template-columns: 110px repeat(7, 1fr); gap: 10px 14px; align-content: start; align-items: center; padding: 14px; background: var(--rs-bg); font-size: 12px; --jetty-row: 30px; --tab-fill: var(--rs-bg-alt); --tab-line: var(--rs-line)' } });
+		for (const head of ['', ...states.map(([name]) => name)]) page.createDiv({ text: head });
+		for (const [kind, make, chosen] of kinds) {
+			page.createDiv({ text: kind });
+			for (const [, classes] of states) {
+				const cell = page.createDiv({ attr: { style: 'position: relative; min-width: 0; height: 32px; display: flex; align-items: center' } });
+				const el = make();
+				cell.append(el);
+				for (const c of classes) {
+					if (c === 'disabled') { if (el.matches('button, input, select')) (el as HTMLButtonElement).disabled = true; else el.classList.add('is-disabled'); }
+					else if (c !== 'chosen') el.classList.add(c);
+					else if (chosen === 'checked') (el as HTMLInputElement).checked = true;
+					else if (chosen) { el.classList.add(chosen); if (/tab/i.test(el.className) && !el.matches('.vertical-tab-nav-item')) el.createDiv({ cls: 'tab-frame' }); }
+				}
+			}
+		}
+		await sleep(200);
+		await shot(`look-states-${look}-${mode}`);
+		page.remove();
+	}
+	for (const [list, i] of undo.reverse()) list.deleteRule(i);
 }
 
 const NOTE = `---
@@ -240,12 +307,13 @@ export async function runLooks(app: App): Promise<void> {
 		}
 		await app.setConfig('verticalTabs', false);
 	}
+	await stateSheets(app, shot);
 	// Where the keyboard is: everything it can be on, on each screen, in both styles; pictures of the main kinds.
 	const key = () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F13' }));
 	const reach = '.workspace-tab-header, button, a[href], input:not([type="file"]), select, textarea, [tabindex]';
 	const tour = async (look: string, roots: string, pictures: [string, string][] = []) => {
 		for (const root of document.querySelectorAll(roots)) for (const el of root.querySelectorAll<HTMLElement>(reach)) {
-			if (!el.isConnected || !shows(el) || el.matches('[disabled], .cm-content, .cm-scroller, .modal, .jetty, .workspace-leaf, [aria-hidden="true"]')) continue;
+			if (!el.isConnected || !shows(el) || el.matches('[disabled], .cm-content, .cm-scroller, .modal, .jetty, .jetty-plank, .workspace-leaf, .view-content, [aria-hidden="true"]')) continue;
 			el.focus({ preventScroll: true });
 			key();
 			if (document.activeElement !== el) continue;

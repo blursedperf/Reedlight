@@ -118,6 +118,16 @@ export function realLinkRanges(state: EditorState, from = 0, to = state.doc.leng
 
 const linkMark = Decoration.mark({ class: 'cm-link' });
 
+/** Marks the line the cursor is on. (CodeMirror's own active line brings a colour with it, which no palette chose.) */
+const caretLine = ViewPlugin.fromClass(class {
+	decorations: DecorationSet;
+	constructor(view: EditorView) { this.decorations = this.mark(view); }
+	update(u: ViewUpdate) { if (u.docChanged || u.selectionSet) this.decorations = this.mark(u.view); }
+	private mark({ state }: EditorView): DecorationSet {
+		return Decoration.set(Decoration.line({ class: 'is-caret-line' }).range(state.doc.lineAt(state.selection.main.head).from));
+	}
+}, { decorations: (v) => v.decorations });
+
 /** Mark the Markdown links that are real links (see `realLinkRanges`). */
 const markdownLinks = ViewPlugin.fromClass(class {
 	decorations: DecorationSet;
@@ -265,6 +275,7 @@ export function baseExtensions(opts: SetupOptions): Extension[] {
 	return [
 		history(),
 		drawSelection(),
+		caretLine,
 		dropCursor(),
 		rectangularSelection(),
 		indentOnInput(),
