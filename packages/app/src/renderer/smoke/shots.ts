@@ -185,15 +185,9 @@ export async function runShots(app: App): Promise<void> {
 	jetty.open({ query: 'mabo' });
 	await shot('23-jetty-search');
 	jetty.close(true);
-	// Settings › Appearance › Jetty and popups in light mode: light, as the theme (the default), then dark.
 	jetty.open({ query: 'mabo' });
 	await shot('57-jetty-light');
 	jetty.close(true);
-	await app.setConfig('chromeColours', 'dark');
-	jetty.open({ query: 'mabo' });
-	await shot('57-jetty-dark');
-	jetty.close(true);
-	await app.setConfig('chromeColours', 'theme');
 	// Settings › Appearance › Depth: raised.
 	await app.setConfig('depth', 'raised');
 	jetty.open({ query: 'mabo' });

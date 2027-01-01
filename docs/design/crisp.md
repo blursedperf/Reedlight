@@ -16,7 +16,7 @@ palettes all follow them. The values come from the palette's note background (`r
 | `--rs-chrome-hover` | Pointing at something on the chrome | `rs-chrome` 14% toward `rs-fg` (CSS) |
 
 **Depth** (2026-12-30) says what a thing is for. Each mode has its own values in `tokens.css`, and `jetty.css` has them for
-the Jetty and popups when those are the other way round:
+the Jetty and popups when those are light in dark mode:
 
 | Token | What | Used by |
 |---|---|---|
@@ -36,8 +36,7 @@ shadows. A button's or field's shadow drawn any other way needs its own answer t
 (`--key-foot`) has.
 
 Text on them: muted text 7:1 on the note and popups and 6:1 on the chrome; faint text 4.5:1 everywhere
-(`CONTRAST_PAIRS`). The stylesheet's own Crisp defaults (`tokens.css`) and the dark Jetty and dialogs in light mode
-(`jetty.css`) carry the values the rules give; a unit test keeps `tokens.css` in step.
+(`CONTRAST_PAIRS`). The stylesheet's own defaults (`tokens.css`) carry the values the rules give; a unit test keeps them in step.
 
 **Style** (2027-01-01, `AppConfig.style`; `styles/styles.css`) is shape, apart from colour, so any palette works with either:
 

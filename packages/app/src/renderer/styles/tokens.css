@@ -173,13 +173,13 @@ body.theme-light {
 }
 
 /* --------------------------------------------- shared variables, derived from the palette */
-/* Also worked out again on the Jetty and popups where their colours are not the page's (light in dark mode, dark in light
-   mode, or a palette's own, Reeds Night's timber): a variable derived on body keeps the page's value inside. */
+/* Also worked out again on the Jetty and popups where their colours are not the page's (light in dark mode, or a
+   palette's own, Reeds Night's timber: themes/manager.ts sets own-chrome): a variable derived on body keeps the page's value inside. */
 /* And on the bars, and the shown tab on them, when the palette gives those their own colours (themes/manager.ts). */
 body.has-bars :is(.jetty-handle, .workspace-tab-header-container, .workspace-leaf-spine, .status-bar, .compact-jetty-button, .workspace-tab-header.is-active),
 body.has-surface-bars :is(.jetty-head, .jetty-tabs, .jetty-pinned-head, .jetty-sidebar-rail, .settings-titlebar, .mod-settings > .modal-close-button, .vertical-tab-sidebar, .jetty-tabs:not(.is-searching) > .jetty-tab.is-active, .jetty-pinned-tab.is-active),
 body.theme-dark, body.theme-light,
-body:is(.theme-dark.light-chrome-in-dark, .theme-dark.own-chrome, .theme-light:not(.light-chrome)) :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
+body.own-chrome :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
 	--background-primary: var(--rs-bg);
 	--background-primary-alt: var(--rs-bg-alt);
 	--background-secondary: var(--rs-bg-alt);
@@ -263,7 +263,7 @@ body.theme-dark, body.theme-light,
 
 /* Coloured headings off (Settings → Appearance): every level in the note's text colour, over any palette's own. */
 body.plain-headings.theme-dark, body.plain-headings.theme-light,
-body.plain-headings:is(.theme-dark.light-chrome-in-dark, .theme-dark.own-chrome, .theme-light:not(.light-chrome)) :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
+body.plain-headings.own-chrome :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
 	--h1-color: var(--rs-fg); --h2-color: var(--rs-fg); --h3-color: var(--rs-fg);
 	--h4-color: var(--rs-fg); --h5-color: var(--rs-fg); --h6-color: var(--rs-fg);
 }

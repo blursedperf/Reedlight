@@ -134,7 +134,7 @@ What this shows, apart from the marker:
 
 - **Chosen has six looks**: wash and line; `--rs-selected` and a hairline; 16% accent; a 2px bar; solid accent; an accent line. It needs one.
 - **Pressed is missing** on every row, menu item, switch, spine and status item, and is a shrink, not a darker step, on buttons.
-- **Hover uses the accent** in the places in bold, so it reads as "chosen". The dark Jetty of light mode has a cyan hover.
+- **Hover uses the accent** in the places in bold, so it reads as "chosen". The dark Jetty of light mode had a cyan hover (that option was removed on 2027-01-01).
 - **Disabled** is opacity 0.5 on buttons and fields, 0.35 in the database's sort rows, and `aria-disabled` on Back and Forward.
 - **`aria-current` is used nowhere**: the open note, the settings page, today and the chosen day should have it. `aria-activedescendant` is right
   in the Jetty, suggestions and the version list, but stays set while the marker is on another control.
@@ -199,7 +199,7 @@ no hue: it stays grey, and the test checks its chroma instead.
 | Gruvbox Light | `rs-modeline-bar` | `#b57614` orange | 145° |
 | Cyberpunk | the bottom bar's badge (found in Phase 1) | `--rs-yellow` | |
 | Any | a full-screen recording's controls (found in Phase 1) | `#2dd4bf` teal | fixed |
-| Any light palette, with *Jetty and popups: Dark* | literals in `jetty.css` | cyan and teal hover and selection | fixed colours |
+| Any light palette, with *Jetty and popups: Dark* | literals in `jetty.css` | cyan and teal hover and selection | fixed colours; the option was removed |
 
 Every other accent form is within 5° already. In the Jetty of Focus Light the field's ring is leaf and the row's is deep green, for this reason.
 

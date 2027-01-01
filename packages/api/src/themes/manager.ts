@@ -34,19 +34,10 @@ export const SURFACE_BARS = ['.jetty-head', '.jetty-tabs', '.jetty-pinned-head',
 /** What stands on a bar in the page's colours: the shown tab, which opens onto the page. */
 export const BAR_PAGES = ['.workspace-tab-header.is-active'] as const;
 export const SURFACE_BAR_PAGES = ['.jetty-tabs:not(.is-searching) > .jetty-tab.is-active', '.jetty-pinned-tab.is-active'] as const;
-/** Light mode's dark Jetty and floating surfaces (the app's stylesheet gives them their own dark tokens), unless they take the theme's colours. */
-const DARK_CHROME = `body.theme-light:not(.light-chrome) :is(${CHROME_SURFACES.join(', ')})`;
-/** In dark mode, where a dark palette's own chrome (Reeds Night's timber) goes. */
-const DARK_MODE_CHROME = `body.theme-dark.own-chrome :is(${CHROME_SURFACES.join(', ')})`;
-/** In dark mode, the same surfaces in the light palette's colours, when Settings asks for them light. */
-const LIGHT_CHROME_IN_DARK = `body.theme-dark.light-chrome-in-dark :is(${CHROME_SURFACES.join(', ')})`;
+/** Those surfaces, where their colours are not the page's: a palette's own (Reeds Night's timber), or light in dark mode. */
+const OWN_CHROME = `body.own-chrome :is(${CHROME_SURFACES.join(', ')})`;
 /** The controls of a full-screen recording: dark in any palette (embeds.css). */
 const PLAYER_BAR = '.ragstone-player:fullscreen .ragstone-player-bar';
-
-/** Those dark surfaces' colours, as jetty.css has them (a unit test keeps them in step): the accent is worked out on them. */
-export const DARK_CHROME_VARS = {
-	'rs-bg': '#102026', 'rs-bg-alt': '#13252c', 'rs-base0': '#0d1c22', 'rs-base1': '#1a3038', 'rs-base2': '#223c46', 'rs-chrome': '#1d2d33', 'rs-fg': '#eef7f8',
-} as const;
 
 /** A palette's own heading colours, for a note shown on its Jetty's surfaces (a link's preview). */
 const headings = (p: Palette) => Object.fromEntries(Object.entries(p.vars).filter(([k]) => /^h[1-6]-color$/.test(k)));
@@ -113,14 +104,13 @@ export class CustomCss extends Events {
 	}
 
 	/**
-	 * The bars' own colours: of the palette showing, and of the one the Jetty and dialogs are in (null: the dark ones, which
-	 * have none). The accent shows on them too, made readable there. A CSS theme colours the bars itself, with `rs-chrome`.
+	 * The bars' own colours: of the palette showing, and of the one the Jetty and dialogs are in. The accent shows on them too, made readable there. A CSS theme colours the bars itself, with `rs-chrome`.
 	 */
-	private barsCss(page: Palette, surface: Palette | null, finish: (p: Palette, own?: Record<string, string>) => Record<string, string>): string {
-		const css = (cls: string, p: Palette | null, bars: readonly string[], pages: readonly string[]) => {
-			const own = this.app.config.cssTheme ? undefined : p?.bars;
+	private barsCss(page: Palette, surface: Palette, finish: (p: Palette, own?: Record<string, string>) => Record<string, string>): string {
+		const css = (cls: string, p: Palette, bars: readonly string[], pages: readonly string[]) => {
+			const own = this.app.config.cssTheme ? undefined : p.bars;
 			document.body.toggleClass(cls, !!own);
-			return p && own ? block(`body.${cls} :is(${bars.join(', ')})`, finish(p, own)) + block(`body.${cls} :is(${pages.join(', ')})`, finish(p)) : '';
+			return own ? block(`body.${cls} :is(${bars.join(', ')})`, finish(p, own)) + block(`body.${cls} :is(${pages.join(', ')})`, finish(p)) : '';
 		};
 		return css('has-bars', page, BARS, BAR_PAGES) + css('has-surface-bars', surface, SURFACE_BARS, SURFACE_BAR_PAGES);
 	}
@@ -144,15 +134,17 @@ export class CustomCss extends Events {
 		// works out everything drawn in it, then nudges what falls short of its contrast.
 		const chosen = parseHex(String(c.accentColor ?? '')) ? String(c.accentColor) : null;
 		const finish = (p: Palette, own = p.vars) => finishPalette({ ...own, 'rs-accent': chosen ?? p.vars['rs-accent']! }, p.strong);
-		const light = finish(lightP);
-		body.toggleClass('own-chrome', !!darkP.chrome);
-		const css = block('body.theme-dark', finish(darkP)) + block('body.theme-light', light)
-			+ block(DARK_CHROME, lightP.chrome ? { ...headings(lightP), ...finish(lightP, lightP.chrome) } : accentColours({ ...DARK_CHROME_VARS, 'rs-accent': chosen ?? lightP.vars['rs-accent']! }, lightP.strong))
-			+ (darkP.chrome ? block(DARK_MODE_CHROME, { ...headings(darkP), ...finish(darkP, darkP.chrome) }) : '')
-			+ block(PLAYER_BAR, accentColours({ 'rs-bg': '#10161c', 'rs-accent': chosen ?? (dark ? darkP : lightP).vars['rs-accent']! }))
-			// Light Jetty and dialogs in dark mode: the light palette as it is, with its accent (tokens.css works out the rest there).
-			+ block(LIGHT_CHROME_IN_DARK, light)
-			+ this.barsCss(dark ? darkP : lightP, dark && c.chromeColoursDark === 'light' ? lightP : !dark && c.chromeColours !== 'theme' ? null : dark ? darkP : lightP, finish);
+		const shown = dark ? darkP : lightP;
+		const lightInDark = dark && c.chromeColoursDark === 'light';
+		// The palette the Jetty, dialogs and popups are in.
+		const surface = lightInDark ? lightP : shown;
+		const ownChrome = lightInDark || !!surface.chrome;
+		body.toggleClass('light-chrome-in-dark', lightInDark);
+		body.toggleClass('own-chrome', ownChrome);
+		const css = block('body.theme-dark', finish(darkP)) + block('body.theme-light', finish(lightP))
+			+ (ownChrome ? block(OWN_CHROME, { ...headings(surface), ...finish(surface, surface.chrome) }) : '')
+			+ block(PLAYER_BAR, accentColours({ 'rs-bg': '#10161c', 'rs-accent': chosen ?? shown.vars['rs-accent']! }))
+			+ this.barsCss(shown, surface, finish);
 		if (!this.paletteEl) this.paletteEl = document.head.createEl('style', { attr: { id: 'ragstone-palette' } });
 		this.paletteEl.textContent = css;
 		body.dataset.paletteDark = darkP.id;
@@ -173,8 +165,6 @@ export class CustomCss extends Events {
 		body.toggleClass('heading-rules', c.headingRules === true);
 		body.toggleClass('looseleaf-tab-strip', c.looseleafTabStrip === true);
 		body.toggleClass('vertical-tabs', c.verticalTabs === true);
-		body.toggleClass('light-chrome', c.chromeColours === 'theme');
-		body.toggleClass('light-chrome-in-dark', c.chromeColoursDark === 'light');
 		body.toggleClass('style-focus', c.style !== 'air');
 		body.toggleClass('style-air', c.style === 'air');
 		body.toggleClass('flat-depth', c.depth !== 'raised');

@@ -37,71 +37,9 @@
 	display: flex; flex-direction: column; height: var(--jetty-height); min-height: 0;
 	background: var(--rs-bg-alt); border-bottom: var(--border-width) solid var(--rs-line);
 }
-/* Light mode, when Settings asks for it (the default is the theme's own light colours, body.light-chrome): deep dark
-   slate-teal Jetty, sidebars, dialogs and everything floating over a note (CHROME_SURFACES in themes/manager.ts)
-   beside the bright high-contrast editor. Surfaces, text, status and note colours: the accent on them is worked out from the
-   palette's (DARK_CHROME_VARS in themes/manager.ts has the same surfaces), and the shared variables are in tokens.css. */
-body.theme-light:not(.light-chrome) .jetty,
-body.theme-light:not(.light-chrome) .jetty-sidebar-rail,
-body.theme-light:not(.light-chrome) .jetty-pinned-sidebar,
-body.theme-light:not(.light-chrome) .modal,
-body.theme-light:not(.light-chrome) .menu,
-body.theme-light:not(.light-chrome) .suggestion-container,
-body.theme-light:not(.light-chrome) .notice,
-body.theme-light:not(.light-chrome) .hover-popover,
-body.theme-light:not(.light-chrome) .cm-tooltip,
-body.theme-light:not(.light-chrome) .jetty-hint,
-body.theme-light:not(.light-chrome) .shortcuts-tooltip,
-body.theme-light:not(.light-chrome) .tooltip {
-	color-scheme: dark;
-	--rs-bg: #102026;
-	--rs-bg-alt: #13252c;
-	--rs-base0: #0d1c22;
-	--rs-base1: #1a3038;
-	--rs-base2: #223c46;
-	--rs-base3: #2d4c58;
-	--rs-chrome: #1d2d33;
-	--rs-line: #5e6b70;
-	--rs-hairline: #3f4d52;
-	--rs-border-subtle: #5e6b70;
-	--rs-border-strong: #5f818e;
-	--rs-fg: #eef7f8;
-	--rs-text-muted: #b7d0d6;
-	--rs-text-faint: #87aab4;
-	--rs-red: #f87171;
-	--rs-red-rgb: 248, 113, 113;
-	--rs-red-text: #f87171;
-	--rs-green: #4ade80;
-	--rs-green-rgb: 74, 222, 128;
-	--rs-green-text: #4ade80;
-	--rs-orange: #fb923c;
-	--rs-orange-rgb: 251, 146, 60;
-	--rs-orange-text: #fb923c;
-	--rs-yellow: #fbbf24;
-	--rs-yellow-rgb: 251, 191, 36;
-	--rs-yellow-text: #fbbf24;
-	--rs-cyan: #38bdf8;
-	--rs-cyan-rgb: 56, 189, 248;
-	--rs-violet: #a78bfa;
-	--rs-violet-rgb: 167, 139, 250;
-	--rs-violet-text: #c4b5fd;
-	--rs-magenta-text: #f9a8d4;
-	--rs-teal-text: #5eead4;
-	--rs-magenta: #f472b6;
-	--rs-magenta-rgb: 244, 114, 182;
-	--rs-highlight-bg: #3d3518;
-	--rs-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.75), 0 3px 8px -1px rgba(0, 0, 0, 0.5);
-	--rs-shadow-sm: 0 4px 10px -2px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.45);
-	--rs-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09);
-	--rs-shadow-sunken: inset 0 1px 3px rgba(0, 0, 0, 0.5);
-	--rs-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.5), 0 4px 10px -4px rgba(0, 0, 0, 0.45);
-	--code-background: #1a3038;
-	--color-blue: #60a5fa; --color-blue-rgb: 96, 165, 250;
-	color: var(--text-normal);
-}
 /* Dark mode, when Settings asks for it: the same surfaces light, in the light palette's colours (set by
    themes/manager.ts; tokens.css works out the shared variables there). */
-body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
+body.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
 	color-scheme: light;
 	--rs-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.75), 0 3px 8px -1px rgba(0, 0, 0, 0.5);
 	--rs-shadow-raised: 0 1px 2px rgba(11, 19, 25, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.75);
