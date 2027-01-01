@@ -15,7 +15,7 @@
 	padding: 0 var(--space-3); border-radius: var(--radius-m);
 	/* A palette can colour the button (Ragstone's is timber). */
 	font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--rs-jetty-button-fg, var(--text-muted));
-	background: var(--rs-jetty-button, var(--rs-bg)); border: var(--border-width) solid var(--rs-jetty-button-line, var(--rs-line));
+	background: var(--rs-jetty-button, var(--rs-bg)); border: var(--border-width) solid var(--rs-jetty-button-line, var(--control-line));
 	cursor: var(--cursor);
 }
 .jetty-handle-button:hover {
@@ -244,8 +244,8 @@ body:not(.is-compact) .jetty:not(.is-sidebar) > .jetty-tabs:not(.is-column) > .j
 /* Buttons: none of the button's own hover (the whole of it shaded, a firmer frame), only the shape below. */
 :is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active) { color: var(--text-normal); background: transparent; border-color: transparent; }
 :is(.jetty-tab, .jetty-pinned-tab)::after {
-	content: ''; position: absolute; inset: 2px 2px calc(var(--border-width) + 2px); z-index: 0; pointer-events: none;
-	background: var(--rs-chrome-hover); border-radius: var(--radius-m); opacity: 0;
+	content: ''; position: absolute; inset: var(--tab-hover-inset); z-index: 0; pointer-events: none;
+	background: var(--rs-chrome-hover); border-radius: var(--control-radius); opacity: 0;
 }
 :is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active)::after { opacity: 1; }
 :is(.jetty-tab, .jetty-pinned-tab):active:not(.is-active)::after { background: color-mix(in srgb, var(--rs-chrome-hover) 92%, var(--rs-fg)); }
@@ -379,7 +379,7 @@ body:not(.is-compact) .jetty:not(.is-sidebar) > .jetty-tabs:not(.is-column) > .j
 /* At its right end, "Menu ▾" in a button's frame: the row opens the trove menu. */
 .jetty-trove-menu-hint {
 	display: flex; align-items: center; gap: var(--space-1); margin-left: auto; padding: 1px var(--space-1) 1px var(--space-2);
-	border: var(--border-width) solid var(--rs-line); border-radius: var(--radius-m);
+	background: var(--hint-fill); border: var(--border-width) solid var(--control-line); border-radius: var(--control-radius);
 	font-size: var(--text-xs); color: var(--text-muted);
 }
 .jetty-trove-name:hover .jetty-trove-menu-hint, .jetty-trove-name:focus-visible .jetty-trove-menu-hint { color: var(--text-normal); border-color: var(--rs-border-strong); }
@@ -772,3 +772,7 @@ body.is-frameless .welcome::before { content: ""; position: fixed; inset: 0 0 au
 .jetty-tree-line.is-match { color: var(--text-normal); }
 .jetty-tree-line.is-more { color: var(--text-faint); font-style: italic; }
 
+
+/* On a bar with colours of its own, text that takes no colour itself. */
+:where(body.has-bars) :is(.jetty-handle, .workspace-tab-header-container, .workspace-leaf-spine, .status-bar),
+:where(body.has-surface-bars) :is(.jetty-head, .jetty-tabs, .jetty-pinned-head, .jetty-sidebar-rail, .vertical-tab-sidebar) { color: var(--text-normal); }

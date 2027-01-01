@@ -1,0 +1,55 @@
+/* --------------------------------------------------------------------------------- the style: Focus
+   Focus: joined tabs that stand on the page, outlined buttons and fields, firm small corners.
+   Settings › Appearance › Style. A style is this list and nothing else: the other one has the same names with its own values
+   (held by a unit test), and the rest of the stylesheet draws them. Colours are the palette's tokens only. (:where, so a CSS theme that
+   sets one on body has its way.) */
+:where(body.style-focus) {
+	--radius-s: 3px; /* keys, badges, close buttons */
+	--radius-m: 4px; /* rows and boxes inside others */
+	--radius-l: 4px; /* dialogs, the Jetty, cards */
+	--tab-radius: 6px; /* the corners of tabs, and the feet that match them */
+	--control-radius: var(--radius-m); /* buttons, drop-downs, tooltips, a pointed-at tab */
+	--swatch-radius: var(--radius-s); /* the accent picker */
+	--control-tint: 0%; /* how much of the chrome's colour is in buttons and fields */
+	--control-line-strength: 100%; /* how firm their outline is */
+	--tab-line-strength: 80%; /* the line along a row of tabs, and round the shown one */
+	--tab-inset: calc(-1 * var(--border-width)) calc(-1 * var(--border-width)) 0; /* the shown tab's frame, in its place */
+	--tab-inset-column: calc(-1 * var(--border-width)) 0 calc(-1 * var(--border-width)) calc(-1 * var(--border-width)); /* the same, with tabs down the side */
+	--tab-corners: var(--tab-radius) var(--tab-radius) 0 0;
+	--tab-corners-column: var(--tab-radius) 0 0 var(--tab-radius);
+	--tab-page-side: none; /* its line on the side that meets the page */
+	--tab-feet: ''; /* curves that run from it into the page (drawn in layout.css) */
+	--tab-shadow: 0 -1px 4px -1px rgba(0, 0, 0, 0.18);
+	--tab-shadow-column: -1px 0 4px -1px rgba(0, 0, 0, 0.18);
+	--tab-hover-inset: 2px 2px calc(var(--border-width) + 2px); /* a tab pointed at */
+	--tab-hover-inset-column: 2px calc(var(--border-width) + 2px) 2px 2px;
+	--tab-words-down: 0px; /* what is below the frame, kept out of the words' middle */
+	--tab-list-drop: var(--space-1); /* the tab list button, down to the middle of the tabs */
+	--board-inset: 1px var(--border-width) 1px calc(-1 * var(--border-width)); /* planks down the side */
+	--board-corners: 2px 0 0 2px;
+	--board-corners-marked: 2px 0 0 2px; /* while searching, the plank Escape goes back to */
+	--board-edge: solid;
+}
+/* Its colours, worked out again on every surface that can have its own (themes/manager.ts), or they would keep the page's there. */
+:where(body.style-focus, body.style-focus :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip, .jetty-handle, .workspace-tab-header-container, .workspace-leaf-spine, .status-bar, .compact-jetty-button, .workspace-tab-header.is-active, .jetty-head, .jetty-tabs, .jetty-pinned-head, .jetty-sidebar-rail, .settings-titlebar, .mod-settings > .modal-close-button, .vertical-tab-sidebar, .jetty-tabs:not(.is-searching) > .jetty-tab.is-active, .jetty-pinned-tab.is-active)) {
+	--control-line-hover: var(--rs-border-strong);
+	--warning-fill: transparent; /* a button that deletes */
+	--warning-fill-hover: var(--rs-red-wash);
+	--warning-text: var(--rs-red-text, var(--rs-red));
+	--warning-line: currentColor;
+	--segment-fill: var(--rs-accent-wash); /* the chosen part of a segmented switch */
+	--segment-line: var(--rs-accent-line);
+	--segment-shadow: var(--rs-shadow-raised);
+	--find-fill: transparent; /* the search field in a note's header */
+	--find-line: var(--rs-hairline);
+	--find-line-hover: var(--rs-line);
+	--find-foot: var(--rs-hairline);
+	--hint-fill: transparent; /* the Menu button in the Trove plank */
+	--board-fill: color-mix(in srgb, var(--rs-chrome) 94%, var(--rs-fg)); /* planks down the side */
+	--tooltip-fill: var(--rs-bg-alt);
+	--tooltip-text: var(--rs-fg);
+	--tooltip-line: var(--rs-line);
+	--tooltip-key: var(--rs-text-muted); /* a key in a tooltip */
+	--tooltip-key-line: var(--rs-line);
+	--tooltip-key-foot: var(--key-foot, inset 0 -1px 0 var(--rs-line));
+}

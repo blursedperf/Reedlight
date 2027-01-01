@@ -41,7 +41,7 @@
 @property --tab-line-start { syntax: "<length>"; inherits: false; initial-value: -400px; }
 @property --tab-line-end { syntax: "<length>"; inherits: false; initial-value: -400px; }
 .workspace-tab-header-container, .jetty-tabs, .jetty-pinned-head {
-	--tab-line: color-mix(in srgb, var(--rs-line) 80%, var(--rs-chrome));
+	--tab-line: color-mix(in srgb, var(--rs-line) var(--tab-line-strength), var(--rs-chrome));
 	--tab-line-far: color-mix(in srgb, var(--rs-line) 50%, var(--rs-chrome));
 	--tab-divider: color-mix(in srgb, var(--rs-hairline) 75%, var(--rs-chrome));
 	background: linear-gradient(to right, var(--tab-line-far) calc(var(--tab-line-start) - 160px), var(--tab-line) var(--tab-line-start), var(--tab-line) var(--tab-line-end), var(--tab-line-far) calc(var(--tab-line-end) + 160px)) left bottom / 100% var(--border-width) no-repeat var(--rs-chrome);
@@ -67,6 +67,8 @@
 .workspace-tab-header-container-inner.mod-hidden-end { --tab-fade-end: var(--tab-fade); }
 .workspace-tab-header-tab-list { display: none; flex-shrink: 0; align-self: center; margin-right: var(--space-1); }
 .workspace-tab-header-container.mod-many-tabs .workspace-tab-header-tab-list { display: flex; }
+/* Where tabs stand on the bar's foot, it comes down to their middle. */
+.workspace-tab-header-container:not(:has(> .is-column)) > .workspace-tab-header-tab-list { margin-top: var(--tab-list-drop); }
 .workspace-tab-header {
 	position: relative;
 	display: flex;
@@ -98,9 +100,9 @@
    looks like the shown, connected tab), and the dividers either side of it give way. */
 .workspace-tab-header:hover:not(.is-active) { color: var(--text-normal); }
 .workspace-tab-header::after, .workspace-tab-header-new-tab::after {
-	/* Just inside where the shown tab's frame would be: 2px in from its top and sides, and clear of the strip's line. */
-	content: ''; position: absolute; inset: 2px 2px calc(var(--border-width) + 2px); z-index: 0; pointer-events: none;
-	background: var(--rs-chrome-hover); border-radius: var(--radius-m); opacity: 0;
+	/* Where the shown tab's frame would be, or just inside it, and clear of the strip's line. */
+	content: ''; position: absolute; inset: var(--tab-hover-inset); z-index: 0; pointer-events: none;
+	background: var(--rs-chrome-hover); border-radius: var(--control-radius); opacity: 0;
 }
 .workspace-tab-header:hover:not(.is-active)::after, .workspace-tab-header-new-tab:hover::after { opacity: 1; }
 /* Pressed, the pill darkens a little. A tab is shown as soon as it is pressed, so there the pill lies on the note's colour. */
@@ -112,26 +114,29 @@
 /* The shown tab's frame (tab-frame.ts), for note tabs and planks alike: the page's colour, framed on three sides, over
    the row's line. It has a place in every tab and shows in one; it covers the tab's own (clear) border. */
 .tab-frame {
-	display: none; position: absolute; left: calc(-1 * var(--border-width)); right: calc(-1 * var(--border-width)); top: calc(-1 * var(--border-width)); bottom: 0;
+	display: none; position: absolute; inset: var(--tab-inset);
 	z-index: 0; box-sizing: border-box; pointer-events: none;
 	--tab-fill: var(--rs-bg);
-	background: var(--tab-fill); border: var(--border-width) solid var(--tab-line); border-bottom: none;
-	border-radius: var(--tab-radius) var(--tab-radius) 0 0;
+	/* On the side that meets the page: open, or a line like the others. */
+	background: var(--tab-fill); border: var(--border-width) solid var(--tab-line); border-bottom-style: var(--tab-page-side);
+	border-radius: var(--tab-corners);
 	/* It stands in front of the strip. */
-	box-shadow: 0 -1px 4px -1px var(--tab-shadow, rgba(0, 0, 0, 0.18));
+	box-shadow: var(--tab-shadow);
 }
 .is-active > .tab-frame { display: block; }
-/* Its feet: at each bottom corner, a curve of the same radius as its top corners, turned the other way, so the tab
+/* Its feet, in a style whose tabs stand on the page: at each bottom corner, a curve of the same radius as its top corners, turned the other way, so the tab
    flows into the note below. Each is a square over the last stretch of the frame's side and just beyond it: the
    strip's colour inside the curve, the frame's line along it (taking over from the straight side, which it covers),
    and the page's colour outside it (over the strip's line). */
 .tab-frame::before, .tab-frame::after {
-	content: ''; position: absolute; bottom: 0; width: var(--tab-radius); height: var(--tab-radius);
+	content: var(--tab-feet); position: absolute; bottom: 0; width: var(--tab-radius); height: var(--tab-radius);
 	--tab-foot: transparent calc(var(--tab-radius) - var(--border-width) - 0.5px), var(--tab-line) calc(var(--tab-radius) - var(--border-width)),
 		var(--tab-line) calc(var(--tab-radius) - 0.5px), var(--tab-fill) var(--tab-radius);
 }
 .tab-frame::before { left: calc(-1 * var(--tab-radius)); background: radial-gradient(circle at 0 0, var(--tab-foot)); }
 .tab-frame::after { right: calc(-1 * var(--tab-radius)); background: radial-gradient(circle at 100% 0, var(--tab-foot)); }
+/* A tab's words, in the middle of its frame: what the style leaves below the frame is not theirs. */
+:is(.workspace-tab-header-container-inner, .workspace-tab-header-container, .jetty-tabs, .jetty-pinned-tabs):not(.is-column) > :is(.workspace-tab-header, .workspace-tab-header-new-tab, .jetty-tab, .jetty-pinned-tab) { padding-bottom: var(--tab-words-down); }
 /* A title too long for its tab fades out at its end. Only those are masked: a mask draws text a little less sharp. */
 .tab-title { min-width: 0; overflow: hidden; white-space: nowrap; }
 .tab-title.is-long { mask-image: linear-gradient(to right, #000 calc(100% - var(--space-4)), transparent); }
@@ -216,9 +221,10 @@ body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-con
 .note-find {
 	position: relative;
 	display: flex; align-items: center; flex: 0 1 184px; min-width: 0; box-sizing: border-box; height: calc(var(--subheader-band) - 4px); margin-left: var(--space-1); padding: 0 var(--space-1);
-	color: var(--text-muted); background: transparent; border: var(--border-width) solid var(--rs-hairline); border-radius: var(--radius-m); cursor: text;
+	color: var(--text-muted); background: var(--find-fill); border: var(--border-width) solid; border-color: var(--find-line) var(--find-line) var(--find-foot); border-radius: var(--radius-m); cursor: text;
 }
-.note-find:hover { border-color: var(--rs-line); }
+.note-find:hover { border-color: var(--find-line-hover) var(--find-line-hover) var(--rs-line); }
+.note-find:has(> .note-find-input:focus) { background: transparent; border-color: var(--rs-hairline); }
 .note-find.has-query { flex-basis: 288px; }
 .note-find-icon { display: flex; flex-shrink: 0; padding: 0 var(--space-1); }
 .note-find-icon .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
@@ -295,10 +301,10 @@ input.note-find-input {
 .workspace-tabs:not(.mod-active) .view-toolbar,
 .workspace-tabs.mod-stacked .workspace-leaf:not(.mod-active) .view-toolbar { opacity: 0.8; }
 
-/* One choice of several, side by side (toolbar.ts Segments): a framed group; the chosen one in the accent's wash. */
+/* One choice of several, side by side (toolbar.ts Segments): a framed group; the chosen one stands out from the track. */
 .segments {
 	display: inline-flex; align-items: stretch; gap: 2px; height: var(--toolbar-h, var(--control-h)); padding: 2px;
-	background: var(--rs-control); border: var(--border-width) solid var(--rs-line); border-radius: var(--radius-m);
+	background: var(--rs-control); border: var(--border-width) solid var(--control-line); border-radius: var(--control-radius);
 	box-shadow: var(--rs-shadow-sunken);
 }
 .segments > .segment, .view-toolbar .segments > .segment {
@@ -308,8 +314,8 @@ input.note-find-input {
 }
 .segments > .segment:hover { color: var(--text-normal); background: var(--rs-hover); border-color: transparent; }
 .segments > .segment.is-active, .view-toolbar .segments > .segment.is-active {
-	color: var(--rs-accent-text); font-weight: var(--font-medium); background: var(--rs-accent-wash); border-color: var(--rs-accent-line);
-	box-shadow: var(--rs-shadow-raised);
+	color: var(--rs-accent-text); font-weight: var(--font-medium); background: var(--segment-fill); border-color: var(--segment-line);
+	box-shadow: var(--segment-shadow);
 }
 .segment-icon { display: flex; }
 .segment-icon .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }

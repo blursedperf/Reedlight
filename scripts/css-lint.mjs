@@ -106,6 +106,16 @@ for (const file of new Set([...FILES, ...PLUGIN_STYLES])) {
 	}
 }
 
+/*
+ * What differs between the styles (Focus, Air) is a token that both set, in style-focus.css and style-air.css: no other stylesheet
+ * names a style, so neither is the other with exceptions.
+ */
+for (const file of new Set([...FILES, ...PLUGIN_STYLES])) {
+	if (/\/style-(?:focus|air)\.css$/.test(file)) continue;
+	const css = readFileSync(join(ROOT, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
+	for (const m of css.matchAll(/\.style-(?:focus|air)\b/g)) problems.push(`${file}:${css.slice(0, m.index).split('\n').length} names a style; give both style files a token for it`);
+}
+
 if (problems.length) {
 	console.error(`Design-token lint: ${problems.length} problem(s); use --space-* / --text-* / --rs-* tokens or add to ALLOW:`);
 	for (const p of problems) console.error(`  ${p}`);
