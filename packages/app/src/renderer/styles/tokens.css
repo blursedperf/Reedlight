@@ -197,6 +197,8 @@ body.own-chrome :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, 
 	--rs-control-hover: color-mix(in srgb, var(--rs-control) 92%, var(--rs-fg));
 	/* Their outline: firm in Focus, a touch of a line in Air. */
 	--control-line: color-mix(in srgb, var(--rs-line) var(--control-line-strength), transparent);
+	--card-line: color-mix(in srgb, var(--rs-line) var(--card-line-strength), transparent);
+	--rule-line: color-mix(in srgb, var(--rs-hairline) var(--rule-line-strength), transparent);
 	--background-modifier-form-field: var(--rs-field);
 	--background-modifier-error: rgba(var(--rs-red-rgb), 0.18);
 	--background-modifier-success: rgba(var(--rs-green-rgb), 0.18);

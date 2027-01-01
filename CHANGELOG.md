@@ -10,6 +10,9 @@
 - **The part of the window you are in** has a thin accent line on its edge: a pane, the Jetty, a sidebar, a dialog, the top or bottom bar.
 - **With another app in front**, the ring stays where it was, and is fainter.
 - **The line of a note the cursor is on** has a light grey tint.
+- **Air and Focus are each more themselves.** In Air, cards, tables and the properties box have rounder corners, light outlines and a soft
+  shadow, and the lines between rows are fainter. In Focus, tags have small square corners, and the lines between settings are quieter than the
+  frames round them. The Daily Planner's and Flashcards' buttons and fields follow the style you choose.
 - **The Daily Planner's calendars** show the chosen day with a light tint in Day, Week and Month alike. Today has an accent bar under it, or its
   number filled.
 - **In a narrow pane**, a toolbar scrolls to show the whole of the button the keyboard is on, and the Flashcards drop-downs no longer run under

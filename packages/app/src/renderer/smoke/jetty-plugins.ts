@@ -565,16 +565,16 @@ export async function studyCitationAndPlannerChecks(app: App, check: CheckFn): P
 					if (lost.length) problems.push(`in view ${m.toUpperCase()} the arrows cannot reach: ${lost.slice(0, 5).join(', ')}`);
 				}
 				await key('d', root);
-				// Its text fields: the note's background, as every field's (keyboard.css draws its ring).
+				// Its text fields: filled as every field of the app's is in this style (keyboard.css draws its ring).
 				const field = scope.querySelector<HTMLInputElement>('.dp-input-grow');
 				if (field) {
 					const probe = root.createDiv();
-					probe.style.background = 'var(--rs-bg)';
-					const page = getComputedStyle(probe).backgroundColor;
+					probe.style.background = 'var(--rs-field)';
+					const filled = getComputedStyle(probe).backgroundColor;
 					probe.remove();
 					field.focus();
 					const fs = getComputedStyle(field);
-					if (fs.backgroundColor !== page) problems.push(`a text field is ${fs.backgroundColor}, not the page's ${page}`);
+					if (fs.backgroundColor !== filled) problems.push(`a text field is ${fs.backgroundColor}, not the app's ${filled}`);
 					// Drawn again while typed in (a daily note changed): the words, the cursor and the keyboard stay.
 					field.value = 'Half typed';
 					field.setSelectionRange(4, 4);

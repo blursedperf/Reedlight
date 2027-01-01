@@ -64,9 +64,9 @@ body.is-touch {
 	gap: var(--pomo-gap);
 	padding: var(--pomo-pad) var(--pomo-pad-x);
 	background-color: var(--rs-bg);
-	border: var(--border-width) solid var(--rs-border-subtle);
-	border-radius: var(--radius-m);
-	box-shadow: var(--rs-shadow-sm);
+	border: var(--border-width) solid var(--card-line);
+	border-radius: var(--card-radius);
+	box-shadow: var(--card-shadow);
 }
 
 .pomo-fc-banner-main-row {
@@ -163,7 +163,7 @@ body.is-touch {
 	gap: var(--pomo-gap);
 	width: 100%;
 	padding-top: var(--pomo-gap);
-	border-top: var(--border-width) solid var(--rs-border-subtle);
+	border-top: var(--border-width) solid var(--rule-line);
 }
 @media (prefers-reduced-motion: no-preference) {
 	.pomo-fc-banner-expandable { animation: pomoFcFadeIn 0.2s ease-out; }
@@ -233,9 +233,9 @@ body.is-touch {
 	display: flex;
 	flex-direction: column;
 	background-color: var(--rs-bg);
-	border: var(--border-width) solid var(--rs-border-subtle);
-	border-radius: var(--radius-m);
-	box-shadow: var(--rs-shadow-sm);
+	border: var(--border-width) solid var(--card-line);
+	border-radius: var(--card-radius);
+	box-shadow: var(--card-shadow);
 	padding: var(--pomo-pad) var(--pomo-pad-x);
 	gap: var(--pomo-pad);
 	touch-action: pan-y;
@@ -250,7 +250,7 @@ body.is-touch {
 	flex-wrap: wrap;
 	gap: var(--pomo-gap);
 	padding-bottom: var(--pomo-gap);
-	border-bottom: var(--border-width) solid var(--rs-border-subtle);
+	border-bottom: var(--border-width) solid var(--rule-line);
 	flex-shrink: 0;
 }
 
@@ -268,8 +268,8 @@ body.is-touch {
 	font-size: var(--text-xs);
 	font-weight: var(--font-semibold);
 	padding: 2px var(--space-2);
-	border-radius: var(--radius-s);
-	border: var(--border-width) solid var(--rs-border-subtle);
+	border-radius: var(--chip-radius);
+	border: var(--border-width) solid var(--control-line);
 	max-width: 160px;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -283,14 +283,14 @@ body.is-touch {
 }
 
 .pomo-fc-source-link {
-	background: transparent;
-	border: var(--border-width) solid var(--rs-border-subtle);
+	background: var(--rs-control);
+	border: var(--border-width) solid var(--control-line);
 	color: var(--rs-text-muted);
 	font-size: var(--text-xs);
 	padding: 0 var(--space-2);
 	height: var(--row-h);
 	line-height: calc(var(--row-h) - 2px);
-	border-radius: var(--radius-s);
+	border-radius: var(--control-radius);
 	cursor: var(--cursor);
 	max-width: 180px;
 	/* A block box, so a long path ellipsises at its end instead of being centred and cut at both. */
@@ -382,7 +382,7 @@ body.is-touch {
 .pomo-fc-card-footer {
 	margin-top: auto;
 	padding-top: var(--pomo-gap);
-	border-top: var(--border-width) solid var(--rs-border-subtle);
+	border-top: var(--border-width) solid var(--rule-line);
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -419,10 +419,10 @@ body.is-touch {
 	padding: var(--pomo-gap-s) var(--space-2);
 	height: auto;
 	min-height: var(--pomo-big-h);
-	border-radius: var(--radius-m);
+	border-radius: var(--control-radius);
 	cursor: var(--cursor);
 	/* Filled and framed as the app's buttons are, with their hover; each keeps its coloured foot. */
-	border: var(--border-width) solid var(--rs-line);
+	border: var(--border-width) solid var(--control-line);
 	background: var(--rs-control);
 }
 .pomo-fc-rate-btn:hover {
@@ -635,7 +635,7 @@ body.is-touch {
 /* Target note and deck are ordinary setting rows: room for the first one below the toggle. */
 .pomo-fc-modal-meta-drawer {
 	padding: var(--pomo-gap) var(--pomo-pad) var(--space-1);
-	border-top: var(--border-width) solid var(--rs-border-subtle);
+	border-top: var(--border-width) solid var(--rule-line);
 }
 
 .pomo-fc-modal-meta-box.is-collapsed .pomo-fc-modal-meta-drawer {
@@ -674,7 +674,7 @@ body.is-touch {
 	gap: var(--pomo-gap);
 	margin-top: var(--pomo-gap);
 	padding-top: var(--pomo-pad);
-	border-top: var(--border-width) solid var(--rs-border-subtle);
+	border-top: var(--border-width) solid var(--rule-line);
 	flex-shrink: 0;
 }
 
@@ -786,7 +786,7 @@ body.is-touch {
 	justify-content: space-between;
 	flex-shrink: 0;
 	background-color: var(--rs-bg-alt);
-	border-bottom: var(--border-width) solid var(--rs-border-subtle);
+	border-bottom: var(--border-width) solid var(--rule-line);
 }
 
 .mod-mobile .pomo-fc-modal-dialog button.pomo-fc-header-cancel-btn {

@@ -12,6 +12,11 @@
 	--swatch-radius: var(--tab-radius); /* the accent picker */
 	--control-tint: 55%; /* how much of the chrome's colour is in buttons and fields */
 	--control-line-strength: 42%; /* how firm their outline is */
+	--card-radius: var(--radius-l); /* boxes in a page: cards, tables, the properties */
+	--card-line-strength: 50%; /* how firm their outline is */
+	--rule-line-strength: 55%; /* and the lines between their rows, and between settings */
+	--card-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 20px -10px rgba(0, 0, 0, 0.28);
+	--chip-radius: 999px; /* tags and a list's values */
 	--tab-line-strength: 50%; /* the line along a row of tabs, and round the shown one */
 	--tab-inset: 0 1px 4px; /* the shown tab's frame, in its place */
 	--tab-inset-column: 1px 5px 1px 1px; /* the same, with tabs down the side */
@@ -64,4 +69,4 @@
 	--tooltip-key-foot: none;
 }
 /* A High Contrast palette keeps its full outlines. */
-:where(body.style-air).strong-lines { --control-line-strength: 100%; }
+:where(body.style-air).strong-lines { --control-line-strength: 100%; --card-line-strength: 100%; --rule-line-strength: 100%; }

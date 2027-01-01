@@ -19,7 +19,7 @@ The plan and audit for one app-wide framework. A session picking this up reads t
 - [x] **2. Structure apart from style.** `style-focus.css`, `style-air.css`; `styles.css` goes. `shots-diff.mjs` compares two folders; captures match.
 - [x] **3. The keyboard marker.** Faults 1 to 10 below; no `!important` left in `keyboard.css`; regions; the window losing focus.
 - [x] **4. Plugins.** All seven on the same marker and tokens; their own state rules gone.
-- [ ] **5. Finesse the two styles.** *Stop: before and after captures for the owner, before the commit.*
+- [x] **5. Finesse the two styles.** *Stop: before and after captures for the owner, before the commit.*
 - [ ] **6. Enforce and document.** Lints, tests, docs, website, example trove, the theme starter, changelog.
 
 Each phase ends with `npm test` and the smoke run green, and a commit. iPhone checks at the end of 2, 3, 4 and 5. Nothing is pushed.

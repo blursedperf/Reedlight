@@ -118,6 +118,21 @@ export async function markerChecks(app: App, check: CheckFn): Promise<void> {
 			jetty.close(true);
 		}
 		await app.setConfig('verticalTabs', false);
+		commands.executeCommandById('app:toggle-stacked-tabs');
+		await sleep(300);
+		if (document.querySelector('.workspace-tabs.mod-stacked')) await sweep('looseleaf', '.workspace-tabs.mod-stacked');
+		else problems.push('looseleaf tabs did not turn on');
+		commands.executeCommandById('app:toggle-stacked-tabs');
+		await sleep(200);
+		// A menu, by the keys: its own arrows move through it, so each row is where a key put it.
+		const tab = document.querySelector<HTMLElement>('.workspace-tab-header.is-active')!;
+		tab.focus();
+		tab.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 200, clientY: 60 }));
+		await sleep(150);
+		if (document.querySelector('.menu')) await sweep('a menu', '.menu');
+		else problems.push('a tab has no menu');
+		document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		await sleep(80);
 		jetty.open({ query: 'note' });
 		await until(() => !!document.querySelector('.jetty-option.is-selected'), 3000);
 		await sleep(400);
