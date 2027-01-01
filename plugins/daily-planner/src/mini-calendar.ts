@@ -46,7 +46,7 @@ export function drawMiniCalendar(ctx: PlannerContext, parent: HTMLElement, today
 			attr: { type: 'button', 'aria-label': formatLongDate(cell.iso), 'aria-pressed': String(cell.iso === ctx.selectedDate) },
 		});
 		if (!cell.inMonth) btn.addClass('is-outside');
-		if (cell.iso === today) btn.addClass('is-today');
+		if (cell.iso === today) { btn.addClass('is-today'); btn.setAttribute('aria-current', 'date'); }
 		if (cell.iso === ctx.selectedDate) btn.addClass('is-selected');
 		btn.createSpan({ cls: 'dp-mini-cal-num', text: String(cell.day) });
 		if (notes.has(cell.iso) || openItems.has(cell.iso)) {

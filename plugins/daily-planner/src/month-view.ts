@@ -31,7 +31,7 @@ export function drawMonth(ctx: PlannerContext, parent: HTMLElement, today: strin
 		const numBtn = top.createEl('button', {
 			cls: 'dp-month-day-num',
 			text: String(cell.day),
-			attr: { type: 'button', 'aria-label': formatLongDate(cell.iso) },
+			attr: { type: 'button', 'aria-label': formatLongDate(cell.iso), 'aria-pressed': String(cell.iso === ctx.selectedDate), ...(cell.iso === today ? { 'aria-current': 'date' } : {}) },
 		});
 		numBtn.addEventListener('click', () => {
 			ctx.selectedDate = cell.iso;

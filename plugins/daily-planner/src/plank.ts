@@ -351,7 +351,7 @@ function renderMiniCalendar(
 			},
 		});
 		if (!cell.inMonth) btn.addClass('is-outside');
-		if (cell.iso === today) btn.addClass('is-today');
+		if (cell.iso === today) { btn.addClass('is-today'); btn.setAttribute('aria-current', 'date'); }
 		if (cell.iso === state.selectedDate) btn.addClass('is-selected');
 		if (activeWeek.has(cell.iso)) btn.addClass('is-active-week');
 		if (notes.has(cell.iso)) btn.addClass('has-note');

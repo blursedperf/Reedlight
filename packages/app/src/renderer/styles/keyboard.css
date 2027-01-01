@@ -46,7 +46,7 @@ select:is(:focus-visible, .keeps-marker, body.keys-lead :focus) {
 }
 
 /* Filled with the accent, or a colour of its own: a gap between the ring and the fill. */
-:is(button.mod-cta:not(.jetty-item), button.mod-warning, .dp-mini-cal-day.is-selected):is(:focus-visible, .keeps-marker, body.keys-lead :focus) {
+:is(button.mod-cta:not(.jetty-item), button.mod-warning):is(:focus-visible, .keeps-marker, body.keys-lead :focus) {
 	background-image: none; box-shadow: inset 0 0 0 calc(2 * var(--marker-width) - var(--border-width)) var(--marker-ground);
 }
 /* Too small to hold a ring: it stands off them. */

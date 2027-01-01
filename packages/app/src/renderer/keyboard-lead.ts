@@ -43,6 +43,8 @@ export function followLead(app: App): void {
 	window.addEventListener('focusin', (e) => {
 		const el = e.target instanceof Element ? e.target : null;
 		shown = body.classList.contains('keys-lead') || !!el?.matches(':focus-visible');
+		// A toolbar in a narrow pane scrolls: the browser leaves a button that is partly in view as it is, and its marker cut off.
+		if (shown && el?.closest('.view-toolbar')) el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 		set('keys-away', !!el && !el.matches('.jetty-input'));
 		markRegion();
 	});

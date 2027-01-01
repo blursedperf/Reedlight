@@ -130,30 +130,17 @@
 	opacity: 0.5;
 }
 
-.dp-mini-cal-day.is-today:not(.is-selected) {
-	border-color: var(--rs-accent);
+/* In every calendar: today is in the accent (a bar here, a filled number in Week and Month), and the day shown has the wash and hairline of anything chosen. */
+.dp-mini-cal-day.is-today {
 	color: var(--rs-accent-text);
 	font-weight: var(--font-semibold);
+	box-shadow: inset 0 -2px 0 var(--rs-accent);
 }
 
 .dp-mini-cal-day.is-selected {
-	background: var(--rs-accent-fill, var(--rs-accent-fill));
-	border-color: transparent;
-	color: var(--rs-on-accent, var(--rs-on-accent));
+	background: var(--rs-selected);
+	border-color: var(--rs-accent-line);
 	font-weight: var(--font-semibold);
-}
-
-.dp-mini-cal-day.is-selected:hover {
-	filter: brightness(1.06);
-}
-
-.dp-mini-cal-day.is-selected .dp-dot.is-note {
-	background: var(--rs-on-accent, var(--rs-on-accent));
-}
-
-.dp-mini-cal-day.is-selected .dp-dot.is-task {
-	background: var(--rs-on-accent, var(--rs-on-accent));
-	opacity: 0.72;
 }
 
 .dp-mini-cal-dots {
@@ -813,12 +800,6 @@
 	border-color: transparent;
 }
 
-/* Nor does it shrink when pressed (base.css's press): a full-width line of text scaled about its middle slid to the
-   right before its note opened. */
-.dp-view .dp-task-link:active {
-	transform: none;
-}
-
 .dp-task-row.is-done .dp-task-link {
 	text-decoration: line-through;
 	color: var(--rs-text-muted);
@@ -924,12 +905,8 @@ body.is-touch .dp-task-defer {
 }
 
 .dp-week-col.is-selected {
-	border-color: var(--rs-accent-line-strong);
-}
-
-.dp-week-col.is-today {
-	border-color: var(--rs-accent);
-	box-shadow: var(--rs-selected-ring), var(--rs-shadow-sm);
+	background: var(--rs-accent-wash);
+	box-shadow: var(--rs-selected-ring);
 }
 
 .dp-week-head {
@@ -1145,10 +1122,6 @@ body.is-touch .dp-week-note-btn {
 	background: var(--rs-bg-alt);
 }
 
-.dp-month-cell.is-today {
-	border-color: var(--rs-accent);
-}
-
 .dp-month-cell.is-selected {
 	background: var(--rs-accent-wash);
 	box-shadow: var(--rs-selected-ring);
@@ -1352,7 +1325,7 @@ body.is-touch .dp-mini-cal-day {
 	box-shadow: inset 0 0 0 2px var(--rs-accent);
 	border-radius: var(--radius-s);
 }
-.dp-view .dp-toolbar .dp-drop-target { box-shadow: 0 0 0 2px var(--rs-accent); }
+.dp-view .dp-toolbar .dp-drop-target { outline: 2px dashed var(--rs-accent); outline-offset: -2px; }
 
 /* Between tasks: a line where the task will go. */
 .dp-view .dp-task-row.is-drop-before { box-shadow: inset 0 2px 0 var(--rs-accent); }

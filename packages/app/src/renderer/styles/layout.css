@@ -293,6 +293,8 @@ input.note-find-input {
 .toolbar-button.is-active .toolbar-button-icon { color: inherit; }
 .toolbar-button.is-disabled { opacity: 0.45; cursor: default; }
 .toolbar-button.is-disabled:hover { background: var(--rs-control); border-color: var(--rs-line); }
+/* Scrolled to its end, a pixel more, so rounding never cuts the last button's edge. */
+@container view-header (max-width: 520px) { .view-toolbar { padding-right: 1px; } }
 @container view-toolbar (max-width: 520px) {
 	.toolbar-button:has(.toolbar-button-icon) { min-width: var(--toolbar-h); padding: 0 var(--space-1); }
 	.toolbar-button:has(.toolbar-button-icon) .toolbar-button-label { display: none; }

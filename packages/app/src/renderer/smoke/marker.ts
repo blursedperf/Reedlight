@@ -44,7 +44,7 @@ function hidden({ el, box, outside, edge }: Ring): string {
 	for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
 		const s = getComputedStyle(p);
 		const q = p.getBoundingClientRect();
-		if (s.overflowX !== 'visible' && (box.left < q.left - e || box.right > q.right + e)) return `cut off at the side by ${short(p)}`;
+		if (s.overflowX !== 'visible' && (box.left < q.left - e || box.right > q.right + e)) return `cut off at the side by ${short(p)} (${Math.round(box.left - q.left)} and ${Math.round(q.right - box.right)}px; scrolled ${Math.round(p.scrollLeft)} of ${p.scrollWidth - p.clientWidth}, ${s.overflowX})`;
 		if (s.overflowY !== 'visible' && (box.top < q.top - e || box.bottom > q.bottom + e)) return `cut off above or below by ${short(p)}`;
 	}
 	if (box.left < -e || box.top < -e || box.right > innerWidth + e || box.bottom > innerHeight + e) return 'off the window';
@@ -141,6 +141,58 @@ export async function markerChecks(app: App, check: CheckFn): Promise<void> {
 			jetty.close(true);
 			await sleep(80);
 		}
+		return problems.length === 0 || `${problems.length}: ${problems.join('; ')}`;
+	});
+	for (const name of ['daily-planner', 'bluebook-citations']) if (!app.plugins.getPlugin(name)) await app.plugins.enablePlugin(name);
+	if (!app.vault.getFileByPath('Marker tasks.md')) await app.vault.create('Marker tasks.md', '- [ ] Read Donoghue v Stevenson #torts\n- [ ] Moot submissions ⏫\n- [/] Tutorial problem\n');
+	if (!app.vault.getFileByPath('Marker cards.md')) await app.vault.create('Marker cards.md', '---\ndeck: Torts\n---\nWhat are the elements of negligence? :: Duty, breach, damage.\n\nWho decided it? :: The House of Lords.\n');
+	for (const [style, mode] of looks) await check(`keyboard marker: the same in every built-in plugin's pages (${style}, ${mode})`, async () => {
+		await app.setConfig('style', style);
+		await app.setConfig('theme', mode);
+		const problems: string[] = [];
+		const sweep = async (where: string, roots: string) => { problems.push(...await sweepMarkers(where, roots)); };
+		const first = workspace.activeLeaf!;
+		commands.executeCommandById('daily-planner:open-planner');
+		await until(() => !!document.querySelector('.dp-view .dp-input'), 4000);
+		const planner = workspace.getLeavesOfType('daily-planner-view')[0]!.view as unknown as { setMode(m: string): void };
+		for (const m of ['day', 'week', 'month']) { planner.setMode(m); await sleep(200); await sweep(`planner, ${m}`, '.workspace-leaf:has(.dp-view)'); }
+		commands.executeCommandById('tasks:open-tab');
+		const tasks = () => workspace.getLeavesOfType('tasks-view')[0]?.view.containerEl;
+		await until(() => (tasks()?.querySelectorAll('tr[data-row]').length ?? 0) >= 2, 4000);
+		await sweep('tasks, list', '.workspace-leaf:has(.database-view)');
+		for (const part of ['Filter', 'Sort', 'Group', 'Columns']) {
+			[...(tasks()?.querySelectorAll<HTMLElement>('.view-toolbar button') ?? [])].find((b) => (b.getAttribute('aria-label') ?? b.textContent ?? '').includes(part))?.click();
+			await sleep(120);
+			if (document.querySelector('.database-popover, .menu')) await sweep(`tasks, ${part}`, '.database-popover, .menu');
+			document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+			await sleep(60);
+		}
+		tasks()?.querySelector<HTMLElement>('[data-focus-key="view-1"]')?.click();
+		await until(() => !!tasks()?.querySelector('.database-board'), 3000);
+		await sweep('tasks, board', '.database-view');
+		tasks()?.querySelector<HTMLElement>('[data-focus-key="view-0"]')?.click();
+		const cards = app.plugins.getPlugin('pomodoro-flashcards') as unknown as { studyDeck(d: string, m: string): Promise<void> } | null;
+		await cards?.studyDeck('ALL', 'due');
+		await until(() => !!document.querySelector('.pomo-fc-view-root button.mod-cta'), 3000);
+		await sweep('flashcards, question', '.workspace-leaf:has(.pomo-fc-view-root)');
+		[...document.querySelectorAll<HTMLElement>('.pomo-fc-view-root button')].find((b) => b.textContent?.includes('Show answer'))?.click();
+		await sleep(150);
+		await sweep('flashcards, answer', '.pomo-fc-view-root');
+		workspace.setActiveLeaf(first, { focus: false });
+		for (const id of ['aglc-citations:page-preview', 'aglc-citations:show-version-history']) {
+			commands.executeCommandById(id);
+			await sleep(400);
+			const at = '.workspace-leaf:has(.aglc-hist-list), .workspace-leaf:has([class*="aglc-pv"])';
+			if (document.querySelector(at)) await sweep(id, at);
+			workspace.setActiveLeaf(first, { focus: false });
+		}
+		app.setting.open();
+		for (const page of ['aglc-citations', 'bluebook-citations', 'tasks', 'daily-planner', 'pomodoro-flashcards']) {
+			app.setting.openTabById(page);
+			await sleep(120);
+			await sweep(`Settings, ${page}`, '.modal.mod-settings .vertical-tab-content');
+		}
+		app.setting.close();
 		return problems.length === 0 || `${problems.length}: ${problems.join('; ')}`;
 	});
 	await check('keyboard marker: a click on a button shows none until the next key; another window in front dims it', async () => {
