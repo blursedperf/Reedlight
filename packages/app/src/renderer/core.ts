@@ -183,7 +183,7 @@ class AppearanceTab extends SettingTab {
 		const style = c.style === 'air' ? 'air' : 'focus';
 		const own = { darkPalette: `${style}-dark`, lightPalette: `${style}-light` };
 		new Setting(el).setName('Style')
-			.setDesc('The shape of tabs, buttons, fields and highlights. Focus: joined tabs, outlined controls and a solid highlight. Air: floating tabs, soft controls and a light highlight. Each has colours of its own, and works with any palette below.')
+			.setDesc('The shape of tabs, buttons and fields. Focus: joined tabs and outlined controls. Air: floating tabs and soft controls. Each has colours of its own, and works with any palette below.')
 			.addDropdown((d) => d.addOption('focus', 'Focus').addOption('air', 'Air').setValue(style).onChange((v) => {
 				const next = v === 'air' ? 'air' : 'focus';
 				// A style's own colours change with it; a palette you chose stays.
@@ -204,13 +204,15 @@ class AppearanceTab extends SettingTab {
 		for (const mode of ['dark', 'light'] as const) {
 			const key = mode === 'dark' ? 'darkPalette' : 'lightPalette';
 			const palettes = css.getPalettes(mode);
+			// One that is gone (a plugin's, switched off) shows as the default, which the app is using.
+			const shown = css.getPalette(String(c[key])) ?? css.getPalette(`focus-${mode}`)!;
 			const s = new Setting(el).setName(mode === 'dark' ? 'Dark palette' : 'Light palette')
-				.setDesc(`Colours in ${mode} mode. ${paletteAbout(css.getPalette(String(c[key])))}`.trim())
+				.setDesc(`Colours in ${mode} mode. ${paletteAbout(shown)}`.trim())
 				.addDropdown((d) => {
 					for (const p of palettes) d.addOption(p.id, p.name);
-					d.setValue(String(c[key])).onChange((v) => set(key, v, true));
+					d.setValue(shown.id).onChange((v) => set(key, v, true));
 				});
-			swatch(s.descEl, css.getPalette(String(c[key])));
+			swatch(s.descEl, shown);
 		}
 		const accent = new Setting(el).setName('Accent colour')
 			.setDesc(c.accentColor ? `Custom: ${c.accentColor}. Links, the active tab, selections and buttons use it.` : 'The palette\'s own. Pick a colour to use your own everywhere the accent shows.')

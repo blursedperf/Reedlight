@@ -55,7 +55,7 @@ export function stepNumber(s: Extract<SettingState, { kind: 'number' }>, by: 1 |
 	return Number(Math.min(s.max, Math.max(s.min, s.value + by * s.step)).toFixed(6));
 }
 
-/** What a setting is set to, in words: "On", "Ragstone Light", "250". */
+/** What a setting is set to, in words: "On", "Focus Light", "250". */
 export function settingText(s: SettingState): string {
 	if (s.kind === 'switch') return s.value ? 'On' : 'Off';
 	if (s.kind === 'choice') return s.options.find((o) => o.value === s.value)?.label ?? s.value;

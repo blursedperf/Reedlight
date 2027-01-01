@@ -1,26 +1,29 @@
 /**
  * Contrast guard. Every text colour the stylesheet puts on a surface is listed here with the WCAG
- * minimum it must meet (4.5:1 for text, 7:1 for body text, 3:1 for icons). When a palette — built in,
+ * minimum it must meet (more than WCAG's 4.5:1 for most, 10:1 for a note's text, and 5:1 for the accent, which is also
+ * the keyboard's ring). When a palette — built in,
  * from a plugin, or with a custom accent — falls short, the text colour is moved toward black or white
  * until it passes. Keep this list in step with the app's stylesheet (packages/app/src/renderer/styles) when a new pairing is added.
  */
 
 /** [text token, surface token, minimum ratio, where it is used]. */
 export const CONTRAST_PAIRS: [string, string, number, string][] = [
-	['rs-fg', 'rs-bg', 7, 'note text'],
-	['rs-fg', 'rs-bg-alt', 7, 'file tree, popups'],
-	['rs-fg', 'rs-base1', 7, 'buttons'],
-	['rs-fg', 'rs-chrome', 4.5, 'controls, menus on the chrome'],
-	['rs-text-muted', 'rs-bg', 7, 'header line, breadcrumbs'],
-	['rs-text-muted', 'rs-bg-alt', 7, 'descriptions, popups'],
-	['rs-text-muted', 'rs-chrome', 6, 'tabs, bottom bar, settings navigation'],
-	['rs-text-faint', 'rs-chrome', 4.5, 'unfocused tabs, prompt instructions'],
-	['rs-text-faint', 'rs-bg', 4.5, 'placeholders, counts'],
-	['rs-text-faint', 'rs-bg-alt', 4.5, 'suggestion notes, command prefixes'],
-	['rs-blue-text', 'rs-bg', 4.5, 'active tab, links'],
-	['rs-blue-text', 'rs-bg-alt', 4.5, 'folders, selected rows'],
-	['rs-blue-text', 'rs-base0', 4.5, 'prompt label, key hints'],
-	['rs-blue-text', 'rs-chrome', 4.5, "the iPhone's Jetty button, key hints in the top bar"],
+	['rs-fg', 'rs-bg', 10, 'note text'],
+	['rs-fg', 'rs-bg-alt', 10, 'file tree, popups'],
+	['rs-fg', 'rs-base1', 8, 'buttons'],
+	['rs-fg', 'rs-chrome', 7, 'controls, menus on the chrome'],
+	['rs-text-muted', 'rs-bg', 8, 'header line, breadcrumbs'],
+	['rs-text-muted', 'rs-bg-alt', 7.5, 'descriptions, popups'],
+	['rs-text-muted', 'rs-chrome', 6.5, 'tabs, bottom bar, settings navigation'],
+	['rs-text-faint', 'rs-chrome', 5, 'unfocused tabs, prompt instructions'],
+	['rs-text-faint', 'rs-bg', 5.5, 'placeholders, counts'],
+	['rs-text-faint', 'rs-bg-alt', 5.5, 'suggestion notes, command prefixes'],
+	['rs-blue-text', 'rs-bg', 5.5, 'active tab, links'],
+	['rs-blue-text', 'rs-bg-alt', 5.5, 'folders, selected rows'],
+	['rs-blue-text', 'rs-base0', 5.5, 'prompt label, key hints'],
+	['rs-blue-text', 'rs-chrome', 5, "the iPhone's Jetty button, key hints in the top bar"],
+	['rs-blue-text', 'rs-base1', 5, 'the ring and the words of a button with the keyboard'],
+	['rs-blue-text', 'rs-base2', 4.5, 'the same, pressed or pointed at'],
 	['rs-magenta-text', 'rs-bg-alt', 4.5, 'trove title'],
 	['rs-magenta-text', 'rs-base0', 4.5, 'settings group titles'],
 	['rs-magenta-text', 'rs-base1', 4.5, 'property keys'],

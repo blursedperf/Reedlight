@@ -119,24 +119,24 @@ body.table-density-spacious {
 }
 
 /* ------------------------------------------------------------------- palette (defaults)
-   Crisp Dark and Crisp Light, so the welcome screen looks right before the app applies the
+   Focus Dark and Focus Light, so the welcome screen looks right before the app applies the
    chosen palettes (which come later in the document and win). --rs-chrome, --rs-line, --rs-hairline and
    --rs-border-subtle are what surfaceVars (packages/api/src/themes/contrast.ts) works out for them. */
 body.theme-dark {
 	color-scheme: dark;
-	--rs-bg: #11161b; --rs-bg-alt: #141a20; --rs-base0: #0d1216; --rs-base1: #1a222a; --rs-base2: #222c36;
-	--rs-base3: #2e3b47; --rs-base4: #485867; --rs-base5: #6f8294; --rs-fg: #f1f6f9;
-	--rs-red: #f87171; --rs-orange: #fb923c; --rs-green: #4ade80; --rs-teal: #2dd4bf; --rs-yellow: #fbbf24;
-	--rs-blue: #2dd4bf; --rs-magenta: #f472b6; --rs-violet: #a78bfa; --rs-cyan: #38bdf8;
-	--rs-blue-rgb: 45, 212, 191; --rs-red-rgb: 248, 113, 113; --rs-orange-rgb: 251, 146, 60; --rs-yellow-rgb: 251, 191, 36;
-	--rs-green-rgb: 74, 222, 128; --rs-cyan-rgb: 56, 189, 248; --rs-violet-rgb: 167, 139, 250; --rs-magenta-rgb: 244, 114, 182;
-	--rs-blue-text: #2dd4bf; --rs-magenta-text: #f472b6; --rs-violet-text: #a78bfa; --rs-orange-text: #fb923c;
-	--rs-green-text: #4ade80; --rs-teal-text: #2dd4bf; --rs-red-text: #f87171; --rs-yellow-text: #fbbf24; --rs-cyan-text: #38bdf8;
-	--rs-blue-fill: #2dd4bf;
-	--rs-modeline-bg: #0e1419; --rs-modeline-fg: #f1f6f9; --rs-modeline-bar: #2dd4bf; --rs-modeline-badge-bg: #2dd4bf; --rs-modeline-badge-fg: #061a18;
-	--rs-text-muted: #cbd7e0; --rs-text-faint: #8a9ba8; --rs-hairline: #42474c; --rs-border-subtle: #5f6469;
-	--rs-chrome: #142628; --rs-line: #5f6469;
-	--rs-border-strong: #6f8294; --rs-comment: #8fa1af; --rs-on-accent: #061a18; --rs-highlight-bg: #3d3518;
+	--rs-bg: #151817; --rs-bg-alt: #19211e; --rs-base0: #101312; --rs-base1: #222826; --rs-base2: #2c3330;
+	--rs-base3: #39413d; --rs-base4: #767c74; --rs-base5: #979c93; --rs-fg: #f1f2ec;
+	--rs-red: #f0a094; --rs-orange: #e8ae82; --rs-green: #afd397; --rs-teal: #99d5cd; --rs-yellow: #e8cc7a;
+	--rs-blue: #86ccb3; --rs-magenta: #e6adc7; --rs-violet: #c6b7ee; --rs-cyan: #9acde1;
+	--rs-blue-rgb: 134, 204, 179; --rs-red-rgb: 240, 160, 148; --rs-orange-rgb: 232, 174, 130; --rs-yellow-rgb: 232, 204, 122;
+	--rs-green-rgb: 175, 211, 151; --rs-cyan-rgb: 154, 205, 225; --rs-violet-rgb: 198, 183, 238; --rs-magenta-rgb: 230, 173, 199;
+	--rs-blue-text: #98d8c0; --rs-magenta-text: #e6adc7; --rs-violet-text: #c6b7ee; --rs-orange-text: #e8ae82;
+	--rs-green-text: #afd397; --rs-teal-text: #d8e4d9; --rs-red-text: #f0a094; --rs-yellow-text: #e8cc7a; --rs-cyan-text: #9acde1;
+	--rs-blue-fill: #86ccb3;
+	--rs-modeline-bg: #252c29; --rs-modeline-fg: #f1f2ec; --rs-modeline-bar: var(--rs-blue); --rs-modeline-badge-bg: var(--rs-blue-fill); --rs-modeline-badge-fg: #151817;
+	--rs-text-muted: #d2d5cd; --rs-text-faint: #b2b6ad; --rs-hairline: #454846; --rs-border-subtle: #646664;
+	--rs-chrome: #252c29; --rs-line: #646664;
+	--rs-border-strong: #b2b6ad; --rs-comment: #b2b6ad; --rs-on-accent: #151817; --rs-highlight-bg: #665a22;
 	/* Depth, by what it is for (docs/design/crisp.md): popups, things that float, then controls, fields and cards. */
 	--rs-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.75), 0 3px 8px -1px rgba(0, 0, 0, 0.5);
 	--rs-shadow-sm: 0 4px 10px -2px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.45);
@@ -150,19 +150,19 @@ body.theme-light {
 	color-scheme: light;
 	/* Accent tints read stronger on white: tables ease them so text stays crisp. */
 	--table-hover-mix: 5%;
-	--rs-bg: #ffffff; --rs-bg-alt: #fafcfc; --rs-base0: #f2f6f6; --rs-base1: #eaf1f1; --rs-base2: #dde7e7;
-	--rs-base3: #ccd9d9; --rs-base4: #93a5ab; --rs-base5: #4c5e68; --rs-fg: #0b1319;
-	--rs-red: #c81e1e; --rs-orange: #b24308; --rs-green: #11743a; --rs-teal: #00747b; --rs-yellow: #7a5200;
-	--rs-blue: #0097a0; --rs-magenta: #a41c64; --rs-violet: #6428cc; --rs-cyan: #066694;
-	--rs-blue-rgb: 0, 151, 160; --rs-red-rgb: 200, 30, 30; --rs-orange-rgb: 178, 67, 8; --rs-yellow-rgb: 122, 82, 0;
-	--rs-green-rgb: 17, 116, 58; --rs-cyan-rgb: 6, 102, 148; --rs-violet-rgb: 100, 40, 204; --rs-magenta-rgb: 164, 28, 100;
-	--rs-blue-text: #00747b; --rs-magenta-text: #a41c64; --rs-violet-text: #6428cc; --rs-orange-text: #b24308;
-	--rs-green-text: #11743a; --rs-teal-text: #00747b; --rs-red-text: #c81e1e; --rs-yellow-text: #7a5200; --rs-cyan-text: #066694;
-	--rs-blue-fill: #008289;
-	--rs-modeline-bg: #f6fafa; --rs-modeline-fg: #0b1319; --rs-modeline-bar: #0097a0; --rs-modeline-badge-bg: #008289; --rs-modeline-badge-fg: #ffffff;
-	--rs-text-muted: #2c3b45; --rs-text-faint: #4c5e68; --rs-hairline: #b8bbbc; --rs-border-subtle: #919597;
-	--rs-chrome: #e7eeee; --rs-line: #919597;
-	--rs-border-strong: #4c5e68; --rs-comment: #4c5e68; --rs-on-accent: #ffffff; --rs-highlight-bg: #fef08a;
+	--rs-bg: #fdfcfa; --rs-bg-alt: #f2f5eb; --rs-base0: #e9eee0; --rs-base1: #e3e9d8; --rs-base2: #d9e0ca;
+	--rs-base3: #c6cfb5; --rs-base4: #868a7f; --rs-base5: #4b4f48; --rs-fg: #141614;
+	--rs-red: #96281d; --rs-orange: #80431a; --rs-green: #2f5a25; --rs-teal: #1a5c58; --rs-yellow: #664806;
+	--rs-blue: #2a6b57; --rs-magenta: #742f50; --rs-violet: #523d85; --rs-cyan: #1b566b;
+	--rs-blue-rgb: 42, 107, 87; --rs-red-rgb: 150, 40, 29; --rs-orange-rgb: 128, 67, 26; --rs-yellow-rgb: 102, 72, 6;
+	--rs-green-rgb: 47, 90, 37; --rs-cyan-rgb: 27, 86, 107; --rs-violet-rgb: 82, 61, 133; --rs-magenta-rgb: 116, 47, 80;
+	--rs-blue-text: #1d5746; --rs-magenta-text: #742f50; --rs-violet-text: #523d85; --rs-orange-text: #80431a;
+	--rs-green-text: #2f5a25; --rs-teal-text: #2b3a2f; --rs-red-text: #96281d; --rs-yellow-text: #664806; --rs-cyan-text: #1b566b;
+	--rs-blue-fill: #2a6b57;
+	--rs-modeline-bg: #dfe7d3; --rs-modeline-fg: #141614; --rs-modeline-bar: var(--rs-blue); --rs-modeline-badge-bg: var(--rs-blue-fill); --rs-modeline-badge-fg: #ffffff;
+	--rs-text-muted: #333731; --rs-text-faint: #4b4f48; --rs-hairline: #b9b9b7; --rs-border-subtle: #929290;
+	--rs-chrome: #dfe7d3; --rs-line: #929290;
+	--rs-border-strong: #4b4f48; --rs-comment: #4b4f48; --rs-on-accent: #ffffff; --rs-highlight-bg: #f6dd86;
 	--rs-shadow: 0 14px 34px -8px rgba(11, 19, 25, 0.32), 0 3px 8px -1px rgba(11, 19, 25, 0.16);
 	--rs-shadow-sm: 0 4px 10px -2px rgba(11, 19, 25, 0.18), 0 1px 2px rgba(11, 19, 25, 0.12);
 	--rs-shadow-raised: 0 1px 2px rgba(11, 19, 25, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.75);
@@ -196,7 +196,7 @@ body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pin
 	--background-modifier-active-hover: rgba(var(--rs-blue-rgb), 0.18);
 	--background-modifier-border: var(--rs-border-subtle);
 	--background-modifier-border-hover: var(--rs-border-strong);
-	--background-modifier-border-focus: var(--rs-blue);
+	--background-modifier-border-focus: var(--rs-blue-text);
 	/* Text fields: set a little into the surface, a step from the chrome-filled buttons beside them. */
 	--rs-field: color-mix(in srgb, var(--rs-chrome) var(--control-tint), var(--rs-bg));
 	/* Buttons and drop-downs: the page's colour in Focus, a tint of the chrome in Air. */
@@ -241,7 +241,6 @@ body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pin
 	--h4-color: var(--rs-orange-text);
 	--h5-color: var(--rs-green-text);
 	--h6-color: var(--rs-teal-text);
-	--focus-ring: 2px solid var(--rs-blue);
 }
 /* Accent and red tints, by what they are for. Plugins use these, never rgba(var(--rs-blue-rgb), …) of their own
    (scripts/css-lint.mjs). Worked out again on each surface with colours of its own (the Jetty, dialogs, popups):
@@ -253,7 +252,11 @@ body.theme-dark, body.theme-light,
 	--rs-blue-wash: rgba(var(--rs-blue-rgb), 0.12);        /* a chosen chip, a time block, the current day */
 	--rs-blue-wash-strong: rgba(var(--rs-blue-rgb), 0.2);  /* the same, pointed at or pressed */
 	--rs-blue-line: rgba(var(--rs-blue-rgb), 0.35);        /* the edge of something chosen */
-	--rs-blue-line-strong: rgba(var(--rs-blue-rgb), 0.55); /* the edge of what has the keyboard, or a drop target */
+	--rs-blue-line-strong: rgba(var(--rs-blue-rgb), 0.55); /* the edge of a drop target */
+	/* What has the keyboard (keyboard.css, which alone draws it): the accent as text, which reads on every surface. */
+	--focus-line: var(--rs-blue-text);
+	--focus-wash: color-mix(in srgb, var(--focus-line) 16%, transparent);
+	--focus-ring: 2px solid var(--focus-line);
 	--rs-red-wash: rgba(var(--rs-red-rgb), 0.18);          /* behind an error */
 	--rs-green-wash: rgba(var(--rs-green-rgb), 0.18);      /* behind something added */
 }

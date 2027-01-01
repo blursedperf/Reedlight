@@ -34,7 +34,6 @@
 }
 .database-filter select { padding-right: var(--space-6); background-position: calc(100% - 14px) 55%, calc(100% - 9px) 55%; }
 .database-filter select:hover, .database-filter input:hover { border-color: var(--rs-border-strong); }
-.database-filter :is(select, input):focus-visible { outline: 2px solid var(--rs-blue-fill); outline-offset: -1px; }
 select.database-filter-lead { width: 4.5em; color: var(--rs-text-muted); }
 .database-filter-prop { max-width: 12em; }
 .database-filter-op { max-width: 11em; }
@@ -99,8 +98,6 @@ select.database-filter-lead { width: 4.5em; color: var(--rs-text-muted); }
 	height: auto; min-height: 0; padding: 0; border: none; background: none; box-shadow: none;
 	font: inherit; color: var(--rs-blue-text); text-align: left; cursor: var(--cursor);
 }
-/* A note's name has no room inside it for a ring, and its cell cuts off one outside. */
-.database-view .database-note:focus-visible { box-shadow: none; }
 .database-table .database-note:hover, .database-card .database-note:hover { text-decoration: underline; }
 .database-table td .metadata-chips { padding: 0; }
 
@@ -116,20 +113,15 @@ select.database-filter-lead { width: 4.5em; color: var(--rs-text-muted); }
 .database-group-label.is-none { color: var(--rs-text-muted); font-style: italic; font-weight: var(--font-normal); }
 .database-group-count { margin-left: var(--space-1); color: var(--rs-text-faint); font-weight: var(--font-normal); font-size: var(--text-xs); }
 
-/* Focused from the keyboard: the app's selected look. */
-.database-view button:focus-visible { background: var(--rs-selected); box-shadow: inset 0 0 0 2px var(--rs-blue); color: var(--rs-blue-text); outline: none; }
 
-/* Cells: the one focused in the selected look (arrow keys move); a value being edited in a field filling its cell. */
-.database-table tbody td { outline: none; }
-.database-table tbody td:focus { background: var(--rs-selected); box-shadow: inset 0 0 0 2px var(--rs-blue-line-strong); }
+/* Cells: a value being edited is in a field filling its cell. */
 .database-table td.is-editable { cursor: var(--cursor); }
-.database-table td.is-editing { padding: 0; background: var(--rs-bg); box-shadow: inset 0 0 0 2px var(--rs-blue); }
+.database-table td.is-editing { padding: 0; background: var(--rs-bg); }
 .database-table .database-input {
 	width: 100%; min-width: 8em; height: auto; min-height: 0; margin: 0;
 	padding: var(--space-1) var(--space-3); border: none; border-radius: 0; background: none; box-shadow: none;
 	font: inherit; color: var(--rs-fg);
 }
-.database-table .database-input:focus { outline: none; box-shadow: none; }
 .database-table textarea.database-input { display: block; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: break-word; line-height: inherit; }
 .database-table .database-input.is-invalid { color: var(--rs-red-text); }
 .database-table td.is-checkbox input[type="checkbox"] { width: 13px; height: 13px; margin: 0; accent-color: var(--rs-blue); cursor: var(--cursor); }
@@ -160,7 +152,6 @@ select.database-filter-lead { width: 4.5em; color: var(--rs-text-muted); }
 .database-table td:first-child > :is(.database-text, .database-date) { display: block; overflow: hidden; text-overflow: ellipsis; }
 .database-table td:first-child > .metadata-chips { overflow: hidden; }
 .database-table tbody tr:hover > td:first-child { background: linear-gradient(var(--table-hover), var(--table-hover)), var(--rs-bg); }
-.database-table tbody tr > td[data-col]:first-child:focus { background: linear-gradient(var(--rs-selected), var(--rs-selected)), var(--rs-bg); }
 .database-group .database-group-toggle { position: sticky; left: var(--border-width); z-index: 1; width: auto; }
 /* A group's row stops at the table's edge as the first column does: its label carries the same block of background over
    the strip to its left, so the group's band scrolling past does not show there, and draws the table's edge again. */
@@ -187,7 +178,6 @@ select.database-filter-lead { width: 4.5em; color: var(--rs-text-muted); }
 	flex: 1; min-width: 5em; height: auto; min-height: 0; margin: 0; padding: 2px var(--space-1);
 	border: none; border-radius: 0; background: none; box-shadow: none; font: inherit; font-size: var(--text-sm); color: var(--rs-fg);
 }
-.database-table .database-chip-input:focus { outline: none; box-shadow: none; }
 
 /* A database in a note (![[Cases.base]] or a ```base block): framed, no taller than a screenful, scrolling inside. */
 .database-view.is-embedded {
@@ -251,7 +241,6 @@ body.is-touch .database-table td.is-checkbox input[type="checkbox"] { width: 18p
 	box-shadow: var(--rs-shadow-sm); cursor: grab;
 }
 .database-card:hover { border-color: var(--rs-border-strong); }
-.database-card:focus-visible { outline: 2px solid var(--rs-blue-fill); outline-offset: 1px; }
 .database-card.is-dragging { opacity: 0.45; }
 .database-card-title .database-note { font-weight: var(--font-semibold); white-space: normal; text-align: left; }
 .database-card-field { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; color: var(--rs-text-muted); }

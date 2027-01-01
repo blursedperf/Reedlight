@@ -93,6 +93,19 @@ for (const file of PLUGIN_STYLES) {
 	}
 }
 
+/*
+ * Where the keyboard is, is drawn in keyboard.css alone, one way everywhere: no other stylesheet gives what has the focus
+ * a ring or a shadow of its own.
+ */
+for (const file of new Set([...FILES, ...PLUGIN_STYLES])) {
+	if (file.endsWith('/keyboard.css')) continue;
+	const css = readFileSync(join(ROOT, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
+	for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+		if (!/:focus(?:-visible)?\b(?!-)/.test(m[1].replace(/:not\([^)]*\)/g, '')) || !/(?:^|;)\s*(?:outline|box-shadow)\s*:(?!\s*none)/.test(m[2])) continue;
+		problems.push(`${file}:${css.slice(0, m.index + m[1].length).split('\n').length} ${m[1].trim().replace(/\s+/g, ' ')} draws a focus ring of its own; keyboard.css does`);
+	}
+}
+
 if (problems.length) {
 	console.error(`Design-token lint: ${problems.length} problem(s); use --space-* / --text-* / --rs-* tokens or add to ALLOW:`);
 	for (const p of problems) console.error(`  ${p}`);

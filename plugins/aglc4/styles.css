@@ -419,10 +419,6 @@ body.is-touch .aglc-hist-row { min-height: 40px; }
 	color: var(--rs-text-faint);
 }
 
-/* Keyboard: the list is focusable; the chosen version shows the focus ring while the list has the keyboard. */
-.aglc-hist-list:focus { outline: none; }
-.aglc-hist-list:focus-visible .aglc-hist-row.is-selected { outline: 2px solid var(--rs-blue-fill); outline-offset: -2px; }
-
 /* What is wrong with a citation, or what a footnote says, on hover (inside CodeMirror's .cm-tooltip card). */
 .aglc-tooltip {
 	max-width: 420px;

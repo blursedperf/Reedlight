@@ -18,7 +18,7 @@
 	background: var(--rs-jetty-button, var(--rs-bg)); border: var(--border-width) solid var(--rs-jetty-button-line, var(--rs-line));
 	cursor: var(--cursor);
 }
-.jetty-handle-button:hover, .jetty-handle-button:focus-visible {
+.jetty-handle-button:hover {
 	/* A coloured button keeps its colour, a shade lighter (the shared button hover is the chrome's, pale on timber). */
 	background: var(--rs-jetty-button-hover, var(--rs-chrome-hover));
 	border-color: var(--rs-jetty-button-line, var(--rs-border-strong)); color: var(--rs-jetty-button-fg, var(--text-normal));
@@ -129,7 +129,6 @@ body.theme-light:not(.light-chrome) .tooltip {
 	--rs-hover: rgba(34, 211, 238, 0.1);
 	--rs-selected: linear-gradient(90deg, rgba(34, 211, 238, 0.22), rgba(34, 211, 238, 0.12));
 	--rs-selected-ring: inset 0 0 0 var(--border-width) rgba(34, 211, 238, 0.36);
-	--focus-ring: 2px solid var(--rs-blue);
 	--rs-highlight-bg: #3d3518;
 	--text-highlight-bg: #3d3518;
 	--table-accent: var(--interactive-accent);
@@ -218,9 +217,7 @@ body.flat-depth:is(.theme-light, .theme-dark) :is(.jetty, .jetty-sidebar-rail, .
 	content: ""; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; background: transparent;
 }
 .jetty.is-sidebar .jetty-resize:hover::after, .jetty.is-sidebar .jetty-resize.is-dragging::after,
-.jetty-pinned-resize:hover::after, .jetty-pinned-resize.is-dragging::after,
-.jetty.is-sidebar .jetty-resize:focus-visible::after, .jetty-pinned-resize:focus-visible::after { background: var(--rs-blue); }
-.jetty-resize:focus-visible, .jetty-pinned-resize:focus-visible { outline: none; }
+.jetty-pinned-resize:hover::after, .jetty-pinned-resize.is-dragging::after { background: var(--rs-blue); }
 
 /* Collapsed edge rail when the Jetty itself is docked as a left or right sidebar. */
 .jetty-sidebar-rail {
@@ -334,8 +331,7 @@ body:not(.is-compact) .jetty.is-peek.is-rolled { transform: translateY(-100%); c
 }
 .jetty-prefix:hover { color: var(--text-normal); background: var(--rs-base2); }
 .jetty-prefix.is-filtered { color: var(--rs-blue-text); background: rgba(var(--rs-blue-rgb), 0.14); }
-input.jetty-input { flex: 1; height: var(--header-band); padding: 0; font-family: var(--font-chrome); font-size: var(--text-lg); border: none; background: transparent; box-shadow: none; }
-input.jetty-input:focus { box-shadow: none; }
+input.jetty-input { flex: 1; height: var(--header-band); padding: 0 var(--space-2); font-family: var(--font-chrome); font-size: var(--text-lg); border: none; background: transparent; box-shadow: none; }
 
 /* Plank rows (at the top, docked at a side, pinned): connected tabs, drawn as the workspace's tab bar (layout.css). The
    row is chrome with a line along its foot; the chosen plank takes the Jetty's own colour, framed on three sides,
@@ -431,7 +427,6 @@ body:not(.is-compact) .jetty:not(.is-sidebar) > .jetty-tabs:not(.is-column) > .j
 	font: inherit; font-weight: normal; text-transform: none; letter-spacing: 0; color: var(--text-faint);
 	background: none; border: none; box-shadow: none; border-radius: var(--radius-s); cursor: var(--cursor);
 }
-.jetty-tree-hint:focus-visible { outline-offset: 1px; }
 .jetty-tree-hint:hover { color: var(--text-muted); background: var(--rs-hover); }
 .jetty-tree-hint > .keycap { margin-left: 0; line-height: 1.3; }
 .jetty-section-title.is-drop-target { outline: 2px solid var(--interactive-accent); outline-offset: -2px; }
@@ -447,13 +442,8 @@ body:not(.is-compact) .jetty:not(.is-sidebar) > .jetty-tabs:not(.is-column) > .j
 	font-size: var(--text-sm); line-height: 1.2; text-align: left; color: var(--text-normal);
 	background: transparent; border: none; box-shadow: none; border-radius: var(--radius-s); cursor: var(--cursor);
 }
-/* The keyboard's row: the selected highlight. Pointing at a row tints it, without the edge, so it never looks like
-   where ↑/↓ are; the row for where you are (the open note, the active pane) is not highlighted, only its icon. */
-.jetty-option.is-selected, .jetty-item:focus-visible {
-	background: var(--rs-selected) padding-box; color: var(--text-normal); box-shadow: var(--rs-selected-ring); outline: none;
-}
-/* A row clicked with the mouse keeps the keyboard (for ↑/↓ next) but shows no selection: it was only pressed. */
-.jetty-item:focus:not(:focus-visible) { outline: none; }
+/* Pointing at a row tints it. Where you are (the open note, the active pane) is not highlighted, only its icon; the
+   keyboard's row is in keyboard.css. */
 .jetty-option.is-selected .jetty-option-icon, .jetty-item:focus-visible .jetty-option-icon { color: var(--rs-blue-text); }
 .jetty-option.is-selected .jetty-option-detail, .jetty-item:focus-visible .jetty-option-detail,
 .jetty-option.is-selected .jetty-badge, .jetty-item:focus-visible .jetty-badge { color: var(--text-muted); }
@@ -516,7 +506,6 @@ body:not(.is-compact) .jetty:not(.is-sidebar) > .jetty-tabs:not(.is-column) > .j
 
 .jetty-foot { display: flex; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-1) var(--space-3); font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-faint); background: var(--rs-base0); border-top: var(--border-width) solid var(--rs-border-subtle); }
 .jetty-resize { position: absolute; left: 0; right: 0; bottom: -3px; height: 6px; cursor: row-resize; z-index: 1; touch-action: none; }
-.jetty:not(.is-sidebar) .jetty-resize:focus-visible { background: linear-gradient(var(--rs-blue), var(--rs-blue)) center / 100% 2px no-repeat; }
 body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 .jetty-tree-line mark, .jetty-option-detail mark { color: var(--rs-yellow-text, var(--rs-yellow, var(--text-normal))); background: transparent; font-weight: var(--font-bold); }
 .jetty-option.is-more .jetty-option-title { font-size: var(--text-xs); color: var(--text-muted); }
@@ -562,8 +551,6 @@ body.is-resizing-jetty { cursor: row-resize; user-select: none; }
 	box-shadow: var(--rs-selected-ring);
 }
 /* A plank's main action (Open planner, Open Tasker, Open Flashcards): in the accent. */
-/* With the keyboard: a full ring, so it is not taken for the chosen one. */
-.jetty-item.jetty-chip:focus-visible { box-shadow: inset 0 0 0 2px var(--rs-blue); }
 .jetty-item.jetty-chip.mod-cta { color: var(--rs-blue-text); background: var(--rs-blue-wash); }
 .jetty-item.jetty-chip.mod-cta .jetty-option-icon { color: var(--rs-blue-text); }
 .jetty-form { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-1) var(--tree-pad-x); }
@@ -709,7 +696,6 @@ textarea.inline-title {
 	color: var(--rs-title, var(--text-normal)); background: transparent; border: none; border-bottom: var(--border-width) solid transparent; border-radius: 0; box-shadow: none;
 }
 textarea.inline-title:hover { border-bottom-color: var(--rs-border-subtle); }
-textarea.inline-title:focus { border-bottom-color: var(--rs-blue); box-shadow: none; }
 
 /* Dragging in the Jetty (drag.ts, jetty.ts): files and folders onto folders, tabs and list rows into another order. */
 .jetty-tab[draggable="true"], .jetty-pinned-tab[draggable="true"] { -webkit-user-drag: element; }
@@ -722,7 +708,7 @@ textarea.inline-title:focus { border-bottom-color: var(--rs-blue); box-shadow: n
 .welcome-layouts[hidden] { display: none; }
 .welcome-layouts-title { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
 .welcome-layout { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); text-align: left; height: auto; border: var(--border-width) solid var(--rs-border-subtle); border-radius: var(--radius-l); background: var(--rs-bg-alt); cursor: var(--cursor); }
-.welcome-layout:hover, .welcome-layout:focus-visible { border-color: var(--rs-blue); background: var(--rs-base2); box-shadow: var(--rs-shadow-sm); }
+.welcome-layout:hover { border-color: var(--rs-blue); background: var(--rs-base2); box-shadow: var(--rs-shadow-sm); }
 .welcome-layout-icon .svg-icon { width: var(--icon-lg); height: var(--icon-lg); color: var(--rs-blue-text); }
 .welcome-layout-name { font-family: var(--font-chrome); color: var(--rs-blue-text); }
 .welcome-layout-detail { font-size: var(--text-xs); color: var(--text-muted); white-space: normal; }

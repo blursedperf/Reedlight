@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+- **You can always see where the keyboard is.** A button, tab, row, field, drop-down, switch or table cell that has the keyboard now
+  looks the same everywhere, in every palette and both styles: a clear ring and a tint where the arrows and Enter act, and a ring without the
+  tint in a field you type in. Nothing else has that ring. This replaces Focus's solid row and Air's bar, and planner and property fields,
+  which had no ring, now have one.
+- **In the Jetty**, the search field and the row Enter will take are both marked. Move the keyboard to a tab or button, and the row steps back.
+- **If you click something and then use the keyboard**, its ring appears at the first key.
+- **The Daily Planner keeps what you are typing** when it is drawn again, as when a note changes on another device: the words, the cursor and
+  the keyboard stay in the field.
+- **Fewer palettes: nineteen, from thirty-one.** Those nearly the same as another are gone: Ragstone Dark and Light, Crisp Dark and Light, One
+  Dark and Light, Suit and Tie and its light one, Chambers Dark and Light, Reeds Day and Reeds Young. If you used one, Ragstone shows the
+  default, Focus.
+- **Higher contrast in every palette that is left.** Note text is at least 10:1 against the page, and accent text and the keyboard's ring at least
+  5:1 on the page, popups, bars and buttons.
+
+For plugins: draw no focus ring of your own; `--focus-line`, `--focus-wash` and `--focus-ring` are there if you must.
+
 ## v3.11.0
 
 - **Two styles, Focus and Air** (Settings › Appearance › Style). *Focus*, the default, has joined tabs, outlined buttons and fields, and a

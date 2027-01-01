@@ -9,8 +9,8 @@ load anything from outside the app (a web font, `@import`, a remote image) is re
 | Setting | What it does |
 |---|---|
 | **Mode** | Light, dark, or follow the system. |
-| **Style** | The shape of tabs, buttons, fields and highlights, whatever the palette: Focus (joined tabs, outlined controls, a solid highlight; the default) or Air (floating tabs, soft controls, a light highlight). |
-| **Dark palette / Light palette** | The colours for each mode, each with a line on where it comes from. Built in: Focus Dark (default), Air Dark, Ragstone Dark, Plain Dark, High Contrast Dark, Reeds Night, Crisp Dark, One Dark, Nord Dark, Solarized Dark, Dracula, Tokyo Night, Gruvbox Dark, Cyberpunk, Retro Terminal, Suit and Tie, Chambers Dark; Focus Light (default), Air Light, Ragstone Light, Plain Light, High Contrast Light, Reeds Day, Reeds Young, Crisp Light, One Light, Nord Light, Gruvbox Light, Solarized Light, Suit and Tie Light, Chambers Light. |
+| **Style** | The shape of tabs, buttons and fields, whatever the palette: Focus (joined tabs, outlined controls; the default) or Air (floating tabs, soft controls). |
+| **Dark palette / Light palette** | The colours for each mode, each with a line on where it comes from. Built in: Focus Dark (default), Air Dark, Plain Dark, High Contrast Dark, Reeds Night, Nord Dark, Solarized Dark, Dracula, Tokyo Night, Gruvbox Dark, Cyberpunk, Retro Terminal; Focus Light (default), Air Light, Plain Light, High Contrast Light, Nord Light, Gruvbox Light, Solarized Light. |
 | **Accent colour** | Replace the palette's accent (links, the active tab, selection, buttons, the modeline bar). The reset button returns to the palette's own. |
 | **Interface / text / monospace font** | Any font installed on the computer. |
 | **Text size**, **Density** | Note text size; compact, comfortable or spacious spacing. |

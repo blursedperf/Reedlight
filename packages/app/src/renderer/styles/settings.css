@@ -113,7 +113,6 @@ input.settings-search { margin: var(--space-2) var(--space-2) 0; }
 	.checkbox-container:not(.is-disabled):active::after { width: 17px; }
 	.checkbox-container.is-enabled:not(.is-disabled):active::after { width: 17px; transform: translateX(13px); }
 }
-.checkbox-container:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 .checkbox-container.is-disabled { opacity: 0.5; pointer-events: none; }
 .slider-wrap { display: flex; align-items: center; gap: var(--space-2); }
 .slider { flex: 1; min-width: 80px; accent-color: var(--rs-blue); }

@@ -6,32 +6,39 @@ To change how Ragstone looks, click the **gear** at the bottom left to open Sett
 
 ## Style
 
-**Style** sets the shape of tabs, buttons, fields and highlights. It is separate from the colours.
+**Style** sets the shape of tabs, buttons and fields. It is separate from the colours.
 
-- **Focus** (the default): tabs joined to the page, outlined buttons and fields, and a solid highlight on the row the keyboard is on.
-- **Air**: floating tabs, soft buttons and fields with a light outline, and a light highlight with a bar at its left.
+- **Focus** (the default): tabs joined to the page, and outlined buttons and fields.
+- **Air**: floating tabs, and soft buttons and fields with a light outline.
 
 Each style has a light and a dark palette of its own. Change style, and those change with it. If you have chosen another palette, it
 stays. To go back to the style's own colours, choose **Use them** under **Style**.
 
 ![Air, in its own light palette](/screenshots/68-air-light-jetty.png){.shot}
 
-In a list, whichever you used last leads: the keyboard's row is highlighted until you move the mouse to another.
+## Where the keyboard is
+
+The keyboard's place looks the same everywhere, in every palette and both styles:
+
+- **A ring and a tint**: the arrows, Enter and Space act on this button, tab, row, cell or switch.
+- **A ring and the cursor, without the tint**: what you type goes in this field.
+
+Nothing else has that ring. While you type in the Jetty's search, the field has the ring and so does the row Enter takes. In a note's text, the
+cursor alone shows the place. In a list, pointing at another row with the mouse tints it grey, and the keyboard's row keeps its ring.
 
 ## Palettes
 
-There are thirty-one colour palettes, and each works with either style. Choose one for light mode and one for dark mode. **Mode** sets which is used: light,
+There are nineteen colour palettes, and each works with either style. Choose one for light mode and one for dark mode. **Mode** sets which is used: light,
 dark, or the same as your computer.
 
 The defaults, **Focus Light** and **Focus Dark**, have deep green bars round the page, with high contrast between text and background.
-**Air Light** and **Air Dark** have fresh green bars. **Ragstone Light** and **Ragstone Dark** have quieter ones.
+**Air Light** and **Air Dark** have fresh green bars.
 **High Contrast Light** (black on white) and **High Contrast Dark** (bright white on black) have the highest contrast, with
 strong lines and an azure blue accent. **Plain Light** and **Plain Dark** come next.
 
-- **Dark**: Focus Dark, Air Dark, Ragstone Dark, Plain Dark, High Contrast Dark, Reeds Night, Crisp Dark, One Dark, Nord Dark, Solarized Dark, Dracula, Tokyo Night, Gruvbox Dark,
-  Cyberpunk, Retro Terminal, Suit and Tie, Chambers Dark.
-- **Light**: Focus Light, Air Light, Ragstone Light, Plain Light, High Contrast Light, Reeds Day, Reeds Young, Crisp Light, One Light, Nord Light, Gruvbox Light,
-  Solarized Light, Suit and Tie Light, Chambers Light.
+- **Dark**: Focus Dark, Air Dark, Plain Dark, High Contrast Dark, Reeds Night, Nord Dark, Solarized Dark, Dracula, Tokyo Night, Gruvbox Dark,
+  Cyberpunk, Retro Terminal.
+- **Light**: Focus Light, Air Light, Plain Light, High Contrast Light, Nord Light, Gruvbox Light, Solarized Light.
 
 <div class="shots">
 
@@ -51,8 +58,8 @@ soft shadow in both.
 
 **Accent colour** changes the colour of links, buttons and the active tab.
 
-Whatever you choose, Ragstone checks its text colours against the WCAG AA contrast standard and adjusts any that are too
-faint to read.
+Whatever you choose, Ragstone checks its text colours and the keyboard's ring for contrast, to more than the WCAG AA standard, and adjusts
+any that are too faint.
 
 ## Fonts and size
 

@@ -468,7 +468,7 @@
 }
 
 /* Text fields as plain as the page they sit on: the note's background, a quiet line that darkens a little when pointed
-   at or typed in, and no accent or ring (the caret shows where you are typing). Inside .dp-view, so these win over the
+   at. Inside .dp-view, so these win over the
    app's own field rules (input[type="text"], input:focus), which are more specific than a class alone. */
 .dp-view .dp-input {
 	height: var(--control-h);
@@ -485,12 +485,6 @@
 
 .dp-view .dp-input:hover {
 	border-color: var(--rs-border-strong);
-}
-
-.dp-view .dp-input:focus {
-	outline: none;
-	border-color: var(--rs-border-strong);
-	box-shadow: var(--rs-shadow-sunken);
 }
 
 .dp-input-grow {
@@ -1267,36 +1261,8 @@ body.is-touch .dp-week-note-btn {
 }
 
 /* --------------------------------------------------------------------------
-   7. Keyboard focus rings & reduced-motion-safe transitions
+   7. Transitions
    -------------------------------------------------------------------------- */
-
-.dp-view :is(button, .dp-block):focus-visible,
-.dp-mini-cal button:focus-visible {
-	outline: none;
-	box-shadow: inset 0 0 0 2px var(--rs-blue);
-	background: var(--rs-selected);
-	color: var(--rs-blue-text);
-	opacity: 1;
-}
-
-/* A day's name and number fill their button: the ring goes round it. */
-.dp-view .dp-week-day-btn:focus-visible {
-	box-shadow: none;
-	outline: var(--focus-ring);
-	outline-offset: 1px;
-}
-
-.dp-mini-cal-day.is-selected:focus-visible {
-	background: var(--rs-blue-fill, var(--rs-blue-fill));
-	color: var(--rs-on-accent, var(--rs-on-accent));
-	outline: var(--focus-ring);
-	outline-offset: 1px;
-}
-
-.dp-checkbox:focus-visible {
-	outline: var(--focus-ring);
-	outline-offset: 2px;
-}
 
 @media (prefers-reduced-motion: no-preference) {
 	.dp-block,

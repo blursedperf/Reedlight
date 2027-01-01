@@ -104,6 +104,35 @@ export function faintEdges(roots: string, least: number): string[] {
 	return [...found];
 }
 
+/**
+ * What has the keyboard, and how it is marked (styles/keyboard.css): nothing if it has its 2px ring in the one colour, clear
+ * against what is beside it (3:1), and a tint unless it is typed in. Otherwise what is wrong.
+ */
+export function keyboardMark(): string | null {
+	const el = document.activeElement as HTMLElement | null;
+	if (!el || el === document.body) return 'nothing has the keyboard';
+	if (el.closest('.cm-content') && el.isContentEditable) return null;
+	const box = (el.matches('.metadata-toggle') ? el.closest<HTMLElement>('.metadata-header')
+		: el.matches('input:not([type="checkbox"])') ? el.closest<HTMLElement>('.note-find, .database-table td.is-editing, .metadata-property-key, .metadata-property-value') : null) ?? el;
+	const list = el.querySelector<HTMLElement>(':scope.aglc-hist-list .aglc-hist-row.is-selected') ?? box;
+	const name = `${document.body.hasClass('style-air') ? 'air' : 'focus'} ${called(el)}`;
+	if (el.matches('.workspace-leaf-resize-handle, .jetty-resize, .jetty-pinned-resize')) return null;
+	const styles = [getComputedStyle(list), getComputedStyle(list, '::after')];
+	const line = rgba(styles[0]!.getPropertyValue('--focus-line')).slice(0, 3).join();
+	const inset = (s: CSSStyleDeclaration) => /(.+?) 0px 0px 0px 2px inset/.exec(s.boxShadow)?.[1];
+	const ring = styles.map((s) => (s.outlineStyle !== 'none' && s.outlineWidth === '2px' ? s.outlineColor : inset(s))).find(Boolean);
+	if (!ring) return `${name} has no ring`;
+	const colour = rgba(ring);
+	if (colour.slice(0, 3).join() !== line) return `${name} has a ring of another colour`;
+	const typed = el.matches('input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), textarea');
+	const outside = parseFloat(styles[0]!.outlineOffset) > 0;
+	const clear = ratio(colour, behind(outside ? list.parentElement : list));
+	if (clear < 3) return `${name} has a faint ring ${clear.toFixed(1)}`;
+	const tinted = styles.some((s) => s.backgroundImage.includes('gradient') || !['rgba(0, 0, 0, 0)', 'transparent'].includes(s.backgroundColor));
+	if (typed ? styles[0]!.backgroundImage !== 'none' : !outside && !tinted) return `${name} ${typed ? 'is tinted, though typed in' : 'has no tint'}`;
+	return null;
+}
+
 const NOTE = `---
 status: draft
 tags: [torts, exam]
@@ -210,6 +239,73 @@ export async function runLooks(app: App): Promise<void> {
 			jetty.close(true);
 		}
 		await app.setConfig('verticalTabs', false);
+	}
+	// Where the keyboard is: everything it can be on, on each screen, in both styles; pictures of the main kinds.
+	const key = () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F13' }));
+	const reach = '.workspace-tab-header, button, a[href], input:not([type="file"]), select, textarea, [tabindex]';
+	const tour = async (look: string, roots: string, pictures: [string, string][] = []) => {
+		for (const root of document.querySelectorAll(roots)) for (const el of root.querySelectorAll<HTMLElement>(reach)) {
+			if (!el.isConnected || !shows(el) || el.matches('[disabled], .cm-content, .cm-scroller, .modal, .jetty, .workspace-leaf, [aria-hidden="true"]')) continue;
+			el.focus({ preventScroll: true });
+			key();
+			if (document.activeElement !== el) continue;
+			const wrong = keyboardMark();
+			if (wrong) problems.push({ name: `${look}: keyboard`, ok: false, detail: wrong });
+		}
+		for (const [name, selector] of pictures) {
+			const el = [...document.querySelectorAll<HTMLElement>(selector)].find(shows);
+			if (!el) { problems.push({ name: `${look}: keyboard`, ok: false, detail: `no ${name} to show` }); continue; }
+			el.focus();
+			key();
+			await shot(`look-${look}-${name}`);
+			// Drawn again meanwhile, its new self must have the keyboard.
+			const now = document.activeElement;
+			if (now !== el && (el.isConnected || now?.className !== el.className || now.getAttribute('aria-label') !== el.getAttribute('aria-label'))) problems.push({ name: `${look}: keyboard`, ok: false, detail: `${name} lost the keyboard to ${called(document.activeElement ?? document.body)}${el.isConnected ? '' : ', drawn again'}` });
+		}
+	};
+	for (const style of ['focus', 'air'] as const) for (const mode of ['light', 'dark'] as const) {
+		const look = `keys-${style}-${mode}`;
+		await app.setConfig('style', style);
+		await app.setConfig('jettyVerticalTabs', style === 'focus');
+		await app.setConfig(mode === 'dark' ? 'darkPalette' : 'lightPalette', `${style}-${mode}`);
+		await app.setConfig('theme', mode);
+		await tour(look, '.workspace-split.mod-root, .status-bar, .jetty-handle', [
+			['tab', '.workspace-tab-header.is-active'], ['find', '.note-find-input'], ['value', '.metadata-property-value'], ['cta', '.pomo-fc-view-root button.mod-cta'], ['button', '.pomo-fc-view-root button:not(.mod-cta, .clickable-icon)'], ['status', '.status-bar-item[tabindex]'],
+		]);
+		jetty.open({ plank: 'core:trove' });
+		await sleep(300);
+		await tour(look, '.jetty', [['jetty-field', '.jetty-input'], ['plank-tab', '.jetty-tab:not(.is-active)'], ['plank-row', '.jetty-plank .jetty-item:not(.jetty-chip)']]);
+		jetty.open({ query: 'note' });
+		await until(() => !!document.querySelector('.jetty-option.is-selected'), 2000);
+		document.querySelector<HTMLElement>('.jetty-input')!.focus();
+		await shot(`look-${look}-jetty-row`);
+		jetty.close(true);
+		app.setting.open();
+		app.setting.openTabById('appearance');
+		await sleep(150);
+		await tour(look, '.modal.mod-settings', [['page', '.vertical-tab-nav-item:not(.is-active)'], ['select', '.modal.mod-settings select, .modal.mod-settings .select-button'], ['switch', '.checkbox-container'], ['field', '.modal.mod-settings input[type="text"], .modal.mod-settings input[type="search"]']]);
+		app.setting.close();
+	}
+	// The plugins' own pages: the planner, and tasks as a list and a board.
+	workspace.setActiveLeaf(first, { focus: false });
+	await app.plugins.enablePlugin('daily-planner');
+	await app.vault.create('Tasks.md', '- [ ] Read Donoghue v Stevenson #torts\n- [ ] Moot submissions ⏫\n- [/] Tutorial problem\n');
+	for (const style of ['focus', 'air'] as const) {
+		await app.setConfig('style', style);
+		await app.setConfig('theme', 'light');
+		await app.setConfig('lightPalette', `${style}-light`);
+		app.commands.executeCommandById('daily-planner:open-planner');
+		await until(() => !!document.querySelector('.dp-view .dp-input'), 4000);
+		await sleep(300);
+		await tour(`keys-${style}-planner`, '.dp-view', [['input', '.dp-view .dp-input'], ['day', '.dp-mini-cal-day.is-selected'], ['button', '.dp-view button:not(.clickable-icon)']]);
+		app.commands.executeCommandById('tasks:open-tab');
+		const tasks = () => workspace.getLeavesOfType('tasks-view')[0]?.view.containerEl;
+		await until(() => (tasks()?.querySelectorAll('tr[data-row]').length ?? 0) >= 3, 4000);
+		await tour(`keys-${style}-tasks`, '.database-view', [['cell', '.database-view td[data-col]:nth-child(2)'], ['first-cell', '.database-view td[data-col]:first-child']]);
+		tasks()?.querySelector<HTMLElement>('[data-focus-key="view-1"]')?.click();
+		await until(() => !!tasks()?.querySelector('.database-board'), 3000);
+		await tour(`keys-${style}-board`, '.database-view', [['card', '.database-card']]);
+		tasks()?.querySelector<HTMLElement>('[data-focus-key="view-0"]')?.click();
 	}
 	app.host.app.smokeReport?.({ ok: problems.length === 0, checks: problems, notices: [] });
 }

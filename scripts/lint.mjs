@@ -72,7 +72,7 @@ for (const file of files) {
 
 		if (isAuditScript) continue;
 
-		if (/\bdebugger\b/.test(line)) {
+		if (/(?<!\.)\bdebugger\b/.test(line)) {
 			problems.push(`${at} unexpected debugger statement`);
 		}
 		if (!isTestOrTool && /\.(?:innerHTML|outerHTML)\s*[+]?=|\binsertAdjacentHTML\s*\(|\bdocument\.write\s*\(/.test(line)) {

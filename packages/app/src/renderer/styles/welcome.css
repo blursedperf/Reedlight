@@ -24,8 +24,6 @@
 .welcome-status { min-height: 1.2em; color: var(--text-muted); font-size: var(--text-sm); }
 .welcome-recent-item:first-child { border-top: none; }
 .welcome-recent-item:hover { background: var(--rs-hover); }
-.welcome-recent-item:has(.welcome-recent-text:focus-visible) { background: var(--rs-selected); box-shadow: var(--rs-selected-ring); }
-.welcome-recent-text:focus-visible { outline: none; }
 .welcome-recent-name { font-family: var(--font-chrome); color: var(--rs-blue-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .welcome-recent-path { font-size: var(--text-xs); color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fatal-error { padding: var(--space-8); user-select: text; }
