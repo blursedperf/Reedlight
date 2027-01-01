@@ -22,7 +22,7 @@ body.is-resizing * { pointer-events: none; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--rs-border-strong) 36%, transparent); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
 ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--rs-border-strong) 72%, transparent); }
-::-webkit-scrollbar-thumb:active { background-color: var(--rs-blue); }
+::-webkit-scrollbar-thumb:active { background-color: var(--rs-accent); }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
 
 .svg-icon { width: var(--icon-size, var(--icon-lg)); height: var(--icon-size, var(--icon-lg)); stroke-width: var(--icon-stroke); flex-shrink: 0; }
@@ -116,7 +116,7 @@ input[type="text"], input[type="search"], input[type="number"], input[type="pass
 :where(input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="date"], input[type="time"], input:not([type]), textarea) { box-shadow: var(--rs-shadow-sunken); }
 textarea { height: auto; padding: var(--space-2); resize: vertical; min-height: 60px; font-family: var(--font-monospace); line-height: 1.5; }
 /* Radio buttons in the accent colour (the system's blue otherwise), whatever the palette. */
-input[type="radio"] { accent-color: var(--rs-blue); }
+input[type="radio"] { accent-color: var(--rs-accent); }
 /* Checkboxes drawn here, from the accent: the system's own takes the accent only once ticked, and flashes its own
    blue while being pressed or unticked. Sizes set elsewhere (13px in tables, larger for touch) still apply. */
 :where(input[type="checkbox"]) { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; }
@@ -127,8 +127,8 @@ input[type="checkbox"] {
 	background: var(--background-primary); color: var(--rs-on-accent);
 	cursor: var(--cursor); vertical-align: middle;
 }
-input[type="checkbox"]:hover { border-color: var(--rs-blue-fill, var(--rs-blue)); }
-input[type="checkbox"]:checked { border-color: var(--rs-blue-fill, var(--rs-blue)); background: var(--rs-blue-fill, var(--rs-blue)); }
+input[type="checkbox"]:hover { border-color: var(--rs-accent-fill, var(--rs-accent)); }
+input[type="checkbox"]:checked { border-color: var(--rs-accent-fill, var(--rs-accent)); background: var(--rs-accent-fill, var(--rs-accent)); }
 input[type="checkbox"]:checked::before {
 	/* The tick: two sides of a small box, turned. */
 	content: ''; box-sizing: border-box; width: 34%; height: 62%; margin-top: -12%;
@@ -176,7 +176,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 }
 .clickable-icon .svg-icon { width: var(--icon-md); height: var(--icon-md); }
 .clickable-icon:hover { background: var(--rs-chrome-hover); color: var(--text-normal); }
-.clickable-icon.is-active { color: var(--rs-blue-text); background: rgba(var(--rs-blue-rgb), 0.16); }
+.clickable-icon.is-active { color: var(--rs-accent-text); background: rgba(var(--rs-accent-rgb), 0.16); }
 .clickable-icon.is-disabled { opacity: 0.4; pointer-events: none; }
 /* Controls ease between colours on hover, as tabs do. A row the keyboard moves to lights at once (see the
    is-selected rules), so stepping with ↑/↓ never lags; the row it leaves fades. */

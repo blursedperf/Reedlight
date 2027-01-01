@@ -141,15 +141,15 @@ class FilesTab extends SettingTab {
 
 function paletteColor(palette: Palette | null, token: string): string | undefined {
 	if (!palette) return undefined;
-	return palette.vars[`rs-${token}`];
+	return palette.vars[token];
 }
 
 /** A row of colour chips showing a palette. */
 function swatch(parent: HTMLElement, palette: Palette | null) {
 	const row = parent.createDiv({ cls: 'palette-swatch' });
 	if (!palette) return;
-	for (const k of ['bg', 'base2', 'fg', 'blue', 'magenta', 'violet', 'orange', 'green', 'teal', 'red', 'yellow']) {
-		const chip = row.createSpan({ cls: 'palette-chip', attr: { title: `--rs-${k}` } });
+	for (const k of ['rs-bg', 'rs-base2', 'rs-fg', 'rs-accent', 'rs-magenta', 'rs-violet', 'rs-orange', 'rs-green', 'rs-teal', 'rs-red', 'rs-yellow']) {
+		const chip = row.createSpan({ cls: 'palette-chip', attr: { title: `--${k}` } });
 		chip.setCssStyles({ background: paletteColor(palette, k) ?? 'transparent' });
 	}
 }
@@ -216,7 +216,7 @@ class AppearanceTab extends SettingTab {
 		}
 		const accent = new Setting(el).setName('Accent colour')
 			.setDesc(c.accentColor ? `Custom: ${c.accentColor}. Links, the active tab, selections and buttons use it.` : 'The palette\'s own. Pick a colour to use your own everywhere the accent shows.')
-			.addColorPicker((p) => p.setValue(c.accentColor || (paletteColor(css.getPalette(String(css.isDark() ? c.darkPalette : c.lightPalette)), 'blue') ?? '#0097a0'))
+			.addColorPicker((p) => p.setValue(c.accentColor || (paletteColor(css.getPalette(String(css.isDark() ? c.darkPalette : c.lightPalette)), 'rs-accent') ?? '#0097a0'))
 				.onChange((v) => set('accentColor', v)));
 		if (c.accentColor) accent.addExtraButton((b) => b.setIcon('rotate-ccw').setTooltip('Use the palette\'s accent').onClick(() => set('accentColor', '', true)));
 		new Setting(el).setName('Coloured headings')

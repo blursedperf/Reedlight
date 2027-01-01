@@ -18,12 +18,12 @@ export const CONTRAST_PAIRS: [string, string, number, string][] = [
 	['rs-text-faint', 'rs-chrome', 5, 'unfocused tabs, prompt instructions'],
 	['rs-text-faint', 'rs-bg', 5.5, 'placeholders, counts'],
 	['rs-text-faint', 'rs-bg-alt', 5.5, 'suggestion notes, command prefixes'],
-	['rs-blue-text', 'rs-bg', 5.5, 'active tab, links'],
-	['rs-blue-text', 'rs-bg-alt', 5.5, 'folders, selected rows'],
-	['rs-blue-text', 'rs-base0', 5.5, 'prompt label, key hints'],
-	['rs-blue-text', 'rs-chrome', 5, "the iPhone's Jetty button, key hints in the top bar"],
-	['rs-blue-text', 'rs-base1', 5, 'the ring and the words of a button with the keyboard'],
-	['rs-blue-text', 'rs-base2', 4.5, 'the same, pressed or pointed at'],
+	['rs-accent-text', 'rs-bg', 5.5, 'active tab, links'],
+	['rs-accent-text', 'rs-bg-alt', 5.5, 'folders, selected rows'],
+	['rs-accent-text', 'rs-base0', 5.5, 'prompt label, key hints'],
+	['rs-accent-text', 'rs-chrome', 5, "the iPhone's Jetty button, key hints in the top bar"],
+	['rs-accent-text', 'rs-base1', 5, 'the ring and the words of a button with the keyboard'],
+	['rs-accent-text', 'rs-base2', 4.5, 'the same, pressed or pointed at'],
 	['rs-magenta-text', 'rs-bg-alt', 4.5, 'trove title'],
 	['rs-magenta-text', 'rs-base0', 4.5, 'settings group titles'],
 	['rs-magenta-text', 'rs-base1', 4.5, 'property keys'],
@@ -39,7 +39,7 @@ export const CONTRAST_PAIRS: [string, string, number, string][] = [
 	['rs-green-text', 'rs-bg', 4.5, 'italic'],
 	['rs-violet-text', 'rs-bg', 4.5, 'footnotes'],
 	['rs-modeline-badge-fg', 'rs-modeline-badge-bg', 4.5, 'modeline badge'],
-	['rs-on-accent', 'rs-blue-fill', 4.5, 'primary buttons'],
+	['rs-on-accent', 'rs-accent-fill', 4.5, 'primary buttons'],
 ];
 
 type RGB = [number, number, number];
@@ -159,6 +159,6 @@ export function surfaceVars(vars: Record<string, string>): Record<string, string
 export function finishPalette(vars: Record<string, string>): Record<string, string> {
 	const v = { ...vars, ...surfaceVars(vars) };
 	// Every palette has a fill for primary buttons and chosen chips: its accent, unless it brings one of its own.
-	if (!v['rs-blue-fill'] && v['rs-blue']) v['rs-blue-fill'] = v['rs-blue'];
+	if (!v['rs-accent-fill'] && v['rs-accent']) v['rs-accent-fill'] = v['rs-accent'];
 	return { ...v, ...contrastFixes(v) };
 }

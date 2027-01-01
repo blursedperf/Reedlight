@@ -6,10 +6,10 @@
 /* The scrollbar's room is kept even before the note is long enough to scroll, so the text never moves sideways when
    it gets there (Ragstone's scrollbars take space, unlike the system's overlay ones). */
 .markdown-source-view .cm-scroller { font-family: inherit; line-height: var(--line-height-normal); padding: var(--space-4) 0 40vh; overflow: auto; scrollbar-gutter: stable; }
-.markdown-source-view .cm-content { padding: 0 var(--space-6); caret-color: var(--rs-blue); user-select: text; }
+.markdown-source-view .cm-content { padding: 0 var(--space-6); caret-color: var(--rs-accent); user-select: text; }
 .is-readable-line-width .markdown-source-view .cm-content { max-width: calc(var(--file-line-width) + 2 * var(--space-6)); margin: 0 auto; width: 100%; }
 .markdown-source-view .cm-line { padding: 0; }
-.cm-editor .cm-cursor { border-left: 2px solid var(--rs-blue); }
+.cm-editor .cm-cursor { border-left: 2px solid var(--rs-accent); }
 /* One selection: the one CodeMirror draws. The browser's own (::selection) is painted over it otherwise, and the two
    see-through layers read as a double highlight. Widgets outside the lines (table cells) keep the browser's. */
 .cm-editor .cm-selectionBackground, .cm-editor.cm-focused .cm-selectionBackground { background: var(--rs-text-selection) !important; }
@@ -45,7 +45,7 @@ body.heading-rules .cm-line.cm-lp-h2 { border-bottom: 1px solid var(--rs-hairlin
 .cm-header-5.cm-strong, .cm-header-5.cm-em { color: var(--h5-color); }
 .cm-header-6.cm-strong, .cm-header-6.cm-em { color: var(--h6-color); }
 .cm-strikethrough { text-decoration: line-through; color: var(--text-muted); }
-.cm-link, .cm-wikilink { color: var(--rs-blue-text); text-decoration: underline; text-decoration-color: rgba(var(--rs-blue-rgb), 0.4); text-underline-offset: 2px; text-decoration-skip-ink: all; }
+.cm-link, .cm-wikilink { color: var(--rs-accent-text); text-decoration: underline; text-decoration-color: rgba(var(--rs-accent-rgb), 0.4); text-underline-offset: 2px; text-decoration-skip-ink: all; }
 .cm-url { color: var(--text-faint); text-decoration: underline; text-decoration-color: var(--rs-border-subtle); }
 .cm-inline-code { font-family: var(--font-monospace); font-size: 0.9em; color: var(--rs-teal-text); background: var(--rs-base1); border: var(--border-width) solid var(--rs-hairline); border-radius: var(--radius-s); padding: 1px 2px; }
 .cm-quote { color: var(--text-muted); font-style: italic; }
@@ -55,7 +55,7 @@ body.heading-rules .cm-line.cm-lp-h2 { border-bottom: 1px solid var(--rs-hairlin
 .cm-keyword { color: var(--rs-violet-text); }
 .cm-string { color: var(--rs-green-text); }
 .cm-number, .cm-atom { color: var(--rs-orange-text); }
-.cm-type, .cm-property { color: var(--rs-blue-text); }
+.cm-type, .cm-property { color: var(--rs-accent-text); }
 .cm-footnote-ref { color: var(--rs-violet-text); font-size: 0.85em; vertical-align: 0.15em; }
 .cm-lp-footnote { color: var(--rs-violet-text); font-size: 0.72em; line-height: 0; vertical-align: super; padding: 0 1px; cursor: text; font-variant-numeric: tabular-nums; }
 .cm-footnote-def { color: var(--rs-violet-text); font-weight: var(--font-semibold); }

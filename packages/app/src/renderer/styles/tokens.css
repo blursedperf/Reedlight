@@ -127,13 +127,13 @@ body.theme-dark {
 	--rs-bg: #151817; --rs-bg-alt: #19211e; --rs-base0: #101312; --rs-base1: #222826; --rs-base2: #2c3330;
 	--rs-base3: #39413d; --rs-base4: #767c74; --rs-base5: #979c93; --rs-fg: #f1f2ec;
 	--rs-red: #f0a094; --rs-orange: #e8ae82; --rs-green: #afd397; --rs-teal: #99d5cd; --rs-yellow: #e8cc7a;
-	--rs-blue: #86ccb3; --rs-magenta: #e6adc7; --rs-violet: #c6b7ee; --rs-cyan: #9acde1;
-	--rs-blue-rgb: 134, 204, 179; --rs-red-rgb: 240, 160, 148; --rs-orange-rgb: 232, 174, 130; --rs-yellow-rgb: 232, 204, 122;
+	--rs-accent: #86ccb3; --rs-magenta: #e6adc7; --rs-violet: #c6b7ee; --rs-cyan: #9acde1;
+	--rs-accent-rgb: 134, 204, 179; --rs-red-rgb: 240, 160, 148; --rs-orange-rgb: 232, 174, 130; --rs-yellow-rgb: 232, 204, 122;
 	--rs-green-rgb: 175, 211, 151; --rs-cyan-rgb: 154, 205, 225; --rs-violet-rgb: 198, 183, 238; --rs-magenta-rgb: 230, 173, 199;
-	--rs-blue-text: #98d8c0; --rs-magenta-text: #e6adc7; --rs-violet-text: #c6b7ee; --rs-orange-text: #e8ae82;
+	--rs-accent-text: #98d8c0; --rs-magenta-text: #e6adc7; --rs-violet-text: #c6b7ee; --rs-orange-text: #e8ae82;
 	--rs-green-text: #afd397; --rs-teal-text: #d8e4d9; --rs-red-text: #f0a094; --rs-yellow-text: #e8cc7a; --rs-cyan-text: #9acde1;
-	--rs-blue-fill: #86ccb3;
-	--rs-modeline-bg: #252c29; --rs-modeline-fg: #f1f2ec; --rs-modeline-bar: var(--rs-blue); --rs-modeline-badge-bg: var(--rs-blue-fill); --rs-modeline-badge-fg: #151817;
+	--rs-accent-fill: #86ccb3;
+	--rs-modeline-bg: #252c29; --rs-modeline-fg: #f1f2ec; --rs-modeline-bar: var(--rs-accent); --rs-modeline-badge-bg: var(--rs-accent-fill); --rs-modeline-badge-fg: #151817;
 	--rs-text-muted: #d2d5cd; --rs-text-faint: #b2b6ad; --rs-hairline: #454846; --rs-border-subtle: #646664;
 	--rs-chrome: #252c29; --rs-line: #646664;
 	--rs-border-strong: #b2b6ad; --rs-comment: #b2b6ad; --rs-on-accent: #151817; --rs-highlight-bg: #665a22;
@@ -153,13 +153,13 @@ body.theme-light {
 	--rs-bg: #fdfcfa; --rs-bg-alt: #f2f5eb; --rs-base0: #e9eee0; --rs-base1: #e3e9d8; --rs-base2: #d9e0ca;
 	--rs-base3: #c6cfb5; --rs-base4: #868a7f; --rs-base5: #4b4f48; --rs-fg: #141614;
 	--rs-red: #96281d; --rs-orange: #80431a; --rs-green: #2f5a25; --rs-teal: #1a5c58; --rs-yellow: #664806;
-	--rs-blue: #2a6b57; --rs-magenta: #742f50; --rs-violet: #523d85; --rs-cyan: #1b566b;
-	--rs-blue-rgb: 42, 107, 87; --rs-red-rgb: 150, 40, 29; --rs-orange-rgb: 128, 67, 26; --rs-yellow-rgb: 102, 72, 6;
+	--rs-accent: #2a6b57; --rs-magenta: #742f50; --rs-violet: #523d85; --rs-cyan: #1b566b;
+	--rs-accent-rgb: 42, 107, 87; --rs-red-rgb: 150, 40, 29; --rs-orange-rgb: 128, 67, 26; --rs-yellow-rgb: 102, 72, 6;
 	--rs-green-rgb: 47, 90, 37; --rs-cyan-rgb: 27, 86, 107; --rs-violet-rgb: 82, 61, 133; --rs-magenta-rgb: 116, 47, 80;
-	--rs-blue-text: #1d5746; --rs-magenta-text: #742f50; --rs-violet-text: #523d85; --rs-orange-text: #80431a;
+	--rs-accent-text: #1d5746; --rs-magenta-text: #742f50; --rs-violet-text: #523d85; --rs-orange-text: #80431a;
 	--rs-green-text: #2f5a25; --rs-teal-text: #2b3a2f; --rs-red-text: #96281d; --rs-yellow-text: #664806; --rs-cyan-text: #1b566b;
-	--rs-blue-fill: #2a6b57;
-	--rs-modeline-bg: #dfe7d3; --rs-modeline-fg: #141614; --rs-modeline-bar: var(--rs-blue); --rs-modeline-badge-bg: var(--rs-blue-fill); --rs-modeline-badge-fg: #ffffff;
+	--rs-accent-fill: #2a6b57;
+	--rs-modeline-bg: #dfe7d3; --rs-modeline-fg: #141614; --rs-modeline-bar: var(--rs-accent); --rs-modeline-badge-bg: var(--rs-accent-fill); --rs-modeline-badge-fg: #ffffff;
 	--rs-text-muted: #333731; --rs-text-faint: #4b4f48; --rs-hairline: #b9b9b7; --rs-border-subtle: #929290;
 	--rs-chrome: #dfe7d3; --rs-line: #929290;
 	--rs-border-strong: #4b4f48; --rs-comment: #4b4f48; --rs-on-accent: #ffffff; --rs-highlight-bg: #f6dd86;
@@ -184,19 +184,19 @@ body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pin
 	--background-primary-alt: var(--rs-bg-alt);
 	--background-secondary: var(--rs-bg-alt);
 	--background-secondary-alt: var(--rs-base0);
-	--background-modifier-hover: rgba(var(--rs-blue-rgb), 0.12);
+	--background-modifier-hover: rgba(var(--rs-accent-rgb), 0.12);
 	/* Highlights, one of each kind everywhere: pointing at a row or tab (a grey tint, no edge), and the chosen one (the
 	   keyboard's row, the open tab, the selected item: a stronger tint with an accent hairline). Where you already
 	   are (the open note in a list) is not highlighted; its icon is the accent colour. */
 	--rs-hover: color-mix(in srgb, var(--rs-fg) 8%, transparent);
 	/* Pointing at something that sits on the chrome (a tab, a bottom-bar item, a settings page): a step toward the text. */
 	--rs-chrome-hover: color-mix(in srgb, var(--rs-chrome) 86%, var(--rs-fg));
-	--rs-selected: linear-gradient(90deg, rgba(var(--rs-blue-rgb), 0.2), rgba(var(--rs-blue-rgb), 0.11));
-	--rs-selected-ring: inset 0 0 0 var(--border-width) rgba(var(--rs-blue-rgb), 0.32);
-	--background-modifier-active-hover: rgba(var(--rs-blue-rgb), 0.18);
+	--rs-selected: linear-gradient(90deg, rgba(var(--rs-accent-rgb), 0.2), rgba(var(--rs-accent-rgb), 0.11));
+	--rs-selected-ring: inset 0 0 0 var(--border-width) rgba(var(--rs-accent-rgb), 0.32);
+	--background-modifier-active-hover: rgba(var(--rs-accent-rgb), 0.18);
 	--background-modifier-border: var(--rs-border-subtle);
 	--background-modifier-border-hover: var(--rs-border-strong);
-	--background-modifier-border-focus: var(--rs-blue-text);
+	--background-modifier-border-focus: var(--rs-accent-text);
 	/* Text fields: set a little into the surface, a step from the chrome-filled buttons beside them. */
 	--rs-field: color-mix(in srgb, var(--rs-chrome) var(--control-tint), var(--rs-bg));
 	/* Buttons and drop-downs: the page's colour in Focus, a tint of the chrome in Air. */
@@ -211,9 +211,9 @@ body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pin
 	--text-muted: var(--rs-text-muted);
 	--text-faint: var(--rs-text-faint);
 	--text-on-accent: var(--rs-on-accent);
-	--text-accent: var(--rs-blue-text);
+	--text-accent: var(--rs-accent-text);
 	/* Hover: the accent, a little deeper (it was cyan, which no accent suits). */
-	--text-accent-hover: color-mix(in srgb, var(--rs-blue-text) 82%, var(--rs-fg));
+	--text-accent-hover: color-mix(in srgb, var(--rs-accent-text) 82%, var(--rs-fg));
 	--text-error: var(--rs-red-text);
 	--text-warning: var(--rs-orange-text);
 	--text-success: var(--rs-green-text);
@@ -224,37 +224,37 @@ body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pin
 	/* One level of a list, in reading view and live preview alike. */
 	--list-indent: 1.6em;
 	--text-highlight-bg: var(--rs-highlight-bg);
-	--interactive-accent: var(--rs-blue-fill, var(--rs-blue));
+	--interactive-accent: var(--rs-accent-fill, var(--rs-accent));
 	--interactive-accent-hover: color-mix(in srgb, var(--interactive-accent) 85%, black);
 	--code-background: var(--rs-base1);
 	--shadow-s: var(--rs-shadow-sm);
 	--shadow-l: var(--rs-shadow);
 	--color-red-rgb: var(--rs-red-rgb); --color-orange-rgb: var(--rs-orange-rgb); --color-yellow-rgb: var(--rs-yellow-rgb);
-	--color-green-rgb: var(--rs-green-rgb); --color-cyan-rgb: var(--rs-cyan-rgb); --color-blue-rgb: var(--rs-blue-rgb);
+	--color-green-rgb: var(--rs-green-rgb); --color-cyan-rgb: var(--rs-cyan-rgb); --color-blue-rgb: var(--rs-accent-rgb);
 	--color-purple-rgb: var(--rs-violet-rgb); --color-pink-rgb: var(--rs-magenta-rgb);
 	--color-red: var(--rs-red); --color-orange: var(--rs-orange); --color-yellow: var(--rs-yellow);
-	--color-green: var(--rs-green); --color-cyan: var(--rs-cyan); --color-blue: var(--rs-blue);
+	--color-green: var(--rs-green); --color-cyan: var(--rs-cyan); --color-blue: var(--rs-accent);
 	--color-purple: var(--rs-violet); --color-pink: var(--rs-magenta);
-	--h1-color: var(--rs-blue-text);
+	--h1-color: var(--rs-accent-text);
 	--h2-color: var(--rs-magenta-text);
 	--h3-color: var(--rs-violet-text);
 	--h4-color: var(--rs-orange-text);
 	--h5-color: var(--rs-green-text);
 	--h6-color: var(--rs-teal-text);
 }
-/* Accent and red tints, by what they are for. Plugins use these, never rgba(var(--rs-blue-rgb), …) of their own
+/* Accent and red tints, by what they are for. Plugins use these, never rgba(var(--rs-accent-rgb), …) of their own
    (scripts/css-lint.mjs). Worked out again on each surface with colours of its own (the Jetty, dialogs, popups):
    a tint mixed on body would keep the page's accent there. */
 body.has-bars :is(.jetty-handle, .workspace-tab-header-container, .workspace-leaf-spine, .status-bar, .compact-jetty-button, .workspace-tab-header.is-active),
 body.has-surface-bars :is(.jetty-head, .jetty-tabs, .jetty-pinned-head, .jetty-sidebar-rail, .settings-titlebar, .mod-settings > .modal-close-button, .vertical-tab-sidebar, .jetty-tabs:not(.is-searching) > .jetty-tab.is-active, .jetty-pinned-tab.is-active),
 body.theme-dark, body.theme-light,
 .jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip {
-	--rs-blue-wash: rgba(var(--rs-blue-rgb), 0.12);        /* a chosen chip, a time block, the current day */
-	--rs-blue-wash-strong: rgba(var(--rs-blue-rgb), 0.2);  /* the same, pointed at or pressed */
-	--rs-blue-line: rgba(var(--rs-blue-rgb), 0.35);        /* the edge of something chosen */
-	--rs-blue-line-strong: rgba(var(--rs-blue-rgb), 0.55); /* the edge of a drop target */
+	--rs-accent-wash: rgba(var(--rs-accent-rgb), 0.12);        /* a chosen chip, a time block, the current day */
+	--rs-accent-wash-strong: rgba(var(--rs-accent-rgb), 0.2);  /* the same, pointed at or pressed */
+	--rs-accent-line: rgba(var(--rs-accent-rgb), 0.35);        /* the edge of something chosen */
+	--rs-accent-line-strong: rgba(var(--rs-accent-rgb), 0.55); /* the edge of a drop target */
 	/* What has the keyboard (keyboard.css, which alone draws it): the accent as text, which reads on every surface. */
-	--focus-line: var(--rs-blue-text);
+	--focus-line: var(--rs-accent-text);
 	--focus-wash: color-mix(in srgb, var(--focus-line) 16%, transparent);
 	--focus-ring: 2px solid var(--focus-line);
 	--rs-red-wash: rgba(var(--rs-red-rgb), 0.18);          /* behind an error */

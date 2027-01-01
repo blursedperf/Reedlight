@@ -51,7 +51,7 @@ Text on them: muted text 7:1 on the note and popups and 6:1 on the chrome; faint
 (`--focus-line`) and a tint (`--focus-wash`) on what the arrows, Enter and Space act on; the ring without the tint on a field,
 where typing goes. While a field has the keyboard, the row Enter takes has both. A ring means nothing else: what is chosen or
 open has a hairline or a bar. No other stylesheet draws one (`scripts/css-lint.mjs`), and `npm run looks` puts the keyboard on
-everything and checks it. `--focus-line` is `--rs-blue-text`, which `CONTRAST_PAIRS` holds to 5:1 on the page, popups, chrome and buttons.
+everything and checks it. `--focus-line` is `--rs-accent-text`, which `CONTRAST_PAIRS` holds to 5:1 on the page, popups, chrome and buttons.
 
 In both, pointing is a grey tint (`--rs-hover`); with the mouse on another row the keyboard's keeps its ring without the tint
 (`keyboard-lead.ts`). Air keeps its outlines with the High Contrast palettes. **A palette's bars** (`Palette.bars`,
@@ -60,10 +60,10 @@ Focus Light and Dark) set every token again on the bars, and the page's own on t
 edge: run it after changing a palette or a control. `BARS` and `SURFACE_BARS` in `themes/manager.ts` list them, and a unit test keeps `tokens.css` in step.
 
 **Plugins' colours are `--rs-*` tokens only** (`npm run lint:css` fails otherwise): text `--rs-fg`, `--rs-text-muted`,
-`--rs-text-faint`, `--rs-blue-text`, `--rs-red-text`…; surfaces `--rs-bg`, `--rs-bg-alt`, `--rs-chrome`, `--rs-field`;
-lines `--rs-line`, `--rs-hairline`, `--rs-border-subtle`; fills `--rs-blue-fill` with `--rs-on-accent`; highlights
-`--rs-hover`, `--rs-selected`. Tints of the accent are named for what they do: `--rs-blue-wash` (a chosen chip, a time
-block), `--rs-blue-wash-strong` (the same pointed at), `--rs-blue-line` (its edge), `--rs-blue-line-strong` (the edge of
+`--rs-text-faint`, `--rs-accent-text`, `--rs-red-text`…; surfaces `--rs-bg`, `--rs-bg-alt`, `--rs-chrome`, `--rs-field`;
+lines `--rs-line`, `--rs-hairline`, `--rs-border-subtle`; fills `--rs-accent-fill` with `--rs-on-accent`; highlights
+`--rs-hover`, `--rs-selected`. Tints of the accent are named for what they do: `--rs-accent-wash` (a chosen chip, a time
+block), `--rs-accent-wash-strong` (the same pointed at), `--rs-accent-line` (its edge), `--rs-accent-line-strong` (the edge of
 a drop target); `--rs-red-wash` and `--rs-green-wash` sit behind errors and additions. No
 Obsidian colour aliases, colour literals or `rgba(var(--rs-…-rgb), …)` of a plugin's own; the printed page of the page
 previews is exempt.

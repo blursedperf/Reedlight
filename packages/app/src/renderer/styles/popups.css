@@ -25,7 +25,7 @@
 	outline: none;
 }
 .modal-close-button { position: absolute; top: var(--space-2); right: var(--space-2); }
-.modal-title { margin-bottom: var(--space-4); padding-right: var(--space-8); font-family: var(--font-chrome); font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--rs-blue-text); }
+.modal-title { margin-bottom: var(--space-4); padding-right: var(--space-8); font-family: var(--font-chrome); font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--rs-accent-text); }
 .modal-title:empty { display: none; }
 .modal-content { overflow: auto; font-size: var(--text-md); }
 /* Room for the focus ring (2px) of a field that fills the width: the content scrolls, so it would cut the ring off at
@@ -37,7 +37,7 @@
 .prompt-input-container { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-3); background: var(--rs-base0); border-bottom: var(--border-width) solid var(--rs-border-subtle); }
 .prompt-input-container::before {
 	content: "M-x"; flex-shrink: 0; padding: 2px 6px; border-radius: var(--radius-s);
-	font-family: var(--font-monospace); font-weight: var(--font-bold); font-size: var(--text-md); color: var(--rs-blue-text); background: rgba(var(--rs-blue-rgb), 0.14);
+	font-family: var(--font-monospace); font-weight: var(--font-bold); font-size: var(--text-md); color: var(--rs-accent-text); background: rgba(var(--rs-accent-rgb), 0.14);
 }
 input.prompt-input { flex: 1; height: var(--header-band); padding: 0 var(--space-2); font-family: var(--font-chrome); font-size: var(--text-lg); border: none; background: transparent; box-shadow: none; }
 .prompt-results { max-height: 55vh; overflow-y: auto; padding: var(--space-1); }
@@ -68,7 +68,7 @@ input.prompt-input { flex: 1; height: var(--header-band); padding: 0 var(--space
 .suggestion-item.mod-complex { flex-direction: row; align-items: center; gap: var(--space-2); }
 .suggestion-content { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .suggestion-prefix { color: var(--text-faint); }
-.suggestion-item.is-selected .suggestion-prefix { color: var(--rs-blue-text); opacity: 0.9; }
+.suggestion-item.is-selected .suggestion-prefix { color: var(--rs-accent-text); opacity: 0.9; }
 .suggestion-note { flex-shrink: 0; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-faint); }
 .suggestion-item.is-selected .suggestion-note { color: var(--text-muted); }
 .suggestion-empty { padding: var(--space-3); font-size: var(--text-sm); color: var(--text-muted); }
@@ -127,13 +127,13 @@ input.prompt-input { flex: 1; height: var(--header-band); padding: 0 var(--space
 .menu-item.is-warning { color: var(--text-error); }
 .menu-item.is-warning:hover { background: var(--background-modifier-error) padding-box; color: var(--text-error); }
 .menu-item-icon { display: flex; width: var(--icon-md); color: var(--text-muted); }
-.menu-item:is(:hover, :focus, :focus-visible) .menu-item-icon { color: var(--rs-blue-text); }
+.menu-item:is(:hover, :focus, :focus-visible) .menu-item-icon { color: var(--rs-accent-text); }
 .menu-item.is-warning .menu-item-icon { color: inherit; }
 .menu-item-icon .svg-icon { width: var(--icon-md); height: var(--icon-md); }
 .menu.mod-select { min-width: 120px; max-height: min(360px, calc(100vh - var(--space-4))); }
 /* A drop-down's list (select-menu.ts): the chosen option ticked in the accent, a group's options under its name. */
 .menu.mod-select .menu-item.is-checked { font-weight: var(--font-medium); }
-.menu.mod-select .menu-item.is-checked .menu-item-icon { color: var(--rs-blue-text); }
+.menu.mod-select .menu-item.is-checked .menu-item-icon { color: var(--rs-accent-text); }
 .menu.mod-select .menu-item.mod-grouped { padding-left: var(--space-6); }
 .menu-separator { height: 1px; margin: var(--space-1) var(--space-2); background: var(--rs-border-subtle); }
 
@@ -167,7 +167,7 @@ input.prompt-input { flex: 1; height: var(--header-band); padding: 0 var(--space
 	user-select: text;
 }
 /* The accent: a short rounded bar inside the left edge (a thick left border would bend round the corners). */
-.notice::before { content: ''; position: absolute; left: 6px; top: 7px; bottom: 7px; width: 3px; border-radius: 2px; background: var(--rs-blue); }
+.notice::before { content: ''; position: absolute; left: 6px; top: 7px; bottom: 7px; width: 3px; border-radius: 2px; background: var(--rs-accent); }
 .notice.is-hiding { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
 	.notice { animation: notice-in 150ms cubic-bezier(0.16, 1, 0.3, 1); }

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * Old names stay gone (docs/names.md): fails on Reedlight, slab, Quire, Docketeer, Caselore, Obiterism, Fen, docket,
- * homebase, pond or stash in any tracked text file, except the lines allowed below, each with its reason.
+ * homebase, pond, stash or rs-blue (the accent, which is seldom blue) in any tracked text file, except the lines allowed below, each with its reason.
  *
  *   node scripts/names-lint.mjs
  */
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // (?<!i): setIsLabel, Obsidian's, is not a slab.
-const OLD = /reedlight|(?<!i)slab|--rl-|(?<![-\w])rl-[a-z]|\b(?:quire|docketeer|caselore|obiterism|fen|docket|homebases?|ponds?|stash(?:es)?)\b/i;
+const OLD = /reedlight|(?<!i)slab|--rl-|(?<![-\w])rl-[a-z]|rs-blue|\b(?:quire|docketeer|caselore|obiterism|fen|docket|homebases?|ponds?|stash(?:es)?)\b/i;
 
 /** Files that tell the names' history, read whole. */
 const HISTORY = new Set(['CHANGELOG.md', 'REFACTOR_PLAN.md', 'SPLIT_PLAN.md', 'docs/names.md', 'scripts/names-lint.mjs']);
@@ -24,6 +24,7 @@ const ALLOW = [
 	[/^\.github\/workflows\/release\.yml$/, /Coming from Reedlight\?/, 'the same notice, in a beta\'s release notes'],
 	[/^packages\/ios\/Ragstone\/Ragstone\.xcodeproj\/xcshareddata\/xcodecloud\/manifest\.json$/, /./, 'Xcode Cloud\'s manifest, written by Xcode: the owner regenerates it'],
 	[/^plugins\/bluebook\//, /\bdocket\b/i, 'a court docket number, a Bluebook citation element'],
+	[/^docs\/design\/style-framework\.md$/, /rs-blue/, 'says what the accent\'s tokens were called, and became'],
 	[/^docs\/(?:jetty|research)\//, /\bstash(?:es)?\b/i, 'design notes and research written while stashes existed (removed 2026-12-18)'],
 ];
 

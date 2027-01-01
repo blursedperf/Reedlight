@@ -7,7 +7,7 @@
 }
 .bb-error { text-decoration-color: var(--rs-red-text); }
 .bb-warning { text-decoration-color: var(--rs-orange-text); }
-.bb-info { text-decoration-color: var(--rs-blue-text); }
+.bb-info { text-decoration-color: var(--rs-accent-text); }
 
 .bb-heading-num {
 	color: var(--rs-text-faint);
@@ -45,7 +45,7 @@
 }
 .bb-sev-error .bb-tooltip-badge { background: var(--rs-red-wash); color: var(--rs-red-text); }
 .bb-sev-warning .bb-tooltip-badge { background: color-mix(in srgb, var(--rs-orange-text) 18%, transparent); color: var(--rs-orange-text); }
-.bb-sev-info .bb-tooltip-badge { background: var(--rs-blue-wash); color: var(--rs-blue-text); }
+.bb-sev-info .bb-tooltip-badge { background: var(--rs-accent-wash); color: var(--rs-accent-text); }
 .bb-tooltip-ref {
 	font-family: var(--font-chrome);
 	font-size: var(--text-xs, 11px);

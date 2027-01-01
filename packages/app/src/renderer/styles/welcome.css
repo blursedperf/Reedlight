@@ -2,10 +2,10 @@
 .welcome { height: var(--visible-height, 100vh); display: flex; overflow-y: auto; padding: var(--space-6) var(--space-4); box-sizing: border-box; background: var(--rs-bg); }
 /* Centred when it fits; when it does not (a phone, the layouts open), it scrolls and nothing is cut off at the top. */
 .welcome-box { width: min(520px, 100%); margin: auto; text-align: center; }
-.welcome-logo { color: var(--rs-blue-text); }
+.welcome-logo { color: var(--rs-accent-text); }
 .welcome-logo .svg-icon { width: 56px; height: 56px; }
-.welcome h1 { margin: var(--space-2) 0 var(--space-1); font-family: var(--font-monospace); font-size: 32px; letter-spacing: 0.04em; color: var(--rs-blue-text); }
-.welcome h2 { margin: var(--space-8) 0 var(--space-2); text-align: left; font-size: var(--text-sm); letter-spacing: 0.05em; text-transform: uppercase; color: var(--rs-blue-text); }
+.welcome h1 { margin: var(--space-2) 0 var(--space-1); font-family: var(--font-monospace); font-size: 32px; letter-spacing: 0.04em; color: var(--rs-accent-text); }
+.welcome h2 { margin: var(--space-8) 0 var(--space-2); text-align: left; font-size: var(--text-sm); letter-spacing: 0.05em; text-transform: uppercase; color: var(--rs-accent-text); }
 .welcome-tagline { margin: 0 0 var(--space-6); color: var(--text-muted); }
 .welcome-note { margin: var(--space-4) auto 0; max-width: 440px; color: var(--text-muted); font-size: var(--text-sm); line-height: 1.5; }
 .welcome-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
@@ -24,7 +24,7 @@
 .welcome-status { min-height: 1.2em; color: var(--text-muted); font-size: var(--text-sm); }
 .welcome-recent-item:first-child { border-top: none; }
 .welcome-recent-item:hover { background: var(--rs-hover); }
-.welcome-recent-name { font-family: var(--font-chrome); color: var(--rs-blue-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.welcome-recent-name { font-family: var(--font-chrome); color: var(--rs-accent-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .welcome-recent-path { font-size: var(--text-xs); color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fatal-error { padding: var(--space-8); user-select: text; }
 .fatal-error pre { white-space: pre-wrap; font-family: var(--font-monospace); font-size: var(--text-sm); }

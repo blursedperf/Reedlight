@@ -24,7 +24,7 @@
 }
 
 .aglc-info {
-	background-image: radial-gradient(circle, var(--rs-blue) 0.9px, transparent 1.3px);
+	background-image: radial-gradient(circle, var(--rs-accent) 0.9px, transparent 1.3px);
 	background-size: 4px 3px;
 }
 
@@ -32,7 +32,7 @@
 .aglc-guide {
 	/* No margins: the editor does not count them in a block's height, so clicks would land on the wrong line. */
 	padding: 0.5em 0.7em;
-	border-left: 2px solid var(--rs-blue);
+	border-left: 2px solid var(--rs-accent);
 	color: var(--rs-text-faint);
 	font-size: var(--font-ui-small);
 	line-height: 1.4;
@@ -65,7 +65,7 @@
 }
 
 .aglc-guide-btn:hover {
-	color: var(--rs-blue-text);
+	color: var(--rs-accent-text);
 	background-color: var(--rs-hover);
 }
 
@@ -88,7 +88,7 @@
 }
 
 .aglc-guide .is-alternative .aglc-guide-sentence {
-	color: var(--rs-blue-text);
+	color: var(--rs-accent-text);
 }
 
 .aglc-guide-more {
@@ -110,7 +110,7 @@
 }
 
 .aglc-guide-sentences li.is-current::marker {
-	color: var(--rs-blue-text);
+	color: var(--rs-accent-text);
 }
 
 .aglc-guide-role {
@@ -145,14 +145,14 @@
 
 .aglc-issue-row-error .aglc-suggestion-label { color: var(--rs-red-text); }
 .aglc-issue-row-warning .aglc-suggestion-label { color: var(--rs-orange-text); }
-.aglc-issue-row-info .aglc-suggestion-label { color: var(--rs-blue-text); }
+.aglc-issue-row-info .aglc-suggestion-label { color: var(--rs-accent-text); }
 
 /* Status bar */
 .aglc-status-error-count { color: var(--rs-red-text); }
 .aglc-status-warning-count { color: var(--rs-orange-text); }
 .aglc-status-clean { color: var(--rs-green-text); }
 /* The Preview button: pressed while the page preview is open. */
-.status-bar-item.aglc-status-preview.is-active { color: var(--rs-blue-text); }
+.status-bar-item.aglc-status-preview.is-active { color: var(--rs-accent-text); }
 
 /* Page preview */
 .workspace-leaf-content[data-type="aglc4-page-preview"] .view-content.aglc-pv-view {
@@ -202,7 +202,7 @@
 /* The paragraph or footnote the cursor is in: a bar in the margin beside it, clear of the text (shadows, which its
    clipping leaves alone: the first, in the page's white, is the gap; the second the bar). */
 .aglc-pv-current {
-	box-shadow: calc(-1 * var(--size-2-3)) 0 0 0 #fff, calc(-2 * var(--size-2-3)) 0 0 0 var(--rs-blue-fill);
+	box-shadow: calc(-1 * var(--size-2-3)) 0 0 0 #fff, calc(-2 * var(--size-2-3)) 0 0 0 var(--rs-accent-fill);
 }
 
 /* Off-screen measuring area at the real text width. */
@@ -349,7 +349,7 @@ body.is-touch .aglc-hist-row { min-height: 40px; }
 }
 .aglc-hist-name {
 	font-weight: var(--font-semibold);
-	color: var(--rs-blue-text);
+	color: var(--rs-accent-text);
 }
 .aglc-hist-label,
 .aglc-hist-size {
@@ -439,7 +439,7 @@ body.is-touch .aglc-hist-row { min-height: 40px; }
 .aglc-tooltip-severity { font-weight: var(--font-semibold); }
 .aglc-tooltip-error .aglc-tooltip-severity { color: var(--rs-red-text); }
 .aglc-tooltip-warning .aglc-tooltip-severity { color: var(--rs-orange-text); }
-.aglc-tooltip-info .aglc-tooltip-severity { color: var(--rs-blue-text); }
+.aglc-tooltip-info .aglc-tooltip-severity { color: var(--rs-accent-text); }
 .aglc-tooltip-ref { color: var(--rs-text-muted); }
 .aglc-tooltip-actions {
 	display: flex;

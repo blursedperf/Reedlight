@@ -14,13 +14,13 @@ body.heading-rules .markdown-rendered h2 { border-bottom: 1px solid var(--rs-hai
 .markdown-rendered :is(h1, h2, h3, h4, h5, h6) :is(strong, em) { color: inherit; }
 :is(.markdown-rendered, .cm-table-widget) strong { color: var(--rs-strong, var(--rs-orange-text)); }
 :is(.markdown-rendered, .cm-table-widget) em { color: var(--rs-em, var(--rs-green-text)); }
-:is(.markdown-rendered, .cm-table-widget) a { color: var(--rs-blue-text); text-decoration: underline; text-decoration-color: rgba(var(--rs-blue-rgb), 0.4); text-underline-offset: 2px; cursor: var(--cursor); }
+:is(.markdown-rendered, .cm-table-widget) a { color: var(--rs-accent-text); text-decoration: underline; text-decoration-color: rgba(var(--rs-accent-rgb), 0.4); text-underline-offset: 2px; cursor: var(--cursor); }
 :is(.markdown-rendered, .cm-table-widget) a.is-unresolved { color: var(--text-muted); text-decoration-style: dashed; opacity: 0.9; }
 :is(.markdown-rendered, .cm-table-widget) a.external-link::after { content: " ↗"; font-size: 0.8em; color: var(--text-faint); }
 :is(.markdown-rendered, .cm-table-widget) code { font-family: var(--font-monospace); font-size: 0.88em; color: var(--rs-teal-text); background: var(--rs-base1); border: var(--border-width) solid var(--rs-hairline); border-radius: var(--radius-s); padding: 1px var(--space-1); }
 .markdown-rendered pre { background: var(--rs-base1); border: var(--border-width) solid var(--rs-line); border-radius: var(--radius-l); padding: var(--space-3) var(--space-4); overflow: auto; }
 .markdown-rendered pre code { background: none; border: none; padding: 0; color: inherit; }
-.markdown-rendered blockquote { margin: 1em 0; padding: 0.4em 1em; border-left: 3px solid var(--rs-blue); border-radius: 0 var(--radius-m) var(--radius-m) 0; background: rgba(var(--rs-blue-rgb), 0.05); color: var(--text-muted); }
+.markdown-rendered blockquote { margin: 1em 0; padding: 0.4em 1em; border-left: 3px solid var(--rs-accent); border-radius: 0 var(--radius-m) var(--radius-m) 0; background: rgba(var(--rs-accent-rgb), 0.05); color: var(--text-muted); }
 .markdown-rendered table {
 	display: block; width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: thin;
 	border-collapse: separate; border-spacing: 0; margin: 1em 0; font-variant-numeric: tabular-nums;
@@ -46,7 +46,7 @@ body.heading-rules .markdown-rendered h2 { border-bottom: 1px solid var(--rs-hai
 .markdown-rendered hr { border: none; border-top: var(--border-width) solid var(--rs-border-subtle); margin: 2em 0; }
 .markdown-rendered img { max-width: 100%; }
 .markdown-rendered :is(ul, ol) { padding-left: var(--list-indent); }
-.markdown-rendered li::marker { color: var(--rs-blue-text); font-weight: var(--font-bold); }
+.markdown-rendered li::marker { color: var(--rs-accent-text); font-weight: var(--font-bold); }
 .markdown-rendered .task-list-item { list-style: none; }
 /* The box hangs in the indent, in the text's size. */
 .markdown-rendered .task-list-item-checkbox { margin: 0 6px 0 -1.4em; cursor: default; }
@@ -79,10 +79,10 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 .metadata-header { border-radius: var(--radius-s); }
 .metadata-header:hover { background: var(--rs-hover); }
 .metadata-toggle:hover { color: var(--text-normal); background: transparent; }
-.metadata-toggle:focus-visible .metadata-toggle-icon { color: var(--rs-blue-text); }
+.metadata-toggle:focus-visible .metadata-toggle-icon { color: var(--rs-accent-text); }
 .metadata-toggle-icon { display: flex; flex-shrink: 0; color: var(--text-faint); }
 .metadata-toggle-icon .svg-icon { width: 12px; height: 12px; }
-.metadata-toggle:hover .metadata-toggle-icon { color: var(--rs-blue-text); }
+.metadata-toggle:hover .metadata-toggle-icon { color: var(--rs-accent-text); }
 .metadata-toggle-count {
 	font-weight: var(--font-normal); text-transform: none; letter-spacing: 0; color: var(--text-faint);
 }
@@ -116,7 +116,7 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 	/* A line between a property's name and its value, as between rows. */
 	border-right: var(--border-width) solid var(--rs-hairline);
 }
-.metadata-property:hover > .metadata-property-key { color: var(--rs-blue-text); }
+.metadata-property:hover > .metadata-property-key { color: var(--rs-accent-text); }
 .metadata-property-value {
 	display: flex; align-items: center; min-width: 0; padding: 0 var(--space-2);
 	color: var(--text-normal);
@@ -138,7 +138,7 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 }
 .markdown-rendered .metadata-property-type { display: inline-flex; align-items: center; justify-content: center; }
 .metadata-property-type .svg-icon { width: 12px; height: 12px; }
-.cm-properties .metadata-property-type:hover { color: var(--rs-blue-text); background: rgba(var(--rs-blue-rgb), 0.12); }
+.cm-properties .metadata-property-type:hover { color: var(--rs-accent-text); background: rgba(var(--rs-accent-rgb), 0.12); }
 /* ▾ after a text or list field: the values this property has in other notes. */
 .cm-properties .metadata-property-dropdown {
 	flex-shrink: 0; width: 18px; height: 18px; min-width: 18px; min-height: 18px; padding: 0; border-radius: var(--radius-s);
@@ -146,17 +146,17 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 }
 .cm-properties .metadata-property-dropdown .svg-icon { width: 12px; height: 12px; }
 .cm-properties .metadata-property:hover .metadata-property-dropdown, .cm-properties .metadata-property-value:focus-within .metadata-property-dropdown, .is-touch .cm-properties .metadata-property-dropdown { opacity: 1; }
-.cm-properties .metadata-property-dropdown:hover { color: var(--rs-blue-text); background: rgba(var(--rs-blue-rgb), 0.12); }
+.cm-properties .metadata-property-dropdown:hover { color: var(--rs-accent-text); background: rgba(var(--rs-accent-rgb), 0.12); }
 .cm-properties .metadata-property-key input { color: var(--text-muted); font-weight: var(--font-medium); text-overflow: ellipsis; field-sizing: content; min-width: 3ch; }
 .cm-properties .metadata-property:hover > .metadata-property-key input,
-.cm-properties .metadata-property-key input:focus { color: var(--rs-blue-text); }
+.cm-properties .metadata-property-key input:focus { color: var(--rs-accent-text); }
 .cm-properties .metadata-property-key:focus input,
 .metadata-container .metadata-toggle:focus-visible,
-.metadata-container :is(.metadata-more-button, .metadata-add-button):focus-visible { color: var(--rs-blue-text); }
+.metadata-container :is(.metadata-more-button, .metadata-add-button):focus-visible { color: var(--rs-accent-text); }
 .cm-properties input { caret-color: var(--table-accent); }
 .cm-properties input.is-invalid { color: var(--rs-red-text, var(--rs-red)); }
 .cm-properties .metadata-property-value input[type="date"] { width: auto; }
-.cm-properties .metadata-property-value input[type="checkbox"] { width: 13px; height: 13px; margin: 0 var(--space-1); accent-color: var(--rs-blue); cursor: var(--cursor); }
+.cm-properties .metadata-property-value input[type="checkbox"] { width: 13px; height: 13px; margin: 0 var(--space-1); accent-color: var(--rs-accent); cursor: var(--cursor); }
 .cm-properties .metadata-yaml-button {
 	width: 18px; height: 18px; min-width: 18px; min-height: 18px; border-radius: var(--radius-s); align-self: center;
 }
@@ -179,7 +179,7 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 .cm-properties .metadata-kind:not([aria-checked="true"]) { padding: 0 var(--space-1); }
 .cm-properties .metadata-kind-icon .svg-icon { width: 12px; height: 12px; }
 .cm-properties .metadata-kind:hover { background: var(--rs-hover); color: var(--text-normal); }
-.cm-properties .metadata-kind[aria-checked="true"] { color: var(--rs-blue-text); }
+.cm-properties .metadata-kind[aria-checked="true"] { color: var(--rs-accent-text); }
 /* A note without properties: a quiet "+ Add property" under the title, reached with ↓ from the title or ↑ from the
    first line (properties-editor.ts). Pointed at, it takes the app's hover look. */
 .cm-add-property-wrap { padding: 0 0 var(--space-2); }
@@ -203,13 +203,13 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 .cm-properties .metadata-property-value.mod-date:has(.metadata-date-text):not(:focus-within) input[type="date"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .cm-properties .metadata-property-value.mod-date:focus-within .metadata-date-text { display: none; }
 .metadata-date-text { padding: 0 var(--space-1); }
-.markdown-rendered .metadata-property-value input[type="checkbox"] { width: 13px; height: 13px; margin: 0; accent-color: var(--rs-blue); pointer-events: none; }
+.markdown-rendered .metadata-property-value input[type="checkbox"] { width: 13px; height: 13px; margin: 0; accent-color: var(--rs-accent); pointer-events: none; }
 .metadata-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 2px 0; }
 .metadata-chip {
 	display: inline-flex; align-items: center; gap: 2px; height: 18px; padding: 0 var(--space-1) 0 var(--space-2);
-	border: var(--border-width) solid rgba(var(--rs-blue-rgb), 0.26); border-radius: 999px;
-	background: linear-gradient(90deg, rgba(var(--rs-blue-rgb), 0.16), rgba(var(--rs-blue-rgb), 0.09));
-	color: var(--rs-blue-text); font-size: var(--text-xs); line-height: 1;
+	border: var(--border-width) solid rgba(var(--rs-accent-rgb), 0.26); border-radius: 999px;
+	background: linear-gradient(90deg, rgba(var(--rs-accent-rgb), 0.16), rgba(var(--rs-accent-rgb), 0.09));
+	color: var(--rs-accent-text); font-size: var(--text-xs); line-height: 1;
 }
 .metadata-chip:not(:has(.metadata-chip-remove)) { padding: 0 var(--space-2); }
 /* A chip's ×: a plain mark (none of a button's box, border or hover fill); pointed at, it and its chip darken. */
@@ -218,7 +218,7 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 	color: inherit; opacity: 0.6; cursor: var(--cursor); line-height: 1;
 }
 .metadata-chip-remove:hover { opacity: 1; }
-.metadata-chip:has(.metadata-chip-remove:hover) { border-color: rgba(var(--rs-blue-rgb), 0.5); }
+.metadata-chip:has(.metadata-chip-remove:hover) { border-color: rgba(var(--rs-accent-rgb), 0.5); }
 .cm-properties .metadata-chips { flex: 1; min-width: 0; padding: 0; }
 .cm-properties .metadata-property-value .metadata-chips input.metadata-chip-input { flex: 1 0 1.5em; width: 1.5em; min-width: 1.5em; height: 18px; padding: 0 2px; }
 /* The ▾ takes no room until it shows, so a list's chips and its field keep to one line where they can. */
@@ -235,14 +235,14 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
    a star; any other character as itself. */
 span:is(.cm-lp-task, .task-list-item-checkbox) {
 	display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; vertical-align: middle;
-	width: 13px; height: 13px; border: 1.5px solid var(--rs-blue); border-radius: 3px;
-	color: var(--rs-blue-text); text-decoration: none;
+	width: 13px; height: 13px; border: 1.5px solid var(--rs-accent); border-radius: 3px;
+	color: var(--rs-accent-text); text-decoration: none;
 }
-span:is(.cm-lp-task, .task-list-item-checkbox)[data-task="x" i] { background: var(--rs-blue); color: var(--rs-on-accent, #fff); }
+span:is(.cm-lp-task, .task-list-item-checkbox)[data-task="x" i] { background: var(--rs-accent); color: var(--rs-on-accent, #fff); }
 /* The mark's own size, inside: the box keeps the text's size, which its margin in reading view is measured in. */
 span:is(.cm-lp-task, .task-list-item-checkbox) > .task-mark { font: var(--font-bold) 10px/1 var(--font-interface); }
 span:is(.cm-lp-task, .task-list-item-checkbox) svg { width: 9px; height: 9px; stroke-width: 3; }
-span:is(.cm-lp-task, .task-list-item-checkbox)[data-task="/"] { background: linear-gradient(to right, var(--rs-blue) 50%, transparent 50%); }
+span:is(.cm-lp-task, .task-list-item-checkbox)[data-task="/"] { background: linear-gradient(to right, var(--rs-accent) 50%, transparent 50%); }
 span:is(.cm-lp-task, .task-list-item-checkbox)[data-task="-"] { border-color: var(--text-faint); color: var(--text-muted); }
 span:is(.cm-lp-task, .task-list-item-checkbox)[data-task="!"] { border-color: var(--rs-orange); color: var(--rs-orange-text); }
 span:is(.cm-lp-task, .task-list-item-checkbox)[data-task="*"] svg { fill: currentColor; }
