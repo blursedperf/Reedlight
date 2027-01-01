@@ -68,6 +68,7 @@ export function drawScheduleCard(ctx: PlannerContext, parent: HTMLElement, block
 			ctx.pickedHour = null;
 			const nextM = timeToMinutes(end);
 			if (nextM !== null) ctx.draftEnd = minutesToTime(nextM + ctx.plugin.settings.defaultBlockMinutes);
+			textInput.dataset.sent = 'true';
 			void ctx.plugin.store.addTimeBlock(ctx.selectedDate, { start, end, text, isTask: true }).then(() => {
 				ctx.plugin.refreshAll();
 			});

@@ -78,6 +78,7 @@ export function drawWeek(ctx: PlannerContext, parent: HTMLElement, today: string
 				e.preventDefault();
 				const text = input.value.trim();
 				if (!text) return;
+				input.dataset.sent = 'true';
 				void ctx.plugin.store.addTask(iso, text).then(() => ctx.plugin.refreshAll());
 			});
 		}

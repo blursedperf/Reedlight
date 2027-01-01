@@ -181,14 +181,42 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 	/** The element with this key in the planner, to give the keyboard to after drawing again. */
 	focusNext: string | null = null;
 
+	/** The day and view last drawn: what is half typed is kept only while they stay the same. */
+	private drawnFor = '';
+
+	/**
+	 * What is typed in the planner's fields and not sent yet, and which has the keyboard, by their names: a redraw (a daily
+	 * note changed, perhaps on another device) makes new fields. The function returned puts it all in them.
+	 */
+	private keepFields(): () => boolean {
+		const root = this.contentEl;
+		const fields = () => [...root.querySelectorAll<HTMLInputElement>('input.dp-input')];
+		const name = (f: HTMLInputElement) => f.getAttribute('aria-label') ?? '';
+		const place = `${this.mode} ${this.selectedDate}`;
+		const same = this.drawnFor === place;
+		this.drawnFor = place;
+		const typed = new Map(same ? fields().filter((f) => f.type === 'text' && f.value && !f.dataset.sent).map((f) => [name(f), f.value]) : []);
+		const active = fields().find((f) => f === document.activeElement);
+		const at = active?.type === 'text' ? [active.selectionStart, active.selectionEnd] : null;
+		return () => {
+			for (const f of fields()) f.value = typed.get(name(f)) ?? f.value;
+			const back = same && active ? fields().find((f) => name(f) === name(active)) : undefined;
+			back?.focus({ preventScroll: true });
+			if (back && at) back.setSelectionRange(at[0]!, at[1]!);
+			return !!back;
+		};
+	}
+
 	render(): void {
 		const root = this.contentEl;
+		const putBack = this.keepFields();
 		const prevScroll = root.querySelector<HTMLElement>('.dp-body')?.scrollTop ?? 0;
 		// Keep the keyboard where it was: the control with the same key in the new drawing, else the planner itself.
 		const active = document.activeElement as HTMLElement | null;
 		const bar = this.toolbar?.el;
 		const had = !!active && (root.contains(active) || !!bar?.contains(active));
-		const keep = this.focusNext ?? (had ? active!.closest<HTMLElement>('[data-dp-key]')?.dataset.dpKey ?? null : null);
+		const next = this.focusNext;
+		const keep = next ?? (had ? active!.closest<HTMLElement>('[data-dp-key]')?.dataset.dpKey ?? null : null);
 		this.focusNext = null;
 		root.empty();
 
@@ -201,7 +229,8 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 		else drawMonth(this, body, today);
 
 		if (prevScroll > 0) body.scrollTop = prevScroll;
-		if (keep || had) {
+		const typing = putBack();
+		if ((next || !typing) && (keep || had)) {
 			const sel = `[data-dp-key="${CSS.escape(keep ?? '')}"]`;
 			const back = keep ? root.querySelector<HTMLElement>(sel) ?? this.toolbar?.el.querySelector<HTMLElement>(sel) ?? null : null;
 			(back ?? root).focus({ preventScroll: !back });

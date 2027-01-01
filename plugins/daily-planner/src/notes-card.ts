@@ -32,6 +32,7 @@ export function drawNotesCard(ctx: PlannerContext, parent: HTMLElement, summary:
 			e.preventDefault();
 			const text = input.value.trim();
 			if (!text) return;
+			input.dataset.sent = 'true';
 			void ctx.plugin.store.appendQuickNote(ctx.selectedDate, text).then(() => {
 				ctx.plugin.refreshAll();
 			});
