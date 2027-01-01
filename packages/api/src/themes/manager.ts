@@ -301,10 +301,15 @@ const THEME_TEMPLATE = `/*
  * comes from these (see packages/api/src/themes/palettes.ts for the full list):
  *   --rs-bg, --rs-bg-alt, --rs-base0 … --rs-base8        surfaces, darkest to lightest (dark mode)
  *   --rs-fg, --rs-text-muted, --rs-text-faint             text
- *   --rs-accent (accent), --rs-red, --rs-orange, --rs-yellow, --rs-green,
+ *   --rs-accent (the one accent), with --rs-accent-rgb, --rs-accent-text and --rs-accent-fill: change all four together
+ *   --marker-line                                        the ring round what the keyboard is on: 3:1 or more against the page
+ *   --rs-red, --rs-orange, --rs-yellow, --rs-green,
  *   --rs-teal, --rs-cyan, --rs-violet, --rs-magenta      and their *-rgb and *-text forms
  *   --rs-hairline, --rs-border-subtle, --rs-border-strong
  *   --h1-color … --h6-color                                  heading colours
+ *
+ * Shapes are tokens too, set on body: --control-radius, --card-radius, --chip-radius, --card-line-strength and more.
+ * docs/theming.md in Ragstone's repository lists them all.
  *
  * Themes cannot load anything from outside the app: @import and url() other than data: are refused.
  */

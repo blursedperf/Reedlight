@@ -115,6 +115,24 @@ for (const file of new Set([...FILES, ...PLUGIN_STYLES])) {
 }
 
 /*
+ * Nothing else may look like the marker: no solid ring in the accent, 2px or more, in another stylesheet (a place something dragged would go
+ * is dashed, and what is chosen has a wash or a hairline). And keyboard.css wins by its place in the order, never by !important.
+ */
+const ACCENT = String.raw`var\(--(?:rs-accent(?:-text|-fill)?|interactive-accent|marker-(?:line|ring))\)`;
+const RING = new RegExp(String.raw`(?:^|;)\s*(?:outline|border)\s*:\s*(?:[2-9]px|var\(--marker-width\))\s+solid\s+${ACCENT}|(?:^|[\s,:])0 0 0 (?:1\.5|[2-9])px ${ACCENT}`);
+for (const file of new Set([...FILES, ...PLUGIN_STYLES])) {
+	const css = readFileSync(join(ROOT, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
+	const at = (i) => `${file}:${css.slice(0, i).split('\n').length}`;
+	if (file.endsWith('/keyboard.css')) {
+		for (const m of css.matchAll(/!important/g)) problems.push(`${at(m.index)} uses !important; remove the rule in the marker's way`);
+		continue;
+	}
+	for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+		if (RING.test(m[2])) problems.push(`${at(m.index + m[1].length)} ${m[1].trim().replace(/\s+/g, ' ')} draws a solid accent ring, which only the keyboard has; use a dashed line, a wash or a hairline`);
+	}
+}
+
+/*
  * What differs between the styles (Focus, Air) is a token that both set, in style-focus.css and style-air.css: no other stylesheet
  * names a style, so neither is the other with exceptions.
  */

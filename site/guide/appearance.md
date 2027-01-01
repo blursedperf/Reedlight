@@ -8,8 +8,8 @@ To change how Ragstone looks, click the **gear** at the bottom left to open Sett
 
 **Style** sets the shape of tabs, buttons and fields. It is separate from the colours.
 
-- **Focus** (the default): tabs joined to the page, and outlined buttons and fields.
-- **Air**: floating tabs, and soft buttons and fields with a light outline.
+- **Focus** (the default): tabs joined to the page, firm outlines, small corners, and a solid highlight on the row the keyboard is on.
+- **Air**: floating tabs, soft buttons and fields, rounder corners, light lines, and a light highlight.
 
 Each style has a light and a dark palette of its own. Change style, and those change with it. If you have chosen another palette, it
 stays. To go back to the style's own colours, choose **Use them** under **Style**.
@@ -23,8 +23,11 @@ The keyboard's place looks the same everywhere, in every palette and both styles
 - **A ring and a tint**: the arrows, Enter and Space act on this button, tab, row, cell or switch.
 - **A ring and the cursor, without the tint**: what you type goes in this field.
 
-Nothing else has that ring. While you type in the Jetty's search, the field has the ring and so does the row Enter takes. In a note's text, the
-cursor alone shows the place. In a list, pointing at another row with the mouse tints it grey, and the keyboard's row keeps its ring.
+Only one thing has the ring at a time. While you search in the Jetty, it is on the row Enter will open, and the search field has a thin line. In a
+note's text, the cursor shows the place, and its line has a light grey tint. In a list, pointing at another row with the mouse tints it grey, and the keyboard's row keeps its ring.
+
+The part of the window you are in, such as a pane, the Jetty or a dialog, has a thin accent line on its edge. With another app in front, the ring
+stays where it was, and is fainter.
 
 ## Palettes
 
@@ -56,7 +59,7 @@ set **Jetty and popups in dark mode** to **Light**.
 text fields with lines alone. **Raised** lifts buttons a little and sets text fields in. Boxes, cards and popups have a
 soft shadow in both.
 
-**Accent colour** changes the colour of links, buttons and the active tab.
+**Accent colour** replaces the palette's accent everywhere: links, buttons, the shown tab and the keyboard's ring. Each palette has one accent.
 
 Whatever you choose, Ragstone checks its text colours and the keyboard's ring for contrast, to more than the WCAG AA standard, and adjusts
 any that are too faint.

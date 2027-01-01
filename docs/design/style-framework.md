@@ -20,7 +20,7 @@ The plan and audit for one app-wide framework. A session picking this up reads t
 - [x] **3. The keyboard marker.** Faults 1 to 10 below; no `!important` left in `keyboard.css`; regions; the window losing focus.
 - [x] **4. Plugins.** All seven on the same marker and tokens; their own state rules gone.
 - [x] **5. Finesse the two styles.** *Stop: before and after captures for the owner, before the commit.*
-- [ ] **6. Enforce and document.** Lints, tests, docs, website, example trove, the theme starter, changelog.
+- [x] **6. Enforce and document.** Lints, tests, docs, website, example trove, the theme starter, changelog.
 
 Each phase ends with `npm test` and the smoke run green, and a commit. iPhone checks at the end of 2, 3, 4 and 5. Nothing is pushed.
 
@@ -146,7 +146,7 @@ Kept in `tokens.css`, the same in both styles: `--space-*`, `--text-*`, `--font-
 
 ## Layer 2: style
 
-Built in Phase 2: `styles/style-focus.css` and `styles/style-air.css`, about 45 tokens each, the same names in the same order (a unit test compares
+Built in Phase 2: `styles/style-focus.css` and `styles/style-air.css`, 60 tokens each, the same names in the same order (a unit test compares
 them), and the CSS lint fails on a style's name anywhere else. Every difference is a token, the tab's feet too (`--tab-feet` is their `content`).
 
 - **Shapes** are set on `body`. **Colours** are set again on every surface that can have its own (the lists in `themes/manager.ts`), as a
@@ -242,6 +242,7 @@ One attribute on one element, `data-keyboard-region`, kept by `keyboard-lead.ts`
 - [x] `css-lint`: outside `keyboard.css`, no rule on `:focus`, `:focus-visible` or the keyboard's row sets outline, box-shadow, border or background (today: outline and shadow, on `:focus` only). Outside the style files, no `style-focus` or `style-air`. Exceptions in one short list, with reasons.
 - [x] Unit: both styles set the same tokens; one accent in each palette, hues within 8°; marker 3:1 on every surface, in every palette, and with pale yellow `#fff3a0`, near-black `#111111` and mid grey `#808080` chosen.
 - [x] Smoke (`smoke/marker.ts`, the plugins' pages too): the sweep above, made permanent, with focus emulated: one marker, the standard ring, not clipped or covered, the right region. Both styles, light and dark. To keep the run short, one of each kind in each place.
+- [x] `css-lint`: no solid accent ring of 2px or more outside `keyboard.css`, and no `!important` in it.
 - [x] `npm run looks` (`look-states-*`): a sheet of each kind in each of the five states, in both styles.
 - [x] `shots-diff.mjs`: compare two folders.
 

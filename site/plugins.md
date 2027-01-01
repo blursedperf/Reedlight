@@ -60,7 +60,7 @@ plugins. On iPhone and iPad only the built-in plugins run.
   buttons with an icon and a label, text, and `Segments` for one choice of several), confirmations with `ask`,
   keycaps (`keycap`, and `setHotkey` on a menu item) and tooltips (`setTooltip`). Colour a plugin's own parts with
   Ragstone's `--rs-*` tokens (the [design notes](https://github.com/blursedperf/ragstone/blob/master/docs/design/crisp.md)
-  list them), so they follow every palette.
+  list them), so they follow every palette. Draw no focus ring: the app draws one on whatever has the keyboard.
 
 ## The rules
 
