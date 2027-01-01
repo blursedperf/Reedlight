@@ -57,7 +57,7 @@ input.settings-search { margin: var(--space-2) var(--space-2) 0; }
 .is-compact .vertical-tab-content .setting-item:not(.setting-item-heading) .setting-item-control { width: auto; }
 .is-compact .vertical-tab-content .setting-item:not(.setting-item-heading):has(select, textarea, input[type="text"], input[type="search"], input:not([type]), input[type="range"]) .setting-item-control { flex-basis: 100%; justify-content: stretch; }
 
-.setting-item { display: flex; align-items: center; gap: var(--space-4); padding: var(--setting-pad) 0; border-top: var(--border-width) solid var(--rs-line); }
+.setting-item { display: flex; align-items: center; gap: var(--space-4); padding: var(--setting-pad) 0; border-top: var(--border-width) solid var(--rule-line); }
 .setting-item:first-child, .setting-item-heading + .setting-item { border-top: none; }
 .setting-item.is-disabled { opacity: 0.55; }
 .setting-item-heading { border-top: none; padding-top: var(--space-6); padding-bottom: var(--space-1); }

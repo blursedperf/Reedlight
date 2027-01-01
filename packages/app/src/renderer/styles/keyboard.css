@@ -20,6 +20,8 @@ body.window-away { --marker-strength: 50%; }
 	background-image: linear-gradient(var(--marker-wash), var(--marker-wash));
 	transition: none; /* drawn at once: only what the keyboard leaves fades */
 }
+/* Looseleaf tabs reach the foot of the pane, where their scrollbar lies over them: it gives way while the keyboard is on one. */
+.workspace-tabs.mod-stacked:has(.workspace-leaf-spine:is(:focus-visible, .keeps-marker, body.keys-lead :focus)) > .workspace-stack-scrollbar { visibility: hidden; }
 /* Scrolled to, with a little room round it. */
 :where(button, a, td, th, input, select, [tabindex]) { scroll-margin: var(--space-2); }
 

@@ -45,6 +45,9 @@ same names with its own values (`styles/style-focus.css`, `styles/style-air.css`
 |---|---|---|
 | Tabs | Joined to the page | Floating on the bar |
 | Buttons, drop-downs, fields | `--rs-control`, `--rs-field`: the page's colour, with a firm line | The same tokens tinted by `--control-tint`, with a touch of a line (`--control-line`, `--control-line-strength`) |
+| Cards, tables, the properties | Small corners and a firm line (`--card-radius`, `--card-line`, `--card-shadow`) | Rounder, a light line and a wide, soft shadow |
+| Lines between rows and settings (`--rule-line`) | The hairline | A lighter one |
+| Tags and a list's values (`--chip-radius`) | Small corners | Round ends |
 | Tooltips | A small menu | The other way round from the page |
 
 **The keyboard marker** (`styles/keyboard.css`) shows where the next key acts, one way in both styles and every palette: a 2px ring

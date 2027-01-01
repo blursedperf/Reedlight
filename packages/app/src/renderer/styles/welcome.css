@@ -13,8 +13,8 @@
 .is-compact .welcome { padding: max(env(safe-area-inset-top, 0px), var(--space-6)) var(--space-4) max(env(safe-area-inset-bottom, 0px), var(--space-6)); }
 .is-compact .welcome-actions { flex-direction: column; align-items: stretch; }
 .is-compact .welcome-actions button { height: auto; min-height: 44px; white-space: normal; }
-.welcome-recent { text-align: left; background: var(--rs-bg-alt); border: var(--border-width) solid var(--rs-border-subtle); border-radius: var(--radius-l); box-shadow: var(--rs-shadow-sm); overflow: hidden; }
-.welcome-recent-item { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-top: var(--border-width) solid var(--rs-hairline); cursor: var(--cursor); }
+.welcome-recent { text-align: left; background: var(--rs-bg-alt); border: var(--border-width) solid var(--card-line); border-radius: var(--radius-l); box-shadow: var(--rs-shadow-sm); overflow: hidden; }
+.welcome-recent-item { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-top: var(--border-width) solid var(--rule-line); cursor: var(--cursor); }
 .welcome-recent-text { flex: 1; min-width: 0; }
 .welcome-recent-item.is-missing .welcome-recent-name { color: var(--text-muted); text-decoration: line-through; }
 .welcome-recent-remove { opacity: 0.6; flex-shrink: 0; }

@@ -12,6 +12,11 @@
 	--swatch-radius: var(--radius-s); /* the accent picker */
 	--control-tint: 0%; /* how much of the chrome's colour is in buttons and fields */
 	--control-line-strength: 100%; /* how firm their outline is */
+	--card-radius: var(--radius-m); /* boxes in a page: cards, tables, the properties */
+	--card-line-strength: 100%; /* how firm their outline is */
+	--rule-line-strength: 100%; /* and the lines between their rows, and between settings */
+	--card-shadow: var(--rs-shadow-card);
+	--chip-radius: var(--radius-s); /* tags and a list's values */
 	--tab-line-strength: 80%; /* the line along a row of tabs, and round the shown one */
 	--tab-inset: calc(-1 * var(--border-width)) calc(-1 * var(--border-width)) 0; /* the shown tab's frame, in its place */
 	--tab-inset-column: calc(-1 * var(--border-width)) 0 calc(-1 * var(--border-width)) calc(-1 * var(--border-width)); /* the same, with tabs down the side */

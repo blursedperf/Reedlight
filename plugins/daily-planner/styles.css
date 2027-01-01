@@ -12,8 +12,8 @@
 .dp-mini-cal {
 	margin: 0 var(--tree-pad-x, var(--space-2)) var(--space-2);
 	padding: var(--space-2);
-	border: var(--border-width) solid var(--rs-border-subtle);
-	border-radius: var(--radius-m);
+	border: var(--border-width) solid var(--card-line);
+	border-radius: var(--card-radius);
 	background: var(--rs-bg);
 	font-family: var(--font-interface);
 }
@@ -68,8 +68,8 @@
 	height: auto;
 	min-height: 0;
 	padding: 2px var(--space-2);
-	border: var(--border-width) solid var(--rs-border-subtle);
-	border-radius: var(--radius-s);
+	border: var(--border-width) solid var(--control-line);
+	border-radius: var(--control-radius);
 	background: none;
 	box-shadow: none;
 	font-size: var(--text-xs);
@@ -310,9 +310,9 @@
 	height: auto;
 	min-height: var(--control-h);
 	padding: 2px var(--space-2);
-	border: var(--border-width) solid var(--rs-border-subtle);
-	border-radius: var(--radius-s);
-	background: var(--rs-bg);
+	border: var(--border-width) solid var(--control-line);
+	border-radius: var(--control-radius);
+	background: var(--rs-control);
 	box-shadow: var(--button-depth, var(--rs-shadow-raised));
 	font: inherit;
 	font-size: var(--text-sm);
@@ -322,8 +322,8 @@
 }
 
 .dp-btn:hover {
-	background: var(--rs-hover);
-	border-color: var(--rs-border-strong);
+	background: var(--rs-control-hover);
+	border-color: var(--control-line-hover);
 }
 
 .dp-btn-accent {
@@ -400,10 +400,10 @@
 	flex-direction: column;
 	gap: var(--space-2);
 	padding: var(--setting-pad);
-	border: var(--border-width) solid var(--rs-border-subtle);
-	border-radius: var(--radius-m);
+	border: var(--border-width) solid var(--card-line);
+	border-radius: var(--card-radius);
 	background: var(--rs-bg);
-	box-shadow: var(--rs-shadow-sm);
+	box-shadow: var(--card-shadow);
 }
 
 .dp-card-head {
@@ -454,16 +454,16 @@
 	flex-shrink: 0;
 }
 
-/* Text fields as plain as the page they sit on: the note's background, a quiet line that darkens a little when pointed
-   at. Inside .dp-view, so these win over the
+/* Text fields in the style's own look, their line a little darker when pointed at. Inside .dp-view, so these win over the
    app's own field rules (input[type="text"], input:focus), which are more specific than a class alone. */
 .dp-view .dp-input {
 	height: var(--control-h);
 	min-height: 0;
 	padding: 2px var(--space-2);
-	border: var(--border-width) solid var(--rs-line);
-	border-radius: var(--radius-s);
-	background: var(--rs-bg);
+	border: var(--border-width) solid var(--control-line);
+	border-bottom-color: var(--rs-line);
+	border-radius: var(--control-radius);
+	background: var(--rs-field);
 	box-shadow: var(--rs-shadow-sunken);
 	font: inherit;
 	font-size: var(--text-sm);
@@ -497,7 +497,7 @@
 	flex-direction: column;
 	gap: var(--space-1);
 	padding-bottom: var(--space-2);
-	border-bottom: var(--border-width) solid var(--rs-hairline);
+	border-bottom: var(--border-width) solid var(--rule-line);
 }
 
 .dp-out-of-range-label {
@@ -548,7 +548,7 @@
 	position: relative;
 	flex: 1;
 	height: 100%;
-	border-top: var(--border-width) solid var(--rs-hairline);
+	border-top: var(--border-width) solid var(--rule-line);
 	cursor: var(--cursor);
 }
 
@@ -840,7 +840,7 @@ body.is-touch .dp-task-defer {
 .dp-subhead {
 	margin-top: var(--space-1);
 	padding-top: var(--space-2);
-	border-top: var(--border-width) solid var(--rs-hairline);
+	border-top: var(--border-width) solid var(--rule-line);
 	font-size: var(--text-xs);
 	font-weight: var(--font-semibold);
 	color: var(--rs-text-muted);
@@ -894,10 +894,10 @@ body.is-touch .dp-task-defer {
 	gap: var(--space-2);
 	min-height: 340px;
 	padding: var(--space-2);
-	border: var(--border-width) solid var(--rs-border-subtle);
-	border-radius: var(--radius-m);
+	border: var(--border-width) solid var(--card-line);
+	border-radius: var(--card-radius);
 	background: var(--rs-bg);
-	box-shadow: var(--rs-shadow-sm);
+	box-shadow: var(--card-shadow);
 }
 
 .dp-week-col.is-weekend {
@@ -915,7 +915,7 @@ body.is-touch .dp-task-defer {
 	justify-content: space-between;
 	gap: var(--space-1);
 	padding-bottom: var(--space-1);
-	border-bottom: var(--border-width) solid var(--rs-hairline);
+	border-bottom: var(--border-width) solid var(--rule-line);
 }
 
 .dp-week-day-btn {
@@ -1102,8 +1102,8 @@ body.is-touch .dp-week-note-btn {
 	gap: var(--space-1);
 	min-height: 92px;
 	padding: var(--space-1) var(--space-2);
-	border: var(--border-width) solid var(--rs-border-subtle);
-	border-radius: var(--radius-s);
+	border: var(--border-width) solid var(--card-line);
+	border-radius: var(--control-radius);
 	background: var(--rs-bg);
 	cursor: var(--cursor);
 	overflow: hidden;

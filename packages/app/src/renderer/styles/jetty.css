@@ -615,7 +615,7 @@ textarea.inline-title:hover { border-bottom-color: var(--rs-border-subtle); }
 .cm-table-widget table {
 	border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums;
 	font-size: var(--table-font-size, 1em); line-height: var(--table-line-height, 1.45);
-	background: var(--background-primary); border: var(--border-width) solid var(--rs-border-subtle); border-radius: var(--radius-m);
+	background: var(--background-primary); border: var(--border-width) solid var(--card-line); border-radius: var(--card-radius);
 }
 /* Cells keep a usable size when empty and are edited in place: the cell being edited is tinted (no ring), and its
    words wrap only between words; a table too wide for the pane scrolls sideways instead. */
@@ -624,7 +624,7 @@ textarea.inline-title:hover { border-bottom-color: var(--rs-border-subtle); }
 	cursor: text; vertical-align: top;
 	white-space: pre-wrap; overflow-wrap: normal; word-break: normal; caret-color: var(--table-accent);
 }
-.cm-table-widget th { border-bottom: var(--border-width) solid var(--rs-hairline); font-weight: var(--font-bold); line-height: var(--line-height-tight); text-align: left; }
+.cm-table-widget th { border-bottom: var(--border-width) solid var(--rule-line); font-weight: var(--font-bold); line-height: var(--line-height-tight); text-align: left; }
 /* No row or cell is highlighted, pointed at or typed in: the caret shows where you are. A block of cells selected
    (dragged across, Shift+click, Shift+arrows) looks like selected text, as it is what copying or deleting takes. */
 .cm-table-widget :is(td, th).is-selected { background: var(--rs-text-selection); }

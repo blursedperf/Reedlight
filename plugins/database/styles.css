@@ -56,16 +56,21 @@ select.database-filter-lead { width: 4.5em; color: var(--rs-text-muted); }
 .database-table {
 	border-collapse: separate; border-spacing: 0; min-width: 100%; font-variant-numeric: tabular-nums;
 	font-size: var(--table-font-size, 1em); line-height: var(--table-line-height, 1.45);
-	background: var(--rs-bg); border: var(--border-width) solid var(--rs-border-subtle); box-shadow: var(--rs-shadow-card);
+	background: var(--rs-bg); border: var(--border-width) solid var(--card-line); border-radius: var(--card-radius); box-shadow: var(--card-shadow);
 }
+/* Its outer cells follow its corners, so a tinted one stays inside. */
+.database-table thead tr:first-child > :first-child { border-top-left-radius: calc(var(--card-radius) - var(--border-width)); }
+.database-table thead tr:first-child > :last-child { border-top-right-radius: calc(var(--card-radius) - var(--border-width)); }
+.database-table tbody:last-child tr:last-child > :first-child { border-bottom-left-radius: calc(var(--card-radius) - var(--border-width)); }
+.database-table tbody:last-child tr:last-child > :last-child { border-bottom-right-radius: calc(var(--card-radius) - var(--border-width)); }
 .database-table th, .database-table td { padding: var(--table-pad-y, var(--space-1)) var(--table-pad-x, var(--space-3)); text-align: left; vertical-align: top; }
 /* Values keep to one line (the table scrolls sideways instead); a list's chips may wrap, within a sensible width. */
 .database-table td { white-space: nowrap; }
 .database-table td.is-list { white-space: normal; min-width: 12em; }
 /* A chip keeps its words together: whole chips wrap, never the text inside one. */
 .database-table td .metadata-chip { white-space: nowrap; }
-.database-table :is(th, td):not(:last-child) { border-right: var(--border-width) solid var(--rs-hairline); }
-.database-table tr > :is(th, td) { border-bottom: var(--border-width) solid var(--rs-hairline); }
+.database-table :is(th, td):not(:last-child) { border-right: var(--border-width) solid var(--rule-line); }
+.database-table tr > :is(th, td) { border-bottom: var(--border-width) solid var(--rule-line); }
 .database-table tbody:last-child tr:last-child > :is(th, td) { border-bottom: 0; }
 .database-table thead th { position: sticky; top: calc(-1 * var(--space-3)); z-index: 1; padding: 0; background: var(--rs-bg); }
 .database-table .database-heading {
@@ -184,7 +189,7 @@ select.database-filter-lead { width: 4.5em; color: var(--rs-text-muted); }
 /* A database in a note (![[Cases.base]] or a ```base block): framed, no taller than a screenful, scrolling inside. */
 .database-view.is-embedded {
 	max-height: 28em; margin: var(--space-2) 0; overflow: hidden;
-	border: var(--border-width) solid var(--rs-border-subtle); border-radius: var(--radius-m);
+	border: var(--border-width) solid var(--card-line); border-radius: var(--card-radius);
 	background: var(--rs-bg); font-family: var(--font-interface); font-size: var(--text-sm); line-height: 1.45;
 }
 .database-view.is-embedded > .database-toolbar { flex: none; padding: var(--space-1) var(--space-2); }
@@ -230,7 +235,7 @@ body.is-touch .database-table td.is-checkbox input[type="checkbox"] { width: 18p
 .database-board { display: flex; align-items: flex-start; gap: var(--space-3); min-height: 100%; font-family: var(--font-interface); font-size: var(--text-sm); }
 .database-board-column {
 	display: flex; flex-direction: column; flex: 0 0 248px; max-height: 100%; min-height: 96px;
-	border-radius: var(--radius-m); background: var(--rs-bg-alt); border: var(--border-width) solid transparent;
+	border-radius: var(--card-radius); background: var(--rs-bg-alt); border: var(--border-width) solid transparent;
 }
 .database-board-column.is-drop-target { border-color: var(--rs-accent-fill); background: var(--rs-accent-wash); }
 .database-board-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); font-weight: var(--font-semibold); color: var(--rs-fg); }
@@ -239,8 +244,8 @@ body.is-touch .database-table td.is-checkbox input[type="checkbox"] { width: 18p
 .database-board-cards { display: flex; flex-direction: column; gap: var(--space-2); padding: 0 var(--space-2) var(--space-2); overflow-y: auto; }
 .database-card {
 	display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) var(--space-3);
-	border: var(--border-width) solid var(--rs-border-subtle); border-radius: var(--radius-s); background: var(--rs-bg);
-	box-shadow: var(--rs-shadow-sm); cursor: grab;
+	border: var(--border-width) solid var(--card-line); border-radius: var(--control-radius); background: var(--rs-bg);
+	box-shadow: var(--card-shadow); cursor: grab;
 }
 .database-card:hover { border-color: var(--rs-border-strong); }
 .database-card.is-dragging { opacity: 0.45; }
