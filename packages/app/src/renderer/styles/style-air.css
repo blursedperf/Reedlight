@@ -1,0 +1,57 @@
+/* --------------------------------------------------------------------------------- the style: Air
+   Air: tabs that float clear of the page, soft buttons and fields with a touch of a line round them, rounder corners.
+   Settings › Appearance › Style. A style is this list and nothing else: the other one has the same names with its own values
+   (held by a unit test), and the rest of the stylesheet draws them. Colours are the palette's tokens only. (:where, so a CSS theme that
+   sets one on body has its way.) */
+:where(body.style-air) {
+	--radius-s: 3px; /* keys, badges, close buttons */
+	--radius-m: 4px; /* rows and boxes inside others */
+	--radius-l: 8px; /* dialogs, the Jetty, cards */
+	--tab-radius: 6px; /* the corners of tabs, and the feet that match them */
+	--control-radius: var(--tab-radius); /* buttons, drop-downs, tooltips, a pointed-at tab */
+	--swatch-radius: var(--tab-radius); /* the accent picker */
+	--control-tint: 55%; /* how much of the chrome's colour is in buttons and fields */
+	--control-line-strength: 42%; /* how firm their outline is */
+	--tab-line-strength: 50%; /* the line along a row of tabs, and round the shown one */
+	--tab-inset: 0 1px 4px; /* the shown tab's frame, in its place */
+	--tab-inset-column: 1px 5px 1px 1px; /* the same, with tabs down the side */
+	--tab-corners: var(--tab-radius);
+	--tab-corners-column: var(--tab-radius);
+	--tab-page-side: solid; /* its line on the side that meets the page */
+	--tab-feet: none; /* curves that run from it into the page (drawn in layout.css) */
+	--tab-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+	--tab-shadow-column: 0 1px 3px rgba(0, 0, 0, 0.18);
+	--tab-hover-inset: 0 1px 4px; /* a tab pointed at */
+	--tab-hover-inset-column: 1px 5px 1px 1px;
+	--tab-words-down: var(--space-1); /* what is below the frame, kept out of the words' middle */
+	--tab-list-drop: 0px; /* the tab list button, down to the middle of the tabs */
+	--board-inset: 1px 5px 1px 1px; /* planks down the side */
+	--board-corners: var(--tab-radius);
+	--board-corners-marked: 0; /* while searching, the plank Escape goes back to */
+	--board-edge: none;
+}
+/* Its colours, worked out again on every surface that can have its own (themes/manager.ts), or they would keep the page's there. */
+:where(body.style-air, body.style-air :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip, .jetty-handle, .workspace-tab-header-container, .workspace-leaf-spine, .status-bar, .compact-jetty-button, .workspace-tab-header.is-active, .jetty-head, .jetty-tabs, .jetty-pinned-head, .jetty-sidebar-rail, .settings-titlebar, .mod-settings > .modal-close-button, .vertical-tab-sidebar, .jetty-tabs:not(.is-searching) > .jetty-tab.is-active, .jetty-pinned-tab.is-active)) {
+	--control-line-hover: var(--rs-line);
+	--warning-fill: var(--rs-red-text, var(--rs-red)); /* a button that deletes */
+	--warning-fill-hover: color-mix(in srgb, var(--rs-red-text, var(--rs-red)) 86%, var(--rs-fg));
+	--warning-text: var(--rs-bg);
+	--warning-line: transparent;
+	--segment-fill: var(--rs-bg); /* the chosen part of a segmented switch */
+	--segment-line: var(--control-line);
+	--segment-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+	--find-fill: var(--rs-field); /* the search field in a note's header */
+	--find-line: var(--control-line);
+	--find-line-hover: var(--control-line);
+	--find-foot: var(--rs-line);
+	--hint-fill: var(--rs-control); /* the Menu button in the Trove plank */
+	--board-fill: transparent; /* planks down the side */
+	--tooltip-fill: var(--rs-fg);
+	--tooltip-text: var(--rs-bg);
+	--tooltip-line: transparent;
+	--tooltip-key: currentColor; /* a key in a tooltip */
+	--tooltip-key-line: color-mix(in srgb, currentColor 55%, transparent);
+	--tooltip-key-foot: none;
+}
+/* A High Contrast palette keeps its full outlines. */
+:where(body.style-air).strong-lines { --control-line-strength: 100%; }

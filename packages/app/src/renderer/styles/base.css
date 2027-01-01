@@ -46,10 +46,10 @@ button {
 	font: inherit;
 	font-size: var(--text-sm);
 	color: var(--text-normal);
-	/* Buttons, fields and drop-downs are one family: the same height, corners, line and focus ring (styles.css has Air's). */
+	/* Buttons, fields and drop-downs are one family: the same height, corners, line and focus ring. */
 	background: var(--rs-control);
-	border: var(--border-width) solid var(--rs-line);
-	border-radius: var(--radius-m);
+	border: var(--border-width) solid var(--control-line);
+	border-radius: var(--control-radius);
 	/* Raised a little, and set in while pressed. A button drawn flat (a row, a heading) says box-shadow: none. */
 	box-shadow: var(--button-depth, var(--rs-shadow-raised));
 	white-space: nowrap;
@@ -57,16 +57,16 @@ button {
 }
 button:active:not(:disabled) { --button-depth: var(--rs-shadow-sunken); }
 button:disabled { --button-depth: none; }
-button:hover { background: var(--rs-control-hover); border-color: var(--rs-border-strong); }
+button:hover { background: var(--rs-control-hover); border-color: var(--control-line-hover); }
 button:disabled { opacity: 0.5; cursor: default; }
 button.mod-cta {
 	background: var(--interactive-accent); color: var(--text-on-accent); border-color: transparent; font-weight: var(--font-semibold);
 }
 button.mod-cta:hover { background: var(--interactive-accent-hover); border-color: transparent; }
 button.mod-warning {
-	background: transparent; color: var(--rs-red-text, var(--rs-red)); border-color: currentColor; font-weight: var(--font-semibold);
+	background: var(--warning-fill); color: var(--warning-text); border-color: var(--warning-line); font-weight: var(--font-semibold);
 }
-button.mod-warning:hover { background: var(--rs-red-wash); border-color: currentColor; }
+button.mod-warning:hover { background: var(--warning-fill-hover); border-color: var(--warning-line); }
 button.mod-icon { padding: 0 var(--space-2); }
 
 /* A key, the same wherever it is shown: the Jetty, menus, tooltips, buttons, suggestion lists, Settings › Hotkeys
@@ -115,6 +115,10 @@ input[type="text"], input[type="search"], input[type="number"], input[type="pass
 /* Set in a little: somewhere to type. (:where, so a field drawn flat only has to say box-shadow: none.) */
 :where(input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="date"], input[type="time"], input:not([type]), textarea) { box-shadow: var(--rs-shadow-sunken); }
 textarea { height: auto; padding: var(--space-2); resize: vertical; min-height: 60px; font-family: var(--font-monospace); line-height: 1.5; }
+/* In settings, dialogs and toolbars, the line along a field's foot is the firm one. */
+:is(.setting-item-control, .modal-content, .vertical-tab-sidebar, .view-toolbar) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), textarea):not(:focus) {
+	border-color: var(--control-line) var(--control-line) var(--rs-line);
+}
 /* Radio buttons in the accent colour (the system's blue otherwise), whatever the palette. */
 input[type="radio"] { accent-color: var(--rs-accent); }
 /* Checkboxes drawn here, from the accent: the system's own takes the accent only once ticked, and flashes its own
@@ -145,8 +149,8 @@ select {
 	background-size: 5px 5px;
 	background-repeat: no-repeat;
 }
-select { background-color: var(--rs-control); box-shadow: var(--rs-shadow-raised); }
-select:hover { background-color: var(--rs-control-hover); border-color: var(--rs-border-strong); }
+select { background-color: var(--rs-control); border-color: var(--control-line); border-radius: var(--control-radius); box-shadow: var(--rs-shadow-raised); }
+select:hover { background-color: var(--rs-control-hover); border-color: var(--control-line-hover); }
 select option, select optgroup { background: var(--rs-base1); color: var(--text-normal); }
 /* Number boxes: narrow, no spin buttons, the unit after them ("15 minutes"). */
 input[type="number"] { width: 5em; text-align: right; -moz-appearance: textfield; }
@@ -155,7 +159,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .vertical-tab-content .setting-item.mod-number .setting-item-control { justify-content: flex-end; }
 .vertical-tab-content .setting-item.mod-number .setting-item-control input[type="number"] { flex: 0 0 5em; width: 5em; }
 /* A colour: Ragstone's own swatch, framed as a control, with the system's input unseen on top of it. */
-.color-picker { position: relative; display: inline-flex; box-sizing: border-box; width: 44px; height: var(--control-h); padding: 2px; border: var(--border-width) solid var(--rs-line); border-radius: var(--radius-s); background: var(--rs-chrome); cursor: var(--cursor); }
+.color-picker { position: relative; display: inline-flex; box-sizing: border-box; width: 44px; height: var(--control-h); padding: 2px; border: var(--border-width) solid var(--control-line); border-radius: var(--swatch-radius); background: var(--rs-chrome); cursor: var(--cursor); }
 .color-picker-swatch { flex: 1; border-radius: 2px; }
 .color-picker-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: inherit; }
 .color-picker.is-disabled { opacity: 0.5; cursor: default; }

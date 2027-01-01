@@ -16,7 +16,7 @@ The plan and audit for one app-wide framework. A session picking this up reads t
 - [x] **1. Accent and palettes**
   - [x] Rename `--rs-blue*` to `--rs-accent*`; nothing looks different. Old names into `names-lint.mjs`, a row in `docs/names.md`.
   - [x] One function derives every accent colour, for palettes and a chosen accent alike. Second accents go. Palette tests.
-- [ ] **2. Structure apart from style.** `style-focus.css`, `style-air.css`; `styles.css` goes. `shots-diff.mjs` compares two folders; captures match.
+- [x] **2. Structure apart from style.** `style-focus.css`, `style-air.css`; `styles.css` goes. `shots-diff.mjs` compares two folders; captures match.
 - [ ] **3. The keyboard marker.** Faults 1 to 10 below; no `!important` left in `keyboard.css`; regions; the window losing focus.
 - [ ] **4. Plugins.** All seven on the same marker and tokens; their own state rules gone.
 - [ ] **5. Finesse the two styles.** *Stop: before and after captures for the owner, before the commit.*
@@ -146,30 +146,19 @@ Kept in `tokens.css`, the same in both styles: `--space-*`, `--text-*`, `--font-
 
 ## Layer 2: style
 
-Both files set every one of these, and a unit test compares the two lists. First values are today's look.
+Built in Phase 2: `styles/style-focus.css` and `styles/style-air.css`, about 45 tokens each, the same names in the same order (a unit test compares
+them), and the CSS lint fails on a style's name anywhere else. Every difference is a token, the tab's feet too (`--tab-feet` is their `content`).
 
-| Token | Focus | Air |
-|---|---|---|
-| `--radius-s`, `-m`, `-l` | 3px, 4px, 4px | 3px, 4px, 8px (rounder in Phase 5) |
-| `--control-radius` | `--radius-m` | `--tab-radius` |
-| `--control-tint` | 0% | 55% |
-| `--control-line-strength` | 100% | 42% |
-| `--field-foot-line` | as the other sides | `--rs-line` |
-| `--warning-fill`, `--warning-text` | none, red | red, the page |
-| `--segment-chosen-fill`, `-line`, `-shadow` | accent wash, accent line, raised | page, `--control-line`, short shadow |
-| `--tab-radius` | 6px | 6px |
-| `--tab-inset`, `--tab-inset-column` | `0`, flush | `0 1px 4px`, `1px 5px 1px 1px` |
-| `--tab-line-near`, `--tab-foot` | firm, `block` | far line, `none` |
-| `--tab-shadow`, `--tab-words-down` | none, `0` | short, `var(--space-1)` |
-| `--tab-list-drop` | `var(--space-1)` | `0` |
-| `--tab-board` (planks down the side) | a board | clear |
-| `--tooltip-bg`, `-fg`, `-line` | popup, text, line | text, page, clear |
-| `--row-keyboard-fill`, `-text` | the accent, text on the accent | `--marker-wash`, `--text-normal` |
-| `--row-chosen-bar` | 0 | 2px |
+- **Shapes** are set on `body`. **Colours** are set again on every surface that can have its own (the lists in `themes/manager.ts`), as a
+  variable worked out on `body` keeps the page's colour inside the Jetty.
+- All in `:where()`, so a CSS theme that sets one on `body` wins.
+- High Contrast gives Air its full outlines by `Palette.strong` (`body.strong-lines`), in place of a test for two palette ids.
+- `--row-keyboard-fill`, `-text` and `--row-chosen-bar` come with the marker in Phase 3.
+- Depth's `body.flat-depth` stays as it is.
 
-Rules that cannot be tokens, each to be kept in the style's file with a comment: the tab's feet (`.tab-frame::before`, `::after`; drawn by two
-pseudo-elements Air does not have). High Contrast gives Air its full outlines by a palette property (`strong-lines`) in place of `styles.css`'s test
-for two palette ids. Depth's `body.flat-depth` stays as it is.
+Checked by swapping the old and new stylesheets on the screens of `npm run looks`, in seven palettes and both styles, and comparing every element's computed styles, at rest and with
+everything pointed at: nothing differs at rest. Pointed at, two things in Air do, both stray: lines above and below a row in the Jetty, and a
+faint board behind the plank Escape goes back to.
 
 ## Layer 3: palette
 
@@ -254,7 +243,7 @@ One attribute on one element, `data-keyboard-region`, kept by `keyboard-lead.ts`
 - [ ] Unit: both styles set the same tokens; one accent in each palette, hues within 8°; marker 3:1 on every surface, in every palette, and with pale yellow `#fff3a0`, near-black `#111111` and mid grey `#808080` chosen.
 - [ ] Smoke: the sweep above, made permanent, with focus emulated: one marker, the standard ring, not clipped or covered, the right region. Both styles, light and dark. To keep the run short, one of each kind in each place.
 - [ ] `npm run looks`: a sheet of each kind in each of the five states, in both styles.
-- [ ] `shots-diff.mjs`: compare two folders.
+- [x] `shots-diff.mjs`: compare two folders.
 
 ## For the owner to decide
 

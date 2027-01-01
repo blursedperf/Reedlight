@@ -140,10 +140,11 @@ input.prompt-input { flex: 1; height: var(--header-band); padding: 0 var(--space
 /* Ragstone's tooltip (tooltip.ts): a control's name, and its key, in the Jetty's colours. */
 .tooltip {
 	position: fixed; z-index: 300; display: flex; align-items: center; gap: var(--space-2); max-width: 320px;
-	padding: var(--space-1) var(--space-2); font-family: var(--font-chrome); font-size: var(--text-xs); line-height: 1.4; color: var(--text-normal);
-	background: var(--rs-bg-alt); border: var(--border-width) solid var(--rs-line); border-radius: var(--radius-m); box-shadow: var(--rs-shadow-sm);
+	padding: var(--space-1) var(--space-2); font-family: var(--font-chrome); font-size: var(--text-xs); line-height: 1.4; color: var(--tooltip-text);
+	background: var(--tooltip-fill); border: var(--border-width) solid var(--tooltip-line); border-radius: var(--control-radius); box-shadow: var(--rs-shadow-sm);
 	pointer-events: none; white-space: normal;
 }
+.tooltip .keycap { color: var(--tooltip-key); border-color: var(--tooltip-key-line); box-shadow: var(--tooltip-key-foot); }
 @media (prefers-reduced-motion: no-preference) { .tooltip { animation: fade-in 90ms ease-out; } }
 
 /* Notices sit at the bottom right, above the modeline, clear of toolbars. */

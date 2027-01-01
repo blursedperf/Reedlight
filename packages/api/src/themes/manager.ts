@@ -167,6 +167,7 @@ export class CustomCss extends Events {
 		body.toggleClass('vertical-tabs', c.verticalTabs === true);
 		body.toggleClass('style-focus', c.style !== 'air');
 		body.toggleClass('style-air', c.style === 'air');
+		body.toggleClass('strong-lines', shown.strong === true);
 		body.toggleClass('flat-depth', c.depth !== 'raised');
 		const density = this.app.density();
 		for (const d of ['compact', 'comfortable', 'spacious']) body.toggleClass(`density-${d}`, density === d);

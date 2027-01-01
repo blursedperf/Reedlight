@@ -38,7 +38,8 @@ shadows. A button's or field's shadow drawn any other way needs its own answer t
 Text on them: muted text 7:1 on the note and popups and 6:1 on the chrome; faint text 4.5:1 everywhere
 (`CONTRAST_PAIRS`). The stylesheet's own defaults (`tokens.css`) carry the values the rules give; a unit test keeps them in step.
 
-**Style** (2027-01-01, `AppConfig.style`; `styles/styles.css`) is shape, apart from colour, so any palette works with either:
+**Style** (2027-01-01, `AppConfig.style`) is shape, apart from colour, so any palette works with either. Each is one list of tokens, the
+same names with its own values (`styles/style-focus.css`, `styles/style-air.css`), which the rest of the stylesheet reads:
 
 | | Focus (the default) | Air |
 |---|---|---|
@@ -53,7 +54,7 @@ open has a hairline or a bar. No other stylesheet draws one (`scripts/css-lint.m
 everything and checks it. `--focus-line` is `--rs-accent-text`, which `CONTRAST_PAIRS` holds to 5:1 on the page, popups, chrome and buttons.
 
 In both, pointing is a grey tint (`--rs-hover`); with the mouse on another row the keyboard's keeps its ring without the tint
-(`keyboard-lead.ts`). Air keeps its outlines with the High Contrast palettes. **One accent**: a palette writes `rs-accent`, and `accentColours`
+(`keyboard-lead.ts`). Air keeps its outlines with the High Contrast palettes (`Palette.strong`, `body.strong-lines`). **One accent**: a palette writes `rs-accent`, and `accentColours`
 (`contrast.ts`) works out the rest on each set of surfaces, moving its lightness alone (OKLCH). **A palette's bars** (`Palette.bars`,
 Focus Light and Dark) set surfaces and text again on the bars, and the page's own on the shown tab, which opens onto the page;
 `npm run looks` captures every palette in both styles and lists words too faint, words off centre and controls with no

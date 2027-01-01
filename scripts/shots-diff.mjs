@@ -5,6 +5,10 @@
  * MAX_RATIO of its pixels. Differences are written as images to <out>/diff/ for review.
  *
  *   node scripts/shots-diff.mjs <shots-dir> [--update] [--platform linux]
+ *   node scripts/shots-diff.mjs <before-dir> <after-dir>
+ *
+ * With two folders (pictures from `npm run shots` or `npm run looks`, both taken on this computer), it lists every picture that
+ * is not the same, however little of it changed.
  *
  * --update copies the new screenshots over the references (after reviewing the change). References are
  * per platform because fonts differ; CI compares on Linux.
@@ -17,18 +21,21 @@ import { PNG } from 'pngjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
-const shots = args.find((a) => !a.startsWith('--'));
+const folders = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--platform');
+/** Two folders: the first is the reference, and nothing may differ. */
+const two = folders.length === 2;
+const shots = folders[two ? 1 : 0];
 const update = args.includes('--update');
 const platform = args.includes('--platform') ? args[args.indexOf('--platform') + 1] : process.platform;
 /** Share of pixels that may differ (antialiasing, subpixel shifts). */
-const MAX_RATIO = 0.003;
+const MAX_RATIO = two ? 0 : 0.003;
 
-if (!shots || !existsSync(shots)) {
-	console.error('Usage: node scripts/shots-diff.mjs <shots-dir> [--update] [--platform linux]');
+if (!shots || !folders.every((f) => existsSync(f)) || (two && update)) {
+	console.error('Usage: node scripts/shots-diff.mjs <shots-dir> [--update] [--platform linux]\n       node scripts/shots-diff.mjs <before-dir> <after-dir>');
 	process.exit(2);
 }
-const baseline = join(ROOT, 'test', 'visual', platform);
-const names = readdirSync(shots).filter((f) => /^\d\d-.+\.png$/.test(f)).sort();
+const baseline = two ? folders[0] : join(ROOT, 'test', 'visual', platform);
+const names = readdirSync(shots).filter((f) => (two ? /^(?:\d\d|look)-.+\.png$/ : /^\d\d-.+\.png$/).test(f)).sort();
 if (names.length === 0) {
 	console.error(`No screenshots in ${shots}.`);
 	process.exit(2);
@@ -76,19 +83,19 @@ for (const n of names) {
 	const changed = pixelmatch(a.data, b.data, diff.data, a.width, a.height, { threshold: 0.1 });
 	const ratio = changed / (a.width * a.height);
 	const mark = ratio > MAX_RATIO ? '✗' : '✓';
-	console.log(`${mark} ${n.padEnd(34)} ${(ratio * 100).toFixed(3)}% changed`);
+	if (!two || ratio) console.log(`${mark} ${n.padEnd(34)} ${(ratio * 100).toFixed(3)}% changed`);
 	if (ratio > MAX_RATIO) {
 		writeFileSync(join(diffDir, n), PNG.sync.write(diff));
 		failures.push(`${n}: ${(ratio * 100).toFixed(2)}% of pixels changed`);
 	}
 }
-for (const ref of readdirSync(baseline).filter((f) => f.endsWith('.png'))) {
+for (const ref of readdirSync(baseline).filter((f) => f.endsWith('.png') && f !== 'ragstone-smoke.png')) {
 	if (!names.includes(ref)) failures.push(`${ref}: reference has no screenshot (screen removed or renamed?)`);
 }
 if (failures.length) {
 	console.error(`\nScreens changed (diff images in ${diffDir}):`);
 	for (const f of failures) console.error(`  ${f}`);
-	console.error('\nIf the change is intended, review it and run with --update.');
+	if (!two) console.error('\nIf the change is intended, review it and run with --update.');
 	process.exit(1);
 }
 console.log(`\nAll ${names.length} screens match the references.`);

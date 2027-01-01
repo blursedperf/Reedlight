@@ -55,21 +55,13 @@ body {
 	--icon-fill-boost: 5px;      /* filled sets (Phosphor), in 256ths: a thin outline that thickens each shape */
 
 	/* Shapes. */
-	/* Small, firm corners: 3px on small things (keys, badges, close buttons), 4px on everything else. */
-	--radius-s: 3px;
-	--radius-m: 4px;
-	--radius-l: 4px;
+	/* The corners of controls, boxes and tabs, and all else that is a style's: style-focus.css, style-air.css. */
 	--radius-xl: 4px;
-	--tab-radius: 6px;           /* tabs only, a little rounder: their corners, and the feet that match them */
 	--border-width: 1px;
 
 	/* Tabs move at one speed: the frame, opening, closing, sliding and where a dragged one would land (tab-frame.ts). */
 	--tab-time: 180ms;
 	--tab-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-
-	/* How much of the chrome's colour is in buttons and fields (styles.css sets Air's). */
-	--control-tint: 0%;
-	--control-line-strength: 100%;
 
 	/* Widths. */
 	--control-width: 200px;

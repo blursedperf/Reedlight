@@ -21,6 +21,7 @@
   keeps its hue where it has to change to be read.
 - **The Jetty and popups are always light in light mode.** The option to make them dark there (Settings › Appearance › Jetty and popups in
   light mode) is gone. In dark mode they can still be light.
+- **Air: pointing at a row in the Jetty** no longer draws a line above and below it.
 
 **If you wrote a CSS theme**: the accent's variables are now `--rs-accent`, `--rs-accent-rgb`, `--rs-accent-text` and `--rs-accent-fill`. They were
 `--rs-blue` and so on, and a theme that sets the old names must be changed.

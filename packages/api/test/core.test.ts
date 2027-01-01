@@ -272,6 +272,14 @@ describe('contrast', () => {
 			expect(block).toContain(`--rs-accent-text: ${own['rs-accent-text']};`);
 		}
 	});
+	it('the two styles have the same tokens, and work their colours out again on every surface', () => {
+		const read = (style: string) => readFileSync(new URL(`../../app/src/renderer/styles/style-${style}.css`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+		const tokens = (style: string) => [...read(style).matchAll(/([^{}]+)\{([^}]*)\}/g)].slice(0, 2).map((m) => [...m[2]!.matchAll(/(?:^|[;\s])(--[\w-]+):/g)].map((d) => d[1]!));
+		expect(tokens('air')).toEqual(tokens('focus'));
+		expect(tokens('focus').flat().length).toBeGreaterThan(40);
+		const every = [...CHROME_SURFACES, ...BARS, ...BAR_PAGES, ...SURFACE_BARS, ...SURFACE_BAR_PAGES].join(', ');
+		for (const style of ['focus', 'air']) expect(read(style)).toContain(`:where(body.style-${style}, body.style-${style} :is(${every})) {`);
+	});
 	it('list rows paint their highlight inside the inset, so neighbours\' highlights never touch', () => {
 		const rows = /\.(?:jetty-item|jetty-option|suggestion-item|menu-item|open-tabs-item|aglc-hist-row)\b/;
 		const files = ['app/src/renderer/styles/jetty.css', 'app/src/renderer/styles/popups.css', 'app/src/renderer/styles/compact.css', '../plugins/aglc4/styles.css'];
