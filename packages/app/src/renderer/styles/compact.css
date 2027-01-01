@@ -32,7 +32,7 @@
 	/* In the palette's Jetty button colours, as the desktop's Jetty button (Ragstone's is timber): the sheet rises from it. */
 	border-top: var(--border-width) solid var(--rs-jetty-button-line, var(--rs-border-subtle));
 	font-family: var(--font-chrome); font-size: var(--text-lg);
-	color: var(--rs-jetty-button-fg, var(--rs-blue-text)); background: var(--rs-jetty-button, var(--rs-chrome));
+	color: var(--rs-jetty-button-fg, var(--rs-accent-text)); background: var(--rs-jetty-button, var(--rs-chrome));
 }
 .is-compact .compact-jetty-button:active { background: var(--rs-jetty-button-hover, var(--rs-chrome-hover)); }
 .compact-jetty-icon { display: flex; }

@@ -67,7 +67,7 @@ for (const file of FILES) {
 /*
  * Colours in the built-in plugins: only Ragstone's own --rs-* tokens (docs/design/crisp.md). A colour written into a
  * plugin, or taken from an Obsidian alias (--text-muted, --background-primary, --interactive-accent…), or a tint of
- * the accent mixed by hand, drifts from the app as palettes change; the tokens for tints are --rs-blue-wash, -wash-strong,
+ * the accent mixed by hand, drifts from the app as palettes change; the tokens for tints are --rs-accent-wash, -wash-strong,
  * -line, -line-strong, --rs-red-wash and --rs-green-wash. The printed page in the page previews is exempt: paper is
  * black on white whatever the palette.
  */
@@ -76,7 +76,7 @@ const PLUGIN_STYLES = readdirSync(join(ROOT, 'plugins')).map((p) => `plugins/${p
 const PRINTED_PAGE = /\.(?:aglc|bb)-pv-(?:page|content|clip|current|measure|para|marker|hnum-[a-z]+|code|codeblock|table|hr|separator|pagenum|slot|body|block|sc|fnref|fnnum|footnotes|fn-rule|footnote|footer)(?![\w-])/;
 const OBSIDIAN_COLOUR = /var\(--(?:background-[a-z-]+|text-(?:normal|muted|faint|accent(?:-hover)?|error|warning|success|on-accent|selection|highlight-bg)|interactive-[a-z-]+|color-[a-z]+(?:-rgb)?|h[1-6]-color)\b/;
 const LITERAL = /#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl)a?\(\s*[\d.]/;
-const HAND_TINT = /rgba?\(\s*var\(--rs-[a-z]+-rgb\)|color-mix\([^;]*var\(--rs-blue(?:-fill|-text)?\)/;
+const HAND_TINT = /rgba?\(\s*var\(--rs-[a-z]+-rgb\)|color-mix\([^;]*var\(--rs-accent(?:-fill|-text)?\)/;
 for (const file of PLUGIN_STYLES) {
 	const css = readFileSync(join(ROOT, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
 	for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {

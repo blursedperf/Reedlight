@@ -32,6 +32,16 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		await app.setConfig('darkPalette', 'focus-dark');
 		return (bg === '#282a36' && primary === '#282a36') || `${bg} ${primary}`;
 	});
+	await check('Settings shows every colour of a palette in its swatches, and its accent in the colour picker', async () => {
+		app.setting.open();
+		app.setting.openTabById('appearance');
+		await until(() => !!document.querySelector('.palette-chip'), 3000);
+		const empty = [...document.querySelectorAll<HTMLElement>('.palette-chip')].filter((x) => !x.style.background || x.style.background === 'transparent').map((x) => x.title);
+		const picked = document.querySelector<HTMLInputElement>('.modal.mod-settings input[type="color"]')?.value;
+		app.setting.close();
+		const accent = app.customCss.getPalette('focus-dark')!.vars['rs-accent'];
+		return (!empty.length && picked === accent) || `empty: ${empty.join(', ')}; the picker shows ${picked}, not ${accent}`;
+	});
 	await check('light mode uses the light palette', async () => {
 		await app.setConfig('theme', 'light');
 		await app.setConfig('lightPalette', 'solarized-light');
@@ -160,12 +170,12 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 	});
 	await check('accent colour override', async () => {
 		await app.setConfig('accentColor', '#ff8800');
-		const ok = cssVar('--rs-blue') === '#ff8800' && cssVar('--interactive-accent') === '#ff8800';
+		const ok = cssVar('--rs-accent') === '#ff8800' && cssVar('--interactive-accent') === '#ff8800';
 		// On the bars too, which have colours of their own in the default palettes.
-		const bar = getComputedStyle(document.querySelector('.status-bar')!).getPropertyValue('--rs-blue').trim();
+		const bar = getComputedStyle(document.querySelector('.status-bar')!).getPropertyValue('--rs-accent').trim();
 		await app.setConfig('accentColor', '');
 		if (bar !== '#ff8800') return `on the bars: ${bar}`;
-		return ok || `${cssVar('--rs-blue')} ${cssVar('--interactive-accent')}`;
+		return ok || `${cssVar('--rs-accent')} ${cssVar('--interactive-accent')}`;
 	});
 	await check('CSS snippet applies; one that loads from the web is refused', async () => {
 		const css = app.customCss;

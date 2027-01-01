@@ -62,7 +62,7 @@ body:not(.is-compact) .new-tab > .view-header { display: none; }
 }
 .is-compact .new-tab .view-header-title { padding-left: var(--space-4); }
 .is-touch .new-tab-item { height: 44px; }
-.new-tab-icon { display: flex; flex-shrink: 0; color: var(--rs-blue-text); }
+.new-tab-icon { display: flex; flex-shrink: 0; color: var(--rs-accent-text); }
 .new-tab-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .new-tab-item > .keycap { margin-left: auto; }
 .is-compact .new-tab-item > .keycap { display: none; }

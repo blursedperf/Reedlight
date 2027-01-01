@@ -15,7 +15,7 @@
 .mod-vertical > .workspace-leaf-resize-handle { cursor: col-resize; }
 .mod-horizontal > .workspace-leaf-resize-handle { cursor: row-resize; }
 .workspace-leaf-resize-handle::after { content: ""; position: absolute; inset: -3px; }
-.workspace-leaf-resize-handle:hover, .workspace-leaf-resize-handle.is-dragging { background: var(--rs-blue); }
+.workspace-leaf-resize-handle:hover, .workspace-leaf-resize-handle.is-dragging { background: var(--rs-accent); }
 /* The divider lights up only when the pointer rests on it, not as it passes over on the way somewhere else. */
 @media (prefers-reduced-motion: no-preference) {
 	.workspace-leaf-resize-handle { transition: background-color 120ms ease-out; }
@@ -135,7 +135,7 @@
 /* A title too long for its tab fades out at its end. Only those are masked: a mask draws text a little less sharp. */
 .tab-title { min-width: 0; overflow: hidden; white-space: nowrap; }
 .tab-title.is-long { mask-image: linear-gradient(to right, #000 calc(100% - var(--space-4)), transparent); }
-.workspace-tab-header.is-active .workspace-tab-header-inner-icon { color: var(--rs-blue-text); }
+.workspace-tab-header.is-active .workspace-tab-header-inner-icon { color: var(--rs-accent-text); }
 /* The panes you are not in step back: their tabs and header line in fainter text, the shown tab's accent gone. */
 .workspace-tabs:not(.mod-active) .workspace-tab-header { color: var(--text-faint); }
 .workspace-tabs:not(.mod-active) .workspace-tab-header.is-active { color: var(--text-muted); }
@@ -172,7 +172,7 @@ body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-con
 @keyframes tab-in { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
 @keyframes tab-out { from { opacity: 1; } to { opacity: 0; min-width: 0; max-width: 0; padding-left: 0; padding-right: 0; } }
 .workspace-tab-header-inner-close-button .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
-.workspace-tab-header.is-pinned .workspace-tab-header-inner-close-button { color: var(--rs-blue-text); }
+.workspace-tab-header.is-pinned .workspace-tab-header-inner-close-button { color: var(--rs-accent-text); }
 /* New tab (+): drawn as a tab that is not shown, square: the same height on the strip's line, the same divider
    beside a tab that is not shown, and the same hover shape (above). */
 .workspace-tab-header-new-tab {
@@ -248,7 +248,7 @@ input.note-find-input {
 /* A note's header band: where it is (folder › folder), each part a way into Trove › Files. */
 .view-header-title.mod-trail { font-weight: var(--font-normal); }
 .view-header-crumb { cursor: var(--cursor); border-radius: var(--radius-s); display: inline-block; padding: 2px var(--space-1); }
-.view-header-crumb:hover { color: var(--rs-blue-text); background: var(--rs-base2); }
+.view-header-crumb:hover { color: var(--rs-accent-text); background: var(--rs-base2); }
 .view-header-crumb-sep { color: var(--text-faint); }
 .workspace-tabs:not(.mod-active) .view-header-title,
 .workspace-tabs.mod-stacked .workspace-leaf:not(.mod-active) .view-header-title { color: var(--text-faint); }
@@ -284,7 +284,7 @@ input.note-find-input {
 .toolbar-button:hover .toolbar-button-icon { color: var(--text-normal); }
 .toolbar-button.mod-cta .toolbar-button-icon { color: inherit; }
 .toolbar-button-icon .svg-icon { width: var(--icon-md); height: var(--icon-md); }
-.toolbar-button.is-active { color: var(--rs-blue-text); background: var(--rs-blue-wash); border-color: var(--rs-blue-line); }
+.toolbar-button.is-active { color: var(--rs-accent-text); background: var(--rs-accent-wash); border-color: var(--rs-accent-line); }
 .toolbar-button.is-active .toolbar-button-icon { color: inherit; }
 .toolbar-button.is-disabled { opacity: 0.45; cursor: default; }
 .toolbar-button.is-disabled:hover { background: var(--rs-control); border-color: var(--rs-line); }
@@ -308,7 +308,7 @@ input.note-find-input {
 }
 .segments > .segment:hover { color: var(--text-normal); background: var(--rs-hover); border-color: transparent; }
 .segments > .segment.is-active, .view-toolbar .segments > .segment.is-active {
-	color: var(--rs-blue-text); font-weight: var(--font-medium); background: var(--rs-blue-wash); border-color: var(--rs-blue-line);
+	color: var(--rs-accent-text); font-weight: var(--font-medium); background: var(--rs-accent-wash); border-color: var(--rs-accent-line);
 	box-shadow: var(--rs-shadow-raised);
 }
 .segment-icon { display: flex; }

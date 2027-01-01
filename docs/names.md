@@ -23,6 +23,7 @@ listed there with its reason; a new one needs a reason too.
 |---|---|---|---|---|---|---|
 | The app | Ragstone | `ragstone` (`@ragstone/*`, `window.ragstone`, `ragstone://app/`, `RAGSTONE_*`) | | Reedlight, Quire, Docketeer, Caselore, Obiterism, Fen | 2.1, 4.6, 2026-12-29 | done |
 | CSS tokens | | `--rs-*` | | `--rl-*`, `--fen-*`, `--ob-*`, `--doom-*` | 2.4, 4.6, 2026-12-29 | done |
+| The accent | Accent colour | `--rs-accent` and its family (`-rgb`, `-text`, `-fill`, `-wash`, `-wash-strong`, `-line`, `-line-strong`); `--interactive-accent` is Obsidian's name and stays | | `--rs-blue` and its family, from when the accent was blue | 2027-01-01 | done (a custom theme that sets the old names must be changed) |
 | Settings folder and file | | `…/Ragstone/settings.json`, `Ragstone Dev` | | `Reedlight`, `Fen`, `Obiterism`, `Caselore`, `Docketeer`, `Quire`; `fen.json`, `obiterism.json`, `quire.json` | 2.2, 4.6, 5.1, 2026-12-29 | done |
 | A folder of notes | trove | `trove` (`app.trove`, `troves.ts`, `TroveFS`, `--trove=`) | | homebase, pond | 4.4 | done (2.0.0's notes and the 2.0 website tell 1.x users) |
 | Its config folder | | `.ragstone/` | | `.reedlight/`, `.fen/`, `.obiterism/`, `.quire/` | 2.2, 4.6, 2026-12-29 | done |

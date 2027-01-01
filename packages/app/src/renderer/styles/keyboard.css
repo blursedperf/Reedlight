@@ -38,7 +38,7 @@ body.keys-lead :is(button.mod-cta:not(.jetty-item), button.mod-warning, .dp-mini
 	outline: var(--focus-ring) !important; outline-offset: 2px !important; background-image: none !important;
 }
 input[type="range"].ragstone-player-track:focus-visible {
-	background-image: linear-gradient(to right, var(--rs-blue) var(--rs-player-done, 0%), var(--rs-border-subtle) var(--rs-player-done, 0%)) !important;
+	background-image: linear-gradient(to right, var(--rs-accent) var(--rs-player-done, 0%), var(--rs-border-subtle) var(--rs-player-done, 0%)) !important;
 }
 a:focus-visible { outline-offset: 2px !important; border-radius: 1px; }
 

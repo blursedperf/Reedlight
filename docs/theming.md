@@ -38,9 +38,9 @@ Every colour in the app comes from the `--rs-*` tokens, set per mode on `body.th
 body.theme-dark {
 	--rs-bg: #0f1115;          /* editor background */
 	--rs-bg-alt: #0a0c0f;      /* the Jetty, dialogs and menus */
-	--rs-blue: #7aa2f7;        /* accent */
-	--rs-blue-rgb: 122, 162, 247;
-	--rs-blue-text: #7aa2f7;   /* accent as text: keep 4.5:1 against --rs-bg */
+	--rs-accent: #7aa2f7;      /* accent */
+	--rs-accent-rgb: 122, 162, 247;
+	--rs-accent-text: #7aa2f7; /* accent as text: keep 4.5:1 against --rs-bg */
 }
 ```
 
@@ -48,7 +48,8 @@ body.theme-dark {
 |---|---|
 | Surfaces | `--rs-bg`, `--rs-bg-alt`, `--rs-base0` … `--rs-base8`, `--rs-modeline-bg` |
 | Text | `--rs-fg`, `--rs-fg-alt`, `--rs-text-muted`, `--rs-text-faint`, `--rs-comment` |
-| Accents | `--rs-red`, `-orange`, `-yellow`, `-green`, `-teal`, `-blue`, `-cyan`, `-violet`, `-magenta`, each with `-rgb` and `-text` (contrast-checked text colour) and some with `-fill` |
+| The accent | `--rs-accent`, with `-rgb`, `-text` and `-fill`; `--rs-on-accent` is text on it |
+| Other colours | `--rs-red`, `-orange`, `-yellow`, `-green`, `-teal`, `-cyan`, `-violet`, `-magenta`, each with `-rgb` and `-text` (contrast-checked text colour) and some with `-fill` |
 | Lines | `--rs-hairline`, `--rs-border-subtle`, `--rs-border-strong` |
 | Headings | `--h1-color` … `--h6-color` |
 | Modeline | `--rs-modeline-bar`, `--rs-modeline-badge-bg`, `--rs-modeline-badge-fg` |

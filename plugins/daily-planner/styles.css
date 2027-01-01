@@ -61,7 +61,7 @@
 
 .dp-mini-cal-title:hover {
 	background: var(--rs-hover);
-	color: var(--rs-blue-text);
+	color: var(--rs-accent-text);
 }
 
 .dp-mini-cal-today {
@@ -131,13 +131,13 @@
 }
 
 .dp-mini-cal-day.is-today:not(.is-selected) {
-	border-color: var(--rs-blue);
-	color: var(--rs-blue-text);
+	border-color: var(--rs-accent);
+	color: var(--rs-accent-text);
 	font-weight: var(--font-semibold);
 }
 
 .dp-mini-cal-day.is-selected {
-	background: var(--rs-blue-fill, var(--rs-blue-fill));
+	background: var(--rs-accent-fill, var(--rs-accent-fill));
 	border-color: transparent;
 	color: var(--rs-on-accent, var(--rs-on-accent));
 	font-weight: var(--font-semibold);
@@ -172,7 +172,7 @@
 }
 
 .dp-dot.is-note {
-	background: var(--rs-blue);
+	background: var(--rs-accent);
 }
 
 .dp-dot.is-task {
@@ -235,7 +235,7 @@
 }
 
 .daily-planner-plank .jetty-section-wrap.is-today .jetty-section-title {
-	color: var(--rs-blue-text);
+	color: var(--rs-accent-text);
 }
 
 .daily-planner-plank .jetty-section-wrap.is-overdue .jetty-section-title {
@@ -266,7 +266,7 @@
 }
 
 .dp-plank-box:hover {
-	color: var(--rs-blue-text);
+	color: var(--rs-accent-text);
 	background: var(--rs-hover);
 }
 
@@ -274,7 +274,7 @@
 	margin-top: var(--space-1);
 	font-family: var(--font-monospace);
 	font-size: var(--text-xs);
-	color: var(--rs-blue-text);
+	color: var(--rs-accent-text);
 }
 
 /* --------------------------------------------------------------------------
@@ -311,8 +311,8 @@
 }
 
 .dp-pill.is-today {
-	background: var(--rs-blue-wash);
-	color: var(--rs-blue-text);
+	background: var(--rs-accent-wash);
+	color: var(--rs-accent-text);
 }
 
 .dp-btn {
@@ -340,15 +340,15 @@
 }
 
 .dp-btn-accent {
-	border-color: var(--rs-blue-line);
-	background: var(--rs-blue-wash);
-	color: var(--rs-blue-text);
+	border-color: var(--rs-accent-line);
+	background: var(--rs-accent-wash);
+	color: var(--rs-accent-text);
 	font-weight: var(--font-medium);
 }
 
 .dp-btn-accent:hover {
-	background: var(--rs-blue-wash-strong);
-	border-color: var(--rs-blue-line-strong);
+	background: var(--rs-accent-wash-strong);
+	border-color: var(--rs-accent-line-strong);
 }
 
 .dp-card-icon .svg-icon,
@@ -581,7 +581,7 @@
 }
 
 .dp-hour-track.is-picked {
-	background: var(--rs-blue-wash);
+	background: var(--rs-accent-wash);
 }
 
 .dp-blocks-layer {
@@ -600,11 +600,11 @@
 	gap: var(--space-1);
 	min-height: 22px;
 	padding: var(--space-1) var(--space-2);
-	border: var(--border-width) solid var(--rs-blue-line);
-	border-left: 3px solid var(--rs-blue);
+	border: var(--border-width) solid var(--rs-accent-line);
+	border-left: 3px solid var(--rs-accent);
 	border-radius: var(--radius-s);
 	/* Mixed with the page, not see-through: the hour lines don't show through a block. */
-	background: linear-gradient(var(--rs-blue-wash), var(--rs-blue-wash)), var(--rs-bg);
+	background: linear-gradient(var(--rs-accent-wash), var(--rs-accent-wash)), var(--rs-bg);
 	box-sizing: border-box;
 	overflow: hidden;
 	pointer-events: auto;
@@ -612,8 +612,8 @@
 }
 
 .dp-block:hover {
-	background: linear-gradient(var(--rs-blue-wash-strong), var(--rs-blue-wash-strong)), var(--rs-bg);
-	border-color: var(--rs-blue-line-strong);
+	background: linear-gradient(var(--rs-accent-wash-strong), var(--rs-accent-wash-strong)), var(--rs-bg);
+	border-color: var(--rs-accent-line-strong);
 }
 
 .dp-block.is-short {
@@ -655,7 +655,7 @@
 
 .dp-block-time {
 	font-size: var(--text-xs);
-	color: var(--rs-blue-text);
+	color: var(--rs-accent-text);
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
 }
@@ -715,7 +715,7 @@
 
 .dp-progress-fill {
 	height: 100%;
-	background: var(--rs-blue);
+	background: var(--rs-accent);
 }
 
 .dp-progress-fill.is-complete {
@@ -771,7 +771,7 @@
 	height: 14px;
 	margin: 3px 0 0;
 	flex-shrink: 0;
-	accent-color: var(--rs-blue);
+	accent-color: var(--rs-accent);
 	cursor: var(--cursor);
 }
 
@@ -852,7 +852,7 @@ body.is-touch .dp-task-defer {
 .dp-time-badge {
 	font-variant-numeric: tabular-nums;
 	font-size: var(--text-xs);
-	color: var(--rs-blue-text);
+	color: var(--rs-accent-text);
 	white-space: nowrap;
 }
 
@@ -924,11 +924,11 @@ body.is-touch .dp-task-defer {
 }
 
 .dp-week-col.is-selected {
-	border-color: var(--rs-blue-line-strong);
+	border-color: var(--rs-accent-line-strong);
 }
 
 .dp-week-col.is-today {
-	border-color: var(--rs-blue);
+	border-color: var(--rs-accent);
 	box-shadow: var(--rs-selected-ring), var(--rs-shadow-sm);
 }
 
@@ -971,7 +971,7 @@ body.is-touch .dp-task-defer {
 }
 
 .dp-week-col.is-today .dp-week-dow {
-	color: var(--rs-blue-text);
+	color: var(--rs-accent-text);
 }
 
 .dp-week-num-wrap {
@@ -993,7 +993,7 @@ body.is-touch .dp-task-defer {
 .dp-week-col.is-today .dp-week-num {
 	justify-content: center;
 	min-width: 22px;
-	background: var(--rs-blue-fill, var(--rs-blue-fill));
+	background: var(--rs-accent-fill, var(--rs-accent-fill));
 	color: var(--rs-on-accent, var(--rs-on-accent));
 }
 
@@ -1041,8 +1041,8 @@ body.is-touch .dp-week-note-btn {
 }
 
 .dp-week-block {
-	background: var(--rs-blue-wash);
-	border-left: 2px solid var(--rs-blue);
+	background: var(--rs-accent-wash);
+	border-left: 2px solid var(--rs-accent);
 }
 
 .dp-week-block.is-done,
@@ -1073,7 +1073,7 @@ body.is-touch .dp-week-note-btn {
 .dp-week-time {
 	font-variant-numeric: tabular-nums;
 	font-size: var(--text-xs);
-	color: var(--rs-blue-text);
+	color: var(--rs-accent-text);
 }
 
 .dp-week-add {
@@ -1146,11 +1146,11 @@ body.is-touch .dp-week-note-btn {
 }
 
 .dp-month-cell.is-today {
-	border-color: var(--rs-blue);
+	border-color: var(--rs-accent);
 }
 
 .dp-month-cell.is-selected {
-	background: var(--rs-blue-wash);
+	background: var(--rs-accent-wash);
 	box-shadow: var(--rs-selected-ring);
 }
 
@@ -1180,7 +1180,7 @@ body.is-touch .dp-week-note-btn {
 }
 
 .dp-month-cell.is-today .dp-month-day-num {
-	background: var(--rs-blue-fill, var(--rs-blue-fill));
+	background: var(--rs-accent-fill, var(--rs-accent-fill));
 	color: var(--rs-on-accent, var(--rs-on-accent));
 }
 
@@ -1235,7 +1235,7 @@ body.is-touch .dp-week-note-btn {
 
 .dp-month-item.is-block {
 	padding-left: var(--space-1);
-	border-left: 2px solid var(--rs-blue);
+	border-left: 2px solid var(--rs-accent);
 	border-radius: 2px;
 }
 
@@ -1246,7 +1246,7 @@ body.is-touch .dp-week-note-btn {
 
 .dp-month-item-time {
 	font-variant-numeric: tabular-nums;
-	color: var(--rs-blue-text);
+	color: var(--rs-accent-text);
 	flex-shrink: 0;
 }
 
@@ -1349,14 +1349,14 @@ body.is-touch .dp-mini-cal-day {
 /* What is being dragged steps back; where it would go is ringed as today is. */
 .dp-view .is-dragging { opacity: 0.45; }
 .dp-view .dp-drop-target:not(.dp-timeline, .dp-task-list) {
-	box-shadow: inset 0 0 0 2px var(--rs-blue);
+	box-shadow: inset 0 0 0 2px var(--rs-accent);
 	border-radius: var(--radius-s);
 }
-.dp-view .dp-toolbar .dp-drop-target { box-shadow: 0 0 0 2px var(--rs-blue); }
+.dp-view .dp-toolbar .dp-drop-target { box-shadow: 0 0 0 2px var(--rs-accent); }
 
 /* Between tasks: a line where the task will go. */
-.dp-view .dp-task-row.is-drop-before { box-shadow: inset 0 2px 0 var(--rs-blue); }
-.dp-view .dp-task-row.is-drop-after { box-shadow: inset 0 -2px 0 var(--rs-blue); }
+.dp-view .dp-task-row.is-drop-before { box-shadow: inset 0 2px 0 var(--rs-accent); }
+.dp-view .dp-task-row.is-drop-after { box-shadow: inset 0 -2px 0 var(--rs-accent); }
 
 /* On the schedule: a faint box at the time it will take, with that time (a drop, or a new block being drawn). */
 .dp-drop-ghost,
@@ -1367,10 +1367,10 @@ body.is-touch .dp-mini-cal-day {
 	min-height: 18px;
 	box-sizing: border-box;
 	padding: 2px var(--space-2);
-	border: 2px dashed var(--rs-blue);
+	border: 2px dashed var(--rs-accent);
 	border-radius: var(--radius-s);
-	background: var(--rs-blue-wash);
-	color: var(--rs-blue-text);
+	background: var(--rs-accent-wash);
+	color: var(--rs-accent-text);
 	font-size: var(--text-xs);
 	font-variant-numeric: tabular-nums;
 	pointer-events: none;
@@ -1396,7 +1396,7 @@ body.is-touch .dp-mini-cal-day {
 	width: 18px;
 	height: 2px;
 	border-radius: 1px;
-	background: var(--rs-blue);
+	background: var(--rs-accent);
 	opacity: 0;
 }
 .dp-block-resize.is-top::after { top: 1px; }

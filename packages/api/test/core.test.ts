@@ -126,18 +126,18 @@ describe('themes', () => {
 	it('derives accent tokens with readable text on the accent', () => {
 		expect(accentVars('#ffffff')?.['rs-on-accent']).toBe('#0b1018');
 		expect(accentVars('#1b55d6')?.['rs-on-accent']).toBe('#ffffff');
-		expect(accentVars('#f80')?.['rs-blue-rgb']).toBe('255, 136, 0');
+		expect(accentVars('#f80')?.['rs-accent-rgb']).toBe('255, 136, 0');
 		expect(accentVars('not a colour')).toBeNull();
 	});
 	it('gives light mode\'s dark Jetty and dialogs the same accent, made readable there', () => {
 		const surface = parseHex('#13252c')!;
 		// Already clear on the dark chrome: kept exactly.
-		expect(darkChromeAccentVars('#2dd4bf')?.['rs-blue-fill']).toBe('#2dd4bf');
+		expect(darkChromeAccentVars('#2dd4bf')?.['rs-accent-fill']).toBe('#2dd4bf');
 		// A dark accent (good on white) is lightened until it stands out: 3:1 for fills, 4.5:1 for text.
 		const navy = darkChromeAccentVars('#1b2a6b')!;
-		expect(contrastRatio(parseHex(navy['rs-blue-fill']!)!, surface)).toBeGreaterThanOrEqual(3);
-		expect(contrastRatio(parseHex(navy['rs-blue-text']!)!, surface)).toBeGreaterThanOrEqual(4.5);
-		expect(navy['interactive-accent']).toBe(navy['rs-blue-fill']);
+		expect(contrastRatio(parseHex(navy['rs-accent-fill']!)!, surface)).toBeGreaterThanOrEqual(3);
+		expect(contrastRatio(parseHex(navy['rs-accent-text']!)!, surface)).toBeGreaterThanOrEqual(4.5);
+		expect(navy['interactive-accent']).toBe(navy['rs-accent-fill']);
 		expect(darkChromeAccentVars('nope')).toBeNull();
 	});
 	it('has complete palettes', () => {
@@ -158,7 +158,7 @@ describe('themes', () => {
 			const c = (k: string) => parseHex(p.chrome![k]!)!;
 			const ratio = (a: string, b: string) => contrastRatio(c(a), c(b));
 			// Gold on the timber, at least 4.5:1.
-			expect(ratio('rs-blue', 'rs-bg')).toBeGreaterThanOrEqual(4.5);
+			expect(ratio('rs-accent', 'rs-bg')).toBeGreaterThanOrEqual(4.5);
 			for (const surface of ['rs-bg', 'rs-bg-alt', 'rs-chrome']) {
 				expect(ratio('rs-fg', surface)).toBeGreaterThanOrEqual(7);
 				expect(ratio('rs-text-muted', surface)).toBeGreaterThanOrEqual(6);
@@ -188,7 +188,7 @@ describe('themes', () => {
 			if (!own.length) continue;
 			const bg = parseHex(p.vars['rs-bg']!)!;
 			for (const c of own) expect(contrastRatio(parseHex(c)!, bg), `${p.id} ${c}`).toBeGreaterThanOrEqual(4.5);
-			expect(new Set([...own, p.vars['rs-blue-text']]).size, p.id).toBe(own.length + 1);
+			expect(new Set([...own, p.vars['rs-accent-text']]).size, p.id).toBe(own.length + 1);
 		}
 	});
 });
@@ -210,7 +210,7 @@ describe('contrast', () => {
 	it('every built-in palette meets the targets as written, without the guard changing it', () => {
 		for (const p of BUILTIN_PALETTES) {
 			const v = { ...p.vars, ...surfaceVars(p.vars) };
-			expect(contrastFixes({ 'rs-blue-fill': v['rs-blue']!, ...v }), p.id).toEqual({});
+			expect(contrastFixes({ 'rs-accent-fill': v['rs-accent']!, ...v }), p.id).toEqual({});
 		}
 	});
 	it('the keyboard\'s ring stands out on every surface it is drawn on, and the words in its tint are readable', () => {
@@ -218,11 +218,11 @@ describe('contrast', () => {
 		for (const p of BUILTIN_PALETTES) for (const own of [p.vars, p.bars, p.chrome]) {
 			if (!own) continue;
 			// A Jetty of its own colours takes its accent for both (themes/manager.ts).
-			const v = finishPalette({ 'rs-blue-text': own['rs-blue']!, ...own });
+			const v = finishPalette({ 'rs-accent-text': own['rs-accent']!, ...own });
 			const c = (k: string) => parseHex(resolveToken(v, k) ?? '')!;
 			for (const surface of ['rs-bg', 'rs-bg-alt', 'rs-chrome', 'rs-base1'].filter(c)) {
-				expect(contrastRatio(c('rs-blue-text'), c(surface)), `${p.id} ring on ${surface}`).toBeGreaterThanOrEqual(4.5);
-				expect(contrastRatio(c('rs-fg'), over(c('rs-blue-text'), c(surface), 0.16)), `${p.id} words on ${surface}`).toBeGreaterThanOrEqual(4.5);
+				expect(contrastRatio(c('rs-accent-text'), c(surface)), `${p.id} ring on ${surface}`).toBeGreaterThanOrEqual(4.5);
+				expect(contrastRatio(c('rs-fg'), over(c('rs-accent-text'), c(surface), 0.16)), `${p.id} words on ${surface}`).toBeGreaterThanOrEqual(4.5);
 			}
 		}
 	});
@@ -313,7 +313,7 @@ describe('contrast', () => {
 		const light = `body.theme-dark.light-chrome-in-dark :is(${CHROME_SURFACES.join(', ')})`;
 		expect(jetty).toContain(light);
 		expect(styles('tokens.css')).toContain(`body.theme-dark, body.theme-light,\n${light} {\n\t--background-primary: var(--rs-bg);`);
-		const tints = /\n([^{}\n]*) \{\n\t--rs-blue-wash:/.exec(styles('tokens.css'))![1]!.split(', ');
+		const tints = /\n([^{}\n]*) \{\n\t--rs-accent-wash:/.exec(styles('tokens.css'))![1]!.split(', ');
 		for (const s of CHROME_SURFACES) expect(tints, s).toContain(s);
 	});
 });

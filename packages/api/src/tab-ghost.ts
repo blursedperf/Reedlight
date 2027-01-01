@@ -60,7 +60,7 @@ export class TabGhost {
 		const frame = getComputedStyle(tab.querySelector(':scope > .tab-frame') ?? tab);
 		const set = (name: string, value: string) => this.el.style.setProperty(name, value);
 		for (const name of ['--tab-fill', '--tab-line']) set(name.replace('--tab', '--ghost'), frame.getPropertyValue(name));
-		for (const name of ['--tab-shadow', '--rs-shadow-sm', '--text-normal', '--rs-blue-text']) set(name, style.getPropertyValue(name));
+		for (const name of ['--tab-shadow', '--rs-shadow-sm', '--text-normal', '--rs-accent-text']) set(name, style.getPropertyValue(name));
 		set('--ghost-width', `${this.width}px`);
 		set('height', `${this.height}px`);
 		set('font-size', style.fontSize);

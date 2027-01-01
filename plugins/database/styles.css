@@ -11,14 +11,14 @@
 }
 .database-filters button:hover { background: var(--rs-hover); color: var(--rs-fg); }
 .database-tool-icon { display: flex; }
-.database-toolbar .database-view-picker { display: none; max-width: 12em; gap: var(--space-1); padding: 0 var(--space-2); color: var(--rs-blue-text); background: var(--rs-blue-wash); border-color: var(--rs-blue-line); }
+.database-toolbar .database-view-picker { display: none; max-width: 12em; gap: var(--space-1); padding: 0 var(--space-2); color: var(--rs-accent-text); background: var(--rs-accent-wash); border-color: var(--rs-accent-line); }
 .database-view-picker-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The view's name gives way first when the toolbar is short of room. */
 .view-toolbar > .database-view-picker { flex-shrink: 1; min-width: 4em; }
-.database-tool.is-on .database-tool-icon { color: var(--rs-blue-text); }
+.database-tool.is-on .database-tool-icon { color: var(--rs-accent-text); }
 .database-tool-badge {
 	min-width: 16px; padding: 0 var(--space-1); border-radius: 8px; font-size: var(--text-xs); line-height: 16px; text-align: center;
-	color: var(--rs-blue-text); background: var(--rs-blue-wash);
+	color: var(--rs-accent-text); background: var(--rs-accent-wash);
 }
 .database-filter-remove .svg-icon, .database-sort .svg-icon, .database-group-chevron .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 /* The filters: a row each, "Where [property] [test] [value] ×", then Add filter. */
@@ -80,23 +80,23 @@ select.database-filter-lead { width: 4.5em; color: var(--rs-text-muted); }
 /* The edge at a heading's right, to drag wider or narrower; a line shows where it is. */
 .database-resize { position: absolute; top: 0; bottom: 0; right: calc(-1 * var(--space-1)); z-index: 3; width: var(--space-2); cursor: col-resize; touch-action: none; }
 .database-resize::after { content: ''; position: absolute; top: 20%; bottom: 20%; left: 50%; width: 2px; transform: translateX(-50%); border-radius: 1px; background: transparent; }
-.database-resize:hover::after, .database-table.is-resizing .database-resize:active::after { background: var(--rs-blue-fill); }
+.database-resize:hover::after, .database-table.is-resizing .database-resize:active::after { background: var(--rs-accent-fill); }
 .database-table.is-resizing { cursor: col-resize; user-select: none; }
 /* A heading dragged to move its column, and where it would go. */
 .database-table th.is-dragging { opacity: 0.5; }
-.database-table th.is-drop-before { box-shadow: inset 2px 0 0 var(--rs-blue-fill); }
-.database-table th.is-drop-after { box-shadow: inset -2px 0 0 var(--rs-blue-fill); }
-.database-sort { display: flex; align-items: center; color: var(--rs-blue-text); }
+.database-table th.is-drop-before { box-shadow: inset 2px 0 0 var(--rs-accent-fill); }
+.database-table th.is-drop-after { box-shadow: inset -2px 0 0 var(--rs-accent-fill); }
+.database-sort { display: flex; align-items: center; color: var(--rs-accent-text); }
 /* Sorted by more than one column: each sorted heading's place in the order, beside its arrow. */
 .database-sort-level { font-size: var(--text-xs); font-variant-numeric: tabular-nums; line-height: 1; }
 .database-sort-row button:disabled { opacity: 0.35; cursor: default; }
 .database-table td.is-number { text-align: right; }
 .database-table td.is-error { color: var(--rs-red-text); }
-.database-check { display: flex; color: var(--rs-blue-text); }
+.database-check { display: flex; color: var(--rs-accent-text); }
 .database-check .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .database-table .database-note, .database-card .database-note {
 	height: auto; min-height: 0; padding: 0; border: none; background: none; box-shadow: none;
-	font: inherit; color: var(--rs-blue-text); text-align: left; cursor: var(--cursor);
+	font: inherit; color: var(--rs-accent-text); text-align: left; cursor: var(--cursor);
 }
 .database-table .database-note:hover, .database-card .database-note:hover { text-decoration: underline; }
 .database-table td .metadata-chips { padding: 0; }
@@ -124,7 +124,7 @@ select.database-filter-lead { width: 4.5em; color: var(--rs-text-muted); }
 }
 .database-table textarea.database-input { display: block; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: break-word; line-height: inherit; }
 .database-table .database-input.is-invalid { color: var(--rs-red-text); }
-.database-table td.is-checkbox input[type="checkbox"] { width: 13px; height: 13px; margin: 0; accent-color: var(--rs-blue); cursor: var(--cursor); }
+.database-table td.is-checkbox input[type="checkbox"] { width: 13px; height: 13px; margin: 0; accent-color: var(--rs-accent); cursor: var(--cursor); }
 
 /* The first column, whichever it is, stays in view while the table scrolls sideways (the notes' names, unless another
    is dragged there). */
@@ -212,7 +212,7 @@ body.is-touch .database-filter :is(select, input) { min-height: 36px; }
 /* A column's edge for a finger: wider to catch, and its mark always shown, so it can be found. */
 body.is-touch .database-resize { right: calc(-1 * var(--space-3)); width: var(--space-6); }
 body.is-touch .database-resize::after { top: 25%; bottom: 25%; width: 3px; background: var(--rs-border-strong, var(--rs-text-faint)); opacity: 0.6; }
-body.is-touch .database-table.is-resizing .database-resize:active::after { opacity: 1; background: var(--rs-blue-fill); }
+body.is-touch .database-table.is-resizing .database-resize:active::after { opacity: 1; background: var(--rs-accent-fill); }
 body.is-touch .database-table td.is-checkbox input[type="checkbox"] { width: 18px; height: 18px; }
 
 /* The Filter and Sort drop-downs: under their buttons, over the table, until closed (Escape, the button, a click elsewhere). */
@@ -230,7 +230,7 @@ body.is-touch .database-table td.is-checkbox input[type="checkbox"] { width: 18p
 	display: flex; flex-direction: column; flex: 0 0 248px; max-height: 100%; min-height: 96px;
 	border-radius: var(--radius-m); background: var(--rs-bg-alt); border: var(--border-width) solid transparent;
 }
-.database-board-column.is-drop-target { border-color: var(--rs-blue-fill); background: var(--rs-blue-wash); }
+.database-board-column.is-drop-target { border-color: var(--rs-accent-fill); background: var(--rs-accent-wash); }
 .database-board-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); font-weight: var(--font-semibold); color: var(--rs-fg); }
 .database-board-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .database-board-count { color: var(--rs-text-faint); font-weight: var(--font-normal); font-variant-numeric: tabular-nums; }

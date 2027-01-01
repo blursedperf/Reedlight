@@ -1,27 +1,27 @@
 /* ------------------------------------------------------------------ live preview */
 .is-live-preview .cm-lp-link { cursor: var(--cursor); }
-.is-live-preview .cm-lp-link:hover { text-decoration-color: var(--rs-blue); }
+.is-live-preview .cm-lp-link:hover { text-decoration-color: var(--rs-accent); }
 /* Lists (live-preview.ts), laid out as in reading view: a level is --list-indent, the marker sits in the space before
    the text, and a wrapped line starts under the text. The marker shows as written in that same space. */
 .cm-line.cm-lp-li { padding-left: calc(var(--lp-depth) * var(--list-indent)) !important; text-indent: calc(-1 * var(--lp-depth) * var(--list-indent)); }
 .cm-lp-list-indent { display: inline-block; width: calc(var(--lp-levels) * var(--list-indent)); text-indent: 0; }
 .cm-lp-list-slot { display: inline-block; min-width: var(--list-indent); text-indent: 0; text-align: right; padding-right: 0.3em; box-sizing: border-box; }
-.cm-lp-bullet, .cm-lp-list-number { color: var(--rs-blue-text); font-weight: var(--font-bold); }
+.cm-lp-bullet, .cm-lp-list-number { color: var(--rs-accent-text); font-weight: var(--font-bold); }
 .cm-lp-bullet { padding-right: 0.55em; }
 .cm-lp-task-slot { padding-right: 0.4em; }
 .cm-lp-task-done { color: var(--text-muted); opacity: 0.72; text-decoration: line-through; text-decoration-color: var(--text-faint); }
 .cm-lp-task { cursor: var(--cursor); }
 .cm-lp-hr { display: inline-block; width: 100%; height: 0; vertical-align: middle; border-top: 1px solid var(--rs-border-strong); }
-.cm-line.cm-lp-quote { border-left: 3px solid var(--rs-blue); padding-left: var(--space-3) !important; color: var(--text-muted); background: rgba(var(--rs-blue-rgb), 0.04); }
+.cm-line.cm-lp-quote { border-left: 3px solid var(--rs-accent); padding-left: var(--space-3) !important; color: var(--text-muted); background: rgba(var(--rs-accent-rgb), 0.04); }
 
 /* Callouts (callouts.ts), in the editor and as they read: a quote in its kind's colour, with a heading. */
-:is(.cm-lp-callout, .callout).mod-note { --callout-rgb: var(--rs-blue-rgb); --callout-text: var(--rs-blue-text, var(--rs-blue)); }
+:is(.cm-lp-callout, .callout).mod-note { --callout-rgb: var(--rs-accent-rgb); --callout-text: var(--rs-accent-text, var(--rs-accent)); }
 :is(.cm-lp-callout, .callout).mod-tip { --callout-rgb: var(--rs-green-rgb); --callout-text: var(--rs-green-text, var(--rs-green)); }
 :is(.cm-lp-callout, .callout).mod-question { --callout-rgb: var(--rs-violet-rgb); --callout-text: var(--rs-violet-text, var(--rs-violet)); }
 :is(.cm-lp-callout, .callout).mod-warning { --callout-rgb: var(--rs-yellow-rgb); --callout-text: var(--rs-yellow-text, var(--rs-yellow)); }
 :is(.cm-lp-callout, .callout).mod-danger { --callout-rgb: var(--rs-red-rgb); --callout-text: var(--rs-red-text, var(--rs-red)); }
 :is(.cm-lp-callout, .callout).mod-example { --callout-rgb: var(--rs-cyan-rgb); --callout-text: var(--rs-cyan-text, var(--rs-cyan)); }
-:is(.cm-lp-callout, .callout).mod-quote { --callout-rgb: var(--rs-blue-rgb); --callout-text: var(--rs-blue-text, var(--rs-blue)); }
+:is(.cm-lp-callout, .callout).mod-quote { --callout-rgb: var(--rs-accent-rgb); --callout-text: var(--rs-accent-text, var(--rs-accent)); }
 .cm-line.cm-lp-quote.cm-lp-callout { border-left-color: rgb(var(--callout-rgb)); background: rgba(var(--callout-rgb), 0.08); color: var(--text-normal); }
 /* The text itself, which a quotation makes grey and italic; a word in *italics* stays so. */
 .cm-line.cm-lp-callout .cm-quote { color: inherit; }

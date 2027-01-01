@@ -56,7 +56,7 @@ export function accentVars(hex: string): Record<string, string> | null {
 	const onAccent = luminance(rgb) > 0.45 ? '#0b1018' : '#ffffff';
 	const c = `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 	return {
-		'rs-blue': c, 'rs-blue-rgb': rgb.join(', '), 'rs-blue-text': c, 'rs-blue-fill': c,
+		'rs-accent': c, 'rs-accent-rgb': rgb.join(', '), 'rs-accent-text': c, 'rs-accent-fill': c,
 		'ragstone-accent-h': h.toFixed(1), 'ragstone-accent-s': `${s.toFixed(1)}%`, 'ragstone-accent-l': `${l.toFixed(1)}%`,
 		'rs-on-accent': onAccent, 'rs-modeline-bar': c, 'rs-modeline-badge-bg': c, 'rs-modeline-badge-fg': onAccent,
 		'ragstone-table-header-text': c,
@@ -94,7 +94,7 @@ export function darkChromeAccentVars(hex: string, surface: [number, number, numb
 	const on = luminance(fill) > 0.45 ? '#061b1e' : '#ffffff';
 	const [f, t, h] = [toHex(fill), toHex(text), toHex(hover)];
 	return {
-		'rs-blue': f, 'rs-blue-rgb': fill.map(Math.round).join(', '), 'rs-blue-fill': f, 'rs-blue-text': t,
+		'rs-accent': f, 'rs-accent-rgb': fill.map(Math.round).join(', '), 'rs-accent-fill': f, 'rs-accent-text': t,
 		'rs-on-accent': on, 'text-on-accent': on, 'text-accent': t, 'text-accent-hover': h,
 		'interactive-accent': f, 'interactive-accent-hover': h,
 	};
@@ -200,9 +200,9 @@ export class CustomCss extends Events {
 		const ownChrome = (p: typeof lightP, fallback: string): Record<string, string> => {
 			const own = p.chrome ?? {};
 			const surface = parseHex(own['rs-bg'] ?? '') ?? DARK_CHROME_SURFACE;
-			return { ...own, ...(darkChromeAccentVars(String(c.accentColor || own['rs-blue'] || fallback), surface) ?? {}) };
+			return { ...own, ...(darkChromeAccentVars(String(c.accentColor || own['rs-accent'] || fallback), surface) ?? {}) };
 		};
-		const chrome = ownChrome(lightP, resolveToken(light, 'rs-blue') ?? '');
+		const chrome = ownChrome(lightP, resolveToken(light, 'rs-accent') ?? '');
 		const darkChrome = darkP.chrome ? ownChrome(darkP, '') : null;
 		const css = block('body.theme-dark', finish(darkP.vars)) + block('body.theme-light', light)
 			+ (Object.keys(chrome).length ? block(DARK_CHROME, chrome) : '') + (darkChrome ? block(DARK_MODE_CHROME, darkChrome) : '')
@@ -366,7 +366,7 @@ const THEME_TEMPLATE = `/*
  * comes from these (see packages/api/src/themes/palettes.ts for the full list):
  *   --rs-bg, --rs-bg-alt, --rs-base0 … --rs-base8        surfaces, darkest to lightest (dark mode)
  *   --rs-fg, --rs-text-muted, --rs-text-faint             text
- *   --rs-blue (accent), --rs-red, --rs-orange, --rs-yellow, --rs-green,
+ *   --rs-accent (accent), --rs-red, --rs-orange, --rs-yellow, --rs-green,
  *   --rs-teal, --rs-cyan, --rs-violet, --rs-magenta      and their *-rgb and *-text forms
  *   --rs-hairline, --rs-border-subtle, --rs-border-strong
  *   --h1-color … --h6-color                                  heading colours
