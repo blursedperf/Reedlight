@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.12.0
 
 - **You can always see where the keyboard is.** One thing at a time has a clear ring in the accent colour: the button, tab, row, field,
   switch, date/time segment or table cell where the next key acts (conforming to cell corners in properties and databases). In a list, Focus
