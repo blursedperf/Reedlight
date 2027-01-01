@@ -58,6 +58,7 @@ export function drawTasksCard(ctx: PlannerContext, parent: HTMLElement, summary:
 			e.preventDefault();
 			const text = input.value.trim();
 			if (!text) return;
+			input.dataset.sent = 'true';
 			void ctx.plugin.store.addTask(ctx.selectedDate, text).then(() => {
 				ctx.plugin.refreshAll();
 			});
