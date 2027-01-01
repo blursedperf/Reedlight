@@ -34,8 +34,11 @@
   light mode) is gone. In dark mode they can still be light.
 - **Air: pointing at a row in the Jetty** no longer draws a line above and below it.
 
+- **Dragging in the Jetty and the Daily Planner**: where something would go has a dashed line, as a solid ring now means the keyboard.
+
 **If you wrote a CSS theme**: the accent's variables are now `--rs-accent`, `--rs-accent-rgb`, `--rs-accent-text` and `--rs-accent-fill`. They were
-`--rs-blue` and so on, and a theme that sets the old names must be changed.
+`--rs-blue` and so on, and a theme that sets the old names must be changed. Set all four together. A theme can also change the shape of cards, tags and controls (`docs/theming.md`),
+and **Create theme** explains the new tokens.
 
 For plugins: draw no focus ring of your own: the app draws it (`keyboard.css`), and `--marker-inset` moves it in or out. `--focus-line`, `--focus-wash` and `--focus-ring` are gone. A palette gives one accent, `rs-accent`;
 what else it gives in the accent is not used. `accentVars` is replaced by `accentColours`. `--color-blue` is now blue in every palette, never the accent.

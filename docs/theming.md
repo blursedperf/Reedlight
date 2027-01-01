@@ -51,6 +51,7 @@ body.theme-dark {
 | The accent | `--rs-accent`, with `-rgb`, `-text` and `-fill`; `--rs-on-accent` is text on it |
 | Other colours | `--rs-red`, `-orange`, `-yellow`, `-green`, `-teal`, `-cyan`, `-violet`, `-magenta`, each with `-rgb` and `-text` (contrast-checked text colour) and some with `-fill` |
 | Lines | `--rs-hairline`, `--rs-border-subtle`, `--rs-border-strong` |
+| The keyboard marker | `--marker-width`, `--marker-line` (the ring's colour, worked out from the accent), `--marker-wash` (the tint under it), `--marker-ground` (the gap between the ring and an accent fill) |
 | Headings | `--h1-color` … `--h6-color` |
 | Modeline | `--rs-modeline-bar`, `--rs-modeline-badge-bg`, `--rs-modeline-badge-fg` |
 | Spacing and sizes | `--space-1` … `--space-8`, `--text-xs` … `--text-lg`, `--header-band`, `--subheader-band`, `--row-h`, `--control-h`, `--status-h`, `--icon-sm` … `--icon-lg`, `--control-width` (see `packages/app/src/renderer/styles/tokens.css`) |
@@ -65,6 +66,30 @@ are derived from these, so plugin styles follow any theme.
 Body classes a theme can target: `theme-dark` / `theme-light`, `style-focus` / `style-air`, `density-compact` / `-comfortable` /
 `-spacious`, `has-css-theme`, `is-readable-line-width`; `data-palette-dark`, `data-palette-light` and
 `data-icon-set` attributes on `<body>`.
+
+### Style tokens
+
+Focus and Air are each one list of tokens, with the same names (`packages/app/src/renderer/styles/style-focus.css` and `style-air.css`, each with a
+note beside it). A theme can change any of them on `body`, whichever style is chosen:
+
+| Shape | Tokens |
+|---|---|
+| Corners | `--radius-s`, `-m`, `-l`, `--control-radius` (buttons and fields), `--card-radius` (cards, tables, the properties), `--chip-radius` (tags), `--tab-radius` |
+| Lines | `--control-line-strength`, `--card-line-strength`, `--rule-line-strength` (between rows), `--tab-line-strength`: each a percentage |
+| Fills and shadows | `--control-tint` (how much of the bars' colour is in buttons and fields), `--card-shadow`, `--tab-shadow` |
+
+```css
+body {
+	--card-radius: 10px;
+	--card-line-strength: 30%;
+}
+```
+
+### Where the keyboard is
+
+The ring round what the next key acts on is drawn in one place (`keyboard.css`) from the `--marker-*` tokens. Change those, not `:focus`: a theme that
+hides or redraws the ring on some things makes it hard to see where the keyboard is. A theme that changes `--marker-line` should keep it at 3:1 or more
+against the surfaces round it.
 
 ## Contrast
 
@@ -96,6 +121,9 @@ this.registerPalette({ id: 'my-dark', name: 'My Dark', mode: 'dark', about: 'Aft
 
 // React to appearance changes.
 this.registerEvent(this.app.customCss.on('css-change', () => this.redraw()));
+
+// Draw no focus ring: the app draws one on whatever has the keyboard. If yours is cut off or too tight, move it:
+//   .my-tiny-button { --marker-inset: 2px; }
 
 // Icons: always Lucide names; they are drawn in the user's chosen set.
 setIcon(el, 'history');
