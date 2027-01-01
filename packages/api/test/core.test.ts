@@ -172,7 +172,7 @@ describe('themes', () => {
 	});
 });
 
-import { BAR_PAGES, BARS, CHROME_SURFACES, DARK_CHROME_VARS, SURFACE_BAR_PAGES, SURFACE_BARS } from '../src/themes/manager';
+import { BAR_PAGES, BARS, CHROME_SURFACES, SURFACE_BAR_PAGES, SURFACE_BARS } from '../src/themes/manager';
 import { accentColours, CHROME_STEP, CONTRAST_PAIRS, contrastFixes, contrastRatio, finishPalette, LINE_CONTRAST, lightness, parseHex, resolveToken, surfaceVars, toOklch } from '../src/themes/contrast';
 import { readFileSync } from 'node:fs';
 
@@ -202,9 +202,9 @@ describe('contrast', () => {
 			}
 		}
 	});
-	/** Every set of surfaces the accent is worked out on: each palette's page, bars and Jetty, and light mode's dark Jetty; with the palettes' accents, or these. */
+	/** Every set of surfaces the accent is worked out on: each palette's page, bars and Jetty; with the palettes' accents, or these. */
 	function* everySurface(accents?: string[]) {
-		for (const p of BUILTIN_PALETTES) for (const [part, own] of Object.entries({ page: p.vars, bars: p.bars, Jetty: p.chrome, 'dark Jetty': p.mode === 'light' ? DARK_CHROME_VARS : undefined })) {
+		for (const p of BUILTIN_PALETTES) for (const [part, own] of Object.entries({ page: p.vars, bars: p.bars, Jetty: p.chrome })) {
 			if (own) for (const accent of accents ?? [p.vars['rs-accent']!]) yield { name: `${p.id} ${part} ${accent}`, accent, v: finishPalette({ ...own, 'rs-accent': accent }, p.strong) };
 		}
 	}
@@ -230,11 +230,6 @@ describe('contrast', () => {
 			expect(contrastRatio(c('rs-on-accent'), c('rs-accent-fill')), `${name} words on a button`).toBeGreaterThanOrEqual(4.5);
 			expect(check(v).filter((x) => x.startsWith('rs-accent-text') && !x.includes('null')), name).toEqual([]);
 		}
-	});
-	it('light mode\'s dark Jetty has the surfaces its accent is worked out on', () => {
-		const css = readFileSync(new URL('../../app/src/renderer/styles/jetty.css', import.meta.url), 'utf8');
-		const block = css.slice(css.indexOf('body.theme-light:not(.light-chrome) .tooltip {'));
-		for (const [k, v] of Object.entries(DARK_CHROME_VARS)) expect(block.slice(0, block.indexOf('}'))).toContain(`--${k}: ${v};`);
 	});
 	it('gives every palette the same structure: chrome a clear step from the note, lines at 3:1', () => {
 		for (const p of BUILTIN_PALETTES) {
@@ -317,11 +312,10 @@ describe('contrast', () => {
 	it('the stylesheet colours the same surfaces as the Jetty as the palettes do', () => {
 		const styles = (f: string) => readFileSync(new URL(`../../app/src/renderer/styles/${f}`, import.meta.url), 'utf8');
 		const jetty = styles('jetty.css');
-		for (const s of CHROME_SURFACES) expect(jetty, s).toContain(`body.theme-light:not(.light-chrome) ${s}`);
-		// Dark mode's light Jetty and popups: the same surfaces, with the shared variables worked out again there.
-		const light = `:is(${CHROME_SURFACES.join(', ')})`;
-		expect(jetty).toContain(`body.theme-dark.light-chrome-in-dark ${light}`);
-		expect(styles('tokens.css')).toContain(`body.theme-dark, body.theme-light,\nbody:is(.theme-dark.light-chrome-in-dark, .theme-dark.own-chrome, .theme-light:not(.light-chrome)) ${light} {\n\t--background-primary: var(--rs-bg);`);
+		// Where they have colours of their own, the shared variables are worked out again there.
+		const surfaces = `:is(${CHROME_SURFACES.join(', ')})`;
+		expect(jetty).toContain(`body.light-chrome-in-dark ${surfaces}`);
+		expect(styles('tokens.css')).toContain(`body.theme-dark, body.theme-light,\nbody.own-chrome ${surfaces} {\n\t--background-primary: var(--rs-bg);`);
 		const tints = /\n([^{}\n]*) \{\n\t--rs-accent-wash:/.exec(styles('tokens.css'))![1]!.split(', ');
 		for (const s of CHROME_SURFACES) expect(tints, s).toContain(s);
 	});

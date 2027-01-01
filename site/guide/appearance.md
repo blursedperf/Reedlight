@@ -47,8 +47,8 @@ strong lines and an azure blue accent. **Plain Light** and **Plain Dark** come n
 
 </div>
 
-**Jetty and popups in light mode** sets the colours of the Jetty, dialogs, menus and other things that open over a note. Choose
-**Light, as the theme** (the default) or **Dark**. **Jetty and popups in dark mode** does the same for dark mode.
+The Jetty, dialogs, menus and other things that open over a note are in the palette's colours. In dark mode they can be light:
+set **Jetty and popups in dark mode** to **Light**.
 
 ![The Jetty in the light palette's colours](/screenshots/57-jetty-light.png){.shot}
 

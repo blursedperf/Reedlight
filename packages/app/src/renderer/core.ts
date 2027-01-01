@@ -225,12 +225,8 @@ class AppearanceTab extends SettingTab {
 		new Setting(el).setName('Underline headings')
 			.setDesc('A line under first- and second-level headings, in the editor and reading view.')
 			.addToggle((t) => t.setValue(c.headingRules === true).onChange((v) => set('headingRules', v)));
-		new Setting(el).setName('Jetty and popups in light mode')
-			.setDesc('The Jetty, dialogs, menus and everything else over a note, in light mode: light, in the theme’s colours, or dark, set apart from the note.')
-			.addDropdown((d) => d.addOption('theme', 'Light, as the theme').addOption('dark', 'Dark').setValue(c.chromeColours === 'dark' ? 'dark' : 'theme')
-				.onChange((v) => set('chromeColours', v === 'dark' ? 'dark' : 'theme')));
 		new Setting(el).setName('Jetty and popups in dark mode')
-			.setDesc('The same in dark mode: dark, in the theme’s colours, or light, in the light palette’s colours.')
+			.setDesc('The Jetty, dialogs, menus and everything else over a note, in dark mode: dark, in the theme’s colours, or light, in the light palette’s.')
 			.addDropdown((d) => d.addOption('theme', 'Dark, as the theme').addOption('light', 'Light').setValue(c.chromeColoursDark === 'light' ? 'light' : 'theme')
 				.onChange((v) => set('chromeColoursDark', v === 'light' ? 'light' : 'theme')));
 		new Setting(el).setName('Depth')

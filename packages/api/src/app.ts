@@ -505,8 +505,6 @@ export interface AppConfig {
 	colouredHeadings: boolean;
 	/** A rule under first- and second-level headings. */
 	headingRules: boolean;
-	/** In light mode, the Jetty, its sidebars and dialogs: 'theme' (light, the default) or 'dark' (deep slate-teal). */
-	chromeColours: 'dark' | 'theme';
 	/** In dark mode, the Jetty, its sidebars and dialogs: 'theme' (dark, the default) or 'light' (the light palette's colours). */
 	chromeColoursDark: 'theme' | 'light';
 	/** 'flat' (the default): buttons and fields are drawn with lines alone. 'raised': buttons stand up, fields are set in. */
@@ -659,7 +657,6 @@ export const DEFAULT_CONFIG: AppConfig = {
 	readableLineLength: true,
 	colouredHeadings: true,
 	headingRules: false,
-	chromeColours: 'theme',
 	chromeColoursDark: 'theme',
 	depth: 'flat',
 	spellcheck: true,

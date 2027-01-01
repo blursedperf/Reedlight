@@ -18,9 +18,7 @@ export interface Palette {
 	/** Token name (without "--") to CSS value. */
 	vars: Record<string, string>;
 	/**
-	 * The Jetty's, its sidebars' and dialogs' own colours (Ragstone's timber), token name to value as in `vars`. In a
-	 * light palette they replace the default deep slate-teal (Settings › Jetty and dialogs: Dark); in a dark palette,
-	 * the palette's own colours there. Surfaces, lines and text only: the accent is the palette's, or the one chosen.
+	 * The Jetty's, its sidebars' and dialogs' own colours (Reeds Night's timber), token name to value as in `vars`. Surfaces, lines and text only: the accent is the palette's, or the one chosen.
 	 */
 	chrome?: Record<string, string>;
 	/**

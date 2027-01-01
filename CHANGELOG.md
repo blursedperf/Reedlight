@@ -16,10 +16,11 @@
 - **Higher contrast in every palette that is left.** Note text is at least 10:1 against the page, and accent text and the keyboard's ring at least
   5:1 on the page, popups, bars and buttons.
 - **Each palette has one accent colour.** Focus's bars had a leaf green of their own, Reeds Night's Jetty a gold, Gruvbox Light's bottom bar an
-  orange and Cyberpunk's a yellow. They now take the palette's accent, made lighter or darker where it needs to be, and always the same hue. The dark
-  Jetty in light mode follows it too, where pointing at a row was always cyan.
+  orange and Cyberpunk's a yellow. They now take the palette's accent, made lighter or darker where it needs to be, and always the same hue.
 - **Your own accent** (Settings › Appearance › Accent colour) now replaces the palette's everywhere, by the same rules. A very pale or very dark one
   keeps its hue where it has to change to be read.
+- **The Jetty and popups are always light in light mode.** The option to make them dark there (Settings › Appearance › Jetty and popups in
+  light mode) is gone. In dark mode they can still be light.
 
 **If you wrote a CSS theme**: the accent's variables are now `--rs-accent`, `--rs-accent-rgb`, `--rs-accent-text` and `--rs-accent-fill`. They were
 `--rs-blue` and so on, and a theme that sets the old names must be changed.
