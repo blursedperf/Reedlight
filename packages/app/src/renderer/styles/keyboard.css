@@ -23,7 +23,7 @@ body.window-away { --marker-strength: 38%; }
 /* Looseleaf tabs reach the foot of the pane, where their scrollbar lies over them: it gives way while the keyboard is on one. */
 .workspace-tabs.mod-stacked:has(.workspace-leaf-spine:is(:focus-visible, .keeps-marker, body.keys-lead :focus)) > .workspace-stack-scrollbar { visibility: hidden; }
 /* Scrolled to, with a little room round it. */
-:where(button, a, td, th, input, select, [tabindex]) { scroll-margin: var(--space-2); }
+:where(button, a, td, th, input, select, textarea, [tabindex]) { scroll-margin: var(--space-2); }
 
 /* Not things a key acts on, but what holds them: the caret, the row or the region shows the place. */
 :is(.cm-editor, .cm-scroller, .cm-content, .modal, .jetty, .jetty-plank, .jetty-results, .jetty-pinned-body, .workspace-leaf, .view-content, .aglc-hist-list:has(.aglc-hist-row.is-selected)):is(:focus-visible, .keeps-marker, body.keys-lead :focus) {
