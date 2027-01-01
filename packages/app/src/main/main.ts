@@ -700,6 +700,13 @@ function registerIpc() {
 		if (acceptsTestRequest(SMOKE, e.sender, smokeTrove?.win)) smokeAnswer = yes === true;
 	});
 	if (SMOKE) ipcMain.on('smoke:system-lock', systemLock);
+	ipcMain.handle('smoke:focus', async (_e, on: boolean) => {
+		if (!SMOKE || !smokeTrove?.win) return;
+		const { webContents } = smokeTrove.win;
+		if (!webContents.debugger.isAttached()) webContents.debugger.attach();
+		await webContents.debugger.sendCommand('Emulation.setFocusEmulationEnabled', { enabled: on === true });
+		if (!on) webContents.debugger.detach();
+	});
 	// Screenshot mode: the renderer asks for a capture of the window as it is now.
 	ipcMain.handle('smoke:capture', async (_e, name: string) => {
 		if (!SMOKE || !smokeTrove?.win || !/^[a-z0-9-]+$/.test(name)) return null;

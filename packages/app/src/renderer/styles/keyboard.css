@@ -1,89 +1,121 @@
-/* -------------------------------------------------------------------------------------- the keyboard
-   Where the next key goes, drawn one way everywhere, in every palette and both styles:
+/* ------------------------------------------------------------------------------- the keyboard marker
+   Where the next key acts. One thing at a time has it, drawn one way in every palette and both styles: a solid 2px ring in the
+   accent, inside the element's edge, so nothing cuts it off. It appears at once.
 
-   - a ring and a tint: the arrows, Enter and Space act on this (a button, tab, row, cell, switch, drop-down);
-   - a ring and the caret, no tint: what you type goes in here (a field). The note's own text shows its caret alone;
-   - a ring and a tint on a row while a field has the keyboard: the row Enter takes.
+   Under the ring there may be a fill: a wash on what the arrows, Enter and Space act on, the style's own on a row in a list
+   (--row-keyboard-*), none behind words being typed. What is filled with the accent already has a gap in the surface's colour
+   between its ring and its fill.
 
-   A 2px ring means nothing else: what is chosen, open or pointed at has a thin line or a tint of grey. Components and
-   plugins draw no ring of their own (scripts/css-lint.mjs); what is special about a shape is below. !important, so a
-   component's background or "outline: none", and a plugin's later stylesheet, cannot take it away.
-   Colours: --focus-line, --focus-wash, --focus-ring (tokens.css), worked out on every surface. */
-:focus-visible,
-body.keys-lead :is(button, summary, td, [role="button"], [role="tab"], [role="option"], [role="menuitem"], .jetty-item, .clickable-icon):focus {
-	outline: var(--focus-ring) !important; outline-offset: -2px !important;
-	background-image: linear-gradient(var(--focus-wash), var(--focus-wash)) !important;
+   A component may move the ring in or out (--marker-inset) and give it its corners (border-radius); nothing else. What is
+   pointed at has a grey tint and what is chosen a quiet wash or bar, neither a ring. No other stylesheet draws on :focus
+   (scripts/css-lint.mjs).
+
+   Who has it: :focus-visible; after a click, which shows none on a button, from the next key (body.keys-lead); and in a
+   window that is not in front, what had it (.keeps-marker, keyboard-lead.ts), its ring at half strength. */
+@property --marker-inset { syntax: "<length>"; inherits: false; initial-value: -2px; }
+body.window-away { --marker-strength: 50%; }
+
+:is(:focus-visible, .keeps-marker, body.keys-lead :focus) {
+	outline: var(--marker-width) solid var(--marker-ring); outline-offset: var(--marker-inset);
+	background-image: linear-gradient(var(--marker-wash), var(--marker-wash));
+	transition: none; /* drawn at once: only what the keyboard leaves fades */
 }
-@media (prefers-reduced-motion: no-preference) { :focus-visible { transition: none !important; } }
+/* Scrolled to, with a little room round it. */
+:where(button, a, td, th, input, select, [tabindex]) { scroll-margin: var(--space-2); }
 
-/* Fields: no tint behind what you type. */
-:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="button"]), textarea, [contenteditable="true"]):is(:focus, :focus-visible) {
-	outline: var(--focus-ring) !important; outline-offset: -2px !important; background-image: none !important; box-shadow: none;
-	caret-color: var(--focus-line);
+/* Not things a key acts on, but what holds them: the caret, the row or the region shows the place. */
+:is(.cm-editor, .cm-scroller, .cm-content, .modal, .jetty, .jetty-plank, .jetty-results, .jetty-pinned-body, .workspace-leaf, .view-content, .aglc-hist-list:has(.aglc-hist-row.is-selected)):is(:focus-visible, .keeps-marker, body.keys-lead :focus) {
+	outline: none; background-image: none;
 }
-/* A note's text, and a list that marks its own row: the caret, or the row, shows the place. */
-:is(.cm-editor, .cm-scroller, .cm-content, .aglc-hist-list):is(:focus, :focus-visible) { outline: none !important; background-image: none !important; }
-.cm-content { caret-color: var(--focus-line); }
+
+/* In a note the caret is the marker (2px, editor.css); the line it is on has a grey tint. */
+.cm-editor.cm-focused .is-caret-line { background-image: linear-gradient(var(--rs-line-tint), var(--rs-line-tint)); }
+
+/* Fields: nothing behind what you type, and the caret in the ring's colour. */
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="button"]), textarea, [contenteditable="true"]):is(:focus, .keeps-marker) {
+	outline: var(--marker-width) solid var(--marker-ring); outline-offset: var(--marker-inset); background-image: none; caret-color: var(--marker-line);
+}
+/* Typing here, where Enter takes a row of the list below: the row has the marker, and the field a thin line. */
+:is(.jetty:has(.jetty-results:not([hidden]) .jetty-option.is-selected) .jetty-input, .modal:has(.suggestion-item.is-selected) .prompt-input, body:has(> .suggestion-container .suggestion-item.is-selected) input):is(:focus, .keeps-marker) {
+	outline: none; box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--marker-ring);
+}
 /* A drop-down keeps its arrow, which is its background picture. */
-select:is(:focus, :focus-visible) {
-	outline: var(--focus-ring) !important; outline-offset: -2px !important;
-	background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%) !important;
-	background-color: color-mix(in srgb, var(--focus-line) 16%, var(--rs-control)) !important;
+select:is(:focus-visible, .keeps-marker, body.keys-lead :focus) {
+	background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+	background-color: color-mix(in srgb, var(--marker-line) 16%, var(--rs-control));
 }
 
-/* Filled with the accent, or too small to hold a ring: it stands a little off them, so it is never lost in the fill. */
-:is(button.mod-cta:not(.jetty-item), button.mod-warning, .checkbox-container, .color-picker-input, input[type="checkbox"], input[type="radio"], input[type="range"], .dp-mini-cal-day.is-selected):focus-visible,
-body.keys-lead :is(button.mod-cta:not(.jetty-item), button.mod-warning, .dp-mini-cal-day.is-selected):focus,
-.color-picker:has(:focus-visible) {
-	outline: var(--focus-ring) !important; outline-offset: 2px !important; background-image: none !important;
+/* Filled with the accent, or a colour of its own: a gap between the ring and the fill. */
+:is(button.mod-cta:not(.jetty-item), button.mod-warning, .dp-mini-cal-day.is-selected):is(:focus-visible, .keeps-marker, body.keys-lead :focus) {
+	background-image: none; box-shadow: inset 0 0 0 calc(2 * var(--marker-width) - var(--border-width)) var(--marker-ground);
 }
-input[type="range"].ragstone-player-track:focus-visible {
-	background-image: linear-gradient(to right, var(--rs-accent) var(--rs-player-done, 0%), var(--rs-border-subtle) var(--rs-player-done, 0%)) !important;
+/* Too small to hold a ring: it stands off them. */
+input:is([type="checkbox"], [type="radio"], [type="range"]), .checkbox-container, .color-picker, a { --marker-inset: 2px; }
+:is(input:is([type="checkbox"], [type="radio"]), .checkbox-container):is(:focus-visible, .keeps-marker, body.keys-lead :focus) { background-image: none; }
+.color-picker:has(:is(:focus-visible, .keeps-marker, body.keys-lead :focus)) { outline: var(--marker-width) solid var(--marker-ring); outline-offset: var(--marker-inset); }
+input[type="range"]:not(.ragstone-player-track):is(:focus-visible, .keeps-marker, body.keys-lead :focus) { background-image: none; }
+input[type="range"].ragstone-player-track:is(:focus-visible, .keeps-marker, body.keys-lead :focus) {
+	background-image: linear-gradient(to right, var(--rs-accent) var(--rs-player-done, 0%), var(--rs-border-subtle) var(--rs-player-done, 0%));
 }
-a:focus-visible { outline-offset: 2px !important; border-radius: 1px; }
 
 /* Rows in lists: inside the row's inset (base.css), so two rows never touch. */
-body :is(.jetty-option.is-selected, .jetty-item:not(.jetty-chip):focus-visible, .suggestion-item.is-selected, .menu-item:focus, .new-tab-item:focus, .aglc-hist-list:focus .aglc-hist-row.is-selected),
-body.keys-lead .jetty-item:not(.jetty-chip):focus {
-	outline: none !important; color: var(--text-normal);
-	background: var(--focus-wash) padding-box !important; box-shadow: inset 0 0 0 2px var(--focus-line) !important;
+:is(body:not(.keys-away) .jetty-option.is-selected, .jetty-item:not(.jetty-chip):is(:focus-visible, .keeps-marker, body.keys-lead :focus), .suggestion-item.is-selected, .menu-item:is(:focus, .keeps-marker), .new-tab-item:is(:focus-visible, .keeps-marker, body.keys-lead :focus), .aglc-hist-list:is(:focus, .keeps-marker) .aglc-hist-row.is-selected) {
+	outline: none; background: transparent padding-box; transition: none;
+	box-shadow: inset 0 0 0 var(--marker-width) var(--marker-ring), inset 0 0 0 calc(var(--marker-width) + var(--row-keyboard-gap)) var(--marker-ground);
 }
-body .menu-item.is-warning:focus { color: var(--text-error); }
-/* The keyboard is somewhere else than the field this row belongs to (keyboard-lead.ts): Enter does not act on it. */
-body.keys-away .jetty-option.is-selected { background: transparent padding-box !important; box-shadow: inset 0 0 0 var(--border-width) var(--rs-hairline) !important; }
-/* The mouse is on another row, which has the grey tint: the keyboard's keeps its ring, so a key still has a place. */
-body.mouse-leads:not(.keys-away) :is(.jetty-option.is-selected, .jetty-item:not(.jetty-chip):focus-visible, .suggestion-item.is-selected, .menu-item:focus, .new-tab-item:focus, .aglc-hist-list:focus .aglc-hist-row.is-selected) { background: transparent padding-box !important; }
+/* Its fill, and everything in the row in a colour that reads on it. Not while the mouse is on another row, nor in a window that
+   is not in front: the ring alone keeps the place. */
+body:not(.mouse-leads, .window-away) :is(body:not(.keys-away) .jetty-option.is-selected, .jetty-item:not(.jetty-chip):is(:focus-visible, .keeps-marker, body.keys-lead :focus), .suggestion-item.is-selected, .menu-item:is(:focus, .keeps-marker), .new-tab-item:is(:focus-visible, .keeps-marker, body.keys-lead :focus), .aglc-hist-list:is(:focus, .keeps-marker) .aglc-hist-row.is-selected) {
+	--text-normal: var(--row-keyboard-text); --text-muted: var(--row-keyboard-muted); --text-faint: var(--row-keyboard-muted);
+	--rs-accent-text: var(--row-keyboard-icon); --rs-yellow-text: var(--row-keyboard-match); --text-error: var(--row-keyboard-error); --rs-orange-text: var(--row-keyboard-warning);
+	--rs-line: var(--row-keyboard-line); --rs-border-strong: var(--row-keyboard-line); --rs-base1: var(--row-keyboard-badge);
+	color: var(--row-keyboard-text); background: var(--row-keyboard-fill) padding-box;
+}
+:is(body:not(.keys-away) .jetty-option.is-selected, .jetty-item:not(.jetty-chip):is(:focus-visible, .keeps-marker, body.keys-lead :focus), .suggestion-item.is-selected, .menu-item:is(:focus, .keeps-marker), .new-tab-item:is(:focus-visible, .keeps-marker, body.keys-lead :focus), .aglc-hist-list:is(:focus, .keeps-marker) .aglc-hist-row.is-selected) :is(.jetty-option-icon, .menu-item-icon, .new-tab-icon, .suggestion-prefix) { color: var(--rs-accent-text); }
+body :is(body:not(.keys-away) .jetty-option.is-selected, .jetty-item:not(.jetty-chip):is(:focus-visible, .keeps-marker, body.keys-lead :focus), .suggestion-item.is-selected, .menu-item:is(:focus, .keeps-marker), .new-tab-item:is(:focus-visible, .keeps-marker, body.keys-lead :focus), .aglc-hist-list:is(:focus, .keeps-marker) .aglc-hist-row.is-selected).is-warning { color: var(--text-error); }
+/* The keyboard is somewhere else than the field this row belongs to: Enter does not act on it. */
+body.keys-away .jetty-option.is-selected { background: transparent padding-box; box-shadow: inset 0 0 0 var(--border-width) var(--rs-hairline); }
 /* Using the keys: the mouse, lying still, points at nothing. */
-body.keys-lead :is(.jetty-option:hover:not(.is-selected), .jetty-item:not(.jetty-chip):hover:not(:focus, :focus-visible), .suggestion-item:hover:not(.is-selected), .menu-item:hover:not(:focus), .new-tab-item:hover:not(:focus), .aglc-hist-row:hover:not(.is-selected)) { background: transparent padding-box !important; }
+body.keys-lead :is(.jetty-option:hover:not(.is-selected), .jetty-item:not(.jetty-chip):hover:not(:focus, :focus-visible), .suggestion-item:hover:not(.is-selected), .menu-item:hover:not(:focus), .new-tab-item:hover:not(:focus), .aglc-hist-row:hover:not(.is-selected)) { background: transparent padding-box; }
 body.keys-lead :is(.jetty-option:hover:not(.is-selected), .jetty-item:hover:not(:focus-visible)) > .jetty-more-hint { display: none; }
 
-/* Tabs: on the shape of the tab (its ::after), inside the shown tab's frame, which would cover an outline. */
-:is(.workspace-tab-header, .workspace-tab-header-new-tab, .jetty-tab, .jetty-pinned-tab):is(:focus, :focus-visible) { outline: none !important; background-image: none !important; }
-body :is(.workspace-tab-header, .workspace-tab-header-new-tab, .jetty-tabs .jetty-tab, .jetty-pinned-tab):focus-visible::after,
-body.keys-lead :is(.workspace-tab-header, .workspace-tab-header-new-tab, .jetty-tabs .jetty-tab, .jetty-pinned-tab):focus::after {
-	opacity: 1 !important; border: none !important; border-radius: var(--radius-m) !important;
-	background: linear-gradient(var(--focus-wash), var(--focus-wash)) !important; box-shadow: inset 0 0 0 2px var(--focus-line) !important;
+/* Tabs: on the shape of the tab (its ::after), inside the shown tab's frame, which would cover a ring on the tab itself. */
+:is(.workspace-tab-header, .workspace-tab-header-new-tab, .jetty-tab, .jetty-pinned-tab):is(:focus-visible, .keeps-marker, body.keys-lead :focus) { outline: none; background-image: none; }
+:is(.workspace-tab-header, .workspace-tab-header-new-tab, .jetty-tab, .jetty-pinned-tab):is(:focus-visible, .keeps-marker, body.keys-lead :focus)::after {
+	opacity: 1; border: none; border-radius: var(--control-radius); transition: none;
+	box-shadow: inset 0 0 0 var(--marker-width) var(--marker-ring), inset 0 0 0 100px var(--marker-wash);
 }
-body .jetty-tabs.is-column > .jetty-tab:focus-visible::after { inset: 2px var(--space-1) 2px 2px; }
+.jetty-tabs.is-column > .jetty-tab:is(:focus-visible, .keeps-marker, body.keys-lead :focus)::after { inset: 2px var(--space-1) 2px 2px; }
 
 /* A box drawn round its field or button has the ring in its place. */
-:is(.note-find-input, .metadata-property input:not([type="checkbox"]), .database-table .database-input, .database-table .database-chip-input, .metadata-toggle, .welcome-recent-text):is(:focus, :focus-visible) { outline: none !important; background-image: none !important; }
-:is(.note-find:has(> .note-find-input:focus), :is(.metadata-property-key, .metadata-property-value):has(input:not([type="checkbox"]):focus), .database-table td.is-editing) {
-	outline: var(--focus-ring) !important; outline-offset: -2px !important; border-radius: var(--radius-s);
+:is(.note-find-input, .metadata-property input:not([type="checkbox"]), .database-table .database-input, .database-table .database-chip-input, .metadata-toggle, .welcome-recent-text):is(:focus-visible, .keeps-marker, body.keys-lead :focus) { outline: none; background-image: none; }
+:is(.note-find:has(> .note-find-input:is(:focus, .keeps-marker)), :is(.metadata-property-key, .metadata-property-value):has(input:not([type="checkbox"]):is(:focus, .keeps-marker)), .database-table td.is-editing) {
+	outline: var(--marker-width) solid var(--marker-ring); outline-offset: var(--marker-inset); border-radius: var(--radius-s);
 }
 .database-table td.is-editing { border-radius: 0; }
-:is(.metadata-header:has(.metadata-toggle:focus-visible), .welcome-recent-item:has(.welcome-recent-text:focus-visible)) {
-	outline: var(--focus-ring) !important; outline-offset: -2px !important; border-radius: var(--radius-s);
-	background-image: linear-gradient(var(--focus-wash), var(--focus-wash)) !important;
+:is(.metadata-header:has(.metadata-toggle:is(:focus-visible, .keeps-marker, body.keys-lead :focus)), .welcome-recent-item:has(.welcome-recent-text:is(:focus-visible, .keeps-marker, body.keys-lead :focus))) {
+	outline: var(--marker-width) solid var(--marker-ring); outline-offset: var(--marker-inset); border-radius: var(--radius-s);
+	background-image: linear-gradient(var(--marker-wash), var(--marker-wash));
 }
-/* A name or value reached in a note's properties, before Enter edits it. */
-.cm-properties :is(.metadata-property-key, .metadata-property-value):focus {
-	outline: var(--focus-ring) !important; outline-offset: -2px !important; border-radius: var(--radius-s);
-	background-image: linear-gradient(var(--focus-wash), var(--focus-wash)) !important;
+/* The same, with a list of values open under it: the row in the list has the marker. */
+body:has(> .suggestion-container .suggestion-item.is-selected) :is(.metadata-property-key, .metadata-property-value, td.is-editing):has(input:focus) { outline: none; box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--marker-ring); }
+/* A name or value reached in a note's properties, before Enter edits it: as any cell. */
+.cm-properties :is(.metadata-property-key, .metadata-property-value):focus { border-radius: var(--radius-s); }
+
+/* An edge the arrows move is thinner than a ring: the whole edge, as thick as one. */
+.workspace-leaf-resize-handle:is(:focus-visible, .keeps-marker, body.keys-lead :focus) { outline: none; background: var(--marker-ring); box-shadow: 0 0 0 1px var(--marker-ring); }
+:is(.jetty-resize, .jetty-pinned-resize):is(:focus-visible, .keeps-marker, body.keys-lead :focus) { outline: none; background-image: none; }
+.jetty:not(.is-sidebar) .jetty-resize:is(:focus-visible, .keeps-marker, body.keys-lead :focus) { background: linear-gradient(var(--marker-ring), var(--marker-ring)) center / 100% var(--marker-width) no-repeat; }
+:is(.jetty.is-sidebar .jetty-resize, .jetty-pinned-resize):is(:focus-visible, .keeps-marker, body.keys-lead :focus)::after { background: var(--marker-ring); }
+
+/* The system's own high-contrast colours (Windows) take away shadows: an outline, which they recolour. */
+@media (forced-colors: active) {
+	:is(body:not(.keys-away) .jetty-option.is-selected, .jetty-item:not(.jetty-chip):is(:focus-visible, .keeps-marker, body.keys-lead :focus), .suggestion-item.is-selected, .menu-item:is(:focus, .keeps-marker), .new-tab-item:is(:focus-visible, .keeps-marker, body.keys-lead :focus), .aglc-hist-list:is(:focus, .keeps-marker) .aglc-hist-row.is-selected), :is(.workspace-tab-header, .workspace-tab-header-new-tab, .jetty-tab, .jetty-pinned-tab):is(:focus-visible, .keeps-marker, body.keys-lead :focus)::after { outline: var(--marker-width) solid Highlight; outline-offset: -4px; }
 }
 
-/* An edge the arrows move: the whole edge, as thick as a ring. */
-.workspace-leaf-resize-handle:focus-visible { outline: none !important; background: var(--focus-line) !important; box-shadow: 0 0 0 1px var(--focus-line); }
-:is(.jetty-resize, .jetty-pinned-resize):focus-visible { outline: none !important; background-image: none !important; }
-.jetty:not(.is-sidebar) .jetty-resize:focus-visible { background: linear-gradient(var(--focus-line), var(--focus-line)) center / 100% 2px no-repeat !important; }
-:is(.jetty.is-sidebar .jetty-resize, .jetty-pinned-resize):focus-visible::after { background: var(--focus-line); }
+/* ------------------------------------------------------------------- the part of the window that has it
+   data-keyboard-region (keyboard-lead.ts): its own edge in the accent, a thin line, never a ring round a control. */
+:is(.menu, .modal, .jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .jetty-handle, .status-bar)[data-keyboard-region] { border-color: var(--marker-ring); }
+.workspace-tabs[data-keyboard-region] .workspace-tab-header.is-active > .tab-frame { border-top-color: var(--marker-ring); }
+/* The others step back: no accent on their shown tab. */
+.workspace-tabs:not([data-keyboard-region]) .workspace-tab-header.is-active .workspace-tab-header-inner-icon { color: inherit; }

@@ -33,6 +33,16 @@
 /* Its colours, worked out again on every surface that can have its own (themes/manager.ts), or they would keep the page's there. */
 :where(body.style-air, body.style-air :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip, .jetty-handle, .workspace-tab-header-container, .workspace-leaf-spine, .status-bar, .compact-jetty-button, .workspace-tab-header.is-active, .jetty-head, .jetty-tabs, .jetty-pinned-head, .jetty-sidebar-rail, .settings-titlebar, .mod-settings > .modal-close-button, .vertical-tab-sidebar, .jetty-tabs:not(.is-searching) > .jetty-tab.is-active, .jetty-pinned-tab.is-active)) {
 	--control-line-hover: var(--rs-line);
+	--row-keyboard-fill: var(--marker-wash); /* the keyboard's row in a list, under its ring (keyboard.css), and what is in it */
+	--row-keyboard-gap: 0px; /* between the two */
+	--row-keyboard-text: var(--rs-fg);
+	--row-keyboard-muted: var(--rs-text-muted);
+	--row-keyboard-icon: var(--rs-accent-text);
+	--row-keyboard-match: var(--rs-yellow-text, var(--rs-fg)); /* the words searched for */
+	--row-keyboard-error: var(--rs-red-text, var(--rs-red));
+	--row-keyboard-warning: var(--rs-orange-text, var(--rs-fg));
+	--row-keyboard-line: var(--rs-border-strong); /* round a key */
+	--row-keyboard-badge: var(--rs-base1); /* behind a count */
 	--warning-fill: var(--rs-red-text, var(--rs-red)); /* a button that deletes */
 	--warning-fill-hover: color-mix(in srgb, var(--rs-red-text, var(--rs-red)) 86%, var(--rs-fg));
 	--warning-text: var(--rs-bg);

@@ -2,12 +2,16 @@
 
 ## Unreleased
 
-- **You can always see where the keyboard is.** A button, tab, row, field, drop-down, switch or table cell that has the keyboard now
-  looks the same everywhere, in every palette and both styles: a clear ring and a tint where the arrows and Enter act, and a ring without the
-  tint in a field you type in. Nothing else has that ring. This replaces Focus's solid row and Air's bar, and planner and property fields,
-  which had no ring, now have one.
-- **In the Jetty**, the search field and the row Enter will take are both marked. Move the keyboard to a tab or button, and the row steps back.
+- **You can always see where the keyboard is.** One thing at a time has a clear ring in the accent colour: the button, tab, row, field,
+  switch or table cell where the next key acts. It looks the same in every palette and both styles, and nothing else has one. In a list, Focus
+  also fills the row with the accent, and Air tints it.
+- **While you search in the Jetty**, the row Enter will take has the ring, and the search field a thin line. Move the keyboard to a tab or
+  button, and the row steps back.
+- **The part of the window you are in** has a thin accent line on its edge: a pane, the Jetty, a sidebar, a dialog, the top or bottom bar.
+- **With another app in front**, the ring stays where it was, and is fainter.
+- **The line of a note the cursor is on** has a light grey tint.
 - **If you click something and then use the keyboard**, its ring appears at the first key.
+- **Pointing and pressing**: what you point at has a grey tint, never the accent, and what you press is a step darker. Buttons no longer shrink.
 - **The Daily Planner keeps what you are typing** when it is drawn again, as when a note changes on another device: the words, the cursor and
   the keyboard stay in the field.
 - **Fewer palettes: nineteen, from thirty-one.** Those nearly the same as another are gone: Ragstone Dark and Light, Crisp Dark and Light, One
@@ -26,7 +30,7 @@
 **If you wrote a CSS theme**: the accent's variables are now `--rs-accent`, `--rs-accent-rgb`, `--rs-accent-text` and `--rs-accent-fill`. They were
 `--rs-blue` and so on, and a theme that sets the old names must be changed.
 
-For plugins: draw no focus ring of your own; `--focus-line`, `--focus-wash` and `--focus-ring` are there if you must. A palette gives one accent, `rs-accent`;
+For plugins: draw no focus ring of your own: the app draws it (`keyboard.css`), and `--marker-inset` moves it in or out. `--focus-line`, `--focus-wash` and `--focus-ring` are gone. A palette gives one accent, `rs-accent`;
 what else it gives in the accent is not used. `accentVars` is replaced by `accentColours`. `--color-blue` is now blue in every palette, never the accent.
 
 ## v3.11.0

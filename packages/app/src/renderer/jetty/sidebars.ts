@@ -367,7 +367,7 @@ export class JettySidebars {
 		for (const p of planks) {
 			const b = dom.railTabs.createEl('button', {
 				cls: `clickable-icon jetty-pinned-rail-btn${p.id === activePlank.id ? ' is-active' : ''}`,
-				attr: { type: 'button', 'aria-label': p.title, title: p.title, 'data-plank': p.id },
+				attr: { type: 'button', 'aria-label': p.title, title: p.title, 'data-plank': p.id, ...(p.id === activePlank.id ? { 'aria-current': 'true' } : {}) },
 			});
 			setIcon(b, p.icon ?? 'layout-panel-left');
 			b.addEventListener('click', () => this.save(selectSidebarPlank(this.config(), side, p.id)));

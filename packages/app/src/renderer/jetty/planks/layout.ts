@@ -57,7 +57,7 @@ export function layoutPlank(app: App, jetty: Jetty): JettyPlank {
 						actions: () => [cmd('app:split-right', 'Split right'), cmd('app:split-down', 'Split down'), move('left', 'Move to the pane on the left'), move('right', 'Move to the pane on the right'), move('up', 'Move to the pane above'), move('down', 'Move to the pane below'), cmd('app:close-tab', 'Close')],
 					});
 					r.dataset.jettyKey = tabKey(l);
-					if (l === app.workspace.activeLeaf) r.addClass('is-focus');
+					if (l === app.workspace.activeLeaf) { r.addClass('is-focus'); r.setAttribute('aria-current', 'true'); }
 				}
 			}
 

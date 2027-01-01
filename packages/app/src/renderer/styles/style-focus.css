@@ -33,6 +33,16 @@
 /* Its colours, worked out again on every surface that can have its own (themes/manager.ts), or they would keep the page's there. */
 :where(body.style-focus, body.style-focus :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip, .jetty-handle, .workspace-tab-header-container, .workspace-leaf-spine, .status-bar, .compact-jetty-button, .workspace-tab-header.is-active, .jetty-head, .jetty-tabs, .jetty-pinned-head, .jetty-sidebar-rail, .settings-titlebar, .mod-settings > .modal-close-button, .vertical-tab-sidebar, .jetty-tabs:not(.is-searching) > .jetty-tab.is-active, .jetty-pinned-tab.is-active)) {
 	--control-line-hover: var(--rs-border-strong);
+	--row-keyboard-fill: var(--interactive-accent); /* the keyboard's row in a list, under its ring (keyboard.css), and what is in it */
+	--row-keyboard-gap: 2px; /* between the two */
+	--row-keyboard-text: var(--rs-on-accent);
+	--row-keyboard-muted: color-mix(in srgb, var(--rs-on-accent) 88%, var(--interactive-accent));
+	--row-keyboard-icon: var(--rs-on-accent);
+	--row-keyboard-match: var(--rs-on-accent); /* the words searched for */
+	--row-keyboard-error: var(--rs-on-accent);
+	--row-keyboard-warning: var(--rs-on-accent);
+	--row-keyboard-line: color-mix(in srgb, var(--rs-on-accent) 60%, transparent); /* round a key */
+	--row-keyboard-badge: transparent; /* behind a count */
 	--warning-fill: transparent; /* a button that deletes */
 	--warning-fill-hover: var(--rs-red-wash);
 	--warning-text: var(--rs-red-text, var(--rs-red));

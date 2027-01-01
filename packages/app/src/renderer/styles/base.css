@@ -57,16 +57,23 @@ button {
 }
 button:active:not(:disabled) { --button-depth: var(--rs-shadow-sunken); }
 button:disabled { --button-depth: none; }
-button:hover { background: var(--rs-control-hover); border-color: var(--control-line-hover); }
+button:is(:hover, :active) { background: var(--rs-control-hover); border-color: var(--control-line-hover); }
+/* Pressed, by the mouse or with Space: a step darker than pointed at, whatever its own hover is drawn with. */
+:where(button:not(:disabled), select, .clickable-icon, .workspace-tab-header, .workspace-tab-header-new-tab, .jetty-tab, .jetty-pinned-tab, .jetty-item, .jetty-option, .menu-item, .suggestion-item, .status-bar-item, .vertical-tab-nav-item):active {
+	--rs-hover: color-mix(in srgb, var(--rs-fg) 15%, transparent);
+	--rs-chrome-hover: color-mix(in srgb, var(--rs-chrome) 78%, var(--rs-fg));
+	--rs-control-hover: color-mix(in srgb, var(--rs-control) 84%, var(--rs-fg));
+	--interactive-accent-hover: color-mix(in srgb, var(--interactive-accent) 72%, black);
+}
 button:disabled { opacity: 0.5; cursor: default; }
 button.mod-cta {
 	background: var(--interactive-accent); color: var(--text-on-accent); border-color: transparent; font-weight: var(--font-semibold);
 }
-button.mod-cta:hover { background: var(--interactive-accent-hover); border-color: transparent; }
+button.mod-cta:is(:hover, :active) { background: var(--interactive-accent-hover); border-color: transparent; }
 button.mod-warning {
 	background: var(--warning-fill); color: var(--warning-text); border-color: var(--warning-line); font-weight: var(--font-semibold);
 }
-button.mod-warning:hover { background: var(--warning-fill-hover); border-color: var(--warning-line); }
+button.mod-warning:is(:hover, :active) { background: var(--warning-fill-hover); border-color: var(--warning-line); }
 button.mod-icon { padding: 0 var(--space-2); }
 
 /* A key, the same wherever it is shown: the Jetty, menus, tooltips, buttons, suggestion lists, Settings › Hotkeys
@@ -81,8 +88,8 @@ button.mod-icon { padding: 0 var(--space-2); }
 	/* A thicker foot, as a real key has. */
 	box-shadow: var(--key-foot, inset 0 -1px 0 var(--rs-line));
 }
-/* On a highlighted or pointed-at row: in the text's own colour, which reads on the highlight. */
-:is(.jetty-option.is-selected, .jetty-item:focus-visible, .suggestion-item.is-selected, .menu-item:is(:hover, :focus, :focus-visible)) .keycap {
+/* On a row pointed at: in the text's own colour. */
+.menu-item:hover .keycap {
 	color: var(--text-normal); border-color: var(--rs-border-strong);
 }
 /* Rows in a list (the Jetty, menus, suggestions, the iPhone's open tabs): the hover and selected highlight stops a
@@ -110,7 +117,6 @@ input[type="text"], input[type="search"], input[type="number"], input[type="pass
 	background: var(--background-modifier-form-field);
 	border: var(--border-width) solid var(--rs-line);
 	border-radius: var(--radius-m);
-	outline: none;
 }
 /* Set in a little: somewhere to type. (:where, so a field drawn flat only has to say box-shadow: none.) */
 :where(input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="date"], input[type="time"], input:not([type]), textarea) { box-shadow: var(--rs-shadow-sunken); }
@@ -131,14 +137,14 @@ input[type="checkbox"] {
 	background: var(--background-primary); color: var(--rs-on-accent);
 	cursor: var(--cursor); vertical-align: middle;
 }
-input[type="checkbox"]:hover { border-color: var(--rs-accent-fill, var(--rs-accent)); }
+input[type="checkbox"]:hover { border-color: var(--text-muted); }
 input[type="checkbox"]:checked { border-color: var(--rs-accent-fill, var(--rs-accent)); background: var(--rs-accent-fill, var(--rs-accent)); }
 input[type="checkbox"]:checked::before {
 	/* The tick: two sides of a small box, turned. */
 	content: ''; box-sizing: border-box; width: 34%; height: 62%; margin-top: -12%;
 	border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
-input[type="checkbox"]:disabled { opacity: 0.5; cursor: default; }
+:is(input, textarea):disabled { opacity: 0.5; cursor: default; }
 /* Dropdowns draw their own arrow, in the theme's colour, with room from the right edge (the system's sat against it). */
 select {
 	appearance: none;
@@ -179,24 +185,22 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 	cursor: var(--cursor);
 }
 .clickable-icon .svg-icon { width: var(--icon-md); height: var(--icon-md); }
-.clickable-icon:hover { background: var(--rs-chrome-hover); color: var(--text-normal); }
+.clickable-icon:is(:hover, :active) { background: var(--rs-chrome-hover); color: var(--text-normal); }
 .clickable-icon.is-active { color: var(--rs-accent-text); background: rgba(var(--rs-accent-rgb), 0.16); }
 .clickable-icon.is-disabled { opacity: 0.4; pointer-events: none; }
-/* Controls ease between colours on hover, as tabs do. A row the keyboard moves to lights at once (see the
-   is-selected rules), so stepping with ↑/↓ never lags; the row it leaves fades. */
+/* Controls ease between colours on hover, as tabs do. What the keyboard moves to is marked at once
+   (keyboard.css); what it leaves fades. */
 @media (prefers-reduced-motion: no-preference) {
 	button, .clickable-icon, .menu-item, .suggestion-item, .jetty-option, .jetty-item, .jetty-tab, .jetty-pinned-tab, .jetty-prefix,
 	.jetty-handle-button, .status-bar-item, .view-header-crumb, .workspace-leaf-spine, .vertical-tab-nav-item,
 	.welcome-recent-item, .welcome-layout, .metadata-add-button, .open-tabs-item,
 	textarea.inline-title, input, textarea, select {
-		transition: background-color 100ms ease-out, color 100ms ease-out, border-color 100ms ease-out, box-shadow 100ms ease-out, transform 80ms ease-out;
+		transition: background-color 100ms ease-out, color 100ms ease-out, border-color 100ms ease-out, box-shadow 100ms ease-out;
 	}
 	.welcome-recent-remove, .metadata-header-actions, .metadata-property-dropdown, .cm-embed-edit, .workspace-leaf-spine-close {
 		transition: opacity 120ms ease-out, background-color 100ms ease-out, color 100ms ease-out;
 	}
 	.view-header { transition: background-color 140ms ease-out, border-bottom-color 140ms ease-out; }
 	.jetty-handle-icon { transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-	button:not(:disabled, .cm-table-handle, .jetty-item, .jetty-tab, .jetty-pinned-tab, .jetty-handle-button, .compact-jetty-button, .open-tabs-go, .welcome-layout, .keyboard-toolbar-button, .metadata-toggle):active, .clickable-icon:not(.is-disabled):active, .jetty-prefix:active { transform: scale(0.97); }
-	.suggestion-item.is-selected, .jetty-option.is-selected, .jetty-item:focus-visible, .menu-item:focus { transition: none; }
 }
 

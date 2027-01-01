@@ -111,7 +111,7 @@ export function syncSidebarRail(jetty: Jetty): void {
 	for (const p of jetty.app.jetty.orderedPlanks()) {
 		const b = jetty.railTabsEl.createEl('button', {
 			cls: `clickable-icon jetty-sidebar-rail-btn${p.id === jetty.plankId ? ' is-active' : ''}`,
-			attr: { type: 'button', 'aria-label': p.title, 'data-plank': p.id },
+			attr: { type: 'button', 'aria-label': p.title, 'data-plank': p.id, ...(p.id === jetty.plankId ? { 'aria-current': 'true' } : {}) },
 		});
 		setTooltip(b, p.title);
 		setIcon(b, p.icon ?? 'layout-panel-left');

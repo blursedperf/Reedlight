@@ -2,14 +2,13 @@
 .markdown-view { display: flex; flex-direction: column; overflow: hidden; }
 .markdown-source-view, .markdown-reading-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .markdown-source-view .cm-editor { flex: 1; min-height: 0; height: 100%; font-family: var(--font-text); font-size: var(--font-text-size); color: var(--text-normal); background: var(--rs-bg); }
-.markdown-source-view .cm-editor.cm-focused { outline: none; }
 /* The scrollbar's room is kept even before the note is long enough to scroll, so the text never moves sideways when
    it gets there (Ragstone's scrollbars take space, unlike the system's overlay ones). */
 .markdown-source-view .cm-scroller { font-family: inherit; line-height: var(--line-height-normal); padding: var(--space-4) 0 40vh; overflow: auto; scrollbar-gutter: stable; }
 .markdown-source-view .cm-content { padding: 0 var(--space-6); caret-color: var(--rs-accent); user-select: text; }
 .is-readable-line-width .markdown-source-view .cm-content { max-width: calc(var(--file-line-width) + 2 * var(--space-6)); margin: 0 auto; width: 100%; }
 .markdown-source-view .cm-line { padding: 0; }
-.cm-editor .cm-cursor { border-left: 2px solid var(--rs-accent); }
+.cm-editor .cm-cursor { border-left: 2px solid var(--marker-ring); }
 /* One selection: the one CodeMirror draws. The browser's own (::selection) is painted over it otherwise, and the two
    see-through layers read as a double highlight. Widgets outside the lines (table cells) keep the browser's. */
 .cm-editor .cm-selectionBackground, .cm-editor.cm-focused .cm-selectionBackground { background: var(--rs-text-selection) !important; }

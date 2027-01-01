@@ -5,6 +5,7 @@
  */
 import { type App, MarkdownView, Platform, contextPlank, formatHotkey, setIcon } from '@ragstone/api';
 import type { Jetty } from './jetty/jetty';
+import { keyboardRegion } from './keyboard-lead';
 import { type ShortcutContextSnapshot, type ShortcutRegion, buildContextShortcuts } from './shortcuts-context';
 
 interface AnchorPoint {
@@ -149,7 +150,8 @@ export class ShortcutsTooltip {
 		if (hoveredTabBar) return make('tab-bar', fallbackAnchor);
 
 		// 2. Focused or hovered pinned plank sidebar.
-		const pinnedEl = activeEl?.closest<HTMLElement>('.jetty-pinned-sidebar') ?? hoverEl?.closest<HTMLElement>('.jetty-pinned-sidebar');
+		const region = keyboardRegion(activeEl);
+		const pinnedEl = (region?.matches('.jetty-pinned-sidebar') ? region : null) ?? hoverEl?.closest<HTMLElement>('.jetty-pinned-sidebar');
 		if (pinnedEl && !pinnedEl.hasAttribute('hidden') && !pinnedEl.hasClass('is-collapsed')) {
 			const activeTab = pinnedEl.querySelector<HTMLElement>('.jetty-pinned-tab.is-active');
 			const plankId = activeTab?.dataset.plank ?? null;
@@ -159,7 +161,7 @@ export class ShortcutsTooltip {
 		}
 
 		// 3. Focused or hovered Jetty (or open peek Jetty).
-		const inJetty = !!(activeEl && this.jetty.el.contains(activeEl));
+		const inJetty = region === this.jetty.el;
 		const hoverJetty = !!(hoverEl && this.jetty.el.contains(hoverEl));
 		if (this.jetty.isOpen && (inJetty || hoverJetty || (this.jetty.mode === 'peek' && !this.jetty.isSidebar))) {
 			const resultsEl = this.jetty.el.querySelector<HTMLElement>('.jetty-results');

@@ -1002,7 +1002,7 @@ export function registerCore(app: App): { reveal(): void } {
 	jettyBtn.addEventListener('click', () => app.commands.executeCommandById('app:jetty'));
 
 	registerLocking(app);
-	followLead();
+	followLead(app);
 	const hover = new HoverPreview(app, () => app.config.hoverPreview ?? 'mod', () => app.config.hoverDelay ?? HOVER_DELAY);
 	hover.install();
 	// The keyboard's hover: the link at the cursor, previewed beside it (Escape closes it).

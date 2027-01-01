@@ -181,6 +181,7 @@ body.own-chrome :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, 
 	   keyboard's row, the open tab, the selected item: a stronger tint with an accent hairline). Where you already
 	   are (the open note in a list) is not highlighted; its icon is the accent colour. */
 	--rs-hover: color-mix(in srgb, var(--rs-fg) 8%, transparent);
+	--rs-line-tint: color-mix(in srgb, var(--rs-fg) 4%, transparent); /* the line of a note the caret is on */
 	/* Pointing at something that sits on the chrome (a tab, a bottom-bar item, a settings page): a step toward the text. */
 	--rs-chrome-hover: color-mix(in srgb, var(--rs-chrome) 86%, var(--rs-fg));
 	--rs-selected: linear-gradient(90deg, rgba(var(--rs-accent-rgb), 0.2), rgba(var(--rs-accent-rgb), 0.11));
@@ -210,9 +211,9 @@ body.own-chrome :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, 
 	--text-warning: var(--rs-orange-text);
 	--text-success: var(--rs-green-text);
 	--text-selection: var(--rs-text-selection);
-	/* The accent wash a properties row takes when pointed at. */
+	/* The tint a row of a table or of properties takes when pointed at. */
 	--table-accent: var(--interactive-accent);
-	--table-hover: color-mix(in srgb, var(--table-accent) var(--table-hover-mix, 7%), transparent);
+	--table-hover: color-mix(in srgb, var(--rs-fg) var(--table-hover-mix, 7%), transparent);
 	/* One level of a list, in reading view and live preview alike. */
 	--list-indent: 1.6em;
 	--text-highlight-bg: var(--rs-highlight-bg);
@@ -245,13 +246,17 @@ body.theme-dark, body.theme-light,
 	--rs-accent-wash-strong: rgba(var(--rs-accent-rgb), 0.2);  /* the same, pointed at or pressed */
 	--rs-accent-line: rgba(var(--rs-accent-rgb), 0.35);        /* the edge of something chosen */
 	--rs-accent-line-strong: rgba(var(--rs-accent-rgb), 0.55); /* the edge of a drop target */
-	/* What has the keyboard (keyboard.css, which alone draws it): the accent as text, which reads on every surface. */
-	--focus-line: var(--rs-accent-text);
-	--focus-wash: color-mix(in srgb, var(--focus-line) 16%, transparent);
-	--focus-ring: 2px solid var(--focus-line);
+	/* The keyboard marker (keyboard.css, which alone draws it): the accent as text, which reads on every surface. */
+	--marker-width: 2px;
+	--marker-line: var(--rs-accent-text);
+	--marker-ring: color-mix(in srgb, var(--marker-line) var(--marker-strength, 100%), transparent); /* half in a window that is not in front */
+	--marker-wash: color-mix(in srgb, var(--marker-ring) 16%, transparent);
+	--marker-ground: var(--rs-bg); /* the gap between the ring and a fill of the accent */
 	--rs-red-wash: rgba(var(--rs-red-rgb), 0.18);          /* behind an error */
 	--rs-green-wash: rgba(var(--rs-green-rgb), 0.18);      /* behind something added */
 }
+
+.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover { --marker-ground: var(--rs-bg-alt); }
 
 /* Coloured headings off (Settings → Appearance): every level in the note's text colour, over any palette's own. */
 body.plain-headings.theme-dark, body.plain-headings.theme-light,

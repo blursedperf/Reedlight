@@ -220,6 +220,8 @@ export interface HostBridge {
 		/** Benchmark mode (--bench): time the Jetty on the open trove and report. */
 		isBench?: boolean;
 		capture?(name: string): Promise<string | null>;
+		/** Test runs: the window, never shown, behaves as if it were in front, so :focus applies. */
+		pretendFocus?(on: boolean): Promise<void>;
 		/** Test runs: move the real pointer to (x, y) in the window, so :hover applies as it does for a person. */
 		pointerAt?(x: number, y: number): Promise<void>;
 		/** A spelling dictionary shipped with the app (Hunspell .aff and .dic), or null. */

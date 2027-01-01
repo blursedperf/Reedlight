@@ -94,15 +94,23 @@ for (const file of PLUGIN_STYLES) {
 }
 
 /*
- * Where the keyboard is, is drawn in keyboard.css alone, one way everywhere: no other stylesheet gives what has the focus
- * a ring or a shadow of its own.
+ * The keyboard marker is drawn in keyboard.css alone, one way everywhere: no other stylesheet gives what has the keyboard (:focus,
+ * a list's chosen row, the classes keyboard-lead.ts sets) a ring, a shadow, a border or a fill, nor takes one away.
  */
+const KEYBOARD = /:focus(?:-visible)?\b(?!-)|\.(?:jetty-option|suggestion-item|aglc-hist-row)\.is-selected|\.keeps-marker|\.(?:keys-lead|keys-away|mouse-leads|window-away)\b|\[data-keyboard-region/;
+/** Selector fragments let off, with why. */
+const KEYBOARD_ALLOW = [
+	['.cm-content :focus::selection', "selected words in a table's cell, not where the keyboard is"],
+	['.aglc-hist-row.is-selected', "the version shown, whether or not the list has the keyboard; Phase 4 gives it the app's chosen look"],
+];
 for (const file of new Set([...FILES, ...PLUGIN_STYLES])) {
 	if (file.endsWith('/keyboard.css')) continue;
 	const css = readFileSync(join(ROOT, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
 	for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-		if (!/:focus(?:-visible)?\b(?!-)/.test(m[1].replace(/:not\([^)]*\)/g, '')) || !/(?:^|;)\s*(?:outline|box-shadow)\s*:(?!\s*none)/.test(m[2])) continue;
-		problems.push(`${file}:${css.slice(0, m.index + m[1].length).split('\n').length} ${m[1].trim().replace(/\s+/g, ' ')} draws a focus ring of its own; keyboard.css does`);
+		const selector = m[1].trim().replace(/\s+/g, ' ');
+		if (!KEYBOARD.test(selector.replace(/:not\([^)]*\)/g, '')) || !/(?:^|;)\s*(?:outline|box-shadow|border|background)(?:-[a-z-]+)?\s*:/.test(m[2])) continue;
+		if (KEYBOARD_ALLOW.some(([part]) => selector.includes(part))) continue;
+		problems.push(`${file}:${css.slice(0, m.index + m[1].length).split('\n').length} ${selector} draws on what has the keyboard; keyboard.css does`);
 	}
 }
 

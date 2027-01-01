@@ -15,7 +15,8 @@
 .mod-vertical > .workspace-leaf-resize-handle { cursor: col-resize; }
 .mod-horizontal > .workspace-leaf-resize-handle { cursor: row-resize; }
 .workspace-leaf-resize-handle::after { content: ""; position: absolute; inset: -3px; }
-.workspace-leaf-resize-handle:hover, .workspace-leaf-resize-handle.is-dragging { background: var(--rs-accent); }
+.workspace-leaf-resize-handle:hover { background: var(--rs-border-strong); }
+.workspace-leaf-resize-handle.is-dragging { background: var(--rs-accent); }
 /* The divider lights up only when the pointer rests on it, not as it passes over on the way somewhere else. */
 @media (prefers-reduced-motion: no-preference) {
 	.workspace-leaf-resize-handle { transition: background-color 120ms ease-out; }
@@ -106,7 +107,6 @@
 }
 .workspace-tab-header:hover:not(.is-active)::after, .workspace-tab-header-new-tab:hover::after { opacity: 1; }
 /* Pressed, the pill darkens a little. A tab is shown as soon as it is pressed, so there the pill lies on the note's colour. */
-.workspace-tab-header-new-tab:active::after { background: color-mix(in srgb, var(--rs-chrome-hover) 92%, var(--rs-fg)); }
 .workspace-tab-header.is-active:active:not(:has(.workspace-tab-header-inner-close-button:active))::after { opacity: 1; background: color-mix(in srgb, var(--rs-bg) 94%, var(--rs-fg)); }
 .workspace-tab-header > :not(.tab-frame) { position: relative; z-index: 1; }
 .workspace-tab-header:hover:not(.is-active)::before, .workspace-tab-header:hover:not(.is-active) + .workspace-tab-header::before { opacity: 0; }
@@ -224,13 +224,12 @@ body.looseleaf-tab-strip .workspace-tabs.mod-stacked > .workspace-tab-header-con
 	color: var(--text-muted); background: var(--find-fill); border: var(--border-width) solid; border-color: var(--find-line) var(--find-line) var(--find-foot); border-radius: var(--radius-m); cursor: text;
 }
 .note-find:hover { border-color: var(--find-line-hover) var(--find-line-hover) var(--rs-line); }
-.note-find:has(> .note-find-input:focus) { background: transparent; border-color: var(--rs-hairline); }
 .note-find.has-query { flex-basis: 288px; }
 .note-find-icon { display: flex; flex-shrink: 0; padding: 0 var(--space-1); }
 .note-find-icon .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 input.note-find-input {
 	flex: 1; min-width: 0; height: 100%; padding: 0; font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-normal);
-	background: transparent; border: none; box-shadow: none; outline: none;
+	background: transparent; border: none; box-shadow: none;
 }
 .note-find-count { flex-shrink: 0; padding: 0 var(--space-1); font-size: var(--text-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .note-find-count:empty, .note-find:not(.has-query) > .note-find-button { display: none; }
@@ -254,7 +253,7 @@ input.note-find-input {
 /* A note's header band: where it is (folder › folder), each part a way into Trove › Files. */
 .view-header-title.mod-trail { font-weight: var(--font-normal); }
 .view-header-crumb { cursor: var(--cursor); border-radius: var(--radius-s); display: inline-block; padding: 2px var(--space-1); }
-.view-header-crumb:hover { color: var(--rs-accent-text); background: var(--rs-base2); }
+.view-header-crumb:hover { color: var(--text-normal); background: var(--rs-base2); }
 .view-header-crumb-sep { color: var(--text-faint); }
 .workspace-tabs:not(.mod-active) .view-header-title,
 .workspace-tabs.mod-stacked .workspace-leaf:not(.mod-active) .view-header-title { color: var(--text-faint); }
