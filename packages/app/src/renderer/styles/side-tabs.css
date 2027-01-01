@@ -9,8 +9,8 @@
 }
 :is(.workspace-tab-header-container-inner, .jetty-tabs).is-column {
 	flex-direction: column; align-items: stretch; min-height: 0; overflow: hidden auto;
-	/* Room at each end for the shown tab's feet; none on the right, where it meets the page. */
-	padding: calc(var(--tab-radius) + var(--border-width)) 0 calc(var(--tab-radius) + var(--border-width)) var(--space-1);
+	/* Room at each end for the shown tab's feet in Focus, or clean strip padding in Air; none on the right. */
+	padding: var(--tab-strip-end-pad) 0 var(--tab-strip-end-pad) var(--space-1);
 }
 .workspace-tab-header-container.mod-overflowing > .workspace-tab-header-container-inner.is-column {
 	mask-image: linear-gradient(to bottom, transparent, #000 var(--tab-fade-start), #000 calc(100% - var(--tab-fade-end)), transparent);
@@ -45,7 +45,7 @@
 	border-radius: var(--tab-radius) 0 0 var(--tab-radius);
 }
 .mod-side-tabs > .workspace-tab-header-container > .workspace-tab-header-new-tab::before { display: none; }
-.mod-side-tabs > .workspace-tab-header-container > .workspace-tab-header-new-tab::after { inset: 2px calc(var(--border-width) + 2px) 2px 2px; }
+.mod-side-tabs > .workspace-tab-header-container > .workspace-tab-header-new-tab::after { inset: var(--tab-hover-inset-column); }
 .mod-side-tabs > .workspace-tab-header-container:not(.mod-overflowing) > .workspace-tab-header-tab-list { display: none; }
 .mod-side-tabs > .workspace-tab-header-container > .workspace-tab-header-tab-list { align-self: flex-start; margin: 0 0 0 var(--space-2); }
 
@@ -77,10 +77,10 @@
 	border: var(--border-width) var(--board-edge) color-mix(in srgb, var(--rs-line) 38%, var(--rs-chrome)); border-right: none;
 }
 .jetty-tabs.is-column > .jetty-tab:hover:not(.is-active)::after { background: var(--rs-chrome-hover); }
-/* The chosen board is the frame, which reaches out onto the plank it shows; searching, it is a board again. */
+/* The chosen board is the frame, which reaches out onto the plank it shows; searching, Focus returns it to a marked board while Air keeps its quiet pill. */
 .jetty-tabs.is-column:where(:not(.is-searching)) > .jetty-tab:where(.is-active)::after { opacity: 0; }
 .jetty-tabs.is-column.is-searching > .jetty-tab.is-active { box-shadow: none; }
-.jetty-tabs.is-column:where(.is-searching) > .jetty-tab:where(.is-active)::after { border-radius: var(--board-corners-marked); box-shadow: inset 2px 0 0 rgba(var(--rs-accent-rgb), 0.5); }
+.jetty-tabs.is-column:where(.is-searching) > .jetty-tab:where(.is-active)::after { opacity: var(--searching-board-opacity); border-radius: var(--board-corners-marked); box-shadow: var(--searching-board-mark); }
 /* Docked at a side: icons alone, so the plank keeps its width. */
 .jetty.is-sidebar.has-side-tabs > .jetty-tabs { width: calc(var(--control-h) + var(--space-2)); height: auto; }
 .jetty.is-sidebar.has-side-tabs > .jetty-tabs > .jetty-tab { width: auto; height: var(--control-h); padding: 0; justify-content: center; }

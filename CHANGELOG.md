@@ -3,27 +3,36 @@
 ## Unreleased
 
 - **You can always see where the keyboard is.** One thing at a time has a clear ring in the accent colour: the button, tab, row, field,
-  switch or table cell where the next key acts. It looks the same in every palette and both styles, and nothing else has one. In a list, Focus
-  also fills the row with the accent, and Air tints it.
-- **While you search in the Jetty**, the row Enter will take has the ring, and the search field a thin line. Move the keyboard to a tab or
-  button, and the row steps back.
+  switch, date/time segment or table cell where the next key acts (conforming to cell corners in properties and databases). In a list, Focus
+  fills the row with a clean solid accent, and Air pairs a soft wash with a lighter accent ring.
+- **While you search in the Jetty**, the row Enter will take has the ring, and the search field a quiet indicator. Move the keyboard to a tab or
+  button, and the row steps back. Pressing ⌘1 from any plank returns to the first plank with the cursor in search.
+- **Settings tabs follow keyboard focus** just like the Jetty's plank tabs: stepping with the arrow keys switches pages immediately, → enters the
+  page, and ← returns to the active tab.
 - **The part of the window you are in** has a thin accent line on its edge: a pane, the Jetty, a sidebar, a dialog, the top or bottom bar.
 - **With another app in front**, the ring stays where it was, and is fainter.
-- **The line of a note the cursor is on** has a light grey tint.
-- **Air and Focus are each more themselves.** In Air, cards, tables and the properties box have rounder corners, light outlines and a soft
-  shadow, and the lines between rows are fainter. In Focus, tags have small square corners, and the lines between settings are quieter than the
-  frames round them. The Daily Planner's and Flashcards' buttons and fields follow the style you choose.
-- **The Daily Planner's calendars** show the chosen day with a light tint in Day, Week and Month alike. Today has an accent bar under it, or its
-  number filled.
+- **Four new palettes: Azure and Accent Tint.** *Azure Dark* and *Azure Light* pair crisp alabaster and midnight-slate pages with modern azure
+  chrome and accents. *Accent Tint Dark* and *Accent Tint Light* dynamically shade chrome, surfaces, borders and headings from your chosen
+  **Settings › Appearance › Accent colour**.
+- **A new, stylised app icon** in Ragstone's deep forest-green and limestone colours across desktop, iOS and the website.
+- **Air and Focus are each more themselves.** In Air, tabs, text fields, drop-downs, cards, tables and the properties box use clean rounded pills
+  and light outlines with soft shadows; in Focus, tags have small square corners and crisp outlined controls. Off-state switches are clear in both
+  styles, the retro block caret is available in *Settings › Appearance › Caret*, and hover previews, tables (edge handles and wider cells),
+  media embeds and uniform embed edit buttons have all been tidied.
+- **Embedded databases show a configurable number of rows** with a *Show more* bar and quick row-count options (*Settings › Plugin options › Database*)
+  instead of scrolling inside a fixed box, support hover previews on entry names, and edit cells in place without shifting layout.
+- **The Daily Planner's calendars** show the chosen day with a light tint in Day, Week and Month alike, place the month above tasks, and mark
+  today cleanly without an underline.
 - **In a narrow pane**, a toolbar scrolls to show the whole of the button the keyboard is on, and the Flashcards drop-downs no longer run under
   the buttons beside them.
 - **If you click something and then use the keyboard**, its ring appears at the first key.
-- **Pointing and pressing**: what you point at has a grey tint, never the accent, and what you press is a step darker. Buttons no longer shrink.
+- **Pointing and pressing**: what you point at has a grey tint, never the accent, and what you press is a step darker. Buttons no longer shrink,
+  and keyboard focus never flashes when hovering elsewhere.
 - **The Daily Planner keeps what you are typing** when it is drawn again, as when a note changes on another device: the words, the cursor and
   the keyboard stay in the field.
-- **Fewer palettes: nineteen, from thirty-one.** Those nearly the same as another are gone: Ragstone Dark and Light, Crisp Dark and Light, One
-  Dark and Light, Suit and Tie and its light one, Chambers Dark and Light, Reeds Day and Reeds Young. If you used one, Ragstone shows the
-  default, Focus.
+- **Streamlined palette list: twenty-three palettes** (including the four new *Azure* and *Accent Tint* ones). Those nearly the same as another
+  are gone: Ragstone Dark and Light, Crisp Dark and Light, One Dark and Light, Suit and Tie and its light one, Chambers Dark and Light, Reeds Day
+  and Reeds Young. If you used one, Ragstone shows the default, Focus.
 - **Higher contrast in every palette that is left.** Note text is at least 10:1 against the page, and accent text and the keyboard's ring at least
   5:1 on the page, popups, bars and buttons.
 - **Each palette has one accent colour.** Focus's bars had a leaf green of their own, Reeds Night's Jetty a gold, Gruvbox Light's bottom bar an
@@ -33,7 +42,6 @@
 - **The Jetty and popups are always light in light mode.** The option to make them dark there (Settings › Appearance › Jetty and popups in
   light mode) is gone. In dark mode they can still be light.
 - **Air: pointing at a row in the Jetty** no longer draws a line above and below it.
-
 - **Dragging in the Jetty and the Daily Planner**: where something would go has a dashed line, as a solid ring now means the keyboard.
 
 **If you wrote a CSS theme**: the accent's variables are now `--rs-accent`, `--rs-accent-rgb`, `--rs-accent-text` and `--rs-accent-fill`. They were

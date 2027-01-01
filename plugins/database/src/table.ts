@@ -17,7 +17,7 @@ export function linkText(s: string): string {
 	return m[2] ?? m[1]!.slice(m[1]!.lastIndexOf('/') + 1);
 }
 
-export function table(ctx: BodyContext, parent: HTMLElement, result: Result): void {
+export function table(ctx: BodyContext, parent: HTMLElement, result: Result, rowLimit = MAX_ROWS): void {
 	const base = ctx.base!;
 	const table = parent.createEl('table', { cls: 'database-table', attr: { role: 'grid', 'aria-label': ctx.source.name, 'aria-rowcount': String(result.total + 1) } });
 	const head = table.createEl('thead').createEl('tr');
@@ -65,7 +65,9 @@ export function table(ctx: BodyContext, parent: HTMLElement, result: Result): vo
 	}
 	const grouped = !!ctx.view.groupBy?.property;
 	let drawn = 0;
+	let clipped = false;
 	for (const g of result.groups) {
+		if (drawn >= rowLimit) { clipped = true; break; }
 		const body = table.createEl('tbody');
 		const id = g.label.toLowerCase();
 		if (grouped) {
@@ -84,7 +86,8 @@ export function table(ctx: BodyContext, parent: HTMLElement, result: Result): vo
 			if (!open) continue;
 		}
 		for (const r of g.rows) {
-			if (drawn++ >= MAX_ROWS) break;
+			if (drawn >= rowLimit) { clipped = true; break; }
+			drawn++;
 			const tr = body.createEl('tr', { cls: r.cls, attr: { 'data-path': r.path, 'data-row': rowId(r) } });
 			for (const col of result.columns) {
 				const td = tr.createEl('td', { attr: { 'data-col': col, tabindex: '-1', 'data-focus-key': `cell:${g.label}:${rowId(r)}:${col}` } });
@@ -93,7 +96,7 @@ export function table(ctx: BodyContext, parent: HTMLElement, result: Result): vo
 			}
 		}
 	}
-	if (drawn > MAX_ROWS) parent.createDiv({ cls: 'database-more', text: `The first ${MAX_ROWS.toLocaleString()} rows are shown: filter to see the rest.` });
+	if (!ctx.opts.embedded && clipped && rowLimit >= MAX_ROWS) parent.createDiv({ cls: 'database-more', text: `The first ${MAX_ROWS.toLocaleString()} rows are shown: filter to see the rest.` });
 	table.addEventListener('keydown', (e) => cellKey(ctx, e));
 	// One click on a value starts editing it (a note's name opens the note; a checkbox ticks itself).
 	table.addEventListener('click', (e) => {
@@ -129,7 +132,11 @@ function moveFrom(ctx: BodyContext, tr: HTMLElement, rows: number, col: number):
 		if (rows < 0) {
 			const cols = [...ctx.contentEl.querySelectorAll<HTMLElement>('.database-heading')];
 			cols[Math.min(col, cols.length - 1)]?.focus();
-		} else ctx.leave(true);
+		} else {
+			const more = ctx.contentEl.querySelector<HTMLElement>('.database-more-row button');
+			if (more) more.focus();
+			else ctx.leave(true);
+		}
 		return;
 	}
 	if (next.classList.contains('database-group')) next.querySelector<HTMLElement>('.database-group-toggle')?.focus();
@@ -206,7 +213,16 @@ export function cell(ctx: BodyContext, td: HTMLElement, r: Row, col: string): vo
 		// The box and the name side by side.
 		const into = box ? td.createDiv({ cls: 'database-named' }) : td;
 		if (box) into.appendChild(box);
-		const b = into.createEl('button', { cls: 'database-note', text: r.name, attr: { type: 'button', tabindex: '-1', title: `Open ${r.path} in a new tab (${MOD}click or ${MOD}Enter for this tab)` } });
+		const b = into.createEl('button', {
+			cls: 'database-note',
+			text: r.name,
+			attr: {
+				type: 'button',
+				tabindex: '-1',
+				title: `Open ${r.path} in a new tab (${MOD}click or ${MOD}Enter for this tab)`,
+				...(r.path ? { 'data-hover-link': r.path } : {}),
+			},
+		});
 		b.addEventListener('click', (e) => void ctx.openNote(id, !(e.metaKey || e.ctrlKey)));
 		b.addEventListener('auxclick', (e) => { if (e.button === 1) void ctx.openNote(id, true); });
 		return;

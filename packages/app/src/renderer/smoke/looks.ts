@@ -118,12 +118,22 @@ export function keyboardMark(): string | null {
 	const name = `${document.body.hasClass('style-air') ? 'air' : 'focus'} ${called(el)}`;
 	if (el.matches('.workspace-leaf-resize-handle, .jetty-resize, .jetty-pinned-resize')) return null;
 	const styles = [getComputedStyle(list), getComputedStyle(list, '::after')];
-	const line = rgba(styles[0]!.getPropertyValue('--marker-line')).slice(0, 3).join();
+	const expectedRing = rgba(styles[0]!.getPropertyValue('--marker-ring')).join();
+	const accentFill = rgba(styles[0]!.getPropertyValue('--interactive-accent')).slice(0, 3).join();
 	const inset = (s: CSSStyleDeclaration) => /(.+?) 0px 0px 0px 2px inset/.exec(s.boxShadow)?.[1];
 	const ring = styles.map((s) => (s.outlineStyle !== 'none' && s.outlineWidth === '2px' ? s.outlineColor : inset(s))).find(Boolean);
+	// Focus list rows use a clean solid accent fill alone (no outer border/gap) while the window is active.
+	const bg = rgba(styles[0]!.backgroundColor);
+	const solidRow = !ring && !document.body.hasClass('window-away') && bg[3]! > 200 && bg.slice(0, 3).join() === accentFill
+		&& list.matches('.jetty-option.is-selected, .jetty-item:not(.jetty-chip), .suggestion-item.is-selected, .menu-item, .new-tab-item, .aglc-hist-row.is-selected');
+	if (solidRow) {
+		const clear = ratio(bg, behind(list.parentElement));
+		if (clear < 3) return `${name} has a faint fill ${clear.toFixed(1)}`;
+		return null;
+	}
 	if (!ring) return `${name} has no ring`;
 	const colour = rgba(ring);
-	if (colour.slice(0, 3).join() !== line) return `${name} has a ring of another colour`;
+	if (colour.join() !== expectedRing) return `${name} has a ring of another colour`;
 	const typed = el.matches('input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), textarea');
 	const outside = parseFloat(styles[0]!.outlineOffset) > 0;
 	// On something filled, a gap in the surface's colour is between the two; the ring is measured against that, and what is outside.
@@ -168,6 +178,7 @@ async function stateSheets(app: App, shot: (name: string) => Promise<void>): Pro
 		['Icon', () => el('button', 'clickable-icon', '◆'), 'is-active'], ['Tab', () => el('div', 'workspace-tab-header', 'Negligence'), 'is-active'],
 		['Plank tab', () => el('button', 'jetty-tab', 'Trove'), 'is-active'], ['Field', () => el('input', '', 'A field')], ['Drop-down', () => el('select', '', 'Light')],
 		['Checkbox', () => el('input', ''), 'checked'], ['Switch', () => el('div', 'checkbox-container'), 'is-enabled'],
+		['Slider', () => { const r = document.createElement('input'); r.type = 'range'; r.className = 'slider'; r.value = '60'; r.style.setProperty('--slider-pct', '60%'); r.style.maxWidth = '96px'; return r; }],
 		['Jetty row', () => el('button', 'jetty-item', 'Negligence')], ['Menu row', () => el('div', 'menu-item', 'Rename…')],
 		['Settings page', () => el('div', 'vertical-tab-nav-item', 'Editor'), 'is-active'], ['Segment', () => el('button', 'jetty-item jetty-chip', 'Open'), 'is-active'],
 	];
@@ -176,8 +187,8 @@ async function stateSheets(app: App, shot: (name: string) => Promise<void>): Pro
 		await app.setConfig('style', look);
 		await app.setConfig(mode === 'dark' ? 'darkPalette' : 'lightPalette', `${look}-${mode}`);
 		await app.setConfig('theme', mode);
-		document.body.classList.remove('keys-lead', 'mouse-leads', 'keys-away');
-		const page = document.body.createDiv({ attr: { style: 'position: fixed; inset: 0; z-index: 999; display: grid; grid-template-columns: 110px repeat(7, 1fr); gap: 10px 14px; align-content: start; align-items: center; padding: 14px; background: var(--rs-bg); font-size: 12px; --jetty-row: 30px; --tab-fill: var(--rs-bg-alt); --tab-line: var(--rs-line)' } });
+		document.body.classList.remove('keys-lead', 'keys-away');
+		const page = document.body.createDiv({ attr: { style: 'position: fixed; inset: 0; z-index: 999; display: grid; grid-template-columns: 110px repeat(7, 1fr); gap: 10px 14px; align-content: start; align-items: center; padding: 14px; background: var(--rs-bg); font-size: 12px; --jetty-row: 30px; --tree-pad-x: var(--space-2); --tab-fill: var(--rs-bg-alt); --tab-line: var(--rs-line)' } });
 		for (const head of ['', ...states.map(([name]) => name)]) page.createDiv({ text: head });
 		for (const [kind, make, chosen] of kinds) {
 			page.createDiv({ text: kind });

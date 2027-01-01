@@ -74,13 +74,17 @@ export async function jettySettingsChecks(app: App, check: CheckFn): Promise<voi
 		pressPlankKey(2);
 		await sleep(60);
 		if (document.activeElement === input()) problems.push('the plank\'s number left the keyboard in the search field');
+		const first = app.jetty.orderedPlanks()[0]?.id;
 		await go('a plank\'s tab');
+		if (document.querySelector<HTMLElement>('.jetty-tab.is-active')?.dataset.plank !== first) problems.push(`from a plank's tab: active plank is ${document.querySelector<HTMLElement>('.jetty-tab.is-active')?.dataset.plank}, not ${first}`);
+		pressPlankKey(2);
+		await sleep(60);
 		press(intoPlank());
 		await go('a plank');
+		if (document.querySelector<HTMLElement>('.jetty-tab.is-active')?.dataset.plank !== first) problems.push(`from a plank: active plank is ${document.querySelector<HTMLElement>('.jetty-tab.is-active')?.dataset.plank}, not ${first}`);
 		if (sideTabs()) {
 			press('ArrowDown');
 			await sleep(40);
-			const first = app.jetty.orderedPlanks()[0]?.id;
 			if ((document.activeElement as HTMLElement | null)?.dataset.plank !== first) problems.push(`↓ went to ${(document.activeElement as HTMLElement | null)?.dataset.plank}, not ${first}`);
 			await go('the first plank\'s tab');
 		}

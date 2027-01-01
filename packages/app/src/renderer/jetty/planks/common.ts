@@ -1,5 +1,5 @@
 /** Pieces the Jetty planks share: keyboard-reachable rows, section titles, and the note being worked on. */
-import { type App, MarkdownView, type OpenWhere, Platform, TFile, TFolder, setIcon } from '@ragstone/api';
+import { type App, MarkdownView, type OpenWhere, Platform, TFile, TFolder, setIcon, setTooltip } from '@ragstone/api';
 import { EditorView } from '@codemirror/view';
 import type { ActionItem, Jetty } from '../jetty';
 
@@ -23,12 +23,12 @@ export interface RowOptions {
 }
 
 /**
- * "→ actions" on a row, shown while the row is highlighted or pointed at; a click shows them, as → does. Its words are
- * drawn by the styles, so they are never part of the row's own text.
+ * Quiet "⋯" actions button on a row, shown while the row is highlighted or pointed at; a click or → opens its actions.
+ * Its glyph is drawn in CSS so it is never part of the row's own text, and its tooltip notes the → shortcut.
  */
 export function actionsHint(parent: HTMLElement, show: () => void): HTMLElement {
 	const el = parent.createSpan({ cls: 'jetty-more-hint', attr: { 'aria-hidden': 'true' } });
-	el.title = 'Show its actions (→)';
+	setTooltip(el, 'Actions', { hotkey: '→' });
 	el.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); show(); });
 	return el;
 }

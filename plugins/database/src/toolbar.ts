@@ -21,7 +21,7 @@ function button(_ctx: BodyContext, parent: HTMLElement, label: string, icon: str
 	return b;
 }
 
-export function toolbar(ctx: BodyContext, el: HTMLElement, result: Result): void {
+export function toolbar(ctx: BodyContext, el: HTMLElement, result: Result, shownCount?: number): void {
 	// A pane's toolbar is on the line under its tab (drawn again here each time); in a note, the block's first row.
 	const host = ctx.opts.toolbar;
 	host?.empty();
@@ -65,8 +65,10 @@ export function toolbar(ctx: BodyContext, el: HTMLElement, result: Result): void
 	const board = layoutOf(ctx.view) === 'kanban';
 	button(ctx, bar, board ? 'Fields' : 'Columns', 'columns-3', board ? 'Choose the properties shown on the cards' : 'Choose the properties shown as columns', 'columns', (b) => columnMenu(ctx, b, result.columns));
 	button(ctx, bar, board ? 'Kanban' : 'Table', board ? 'square-kanban' : 'table-2', `Show the ${many} as a table or as cards on a kanban board; lines in a cell; how many ${many}`, 'layout', (b) => layoutMenu(ctx, b, result.columns));
-	// With a limit below the number found: "10 of 42".
-	const limited = typeof ctx.view.limit === 'number' && ctx.view.limit > 0 && ctx.view.limit < result.total ? ctx.view.limit : null;
+	// With a limit or embed cap below the number found: "10 of 42".
+	const viewLimit = typeof ctx.view.limit === 'number' && ctx.view.limit > 0 && ctx.view.limit < result.total ? ctx.view.limit : null;
+	const embedLimit = typeof shownCount === 'number' && shownCount < result.total ? shownCount : null;
+	const limited = viewLimit !== null && embedLimit !== null ? Math.min(viewLimit, embedLimit) : embedLimit ?? viewLimit;
 	const shown = `${limited === null ? '' : `${limited.toLocaleString()} of `}${result.total === 1 ? `1 ${one}` : `${result.total.toLocaleString()} ${many}`}`;
 	// The number, then its word: kept in a narrow pane too, where a bare number beside icons says nothing.
 	const count = bar.createDiv({ cls: 'toolbar-text database-count', attr: { 'aria-live': 'polite', 'aria-label': shown } });

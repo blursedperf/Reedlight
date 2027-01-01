@@ -38,13 +38,17 @@ export class CellEditor {
 		this.ctx.editing = true;
 		// Text shown on more than one line is edited as it is shown: wrapped, the field growing with it.
 		const wraps = kind === 'text' && linesOf(this.ctx.view) !== 1;
-		const height = td.getBoundingClientRect().height;
+		// Keep the cell's exact box while editing so columns and rows never jump when the field appears.
+		const rect = td.getBoundingClientRect();
+		const height = rect.height;
+		td.style.width = td.style.minWidth = `${rect.width}px`;
+		if (!wraps) td.style.height = `${height}px`;
 		td.empty();
 		td.addClass('is-editing');
 		const label = `${propertyName(this.ctx.base!, td.dataset.col!)} for ${tr.querySelector('.database-note')?.textContent ?? id}`;
 		const input: HTMLInputElement | HTMLTextAreaElement = wraps
 			? td.createEl('textarea', { cls: 'database-input is-wrapped', attr: { 'aria-label': label, spellcheck: 'false', rows: '1' } })
-			: td.createEl('input', { cls: 'database-input', type: kind === 'number' ? 'number' : kind === 'date' ? 'date' : 'text', attr: { 'aria-label': label, spellcheck: 'false' } });
+			: td.createEl('input', { cls: 'database-input', type: kind === 'number' ? 'number' : kind === 'date' ? 'date' : 'text', attr: { 'aria-label': label, spellcheck: 'false', size: '1' } });
 		input.value = typed ?? (kind === 'date' ? text(value).slice(0, 10) : text(value));
 		if (input instanceof HTMLTextAreaElement) {
 			const grow = () => { input.style.height = 'auto'; input.style.height = `${Math.max(input.scrollHeight, height)}px`; };
@@ -90,6 +94,8 @@ export class CellEditor {
 		const original = (Array.isArray(value) ? value : isEmpty(value) ? [] : [value]).map(text);
 		let items = [...original];
 		this.ctx.editing = true;
+		const rect = td.getBoundingClientRect();
+		td.style.minWidth = `${rect.width}px`;
 		td.empty();
 		td.addClass('is-editing', 'is-editing-list');
 		const chips = td.createDiv({ cls: 'metadata-chips database-chips-editor' });

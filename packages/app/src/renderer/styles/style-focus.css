@@ -8,16 +8,23 @@
 	--radius-m: 4px; /* rows and boxes inside others */
 	--radius-l: 4px; /* dialogs, the Jetty, cards */
 	--tab-radius: 6px; /* the corners of tabs, and the feet that match them */
-	--control-radius: var(--radius-m); /* buttons, drop-downs, tooltips, a pointed-at tab */
+	--control-radius: var(--radius-m); /* buttons, fields, drop-downs, tooltips, a pointed-at tab */
+	--icon-btn-radius: var(--radius-s); /* small icon buttons */
+	--checkbox-radius: 3px; /* checkboxes and task boxes */
 	--swatch-radius: var(--radius-s); /* the accent picker */
-	--control-tint: 0%; /* how much of the chrome's colour is in buttons and fields */
-	--control-line-strength: 100%; /* how firm their outline is */
+	--control-tint: 18%; /* how much of the chrome's colour is in buttons and drop-downs */
+	--field-tint: 0%; /* how much of the chrome's colour is in text fields */
+	--control-line-strength: 100%; /* how firm buttons' outline is */
+	--field-line-strength: 100%; /* how firm text fields' outline is */
 	--card-radius: var(--radius-m); /* boxes in a page: cards, tables, the properties */
 	--card-line-strength: 100%; /* how firm their outline is */
+	--popup-line-strength: 100%; /* how firm dialogs', menus' and notices' outline is */
+	--chrome-line-strength: 100%; /* how firm top-bar and settings chrome dividers are */
 	--rule-line-strength: 100%; /* and the lines between their rows, and between settings */
 	--card-shadow: var(--rs-shadow-card);
 	--chip-radius: var(--radius-s); /* tags and a list's values */
 	--tab-line-strength: 80%; /* the line along a row of tabs, and round the shown one */
+	--tab-strip-end-pad: calc(var(--tab-radius) + var(--border-width)); /* room at each end of a tab strip */
 	--tab-inset: calc(-1 * var(--border-width)) calc(-1 * var(--border-width)) 0; /* the shown tab's frame, in its place */
 	--tab-inset-column: calc(-1 * var(--border-width)) 0 calc(-1 * var(--border-width)) calc(-1 * var(--border-width)); /* the same, with tabs down the side */
 	--tab-corners: var(--tab-radius) var(--tab-radius) 0 0;
@@ -34,12 +41,17 @@
 	--board-corners: 2px 0 0 2px;
 	--board-corners-marked: 2px 0 0 2px; /* while searching, the plank Escape goes back to */
 	--board-edge: solid;
+	--searching-tab-frame: none; /* searching hides Focus's connected tab and shows a marked board */
+	--searching-board-opacity: 1;
+	--nav-active-radius: 0 var(--radius-m) var(--radius-m) 0; /* active Settings page corners */
+	--marker-strength: 100%; /* full-strength keyboard focus ring in Focus */
 }
 /* Its colours, worked out again on every surface that can have its own (themes/manager.ts), or they would keep the page's there. */
 :where(body.style-focus, body.style-focus :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip, .jetty-handle, .workspace-tab-header-container, .workspace-leaf-spine, .status-bar, .compact-jetty-button, .workspace-tab-header.is-active, .jetty-head, .jetty-tabs, .jetty-pinned-head, .jetty-sidebar-rail, .settings-titlebar, .mod-settings > .modal-close-button, .vertical-tab-sidebar, .jetty-tabs:not(.is-searching) > .jetty-tab.is-active, .jetty-pinned-tab.is-active)) {
 	--control-line-hover: var(--rs-border-strong);
-	--row-keyboard-fill: var(--interactive-accent); /* the keyboard's row in a list, under its ring (keyboard.css), and what is in it */
-	--row-keyboard-gap: 2px; /* between the two */
+	--row-keyboard-fill: var(--interactive-accent); /* the keyboard's row in a list (keyboard.css), and what is in it */
+	--row-keyboard-ring: none; /* solid fill alone in Focus; window-away falls back to the 2px ring */
+	--datetime-field-ring: none; /* focused date/time segment: solid accent fill in Focus */
 	--row-keyboard-text: var(--rs-on-accent);
 	--row-keyboard-muted: color-mix(in srgb, var(--rs-on-accent) 88%, var(--interactive-accent));
 	--row-keyboard-icon: var(--rs-on-accent);
@@ -47,18 +59,21 @@
 	--row-keyboard-error: var(--rs-on-accent);
 	--row-keyboard-warning: var(--rs-on-accent);
 	--row-keyboard-line: color-mix(in srgb, var(--rs-on-accent) 60%, transparent); /* round a key */
-	--row-keyboard-badge: transparent; /* behind a count */
+	--row-keyboard-badge: color-mix(in srgb, var(--rs-on-accent) 18%, transparent); /* behind a count */
+	--row-keyboard-check-bg: var(--rs-on-accent); /* checked task box on a solid accent row */
+	--row-keyboard-check-fg: var(--interactive-accent);
 	--warning-fill: transparent; /* a button that deletes */
 	--warning-fill-hover: var(--rs-red-wash);
 	--warning-text: var(--rs-red-text, var(--rs-red));
 	--warning-line: currentColor;
+	--warning-keyboard-gap: 0px; /* outlined in Focus: no gap between ring and fill */
+	--warning-keyboard-wash: var(--marker-wash);
 	--segment-fill: var(--rs-accent-wash); /* the chosen part of a segmented switch */
 	--segment-line: var(--rs-accent-line);
 	--segment-shadow: var(--rs-shadow-raised);
 	--find-fill: transparent; /* the search field in a note's header */
 	--find-line: var(--rs-hairline);
 	--find-line-hover: var(--rs-line);
-	--find-foot: var(--rs-hairline);
 	--hint-fill: transparent; /* the Menu button in the Trove plank */
 	--board-fill: color-mix(in srgb, var(--rs-chrome) 94%, var(--rs-fg)); /* planks down the side */
 	--tooltip-fill: var(--rs-bg-alt);
@@ -67,4 +82,24 @@
 	--tooltip-key: var(--rs-text-muted); /* a key in a tooltip */
 	--tooltip-key-line: var(--rs-line);
 	--tooltip-key-foot: var(--key-foot, inset 0 -1px 0 var(--rs-line));
+	--switch-off-bg: var(--rs-control); /* an off switch's track */
+	--switch-off-line: var(--rs-border-strong);
+	--switch-off-hover: var(--rs-control-hover);
+	--switch-off-knob: var(--rs-text-muted); /* crisp ink knob inside the outlined track */
+	--nav-active-fill: color-mix(in srgb, var(--rs-accent) 14%, transparent); /* the active Settings page */
+	--nav-active-shadow: inset 2px 0 0 var(--rs-accent);
+	--nav-active-color: var(--rs-fg);
+	--select-fill: var(--rs-control); /* drop-down triggers */
+	--select-hover: var(--rs-control-hover);
+	--select-line: var(--control-line);
+	--select-shadow: var(--rs-shadow-raised);
+	--plank-tab-fill: var(--rs-bg-alt); /* active plank tab flows into the Jetty body */
+	--jetty-input-fill: transparent; /* the Jetty search field */
+	--jetty-input-line: transparent;
+	--jetty-input-line-hover: transparent;
+	--jetty-input-shadow: none;
+	--jetty-input-active-border: transparent;
+	--jetty-input-active-foot: inset 0 calc(-1 * var(--border-width)) 0 var(--marker-ring);
+	--searching-tab-mark: inset 0 -2px 0 rgba(var(--rs-accent-rgb), 0.5);
+	--searching-board-mark: inset 2px 0 0 rgba(var(--rs-accent-rgb), 0.5);
 }

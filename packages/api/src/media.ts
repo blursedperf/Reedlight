@@ -146,6 +146,12 @@ export function createPlayer(app: App, file: TFile, opts: { start?: number | nul
  */
 function playerControls(app: App, root: HTMLElement, el: HTMLMediaElement, file: TFile, on: (type: string, fn: () => void) => void): void {
 	const alt = (key: string) => formatHotkey({ modifiers: ['Alt'], key }, Platform);
+	if (el instanceof HTMLAudioElement) {
+		const head = root.createDiv({ cls: 'ragstone-player-head' });
+		setIcon(head.createSpan({ cls: 'ragstone-player-head-icon' }), 'music');
+		head.createSpan({ cls: 'ragstone-player-head-name', text: file.basename });
+		if (file.extension) head.createSpan({ cls: 'ragstone-player-head-ext', text: file.extension.toUpperCase() });
+	}
 	const bar = root.createDiv({ cls: 'ragstone-player-bar' });
 	const button = (icon: string, label: string, cls: string, run: (e: MouseEvent) => void) => {
 		const b = bar.createEl('button', { cls: `clickable-icon ragstone-player-button ${cls}`, attr: { type: 'button', 'aria-label': label, title: label } });

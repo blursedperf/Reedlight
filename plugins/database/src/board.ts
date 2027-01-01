@@ -11,7 +11,7 @@ import { MAX_ROWS, cell } from './table';
  * The notes as cards in a column for each value of the view's Group property, and for values the database's other
  * notes have (so a card can go where none of this view's is yet). A card dragged to another column, or moved with its menu, takes that value.
  */
-export function board(ctx: BodyContext, parent: HTMLElement, result: Result): void {
+export function board(ctx: BodyContext, parent: HTMLElement, result: Result, rowLimit = MAX_ROWS): void {
 	const base = ctx.base!;
 	const by = ctx.view.groupBy?.property;
 	if (!by) {
@@ -34,6 +34,7 @@ export function board(ctx: BodyContext, parent: HTMLElement, result: Result): vo
 	const board = parent.createDiv({ cls: 'database-board', attr: { 'aria-label': `${ctx.source.name}, by ${propertyName(base, by)}` } });
 	const TYPE = 'application/x-ragstone-database-card';
 	let drawn = 0;
+	let clipped = false;
 	for (const col of columns) {
 		const column = board.createDiv({ cls: 'database-board-column', attr: { role: 'group', 'data-column': col.label } });
 		const title = col.key === null ? `No ${propertyName(base, by)}` : ctx.groupLabel(col.key);
@@ -43,7 +44,8 @@ export function board(ctx: BodyContext, parent: HTMLElement, result: Result): vo
 		head.createSpan({ cls: 'database-board-count', text: String(col.rows.length) });
 		const cards = column.createDiv({ cls: 'database-board-cards' });
 		for (const r of col.rows) {
-			if (drawn++ >= MAX_ROWS) break;
+			if (drawn >= rowLimit) { clipped = true; break; }
+			drawn++;
 			card(ctx, cards, r, col, columns, fields, key, takes, TYPE);
 		}
 		if (!key || !takes(col)) continue;
@@ -66,7 +68,7 @@ export function board(ctx: BodyContext, parent: HTMLElement, result: Result): vo
 			if (source && source !== col) void ctx.moveCard(id, key, source, col);
 		});
 	}
-	if (drawn > MAX_ROWS) parent.createDiv({ cls: 'database-more', text: `The first ${MAX_ROWS.toLocaleString()} ${ctx.rows.noun.many} are shown: filter to see the rest.` });
+	if (!ctx.opts.embedded && clipped && rowLimit >= MAX_ROWS) parent.createDiv({ cls: 'database-more', text: `The first ${MAX_ROWS.toLocaleString()} ${ctx.rows.noun.many} are shown: filter to see the rest.` });
 	// One Tab stop on the board: the card last used, else the first; the arrows move between them.
 	const all = [...board.querySelectorAll<HTMLElement>('.database-card')];
 	const stop = all.find((c) => c.dataset.focusKey === ctx.activeKey) ?? all[0];
@@ -146,7 +148,11 @@ function card(ctx: BodyContext, parent: HTMLElement, r: Row, col: Group, columns
 		const next = cardFrom(ctx, card, e.key);
 		if (next) next.focus();
 		else if (e.key === 'ArrowUp') ctx.focusToolbar();
-		else if (e.key === 'ArrowDown') ctx.leave(true);
+		else if (e.key === 'ArrowDown') {
+			const more = ctx.contentEl.querySelector<HTMLElement>('.database-more-row button');
+			if (more) more.focus();
+			else ctx.leave(true);
+		}
 	});
 	if (!key) return;
 	card.draggable = true;

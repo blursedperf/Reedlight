@@ -1,13 +1,13 @@
 /* ------------------------------------------------------------------ embeds */
-.cm-image-embed { padding: var(--space-2) 0; }
-.cm-image-embed img, .markdown-rendered img.image-embed { display: block; max-width: 100%; max-height: 70vh; border-radius: var(--radius-s); }
+.cm-image-embed { width: fit-content; max-width: 100%; padding: var(--space-2) 0; }
+.cm-image-embed img, .markdown-rendered img.image-embed { display: block; max-width: 100%; max-height: 70vh; border-radius: var(--card-radius); }
 /* PDFs in a tab (pdf/view.ts): pages on a scrolling backdrop, under the toolbar on the header line. */
 .pdf-view { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
 /* The toolbar is the shared one, on the header line; in a narrow pane the page count and zoom percentage give way. */
 @container view-toolbar (max-width: 360px) { .pdf-page-count, .pdf-zoom { display: none; } }
 .pdf-page-input { width: 4.5em; text-align: center; font-variant-numeric: tabular-nums; }
 .pdf-zoom { min-width: 3.5em; text-align: center; font-variant-numeric: tabular-nums; }
-.pdf-find { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); background: var(--rs-base0); border-bottom: var(--border-width) solid var(--rs-hairline); }
+.pdf-find { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-3); background: var(--rs-bg-alt); border-bottom: var(--border-width) solid var(--chrome-line); }
 .pdf-find[hidden] { display: none; }
 .pdf-find-input { flex: 1; min-width: 0; }
 .pdf-find-status { font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -15,11 +15,11 @@
 /* Select text in a PDF and this appears just above it (view.ts placeQuote). */
 .pdf-quote-chip {
 	position: absolute; z-index: 30; display: inline-flex; align-items: center; gap: var(--space-2); height: auto;
-	padding: var(--space-1) var(--space-3); border: var(--border-width) solid var(--rs-border-subtle); border-radius: var(--radius-m);
-	background: var(--rs-bg); box-shadow: var(--shadow-s); font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-normal); white-space: nowrap;
+	padding: var(--space-1) var(--space-3); border: var(--border-width) solid var(--popup-line); border-radius: var(--control-radius);
+	background: var(--rs-bg); box-shadow: var(--rs-shadow); font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-normal); white-space: nowrap;
 }
 .pdf-quote-chip[hidden] { display: none; }
-.pdf-quote-chip:hover { background: color-mix(in srgb, var(--rs-fg) 8%, var(--rs-bg)); }
+.pdf-quote-chip:hover { background: var(--rs-control-hover); border-color: var(--control-line-hover); }
 .pdf-quote-chip-icon { display: inline-flex; color: var(--rs-accent-text); }
 .pdf-quote-chip-icon .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .pdf-quote-chip-key { font-size: var(--text-xs); color: var(--text-faint); }
@@ -27,14 +27,21 @@
 .pdf-body.is-inverted .pdf-page { background: var(--rs-bg); }
 .pdf-body.is-inverted .pdf-page canvas { filter: invert(0.88) hue-rotate(180deg); }
 .pdf-pages { display: flex; flex-direction: column; align-items: center; gap: var(--pdf-gap); padding: var(--space-3) 0; }
-.pdf-page { position: relative; flex: none; background: #fff; box-shadow: var(--rs-shadow-sm); --user-unit: 1; --scale-round-x: 1px; --scale-round-y: 1px; }
+.pdf-page { position: relative; flex: none; background: #fff; box-shadow: 0 0 0 1px var(--rule-line), var(--rs-shadow-sm); --user-unit: 1; --scale-round-x: 1px; --scale-round-y: 1px; }
 .pdf-page canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .pdf-message { padding: var(--space-6); text-align: center; color: var(--text-muted); }
 /* A PDF in a note (pdf/embed.ts): a title that opens it beside the note, and its pages in a box of their own height. */
-.pdf-embed { display: flex; flex-direction: column; max-width: 100%; margin: var(--space-2) 0; border: var(--border-width) solid var(--rs-border-subtle); border-radius: var(--radius-m); overflow: hidden; background: var(--rs-bg); }
-.pdf-embed-title { display: flex; align-items: center; gap: var(--space-2); width: 100%; height: auto; min-height: var(--subheader-band); padding: var(--space-1) var(--space-3); border: none; border-bottom: var(--border-width) solid var(--rs-hairline); border-radius: 0; background: none; box-shadow: none; font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-normal); text-align: left; cursor: var(--cursor); }
-.pdf-embed-title:hover { background: var(--background-modifier-hover); }
-.pdf-embed-title:hover .pdf-embed-name { color: var(--text-normal); }
+.pdf-embed { display: flex; flex-direction: column; max-width: 100%; margin: var(--space-3) 0; border: var(--border-width) solid var(--card-line); border-radius: var(--card-radius); box-shadow: var(--card-shadow); overflow: hidden; background: var(--rs-bg); }
+.cm-media-embed > .pdf-embed { margin: 0; }
+.cm-media-embed:has(> .pdf-embed[style*="width"]) { width: fit-content; max-width: 100%; }
+.pdf-embed-title {
+	display: flex; align-items: center; gap: var(--space-2); width: 100%; height: auto; min-height: var(--subheader-band);
+	padding: var(--space-1) var(--space-3); border: none; border-bottom: var(--border-width) solid var(--rule-line);
+	border-radius: calc(var(--card-radius) - var(--border-width)) calc(var(--card-radius) - var(--border-width)) 0 0;
+	background: var(--rs-bg); box-shadow: none; font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-normal); text-align: left; cursor: var(--cursor);
+}
+.pdf-embed-title:hover { background: var(--rs-hover); }
+.pdf-embed-title:hover :is(.pdf-embed-name, .pdf-embed-open) { color: var(--text-normal); }
 .pdf-embed-icon, .pdf-embed-open { display: inline-flex; flex: none; color: var(--text-muted); }
 .pdf-embed-icon .svg-icon, .pdf-embed-open .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .pdf-embed-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--font-semibold); }
@@ -42,8 +49,8 @@
 .pdf-embed-body { flex: none; height: 420px; min-height: 160px; resize: vertical; cursor: pointer; }
 .pdf-embed-body .textLayer :is(span, br) { cursor: pointer; }
 /* In the editor, the embed's own </> button sits in the title's corner: the title leaves it room, and it is centred on the title. */
-.cm-media-embed > .pdf-embed .pdf-embed-title { padding-right: calc(var(--control-h) + var(--space-2) * 2); }
-.cm-media-embed:has(> .pdf-embed) .cm-embed-edit { top: calc(var(--space-2) * 2 + var(--border-width) + (var(--subheader-band) - var(--control-h)) / 2); right: calc(var(--space-2) + var(--border-width)); width: var(--control-h); height: var(--control-h); }
+.cm-media-embed > .pdf-embed .pdf-embed-title { padding-right: calc(var(--embed-edit-size) + var(--space-2) * 2); }
+.cm-media-embed:has(> .pdf-embed) > .cm-embed-edit { top: calc(var(--space-2) + var(--border-width) + (var(--subheader-band) - var(--embed-edit-size)) / 2); right: calc(var(--space-2) + var(--border-width)); }
 
 /* pdf.js's text layer (from pdfjs-dist/web/pdf_viewer.css): transparent text over the page, for selecting. */
 .pdf-page .textLayer { position: absolute; inset: 0; overflow: clip; opacity: 1; line-height: 1; text-align: initial; letter-spacing: normal; word-spacing: normal; text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0; caret-color: CanvasText; z-index: 0; color-scheme: only light; --min-font-size: 1; --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size)); --min-font-size-inv: calc(1 / var(--min-font-size)); }
@@ -63,31 +70,51 @@
 /* Audio and video: embedded in notes and in their own tab (media.ts). */
 /* Hover preview (hover-preview.ts): a linked note in a popup beside its link. */
 .hover-popover {
-	position: fixed; z-index: 75; width: min(460px, 90vw); max-height: min(380px, 60vh); overflow: auto;
-	padding: var(--space-3) var(--space-4); background: color-mix(in srgb, var(--rs-bg-alt) 94%, transparent); backdrop-filter: blur(12px) saturate(1.15);
-	border: var(--border-width) solid var(--rs-line);
-	border-radius: var(--radius-l); box-shadow: var(--rs-shadow); font-family: var(--font-text); font-size: var(--text-sm); line-height: var(--line-height-normal);
+	position: fixed; z-index: 75; display: flex; flex-direction: column;
+	width: min(460px, 90vw); max-height: min(380px, 60vh); overflow: hidden;
+	background: var(--rs-bg); border: var(--border-width) solid var(--popup-line);
+	border-radius: var(--radius-l); box-shadow: var(--rs-shadow);
+	font-family: var(--font-text); font-size: var(--text-sm); line-height: var(--line-height-normal);
 }
-.hover-popover .markdown-embed, .hover-popover .markdown-embed .markdown-preview-view { margin: 0; padding: 0; border: none; background: transparent; }
-.hover-popover .markdown-embed-title { margin-bottom: var(--space-2); font-weight: var(--font-bold); }
+.hover-popover > .markdown-preview-view {
+	flex: 1; min-height: 0; overflow: auto; padding: var(--space-3) var(--space-4);
+}
+.hover-popover > .markdown-preview-view > .markdown-rendered-body > p:has(> .markdown-embed) { margin: 0; }
+.hover-popover .markdown-embed, .hover-popover .markdown-embed .markdown-preview-view {
+	margin: 0; padding: 0; border: none; border-radius: 0; background: transparent; box-shadow: none; overflow: visible;
+}
+.hover-popover .markdown-embed .markdown-embed {
+	margin: var(--space-3) 0; padding: var(--space-2) var(--space-3); overflow: hidden;
+	background: var(--rs-bg-alt); border: var(--border-width) solid var(--card-line); border-radius: var(--card-radius);
+	box-shadow: inset 3px 0 0 var(--rs-accent), var(--card-shadow);
+}
+.hover-popover .markdown-embed-title { margin-bottom: var(--space-2); font-weight: var(--font-semibold); }
+.hover-popover .markdown-rendered :is(h1, h2, h3, h4, h5, h6):first-child { margin-top: 0; }
+.hover-popover .markdown-rendered :is(p, ul, ol, pre, blockquote):last-child { margin-bottom: 0; }
+.hover-popover .markdown-rendered hr { margin: var(--space-3) 0; }
 .hover-popover img { max-width: 100%; }
-.hover-popover-empty { color: var(--text-muted); }
+.hover-popover-empty { color: var(--text-muted); font-family: var(--font-chrome); }
 /* A note's popup: a header with its name (drag to move), Edit, Open and Close. */
 .hover-popover-header {
-	position: sticky; top: calc(-1 * var(--space-3)); z-index: 2; display: flex; align-items: center; gap: var(--space-1);
-	margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-4)) var(--space-2); padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
-	background: inherit; border-bottom: var(--border-width) solid var(--rs-border-subtle); cursor: grab; user-select: none;
+	flex: none; display: flex; align-items: center; gap: var(--space-1); min-height: var(--subheader-band);
+	padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+	background: var(--rs-bg-alt); border-bottom: var(--border-width) solid var(--rule-line); cursor: grab; user-select: none;
 }
 .hover-popover-header.is-dragging { cursor: grabbing; }
 .hover-popover-header ~ .markdown-preview-view .markdown-embed-title { display: none; }
-.hover-popover-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: var(--text-xs); }
-.hover-popover-header .clickable-icon { padding: var(--space-1); }
+.hover-popover .markdown-embed .markdown-embed > .markdown-embed-title { display: block; }
+.hover-popover-title {
+	flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+	font-family: var(--font-chrome); font-size: var(--text-sm); font-weight: var(--font-medium); color: var(--text-muted);
+}
+.hover-popover-header .clickable-icon { width: 24px; height: 24px; min-width: 24px; min-height: 24px; padding: 0; }
+.hover-popover-header .clickable-icon .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
+.hover-popover-header .clickable-icon:is(:hover, :active) { background: var(--rs-hover); color: var(--text-normal); }
 /* Being edited: the note's own pane, in a larger popup that stays put. */
 .hover-popover.is-editing {
-	display: flex; flex-direction: column; width: min(620px, 92vw); height: min(460px, 72vh); max-height: none;
-	overflow: hidden; padding: 0; resize: both; min-width: 280px; min-height: 160px;
+	width: min(620px, 92vw); height: min(460px, 72vh); max-height: none;
+	resize: both; min-width: 280px; min-height: 160px;
 }
-.hover-popover.is-editing .hover-popover-header { position: static; margin: 0; }
 .hover-popover-body { position: relative; flex: 1; min-height: 0; }
 .hover-popover .workspace-leaf .view-header { display: none; }
 .hover-popover .workspace-leaf .view-content { background: var(--background-primary); }
@@ -103,15 +130,26 @@
 @media (prefers-reduced-motion: reduce) { .cm-focused .cm-code-block-widget:is(.is-caret-before, .is-caret-after)::after { animation: none; } }
 /* A note embedded in the editor, drawn as in reading view (the editor's own line spacing and wrapping left out). */
 .cm-note-embed { white-space: normal; line-height: var(--line-height-normal, 1.6); cursor: default; }
-.cm-note-embed .markdown-embed { margin: var(--space-1) 0 var(--space-2); }
-/* A picture's or player's button that shows its embed text (embeds-editor.ts): on hover, or when reached by Tab. */
+.cm-note-embed .markdown-embed { margin: 0; }
+/* Uniform </> button across Properties, images, media, PDFs, notes and databases (embeds-editor.ts, code-blocks.ts, properties-editor.ts). */
+body { --embed-edit-size: 22px; }
+body.is-touch { --embed-edit-size: 32px; }
 .cm-image-embed, .cm-media-embed, .cm-code-block-widget { position: relative; }
-.cm-embed-edit { position: absolute; top: var(--space-3); right: var(--space-2); opacity: 0; background: var(--rs-bg-alt); border: 1px solid var(--rs-border-subtle); border-radius: var(--radius-s); }
-.cm-image-embed:hover .cm-embed-edit, .cm-media-embed:hover .cm-embed-edit, .cm-code-block-widget:hover .cm-embed-edit, .cm-embed-edit:focus-visible, .is-touch .cm-embed-edit { opacity: 1; }
-/* Ragstone's player (media.ts): the recording (a video above, an audio element unseen) and one row of controls. */
+.cm-media-embed:has(> .ragstone-player) { max-width: 46em; }
+.cm-media-embed:has(> .ragstone-player[style*="width"]) { width: fit-content; max-width: 100%; }
+:is(.cm-embed-edit, .cm-properties .metadata-yaml-button) {
+	width: var(--embed-edit-size); height: var(--embed-edit-size); min-width: var(--embed-edit-size); min-height: var(--embed-edit-size);
+	background: var(--rs-bg); border: var(--border-width) solid var(--control-line); border-radius: var(--icon-btn-radius);
+	box-shadow: var(--rs-shadow-raised); color: var(--text-muted);
+}
+:is(.cm-embed-edit, .cm-properties .metadata-yaml-button) .svg-icon { width: 13px; height: 13px; }
+:is(.cm-embed-edit, .cm-properties .metadata-yaml-button):hover { background: var(--rs-control-hover); border-color: var(--control-line-hover); color: var(--text-normal); }
+.cm-embed-edit { position: absolute; top: calc(var(--space-2) + var(--space-2)); right: var(--space-2); opacity: 0; }
+.cm-image-embed:hover > .cm-embed-edit, .cm-media-embed:hover > .cm-embed-edit, .cm-code-block-widget:hover > .cm-embed-edit, .cm-embed-edit:focus, .is-touch .cm-embed-edit { opacity: 1; }
+/* Ragstone's player (media.ts): the recording (a video above, an audio title above its controls) and one row of controls. */
 .ragstone-player {
 	display: flex; flex-direction: column; width: 100%; max-width: 46em; overflow: hidden;
-	background: var(--rs-bg-alt); border: var(--border-width) solid var(--rs-border-subtle); border-radius: var(--radius-m);
+	background: var(--rs-bg-alt); border: var(--border-width) solid var(--card-line); border-radius: var(--card-radius); box-shadow: var(--card-shadow);
 	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-normal);
 }
 /* A locked recording: its controls give way to a line saying so. */
@@ -120,27 +158,59 @@
 .ragstone-player .media-embed { display: block; max-width: 100%; }
 .ragstone-player-audio .media-embed { display: none; }
 .ragstone-player-video .media-embed { width: 100%; max-height: 60vh; background: #000; cursor: var(--cursor); }
+.ragstone-player-video .ragstone-player-bar { border-top: var(--border-width) solid var(--rule-line); }
+.ragstone-player-head {
+	display: flex; align-items: center; gap: var(--space-2); min-height: var(--subheader-band);
+	padding: var(--space-1) var(--space-3); background: var(--rs-bg); border-bottom: var(--border-width) solid var(--rule-line);
+}
+.ragstone-player-head-icon { display: inline-flex; flex: none; color: var(--text-muted); }
+.ragstone-player-head-icon .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
+.ragstone-player-head-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--font-semibold); color: var(--text-normal); }
+.ragstone-player-head-ext { flex: none; font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.media-view .ragstone-player-head, .ragstone-player:fullscreen .ragstone-player-head { display: none; }
+.cm-media-embed > .ragstone-player-audio .ragstone-player-head { padding-right: calc(var(--embed-edit-size) + var(--space-2) * 2); }
+.cm-media-embed:has(> .ragstone-player-audio) > .cm-embed-edit {
+	top: calc(var(--space-2) + var(--border-width) + (var(--subheader-band) - var(--embed-edit-size)) / 2);
+	right: calc(var(--space-2) + var(--border-width));
+}
 .markdown-rendered .ragstone-player { margin: var(--space-4) 0; }
-.ragstone-player-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); min-height: var(--control-h); padding: var(--space-1) var(--space-2); }
+.ragstone-player-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); min-height: var(--control-h); padding: var(--space-2) var(--space-3); }
+.ragstone-player-bar .clickable-icon:is(:hover, :active) { background: var(--rs-hover); color: var(--text-normal); }
 .is-touch .ragstone-player-button, .is-touch .ragstone-player-speed { min-width: 36px; min-height: 36px; }
 .is-touch .ragstone-player-track::-webkit-slider-thumb { width: 20px; height: 20px; }
 .ragstone-player-button { flex-shrink: 0; }
-.ragstone-player-play { color: var(--rs-accent-text); }
+.ragstone-player-play {
+	background: var(--rs-accent-wash); color: var(--rs-accent-text);
+	border: var(--border-width) solid var(--rs-accent-line); border-radius: 999px;
+}
+.ragstone-player-play:is(:hover, :active) { background: var(--rs-accent-wash-strong); color: var(--rs-accent-text); }
+.ragstone-player.is-playing .ragstone-player-play { background: var(--rs-accent-fill); color: var(--rs-on-accent); border-color: transparent; }
+.ragstone-player.is-playing .ragstone-player-play:is(:hover, :active) { background: var(--interactive-accent-hover); color: var(--rs-on-accent); }
 .ragstone-player-time { flex-shrink: 0; min-width: 3.2em; font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; text-align: center; }
-/* The time bar: what has played in the accent colour, the rest a quiet line. */
+/* The time bar: harmonised with Ragstone's sliders, played portion in the accent colour. */
 .ragstone-player-track {
-	flex: 1; min-width: 4em; height: 4px; margin: 0 var(--space-1); padding: 0; border: none; border-radius: 2px; cursor: var(--cursor);
+	--range-track: linear-gradient(to right, var(--rs-accent-fill) var(--rs-player-done, 0%), var(--rs-control) var(--rs-player-done, 0%));
+	flex: 1; min-width: 4em; height: 6px; margin: 0 var(--space-1); padding: 0;
+	border: var(--border-width) solid var(--control-line); border-radius: 999px; box-shadow: var(--rs-shadow-sunken); cursor: var(--cursor);
 	-webkit-appearance: none; appearance: none;
-	background: linear-gradient(to right, var(--rs-accent) var(--rs-player-done, 0%), var(--rs-border-subtle) var(--rs-player-done, 0%));
+	background: var(--range-track);
 }
+.ragstone-player-track:hover { border-color: var(--control-line-hover); }
 .ragstone-player-track::-webkit-slider-thumb {
-	-webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: var(--rs-accent); border: 2px solid var(--rs-bg-alt); box-shadow: 0 0 0 1px var(--rs-accent);
+	-webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
+	background: var(--rs-accent-fill); border: 2px solid var(--rs-bg-alt);
+	box-shadow: 0 0 0 1px var(--rs-accent-fill), 0 1px 2px rgba(0, 0, 0, 0.24);
+	cursor: var(--cursor);
 }
+.ragstone-player-track:hover::-webkit-slider-thumb { background: var(--interactive-accent-hover); box-shadow: 0 0 0 1px var(--interactive-accent-hover), 0 1px 3px rgba(0, 0, 0, 0.3); }
+.ragstone-player-track:active::-webkit-slider-thumb { transform: scale(1.08); }
 .ragstone-player-speed {
-	flex-shrink: 0; height: auto; min-width: 3.2em; padding: 2px var(--space-2); border: var(--border-width) solid var(--rs-border-subtle); border-radius: var(--radius-s);
-	background: transparent; box-shadow: none; font-size: var(--text-xs); font-variant-numeric: tabular-nums; color: var(--text-muted);
+	flex-shrink: 0; height: calc(var(--control-h) - 4px); min-width: 3.2em; padding: 0 var(--space-2);
+	border: var(--border-width) solid var(--control-line); border-radius: var(--control-radius);
+	background: var(--rs-control); box-shadow: var(--rs-shadow-raised);
+	font-size: var(--text-xs); font-weight: var(--font-medium); font-variant-numeric: tabular-nums; color: var(--text-muted);
 }
-.ragstone-player-speed:hover { color: var(--text-normal); background: var(--rs-hover); }
+.ragstone-player-speed:hover { color: var(--text-normal); background: var(--rs-control-hover); border-color: var(--control-line-hover); }
 .ragstone-player-captions.is-active { color: var(--rs-accent-text); }
 .ragstone-player:fullscreen { max-width: none; border-radius: 0; background: #000; }
 .ragstone-player:fullscreen .media-embed { flex: 1; max-height: none; object-fit: contain; }
@@ -154,6 +224,11 @@
 	--text-muted: #b7d0d6;
 	--rs-border-subtle: #273440;
 	--rs-bg-alt: #10161c;
+	--rs-control: #1a242d;
+	--rs-control-hover: #24323e;
+	--rs-hover: rgba(238, 247, 248, 0.1);
+	--control-line: #2d3c4a;
+	--control-line-hover: #425668;
 }
 /* A recording in its own tab: its name, the player across the pane, and the keys that work from the note beside it. */
 .media-view { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); padding: var(--space-6) var(--space-4); }
@@ -161,8 +236,12 @@
 .media-view .ragstone-player-video .media-embed { max-height: calc(100vh - 16em); object-fit: contain; }
 .media-view-title { font-family: var(--font-chrome); font-size: var(--text-md); font-weight: var(--font-semibold); color: var(--text-normal); }
 .media-view-keys { max-width: 46em; font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-faint); text-align: center; }
-.markdown-embed { margin: var(--space-4) 0; padding: var(--space-2) var(--space-4) var(--space-1); background: var(--rs-bg-alt); border: var(--border-width) solid var(--rs-line); border-left: 2px solid var(--rs-accent); border-radius: var(--radius-s); }
-.markdown-embed-title { margin-bottom: var(--space-1); font-family: var(--font-chrome); font-size: var(--text-sm); }
+.markdown-embed {
+	margin: var(--space-4) 0; padding: var(--space-3) var(--space-4); overflow: hidden;
+	background: var(--rs-bg-alt); border: var(--border-width) solid var(--card-line); border-radius: var(--card-radius);
+	box-shadow: inset 3px 0 0 var(--rs-accent), var(--card-shadow);
+}
+.markdown-embed-title { margin-bottom: var(--space-2); font-family: var(--font-chrome); font-size: var(--text-sm); font-weight: var(--font-medium); }
 .markdown-embed-title a { color: var(--rs-accent-text); }
 .markdown-embed-content > .markdown-rendered-body > :first-child { margin-top: 0; }
 .markdown-embed.mod-file { display: flex; align-items: baseline; gap: var(--space-3); }

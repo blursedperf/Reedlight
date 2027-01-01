@@ -8,17 +8,33 @@ import { type Base, newBase } from './base';
 import { type PlankState, propertiesPlank } from './plank';
 import { type BaseSource, DatabaseBody } from './view';
 import { DATABASE_VIEW, DatabaseView, fileSource } from './file-view';
+import { DEFAULT_SETTINGS, type DatabaseSettings, DatabaseSettingTab, readSettings } from './settings';
 
 export default class DatabasePlugin extends Plugin {
+	settings: DatabaseSettings = { ...DEFAULT_SETTINGS };
+	private readonly settingListeners = new Set<() => void>();
+
 	override async onload(): Promise<void> {
+		this.settings = readSettings(await this.loadData());
+		this.addSettingTab(new DatabaseSettingTab(this.app, this));
 		this.registerView(DATABASE_VIEW, (leaf) => new DatabaseView(leaf));
 		this.registerExtensions(['base'], DATABASE_VIEW);
+
+		const embedOptions = () => ({
+			embedded: true,
+			embedSettings: () => this.settings,
+			setEmbedSettings: (patch: Partial<DatabaseSettings>) => this.updateSettings(patch),
+			onEmbedSettingsChange: (cb: () => void) => {
+				this.settingListeners.add(cb);
+				return () => { this.settingListeners.delete(cb); };
+			},
+		});
 
 		// In notes: ![[Cases.base]] (or ![[Cases.base#View]]) shows that database; a ```base block, one written there.
 		this.registerEmbed(['base'], ({ file, subpath }) => {
 			const el = createDiv({ cls: 'database-embed' });
 			const body = new DatabaseBody(this.app, el, fileSource(this.app, file), {
-				embedded: true,
+				...embedOptions(),
 				viewName: subpath.replace(/^#/, '') || undefined,
 				open: () => void this.open(file, 'current'),
 			});
@@ -31,7 +47,7 @@ export default class DatabasePlugin extends Plugin {
 			el.addEventListener('ragstone-enter', (e) => {
 				if (!box.dispatchEvent(new CustomEvent('ragstone-enter', { cancelable: true, detail: (e as CustomEvent).detail }))) e.preventDefault();
 			});
-			ctx.addChild(new DatabaseBody(this.app, box, this.blockSource(ctx.sourcePath, source, ctx.keepDrawn), { embedded: true }));
+			ctx.addChild(new DatabaseBody(this.app, box, this.blockSource(ctx.sourcePath, source, ctx.keepDrawn), embedOptions()));
 		});
 
 		// Tables and boards of other plugins' rows (Tasks' tab).
@@ -125,6 +141,12 @@ export default class DatabasePlugin extends Plugin {
 				else await app.vault.modify(f, next);
 			},
 		};
+	}
+
+	async updateSettings(patch: Partial<DatabaseSettings>): Promise<void> {
+		this.settings = readSettings({ ...this.settings, ...patch });
+		await this.saveData(this.settings);
+		for (const cb of this.settingListeners) cb();
 	}
 
 	async open(file: TFile, where: OpenWhere): Promise<void> {

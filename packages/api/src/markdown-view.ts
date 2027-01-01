@@ -5,7 +5,7 @@ const paneSync = Annotation.define<boolean>();
 import { EditorView, keymap } from '@codemirror/view';
 import { getCM, vim } from '@replit/codemirror-vim';
 import { redo, undo } from '@codemirror/commands';
-import { type LinkSpan, baseExtensions, bracketExtensions, linkSpanAt } from './cm-setup';
+import { type LinkSpan, baseExtensions, blockCaretExtension, bracketExtensions, linkSpanAt } from './cm-setup';
 import { attachFiles, embedMarkdown, isImage } from './attachments';
 import { fileEmbeds } from './embeds-editor';
 import { createPlayer, isMedia, timeFromSubpath } from './media';
@@ -45,6 +45,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 	private livePreviewCompartment = new Compartment();
 	private spellCompartment = new Compartment();
 	private titleCompartment = new Compartment();
+	private caretCompartment = new Compartment();
 	/** The vim mode last reported for this editor (normal, insert, visual …), or null when vim is off. */
 	vimMode: string | null = null;
 	private dirty = false;
@@ -116,6 +117,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 			this.livePreviewCompartment.of(cfg('livePreview', true) ? livePreview(this.livePreviewOptions()) : []),
 			this.spellCompartment.of(this.spellExtension()),
 			this.titleCompartment.of(cfg('inlineTitle', true) ? inlineTitle(this.titleHandlers) : []),
+			this.caretCompartment.of(blockCaretExtension(app.vault.getConfig('caretStyle') === 'block')),
 			EditorView.domEventHandlers({ contextmenu: (e) => { this.showEditorMenu(e); return true; } }),
 			baseExtensions({
 				spellcheck: cfg('spellcheck', true),
@@ -438,6 +440,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 			this.bracketCompartment.reconfigure(bracketExtensions(cfg('autoPairBrackets'))),
 			this.livePreviewCompartment.reconfigure(this.app.vault.getConfig('livePreview') !== false ? livePreview(this.livePreviewOptions()) : []),
 			this.titleCompartment.reconfigure(this.app.vault.getConfig('inlineTitle') !== false ? inlineTitle(this.titleHandlers) : []),
+			this.caretCompartment.reconfigure(blockCaretExtension(this.app.vault.getConfig('caretStyle') === 'block')),
 			this.spellCompartment.reconfigure(this.spellExtension()),
 		] });
 		this.showTitle();

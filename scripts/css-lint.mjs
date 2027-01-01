@@ -21,6 +21,8 @@ const FILES = [
 	'plugins/database/styles.css',
 	'plugins/daily-planner/styles.css',
 	'plugins/tasks/styles.css',
+	'plugins/aglc4/styles.css',
+	'plugins/bluebook/styles.css',
 ];
 /** Selector fragments allowed a raw value, with why. */
 const ALLOW = [
@@ -41,6 +43,7 @@ const ALLOW = [
 	['.mod-mobile .pomo-fc-modal-dialog .pomo-fc-modal-header', 'padding', 'Pomodoro Flashcards on a phone: clear of the Dynamic Island (env)'],
 	['.is-compact .dp-body', 'padding', 'Daily Planner on a phone: clear of the home indicator (env)'],
 	['.is-compact .vertical-tab-content-container', 'padding', 'clear of the home indicator, sized by the system (env)'],
+	['.bb-pv-', 'font-size', 'printed page preview uses physical typographic points'],
 ];
 
 const problems = [];
@@ -97,7 +100,7 @@ for (const file of PLUGIN_STYLES) {
  * The keyboard marker is drawn in keyboard.css alone, one way everywhere: no other stylesheet gives what has the keyboard (:focus,
  * a list's chosen row, the classes keyboard-lead.ts sets) a ring, a shadow, a border or a fill, nor takes one away.
  */
-const KEYBOARD = /:focus(?:-visible)?\b(?!-)|\.(?:jetty-option|suggestion-item|aglc-hist-row)\.is-selected|\.keeps-marker|\.(?:keys-lead|keys-away|mouse-leads|window-away)\b|\[data-keyboard-region/;
+const KEYBOARD = /:focus(?:-visible)?\b(?!-)|\.(?:jetty-option|suggestion-item|aglc-hist-row)\.is-selected|\.keeps-marker|\.(?:keys-lead|keys-away|window-away)\b|\[data-keyboard-region/;
 /** Selector fragments let off, with why. */
 const KEYBOARD_ALLOW = [
 	['.cm-content :focus::selection', "selected words in a table's cell, not where the keyboard is"],

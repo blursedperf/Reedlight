@@ -8,16 +8,23 @@
 	--radius-m: 4px; /* rows and boxes inside others */
 	--radius-l: 8px; /* dialogs, the Jetty, cards */
 	--tab-radius: 6px; /* the corners of tabs, and the feet that match them */
-	--control-radius: var(--tab-radius); /* buttons, drop-downs, tooltips, a pointed-at tab */
+	--control-radius: var(--tab-radius); /* buttons, fields, drop-downs, tooltips, a pointed-at tab */
+	--icon-btn-radius: var(--radius-m); /* small icon buttons */
+	--checkbox-radius: 4px; /* checkboxes and task boxes */
 	--swatch-radius: var(--tab-radius); /* the accent picker */
-	--control-tint: 55%; /* how much of the chrome's colour is in buttons and fields */
-	--control-line-strength: 42%; /* how firm their outline is */
+	--control-tint: 45%; /* how much of the chrome's colour is in buttons and drop-downs */
+	--field-tint: 12%; /* how much of the chrome's colour is in text fields */
+	--control-line-strength: 42%; /* how firm buttons' outline is */
+	--field-line-strength: 48%; /* how firm text fields' outline is */
 	--card-radius: var(--radius-l); /* boxes in a page: cards, tables, the properties */
 	--card-line-strength: 50%; /* how firm their outline is */
+	--popup-line-strength: 68%; /* how firm dialogs', menus' and notices' outline is */
+	--chrome-line-strength: 60%; /* how firm top-bar and settings chrome dividers are */
 	--rule-line-strength: 55%; /* and the lines between their rows, and between settings */
 	--card-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 20px -10px rgba(0, 0, 0, 0.28);
 	--chip-radius: 999px; /* tags and a list's values */
 	--tab-line-strength: 50%; /* the line along a row of tabs, and round the shown one */
+	--tab-strip-end-pad: var(--space-1); /* room at each end of a tab strip */
 	--tab-inset: 0 1px 4px; /* the shown tab's frame, in its place */
 	--tab-inset-column: 1px 5px 1px 1px; /* the same, with tabs down the side */
 	--tab-corners: var(--tab-radius);
@@ -32,14 +39,19 @@
 	--tab-list-drop: 0px; /* the tab list button, down to the middle of the tabs */
 	--board-inset: 1px 5px 1px 1px; /* planks down the side */
 	--board-corners: var(--tab-radius);
-	--board-corners-marked: 0; /* while searching, the plank Escape goes back to */
+	--board-corners-marked: var(--tab-radius); /* while searching, the plank Escape goes back to */
 	--board-edge: none;
+	--searching-tab-frame: block; /* searching keeps Air's floating pill quietly in place */
+	--searching-board-opacity: 0;
+	--nav-active-radius: var(--control-radius); /* active Settings page corners: clean rounded pill */
+	--marker-strength: 68%; /* softer keyboard focus ring in Air */
 }
 /* Its colours, worked out again on every surface that can have its own (themes/manager.ts), or they would keep the page's there. */
 :where(body.style-air, body.style-air :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip, .jetty-handle, .workspace-tab-header-container, .workspace-leaf-spine, .status-bar, .compact-jetty-button, .workspace-tab-header.is-active, .jetty-head, .jetty-tabs, .jetty-pinned-head, .jetty-sidebar-rail, .settings-titlebar, .mod-settings > .modal-close-button, .vertical-tab-sidebar, .jetty-tabs:not(.is-searching) > .jetty-tab.is-active, .jetty-pinned-tab.is-active)) {
 	--control-line-hover: var(--rs-line);
-	--row-keyboard-fill: var(--marker-wash); /* the keyboard's row in a list, under its ring (keyboard.css), and what is in it */
-	--row-keyboard-gap: 0px; /* between the two */
+	--row-keyboard-fill: var(--marker-wash); /* the keyboard's row in a list (keyboard.css), and what is in it */
+	--row-keyboard-ring: inset 0 0 0 var(--marker-width) var(--marker-ring); /* wash + crisp accent border in Air */
+	--datetime-field-ring: inset 0 0 0 1px var(--marker-ring); /* focused date/time segment: soft wash + hairline in Air */
 	--row-keyboard-text: var(--rs-fg);
 	--row-keyboard-muted: var(--rs-text-muted);
 	--row-keyboard-icon: var(--rs-accent-text);
@@ -48,17 +60,20 @@
 	--row-keyboard-warning: var(--rs-orange-text, var(--rs-fg));
 	--row-keyboard-line: var(--rs-border-strong); /* round a key */
 	--row-keyboard-badge: var(--rs-base1); /* behind a count */
+	--row-keyboard-check-bg: var(--rs-accent-fill, var(--rs-accent)); /* checked task box on a soft wash row */
+	--row-keyboard-check-fg: var(--rs-on-accent);
 	--warning-fill: var(--rs-red-text, var(--rs-red)); /* a button that deletes */
 	--warning-fill-hover: color-mix(in srgb, var(--rs-red-text, var(--rs-red)) 86%, var(--rs-fg));
 	--warning-text: var(--rs-bg);
 	--warning-line: transparent;
-	--segment-fill: var(--rs-bg); /* the chosen part of a segmented switch */
+	--warning-keyboard-gap: calc(2 * var(--marker-width) - var(--border-width)); /* filled in Air: gap between ring and fill */
+	--warning-keyboard-wash: transparent;
+	--segment-fill: var(--rs-surface-lift); /* the chosen part of a segmented switch */
 	--segment-line: var(--control-line);
 	--segment-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
 	--find-fill: var(--rs-field); /* the search field in a note's header */
-	--find-line: var(--control-line);
-	--find-line-hover: var(--control-line);
-	--find-foot: var(--rs-line);
+	--find-line: var(--field-line);
+	--find-line-hover: var(--control-line-hover);
 	--hint-fill: var(--rs-control); /* the Menu button in the Trove plank */
 	--board-fill: transparent; /* planks down the side */
 	--tooltip-fill: var(--rs-fg);
@@ -67,6 +82,26 @@
 	--tooltip-key: currentColor; /* a key in a tooltip */
 	--tooltip-key-line: color-mix(in srgb, currentColor 55%, transparent);
 	--tooltip-key-foot: none;
+	--switch-off-bg: color-mix(in srgb, var(--rs-fg) 22%, var(--rs-bg)); /* an off switch's track */
+	--switch-off-line: var(--control-line);
+	--switch-off-hover: color-mix(in srgb, var(--rs-fg) 30%, var(--rs-bg));
+	--switch-off-knob: var(--switch-knob-off); /* bright floating knob on the soft muted track */
+	--nav-active-fill: var(--rs-bg); /* the active Settings page: clean floating pill */
+	--nav-active-shadow: inset 0 0 0 var(--border-width) var(--control-line), var(--tab-shadow);
+	--nav-active-color: var(--rs-fg);
+	--select-fill: var(--rs-field); /* drop-down triggers: clean pill matching text fields */
+	--select-hover: color-mix(in srgb, var(--rs-field) 92%, var(--rs-fg));
+	--select-line: var(--field-line);
+	--select-shadow: var(--rs-shadow-raised);
+	--plank-tab-fill: var(--rs-bg); /* active plank tab floats as the same clean pill as regular tabs */
+	--jetty-input-fill: var(--rs-field); /* the Jetty search field: same clean pill as regular inputs */
+	--jetty-input-line: var(--field-line);
+	--jetty-input-line-hover: var(--control-line-hover);
+	--jetty-input-shadow: var(--rs-shadow-sunken);
+	--jetty-input-active-border: var(--marker-ring);
+	--jetty-input-active-foot: none;
+	--searching-tab-mark: none;
+	--searching-board-mark: none;
 }
 /* A High Contrast palette keeps its full outlines. */
-:where(body.style-air).strong-lines { --control-line-strength: 100%; --card-line-strength: 100%; --rule-line-strength: 100%; }
+:where(body.style-air).strong-lines { --control-tint: 18%; --field-tint: 0%; --control-line-strength: 100%; --field-line-strength: 100%; --card-line-strength: 100%; --popup-line-strength: 100%; --chrome-line-strength: 100%; --rule-line-strength: 100%; --tab-line-strength: 100%; --marker-strength: 100%; }

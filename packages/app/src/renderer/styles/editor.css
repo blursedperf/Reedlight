@@ -8,7 +8,18 @@
 .markdown-source-view .cm-content { padding: 0 var(--space-6); caret-color: var(--rs-accent); user-select: text; }
 .is-readable-line-width .markdown-source-view .cm-content { max-width: calc(var(--file-line-width) + 2 * var(--space-6)); margin: 0 auto; width: 100%; }
 .markdown-source-view .cm-line { padding: 0; }
+/* Default caret: crisp 2px vertical bar; optional retro block rectangle covers the character or sits at end-of-line. */
 .cm-editor .cm-cursor { border-left: 2px solid var(--marker-ring); }
+body.caret-block .cm-editor:not(:has(.cm-fat-cursor)) .cm-cursor {
+	border-left: none; width: 0.6em; background: var(--rs-accent-fill); border-radius: 1px;
+}
+body.caret-block .cm-editor.cm-focused.cm-block-caret-on-char:not(:has(.cm-fat-cursor)) .cm-cursor-primary { opacity: 0; }
+body.caret-block .cm-editor.cm-focused:not(:has(.cm-fat-cursor)) .cm-block-caret {
+	background: var(--rs-accent-fill); color: var(--rs-on-accent); border-radius: 1px;
+}
+body.caret-block .cm-editor:not(.cm-focused):not(:has(.cm-fat-cursor)) .cm-block-caret {
+	box-shadow: inset 0 0 0 1px var(--marker-ring); border-radius: 1px;
+}
 /* One selection: the one CodeMirror draws. The browser's own (::selection) is painted over it otherwise, and the two
    see-through layers read as a double highlight. Widgets outside the lines (table cells) keep the browser's. */
 .cm-editor .cm-selectionBackground, .cm-editor.cm-focused .cm-selectionBackground { background: var(--rs-text-selection) !important; }
@@ -46,7 +57,7 @@ body.heading-rules .cm-line.cm-lp-h2 { border-bottom: 1px solid var(--rs-hairlin
 .cm-strikethrough { text-decoration: line-through; color: var(--text-muted); }
 .cm-link, .cm-wikilink { color: var(--rs-accent-text); text-decoration: underline; text-decoration-color: rgba(var(--rs-accent-rgb), 0.4); text-underline-offset: 2px; text-decoration-skip-ink: all; }
 .cm-url { color: var(--text-faint); text-decoration: underline; text-decoration-color: var(--rs-border-subtle); }
-.cm-inline-code { font-family: var(--font-monospace); font-size: 0.9em; color: var(--rs-teal-text); background: var(--rs-base1); border: var(--border-width) solid var(--rs-hairline); border-radius: var(--radius-s); padding: 1px 2px; }
+.cm-inline-code { font-family: var(--font-monospace); font-size: 0.88em; color: var(--rs-teal-text); background: var(--rs-base1); border: var(--border-width) solid var(--rule-line); border-radius: var(--radius-s); padding: 1px var(--space-1); }
 .cm-quote { color: var(--text-muted); font-style: italic; }
 .cm-formatting, .cm-meta { color: var(--text-faint); }
 .cm-hr { color: var(--text-faint); }
@@ -85,5 +96,5 @@ body.heading-rules .cm-line.cm-lp-h2 { border-bottom: 1px solid var(--rs-hairlin
 /* Tooltips in the theme's colours. CodeMirror's own theme (light grey, as the editor is never marked dark) has a
    stronger selector, so this one names the editor and the body to win over it. */
 body .cm-editor .cm-tooltip-section:not(:first-child) { border-top-color: var(--rs-hairline); }
-.cm-tooltip, body .cm-editor .cm-tooltip { background: var(--rs-bg-alt); color: var(--text-normal); border: var(--border-width) solid var(--rs-line) !important; border-radius: var(--radius-l); box-shadow: var(--rs-shadow); font-family: var(--font-interface); font-size: var(--text-sm); user-select: text; }
+.cm-tooltip, body .cm-editor .cm-tooltip { background: var(--rs-bg-alt); color: var(--text-normal); border: var(--border-width) solid var(--popup-line) !important; border-radius: var(--radius-l); box-shadow: var(--rs-shadow); font-family: var(--font-interface); font-size: var(--text-sm); user-select: text; }
 

@@ -23,7 +23,7 @@ export function markers(): Ring[] {
 		for (const part of ['', '::after']) {
 			const s = getComputedStyle(el, part || undefined);
 			if (part && (s.content === 'none' || s.opacity === '0')) continue;
-			const line = () => colour(s.getPropertyValue('--marker-line').trim());
+			const line = () => colour(s.getPropertyValue('--marker-ring').trim());
 			const box = el.getBoundingClientRect();
 			if (s.outlineStyle === 'solid' && s.outlineWidth === '2px' && colour(s.outlineColor) === line()) {
 				const off = Math.max(0, parseFloat(s.outlineOffset) + 2);
@@ -31,6 +31,10 @@ export function markers(): Ring[] {
 			}
 			const ring = /^(.+?) 0px 0px 0px 2px inset/.exec(s.boxShadow);
 			if (ring && colour(ring[1]!) === line()) out.push({ el, box, outside: false });
+			if (!part && !document.body.classList.contains('window-away') && el.matches('.jetty-option.is-selected, .jetty-item:not(.jetty-chip), .suggestion-item.is-selected, .menu-item, .new-tab-item, .aglc-hist-row.is-selected')) {
+				const bg = rgba(s.backgroundColor);
+				if (bg[3]! > 200 && bg.join() === colour(s.getPropertyValue('--interactive-accent').trim())) out.push({ el, box, outside: false });
+			}
 			if (!part && el.matches('.workspace-leaf-resize-handle:focus, .jetty-resize:focus, .jetty-pinned-resize:focus')) out.push({ el, box, outside: false, edge: true });
 		}
 	}

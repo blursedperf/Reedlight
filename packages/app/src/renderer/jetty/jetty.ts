@@ -248,10 +248,15 @@ export class Jetty {
 		else this.close(true);
 	}
 
-	/** To the search field from anywhere, a plank or its tab included; what is typed there is selected. */
+	/** To the search field from anywhere, a plank or its tab included; what is typed there is selected. From any plank other than the first, also selects the first plank. */
 	focusSearch(): void {
-		if (!this.opened) this.open();
-		else { focusZone(this, 'input'); this.inputEl.select(); }
+		if (!this.opened) { this.open(); return; }
+		const first = this.app.jetty.orderedPlanks()[0];
+		if (first && this.plankId !== first.id && !this.plankEl.hasAttribute('hidden')) {
+			this.showPlank(first.id, undefined, false);
+		}
+		focusZone(this, 'input');
+		this.inputEl.select();
 	}
 
 	/**
@@ -439,13 +444,13 @@ export class Jetty {
 	showPlankNumber(n: number): boolean {
 		const p = this.app.jetty.orderedPlanks()[n - 1];
 		if (!p) return false;
-		this.showPlank(p.id);
+		this.showPlank(p.id, undefined, false);
 		// The keyboard goes to the plank's tab, as when the arrows step to it.
 		focusZone(this, 'tabs');
 		return true;
 	}
 
-	showPlank(id: string, focus?: string): void {
+	showPlank(id: string, focus?: string, glide = true): void {
 		if (!this.opened) { this.open({ plank: id }); return; }
 		this.plankId = id;
 		this.plankFocus = focus;
@@ -456,7 +461,7 @@ export class Jetty {
 		this.results.savedQuery = null;
 		this.results.actionsOf = null;
 		this.custom = null;
-		renderTabs(this);
+		renderTabs(this, glide);
 		void this.results.update();
 	}
 

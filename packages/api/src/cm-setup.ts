@@ -128,6 +128,30 @@ const caretLine = ViewPlugin.fromClass(class {
 	}
 }, { decorations: (v) => v.decorations });
 
+const blockCaretMark = Decoration.mark({ class: 'cm-block-caret' });
+
+/** Marks the character under the primary caret so the retro block cursor covers it cleanly at its exact width. */
+export function blockCaretExtension(on: boolean): Extension {
+	if (!on) return [];
+	return ViewPlugin.fromClass(class {
+		decorations: DecorationSet;
+		constructor(private view: EditorView) { this.decorations = this.mark(view); }
+		update(u: ViewUpdate) { if (u.docChanged || u.selectionSet) this.decorations = this.mark(u.view); }
+		destroy() { this.view.dom.classList.remove('cm-block-caret-on-char'); }
+		private mark(view: EditorView): DecorationSet {
+			const sel = view.state.selection.main;
+			if (!sel.empty) { view.dom.classList.remove('cm-block-caret-on-char'); return Decoration.none; }
+			const head = sel.head;
+			const line = view.state.doc.lineAt(head);
+			if (head >= line.to) { view.dom.classList.remove('cm-block-caret-on-char'); return Decoration.none; }
+			const cp = line.text.codePointAt(head - line.from);
+			const len = cp !== undefined && cp > 0xffff ? 2 : 1;
+			view.dom.classList.add('cm-block-caret-on-char');
+			return Decoration.set(blockCaretMark.range(head, head + len));
+		}
+	}, { decorations: (v) => v.decorations });
+}
+
 /** Mark the Markdown links that are real links (see `realLinkRanges`). */
 const markdownLinks = ViewPlugin.fromClass(class {
 	decorations: DecorationSet;

@@ -292,7 +292,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 			const iconOf = (el: Element | null | undefined) => el?.querySelector<HTMLElement>('.jetty-option-icon');
 			const top = document.querySelector('.jetty-plank .jetty-tree > .jetty-item');
 			if (!top?.matches('.jetty-tree-root') || top.querySelector('.jetty-option-title')?.textContent !== vault.getName()) problems.push(`the tree starts with ${top?.textContent}`);
-			if (iconOf(row)?.dataset.icon !== 'folder-open-solid') problems.push(`an open folder's icon: ${iconOf(row)?.dataset.icon}`);
+			if (iconOf(row)?.dataset.icon !== 'folder') problems.push(`an open folder's icon: ${iconOf(row)?.dataset.icon}`);
 			const own = (el: Element | null | undefined) => el?.querySelector<HTMLElement>('.jetty-branch.is-own');
 			if (!own(row) || own(row)!.hasClass('is-leaf')) problems.push('a folder has no branch, or a dot on it');
 			const line = own(file);
@@ -332,7 +332,7 @@ export async function plankChecks(app: App, check: CheckFn): Promise<void> {
 		pressPlankKey(1);
 		await sleep(150);
 		const hints = Array.from(document.querySelectorAll<HTMLElement>('.jetty-plank .jetty-tree-hint'));
-		if (hints.map((h) => h.textContent).join(' ') !== 'Nnote Ffolder') problems.push(`hints beside Files: ${hints.map((h) => h.textContent).join(' | ')}`);
+		if (hints.map((h) => h.textContent).join(' ') !== 'Nnote Ffolder →actions') problems.push(`hints beside Files: ${hints.map((h) => h.textContent).join(' | ')}`);
 		if (rowsText().some((t) => /^New (note|folder)/.test(t))) problems.push('"+ New" rows still in the tree');
 		const typeName = async (name: string) => {
 			const input = document.querySelector<HTMLInputElement>('.modal input');

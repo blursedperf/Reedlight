@@ -19,54 +19,54 @@
 .bb-tooltip {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-2, 8px);
-	max-width: 360px;
-	padding: var(--space-2, 8px) var(--space-3, 12px);
+	gap: var(--space-2);
+	max-width: 380px;
+	padding: var(--space-2) var(--space-3);
 	font-family: var(--font-interface);
-	font-size: var(--text-sm, 12px);
+	font-size: var(--text-sm);
 	line-height: 1.45;
 }
 .bb-tooltip-item + .bb-tooltip-item {
-	padding-top: var(--space-2, 8px);
-	border-top: var(--border-width, 1px) solid var(--rs-hairline);
+	padding-top: var(--space-2);
+	border-top: var(--border-width) solid var(--rs-hairline);
 }
 .bb-tooltip-head {
 	display: flex;
 	align-items: center;
-	gap: var(--space-2, 8px);
-	margin-bottom: var(--space-1, 4px);
+	gap: var(--space-2);
+	margin-bottom: var(--space-1);
 }
 .bb-tooltip-badge {
-	padding: 1px var(--space-1, 4px);
-	border-radius: var(--radius-s, 3px);
+	padding: 1px var(--space-1);
+	border-radius: var(--radius-s);
 	font-family: var(--font-chrome);
-	font-size: var(--text-xs, 11px);
-	font-weight: var(--font-semibold, 600);
+	font-size: var(--text-xs);
+	font-weight: var(--font-semibold);
 }
 .bb-sev-error .bb-tooltip-badge { background: var(--rs-red-wash); color: var(--rs-red-text); }
-.bb-sev-warning .bb-tooltip-badge { background: color-mix(in srgb, var(--rs-orange-text) 18%, transparent); color: var(--rs-orange-text); }
+.bb-sev-warning .bb-tooltip-badge { background: var(--rs-orange-wash); color: var(--rs-orange-text); }
 .bb-sev-info .bb-tooltip-badge { background: var(--rs-accent-wash); color: var(--rs-accent-text); }
 .bb-tooltip-ref {
 	font-family: var(--font-chrome);
-	font-size: var(--text-xs, 11px);
+	font-size: var(--text-xs);
 	color: var(--rs-text-faint);
 }
 .bb-tooltip-msg { color: var(--rs-fg); }
 .bb-tooltip-actions {
 	display: flex;
 	align-items: center;
-	gap: var(--space-2, 8px);
-	margin-top: var(--space-2, 8px);
+	gap: var(--space-2);
+	margin-top: var(--space-2);
 }
 .bb-tooltip-btn {
 	height: auto;
-	padding: 2px var(--space-2, 8px);
-	font-size: var(--text-xs, 11px);
+	padding: 2px var(--space-2);
+	font-size: var(--text-xs);
 }
 
 /* Suggestions & modals */
-.bb-suggest-label { font-weight: var(--font-medium, 500); color: var(--rs-fg); }
-.bb-suggest-detail { font-size: var(--text-xs, 11px); color: var(--rs-text-faint); }
+.bb-suggest-label { font-weight: var(--font-medium); color: var(--rs-fg); }
+.bb-suggest-detail { font-size: var(--text-xs); color: var(--rs-text-faint); }
 
 /* Status bar */
 /* Status bar: drawn as AGLC4's (core's .status-bar-part spacing). */
@@ -89,13 +89,13 @@
 	flex: 1;
 	min-height: 0;
 	overflow: auto;
-	padding: var(--space-4, 16px);
+	padding: var(--space-4);
 }
 .bb-pv-pages {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: var(--space-4, 16px);
+	gap: var(--space-4);
 }
 .bb-pv-measure {
 	position: fixed;

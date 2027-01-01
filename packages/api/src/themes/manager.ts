@@ -3,6 +3,7 @@ import type { App } from '../app';
 import { Events, type EventRef } from '../events';
 import { getActiveIconPack, setIconPack } from '../icons';
 import { Notice } from '../ui';
+import { effectivePaletteVars } from './accent-palettes';
 import { BUILTIN_PALETTES, type Palette } from './palettes';
 import { accentColours, finishPalette, parseHex } from './contrast';
 
@@ -133,7 +134,10 @@ export class CustomCss extends Events {
 		// The one accent: yours, or the palette's. On each set of surfaces (the page, or a palette's own bars or Jetty) finishPalette
 		// works out everything drawn in it, then nudges what falls short of its contrast.
 		const chosen = parseHex(String(c.accentColor ?? '')) ? String(c.accentColor) : null;
-		const finish = (p: Palette, own = p.vars) => finishPalette({ ...own, 'rs-accent': chosen ?? p.vars['rs-accent']! }, p.strong);
+		const finish = (p: Palette, own?: Record<string, string>) => finishPalette(
+			own ? { ...own, 'rs-accent': chosen ?? p.vars['rs-accent']! } : effectivePaletteVars(p, chosen ?? undefined),
+			p.strong,
+		);
 		const shown = dark ? darkP : lightP;
 		const lightInDark = dark && c.chromeColoursDark === 'light';
 		// The palette the Jetty, dialogs and popups are in.
@@ -163,6 +167,7 @@ export class CustomCss extends Events {
 		// Off only when switched off: settings saved before there was a choice keep coloured headings.
 		body.toggleClass('plain-headings', c.colouredHeadings === false);
 		body.toggleClass('heading-rules', c.headingRules === true);
+		body.toggleClass('caret-block', c.caretStyle === 'block');
 		body.toggleClass('looseleaf-tab-strip', c.looseleafTabStrip === true);
 		body.toggleClass('vertical-tabs', c.verticalTabs === true);
 		body.toggleClass('style-focus', c.style !== 'air');

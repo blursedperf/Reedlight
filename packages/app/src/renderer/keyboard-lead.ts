@@ -1,17 +1,15 @@
 /**
  * What the stylesheet cannot know about the mouse and the keyboard (the keyboard marker is drawn in styles/keyboard.css).
  *
- * Which was used last: from a key until the mouse next moves, the row it lies on is not highlighted (body.keys-lead); with
- * the mouse on another row, the keyboard's keeps its ring and loses its fill (body.mouse-leads). A row chosen from the
- * Jetty's search field is where Enter acts only while that field has the keyboard (body.keys-away: it does not).
+ * While the keyboard is in use, hover highlights under a stationary mouse are suppressed until the mouse actually moves
+ * (body.keys-lead). The keyboard's own row always keeps its ring and fill; mouse hover is a subordinate quiet grey tint.
+ * A row chosen from the Jetty's search field is where Enter acts only while that field has the keyboard (body.keys-away: it does not).
  *
  * Which part of the window has the keyboard (data-keyboard-region), and whether the window does (body.window-away). A window
  * that is not in front has no :focus, so what had the keyboard is marked by a class until it is back.
  */
 import type { App } from '@ragstone/api';
 
-const ROWS = '.jetty-option, .jetty-item:not(.jetty-chip), .suggestion-item, .menu-item, .new-tab-item, .aglc-hist-row';
-const CURRENT = '.is-selected, :focus-visible, .menu-item:focus, .new-tab-item:focus';
 /** The parts of the window the keyboard can be in, the innermost first. */
 const REGIONS = '.menu, .modal, .jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .jetty-handle, .status-bar, .workspace-tabs';
 
@@ -31,12 +29,14 @@ export function followLead(app: App): void {
 	/** Whether what has the keyboard shows it: not after a click on a button, until the next key. */
 	let shown = false;
 	let held: Element | null = null;
+	/** Last real screen position of the mouse, so scroll-induced events at the same spot never break keys-lead. */
+	let lastX: number | null = null;
+	let lastY: number | null = null;
 
 	window.addEventListener('keydown', (e) => {
 		if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
 		shown = true;
 		set('keys-lead', true);
-		set('mouse-leads', false);
 		// What had the keyboard may have been drawn again since, which sends no event.
 		markRegion();
 	}, true);
@@ -66,10 +66,14 @@ export function followLead(app: App): void {
 		held = null;
 	});
 	window.addEventListener('pointermove', (e) => {
-		// A list moving under a mouse that lies still sends these too.
-		if (e.pointerType !== 'mouse' || (!e.movementX && !e.movementY)) return;
+		if (e.pointerType !== 'mouse') return;
+		// A list moving under a mouse that lies still (or sub-pixel jitter) sends these too: require real motion.
+		const hasScreen = e.screenX !== 0 || e.screenY !== 0;
+		const dist = hasScreen && lastX !== null && lastY !== null
+			? Math.hypot(e.screenX - lastX, e.screenY - lastY)
+			: Math.hypot(e.movementX, e.movementY);
+		if (hasScreen) { lastX = e.screenX; lastY = e.screenY; }
+		if (dist < 2) return;
 		set('keys-lead', false);
-		const row = e.target instanceof Element ? e.target.closest(ROWS) : null;
-		set('mouse-leads', !!row && !row.matches(CURRENT));
 	}, { capture: true, passive: true });
 }

@@ -13,7 +13,7 @@ export function drawNotesCard(ctx: PlannerContext, parent: HTMLElement, summary:
 
 	const actions = head.createDiv({ cls: 'dp-card-actions' });
 	const besideBtn = actions.createEl('button', {
-		cls: 'dp-tool-btn',
+		cls: 'dp-btn',
 		text: summary.file ? 'Open beside' : 'Create',
 		attr: { type: 'button' },
 	});
@@ -40,7 +40,7 @@ export function drawNotesCard(ctx: PlannerContext, parent: HTMLElement, summary:
 	}
 
 	if (summary.locked) {
-		card.createDiv({ cls: 'dp-empty', text: 'This daily note is locked.' });
+		card.createDiv({ cls: 'dp-empty empty-message', text: 'This daily note is locked.' });
 	} else if (summary.notesMarkdown) {
 		const preview = card.createDiv({ cls: 'dp-notes-preview markdown-rendered' });
 		void MarkdownRenderer.render(

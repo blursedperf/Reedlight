@@ -143,7 +143,7 @@ export const STYLE_PALETTES: Palette[] = [
 	{
 		id: 'focus-dark', mode: 'dark', name: 'Focus Dark',
 		vars: { ...SLATE, 'rs-bg-alt': '#19211e' },
-		bars: deepBars('#0a2119', '#0d2a20', ['#1a4031', '#24503f', '#2f6150']),
+		bars: deepBars('#091d16', '#0d2a20', ['#1b4233', '#255241', '#316552']),
 	},
 	{
 		id: 'focus-light', mode: 'light', name: 'Focus Light',
@@ -151,22 +151,21 @@ export const STYLE_PALETTES: Palette[] = [
 			...LIMESTONE,
 			'rs-bg-alt': '#f2f5eb', 'rs-base0': '#e9eee0', 'rs-base1': '#e3e9d8', 'rs-chrome': '#dfe7d3', 'rs-modeline-bg': '#dfe7d3',
 		},
-		bars: deepBars('#16382d', '#1b4235', ['#27513f', '#315f4d', '#407562']),
+		bars: deepBars('#133127', '#1b4235', ['#275342', '#326350', '#417864']),
 	},
 	{
 		id: 'air-dark', mode: 'dark', name: 'Air Dark',
 		vars: {
 			...SLATE,
-			'rs-bg-alt': '#1a2521', 'rs-chrome': '#2c5847', 'rs-modeline-bg': '#2c5847', 'rs-text-muted': '#e2ece5', 'rs-text-faint': '#c0cfc5',
-			
+			'rs-bg-alt': '#18211e', 'rs-chrome': '#213931', 'rs-modeline-bg': '#213931', 'rs-text-muted': '#dce5df', 'rs-text-faint': '#b8c7be',
 		},
 	},
 	{
 		id: 'air-light', mode: 'light', name: 'Air Light',
 		vars: {
 			...LIMESTONE,
-			'rs-bg-alt': '#f8fced', 'rs-base0': '#f1f9e1', 'rs-base1': '#ebf6d6', 'rs-base2': '#dbeebc', 'rs-base3': '#c3dca0',
-			'rs-chrome': '#e5f8c4', 'rs-modeline-bg': '#e5f8c4',
+			'rs-bg-alt': '#f4f8f5', 'rs-base0': '#edf3ef', 'rs-base1': '#e5efe9', 'rs-base2': '#d8e5de', 'rs-base3': '#c2d6cc',
+			'rs-chrome': '#e4f0e9', 'rs-modeline-bg': '#e4f0e9',
 		},
 	},
 ];

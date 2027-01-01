@@ -124,12 +124,12 @@ describe('themes', () => {
 		expect(cssProblems('a::after { content: "https://x.y" }')).toEqual(['a web address']);
 	});
 	it('has complete palettes', () => {
-		expect(BUILTIN_PALETTES).toHaveLength(19);
+		expect(BUILTIN_PALETTES).toHaveLength(23);
 		// Optional: heading colours (without them, the accent, magenta, violet, orange, green and teal), a chrome colour of its own (without it, worked out), lines of its own (without them, worked out), a note title colour (without it, the text's), and a Jetty button's colours, and bold and italic colours (without them, orange and green).
 		const tokens = (vars: Record<string, string>) => Object.keys(vars).filter((k) => !/^(?:h[1-6]-color|rs-chrome|rs-line|rs-title|rs-jetty-button(?:-fg|-line|-hover|-key)?|rs-strong|rs-em)$/.test(k)).sort();
 		const keys = tokens(BUILTIN_PALETTES[0]!.vars);
 		for (const p of BUILTIN_PALETTES) expect(tokens(p.vars)).toEqual(keys);
-		expect(BUILTIN_PALETTES.filter((p) => p.mode === 'dark')).toHaveLength(12);
+		expect(BUILTIN_PALETTES.filter((p) => p.mode === 'dark')).toHaveLength(14);
 	});
 
 	it('a palette\'s own chrome (Ragstone\'s timber Jetty) is readable and has firm lines', async () => {
@@ -172,8 +172,9 @@ describe('themes', () => {
 	});
 });
 
+import { effectivePaletteVars, tintPaletteVars } from '../src/themes/accent-palettes';
 import { BAR_PAGES, BARS, CHROME_SURFACES, SURFACE_BAR_PAGES, SURFACE_BARS } from '../src/themes/manager';
-import { accentColours, CHROME_STEP, CONTRAST_PAIRS, contrastFixes, contrastRatio, finishPalette, LINE_CONTRAST, lightness, parseHex, resolveToken, surfaceVars, toOklch } from '../src/themes/contrast';
+import { accentColours, CHROME_STEP, CONTRAST_PAIRS, contrastFixes, contrastRatio, finishPalette, fromOklch, LINE_CONTRAST, lightness, parseHex, resolveToken, surfaceVars, toHex, toOklch } from '../src/themes/contrast';
 import { readFileSync } from 'node:fs';
 
 describe('contrast', () => {
@@ -334,6 +335,34 @@ describe('contrast', () => {
 		expect(styles('tokens.css')).toContain(`body.theme-dark, body.theme-light,\nbody.own-chrome ${surfaces} {\n\t--background-primary: var(--rs-bg);`);
 		const tints = /\n([^{}\n]*) \{\n\t--rs-accent-wash:/.exec(styles('tokens.css'))![1]!.split(', ');
 		for (const s of CHROME_SURFACES) expect(tints, s).toContain(s);
+	});
+	it('Accent Tint palettes shade chrome and surfaces from any chosen accent colour while meeting every contrast target', () => {
+		const accents = [
+			...Array.from({ length: 24 }, (_, i) => toHex(fromOklch([0.58, 0.17, i * 15]))),
+			'#fff3a0', '#111111', '#808080', '#ffffff', '#000000', '#1b2a6b', '#e11d48', '#10b981', '#7c3aed',
+		];
+		for (const id of ['accent-tint-dark', 'accent-tint-light'] as const) {
+			const p = BUILTIN_PALETTES.find((q) => q.id === id)!;
+			expect(p.tintFromAccent).toBe(true);
+			for (const accent of accents) {
+				const raw = effectivePaletteVars(p, accent);
+				const v = finishPalette(raw);
+				expect(check(v), `${id} ${accent}`).toEqual([]);
+				const bg = parseHex(v['rs-bg']!)!;
+				const chrome = parseHex(v['rs-chrome']!)!;
+				expect(Math.abs(lightness(chrome) - lightness(bg)), `${id} ${accent} chrome step`).toBeGreaterThanOrEqual(CHROME_STEP - 0.01);
+				expect(lightness(chrome) > lightness(bg), `${id} ${accent} chrome polarity`).toBe(p.mode === 'dark');
+				const [, inC, inH] = toOklch(parseHex(accent)!);
+				const [, chC, chH] = toOklch(chrome);
+				if (inC < 0.015) expect(chC, `${id} ${accent} neutral chrome`).toBeLessThan(0.01);
+				else {
+					expect(chC, `${id} ${accent} tinted chrome`).toBeGreaterThan(0.01);
+					expect(Math.min(Math.abs(chH - inH), 360 - Math.abs(chH - inH)), `${id} ${accent} chrome hue`).toBeLessThanOrEqual(10);
+				}
+			}
+			// Changing accent colour visibly changes chrome colour.
+			expect(tintPaletteVars(p.mode, '#e11d48')['rs-chrome']).not.toBe(tintPaletteVars(p.mode, '#10b981')['rs-chrome']);
+		}
 	});
 });
 

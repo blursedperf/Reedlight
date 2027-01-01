@@ -569,11 +569,60 @@ class TableWidget extends WidgetType {
 			}
 		};
 
-		wrap.addEventListener('mouseover', (e) => { const el = cellOf(e); if (el) positionFor(el); });
-		wrap.addEventListener('focusin', (e) => { const el = cellOf(e); if (el) positionFor(el); });
-		wrap.addEventListener('mouseleave', () => {
-			if (!wrap.classList.contains('is-editing')) hideHandles();
+		const EDGE = 14;
+		const updateHandlesAt = (e: MouseEvent) => {
+			if (dragging) return;
+			const target = e.target instanceof Element ? e.target : null;
+			if (target?.closest('.cm-table-handle')) return;
+			const table = wrap.querySelector('table');
+			if (!table) { hideHandles(); return; }
+			const wr = wrap.getBoundingClientRect();
+			const tr = table.getBoundingClientRect();
+			const nearTop = e.clientY >= tr.top - EDGE && e.clientY <= tr.top + EDGE && e.clientX >= tr.left && e.clientX <= tr.right;
+			const nearLeft = e.clientX >= tr.left - EDGE && e.clientX <= tr.left + EDGE && e.clientY >= tr.top && e.clientY <= tr.bottom;
+			let showCol = false;
+			if (nearTop) {
+				const th = [...table.querySelectorAll<HTMLElement>('thead th')].find((c) => {
+					const r = c.getBoundingClientRect();
+					return e.clientX >= r.left && e.clientX <= r.right;
+				});
+				if (th) {
+					const r = th.getBoundingClientRect();
+					colHandle.dataset.handleCol = String(cellPos(th).col);
+					colHandle.style.left = `${Math.round((r.left + r.right) / 2 - wr.left)}px`;
+					colHandle.style.top = `${Math.round(tr.top - wr.top)}px`;
+					colHandle.classList.add('is-visible');
+					showCol = true;
+				}
+			}
+			if (!showCol) colHandle.classList.remove('is-visible');
+			let showRow = false;
+			if (nearLeft) {
+				const bodyRow = [...table.querySelectorAll<HTMLElement>('tbody tr')].find((r) => {
+					const b = r.getBoundingClientRect();
+					return e.clientY >= b.top && e.clientY <= b.bottom;
+				});
+				if (bodyRow) {
+					const b = bodyRow.getBoundingClientRect();
+					const first = bodyRow.querySelector<HTMLElement>('td');
+					if (first) {
+						rowHandle.dataset.handleRow = String(cellPos(first).row);
+						rowHandle.style.top = `${Math.round((b.top + b.bottom) / 2 - wr.top)}px`;
+						rowHandle.style.left = `${Math.round(tr.left - wr.left)}px`;
+						rowHandle.classList.add('is-visible');
+						showRow = true;
+					}
+				}
+			}
+			if (!showRow) rowHandle.classList.remove('is-visible');
+		};
+
+		wrap.addEventListener('mousemove', updateHandlesAt, { passive: true });
+		wrap.addEventListener('mouseover', (e) => {
+			if (e.clientX === 0 && e.clientY === 0) { const el = cellOf(e); if (el) positionFor(el); }
+			else updateHandlesAt(e);
 		});
+		wrap.addEventListener('mouseleave', hideHandles);
 		wrap.addEventListener('focusout', (e) => {
 			if (!wrap.contains(e.relatedTarget as Node | null)) hideHandles();
 		});

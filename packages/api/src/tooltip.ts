@@ -87,7 +87,7 @@ export function installTooltips(doc: Document = document): () => void {
 	};
 	const show = (el: HTMLElement) => {
 		const text = tipFor(el);
-		if (!text || !el.isConnected) return;
+		if (!text || !el.isConnected || doc.querySelector('.hover-popover')) return;
 		tip?.remove();
 		tip = doc.body.createDiv({ cls: 'tooltip', attr: { 'aria-hidden': 'true' } });
 		tip.createSpan({ cls: 'tooltip-text', text });

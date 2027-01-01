@@ -62,7 +62,7 @@ function stepTabs(jetty: Jetty, by: 1 | -1, move: boolean): boolean {
 	// A column's first has the search field above it.
 	if (column && at + by < 0) { focusZone(jetty, 'input'); return true; }
 	const next = tabs[at + by];
-	if (next) { jetty.showPlank(next.dataset.plank!); focusZone(jetty, 'tabs'); }
+	if (next) { jetty.showPlank(next.dataset.plank!, undefined, false); focusZone(jetty, 'tabs'); }
 	return !!next;
 }
 
@@ -89,7 +89,7 @@ export function onKey(jetty: Jetty, e: KeyboardEvent): void {
 		handled();
 		if (e.key === 'ArrowRight') { enterPlank(jetty); return; }
 		const first = jetty.tabsEl.querySelector<HTMLElement>('.jetty-tab');
-		if (first) { jetty.showPlank(first.dataset.plank!); focusZone(jetty, 'tabs'); }
+		if (first) { jetty.showPlank(first.dataset.plank!, undefined, false); focusZone(jetty, 'tabs'); }
 		return;
 	}
 	switch (e.key) {
@@ -201,7 +201,7 @@ export function onKey(jetty: Jetty, e: KeyboardEvent): void {
 				// Past the first or last, to the buttons beside the field.
 				const planks = jetty.app.jetty.orderedPlanks();
 				const next = planks[planks.findIndex((p) => p.id === jetty.plankId) + (e.key === 'ArrowRight' ? 1 : -1)];
-				if (next) { handled(); jetty.showPlank(next.id); }
+				if (next) { handled(); jetty.showPlank(next.id, undefined, false); }
 				return;
 			}
 			if (e.key === 'ArrowRight' && listy && !jetty.results.actions && !jetty.resultsEl.hasAttribute('hidden')) {

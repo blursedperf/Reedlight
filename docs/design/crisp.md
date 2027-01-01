@@ -58,16 +58,15 @@ a note the caret is the marker, and its line has a grey tint. A window that is n
 `--marker-inset` (2px for what is too small to hold a ring) and its own corners, nothing else. `smoke/marker.ts` puts the keyboard on every kind
 of stop and measures the ring; the CSS lint keeps every other stylesheet off `:focus`.
 
-**The part of the window with the keyboard** has a thin accent line on its own edge (`data-keyboard-region`, kept by `keyboard-lead.ts`); a pane's is
-over its shown tab. `.mod-active` is another thing: the pane that commands act on.
+**The part of the window with the keyboard** has a thin accent line on its own edge (`data-keyboard-region`, kept by `keyboard-lead.ts`), and in a pane keeps the shown tab's icon in the accent (or the active looseleaf spine's left edge). `.mod-active` is another thing: the pane that commands act on.
 
 **Chosen** is a quiet wash with a hairline (`--rs-selected`, `--rs-selected-ring`), or a bar: in the planner's calendars too, where today is marked in the accent
 (a bar, or its number filled). **Where something dragged would go** is a dashed line, never a solid ring.
 
 **Pressed** is a step darker than pointed at, and nothing shrinks. **Pointing** never uses the accent.
 
-In both, pointing is a grey tint (`--rs-hover`); with the mouse on another row the keyboard's keeps its ring without the tint
-(`keyboard-lead.ts`). Air keeps its outlines with the High Contrast palettes (`Palette.strong`, `body.strong-lines`). **One accent**: a palette writes `rs-accent`, and `accentColours`
+In both, pointing is a quiet grey tint (`--rs-hover`) hidden while typing or arrowing until the mouse moves (`keys-lead`, `keyboard-lead.ts`),
+while the keyboard's own row always keeps its ring and fill. Air keeps its outlines with the High Contrast palettes (`Palette.strong`, `body.strong-lines`). **One accent**: a palette writes `rs-accent`, and `accentColours`
 (`contrast.ts`) works out the rest on each set of surfaces, moving its lightness alone (OKLCH). **A palette's bars** (`Palette.bars`,
 Focus Light and Dark) set surfaces and text again on the bars, and the page's own on the shown tab, which opens onto the page;
 `npm run looks` captures every palette in both styles and lists words too faint, words off centre and controls with no
