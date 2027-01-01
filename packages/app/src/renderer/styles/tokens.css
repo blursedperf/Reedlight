@@ -130,13 +130,13 @@ body.theme-dark {
 	--rs-accent: #86ccb3; --rs-magenta: #e6adc7; --rs-violet: #c6b7ee; --rs-cyan: #9acde1;
 	--rs-accent-rgb: 134, 204, 179; --rs-red-rgb: 240, 160, 148; --rs-orange-rgb: 232, 174, 130; --rs-yellow-rgb: 232, 204, 122;
 	--rs-green-rgb: 175, 211, 151; --rs-cyan-rgb: 154, 205, 225; --rs-violet-rgb: 198, 183, 238; --rs-magenta-rgb: 230, 173, 199;
-	--rs-accent-text: #98d8c0; --rs-magenta-text: #e6adc7; --rs-violet-text: #c6b7ee; --rs-orange-text: #e8ae82;
+	--rs-accent-text: #86ccb3; --rs-magenta-text: #e6adc7; --rs-violet-text: #c6b7ee; --rs-orange-text: #e8ae82;
 	--rs-green-text: #afd397; --rs-teal-text: #d8e4d9; --rs-red-text: #f0a094; --rs-yellow-text: #e8cc7a; --rs-cyan-text: #9acde1;
 	--rs-accent-fill: #86ccb3;
-	--rs-modeline-bg: #252c29; --rs-modeline-fg: #f1f2ec; --rs-modeline-bar: var(--rs-accent); --rs-modeline-badge-bg: var(--rs-accent-fill); --rs-modeline-badge-fg: #151817;
+	--rs-modeline-bg: #252c29; --rs-modeline-fg: #f1f2ec; --rs-modeline-bar: #86ccb3; --rs-modeline-badge-bg: #86ccb3; --rs-modeline-badge-fg: #0b1018;
 	--rs-text-muted: #d2d5cd; --rs-text-faint: #b2b6ad; --rs-hairline: #454846; --rs-border-subtle: #646664;
 	--rs-chrome: #252c29; --rs-line: #646664;
-	--rs-border-strong: #b2b6ad; --rs-comment: #b2b6ad; --rs-on-accent: #151817; --rs-highlight-bg: #665a22;
+	--rs-border-strong: #b2b6ad; --rs-comment: #b2b6ad; --rs-on-accent: #0b1018; --rs-highlight-bg: #665a22;
 	/* Depth, by what it is for (docs/design/crisp.md): popups, things that float, then controls, fields and cards. */
 	--rs-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.75), 0 3px 8px -1px rgba(0, 0, 0, 0.5);
 	--rs-shadow-sm: 0 4px 10px -2px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.45);
@@ -156,10 +156,10 @@ body.theme-light {
 	--rs-accent: #2a6b57; --rs-magenta: #742f50; --rs-violet: #523d85; --rs-cyan: #1b566b;
 	--rs-accent-rgb: 42, 107, 87; --rs-red-rgb: 150, 40, 29; --rs-orange-rgb: 128, 67, 26; --rs-yellow-rgb: 102, 72, 6;
 	--rs-green-rgb: 47, 90, 37; --rs-cyan-rgb: 27, 86, 107; --rs-violet-rgb: 82, 61, 133; --rs-magenta-rgb: 116, 47, 80;
-	--rs-accent-text: #1d5746; --rs-magenta-text: #742f50; --rs-violet-text: #523d85; --rs-orange-text: #80431a;
+	--rs-accent-text: #276854; --rs-magenta-text: #742f50; --rs-violet-text: #523d85; --rs-orange-text: #80431a;
 	--rs-green-text: #2f5a25; --rs-teal-text: #2b3a2f; --rs-red-text: #96281d; --rs-yellow-text: #664806; --rs-cyan-text: #1b566b;
 	--rs-accent-fill: #2a6b57;
-	--rs-modeline-bg: #dfe7d3; --rs-modeline-fg: #141614; --rs-modeline-bar: var(--rs-accent); --rs-modeline-badge-bg: var(--rs-accent-fill); --rs-modeline-badge-fg: #ffffff;
+	--rs-modeline-bg: #dfe7d3; --rs-modeline-fg: #141614; --rs-modeline-bar: #2a6b57; --rs-modeline-badge-bg: #2a6b57; --rs-modeline-badge-fg: #ffffff;
 	--rs-text-muted: #333731; --rs-text-faint: #4b4f48; --rs-hairline: #b9b9b7; --rs-border-subtle: #929290;
 	--rs-chrome: #dfe7d3; --rs-line: #929290;
 	--rs-border-strong: #4b4f48; --rs-comment: #4b4f48; --rs-on-accent: #ffffff; --rs-highlight-bg: #f6dd86;
@@ -173,13 +173,13 @@ body.theme-light {
 }
 
 /* --------------------------------------------- shared variables, derived from the palette */
-/* Also worked out again on the light Jetty and popups in dark mode (Settings), whose palette is set there: a variable
-   derived on body keeps body's dark value inside. */
+/* Also worked out again on the Jetty and popups where their colours are not the page's (light in dark mode, dark in light
+   mode, or a palette's own, Reeds Night's timber): a variable derived on body keeps the page's value inside. */
 /* And on the bars, and the shown tab on them, when the palette gives those their own colours (themes/manager.ts). */
 body.has-bars :is(.jetty-handle, .workspace-tab-header-container, .workspace-leaf-spine, .status-bar, .compact-jetty-button, .workspace-tab-header.is-active),
 body.has-surface-bars :is(.jetty-head, .jetty-tabs, .jetty-pinned-head, .jetty-sidebar-rail, .settings-titlebar, .mod-settings > .modal-close-button, .vertical-tab-sidebar, .jetty-tabs:not(.is-searching) > .jetty-tab.is-active, .jetty-pinned-tab.is-active),
 body.theme-dark, body.theme-light,
-body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
+body:is(.theme-dark.light-chrome-in-dark, .theme-dark.own-chrome, .theme-light:not(.light-chrome)) :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
 	--background-primary: var(--rs-bg);
 	--background-primary-alt: var(--rs-bg-alt);
 	--background-secondary: var(--rs-bg-alt);
@@ -230,10 +230,10 @@ body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pin
 	--shadow-s: var(--rs-shadow-sm);
 	--shadow-l: var(--rs-shadow);
 	--color-red-rgb: var(--rs-red-rgb); --color-orange-rgb: var(--rs-orange-rgb); --color-yellow-rgb: var(--rs-yellow-rgb);
-	--color-green-rgb: var(--rs-green-rgb); --color-cyan-rgb: var(--rs-cyan-rgb); --color-blue-rgb: var(--rs-accent-rgb);
+	--color-green-rgb: var(--rs-green-rgb); --color-cyan-rgb: var(--rs-cyan-rgb);
 	--color-purple-rgb: var(--rs-violet-rgb); --color-pink-rgb: var(--rs-magenta-rgb);
 	--color-red: var(--rs-red); --color-orange: var(--rs-orange); --color-yellow: var(--rs-yellow);
-	--color-green: var(--rs-green); --color-cyan: var(--rs-cyan); --color-blue: var(--rs-accent);
+	--color-green: var(--rs-green); --color-cyan: var(--rs-cyan);
 	--color-purple: var(--rs-violet); --color-pink: var(--rs-magenta);
 	--h1-color: var(--rs-accent-text);
 	--h2-color: var(--rs-magenta-text);
@@ -248,7 +248,7 @@ body.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pin
 body.has-bars :is(.jetty-handle, .workspace-tab-header-container, .workspace-leaf-spine, .status-bar, .compact-jetty-button, .workspace-tab-header.is-active),
 body.has-surface-bars :is(.jetty-head, .jetty-tabs, .jetty-pinned-head, .jetty-sidebar-rail, .settings-titlebar, .mod-settings > .modal-close-button, .vertical-tab-sidebar, .jetty-tabs:not(.is-searching) > .jetty-tab.is-active, .jetty-pinned-tab.is-active),
 body.theme-dark, body.theme-light,
-.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip {
+.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip, .ragstone-player:fullscreen .ragstone-player-bar {
 	--rs-accent-wash: rgba(var(--rs-accent-rgb), 0.12);        /* a chosen chip, a time block, the current day */
 	--rs-accent-wash-strong: rgba(var(--rs-accent-rgb), 0.2);  /* the same, pointed at or pressed */
 	--rs-accent-line: rgba(var(--rs-accent-rgb), 0.35);        /* the edge of something chosen */
@@ -263,7 +263,7 @@ body.theme-dark, body.theme-light,
 
 /* Coloured headings off (Settings → Appearance): every level in the note's text colour, over any palette's own. */
 body.plain-headings.theme-dark, body.plain-headings.theme-light,
-body.plain-headings.theme-dark.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
+body.plain-headings:is(.theme-dark.light-chrome-in-dark, .theme-dark.own-chrome, .theme-light:not(.light-chrome)) :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
 	--h1-color: var(--rs-fg); --h2-color: var(--rs-fg); --h3-color: var(--rs-fg);
 	--h4-color: var(--rs-fg); --h5-color: var(--rs-fg); --h6-color: var(--rs-fg);
 }

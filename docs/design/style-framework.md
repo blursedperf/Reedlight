@@ -13,9 +13,9 @@ The plan and audit for one app-wide framework. A session picking this up reads t
 ## Phases
 
 - [x] **0. Audit and plan.** This file. No app code. *Stop for the owner.*
-- [ ] **1. Accent and palettes**
-  - [ ] Rename `--rs-blue*` to `--rs-accent*`; nothing looks different. Old names into `names-lint.mjs`, a row in `docs/names.md`.
-  - [ ] One function derives every accent colour, for palettes and a chosen accent alike. Second accents go. Palette tests.
+- [x] **1. Accent and palettes**
+  - [x] Rename `--rs-blue*` to `--rs-accent*`; nothing looks different. Old names into `names-lint.mjs`, a row in `docs/names.md`.
+  - [x] One function derives every accent colour, for palettes and a chosen accent alike. Second accents go. Palette tests.
 - [ ] **2. Structure apart from style.** `style-focus.css`, `style-air.css`; `styles.css` goes. `shots-diff.mjs` compares two folders; captures match.
 - [ ] **3. The keyboard marker.** Faults 1 to 10 below; no `!important` left in `keyboard.css`; regions; the window losing focus.
 - [ ] **4. Plugins.** All seven on the same marker and tokens; their own state rules gone.
@@ -180,14 +180,14 @@ A palette declares surfaces (`rs-bg`, `-alt`, `base0` to `base5`, `chrome`), tex
 
 | Token | Replaces | Rule |
 |---|---|---|
-| `--rs-accent` | `--rs-blue` | 3:1 on its surface |
+| `--rs-accent` | `--rs-blue` | as written where it has 3:1, otherwise as the text form |
 | `--rs-accent-rgb` | `--rs-blue-rgb` | the same colour |
 | `--rs-accent-text` | `--rs-blue-text` | the ratios in `CONTRAST_PAIRS` |
-| `--rs-accent-fill`, `--rs-on-accent` | `--rs-blue-fill` | 4.5:1 between them |
+| `--rs-accent-fill`, `--rs-on-accent` | `--rs-blue-fill` | 4.5:1 between them: white words on a light page, near-black on a dark one |
 | `--rs-accent-wash`, `-wash-strong`, `-line`, `-line-strong` | `--rs-blue-wash`… | 12%, 20%, 35%, 55% |
 | `--marker-line` | `--focus-line` | 3:1 on both sides |
 
-It moves **lightness only, in OKLCH**, so the hue holds within 8°; today's guard mixes toward black or white and lets chroma go. A grey accent has
+All gone in Phase 1. It moves **lightness only, in OKLCH**, so the hue holds within 8°; today's guard mixes toward black or white and lets chroma go. A grey accent has
 no hue: it stays grey, and the test checks its chroma instead.
 
 **Second accents found**, by how far their hue is from the palette's own:
@@ -197,12 +197,13 @@ no hue: it stays grey, and the test checks its chroma instead.
 | Focus Light, Focus Dark | `bars` | `#b9e986` leaf | 40° |
 | Reeds Night | `chrome`, the Jetty button's key | `#e2b659` gold | 165° |
 | Gruvbox Light | `rs-modeline-bar` | `#b57614` orange | 145° |
+| Cyberpunk | the bottom bar's badge (found in Phase 1) | `--rs-yellow` | |
+| Any | a full-screen recording's controls (found in Phase 1) | `#2dd4bf` teal | fixed |
 | Any light palette, with *Jetty and popups: Dark* | literals in `jetty.css` | cyan and teal hover and selection | fixed colours |
 
 Every other accent form is within 5° already. In the Jetty of Focus Light the field's ring is leaf and the row's is deep green, for this reason.
 
-**Real blue.** `tokens.css` sets `--color-blue` to the accent, and palettes then set their own. After the rename it takes `--rs-info`,
-a new token each palette gives its real blue, so a theme that reads `--color-blue` gets blue.
+**Real blue.** Nine palettes gave `--color-blue` a real blue, and in the other ten it was the accent. Now every palette gives one.
 
 **The rename** also covers `--interactive-accent` only where it reads the accent: the name is Obsidian's and stays. Custom themes that set `--rs-blue*` stop working;
 the changelog says so.
@@ -258,7 +259,7 @@ One attribute on one element, `data-keyboard-region`, kept by `keyboard-lead.ts`
 ## For the owner to decide
 
 1. **Focus's solid accent row.** Recommended, as the brief says: gap, then solid fill. It makes Focus and Air plainly different. The ring and gap take 4px from each edge of the row, so at Compact density I would try a 1px gap.
-2. **One accent everywhere.** Recommended: Focus's bars take a light form of its own green in place of leaf; Reeds Night's Jetty keeps its timber and takes the palette's blue; Gruvbox Light's bar follows its teal. The gold is the one with character, and it goes.
+2. **One accent everywhere.** Recommended: Focus's bars take a light form of its own green in place of leaf; Reeds Night's Jetty keeps its timber and takes the palette's blue; Gruvbox Light's bar follows its teal. The gold is the one with character, and it goes. *(Approved 2027-01-01, with the other five.)*
 3. **While searching, the row has the only ring** and the field a thin accent line. Recommended. The field is then quieter than it is today.
 4. **Resize edges** keep a filled accent line as their marker, not a ring. Recommended: a 2px ring round a 4px edge cannot be seen as one. It would be a listed exception.
 5. **Pressed is a step darker, and the shrink goes.** Recommended, so that it is the same on rows and buttons. The press would feel less springy.

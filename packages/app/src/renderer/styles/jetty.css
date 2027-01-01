@@ -29,7 +29,7 @@
 .jetty-handle.is-open .jetty-handle-icon { transform: rotate(180deg); }
 .jetty-handle.is-sidebar-docked.is-open .jetty-handle-icon { transform: none; }
 .jetty-handle.is-sidebar-docked.is-open .jetty-handle-button { color: var(--rs-jetty-button-key, var(--rs-accent-text)); }
-/* On a coloured Jetty button (Ragstone's timber), the key in the palette's colour for it (gold); otherwise as every key. */
+/* On a coloured Jetty button (Ragstone's timber), the key in a colour that reads on it; otherwise as every key. */
 .jetty-handle-key { color: var(--rs-jetty-button-key, var(--text-muted)); border-color: var(--rs-jetty-button-key, var(--rs-line)); }
 
 .jetty {
@@ -39,7 +39,8 @@
 }
 /* Light mode, when Settings asks for it (the default is the theme's own light colours, body.light-chrome): deep dark
    slate-teal Jetty, sidebars, dialogs and everything floating over a note (CHROME_SURFACES in themes/manager.ts)
-   beside the bright high-contrast editor. */
+   beside the bright high-contrast editor. Surfaces, text, status and note colours: the accent on them is worked out from the
+   palette's (DARK_CHROME_VARS in themes/manager.ts has the same surfaces), and the shared variables are in tokens.css. */
 body.theme-light:not(.light-chrome) .jetty,
 body.theme-light:not(.light-chrome) .jetty-sidebar-rail,
 body.theme-light:not(.light-chrome) .jetty-pinned-sidebar,
@@ -60,9 +61,6 @@ body.theme-light:not(.light-chrome) .tooltip {
 	--rs-base2: #223c46;
 	--rs-base3: #2d4c58;
 	--rs-chrome: #1d2d33;
-	/* Worked out again here: a colour mixed on body keeps the light page's value inside (iOS showed a tapped drop-down
-	   pale grey under light text). */
-	--rs-chrome-hover: color-mix(in srgb, var(--rs-chrome) 86%, var(--rs-fg));
 	--rs-line: #5e6b70;
 	--rs-hairline: #3f4d52;
 	--rs-border-subtle: #5e6b70;
@@ -70,13 +68,6 @@ body.theme-light:not(.light-chrome) .tooltip {
 	--rs-fg: #eef7f8;
 	--rs-text-muted: #b7d0d6;
 	--rs-text-faint: #87aab4;
-	--text-normal: #eef7f8;
-	--text-muted: #b7d0d6;
-	--text-faint: #87aab4;
-	--rs-accent: #22d3ee;
-	--rs-accent-rgb: 34, 211, 238;
-	--rs-accent-text: #2dd4bf;
-	--rs-accent-fill: #2dd4bf;
 	--rs-red: #f87171;
 	--rs-red-rgb: 248, 113, 113;
 	--rs-red-text: #f87171;
@@ -96,62 +87,17 @@ body.theme-light:not(.light-chrome) .tooltip {
 	--rs-violet-text: #c4b5fd;
 	--rs-magenta-text: #f9a8d4;
 	--rs-teal-text: #5eead4;
-	/* A note shown here (a link's preview) keeps its coloured headings, in colours that read on the dark. */
-	--h1-color: var(--rs-accent-text); --h2-color: var(--rs-magenta-text); --h3-color: var(--rs-violet-text);
-	--h4-color: var(--rs-orange-text); --h5-color: var(--rs-green-text); --h6-color: var(--rs-teal-text);
 	--rs-magenta: #f472b6;
 	--rs-magenta-rgb: 244, 114, 182;
-	--rs-on-accent: #061b1e;
-	--text-on-accent: #061b1e;
-	--text-accent: #2dd4bf;
-	--text-accent-hover: #5eead4;
-	--text-error: #f87171;
-	--text-warning: #fb923c;
-	--text-success: #4ade80;
-	--interactive-accent: #2dd4bf;
-	--interactive-accent-hover: #5eead4;
-	--background-primary: #102026;
-	--background-primary-alt: #13252c;
-	--background-secondary: #13252c;
-	--background-secondary-alt: #0d1c22;
-	--background-modifier-border: #5e6b70;
-	--background-modifier-border-hover: #5f818e;
-	--background-modifier-border-focus: #22d3ee;
-	--rs-field: #0d1c22;
-	--rs-control: color-mix(in srgb, var(--rs-chrome) var(--control-tint), var(--rs-bg));
-	--rs-control-hover: color-mix(in srgb, var(--rs-control) 92%, var(--rs-fg));
-	--control-line: color-mix(in srgb, var(--rs-line) var(--control-line-strength), transparent);
-	--background-modifier-form-field: #0d1c22;
-	--background-modifier-hover: rgba(34, 211, 238, 0.14);
-	--background-modifier-active-hover: rgba(34, 211, 238, 0.2);
-	--background-modifier-error: rgba(248, 113, 113, 0.18);
-	--background-modifier-success: rgba(74, 222, 128, 0.18);
-	--rs-hover: rgba(34, 211, 238, 0.1);
-	--rs-selected: linear-gradient(90deg, rgba(34, 211, 238, 0.22), rgba(34, 211, 238, 0.12));
-	--rs-selected-ring: inset 0 0 0 var(--border-width) rgba(34, 211, 238, 0.36);
 	--rs-highlight-bg: #3d3518;
-	--text-highlight-bg: #3d3518;
-	--table-accent: var(--interactive-accent);
-	--table-hover: rgba(34, 211, 238, 0.08);
 	--rs-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.75), 0 3px 8px -1px rgba(0, 0, 0, 0.5);
 	--rs-shadow-sm: 0 4px 10px -2px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.45);
 	--rs-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09);
 	--rs-shadow-sunken: inset 0 1px 3px rgba(0, 0, 0, 0.5);
 	--rs-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.5), 0 4px 10px -4px rgba(0, 0, 0, 0.45);
-	--shadow-s: var(--rs-shadow-sm);
-	--shadow-l: var(--rs-shadow);
-	--color-red: var(--rs-red); --color-orange: var(--rs-orange); --color-yellow: var(--rs-yellow);
-	--color-green: var(--rs-green); --color-cyan: var(--rs-cyan); --color-blue: var(--rs-accent);
-	--color-purple: var(--rs-violet); --color-pink: var(--rs-magenta);
-	--color-red-rgb: var(--rs-red-rgb); --color-orange-rgb: var(--rs-orange-rgb); --color-yellow-rgb: var(--rs-yellow-rgb);
-	--color-green-rgb: var(--rs-green-rgb); --color-cyan-rgb: var(--rs-cyan-rgb); --color-blue-rgb: var(--rs-accent-rgb);
-	--color-purple-rgb: var(--rs-violet-rgb); --color-pink-rgb: var(--rs-magenta-rgb);
 	--code-background: #1a3038;
+	--color-blue: #60a5fa; --color-blue-rgb: 96, 165, 250;
 	color: var(--text-normal);
-}
-body.plain-headings.theme-light:not(.light-chrome) :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
-	--h1-color: var(--rs-fg); --h2-color: var(--rs-fg); --h3-color: var(--rs-fg);
-	--h4-color: var(--rs-fg); --h5-color: var(--rs-fg); --h6-color: var(--rs-fg);
 }
 /* Dark mode, when Settings asks for it: the same surfaces light, in the light palette's colours (set by
    themes/manager.ts; tokens.css works out the shared variables there). */
