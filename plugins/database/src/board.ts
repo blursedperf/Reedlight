@@ -155,7 +155,8 @@ function card(ctx: BodyContext, parent: HTMLElement, r: Row, col: Group, columns
 		}
 	});
 	if (!key) return;
-	card.draggable = true;
+	// On touch screens, native draggable hijacks horizontal swipes across the board (move cards via the long-press menu instead).
+	if (!document.body.classList.contains('is-touch')) card.draggable = true;
 	card.addEventListener('dragstart', (e) => {
 		e.dataTransfer?.setData(TYPE, JSON.stringify({ id, from: col.label }));
 		if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';

@@ -18,7 +18,7 @@ const IN_TEXT = '.cm-misspelled, .cm-link, .cm-lp-link, .cm-wikilink, .internal-
 
 /** Whether a hold on `target` opens a menu rather than doing what the system does. */
 export function holdOpensMenu(target: Element): boolean {
-	if (target.closest('input, textarea, select, [contenteditable="plaintext-only"]')) return false;
+	if (target.closest('input, textarea, select, [contenteditable="plaintext-only"], .database-table tbody')) return false;
 	const text = target.closest('.cm-content');
 	if (text) return !!target.closest(IN_TEXT);
 	return true;

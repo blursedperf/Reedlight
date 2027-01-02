@@ -92,14 +92,22 @@ input.prompt-input { flex: 1; height: var(--header-band); padding: 0 var(--space
 /* On a touch screen (a long-press opens it: long-press.ts) rows are a finger tall, and a long menu scrolls. */
 .is-touch .menu { max-height: calc(var(--visible-height, 100vh) - var(--space-4)); overflow-y: auto; overscroll-behavior: contain; }
 .is-touch .menu-item { height: 44px; }
-/* A phone: the menu is a sheet along the bottom (Menu.showAtPosition), above the keyboard and the home indicator. */
+/* A phone: the menu is a sheet along the bottom (Menu.showAtPosition), above the keyboard and the home indicator,
+   backed by a scrim so outside taps close the sheet cleanly without leaking through. */
+.menu-scrim { position: fixed; inset: 0; z-index: 119; background: var(--rs-scrim); backdrop-filter: blur(2px); }
 .menu.mod-sheet {
 	left: var(--space-2); right: var(--space-2); top: auto; min-width: 0; max-width: none;
 	bottom: calc(var(--keyboard-inset, 0px) + max(var(--space-2), env(safe-area-inset-bottom, 0px)));
 	max-height: calc(var(--visible-height, 100vh) * 0.7);
+	padding-top: var(--space-2);
 	border-radius: var(--radius-l, 12px);
 }
+.menu.mod-sheet::before {
+	content: ''; display: block; width: var(--space-8); height: 4px; margin: 0 auto var(--space-2);
+	border-radius: 999px; background: color-mix(in srgb, var(--rs-fg) 26%, transparent);
+}
 @media (prefers-reduced-motion: no-preference) {
+	.menu-scrim { animation: fade-in 140ms ease-out; }
 	.menu.mod-sheet { animation: jetty-rise 140ms ease-out; }
 }
 /* Menus, popovers and dialogs fade in (they close at once: what was asked for is already happening). */
@@ -139,7 +147,7 @@ input.prompt-input { flex: 1; height: var(--header-band); padding: 0 var(--space
 	background: var(--tooltip-fill); border: var(--border-width) solid var(--tooltip-line); border-radius: var(--control-radius); box-shadow: var(--rs-shadow-sm);
 	pointer-events: none; white-space: normal;
 }
-.tooltip .keycap { color: var(--tooltip-key); border-color: var(--tooltip-key-line); box-shadow: var(--tooltip-key-foot); }
+.tooltip .keycap { color: var(--tooltip-key); border-color: var(--tooltip-key-line); }
 @media (prefers-reduced-motion: no-preference) { .tooltip { animation: fade-in 90ms ease-out; } }
 
 /* Notices sit at the bottom right, above the modeline, clear of toolbars. */

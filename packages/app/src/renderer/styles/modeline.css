@@ -14,8 +14,16 @@ body.is-touch { --status-bar-effective: max(var(--status-h), 36px); }
 	background: var(--rs-chrome);
 	border-top: var(--border-width) solid var(--chrome-line);
 }
-/* A narrow window: the status bar scrolls within itself rather than making the page wider. */
-.is-compact .status-bar { overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); }
+/* A narrow window: the status bar scrolls within itself rather than making the page wider.
+   Sticky chrome fades (not mask-image, which would fade the bar's own dark background to reveal the light page). */
+.is-compact .status-bar { position: relative; overflow-x: auto; scrollbar-width: none; }
+.is-compact .status-bar::before, .is-compact .status-bar::after {
+	content: ''; position: sticky; z-index: 2; flex: 0 0 var(--space-6); align-self: stretch;
+	pointer-events: none; opacity: 0; transition: opacity 160ms ease-out;
+}
+.is-compact .status-bar::before { order: -1; left: calc(-1 * var(--space-3)); margin-right: calc(-1 * var(--space-6)); background: linear-gradient(to right, var(--rs-chrome), transparent); }
+.is-compact .status-bar::after { order: 2; right: calc(-1 * var(--space-3)); margin-left: calc(-1 * var(--space-6)); background: linear-gradient(to left, var(--rs-chrome), transparent); }
+.is-compact .status-bar.mod-hidden-start::before, .is-compact .status-bar.mod-hidden-end::after { opacity: 1; }
 .is-compact .status-bar::-webkit-scrollbar { display: none; }
 .is-compact .status-bar > * { flex-shrink: 0; }
 .is-touch .status-bar { min-height: 36px; }

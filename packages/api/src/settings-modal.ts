@@ -53,6 +53,8 @@ export class SettingsModal extends Modal {
 			}
 		});
 		this.navEl = side.createDiv({ cls: 'vertical-tab-header', attr: { role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': 'Settings sections' } });
+		this.navEl.addEventListener('scroll', () => this.syncNavFade(), { passive: true });
+		if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => this.syncNavFade()).observe(this.navEl);
 		this.pageEl = wrap.createDiv({ cls: 'vertical-tab-content-container' });
 		this.pageEl.addEventListener('keydown', (e) => {
 			if (e.key !== 'ArrowLeft' || e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -155,6 +157,13 @@ export class SettingsModal extends Modal {
 		}
 	}
 
+	private syncNavFade(): void {
+		const el = this.navEl;
+		const over = this.isHorizontalNav() && el.scrollWidth - el.clientWidth > 1;
+		el.toggleClass('mod-hidden-start', over && el.scrollLeft > 1);
+		el.toggleClass('mod-hidden-end', over && el.scrollLeft < el.scrollWidth - el.clientWidth - 1);
+	}
+
 	private renderNav() {
 		const groups = this.shownGroups();
 		const tabs = groups.flatMap(([, list]) => list);
@@ -170,6 +179,8 @@ export class SettingsModal extends Modal {
 				item.setAttr('aria-selected', String(active));
 				item.tabIndex = t === stopTab ? 0 : -1;
 			}
+			if (this.isHorizontalNav() && activeTab) this.navItems.get(activeTab)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+			this.syncNavFade();
 			return;
 		}
 		const focusedTab = tabs.find((t) => this.navItems.get(t) === document.activeElement) ?? null;
@@ -192,6 +203,8 @@ export class SettingsModal extends Modal {
 			}
 		}
 		if (focusedTab) this.navItems.get(focusedTab)?.focus({ preventScroll: true });
+		if (this.isHorizontalNav() && activeTab) this.navItems.get(activeTab)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+		this.syncNavFade();
 	}
 
 	/** Draw a page out of sight, give its settings to `read`, and clear it away. Not while the dialog is open. */

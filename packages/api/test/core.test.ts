@@ -328,10 +328,8 @@ describe('contrast', () => {
 	});
 	it('the stylesheet colours the same surfaces as the Jetty as the palettes do', () => {
 		const styles = (f: string) => readFileSync(new URL(`../../app/src/renderer/styles/${f}`, import.meta.url), 'utf8');
-		const jetty = styles('jetty.css');
 		// Where they have colours of their own, the shared variables are worked out again there.
 		const surfaces = `:is(${CHROME_SURFACES.join(', ')})`;
-		expect(jetty).toContain(`body.light-chrome-in-dark ${surfaces}`);
 		expect(styles('tokens.css')).toContain(`body.theme-dark, body.theme-light,\nbody.own-chrome ${surfaces} {\n\t--background-primary: var(--rs-bg);`);
 		const tints = /\n([^{}\n]*) \{\n\t--rs-accent-wash:/.exec(styles('tokens.css'))![1]!.split(', ');
 		for (const s of CHROME_SURFACES) expect(tints, s).toContain(s);

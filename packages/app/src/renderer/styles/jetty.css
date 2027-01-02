@@ -37,25 +37,6 @@
 	display: flex; flex-direction: column; height: var(--jetty-height); min-height: 0;
 	background: var(--rs-bg-alt); border-bottom: var(--border-width) solid var(--popup-line);
 }
-/* Dark mode, when Settings asks for it: the same surfaces light, in the light palette's colours (set by
-   themes/manager.ts; tokens.css works out the shared variables there). */
-body.light-chrome-in-dark :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
-	color-scheme: light;
-	--rs-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.75), 0 3px 8px -1px rgba(0, 0, 0, 0.5);
-	--rs-shadow-raised: 0 1px 2px rgba(11, 19, 25, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.75);
-	--rs-shadow-sunken: inset 0 1px 2px rgba(11, 19, 25, 0.13);
-	--rs-shadow-card: 0 1px 2px rgba(11, 19, 25, 0.1), 0 4px 10px -4px rgba(11, 19, 25, 0.16);
-	--rs-surface-lift: var(--rs-bg);
-	--switch-knob-off: var(--rs-bg);
-	color: var(--text-normal);
-}
-/* Settings › Appearance › Depth, set to Flat: what you press and type in is drawn with lines alone. Boxes, cards, the
-   shown tab and what lies over a note keep their shadows. */
-body.flat-depth:is(.theme-light, .theme-dark),
-body.flat-depth:is(.theme-light, .theme-dark) :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
-	--rs-shadow-raised: none; --rs-shadow-sunken: none;
-	--key-foot: none;
-}
 .jetty[hidden] { display: none; }
 .jetty.is-peek {
 	position: absolute; top: var(--space-6); left: 0; right: 0; z-index: 80;
@@ -227,7 +208,6 @@ input.jetty-input {
 	background: var(--jetty-input-fill);
 	border: var(--border-width) solid var(--jetty-input-line);
 	border-radius: var(--control-radius);
-	box-shadow: var(--jetty-input-shadow);
 }
 input.jetty-input:hover:not(:disabled) { border-color: var(--jetty-input-line-hover); }
 input.jetty-input::placeholder { font-size: var(--text-xs); vertical-align: middle; text-align: center; }
@@ -340,7 +320,16 @@ body:not(.is-compact) .jetty:not(.is-sidebar) > .jetty-tabs:not(.is-column) > .j
 }
 .jetty-tree-hint:hover { color: var(--text-muted); background: var(--rs-hover); }
 .jetty-tree-hint > .keycap { margin-left: 0; line-height: 1.3; }
-.jetty.is-sidebar .jetty-tree-hint.mod-actions, .jetty-pinned-sidebar .jetty-tree-hint.mod-actions { display: none; }
+.jetty.is-sidebar .jetty-tree-hint.mod-actions, .jetty-pinned-sidebar .jetty-tree-hint.mod-actions, .is-touch .jetty-tree-hint.mod-actions { display: none; }
+/* Touch screens: replace desktop [N]/[F] keycaps with crisp tappable "+ note" / "+ folder" buttons. */
+.is-touch .jetty-tree-hint {
+	min-height: 30px; padding: 0 var(--space-2);
+	color: var(--text-normal); background: var(--rs-control);
+	border: var(--border-width) solid var(--control-line); border-radius: var(--control-radius);
+	font-size: var(--text-xs);
+}
+.is-touch .jetty-tree-hint > .keycap { display: none; }
+.is-touch .jetty-tree-hint::before { content: "+"; font-weight: var(--font-semibold); color: var(--rs-accent-text); }
 .jetty-section-title.is-drop-target { outline: 2px dashed var(--interactive-accent); outline-offset: -2px; }
 /* An open folder's list while something is dragged over it: tinted under its row's outline, so the drop's place shows. */
 .jetty-tree-group.is-drop-target, .jetty-section.is-drop-target { background: var(--rs-base2); border-radius: var(--radius-s); }
@@ -676,13 +665,14 @@ textarea.inline-title:hover { border-bottom-color: var(--rs-border-subtle); }
 .cm-table-handle {
 	position: absolute; display: flex; align-items: center; justify-content: center;
 	padding: 0; border: var(--border-width) solid var(--control-line); border-radius: var(--radius-s);
-	background: var(--rs-control); color: var(--text-muted); box-shadow: var(--rs-shadow-raised);
+	background: var(--rs-control); color: var(--text-muted);
 	cursor: grab; opacity: 0; pointer-events: none; z-index: 3;
 }
 @media (prefers-reduced-motion: no-preference) {
 	.cm-table-handle { transition: opacity 100ms ease-out, color 100ms ease-out, background-color 100ms ease-out, border-color 100ms ease-out; }
 }
 .cm-table-handle::before { content: ""; position: absolute; inset: -6px; }
+.is-touch .cm-table-handle::before { inset: -10px; }
 .cm-table-handle .svg-icon { width: 12px; height: 12px; stroke-width: 2.25; }
 .cm-table-handle.is-visible { opacity: 1; pointer-events: auto; }
 .cm-table-handle:hover, .cm-table-handle.is-dragging { color: var(--text-on-accent); border-color: var(--table-accent); background: var(--table-accent); }
@@ -810,5 +800,5 @@ body.is-frameless .welcome::before { content: ""; position: fixed; inset: 0 0 au
 
 
 /* On a bar with colours of its own, text that takes no colour itself. */
-:where(body.has-bars) :is(.jetty-handle, .workspace-tab-header-container, .workspace-leaf-spine, .status-bar),
-:where(body.has-surface-bars) :is(.jetty-head, .jetty-tabs, .jetty-pinned-head, .jetty-sidebar-rail, .vertical-tab-sidebar) { color: var(--text-normal); }
+:where(body.has-bars) :is(.jetty-handle, .workspace-tab-header-container, .workspace-leaf-spine, .status-bar, .keyboard-toolbar),
+:where(body.has-surface-bars) :is(.compact-jetty-grab, .jetty-head, .jetty-tabs, .jetty-pinned-head, .jetty-sidebar-rail, .vertical-tab-sidebar) { color: var(--text-normal); }

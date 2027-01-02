@@ -307,7 +307,6 @@ input.note-find-input {
 .segments {
 	display: inline-flex; align-items: stretch; gap: 2px; height: var(--toolbar-h, var(--control-h)); padding: 2px;
 	background: var(--rs-control); border: var(--border-width) solid var(--control-line); border-radius: var(--control-radius);
-	box-shadow: var(--rs-shadow-sunken);
 }
 .segments > .segment, .view-toolbar .segments > .segment {
 	height: auto; gap: var(--space-1); padding: 0 var(--space-2); font-size: var(--text-sm); color: var(--text-muted);

@@ -46,7 +46,16 @@
 	padding-bottom: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--keyboard-inset, 0px)));
 }
 .is-compact .jetty.is-open { box-shadow: 0 0 0 100vmax var(--rs-scrim), var(--rs-shadow); }
-.is-compact .compact-jetty-grab { display: block; flex-shrink: 0; width: var(--space-8); height: 5px; margin: var(--space-2) auto var(--space-1); border-radius: 3px; background: var(--rs-border-strong); }
+.is-compact .compact-jetty-grab {
+	display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+	padding: var(--space-2) 0 var(--space-1);
+	background: var(--rs-chrome);
+	border-radius: calc(var(--radius-l) - var(--border-width)) calc(var(--radius-l) - var(--border-width)) 0 0;
+}
+.is-compact .compact-jetty-grab::before {
+	content: ''; width: var(--space-8); height: 4px; border-radius: 999px;
+	background: color-mix(in srgb, var(--rs-fg) 34%, transparent);
+}
 .is-compact .jetty-head { border-radius: 0; }
 .is-compact .jetty-foot, .is-compact .jetty-resize, .is-compact .jetty-mode, .is-compact .jetty-dock, .is-compact .jetty-settings, .is-compact .jetty-lock,
 .is-compact .jetty-sidebar-rail, .is-compact .jetty-pinned-sidebar, .is-compact .jetty-sidebar-dropzone { display: none; }
@@ -81,14 +90,14 @@
 .keyboard-toolbar { display: none; }
 .has-keyboard.is-editing .keyboard-toolbar {
 	display: flex; align-items: center; flex-shrink: 0; gap: var(--space-1); padding: var(--space-1) var(--space-2);
-	background: var(--rs-chrome); border-top: var(--border-width) solid var(--rs-line);
+	background: var(--rs-chrome); border-top: var(--border-width) solid var(--chrome-line);
 }
 .keyboard-toolbar-track { display: flex; flex: 1; min-width: 0; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; }
 .keyboard-toolbar-track::-webkit-scrollbar { display: none; }
 .keyboard-toolbar-button {
 	flex-shrink: 0; display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0;
-	font-family: var(--font-monospace); font-size: var(--text-lg); color: var(--text-normal); background: transparent; border: none; box-shadow: none; border-radius: var(--radius-s);
+	font-family: var(--font-monospace); font-size: var(--text-lg); color: var(--text-normal); background: transparent; border: none; box-shadow: none; border-radius: var(--control-radius);
 }
-.keyboard-toolbar-button:active { background: var(--background-modifier-hover); }
-.keyboard-toolbar-button.mod-dismiss { border-left: var(--border-width) solid var(--rs-hairline); border-radius: 0; }
+.keyboard-toolbar-button:active { background: var(--rs-chrome-hover); }
+.keyboard-toolbar-button.mod-dismiss { border-left: var(--border-width) solid var(--chrome-line); border-radius: 0; }
 .has-keyboard.is-editing .status-bar, .has-keyboard .compact-jetty-button { display: none; }

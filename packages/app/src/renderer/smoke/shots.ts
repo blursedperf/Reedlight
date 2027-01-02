@@ -188,12 +188,6 @@ export async function runShots(app: App): Promise<void> {
 	jetty.open({ query: 'mabo' });
 	await shot('57-jetty-light');
 	jetty.close(true);
-	// Settings › Appearance › Depth: raised.
-	await app.setConfig('depth', 'raised');
-	jetty.open({ query: 'mabo' });
-	await shot('60-raised');
-	jetty.close(true);
-	await app.setConfig('depth', 'flat');
 	// Settings › Appearance › Style: Air, in its own colours, light and dark.
 	for (const [mode, key] of [['light', 'lightPalette'], ['dark', 'darkPalette']] as const) {
 		await app.setConfig('style', 'air');
@@ -210,14 +204,6 @@ export async function runShots(app: App): Promise<void> {
 		await app.setConfig(key, `focus-${mode}`);
 	}
 	await app.setConfig('style', 'focus');
-	await app.setConfig('theme', 'light');
-	// Jetty and popups in dark mode: light.
-	await app.setConfig('theme', 'dark');
-	await app.setConfig('chromeColoursDark', 'light');
-	jetty.open({ query: 'mabo' });
-	await shot('57-jetty-light-in-dark');
-	jetty.close(true);
-	await app.setConfig('chromeColoursDark', 'theme');
 	await app.setConfig('theme', 'light');
 	jetty.open({ query: '>split' });
 	await shot('24-jetty-commands');

@@ -499,10 +499,17 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 				await sleep(300); // (it rises into place)
 				const m = document.querySelector<HTMLElement>('.menu');
 				const mr = m?.getBoundingClientRect();
+				const scrim = document.querySelector<HTMLElement>('.menu-scrim');
 				if (!m?.classList.contains('mod-sheet')) problems.push('no sheet on a phone');
+				else if (!scrim) problems.push('no scrim behind the sheet');
 				else if (mr && (mr.left < 0 || mr.right > window.innerWidth + 1 || mr.bottom > window.innerHeight + 1 || mr.top < 0)) problems.push(`the sheet is out of the window (${window.innerWidth}×${window.innerHeight}, visible ${getComputedStyle(document.documentElement).getPropertyValue("--visible-height")}): ${JSON.stringify(mr)}`);
 				else if (mr && Math.abs(window.innerHeight - mr.bottom) > 40) problems.push(`the sheet is not at the bottom: ${Math.round(mr.bottom)} of ${window.innerHeight}`);
 				far.letGo();
+				if (scrim) {
+					scrim.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch' }));
+					await sleep(50);
+					if (document.querySelector('.menu') || document.querySelector('.menu-scrim')) problems.push('tapping the scrim did not close the sheet');
+				}
 				await clear();
 			} finally {
 				document.body.className = had.join(' ');
@@ -512,6 +519,43 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 			await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
 			await sleep(80);
 			const f = vault.getFileByPath('Hold smoke.md');
+			if (f) await vault.delete(f);
+		}
+		return problems.length === 0 || problems.join('; ');
+	});
+
+	await check('touch: a tap clears keys-lead and software typing keeps it off; focusing a table cell shows its row and column handles', async () => {
+		const problems: string[] = [];
+		const hadTouch = document.body.classList.contains('is-touch');
+		const note = vault.getFileByPath('Touch table smoke.md') ?? await vault.create('Touch table smoke.md', '# Table\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n');
+		const leaf = workspace.getLeaf(false);
+		try {
+			document.body.classList.add('is-touch');
+			document.body.classList.add('keys-lead');
+			document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+			if (document.body.classList.contains('keys-lead')) problems.push('a touch pointerdown did not clear keys-lead');
+			document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+			if (document.body.classList.contains('keys-lead')) problems.push('software typing turned keys-lead back on');
+
+			await leaf.openFile(note);
+			const v = leaf.view as MarkdownView;
+			if (v.getMode() !== 'source') await v.setMode('source');
+			await until(() => !!v.editor.cm.contentDOM.querySelector('.cm-table-widget tbody td'), 2000);
+			const wrap = v.editor.cm.contentDOM.querySelector<HTMLElement>('.cm-table-widget');
+			const cell = wrap?.querySelector<HTMLElement>('tbody td');
+			if (!wrap || !cell) problems.push('no table rendered');
+			else {
+				cell.focus();
+				await sleep(50);
+				if (!wrap.querySelector('.cm-table-col-handle.is-visible')) problems.push('column handle did not show on touch cell focus');
+				if (!wrap.querySelector('.cm-table-row-handle.is-visible')) problems.push('row handle did not show on touch cell focus');
+			}
+		} finally {
+			document.body.classList.toggle('is-touch', hadTouch);
+			document.body.classList.remove('keys-lead');
+			await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+			await sleep(80);
+			const f = vault.getFileByPath('Touch table smoke.md');
 			if (f) await vault.delete(f);
 		}
 		return problems.length === 0 || problems.join('; ');

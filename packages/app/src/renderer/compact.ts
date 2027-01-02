@@ -70,13 +70,21 @@ export function registerCompact(app: App): void {
 	workspace.on('layout-change', addButtons);
 	workspace.on('active-leaf-change', addButtons);
 
-	// Swipe in from the left edge: back to what this pane showed before.
+	// Swipe in from the left edge: back to what this pane showed before (unless inside a horizontally scrolled area).
 	let start: { x: number; y: number } | null = null;
 	let done = false;
 	const root = workspace.containerEl;
+	const scrolledRight = (target: EventTarget | null): boolean => {
+		let el = target instanceof Element ? target : null;
+		while (el && el !== root) {
+			if (el.scrollLeft > 1 && el.scrollWidth > el.clientWidth + 1) return true;
+			el = el.parentElement;
+		}
+		return false;
+	};
 	root.addEventListener('touchstart', (e) => {
 		const t = e.touches[0];
-		start = isCompact() && e.touches.length === 1 && t && t.clientX <= EDGE ? { x: t.clientX, y: t.clientY } : null;
+		start = isCompact() && e.touches.length === 1 && t && t.clientX <= EDGE && !scrolledRight(e.target) ? { x: t.clientX, y: t.clientY } : null;
 		done = false;
 	}, { passive: true });
 	root.addEventListener('touchmove', (e) => {
@@ -92,6 +100,22 @@ export function registerCompact(app: App): void {
 	root.addEventListener('touchend', () => { start = null; }, { passive: true });
 
 	dockAtTheBottom(app);
+	watchScrollFade(app.statusBarEl);
+}
+
+/** Mark horizontal overflow on a compact chrome strip so sticky chrome-coloured fades appear only when clipped. */
+function watchScrollFade(el: HTMLElement | null): void {
+	if (!el) return;
+	const sync = () => {
+		const over = el.scrollWidth - el.clientWidth > 1;
+		el.classList.toggle('mod-hidden-start', over && el.scrollLeft > 1);
+		el.classList.toggle('mod-hidden-end', over && el.scrollLeft < el.scrollWidth - el.clientWidth - 1);
+	};
+	el.addEventListener('scroll', sync, { passive: true });
+	if (typeof ResizeObserver !== 'undefined') new ResizeObserver(sync).observe(el);
+	new MutationObserver(sync).observe(el, { childList: true, subtree: true, attributes: true });
+	window.addEventListener('resize', sync);
+	sync();
 }
 
 /** How far a swipe down on the Jetty's top closes it (CSS pixels). */

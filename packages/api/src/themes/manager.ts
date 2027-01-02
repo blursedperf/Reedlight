@@ -30,12 +30,12 @@ export function cssProblems(css: string): string[] {
  */
 export const CHROME_SURFACES = ['.jetty', '.jetty-sidebar-rail', '.jetty-pinned-sidebar', '.modal', '.menu', '.suggestion-container', '.notice', '.hover-popover', '.cm-tooltip', '.jetty-hint', '.shortcuts-tooltip', '.tooltip'] as const;
 /** The bars, which a palette may give colours of their own (`Palette.bars`): the window's, and those of the surfaces above. */
-export const BARS = ['.jetty-handle', '.workspace-tab-header-container', '.workspace-leaf-spine', '.status-bar', '.compact-jetty-button'] as const;
-export const SURFACE_BARS = ['.jetty-head', '.jetty-tabs', '.jetty-pinned-head', '.jetty-sidebar-rail', '.settings-titlebar', '.mod-settings > .modal-close-button', '.vertical-tab-sidebar'] as const;
+export const BARS = ['.jetty-handle', '.workspace-tab-header-container', '.workspace-leaf-spine', '.status-bar', '.compact-jetty-button', '.keyboard-toolbar'] as const;
+export const SURFACE_BARS = ['.compact-jetty-grab', '.jetty-head', '.jetty-tabs', '.jetty-pinned-head', '.jetty-sidebar-rail', '.settings-titlebar', '.mod-settings > .modal-close-button', '.vertical-tab-sidebar'] as const;
 /** What stands on a bar in the page's colours: the shown tab, which opens onto the page. */
 export const BAR_PAGES = ['.workspace-tab-header.is-active'] as const;
 export const SURFACE_BAR_PAGES = ['.jetty-tabs:not(.is-searching) > .jetty-tab.is-active', '.jetty-pinned-tab.is-active'] as const;
-/** Those surfaces, where their colours are not the page's: a palette's own (Reeds Night's timber), or light in dark mode. */
+/** Those surfaces, where their colours are not the page's (a palette's own, such as Reeds Night's timber). */
 const OWN_CHROME = `body.own-chrome :is(${CHROME_SURFACES.join(', ')})`;
 /** The controls of a full-screen recording: dark in any palette (embeds.css). */
 const PLAYER_BAR = '.ragstone-player:fullscreen .ragstone-player-bar';
@@ -139,16 +139,12 @@ export class CustomCss extends Events {
 			p.strong,
 		);
 		const shown = dark ? darkP : lightP;
-		const lightInDark = dark && c.chromeColoursDark === 'light';
-		// The palette the Jetty, dialogs and popups are in.
-		const surface = lightInDark ? lightP : shown;
-		const ownChrome = lightInDark || !!surface.chrome;
-		body.toggleClass('light-chrome-in-dark', lightInDark);
+		const ownChrome = !!shown.chrome;
 		body.toggleClass('own-chrome', ownChrome);
 		const css = block('body.theme-dark', finish(darkP)) + block('body.theme-light', finish(lightP))
-			+ (ownChrome ? block(OWN_CHROME, { ...headings(surface), ...finish(surface, surface.chrome) }) : '')
+			+ (ownChrome ? block(OWN_CHROME, { ...headings(shown), ...finish(shown, shown.chrome) }) : '')
 			+ block(PLAYER_BAR, accentColours({ 'rs-bg': '#10161c', 'rs-accent': chosen ?? shown.vars['rs-accent']! }))
-			+ this.barsCss(shown, surface, finish);
+			+ this.barsCss(shown, shown, finish);
 		if (!this.paletteEl) this.paletteEl = document.head.createEl('style', { attr: { id: 'ragstone-palette' } });
 		this.paletteEl.textContent = css;
 		body.dataset.paletteDark = darkP.id;
@@ -173,7 +169,6 @@ export class CustomCss extends Events {
 		body.toggleClass('style-focus', c.style !== 'air');
 		body.toggleClass('style-air', c.style === 'air');
 		body.toggleClass('strong-lines', shown.strong === true);
-		body.toggleClass('flat-depth', c.depth !== 'raised');
 		const density = this.app.density();
 		for (const d of ['compact', 'comfortable', 'spacious']) body.toggleClass(`density-${d}`, density === d);
 		const tableDensity = c.tableDensity ?? 'compact';

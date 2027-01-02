@@ -50,13 +50,9 @@ button {
 	background: var(--rs-control);
 	border: var(--border-width) solid var(--control-line);
 	border-radius: var(--control-radius);
-	/* Raised a little, and set in while pressed. A button drawn flat (a row, a heading) says box-shadow: none. */
-	box-shadow: var(--button-depth, var(--rs-shadow-raised));
 	white-space: nowrap;
 	cursor: var(--cursor);
 }
-button:active:not(:disabled) { --button-depth: var(--rs-shadow-sunken); }
-button:disabled { --button-depth: none; }
 button:is(:hover, :active) { background: var(--rs-control-hover); border-color: var(--control-line-hover); }
 /* Pressed, by the mouse or with Space: a step darker than pointed at, whatever its own hover is drawn with. */
 :where(button:not(:disabled), select, .clickable-icon, .workspace-tab-header, .workspace-tab-header-new-tab, .workspace-leaf-spine, .view-header-crumb, .jetty-tab, .jetty-pinned-tab, .jetty-item, .jetty-option, .menu-item, .suggestion-item, .new-tab-item, .open-tabs-item, .status-bar-item, .vertical-tab-nav-item, .aglc-hist-row, .database-heading, .dp-mini-cal-day, .dp-month-cell, .dp-week-day-btn):active {
@@ -86,8 +82,6 @@ button.mod-icon { padding: 0 var(--space-2); }
 	letter-spacing: 0.04em; font-variant-numeric: tabular-nums; white-space: nowrap;
 	color: var(--text-muted); background: transparent;
 	border: var(--border-width) solid var(--rs-line); border-radius: var(--radius-s);
-	/* A thicker foot, as a real key has. */
-	box-shadow: var(--key-foot, inset 0 -1px 0 var(--rs-line));
 }
 /* On a row pointed at: in the text's own colour. */
 .menu-item:hover .keycap {
@@ -120,8 +114,6 @@ input[type="text"], input[type="search"], input[type="number"], input[type="pass
 	border-radius: var(--control-radius);
 }
 :where(input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="date"], input[type="time"], input:not([type]), textarea):hover:not(:disabled) { border-color: var(--control-line-hover); }
-/* Set in a little: somewhere to type. (:where, so a field drawn flat only has to say box-shadow: none.) */
-:where(input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="date"], input[type="time"], input:not([type]), textarea) { box-shadow: var(--rs-shadow-sunken); }
 textarea { height: auto; padding: var(--space-2); resize: vertical; min-height: 60px; font-family: var(--font-monospace); line-height: 1.5; }
 /* Radio buttons and date/time pickers in the accent colour (the system's blue otherwise), whatever the palette. */
 input:is([type="radio"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]) { accent-color: var(--rs-accent); }
@@ -162,7 +154,7 @@ select {
 	background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%;
 	background-size: 5px 5px;
 	background-repeat: no-repeat;
-	background-color: var(--select-fill); border-color: var(--select-line); border-radius: var(--control-radius); box-shadow: var(--select-shadow);
+	background-color: var(--select-fill); border-color: var(--select-line); border-radius: var(--control-radius);
 }
 select:hover:not(:disabled) { --select-arrow: var(--text-normal); background-color: var(--select-hover); border-color: var(--control-line-hover); }
 select[aria-expanded="true"]:not(:disabled) {
@@ -170,7 +162,6 @@ select[aria-expanded="true"]:not(:disabled) {
 	background-color: color-mix(in srgb, var(--rs-accent) 10%, var(--select-fill));
 	border-color: var(--rs-accent-text);
 }
-select:disabled { box-shadow: none; }
 select option, select optgroup { background: var(--rs-base1); color: var(--text-normal); }
 /* Number boxes: narrow, no spin buttons, the unit after them ("15 minutes"). */
 input[type="number"] { width: 5em; text-align: right; -moz-appearance: textfield; }
