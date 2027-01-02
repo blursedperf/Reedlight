@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.0.0
+
+- **Two new legal trove options: Legal (AGLC4) and Legal (Bluebook).** Creating a new trove now offers **Legal (AGLC4)** and **Legal (Bluebook)** (replacing the old minimal Legal option). Each starts with all Jetty planks visible, all built-in plugins plus its citation plugin active, and a jurisdiction-appropriate example **Contract Law Assignment** open beside its live Word (`.docx`) page preview pane.
+- **Generic troves now start with all planks visible.** Creating a **Generic** trove enables all Jetty planks (none hidden) along with all built-in plugins except AGLC4 and Bluebook.
+
 ## v3.12.0
 
 - **You can always see where the keyboard is.** One thing at a time has a clear ring in the accent colour: the button, tab, row, field,
