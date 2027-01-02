@@ -25,9 +25,9 @@ iPhone and iPad, only one trove is open at a time.
 
 **Create a new trove** asks which planks to start with:
 
-- **Generic** *(default)*: Trove, Daily, Tasks, Flashcards, Properties, Outline and Layout. Every built-in plugin is on but the legal
-  citation ones, AGLC4 and Bluebook. You can show the other planks, such as Cite, with *Arrange the Jetty's planks*.
-- **Legal**: Trove, Authorities, Outline, Cite and Layout, for law notes and legal citations.
+- **Generic** *(default)*: all planks visible (Trove, Daily, Tasks, Flashcards, Properties, Outline and Layout) and every built-in plugin active except the legal citation ones (AGLC4 and Bluebook).
+- **Legal (AGLC4)**: all planks visible, all built-in plugins plus **AGLC4 Citations** active, starting with an Australian **Contract Law Assignment** open beside its live Word page preview.
+- **Legal (Bluebook)**: all planks visible, all built-in plugins plus **Bluebook Citations** active, starting with a US **Contract Law Assignment** open beside its live Word page preview.
 - **Your own templates**: set up a trove's planks as you like them, then run **Save this trove's planks as a template…**. New
   troves can then start with the same planks, and with the folders those planks show.
 
@@ -39,10 +39,11 @@ can change it or delete it. If the folder already has notes in it, nothing is ad
 **Open example trove** copies a set of sample study notes to *Ragstone example* in your Documents. It uses every part of
 Ragstone:
 
-- Biology and History notes, a lecture recording with timestamps, a PDF reading with quotes, and a revision outline;
-- a reading list and assignments, each shown in a database;
-- tasks, flashcards and templates;
-- a **Law** section with case briefs, a database of cases, and an essay with AGLC4 citations.
+- a **Ragstone tour** folder covering every core feature — formatting, callouts, typing shortcuts, properties, tables, hover previews, embeds, databases with *Show more* pagination, Focus and Air styles, flashcards and encryption;
+- Biology and History study notes, a lecture recording with timestamps, a PDF reading with quotes, and a revision outline;
+- daily notes for yesterday, today and tomorrow, a reading list and assignments in tables and kanban boards, tasks and templates;
+- a **Law** section with case briefs, a database of cases, an Australian AGLC4 essay and a US Bluebook memorandum;
+- the complete **Ragstone guide** from this website, built in so you can learn offline.
 
 The **Start here** note is a checklist of things to try, and says what should happen for each. Tasks and deadlines are dated
 from the day you first open the trove.
@@ -113,6 +114,6 @@ in a dot leads to a file.
 
 - **Open or close a folder** by clicking it or pressing **Enter**. Folders stay as you left them. *Show in Trove*, and the
   folders in a note's header, open the folders needed to show that note.
-- **Make a note or folder** with **N** or **F**.
+- **Make a note or folder** with **N** or **F** (shown alongside the **→** actions hint at the top right of Files).
 - **Move a file or folder** by dragging it onto a folder, or onto the list of files under an open folder. Links to it are
   updated.

@@ -38,16 +38,25 @@
 .compact-jetty-icon { display: flex; }
 .compact-jetty-grab { display: none; }
 .is-compact .jetty.is-peek, .is-compact .jetty.is-pinned, .is-compact .jetty.is-sidebar {
-	position: fixed; top: auto; left: 0; right: 0; bottom: var(--keyboard-inset, 0px); z-index: 90; width: auto;
-	height: min(80vh, calc(var(--visible-height, 100vh) - var(--space-8)));
-	border-left: none; border-right: none; border-bottom: none; border-top: var(--border-width) solid var(--rs-line); border-radius: var(--radius-l) var(--radius-l) 0 0;
-	box-shadow: var(--rs-shadow);
+	position: fixed; top: var(--viewport-top, 0px); left: 0; right: 0; bottom: auto; z-index: 90; width: auto;
+	height: var(--visible-height, 100%);
+	border: none; border-radius: 0;
+	box-shadow: none;
 	/* Clear of the home indicator, unless the keyboard is up (it covers that). */
 	padding-bottom: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--keyboard-inset, 0px)));
 }
-.is-compact .jetty.is-open { box-shadow: 0 0 0 100vmax var(--rs-scrim), var(--rs-shadow); }
-.is-compact .compact-jetty-grab { display: block; flex-shrink: 0; width: var(--space-8); height: 5px; margin: var(--space-2) auto var(--space-1); border-radius: 3px; background: var(--rs-border-strong); }
-.is-compact .jetty-head { border-radius: 0; }
+.is-compact .jetty.is-open { box-shadow: none; }
+.is-compact .compact-jetty-grab {
+	display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+	padding: calc(env(safe-area-inset-top, 0px) + var(--space-2)) 0 var(--space-1);
+	background: var(--rs-chrome);
+	border-radius: 0;
+}
+.is-compact .compact-jetty-grab::before {
+	content: ''; width: var(--space-8); height: 4px; border-radius: 999px;
+	background: color-mix(in srgb, var(--rs-fg) 34%, transparent);
+}
+.is-compact .jetty-head { border-radius: 0; padding-left: max(var(--space-2), env(safe-area-inset-left, 0px)); padding-right: max(var(--space-2), env(safe-area-inset-right, 0px)); }
 .is-compact .jetty-foot, .is-compact .jetty-resize, .is-compact .jetty-mode, .is-compact .jetty-dock, .is-compact .jetty-settings, .is-compact .jetty-lock,
 .is-compact .jetty-sidebar-rail, .is-compact .jetty-pinned-sidebar, .is-compact .jetty-sidebar-dropzone { display: none; }
 .is-compact .jetty-head .clickable-icon { min-width: 44px; min-height: 44px; }
@@ -72,23 +81,30 @@
 @media (prefers-reduced-motion: no-preference) {
 	.is-compact .jetty.is-open { animation: jetty-rise 160ms ease-out; }
 }
-@keyframes jetty-rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes jetty-rise { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* An on-screen keyboard (body.has-keyboard, layout-mode.ts): on a touch screen the app fits what the keyboard leaves
    visible, and while a note is edited a row of formatting buttons stands on it in place of the status bar. */
-.is-touch.has-keyboard .app-container { height: var(--visible-height, 100vh); }
+.is-touch.has-keyboard .app-container { height: var(--visible-height, 100%); }
 .has-keyboard .app-container { padding-bottom: 0; }
 .keyboard-toolbar { display: none; }
 .has-keyboard.is-editing .keyboard-toolbar {
 	display: flex; align-items: center; flex-shrink: 0; gap: var(--space-1); padding: var(--space-1) var(--space-2);
-	background: var(--rs-chrome); border-top: var(--border-width) solid var(--rs-line);
+	background: var(--rs-chrome); border-top: var(--border-width) solid var(--chrome-line);
 }
-.keyboard-toolbar-track { display: flex; flex: 1; min-width: 0; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; }
+.keyboard-toolbar-track { position: relative; display: flex; flex: 1; min-width: 0; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; }
+.keyboard-toolbar-track::before, .keyboard-toolbar-track::after {
+	content: ''; position: sticky; z-index: 2; flex: 0 0 var(--space-6); align-self: stretch;
+	pointer-events: none; opacity: 0; transition: opacity 160ms ease-out;
+}
+.keyboard-toolbar-track::before { left: 0; margin-right: calc(-1 * var(--space-6)); background: linear-gradient(to right, var(--rs-chrome), transparent); }
+.keyboard-toolbar-track::after { right: 0; margin-left: calc(-1 * var(--space-6)); background: linear-gradient(to left, var(--rs-chrome), transparent); }
+.keyboard-toolbar-track.mod-hidden-start::before, .keyboard-toolbar-track.mod-hidden-end::after { opacity: 1; }
 .keyboard-toolbar-track::-webkit-scrollbar { display: none; }
 .keyboard-toolbar-button {
 	flex-shrink: 0; display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0;
-	font-family: var(--font-monospace); font-size: var(--text-lg); color: var(--text-normal); background: transparent; border: none; box-shadow: none; border-radius: var(--radius-s);
+	font-family: var(--font-monospace); font-size: var(--text-lg); color: var(--text-normal); background: transparent; border: none; box-shadow: none; border-radius: var(--control-radius);
 }
-.keyboard-toolbar-button:active { background: var(--background-modifier-hover); }
-.keyboard-toolbar-button.mod-dismiss { border-left: var(--border-width) solid var(--rs-hairline); border-radius: 0; }
+.keyboard-toolbar-button:active { background: var(--rs-chrome-hover); }
+.keyboard-toolbar-button.mod-dismiss { border-left: var(--border-width) solid var(--chrome-line); border-radius: 0; }
 .has-keyboard.is-editing .status-bar, .has-keyboard .compact-jetty-button { display: none; }

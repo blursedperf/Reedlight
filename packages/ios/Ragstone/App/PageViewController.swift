@@ -18,12 +18,30 @@ final class PageViewController: UIViewController {
 	private var cover: UIView?
 	/** Watches the open trove for changes made outside Ragstone. */
 	private var watcher: TroveWatcher?
+	/** Status bar text contrast, kept in sync with the top safe-area surface (app:themeChrome). */
+	private var statusBarStyle: UIStatusBarStyle = .default {
+		didSet {
+			guard statusBarStyle != oldValue else { return }
+			setNeedsStatusBarAppearanceUpdate()
+		}
+	}
+
+	override var preferredStatusBarStyle: UIStatusBarStyle { statusBarStyle }
 
 	static let startURL = URL(string: "ragstone://app/index.html")!
+	private static let themeBgKey = "themeChromeBg"
+	private static let themeDarkTopKey = "themeChromeDarkTop"
+	private static let defaultBackground = UIColor { trait in
+		trait.userInterfaceStyle == .dark
+			? UIColor(red: 0x15 / 255.0, green: 0x18 / 255.0, blue: 0x17 / 255.0, alpha: 1)
+			: UIColor(red: 0xfd / 255.0, green: 0xfc / 255.0, blue: 0xfa / 255.0, alpha: 1)
+	}
 
 	#if DEBUG
 	/** A smoke run (XCTest), or nil for the app itself. */
 	private let smoke: SmokeRun?
+	/** Exposed to XCTest for inspecting the live WKWebView and its native WKChildScrollView hierarchy. */
+	var debugWebView: WKWebView? { webView }
 
 	init(smoke: SmokeRun? = nil) {
 		self.smoke = smoke
@@ -39,7 +57,16 @@ final class PageViewController: UIViewController {
 
 	override func viewDidLoad() {
 		super.viewDidLoad()
-		view.backgroundColor = .systemBackground
+		view.backgroundColor = Self.defaultBackground
+		#if DEBUG
+		let restoreSaved = smoke == nil
+		#else
+		let restoreSaved = true
+		#endif
+		if restoreSaved, let saved = UserDefaults.standard.string(forKey: Self.themeBgKey), let color = Self.color(hex: saved) {
+			view.backgroundColor = color
+			statusBarStyle = UserDefaults.standard.bool(forKey: Self.themeDarkTopKey) ? .lightContent : .darkContent
+		}
 		guard let root = Bundle.main.url(forResource: "app", withExtension: nil) else {
 			showFailure("The app's files are missing from the bundle (run npm run build -w @ragstone/ios).")
 			return
@@ -102,6 +129,7 @@ final class PageViewController: UIViewController {
 			Printer(rules: rules, scheme: RagstoneSchemeHandler(files: files), pageSize: size, landscape: landscape).print(html, done)
 		}
 		channels.shareFile = { [weak self] url, closed in self?.share(url, closed) ?? closed() }
+		channels.onThemeChrome = { [weak self] bg, darkTop in self?.applyThemeChrome(bg: bg, darkTop: darkTop, defaults: defaults) }
 		let bridge = Bridge(channels: channels)
 		self.bridge = bridge
 
@@ -140,19 +168,29 @@ final class PageViewController: UIViewController {
 		webView.navigationDelegate = lockdown
 		webView.uiDelegate = lockdown
 		webView.allowsLinkPreview = false
-		// The page keeps clear of the home indicator itself (viewport-fit=cover, env(safe-area-inset-*)): no inset
-		// added here, which the page cannot see (its bottom would sit behind the home indicator).
+		webView.isOpaque = false
+		webView.backgroundColor = .clear
+		webView.scrollView.backgroundColor = .clear
+		// The page reaches all four edges (viewport-fit=cover) and keeps clear of the status bar, Dynamic Island and
+		// home indicator itself via env(safe-area-inset-*), so chrome and paper flow seamlessly into the safe areas.
+		// All scrolling happens in inner panes (.cm-scroller, reading view, Jetty, databases); lock the outer
+		// WKWebView scroll view so rubber-banding and focus-panning cannot push fixed chrome or the Jetty off-screen.
 		webView.scrollView.contentInsetAdjustmentBehavior = .never
+		webView.scrollView.isScrollEnabled = false
+		webView.scrollView.bounces = false
+		webView.scrollView.alwaysBounceVertical = false
+		webView.scrollView.alwaysBounceHorizontal = false
+		webView.scrollView.showsVerticalScrollIndicator = false
+		webView.scrollView.showsHorizontalScrollIndicator = false
 		#if DEBUG
 		webView.isInspectable = true
 		#endif
 		webView.translatesAutoresizingMaskIntoConstraints = false
 		view.addSubview(webView)
-		let safe = view.safeAreaLayoutGuide
 		NSLayoutConstraint.activate([
-			webView.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
-			webView.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
-			webView.topAnchor.constraint(equalTo: safe.topAnchor),
+			webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+			webView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+			webView.topAnchor.constraint(equalTo: view.topAnchor),
 			webView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
 		])
 		self.webView = webView
@@ -179,7 +217,7 @@ final class PageViewController: UIViewController {
 		guard cover == nil else { return }
 		let c = UIView(frame: view.bounds)
 		c.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-		c.backgroundColor = .systemBackground
+		c.backgroundColor = view.backgroundColor ?? Self.defaultBackground
 		let label = UILabel()
 		label.text = "Ragstone"
 		label.font = .preferredFont(forTextStyle: .title2)
@@ -262,6 +300,27 @@ final class PageViewController: UIViewController {
 	private func finishSaving(_ token: String) {
 		guard let task = saving.removeValue(forKey: token) else { return }
 		UIApplication.shared.endBackgroundTask(task)
+	}
+
+	/** Match the window background and status bar text contrast to the active palette and top-edge surface. */
+	private func applyThemeChrome(bg: String, darkTop: Bool, defaults: UserDefaults) {
+		if let color = Self.color(hex: bg) {
+			view.backgroundColor = color
+			cover?.backgroundColor = color
+			defaults.set(bg, forKey: Self.themeBgKey)
+		}
+		statusBarStyle = darkTop ? .lightContent : .darkContent
+		defaults.set(darkTop, forKey: Self.themeDarkTopKey)
+	}
+
+	private static func color(hex: String) -> UIColor? {
+		guard hex.count == 7, hex.hasPrefix("#"), let value = UInt32(hex.dropFirst(), radix: 16) else { return nil }
+		return UIColor(
+			red: CGFloat((value >> 16) & 0xff) / 255.0,
+			green: CGFloat((value >> 8) & 0xff) / 255.0,
+			blue: CGFloat(value & 0xff) / 255.0,
+			alpha: 1
+		)
 	}
 
 	private func showFailure(_ text: String) {

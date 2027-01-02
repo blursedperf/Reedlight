@@ -242,14 +242,6 @@ class AppearanceTab extends SettingTab {
 		new Setting(el).setName('Underline headings')
 			.setDesc('A line under first- and second-level headings, in the editor and reading view.')
 			.addToggle((t) => t.setValue(c.headingRules === true).onChange((v) => set('headingRules', v)));
-		new Setting(el).setName('Jetty and popups in dark mode')
-			.setDesc('The Jetty, dialogs, menus and everything else over a note, in dark mode: dark, in the theme’s colours, or light, in the light palette’s.')
-			.addDropdown((d) => d.addOption('theme', 'Dark, as the theme').addOption('light', 'Light').setValue(c.chromeColoursDark === 'light' ? 'light' : 'theme')
-				.onChange((v) => set('chromeColoursDark', v === 'light' ? 'light' : 'theme')));
-		new Setting(el).setName('Depth')
-			.setDesc('Flat: buttons and text fields are drawn with lines alone. Raised: buttons stand up a little and text fields are set in. Boxes and popups have a soft shadow in both.')
-			.addDropdown((d) => d.addOption('flat', 'Flat').addOption('raised', 'Raised').setValue(c.depth === 'raised' ? 'raised' : 'flat')
-				.onChange((v) => set('depth', v === 'raised' ? 'raised' : 'flat')));
 
 		new Setting(el).setName('Type and spacing').setHeading();
 		/**

@@ -1,6 +1,6 @@
 {
   "name": "@ragstone/app",
-  "version": "4.0.0",
+  "version": "4.5.0",
   "private": true,
   "type": "module",
   "main": "dist/main.cjs",

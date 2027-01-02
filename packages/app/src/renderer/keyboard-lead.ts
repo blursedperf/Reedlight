@@ -35,6 +35,11 @@ export function followLead(app: App): void {
 
 	window.addEventListener('keydown', (e) => {
 		if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+		const isNavKey = e.key === 'Tab' || e.key === 'Escape' || e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End' || e.key === 'PageUp' || e.key === 'PageDown';
+		if (body.classList.contains('is-touch') && !isNavKey) {
+			markRegion();
+			return;
+		}
 		shown = true;
 		set('keys-lead', true);
 		// What had the keyboard may have been drawn again since, which sends no event.
@@ -65,6 +70,11 @@ export function followLead(app: App): void {
 		held?.classList.remove('keeps-marker');
 		held = null;
 	});
+	window.addEventListener('pointerdown', (e) => {
+		if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+		shown = false;
+		set('keys-lead', false);
+	}, { capture: true, passive: true });
 	window.addEventListener('pointermove', (e) => {
 		if (e.pointerType !== 'mouse') return;
 		// A list moving under a mouse that lies still (or sub-pixel jitter) sends these too: require real motion.

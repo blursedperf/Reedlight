@@ -40,6 +40,8 @@ final class Channels {
 	var printPDF: ((String, String?, Bool, @escaping (Result<Data, Error>) -> Void) -> Void)?
 	/** Cover the window as the app goes to the background (app:coverInBackground: locked notes are open). */
 	var coverInBackground = false
+	/** Colours the window background and status bar to match the active surface (app:themeChrome: hex bg, darkTop). */
+	var onThemeChrome: ((String, Bool) -> Void)?
 	/** Opens the share sheet for a file; calls back when it closes (main thread). */
 	var shareFile: ((URL, @escaping () -> Void) -> Void)?
 	#if DEBUG
@@ -56,7 +58,7 @@ final class Channels {
 	static let pageSettings: Set<String> = ["hotkeys", "troveTemplates", "windowFrame"]
 		static let later: Set<String> = ["app:chooseVault", "app:printToPdf", "app:shareFile", "smoke:capture"]
 	/** Channels that change which trove is open, or touch UIKit: answered on the main thread. */
-	static let mainThread: Set<String> = ["clipboard:readText", "clipboard:writeText", "app:quit-ready", "app:recent", "app:openVault", "app:forgetVault", "app:openExample", "app:showItemInFolder", "app:coverInBackground"]
+	static let mainThread: Set<String> = ["clipboard:readText", "clipboard:writeText", "app:quit-ready", "app:recent", "app:openVault", "app:forgetVault", "app:openExample", "app:showItemInFolder", "app:coverInBackground", "app:themeChrome"]
 	/** The most a new trove's planks file may hold. */
 	static let maxPlanksJSON = 1_000_000
 	/** The most a page printed to PDF may hold, as desktop. */
@@ -81,7 +83,7 @@ final class Channels {
 			let vault: Any = troves.current.map { ["path": $0.location, "name": $0.name] } ?? NSNull()
 			var info: [String: Any] = ["platform": "ios", "appVersion": appVersion, "formFactor": formFactor, "vault": vault]
 			#if DEBUG
-			if smoke != nil { info["isSmoke"] = true }
+			if let smoke, smoke.runChecks { info["isSmoke"] = true }
 			if smoke?.shotsFolder != nil { info["isShots"] = true }
 			// The App Store's screenshots (npm run shots:store): a tour of its own, with a small law trove.
 			if smoke?.shotsFolder != nil, ProcessInfo.processInfo.environment["RAGSTONE_STORE_SHOTS"] == "1" { info["isStoreShots"] = true }
@@ -115,6 +117,11 @@ final class Channels {
 			return NSNull()
 		case "app:coverInBackground":
 			coverInBackground = try arg(args, 0, Bool.self)
+			return NSNull()
+		case "app:themeChrome":
+			let bg = try arg(args, 0, String.self)
+			let darkTop = try arg(args, 1, Bool.self)
+			onThemeChrome?(bg, darkTop)
 			return NSNull()
 		case "app:openExample":
 			let location = try troves.openExample()

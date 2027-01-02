@@ -93,9 +93,10 @@ export class DailyPlannerView extends ItemView implements PlannerContext {
 		// The arrows between its controls, the toolbar's too, by where they are; ↑ from the toolbar to the tab.
 		this.useArrowKeys();
 		// Beside the toolbar: the daily note in a pane beside, and quick add.
-		this.addAction('separator-vertical', 'Open daily note beside', () => {
+		const beside = this.addAction('separator-vertical', 'Open daily note beside', () => {
 			void this.plugin.openDailyNote(this.selectedDate, 'right');
 		});
+		beside.addClass('dp-action-beside');
 		this.addAction('plus', 'Quick add task or time block', () => {
 			this.plugin.openQuickAdd({ date: this.selectedDate });
 		});

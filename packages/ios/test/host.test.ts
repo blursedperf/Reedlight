@@ -94,7 +94,7 @@ describe('createHost', () => {
 	it('answers from the host info, and asks native for settings, dictionaries, notices, plugins and the clipboard', async () => {
 		const { native, calls } = fakeNative({
 			'app:getConfig': { recent: [] }, 'app:setConfig': undefined, 'spell:dictionary': { aff: 'A', dic: 'D' },
-			'app:notices': 'MIT', 'plugins:list': [], 'clipboard:readText': 'copied', 'clipboard:writeText': undefined, 'pdf:asset': 'AQI=',
+			'app:notices': 'MIT', 'plugins:list': [], 'clipboard:readText': 'copied', 'clipboard:writeText': undefined, 'pdf:asset': 'AQI=', 'app:themeChrome': undefined,
 		});
 		const host = createHost(native, info, new NativeEvents());
 		expect(host.platform).toBe('ios');
@@ -113,6 +113,8 @@ describe('createHost', () => {
 		expect([...(await host.app.pdfAsset!('cmaps', 'x'))]).toEqual([1, 2]);
 		expect(calls.map((c) => c[0])).toContain('clipboard:writeText');
 		expect(calls).toContainEqual(['app:setConfig', [{ last: 'x' }]]);
+		host.app.setThemeChrome!('#fdfcfa', false);
+		expect(calls).toContainEqual(['app:themeChrome', ['#fdfcfa', false]]);
 	});
 
 	it('asks native for recent troves, and to open, forget and choose them', async () => {

@@ -2,43 +2,48 @@
 tags: [tour]
 ---
 
-A database is a table of notes, a row for each note and a column for each property. The notes stay where they are: the database only gathers them.
+A database gathers ordinary notes into a live table or kanban board by their properties. Your notes stay in their own folders: editing a cell writes straight back to that note's YAML frontmatter.
 
-## A database file
+## Full database files
 
-[[Books.base]] gathers the reading list. Open it, then try:
+[[Books.base]] gathers the reading list. Open it and try:
 
-- Its views: **By status** (grouped, and sorted by rating, best first, then by year), **To read** (filtered), **By genre** (a book with two genres is under both) and **Five stars** (by rating, newest first).
-- **Filter** in its toolbar opens a drop-down of filters: *Where rating ≥ 4*, *author contains Austen*, *genres has classic*. **Add filter** adds another, and the second row's **and** switches to **or**.
-- **Sort** in its toolbar opens a drop-down with a row for each sort, the first deciding the order and the next breaking ties (*Sort by rating, Largest first, then by year*). The arrows move a sort up or down, and **Then by…** adds another.
-- Click a column's heading to sort by it alone (again to reverse, a third time to stop), or **Shift**-click to sort by it as well. With more than one sort, each sorted heading shows its place.
-- **Layout** in its toolbar also sets the lines in a cell (wrap long values onto 2, 3 or all lines) and how many notes are shown (the first 10, 25, 50 or 100).
-- **Group** and **Columns** in its toolbar. Drag the edge at a heading's right to resize its column (double-click it to fit), and drag a heading onto another to move its column. The first column stays in view as the table scrolls sideways: any can go there.
-- **New** in its toolbar asks for a name in the New note box, then adds the note as a row (with this view's filter values) and puts you in its first empty value to fill in.
-- Everything works from the keyboard: arrows move between cells, ↑ from the top row reaches the headings and then the toolbar (← → along it, ↓ back in), and **⌘N** adds a note to the database. On a board the arrows move between cards and **⌥← ⌥→** move a card to the next column. In a note, **↓** from the line above a database goes into it, and **↑** from its toolbar comes back out.
-- Edit a value in a cell: a click, **Enter** or typing starts, **Enter** keeps it, **Esc** puts it back, **Space** ticks a checkbox, and **⌘Z** undoes it. The change is written into that note's properties.
+- **Views**: switch between **By status** (grouped, sorted by rating then year), **To read** (filtered), **By genre** (notes with two genres appear under both) and **Five stars**.
+- **Hover previews**: point at any book title (holding **⌘** by default, or simply resting on it if **Settings › Editor › Hover preview** is set to *When the mouse rests on a link*) to preview and edit the note without leaving the table.
+- **Filter & Sort**: use the toolbar buttons to stack filters (*Where rating ≥ 4*, switching **and** to **or**) and multi-level sorts, or click a column heading (**Shift**-click to add a secondary sort).
+- **Columns & Layout**: drag column edges to resize (double-click to fit), drag headings to reorder, or open **Layout** to switch between **Table** and **Kanban**, wrap cell lines, or cap rows shown.
+- **In-place editing**: click, press **Enter**, or just start typing in any cell — cells edit in place without shifting surrounding columns. **Space** toggles checkboxes and **⌘Z** undoes.
+- **New**: adds a note directly into the filtered folder with the filter's properties pre-filled, leaving your cursor on the first empty cell.
+- **Keyboard everywhere**: arrows move across cells with a cell-conforming focus ring; **↑** from the top row reaches column headings and the toolbar; **⌘N** creates a row.
 
-[[Assignments.base]] gathers the assignments by due date, and its **Board** view shows them as cards on a kanban board, a column for each status: drag a card to another column (or right-click it, **Move to…**) and that assignment's status changes. **Layout** in the toolbar turns any view into a board, or back into a table. [[Cases.base]] gathers the law section's case briefs.
+[[Assignments.base]] tracks upcoming assessments by due date and includes a **Board** kanban view where dragging cards (or pressing **⌥←** / **⌥→**) updates each assignment's `status`. [[Cases.base]] tracks law case briefs by court and review status.
 
-## A database in a note
+## Databases inside notes & Show more
 
-The file's **To read** view, shown here (its Open button opens the file):
+You can embed a saved `.base` view or write a `base` block directly inside a note. Wide embedded tables scroll smoothly sideways on both desktop and touch screens (iPhone and iPad), and every embed shares the same **</>** button in its corner to inspect or edit its source.
+
+Here is the **To read** view from [[Books.base]] (click **Open** to view the full file):
 
 ![[Books.base#To read]]
 
-Both work here as in the file: filter, sort and edit values in the table. A database written in this note itself, as a `base` block, saves its filters and sort into the block. Put the cursor in it to see its text:
+Instead of cramping rows inside a nested vertical scroll bar, embedded databases display a configurable default number of rows followed by a **Show more** bar with quick row-count buttons (**Settings › Database → Default rows shown** and **Show more adds**). This inline `base` block lists notes across the trove so you can try **Show more** and hover previews right here:
 
 ```base
-filters: file.inFolder("Biology")
+filters:
+  and:
+    - '!file.inFolder("Ragstone guide")'
+    - '!file.inFolder("Templates")'
 views:
   - type: table
-    name: Biology notes
+    name: Trove index
     order: [file.name, file.folder, tags]
     sort:
+      - property: file.folder
+        direction: ASC
       - property: file.name
         direction: ASC
 ```
 
 ## The Properties plank
 
-The Jetty's **Properties** plank lists every property in the trove by kind. → on a property shows its values with how many notes have each, and → on a value the notes. **New database grouped by…** makes a database from one.
+Open the Jetty's **Properties** plank to see every property used across this trove grouped by kind. Press **Enter** or **→** on a property to browse its values and matching notes, or choose **New database grouped by…** to build a `.base` file in one step.

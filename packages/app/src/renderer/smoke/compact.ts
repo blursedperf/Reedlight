@@ -306,7 +306,19 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 			const typing = document.activeElement instanceof HTMLInputElement && jettyEl.contains(document.activeElement);
 			if (typing !== !document.body.classList.contains('is-touch')) problems.push(typing ? 'the search field took the keyboard on a touch screen' : 'no cursor in the search field with a mouse');
 			const d = jettyEl.getBoundingClientRect();
+			if (Math.abs(d.top) > 2) problems.push(`the full-screen Jetty starts at ${Math.round(d.top)}, not the top`);
 			if (Math.abs(d.bottom - window.innerHeight) > 2) problems.push(`the sheet ends at ${Math.round(d.bottom)}, not the bottom (${window.innerHeight})`);
+			// When the on-screen keyboard rises (even if iOS shifts visualViewport.offsetTop), the Jetty stays pinned above it.
+			applyKeyboard(document.body, 300, window.innerHeight - 300, window, 0);
+			await sleep(50);
+			const dk = jettyEl.getBoundingClientRect();
+			if (Math.abs(dk.top - d.top) > 2) problems.push(`opening the keyboard shifted the Jetty's top from ${Math.round(d.top)} to ${Math.round(dk.top)}`);
+			if (Math.abs(dk.bottom - (window.innerHeight - 300)) > 2) problems.push(`with the keyboard up, the Jetty ends at ${Math.round(dk.bottom)} instead of ${window.innerHeight - 300}`);
+			// A visualViewport offsetTop shift must never drop has-keyboard while the keyboard is up.
+			applyKeyboard(document.body, 300, window.innerHeight - 300, window, 220);
+			if (!document.body.classList.contains('has-keyboard')) problems.push('visualViewport offsetTop dropped has-keyboard');
+			applyKeyboard(document.body, 0, window.innerHeight, window, 0);
+			await sleep(50);
 			// Widths against the page's real layout width (the check only pretends the window is narrow).
 			const pageW = document.documentElement.clientWidth;
 			if (d.left < -1 || d.right > pageW + 1) problems.push(`the sheet is ${Math.round(d.left)}..${Math.round(d.right)} of ${pageW}`);
@@ -499,10 +511,17 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 				await sleep(300); // (it rises into place)
 				const m = document.querySelector<HTMLElement>('.menu');
 				const mr = m?.getBoundingClientRect();
+				const scrim = document.querySelector<HTMLElement>('.menu-scrim');
 				if (!m?.classList.contains('mod-sheet')) problems.push('no sheet on a phone');
+				else if (!scrim) problems.push('no scrim behind the sheet');
 				else if (mr && (mr.left < 0 || mr.right > window.innerWidth + 1 || mr.bottom > window.innerHeight + 1 || mr.top < 0)) problems.push(`the sheet is out of the window (${window.innerWidth}×${window.innerHeight}, visible ${getComputedStyle(document.documentElement).getPropertyValue("--visible-height")}): ${JSON.stringify(mr)}`);
 				else if (mr && Math.abs(window.innerHeight - mr.bottom) > 40) problems.push(`the sheet is not at the bottom: ${Math.round(mr.bottom)} of ${window.innerHeight}`);
 				far.letGo();
+				if (scrim) {
+					scrim.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch' }));
+					await sleep(50);
+					if (document.querySelector('.menu') || document.querySelector('.menu-scrim')) problems.push('tapping the scrim did not close the sheet');
+				}
 				await clear();
 			} finally {
 				document.body.className = had.join(' ');
@@ -512,6 +531,46 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 			await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
 			await sleep(80);
 			const f = vault.getFileByPath('Hold smoke.md');
+			if (f) await vault.delete(f);
+		}
+		return problems.length === 0 || problems.join('; ');
+	});
+
+	await check('touch: a tap clears keys-lead and software typing keeps it off; focusing a table cell shows its row and column handles', async () => {
+		const problems: string[] = [];
+		const hadTouch = document.body.classList.contains('is-touch');
+		const note = vault.getFileByPath('Touch table smoke.md') ?? await vault.create('Touch table smoke.md', '# Table\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n');
+		const leaf = workspace.getLeaf(false);
+		try {
+			document.body.classList.add('is-touch');
+			document.body.classList.add('keys-lead');
+			document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+			if (document.body.classList.contains('keys-lead')) problems.push('a touch pointerdown did not clear keys-lead');
+			document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+			if (document.body.classList.contains('keys-lead')) problems.push('software typing turned keys-lead back on');
+
+			await leaf.openFile(note);
+			const v = leaf.view as MarkdownView;
+			if (v.getMode() !== 'source') await v.setMode('source');
+			if (v.editor.cm.contentDOM.contains(document.activeElement)) problems.push('opening a note on touch focused the editor (would pop up the keyboard and hide the Jetty button)');
+			await until(() => !!v.editor.cm.contentDOM.querySelector('.cm-table-widget tbody td'), 2000);
+			const wrap = v.editor.cm.contentDOM.querySelector<HTMLElement>('.cm-table-widget');
+			const cell = wrap?.querySelector<HTMLElement>('tbody td');
+			if (!wrap || !cell) problems.push('no table rendered');
+			else {
+				cell.focus();
+				// Offscreen Chromium windows do not fire focusin on programmatic focus(): dispatch it as a real tap does.
+				cell.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+				await sleep(50);
+				if (!wrap.querySelector('.cm-table-col-handle.is-visible')) problems.push('column handle did not show on touch cell focus');
+				if (!wrap.querySelector('.cm-table-row-handle.is-visible')) problems.push('row handle did not show on touch cell focus');
+			}
+		} finally {
+			document.body.classList.toggle('is-touch', hadTouch);
+			document.body.classList.remove('keys-lead');
+			await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+			await sleep(80);
+			const f = vault.getFileByPath('Touch table smoke.md');
 			if (f) await vault.delete(f);
 		}
 		return problems.length === 0 || problems.join('; ');

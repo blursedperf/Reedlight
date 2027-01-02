@@ -70,7 +70,8 @@ export function resizeHandle(ctx: BodyContext, table: HTMLElement, th: HTMLEleme
  */
 export function columnDrag(ctx: BodyContext, table: HTMLElement, th: HTMLElement, b: HTMLElement, col: string, columns: string[]): void {
 	const TYPE = 'application/x-ragstone-database-column';
-	b.draggable = true;
+	// On touch screens, native draggable hijacks horizontal swipes across the heading row (reorder via the heading menu instead).
+	if (!document.body.classList.contains('is-touch')) b.draggable = true;
 	b.addEventListener('dragstart', (e) => {
 		e.dataTransfer?.setData(TYPE, col);
 		if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';

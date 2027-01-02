@@ -301,13 +301,16 @@ export class DatabaseBody extends Component implements BodyContext, DataView {
 		} else if (layoutOf(this.view) === 'kanban') board(this, scroll, result, page.limit);
 		else table(this, scroll, result, page.limit);
 		if (this.opts.embedded && (page.remaining > 0 || page.canCollapse)) this.renderEmbedFooter(el, totalRows, page);
-		// A cell scrolled into view stops clear of the sticky first column and heading row.
+		// A cell scrolled into view stops clear of the sticky first column and heading row (when sticky).
 		const first = scroll.querySelector<HTMLElement>('thead th');
 		if (first) {
+			const firstStyle = getComputedStyle(first);
 			const r = first.getBoundingClientRect();
 			const pad = getComputedStyle(scroll);
-			scroll.style.scrollPaddingLeft = `${Math.floor(r.width + (parseFloat(pad.paddingLeft) || 0))}px`;
-			scroll.style.scrollPaddingTop = `${Math.ceil(r.height + (parseFloat(pad.paddingTop) || 0))}px`;
+			if (firstStyle.position === 'sticky') {
+				scroll.style.scrollPaddingLeft = `${Math.floor(r.width + (parseFloat(pad.paddingLeft) || 0))}px`;
+				scroll.style.scrollPaddingTop = `${Math.ceil(r.height + (parseFloat(pad.paddingTop) || 0))}px`;
+			}
 		}
 		scroll.scrollTop = top;
 		scroll.scrollLeft = left;

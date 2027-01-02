@@ -466,6 +466,8 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 	override async onLoadFile(file: TFile, content?: unknown): Promise<void> {
 		const text = typeof content === 'string' ? content : await this.app.vault.read(file);
 		this.loading = true;
+		// On touch screens (without a hardware keyboard leading), switching to a note should not keep a previous keyboard open over the new note.
+		if (touchQuiet() && document.activeElement && this.editor.cm.contentDOM.contains(document.activeElement)) this.editor.blur();
 		// A note opens at its top: CodeMirror keeps the scroller where the last note left it, and so would the reading
 		// view. Before the new text goes in, so CodeMirror takes the top as where it is (a scroll to a line or a heading
 		// afterwards then works). Back, Forward and links to a heading then go to their own place.
@@ -611,7 +613,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 			// The hidden reading view lets go of what it holds: its players stop and are no longer in use.
 			this.renderChild?.unload();
 			this.find.refresh();
-			this.editor.focus();
+			this.focus();
 		}
 		this.app.workspace.requestSaveLayout();
 		this.app.workspace.trigger('layout-change');
@@ -761,7 +763,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 		} else if (typeof s.subpath === 'string') {
 			this.scrollToSubpath(s.subpath);
 		}
-		if (s.focus !== false && this.mode === 'source') this.editor.focus();
+		if (s.focus !== false && this.mode === 'source' && !touchQuiet()) this.editor.focus();
 	}
 
 	/** Scroll to "#Heading" (or "#^block") in this note. */
@@ -791,7 +793,9 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 	}
 
 	override focus(): void {
-		if (this.mode === 'source') this.editor.focus();
+		// On touch screens (when navigating by touch, not a hardware keyboard), opening or switching to a note keeps
+		// the keyboard down and the Jetty button visible until the user taps into the text to edit.
+		if (this.mode === 'source' && !touchQuiet()) this.editor.focus();
 	}
 
 	override onPaneMenu(menu: Menu, _source: string): void {
@@ -805,6 +809,12 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 	override onResize(): void {
 		this.editor.cm.requestMeasure();
 	}
+}
+
+/** True when navigating by touch rather than a hardware keyboard, so auto-focusing an editor would raise the software keyboard. */
+function touchQuiet(): boolean {
+	const cls = document.body.classList;
+	return cls.contains('is-touch') && !cls.contains('keys-lead');
 }
 
 /** A path relative to the note at `source` ("img/a.png", "../a.png"), as a trove path. */

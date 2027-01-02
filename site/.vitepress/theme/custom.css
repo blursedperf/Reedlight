@@ -127,6 +127,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--lamp); outline-
 .rs-home .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 0 48px; }
 .rs-home .three { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 28px 44px; margin-top: 30px; }
 .rs-home .three p { margin: 0; }
+.rs-home .phones { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 2.2vw, 24px); max-width: 520px; margin: 0 auto; }
+.rs-home img.phone { border-radius: 26px; }
 @media (max-width: 820px) {
 	.rs-home .pair, .rs-home .flip { grid-template-columns: minmax(0, 1fr); }
 	.rs-home .flip > :first-child { order: 2; }

@@ -30,9 +30,9 @@
 .database-filter-lead { flex-shrink: 0; width: 4.5em; color: var(--rs-text-muted); }
 .database-filter :is(select, input) {
 	height: calc(var(--control-h) - 2px); min-height: 0; padding: 0 var(--space-2); border: var(--border-width) solid var(--field-line);
-	border-radius: var(--control-radius); background-color: var(--rs-field); box-shadow: var(--rs-shadow-sunken); font: inherit; color: var(--rs-fg);
+	border-radius: var(--control-radius); background-color: var(--rs-field); font: inherit; color: var(--rs-fg);
 }
-.database-filter select { padding-right: var(--space-6); border-color: var(--select-line); background-color: var(--select-fill); box-shadow: var(--select-shadow); background-position: calc(100% - 13px) 52%, calc(100% - 8px) 52%; }
+.database-filter select { padding-right: var(--space-6); border-color: var(--select-line); background-color: var(--select-fill); background-position: calc(100% - 13px) 52%, calc(100% - 8px) 52%; }
 .database-filter select:hover { background-color: var(--select-hover); border-color: var(--control-line-hover); }
 .database-filter input:hover { border-color: var(--control-line-hover); }
 select.database-filter-lead { width: 4.5em; color: var(--rs-text-muted); }
@@ -50,7 +50,7 @@ select.database-filter-lead { width: 4.5em; color: var(--rs-text-muted); }
 	background: var(--rs-red-wash); color: var(--rs-red-text); font-size: var(--text-sm);
 }
 .database-problem-detail { margin-top: var(--space-1); color: var(--rs-text-muted); }
-.database-scroll { flex: 1; overflow: auto; padding: var(--space-3) var(--space-4) var(--space-8); scrollbar-gutter: stable; }
+.database-scroll { flex: 1; min-width: 0; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; touch-action: pan-x pan-y; padding: var(--space-3) var(--space-4) var(--space-8); scrollbar-gutter: stable; }
 .database-empty { gap: var(--space-2); }
 .database-more { padding: var(--space-2) 0; color: var(--rs-text-faint); font-size: var(--text-sm); }
 
@@ -199,10 +199,11 @@ select.database-filter-lead { width: 4.5em; color: var(--rs-text-muted); }
 	border: none; border-radius: 0; background: none; box-shadow: none; font: inherit; font-size: var(--text-sm); color: var(--rs-fg);
 }
 
-/* A database in a note (![[Cases.base]] or a ```base block): framed as a card, toolbar separated, table edge-to-edge, paginated via Show more instead of vertical scrolling. */
+/* A database in a note (![[Cases.base]] or a ```base block): framed as a card, toolbar separated, table edge-to-edge, paginated via Show more instead of vertical scrolling.
+   Avoid overflow: hidden/clip and container-type: inline-size on the embedded card wrapper so iOS WebKit attaches a clean native horizontal WKChildScrollView to .database-scroll inside CodeMirror. */
 .database-view.is-embedded {
 	--table-pad-y: var(--space-2); --table-pad-x: var(--space-3);
-	margin: var(--space-3) 0; overflow: hidden;
+	max-width: 100%; margin: var(--space-3) 0; overflow: visible; container-type: normal;
 	border: var(--border-width) solid var(--card-line); border-radius: var(--card-radius); box-shadow: var(--card-shadow);
 	background: var(--rs-bg); font-family: var(--font-interface); font-size: var(--text-sm); line-height: 1.45;
 }
@@ -210,13 +211,22 @@ select.database-filter-lead { width: 4.5em; color: var(--rs-text-muted); }
 .database-view.is-embedded > .database-toolbar {
 	flex: none; padding: var(--space-1) var(--space-2);
 	background: var(--rs-bg); border-bottom: var(--border-width) solid var(--rule-line);
+	border-radius: calc(var(--card-radius) - var(--border-width)) calc(var(--card-radius) - var(--border-width)) 0 0;
 }
 .database-view.is-embedded .database-filters { padding: var(--space-2) var(--space-3); }
-.database-view.is-embedded .database-scroll { min-height: 0; padding: 0; overflow-x: auto; overflow-y: visible; scrollbar-gutter: auto; }
+.database-view.is-embedded .database-scroll {
+	flex: none; min-width: 0; min-height: 0; max-width: 100%; padding: 0;
+	overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
+	scrollbar-gutter: auto;
+}
+.database-view.is-embedded > .database-scroll:last-child {
+	border-radius: 0 0 calc(var(--card-radius) - var(--border-width)) calc(var(--card-radius) - var(--border-width));
+}
 .database-view.is-embedded .database-board { padding: var(--space-2); }
 .database-view.is-embedded .database-empty { padding: var(--space-4); }
 .database-view.is-embedded .database-more { padding: var(--space-2) var(--space-3); }
 .database-view.is-embedded .database-table { border: none; border-radius: 0; box-shadow: none; }
+.database-view.is-embedded .database-table td:is([data-col="file.name"], :first-child):not(.is-sized) { max-width: min(16em, 45vw); }
 .database-view.is-embedded .database-table thead tr:first-child > :is(:first-child, :last-child),
 .database-view.is-embedded .database-table thead tr:first-child > :is(:first-child, :last-child) .database-heading { border-radius: 0; }
 .database-view.is-embedded .database-table:not(:last-child) tbody:last-child tr:last-child > :is(:first-child, :last-child),
@@ -244,7 +254,7 @@ select.database-filter-lead { width: 4.5em; color: var(--rs-text-muted); }
 .database-more-icon { display: flex; color: var(--rs-text-faint); }
 .database-more-icon .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .database-more-row > button:hover .database-more-icon { color: var(--rs-fg); }
-.database-view.is-embedded .database-table thead th { top: 0; }
+.database-view.is-embedded .database-table thead th { position: static; top: auto; z-index: auto; }
 .database-view.is-embedded .database-table :is(td, th)[data-col]:first-child { left: 0; --first-cover: var(--border-width); }
 .database-view.is-embedded .database-table :is(td, th)[data-col]:first-child::before { border-right: 0; }
 .database-view.is-embedded .database-group .database-group-toggle { left: 0; }
@@ -263,20 +273,37 @@ select.database-filter-lead { width: 4.5em; color: var(--rs-text-muted); }
    the first column stays narrow, as above. */
 @container (max-width: 420px) {
 	.database-scroll { padding-inline: var(--space-2); }
+	.database-table :is(td, th)[data-col]:first-child { --first-cover: calc(var(--space-2) + var(--border-width)); }
+	.database-group .database-group-toggle::before { width: calc(var(--space-2) + var(--border-width)); }
 }
 @container view-toolbar (max-width: 420px) {
 	.database-views { display: none; }
 	.database-toolbar .database-view-picker { display: inline-flex; }
+	.database-count-word { display: none; }
 }
 
+body.is-touch .database-scroll { scrollbar-gutter: auto; }
+/* On mobile phones and embedded touch databases, drop sticky first-column/header layers so the full width scrolls
+   freely sideways without WebKit sticky hit-test interference inside CodeMirror. */
+body.is-touch.is-compact .database-table :is(td, th)[data-col]:first-child,
+body.is-touch .database-view.is-embedded .database-table :is(td, th)[data-col]:first-child,
+body.is-touch.is-compact .database-group .database-group-toggle,
+body.is-touch .database-view.is-embedded .database-group .database-group-toggle {
+	position: static; left: auto; z-index: auto;
+}
+body.is-touch.is-compact .database-table :is(td, th)[data-col]:first-child::before,
+body.is-touch .database-view.is-embedded .database-table :is(td, th)[data-col]:first-child::before,
+body.is-touch.is-compact .database-group .database-group-toggle::before,
+body.is-touch .database-view.is-embedded .database-group .database-group-toggle::before {
+	display: none;
+}
+body.is-touch .database-view.is-embedded { -webkit-user-select: none; user-select: none; }
+body.is-touch .database-view.is-embedded :is(input, textarea) { -webkit-user-select: text; user-select: text; }
 body.is-touch .database-filters button,
 body.is-touch .database-filter :is(select, input),
 body.is-touch .database-more-row > button { min-height: 36px; }
-/* A column's edge for a finger: wider to catch, and its mark always shown, so it can be found. */
-body.is-touch .database-resize { right: calc(-1 * var(--space-3)); width: var(--space-6); }
-body.is-touch .database-table thead th:last-child .database-resize { right: 0; }
-body.is-touch .database-resize::after { top: 25%; bottom: 25%; width: 3px; background: var(--rs-border-strong, var(--rs-text-faint)); opacity: 0.6; }
-body.is-touch .database-table.is-resizing .database-resize:active::after { opacity: 1; background: var(--rs-accent-fill); }
+/* Hide column-edge drag grips on touch screens so touch-action: none never intercepts horizontal swipes across headers. */
+body.is-touch .database-resize { display: none; }
 body.is-touch .database-table td.is-checkbox input[type="checkbox"] { width: 18px; height: 18px; }
 
 /* The Filter and Sort drop-downs: under their buttons, over the table, until closed (Escape, the button, a click elsewhere). */

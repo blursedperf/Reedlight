@@ -2,57 +2,57 @@
 tags: [tour]
 ---
 
-This is Ragstone's example trove: a term of study notes, with a working example of every part of the app. It is an ordinary folder of Markdown files, so change anything, or delete it when you are done. Your own troves are not touched, and **Switch trove** (⇧⌘O) opens them: on a computer, each in a window of its own.
+Welcome to Ragstone's example trove: a complete term of study notes built to showcase every feature of Ragstone 4.5. Every file here is ordinary Markdown in a folder on your device — edit anything, experiment freely, or delete the folder when you are done. Your own troves stay untouched, and **Switch trove** (⇧⌘O) opens them (on a computer, each trove opens in its own window).
 
-Its dates (tasks, deadlines, reviews) were set around the day you first opened it.
+All dates in this trove — tasks, deadlines, daily notes and reviews — were generated around the day you first opened it.
 
 ## Find your way
 
-- **The Jetty** is the way into everything. Press **⌘J** (Ctrl+P on Windows, Super+J on Linux) and type a note's name, a word inside a note, or a command. `?` in the Jetty lists every shortcut.
-- **Trove** (the Jetty's first plank) shows your pinned notes, your recent ones (folded: Enter shows them), then every folder and file: here, Biology, History and Law. Its name at the top opens the trove menu. Drag a note onto a folder, or onto the notes under an open folder, to move it.
-- The **Ragstone tour** folder has a note for each part of Ragstone. Biology, History, the reading list and the assignments are the notes a student would write.
-- The **Ragstone guide** folder is the whole guide from Ragstone's website, kept here so you can learn Ragstone offline: start at [[Ragstone guide]].
+- **The Jetty** opens everything with one key: press **⌘J** (Ctrl+P on Windows, Super+J on Linux) to search notes, headings, text, commands (`>`), settings (`,`) or shortcuts (`?`).
+- **Jump straight to planks** with **⌘2**–**⌘9** (Alt+2–Alt+9 on Windows). Press **⌘1** from any plank to return to the first plank (**Trove**) with the cursor ready in search.
+- **Trove › Files** lists your pinned notes, recent notes, and every folder and file here (Biology, History, Law, Reading list, Assignments and Ragstone tour). Press **N** for a new note, **F** for a new folder, or **→** on any row for its actions.
+- **Ragstone guide** contains the entire user guide from the website, converted to linked notes so you can read it offline: start at [[Ragstone guide]].
 
-## A tour, and a checklist
+## Interactive tour & checklist
 
-Each row is one part of Ragstone: open the note and try what it says. After an update, the same rows check that each part still works.
+Open each note below to try that part of Ragstone hands-on:
 
-| Part | Open | What should happen |
+| Part | Open | What to try |
 |---|---|---|
-| Writing | [[Formatting]] | Every kind of Markdown shown as you write: marks come back on the cursor's line |
-| Callouts | [[Formatting#Callouts]] | Four coloured boxes, each with a heading; the marks come back when the cursor is on them |
-| Typing shortcuts | [[Typing shortcuts]] | `/` opens the insert menu; `/12*3` offers `36`; `@fri` on a task sets its date |
-| Spelling | [[Formatting#Spelling]] | Two words spelt wrong are underlined |
-| Properties | [[Properties]] | A field for each kind: text, list, number, checkbox, date |
-| Tables | [[Tables]] | Tab moves between cells; handles at the edge move or add rows and columns |
-| Links and embeds | [[Links and embeds]] | Hover previews (click in one to edit the note there), another note and a section of one shown inline, a picture, a footnote |
-| Databases | [[Databases]] and [[Books.base]] | Tables of notes by their properties: filter, group, sort, edit values |
-| Settings from the Jetty | Type `,live preview` in the Jetty (`,` finds settings alone) | Its row says **On**; Enter switches it and the Jetty stays open. The cog at the top opens Settings, and Esc comes back |
-| The Properties plank | The Jetty's **Properties** plank | Every property by kind, then its values, then the notes with each |
-| Find in a note | [[Formatting]] | **⌘F** (Ctrl+F) goes to the search field beside Back and Forward; Enter goes to the next match, Esc back to the note |
-| Tasks | [[Tasks]] | The Jetty's **Tasks** plank lists them overdue first; Space ticks one off |
-| Daily planner | The Jetty's **Daily** plank | Today's note, with its schedule and tasks; **Open daily planner** shows the day, week or month: drag a task onto the hours or to another day |
-| Flashcards | [[Flashcards]] | The Jetty's **Flashcards** plank has decks due; Space shows the answer |
-| Outlines | [[Biology outline]] | `~membrane` in the Jetty finds a point with its branch |
-| Recordings | [[Week 3 lecture]] | The recording plays in the note; a timestamp jumps to it; ⌥T adds one |
-| PDFs | [[Reading notes]], [[Links and embeds]] | A page link opens the reading at that page; ⌥Q quotes a selection; `![[…pdf]]` shows its pages in a note, and a click opens it there |
-| Templates | [[Templates/Book note|Templates]] | **New note from template…** fills in the date |
-| Encryption | [[Private journal]] | **Set up encryption**, then **Encrypt note**: only Ragstone can open it, with your passphrase; **Decrypt note** makes it an ordinary file again |
-| Panes | Any note | ⌘\\ splits right; drag a tab to another pane; *Toggle vertical tabs* puts them down the side |
-| Reading view | The book icon at the top of a note | The note as it reads, with the same embeds and databases |
-| Export | A note's menu | **Export to PDF** saves A4 pages beside the note |
-| Law and AGLC4 | [[About this section]] | Case briefs make flashcards; AGLC4 marks a citation's mistake |
-| Bluebook | [[Equal protection memo]] | US citations checked to the Bluebook; one mistake is marked |
-| The guide | [[Ragstone guide]] | How to use every part of Ragstone, offline |
+| Styles & palettes | [[Appearance and styles]] | Switch between **Focus** and **Air**, try **Azure** or dynamic **Accent Tint**, and test the retro block caret |
+| Writing & live preview | [[Formatting]] | Headings, highlights, comments, lists, code blocks and footnotes — marks appear only on the cursor's line |
+| Callouts | [[Formatting#Callouts]] | Four styled callout boxes with headings; move the cursor onto one to edit its Markdown |
+| Spelling | [[Formatting#Spelling]] | Two deliberate misspellings are underlined; right-click or press ⇧F10 for offline fixes |
+| Typing shortcuts | [[Typing shortcuts]] | `/` opens the insert menu and calculator (`/15% of 80`); `@fri` on a task sets its date |
+| Properties | [[Properties]] | All five property kinds, folded long tables (*Show 6 more*), clean key editing, and themed date pickers |
+| Tables | [[Tables]] | Tab across wider cells; hover the table's edges (or focus a cell on touch) for row and column handles |
+| Links, hover previews & embeds | [[Links and embeds]] | Hover previews (edit inline!), note & section embeds, pictures, recordings, PDFs and uniform `</>` buttons |
+| Databases & pagination | [[Databases]] and [[Books.base]] | Filter, group, sort, hover note names to preview, edit cells in place, and expand *Show more* rows |
+| Kanban boards | [[Assignments.base]] | Switch to **Board** and drag cards (or press ⌥← / ⌥→) across status columns |
+| Settings & keyboard focus | Type `,style` or `,palette` in the Jetty | Change settings straight from search, or open Settings and step through tabs with the arrow keys |
+| Properties plank | The Jetty's **Properties** plank | Browse every property by kind, drill into values, or create a new database grouped by a property |
+| Find in a note | [[Formatting]] | Press **⌘F** (Ctrl+F) for the header search field; Enter cycles matches, Esc returns to your place |
+| Tasks & Tasker | [[Tasks]] | Open the **Tasks** plank (overdue first; Space ticks off) or **Open Tasker** (⌥⌘K) for a list and board |
+| Daily planner | The Jetty's **Daily** plank | Full month calendar above today's schedule and tasks; **Open daily planner** for Day, Week and Month views |
+| Flashcards & focus timer | [[Flashcards]] | Open the **Flashcards** plank and review the *Ragstone tour* deck (Space reveals, 1–4 rate) |
+| Outline search | [[Biology outline]] | Type `~membrane` in the Jetty to match lines with their parent headings and nested points |
+| Audio recordings | [[Week 3 lecture]] | Play audio inline while writing; click timestamps to jump or press ⌥T to stamp the current time |
+| PDFs & page quotes | [[Reading notes]] and [[Links and embeds]] | Open a reading beside your notes at a printed page; select text and press ⌥Q to quote with its page link |
+| Templates | [[Templates/Book note|Templates]] | Run **New note from template…** to fill in `{{date}}`, `{{title}}` and `{{cursor}}` automatically |
+| Encryption | [[Private journal]] | Run **Set up encryption**, then **Encrypt note** — only Ragstone can open it with your passphrase |
+| Panes & tabs | Any note | **⌘\\** splits right, **⌥⌘L** toggles looseleaf pages, and **Toggle vertical tabs** moves tabs to the side |
+| Reading view & export | Book icon at top right | View notes cleanly with all embeds and databases, or export to PDF, Markdown or HTML |
+| Law: AGLC4 & Bluebook | [[About this section]] | Case briefs generate flashcards; AGLC4 and Bluebook check citations live and export to Word |
+| Offline guide | [[Ragstone guide]] | The complete Ragstone handbook, searchable and linked offline |
 
-## What is here
+## What is in this trove
 
-- **Biology › Cells**: topic notes ([[Cell structure]], [[Mitochondria]], [[Photosynthesis]]), a lecture with its recording, and a revision outline.
-- **History › Industrial Revolution**: [[Steam power]], [[The factory system]], and notes on a sample PDF reading.
-- **Law › Torts**: case briefs and an essay with AGLC4 citations, for Ragstone's legal tools. See [[About this section]].
-- **Law › United States**: a memorandum cited to the Bluebook, for US law.
-- **Daily**: daily notes for yesterday, today and tomorrow, with a schedule, tasks and notes.
-- **Reading list**: books with their authors, genres, ratings and status, gathered in [[Books.base]].
-- **Assignments**: due dates and weights as properties, gathered in [[Assignments.base]], with a kanban board by status.
+- **Ragstone tour**: focused hands-on notes for every feature, including [[Appearance and styles]], [[Databases]], [[Tables]], [[Properties]] and [[Links and embeds]].
+- **Biology › Cells**: study notes ([[Cell structure]], [[Mitochondria]], [[Photosynthesis]]), a timestamped [[Week 3 lecture|lecture recording]], and a nested [[Biology outline]].
+- **History › Industrial Revolution**: [[Steam power]], [[The factory system]], and [[Reading notes]] linked to a sample PDF reading.
+- **Law › Torts & United States**: case briefs, [[Cases.base]], an Australian [[Negligence essay]] (AGLC4) and a US [[Equal protection memo]] (Bluebook). Start at [[About this section]].
+- **Daily**: daily notes for yesterday, today and tomorrow, demonstrating the schedule, tasks and carry-over.
+- **Reading list**: six books with authors, genres, ratings and statuses gathered in [[Books.base]].
+- **Assignments**: due dates, weights and statuses tracked in [[Assignments.base]] as both a table and a kanban board.
 
-The recording and the reading are samples made for this trove: the recording is quiet, with a chime at each timestamp, and the reading is a short explanation written for it.
+The lecture recording and PDF reading are lightweight samples generated for this trove: the recording plays soft chimes at each linked timestamp, and the reading is a three-page summary written for the tour.

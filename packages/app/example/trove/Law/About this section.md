@@ -2,13 +2,17 @@
 tags: [law]
 ---
 
-Ragstone has tools for law students, and this section shows them: **case briefs** that make their own flashcards, a database of cases, and citations checked as you write, to **AGLC4** (Australia) and the **Bluebook** (United States). They are optional: both plugins are on in this trove, and off in a new one until you turn them on (Settings › Plugins). Here Bluebook is kept to the *United States* folder (Settings › Bluebook Citations › Active notes), so each checks only its own notes.
+Ragstone includes full offline legal writing tools for both **AGLC4** (Australia) and **The Bluebook** (United States): case briefs that generate flashcards automatically, a case database, live citation checking, and Word / HTML / PDF export with footnotes and bibliographies or Tables of Authorities.
 
-- [[Donoghue v Stevenson]]: a case brief. The Jetty's **Outline** lists its Facts, Issues, Held, Ratio and Obiter, and adds a missing one. Its headings become flashcards.
-- [[Caparo Industries v Dickman]]: a brief still being written.
-- [[Duty of care]]: a topic note with its cases embedded from [[Cases.base]].
-- [[Negligence essay]]: AGLC4 citations, with a mistake made on purpose for the checks to find.
-- **Create AGLC4 example essay** (in the Jetty) makes a whole essay, with its page preview and export to Word.
-- **Insert footnote** (⌥⌘F, or `/footnote`) opens the Jetty's **Cite** plank, which builds a citation from a form, puts it in as a footnote, copies it formatted for Word, and lists the source in *Authorities.md* at the top of the trove.
-- `/brief` and `/irac` insert a case brief or an IRAC answer.
-- [[Equal protection memo]]: Bluebook citations in the Bluepages style, with a mistake made on purpose. **Create Bluebook example paper** (in the Jetty) makes a whole paper, with a Table of Authorities and its US Letter page preview.
+When you create a new trove for law study, choose **Legal (AGLC4)** or **Legal (Bluebook)** to start with all planks visible, all built-in plugins plus your citation guide enabled, and a starter **Contract Law Assignment** open beside its live Word (`.docx`) page preview.
+
+In this example trove, both plugins are enabled together — with Bluebook scoped to the *United States* folder (**Settings › Bluebook Citations › Active notes**) so Australian and US notes never interfere with each other.
+
+- [[Donoghue v Stevenson]]: a completed case brief whose Facts, Issues, Held and Ratio headings automatically become flashcards.
+- [[Caparo Industries v Dickman]]: a brief still in progress, listed in the **To brief** view of [[Cases.base]] and due today in the Tasks plank.
+- [[Duty of care]]: a topic note with [[Cases.base#By court]] embedded inline.
+- [[Negligence essay]]: Australian AGLC4 footnotes with one intentional citation error for the live checker to flag (press **⌥⌘P** or click **Preview** in the status bar for the paginated A4 preview).
+- **Insert footnote** (⌥⌘F or `/footnote`): opens the Jetty's **Cite** plank to build citations from a form, insert them, copy them formatted for Word, and log them in *Authorities.md*.
+- **Create AGLC4 example essay**: generates a full five-page native title essay with deliberate citation exercises.
+- [[Equal protection memo]]: US Bluebook (Bluepages) memorandum with one deliberate error to inspect and auto-fix, plus **Create Bluebook example paper** for a full law review paper with a Table of Authorities and US Letter preview.
+- Type `/brief` or `/irac` in any note to insert a structured case brief or IRAC scaffold.

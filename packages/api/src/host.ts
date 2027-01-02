@@ -212,6 +212,8 @@ export interface HostBridge {
 		frameless?: boolean;
 		/** Colour the window buttons drawn over the top bar (Windows and Linux). */
 		setTitleBarColors?(color: string, symbol: string): Promise<void>;
+		/** Colour the native window background and status bar to match the active surface (iPhone, iPad). */
+		setThemeChrome?(bg: string, darkTop: boolean): void;
 		/** Restart Ragstone. */
 		relaunch?(): Promise<void>;
 		/**

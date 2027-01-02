@@ -103,8 +103,11 @@ function draw(wrap: HTMLElement, t: Table): void {
 	const table = document.createElement('table');
 	scroll.appendChild(table);
 	// Once drawn: whether the new table is cut off at either edge.
-	const drawn = scroll;
-	requestAnimationFrame(() => drawn.dispatchEvent(new Event('scroll')));
+	const el = scroll;
+	requestAnimationFrame(() => {
+		el.classList.toggle('has-more-right', el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+		el.classList.toggle('has-more-left', el.scrollLeft > 1);
+	});
 	const cell = (tag: 'th' | 'td', raw: string, row: number, col: number) => {
 		const el = document.createElement(tag);
 		el.contentEditable = 'plaintext-only';
@@ -571,7 +574,7 @@ class TableWidget extends WidgetType {
 
 		const EDGE = 14;
 		const updateHandlesAt = (e: MouseEvent) => {
-			if (dragging) return;
+			if (dragging || document.body.classList.contains('is-touch')) return;
 			const target = e.target instanceof Element ? e.target : null;
 			if (target?.closest('.cm-table-handle')) return;
 			const table = wrap.querySelector('table');
@@ -617,6 +620,11 @@ class TableWidget extends WidgetType {
 			if (!showRow) rowHandle.classList.remove('is-visible');
 		};
 
+		wrap.addEventListener('focusin', (e) => {
+			if (!document.body.classList.contains('is-touch')) return;
+			const el = cellOf(e);
+			if (el) positionFor(el);
+		});
 		wrap.addEventListener('mousemove', updateHandlesAt, { passive: true });
 		wrap.addEventListener('mouseover', (e) => {
 			if (e.clientX === 0 && e.clientY === 0) { const el = cellOf(e); if (el) positionFor(el); }
@@ -626,7 +634,15 @@ class TableWidget extends WidgetType {
 		wrap.addEventListener('focusout', (e) => {
 			if (!wrap.contains(e.relatedTarget as Node | null)) hideHandles();
 		});
-		wrap.querySelector('.cm-table-scroll')?.addEventListener('scroll', hideHandles, { passive: true });
+		wrap.querySelector('.cm-table-scroll')?.addEventListener('scroll', () => {
+			if (document.body.classList.contains('is-touch')) {
+				const active = document.activeElement instanceof HTMLElement && wrap.contains(document.activeElement)
+					? document.activeElement.closest<HTMLElement>('[data-row]')
+					: null;
+				if (active) { positionFor(active); return; }
+			}
+			hideHandles();
+		}, { passive: true });
 
 		const selectWhole = (axis: 'col' | 'row', i: number) => {
 			const t = tableOf(view, wrap);

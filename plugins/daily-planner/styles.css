@@ -73,7 +73,6 @@
 	border: var(--border-width) solid var(--control-line);
 	border-radius: var(--control-radius);
 	background: var(--rs-control);
-	box-shadow: var(--rs-shadow-raised);
 	font-size: var(--text-xs);
 	color: var(--rs-text-muted);
 	cursor: var(--cursor);
@@ -318,6 +317,13 @@
 	color: var(--rs-accent-text);
 }
 
+@container view-toolbar (max-width: 480px) {
+	.dp-pill,
+	.dp-toolbar .dp-toolbar-title {
+		display: none;
+	}
+}
+
 .dp-btn {
 	display: inline-flex;
 	align-items: center;
@@ -329,7 +335,6 @@
 	border: var(--border-width) solid var(--control-line);
 	border-radius: var(--control-radius);
 	background: var(--rs-control);
-	box-shadow: var(--rs-shadow-raised);
 	font: inherit;
 	font-size: var(--text-sm);
 	color: var(--rs-fg);
@@ -482,7 +487,6 @@
 	border: var(--border-width) solid var(--field-line);
 	border-radius: var(--control-radius);
 	background: var(--rs-field);
-	box-shadow: var(--rs-shadow-sunken);
 	font: inherit;
 	font-size: var(--text-sm);
 	color: var(--rs-fg);
@@ -1328,6 +1332,10 @@ body.is-touch .dp-week-note-btn {
 	.dp-week-col {
 		min-height: 0;
 	}
+	.dp-week-day-btn {
+		flex: 1;
+		min-width: 0;
+	}
 }
 
 /* Narrow Month view: collapse to clean dot cells instead of clipped 2-character previews. */
@@ -1354,11 +1362,22 @@ body.is-touch .dp-week-note-btn {
 	}
 }
 
+/* Compact single-pane phones have no beside pane; hiding this redundant action lets Open note fit cleanly. */
+.is-compact .dp-action-beside {
+	display: none;
+}
+
 .is-compact .dp-body {
 	padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
 }
 
-body.is-touch .dp-btn {
+body.is-touch .dp-body {
+	scrollbar-gutter: auto;
+}
+
+body.is-touch .dp-btn,
+body.is-touch .dp-view .dp-input {
+	height: max(var(--control-h), 36px);
 	min-height: 36px;
 }
 
@@ -1439,8 +1458,8 @@ body.is-touch .dp-mini-cal-day {
 
 .is-touch .dp-block-form {
 	position: sticky;
-	top: calc(-1 * var(--setting-pad));
+	top: 0;
 	z-index: 3;
-	padding: var(--space-2) 0;
+	padding: 0 0 var(--space-2);
 	background: var(--rs-bg);
 }

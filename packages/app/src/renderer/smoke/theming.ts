@@ -66,9 +66,8 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		const lum = (c: number[]) => { const [r, g, b] = c.map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!; };
 		const problems: string[] = [];
 		const was = app.config.darkPalette;
-		for (const [theme, chromeColoursDark, darkPalette] of [['light', 'theme', was], ['dark', 'light', was], ['dark', 'theme', 'reeds-night']] as const) for (const cls of ['modal', 'jetty']) {
+		for (const [theme, darkPalette] of [['light', was], ['dark', was], ['dark', 'reeds-night']] as const) for (const cls of ['modal', 'jetty']) {
 			await app.setConfig('theme', theme);
-			await app.setConfig('chromeColoursDark', chromeColoursDark);
 			await app.setConfig('darkPalette', darkPalette);
 			const host = document.body.createDiv({ cls });
 			const probe = host.createDiv();
@@ -77,26 +76,22 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 			const { backgroundColor: back, color: text } = getComputedStyle(probe);
 			const [bg, fg] = [rgb(back), rgb(text)];
 			host.remove();
-			if (bg.length !== 3 || fg.length !== 3) { problems.push(`${theme}, ${chromeColoursDark}, ${cls}: unread colours ${back} / ${text}`); continue; }
+			if (bg.length !== 3 || fg.length !== 3) { problems.push(`${theme}, ${darkPalette}, ${cls}: unread colours ${back} / ${text}`); continue; }
 			const [hi, lo] = [lum(bg), lum(fg)].sort((a, b) => b - a) as [number, number];
 			const ratio = (hi + 0.05) / (lo + 0.05);
-			if (ratio < 4.5) problems.push(`${theme}, ${chromeColoursDark}, ${cls}: text on a pointed-at control is ${ratio.toFixed(1)}:1 (${text} on ${back})`);
+			if (ratio < 4.5) problems.push(`${theme}, ${darkPalette}, ${cls}: text on a pointed-at control is ${ratio.toFixed(1)}:1 (${text} on ${back})`);
 		}
-		await app.setConfig('chromeColoursDark', 'theme');
 		await app.setConfig('darkPalette', was);
 		return problems.length ? problems.join('; ') : true;
 	});
-	await check('Jetty and popups: light in light mode and dark in dark mode, where they can be light too', async () => {
+	await check('Jetty and popups: light in light mode and dark in dark mode', async () => {
 		const surface = () => { const m = document.body.createDiv({ cls: 'modal' }); const bg = getComputedStyle(m).getPropertyValue('--rs-bg').trim(); m.remove(); return bg; };
 		const seen: string[] = [];
 		await app.setConfig('theme', 'light');
 		seen.push(surface());
 		await app.setConfig('theme', 'dark');
 		seen.push(surface());
-		await app.setConfig('chromeColoursDark', 'light');
-		seen.push(surface());
-		await app.setConfig('chromeColoursDark', 'theme');
-		return seen.join(' ') === '#fdfcfa #151817 #fdfcfa' || seen.join(' ');
+		return seen.join(' ') === '#fdfcfa #151817' || seen.join(' ');
 	});
 	await check('Style: Focus and Air change the shapes and keep the palette you chose; their own palettes change with them', async () => {
 		const problems: string[] = [];
@@ -220,35 +215,6 @@ export async function themingChecks(app: App, check: CheckFn): Promise<void> {
 		const off = [1, 2, 3, 4, 5, 6].map(h);
 		if (off.some((c) => c !== fg)) problems.push(`off: ${off.join(' ')} (text ${fg})`);
 		await app.setConfig('colouredHeadings', was ?? true);
-		return problems.length === 0 || problems.join('; ');
-	});
-	await check('Depth: raised gives buttons, fields and keys a shadow, flat takes it away, in the note and in popups', async () => {
-		const was = app.config.depth;
-		const problems: string[] = [];
-		const page = document.body.createDiv();
-		const popup = document.body.createDiv({ cls: 'modal' });
-		const parts = [page, popup].flatMap((at) => [at.createEl('button', { text: 'x' }), at.createEl('input', { type: 'text' }), at.createSpan({ cls: 'keycap', text: 'K' })]);
-		// Buttons and fields fade from one shadow to the next: measured without that.
-		for (const el of parts) el.style.transition = 'none';
-		const [chromeWas, themeWas] = [app.config.chromeColoursDark, app.config.theme];
-		await app.setConfig('theme', 'dark');
-		for (const chrome of ['theme', 'light'] as const) {
-			await app.setConfig('chromeColoursDark', chrome);
-			for (const depth of ['raised', 'flat'] as const) {
-				await app.setConfig('depth', depth);
-				for (const el of parts) {
-					const shadow = getComputedStyle(el).boxShadow;
-					if ((shadow === 'none') !== (depth === 'flat')) problems.push(`${depth}, ${chrome}: ${el.parentElement === popup ? 'popup' : 'page'} ${el.tagName.toLowerCase()} has ${shadow}`);
-				}
-				if (getComputedStyle(popup).getPropertyValue('--rs-shadow').trim() === '') problems.push(`${depth}, ${chrome}: popups have no shadow of their own`);
-				if ([page, popup].some((at) => /^(none)?$/.test(getComputedStyle(at).getPropertyValue('--rs-shadow-card').trim()))) problems.push(`${depth}, ${chrome}: boxes have no shadow`);
-			}
-		}
-		page.remove();
-		popup.remove();
-		await app.setConfig('chromeColoursDark', chromeWas);
-		await app.setConfig('theme', themeWas);
-		await app.setConfig('depth', was ?? 'flat');
 		return problems.length === 0 || problems.join('; ');
 	});
 	await check('density changes spacing', async () => {

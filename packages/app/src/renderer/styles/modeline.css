@@ -1,6 +1,6 @@
 /* ---------------------------------------------------------------- modeline (status bar) */
 body { --status-bar-effective: var(--status-h); }
-body.is-touch { --status-bar-effective: max(var(--status-h), 36px); }
+body.is-touch { --status-bar-effective: max(var(--status-h), 40px); }
 .status-bar {
 	display: flex;
 	align-items: center;
@@ -14,12 +14,20 @@ body.is-touch { --status-bar-effective: max(var(--status-h), 36px); }
 	background: var(--rs-chrome);
 	border-top: var(--border-width) solid var(--chrome-line);
 }
-/* A narrow window: the status bar scrolls within itself rather than making the page wider. */
-.is-compact .status-bar { overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); }
+/* A narrow window: the status bar scrolls within itself rather than making the page wider.
+   Sticky chrome fades (not mask-image, which would fade the bar's own dark background to reveal the light page). */
+.is-compact .status-bar { position: relative; overflow-x: auto; scrollbar-width: none; }
+.is-compact .status-bar::before, .is-compact .status-bar::after {
+	content: ''; position: sticky; z-index: 2; flex: 0 0 var(--space-6); align-self: stretch;
+	pointer-events: none; opacity: 0; transition: opacity 160ms ease-out;
+}
+.is-compact .status-bar::before { order: -1; left: calc(-1 * var(--space-3)); margin-right: calc(-1 * var(--space-6)); background: linear-gradient(to right, var(--rs-chrome), transparent); }
+.is-compact .status-bar::after { order: 2; right: calc(-1 * var(--space-3)); margin-left: calc(-1 * var(--space-6)); background: linear-gradient(to left, var(--rs-chrome), transparent); }
+.is-compact .status-bar.mod-hidden-start::before, .is-compact .status-bar.mod-hidden-end::after { opacity: 1; }
 .is-compact .status-bar::-webkit-scrollbar { display: none; }
 .is-compact .status-bar > * { flex-shrink: 0; }
-.is-touch .status-bar { min-height: 36px; }
-.is-touch .status-bar-item.mod-clickable { min-height: 36px; padding: 0 var(--space-3); }
+.is-touch .status-bar { min-height: 40px; }
+.is-touch .status-bar-item.mod-clickable { min-height: 40px; padding: 0 var(--space-3); }
 .status-bar-badge {
 	align-self: center;
 	padding: 0 var(--space-2);
@@ -38,9 +46,13 @@ body.is-touch { --status-bar-effective: max(var(--status-h), 36px); }
    right, always: its width changes while you type, and there it moves nothing else. */
 .status-bar-item.mod-word-count { order: 1; margin-left: auto; }
 .status-bar-item.mod-settings { padding: 0 var(--space-1); }
-.status-bar-item.mod-settings:hover { color: var(--text-normal); background: var(--rs-chrome-hover); }
+.status-bar-item.mod-settings:active { color: var(--text-normal); background: var(--rs-chrome-hover); }
 .status-bar-item.mod-clickable { cursor: var(--cursor); }
-.status-bar-item.mod-clickable:hover { background: var(--rs-chrome-hover); color: var(--text-normal); }
+.status-bar-item.mod-clickable:active { background: var(--rs-chrome-hover); color: var(--text-normal); }
+@media (hover: hover) {
+	.status-bar-item.mod-settings:hover,
+	.status-bar-item.mod-clickable:hover { background: var(--rs-chrome-hover); color: var(--text-normal); }
+}
 /* A block, so no line of text around it lifts it above the words beside it. */
 .status-bar-item .svg-icon { display: block; width: var(--icon-sm); height: var(--icon-sm); }
 .status-bar-item.mod-word-count.is-warn { color: var(--rs-orange-text, var(--rs-orange)); }
@@ -66,8 +78,11 @@ body:not(.is-compact) .new-tab > .view-header { display: none; }
 .new-tab-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .new-tab-item > .keycap { margin-left: auto; }
 .is-compact .new-tab-item > .keycap { display: none; }
-.new-tab-item:hover { background: var(--rs-hover); }
-.new-tab-item:hover > .keycap { color: var(--text-normal); border-color: var(--rs-border-strong); }
+.new-tab-item:active { background: var(--rs-hover); }
+@media (hover: hover) {
+	.new-tab-item:hover { background: var(--rs-hover); }
+	.new-tab-item:hover > .keycap { color: var(--text-normal); border-color: var(--rs-border-strong); }
+}
 .empty-state-container { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-6); text-align: center; }
 .empty-state-title { margin: 0 0 var(--space-2); font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--text-muted); }
 .empty-state-text { margin: 0; max-width: 36em; font-size: var(--text-md); line-height: 1.5; color: var(--text-muted); }

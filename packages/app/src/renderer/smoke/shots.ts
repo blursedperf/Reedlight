@@ -188,12 +188,6 @@ export async function runShots(app: App): Promise<void> {
 	jetty.open({ query: 'mabo' });
 	await shot('57-jetty-light');
 	jetty.close(true);
-	// Settings › Appearance › Depth: raised.
-	await app.setConfig('depth', 'raised');
-	jetty.open({ query: 'mabo' });
-	await shot('60-raised');
-	jetty.close(true);
-	await app.setConfig('depth', 'flat');
 	// Settings › Appearance › Style: Air, in its own colours, light and dark.
 	for (const [mode, key] of [['light', 'lightPalette'], ['dark', 'darkPalette']] as const) {
 		await app.setConfig('style', 'air');
@@ -210,14 +204,6 @@ export async function runShots(app: App): Promise<void> {
 		await app.setConfig(key, `focus-${mode}`);
 	}
 	await app.setConfig('style', 'focus');
-	await app.setConfig('theme', 'light');
-	// Jetty and popups in dark mode: light.
-	await app.setConfig('theme', 'dark');
-	await app.setConfig('chromeColoursDark', 'light');
-	jetty.open({ query: 'mabo' });
-	await shot('57-jetty-light-in-dark');
-	jetty.close(true);
-	await app.setConfig('chromeColoursDark', 'theme');
 	await app.setConfig('theme', 'light');
 	jetty.open({ query: '>split' });
 	await shot('24-jetty-commands');
@@ -441,6 +427,7 @@ export async function runShots(app: App): Promise<void> {
 			await shot('45-export-pdf');
 			pdfLeaf.detach();
 			await app.vault.delete(app.vault.getFileByPath('Properties and links.pdf')!);
+			for (const n of document.querySelectorAll('.notice')) n.remove(); // clear the export toast so later shots are deterministic
 		}
 		leaf.detach();
 		await app.vault.delete(note);
@@ -712,6 +699,57 @@ async function runPhoneShots(app: App): Promise<void> {
 	await app.setConfig('theme', 'dark');
 	await shot('13-phone-air-jetty-dark');
 	jetty.close(true);
+	// Air Settings in light and dark, plus an Air Light note.
+	app.setting.openTabById('appearance');
+	await shot('14-phone-air-dark-settings');
+	await app.setConfig('theme', 'light');
+	app.setting.openTabById('appearance');
+	await shot('15-phone-air-settings');
+	app.setting.close();
+	const essay = app.vault.getFileByPath('AGLC4 example essay.md');
+	if (essay) await workspace.getLeaf(false).openFile(essay);
+	await sleep(250);
+	(document.activeElement as HTMLElement | null)?.blur();
+	await shot('16-phone-air-note');
+	// Focus Dark note with Properties and a Markdown table (with touch handles visible on focused cell).
+	await app.setConfig('style', 'focus');
+	await app.setConfig('lightPalette', 'focus-light');
+	await app.setConfig('darkPalette', 'focus-dark');
+	await app.setConfig('theme', 'dark');
+	const propNote = await app.vault.create('Phone table.md', [
+		'---', 'course: Torts', 'topics: [duty, breach]', 'due: 2026-12-01', 'reviewed: false', '---', '',
+		'# Case summary', '',
+		'| Case | Year | Principle |',
+		'| --- | --- | --- |',
+		'| Donoghue v Stevenson | 1932 | Neighbour principle |',
+		'| Wagon Mound (No 1) | 1961 | Remoteness of damage |',
+		'',
+	].join('\n'));
+	await workspace.getLeaf(false).openFile(propNote);
+	await until(() => !!document.querySelector('.cm-table-widget tbody td'), 3000);
+	const cell = document.querySelector<HTMLElement>('.cm-table-widget tbody td');
+	cell?.focus();
+	await sleep(250);
+	await shot('17-phone-dark-note-table');
+	(document.activeElement as HTMLElement | null)?.blur();
+	// Daily Planner on phone (fixed date so the reference stays deterministic).
+	await app.setConfig('theme', 'light');
+	await app.plugins.enablePlugin('daily-planner');
+	if (!app.vault.getAbstractFileByPath('Daily')) await app.vault.createFolder('Daily');
+	await app.vault.create('Daily/2026-03-11.md', '---\ndate: 2026-03-11\n---\n\n## Schedule\n- [x] 09:00–10:30 Torts tutorial: breach\n- [ ] 15:00–16:30 Write the essay introduction\n\n## Tasks\n- [ ] Review the flashcards due today\n- [ ] Email the tutor\n');
+	await sleep(200);
+	await workspace.getLeaf(false).setViewState({ type: 'daily-planner-view', state: { date: '2026-03-11', mode: 'day' }, active: true });
+	await until(() => !!document.querySelector('.dp-body'), 4000);
+	const planner = workspace.getLeavesOfType('daily-planner-view')[0];
+	if (planner) {
+		const pv = planner.view as unknown as { setDate(d: string, redraw?: boolean): void; setMode(m: string): void };
+		pv.setDate('2026-03-11', false);
+		pv.setMode('day');
+	}
+	document.querySelectorAll('.notice').forEach((n) => n.detach());
+	(document.activeElement as HTMLElement | null)?.blur();
+	await sleep(300);
+	await shot('18-phone-daily-planner');
 	app.host.app.smokeReport?.({ ok: true, checks: [], notices: [] });
 }
 

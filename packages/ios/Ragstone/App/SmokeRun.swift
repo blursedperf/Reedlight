@@ -19,6 +19,8 @@ final class SmokeRun {
 	let formFactor: String
 	/** A screenshot run: the page takes the iPhone's screenshots (runShots) and they are written here. */
 	var shotsFolder: URL?
+	/** When false, boots the normal app on the throwaway trove without auto-running smoke checks (for native UIKit inspection tests). */
+	var runChecks = true
 
 	/** Console errors and uncaught errors from the page. */
 	private(set) var consoleErrors: [String] = []

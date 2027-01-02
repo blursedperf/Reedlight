@@ -70,13 +70,21 @@ export function registerCompact(app: App): void {
 	workspace.on('layout-change', addButtons);
 	workspace.on('active-leaf-change', addButtons);
 
-	// Swipe in from the left edge: back to what this pane showed before.
+	// Swipe in from the left edge: back to what this pane showed before (unless inside a horizontally scrolled area).
 	let start: { x: number; y: number } | null = null;
 	let done = false;
 	const root = workspace.containerEl;
+	const scrolledRight = (target: EventTarget | null): boolean => {
+		let el = target instanceof Element ? target : null;
+		while (el && el !== root) {
+			if (el.scrollLeft > 1 && el.scrollWidth > el.clientWidth + 1) return true;
+			el = el.parentElement;
+		}
+		return false;
+	};
 	root.addEventListener('touchstart', (e) => {
 		const t = e.touches[0];
-		start = isCompact() && e.touches.length === 1 && t && t.clientX <= EDGE ? { x: t.clientX, y: t.clientY } : null;
+		start = isCompact() && e.touches.length === 1 && t && t.clientX <= EDGE && !scrolledRight(e.target) ? { x: t.clientX, y: t.clientY } : null;
 		done = false;
 	}, { passive: true });
 	root.addEventListener('touchmove', (e) => {
@@ -92,6 +100,32 @@ export function registerCompact(app: App): void {
 	root.addEventListener('touchend', () => { start = null; }, { passive: true });
 
 	dockAtTheBottom(app);
+	watchScrollFade(app.statusBarEl);
+}
+
+/** Mark horizontal overflow on a compact chrome strip so sticky chrome-coloured fades appear only when clipped. */
+function watchScrollFade(el: HTMLElement | null): void {
+	if (!el) return;
+	let queued = false;
+	const sync = () => {
+		queued = false;
+		const over = el.scrollWidth - el.clientWidth > 1;
+		const hideStart = over && el.scrollLeft > 1;
+		const hideEnd = over && el.scrollLeft < el.scrollWidth - el.clientWidth - 1;
+		if (el.classList.contains('mod-hidden-start') !== hideStart) el.classList.toggle('mod-hidden-start', hideStart);
+		if (el.classList.contains('mod-hidden-end') !== hideEnd) el.classList.toggle('mod-hidden-end', hideEnd);
+	};
+	const schedule = () => {
+		if (queued) return;
+		queued = true;
+		requestAnimationFrame(sync);
+	};
+	el.addEventListener('scroll', schedule, { passive: true });
+	if (typeof ResizeObserver !== 'undefined') new ResizeObserver(schedule).observe(el);
+	// Observe child/text changes only (never attributes: toggling mod-hidden-* would re-trigger the observer).
+	new MutationObserver(schedule).observe(el, { childList: true, subtree: true, characterData: true });
+	window.addEventListener('resize', schedule);
+	sync();
 }
 
 /** How far a swipe down on the Jetty's top closes it (CSS pixels). */
@@ -128,21 +162,26 @@ function dockAtTheBottom(app: App): void {
 	new MutationObserver(grab).observe(container, { childList: true });
 
 	// A swipe down on the grab bar or the search row closes it.
-	let from: number | null = null;
+	let from: { x: number; y: number } | null = null;
 	document.addEventListener('touchstart', (e) => {
+		const ui = (app as unknown as { jettyUI?: { isOpen: boolean } }).jettyUI;
 		const t = e.touches[0];
 		const onTop = e.target instanceof Element && !!e.target.closest('.jetty .compact-jetty-grab, .jetty .jetty-head');
-		from = isCompact() && onTop && t ? t.clientY : null;
+		from = isCompact() && ui?.isOpen && e.touches.length === 1 && onTop && t ? { x: t.clientX, y: t.clientY } : null;
 	}, { passive: true });
 	document.addEventListener('touchmove', (e) => {
 		const t = e.touches[0];
-		if (from === null || !t) return;
-		if (t.clientY - from >= SHEET_SWIPE) {
+		if (!from || !t) return;
+		const dy = t.clientY - from.y;
+		const dx = Math.abs(t.clientX - from.x);
+		if (dx > SHEET_SWIPE) { from = null; return; }
+		if (dy >= SHEET_SWIPE && dy > dx * 1.5) {
 			from = null;
 			(app as unknown as { jettyUI?: { close(hide?: boolean): void } }).jettyUI?.close(true);
 		}
 	}, { passive: true });
 	document.addEventListener('touchend', () => { from = null; }, { passive: true });
+	document.addEventListener('touchcancel', () => { from = null; }, { passive: true });
 }
 
 /** Every open tab, in every pane: go to one, close one, or open a new one. */

@@ -129,11 +129,9 @@ body.theme-dark {
 	--rs-text-muted: #d2d5cd; --rs-text-faint: #b2b6ad; --rs-hairline: #454846; --rs-border-subtle: #646664;
 	--rs-chrome: #252c29; --rs-line: #646664;
 	--rs-border-strong: #b2b6ad; --rs-comment: #b2b6ad; --rs-on-accent: #0b1018; --rs-highlight-bg: #665a22;
-	/* Depth, by what it is for (docs/design/crisp.md): popups, things that float, then controls, fields and cards. */
+	/* Depth, by what it is for (docs/design/crisp.md): popups, things that float, and cards. */
 	--rs-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.75), 0 3px 8px -1px rgba(0, 0, 0, 0.5);
 	--rs-shadow-sm: 0 4px 10px -2px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.45);
-	--rs-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09);
-	--rs-shadow-sunken: inset 0 1px 3px rgba(0, 0, 0, 0.5);
 	--rs-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.5), 0 4px 10px -4px rgba(0, 0, 0, 0.45);
 	--rs-scrim: rgba(4, 10, 14, 0.52);
 	--rs-stack-shadow: -2px 0 6px -1px rgba(0, 0, 0, 0.4);
@@ -160,8 +158,6 @@ body.theme-light {
 	--rs-border-strong: #4b4f48; --rs-comment: #4b4f48; --rs-on-accent: #ffffff; --rs-highlight-bg: #f6dd86;
 	--rs-shadow: 0 14px 34px -8px rgba(11, 19, 25, 0.32), 0 3px 8px -1px rgba(11, 19, 25, 0.16);
 	--rs-shadow-sm: 0 4px 10px -2px rgba(11, 19, 25, 0.18), 0 1px 2px rgba(11, 19, 25, 0.12);
-	--rs-shadow-raised: 0 1px 2px rgba(11, 19, 25, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.75);
-	--rs-shadow-sunken: inset 0 1px 2px rgba(11, 19, 25, 0.13);
 	--rs-shadow-card: 0 1px 2px rgba(11, 19, 25, 0.1), 0 4px 10px -4px rgba(11, 19, 25, 0.16);
 	--rs-scrim: rgba(11, 25, 29, 0.22);
 	--rs-stack-shadow: -2px 0 6px -1px rgba(11, 19, 25, 0.12);
@@ -170,11 +166,11 @@ body.theme-light {
 }
 
 /* --------------------------------------------- shared variables, derived from the palette */
-/* Also worked out again on the Jetty and popups where their colours are not the page's (light in dark mode, or a
-   palette's own, Reeds Night's timber: themes/manager.ts sets own-chrome): a variable derived on body keeps the page's value inside. */
+/* Also worked out again on the Jetty and popups where their colours are not the page's (a palette's own, such as
+   Reeds Night's timber: themes/manager.ts sets own-chrome): a variable derived on body keeps the page's value inside. */
 /* And on the bars, and the shown tab on them, when the palette gives those their own colours (themes/manager.ts). */
-body.has-bars :is(.jetty-handle, .workspace-tab-header-container, .workspace-leaf-spine, .status-bar, .compact-jetty-button, .workspace-tab-header.is-active),
-body.has-surface-bars :is(.jetty-head, .jetty-tabs, .jetty-pinned-head, .jetty-sidebar-rail, .settings-titlebar, .mod-settings > .modal-close-button, .vertical-tab-sidebar, .jetty-tabs:not(.is-searching) > .jetty-tab.is-active, .jetty-pinned-tab.is-active),
+body.has-bars :is(.jetty-handle, .workspace-tab-header-container, .workspace-leaf-spine, .status-bar, .compact-jetty-button, .keyboard-toolbar, .workspace-tab-header.is-active),
+body.has-surface-bars :is(.compact-jetty-grab, .jetty-head, .jetty-tabs, .jetty-pinned-head, .jetty-sidebar-rail, .settings-titlebar, .mod-settings > .modal-close-button, .vertical-tab-sidebar, .jetty-tabs:not(.is-searching) > .jetty-tab.is-active, .jetty-pinned-tab.is-active),
 body.theme-dark, body.theme-light,
 body.own-chrome :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip) {
 	--background-primary: var(--rs-bg);
@@ -248,8 +244,8 @@ body.own-chrome :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, 
 /* Accent and red tints, by what they are for. Plugins use these, never rgba(var(--rs-accent-rgb), …) of their own
    (scripts/css-lint.mjs). Worked out again on each surface with colours of its own (the Jetty, dialogs, popups):
    a tint mixed on body would keep the page's accent there. */
-body.has-bars :is(.jetty-handle, .workspace-tab-header-container, .workspace-leaf-spine, .status-bar, .compact-jetty-button, .workspace-tab-header.is-active),
-body.has-surface-bars :is(.jetty-head, .jetty-tabs, .jetty-pinned-head, .jetty-sidebar-rail, .settings-titlebar, .mod-settings > .modal-close-button, .vertical-tab-sidebar, .jetty-tabs:not(.is-searching) > .jetty-tab.is-active, .jetty-pinned-tab.is-active),
+body.has-bars :is(.jetty-handle, .workspace-tab-header-container, .workspace-leaf-spine, .status-bar, .compact-jetty-button, .keyboard-toolbar, .workspace-tab-header.is-active),
+body.has-surface-bars :is(.compact-jetty-grab, .jetty-head, .jetty-tabs, .jetty-pinned-head, .jetty-sidebar-rail, .settings-titlebar, .mod-settings > .modal-close-button, .vertical-tab-sidebar, .jetty-tabs:not(.is-searching) > .jetty-tab.is-active, .jetty-pinned-tab.is-active),
 body.theme-dark, body.theme-light,
 .jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip, .ragstone-player:fullscreen .ragstone-player-bar {
 	--rs-accent-wash: rgba(var(--rs-accent-rgb), 0.12);        /* a chosen chip, a time block, the current day */

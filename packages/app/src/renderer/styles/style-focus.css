@@ -47,7 +47,7 @@
 	--marker-strength: 100%; /* full-strength keyboard focus ring in Focus */
 }
 /* Its colours, worked out again on every surface that can have its own (themes/manager.ts), or they would keep the page's there. */
-:where(body.style-focus, body.style-focus :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip, .jetty-handle, .workspace-tab-header-container, .workspace-leaf-spine, .status-bar, .compact-jetty-button, .workspace-tab-header.is-active, .jetty-head, .jetty-tabs, .jetty-pinned-head, .jetty-sidebar-rail, .settings-titlebar, .mod-settings > .modal-close-button, .vertical-tab-sidebar, .jetty-tabs:not(.is-searching) > .jetty-tab.is-active, .jetty-pinned-tab.is-active)) {
+:where(body.style-focus, body.style-focus :is(.jetty, .jetty-sidebar-rail, .jetty-pinned-sidebar, .modal, .menu, .suggestion-container, .notice, .hover-popover, .cm-tooltip, .jetty-hint, .shortcuts-tooltip, .tooltip, .jetty-handle, .workspace-tab-header-container, .workspace-leaf-spine, .status-bar, .compact-jetty-button, .keyboard-toolbar, .workspace-tab-header.is-active, .compact-jetty-grab, .jetty-head, .jetty-tabs, .jetty-pinned-head, .jetty-sidebar-rail, .settings-titlebar, .mod-settings > .modal-close-button, .vertical-tab-sidebar, .jetty-tabs:not(.is-searching) > .jetty-tab.is-active, .jetty-pinned-tab.is-active)) {
 	--control-line-hover: var(--rs-border-strong);
 	--row-keyboard-fill: var(--interactive-accent); /* the keyboard's row in a list (keyboard.css), and what is in it */
 	--row-keyboard-ring: none; /* solid fill alone in Focus; window-away falls back to the 2px ring */
@@ -70,7 +70,7 @@
 	--warning-keyboard-wash: var(--marker-wash);
 	--segment-fill: var(--rs-accent-wash); /* the chosen part of a segmented switch */
 	--segment-line: var(--rs-accent-line);
-	--segment-shadow: var(--rs-shadow-raised);
+	--segment-shadow: none;
 	--find-fill: transparent; /* the search field in a note's header */
 	--find-line: var(--rs-hairline);
 	--find-line-hover: var(--rs-line);
@@ -81,23 +81,21 @@
 	--tooltip-line: var(--rs-line);
 	--tooltip-key: var(--rs-text-muted); /* a key in a tooltip */
 	--tooltip-key-line: var(--rs-line);
-	--tooltip-key-foot: var(--key-foot, inset 0 -1px 0 var(--rs-line));
 	--switch-off-bg: var(--rs-control); /* an off switch's track */
 	--switch-off-line: var(--rs-border-strong);
 	--switch-off-hover: var(--rs-control-hover);
 	--switch-off-knob: var(--rs-text-muted); /* crisp ink knob inside the outlined track */
 	--nav-active-fill: color-mix(in srgb, var(--rs-accent) 14%, transparent); /* the active Settings page */
 	--nav-active-shadow: inset 2px 0 0 var(--rs-accent);
+	--compact-nav-active-shadow: inset 0 0 0 var(--border-width) var(--rs-accent-line); /* horizontal Settings pill on compact screens */
 	--nav-active-color: var(--rs-fg);
 	--select-fill: var(--rs-control); /* drop-down triggers */
 	--select-hover: var(--rs-control-hover);
 	--select-line: var(--control-line);
-	--select-shadow: var(--rs-shadow-raised);
 	--plank-tab-fill: var(--rs-bg-alt); /* active plank tab flows into the Jetty body */
 	--jetty-input-fill: transparent; /* the Jetty search field */
 	--jetty-input-line: transparent;
 	--jetty-input-line-hover: transparent;
-	--jetty-input-shadow: none;
 	--jetty-input-active-border: transparent;
 	--jetty-input-active-foot: inset 0 calc(-1 * var(--border-width)) 0 var(--marker-ring);
 	--searching-tab-mark: inset 0 -2px 0 rgba(var(--rs-accent-rgb), 0.5);

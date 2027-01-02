@@ -4,9 +4,11 @@
 .markdown-source-view .cm-editor { flex: 1; min-height: 0; height: 100%; font-family: var(--font-text); font-size: var(--font-text-size); color: var(--text-normal); background: var(--rs-bg); }
 /* The scrollbar's room is kept even before the note is long enough to scroll, so the text never moves sideways when
    it gets there (Ragstone's scrollbars take space, unlike the system's overlay ones). */
-.markdown-source-view .cm-scroller { font-family: inherit; line-height: var(--line-height-normal); padding: var(--space-4) 0 40vh; overflow: auto; scrollbar-gutter: stable; }
-.markdown-source-view .cm-content { padding: 0 var(--space-6); caret-color: var(--rs-accent); user-select: text; }
-.is-readable-line-width .markdown-source-view .cm-content { max-width: calc(var(--file-line-width) + 2 * var(--space-6)); margin: 0 auto; width: 100%; }
+.markdown-source-view .cm-scroller { font-family: inherit; line-height: var(--line-height-normal); padding: var(--space-4) 0 40vh; overflow-x: hidden; overflow-y: auto; scrollbar-gutter: stable; }
+.is-touch .markdown-source-view .cm-scroller { scrollbar-gutter: auto; }
+.markdown-source-view .cm-content { min-width: 0; max-width: 100%; padding: 0 var(--space-6); caret-color: var(--rs-accent); user-select: text; }
+.is-compact .markdown-source-view .cm-content { width: 100%; padding: 0 var(--space-4); }
+.is-readable-line-width .markdown-source-view .cm-content { max-width: min(100%, calc(var(--file-line-width) + 2 * var(--space-6))); margin: 0 auto; width: 100%; }
 .markdown-source-view .cm-line { padding: 0; }
 /* Default caret: crisp 2px vertical bar; optional retro block rectangle covers the character or sits at end-of-line. */
 .cm-editor .cm-cursor { border-left: 2px solid var(--marker-ring); }

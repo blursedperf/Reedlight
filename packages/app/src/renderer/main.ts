@@ -134,6 +134,65 @@ function frameless(host: ReturnType<typeof getHost>, app?: App): void {
 	if (app) app.customCss.on('css-change', color);
 }
 
+/** Parse a computed CSS rgb()/rgba() or #rrggbb colour into RGB channels. */
+function parseCssRgb(value: string): [number, number, number] | null {
+	const m = /^rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)(?:\s*,\s*(\d+(?:\.\d+)?))?\s*\)$/.exec(value.trim());
+	if (m) {
+		if (m[4] !== undefined && Number(m[4]) === 0) return null;
+		return [Math.round(Number(m[1])), Math.round(Number(m[2])), Math.round(Number(m[3]))];
+	}
+	const h = /^#([0-9a-f]{6})$/i.exec(value.trim());
+	return h ? [parseInt(h[1]!.slice(0, 2), 16), parseInt(h[1]!.slice(2, 4), 16), parseInt(h[1]!.slice(4, 6), 16)] : null;
+}
+
+const toHex = ([r, g, b]: [number, number, number]): string =>
+	`#${[r, g, b].map((n) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0')).join('')}`;
+
+/** Keep the iOS window background and status bar text matched to the surface sitting under the top safe area. */
+function watchThemeChrome(host: ReturnType<typeof getHost>, app?: App): void {
+	const send = host.app.setThemeChrome;
+	if (!send) return;
+	let last = '';
+	let queued = false;
+	const sync = () => {
+		queued = false;
+		const body = document.body;
+		const compact = body.classList.contains('is-compact');
+		const pageEl = document.querySelector<HTMLElement>('.app-container') ?? document.querySelector<HTMLElement>('.welcome') ?? body;
+		let topEl: HTMLElement = pageEl;
+		if (compact) {
+			const settingsBar = document.querySelector<HTMLElement>('.modal.mod-settings .settings-titlebar');
+			const jettyGrab = document.querySelector<HTMLElement>('.jetty:not([hidden]) .compact-jetty-grab');
+			if (settingsBar) topEl = settingsBar;
+			else if (jettyGrab) topEl = jettyGrab;
+		} else {
+			const handle = document.querySelector<HTMLElement>('.jetty-handle');
+			if (handle && handle.offsetParent !== null) topEl = handle;
+		}
+		const pageRgb = parseCssRgb(getComputedStyle(pageEl).backgroundColor) ?? parseCssRgb(getComputedStyle(body).backgroundColor) ?? [0xfd, 0xfc, 0xfa];
+		const topRgb = parseCssRgb(getComputedStyle(topEl).backgroundColor) ?? pageRgb;
+		const bg = toHex(pageRgb);
+		// Dark top surface -> light (white) status bar text; light top surface -> dark (black) status bar text.
+		const darkTop = (0.299 * topRgb[0] + 0.587 * topRgb[1] + 0.114 * topRgb[2]) / 255 < 0.52;
+		const key = `${bg}|${darkTop ? 1 : 0}`;
+		if (key === last) return;
+		last = key;
+		send(bg, darkTop);
+	};
+	const schedule = () => {
+		if (queued) return;
+		queued = true;
+		requestAnimationFrame(sync);
+	};
+	sync();
+	if (!app) return;
+	app.customCss.on('css-change', schedule);
+	window.addEventListener('resize', schedule);
+	new MutationObserver(schedule).observe(document.body, { childList: true });
+	const jettyEl = document.querySelector<HTMLElement>('.jetty');
+	if (jettyEl) new MutationObserver(schedule).observe(jettyEl, { attributes: true, attributeFilter: ['hidden'] });
+}
+
 async function start() {
 	const host = getHost();
 	// iPhone and iPad: the device flags come from the host, before anything reads them.
@@ -144,6 +203,7 @@ async function start() {
 	frameless(host);
 	if (!host.vault) {
 		await welcome();
+		watchThemeChrome(host);
 		return;
 	}
 	document.title = `${host.vault.name} - Ragstone`;
@@ -152,6 +212,7 @@ async function start() {
 	const core = registerCore(app);
 	await app.start();
 	frameless(host, app);
+	watchThemeChrome(host, app);
 	core.reveal();
 	if (host.app.isShots || host.app.isBench || host.app.isSmoke) {
 		const { runBench, runShots, runSmoke } = await import('./smoke');

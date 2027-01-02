@@ -14,12 +14,12 @@ Point at a row to see a tooltip with more about it.
 | Keys | |
 |---|---|
 | **⌘J** (Ctrl+P on Windows, Super+J on Linux) | Open or close the Jetty |
-| **⌘1** (Alt+1 on Windows) | Go straight to the search box, from a note, a plank or its tab |
+| **⌘1** (Alt+1 on Windows) | Go straight to the search box (and return to the first plank, Trove, from any other plank) |
 | **⇧⌘J** (Ctrl+Shift+P on Windows, Super+Shift+J on Linux) | Switch between **peek** (over the note, closes when you are done) and **pinned** (stays open above the note) |
 | **⌥⌘↓ / ⌥⌘↑** | Make it taller or shorter (or drag its lower edge) |
 | **Esc** | Go back one step: from actions to results, then clear the search, then close |
 
-The Jetty opens on the plank you used last. In the Legal layout, if the cursor is on a citation or footnote, it can open on
+The Jetty opens on the plank you used last. When AGLC4 or Bluebook citations are active, if the cursor is on a citation or footnote, it can open on
 Authorities or Cite instead. It remembers its height, width and whether it was pinned.
 
 When the Jetty is pinned, **Esc** moves you back to your note and leaves the Jetty open. Press **⌘J** to go to it again.
@@ -114,7 +114,7 @@ The tabs down the left are planks. New **Generic** troves show **Trove**, **Dail
 **Outline** and **Layout**. Use **Arrange planks** to show others.
 
 Press **⌘2** to **⌘9** (**Alt+2** to **Alt+9** on Windows) anywhere in the app to open the Jetty at that plank: the number is its place in the
-row. **⌘1** is the search box, and **↓** from there is the first plank, Trove. The keyboard is then on the plank's tab, so the arrows go on from there. With the Jetty open, you can also press **↓** when the search box is empty (**←** and **→** when the plank tabs are along the top). Inside a plank, **↑ ↓** move
+row. **⌘1** returns to the first plank (Trove) and places the cursor in the search box, and **↓** from there enters Trove. The keyboard is then on the plank's tab, so the arrows go on from there. With the Jetty open, you can also press **↓** when the search box is empty (**←** and **→** when the plank tabs are along the top). Inside a plank, **↑ ↓** move
 and **Enter** opens or runs the row.
 
 | Plank | What it shows |

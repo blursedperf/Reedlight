@@ -50,14 +50,13 @@ button {
 	background: var(--rs-control);
 	border: var(--border-width) solid var(--control-line);
 	border-radius: var(--control-radius);
-	/* Raised a little, and set in while pressed. A button drawn flat (a row, a heading) says box-shadow: none. */
-	box-shadow: var(--button-depth, var(--rs-shadow-raised));
 	white-space: nowrap;
 	cursor: var(--cursor);
 }
-button:active:not(:disabled) { --button-depth: var(--rs-shadow-sunken); }
-button:disabled { --button-depth: none; }
-button:is(:hover, :active) { background: var(--rs-control-hover); border-color: var(--control-line-hover); }
+button:active { background: var(--rs-control-hover); border-color: var(--control-line-hover); }
+@media (hover: hover) {
+	button:hover { background: var(--rs-control-hover); border-color: var(--control-line-hover); }
+}
 /* Pressed, by the mouse or with Space: a step darker than pointed at, whatever its own hover is drawn with. */
 :where(button:not(:disabled), select, .clickable-icon, .workspace-tab-header, .workspace-tab-header-new-tab, .workspace-leaf-spine, .view-header-crumb, .jetty-tab, .jetty-pinned-tab, .jetty-item, .jetty-option, .menu-item, .suggestion-item, .new-tab-item, .open-tabs-item, .status-bar-item, .vertical-tab-nav-item, .aglc-hist-row, .database-heading, .dp-mini-cal-day, .dp-month-cell, .dp-week-day-btn):active {
 	--rs-hover: color-mix(in srgb, var(--rs-fg) 15%, transparent);
@@ -70,11 +69,17 @@ button:disabled { opacity: 0.5; cursor: default; }
 button.mod-cta {
 	background: var(--interactive-accent); color: var(--text-on-accent); border-color: transparent; font-weight: var(--font-semibold);
 }
-button.mod-cta:is(:hover, :active) { background: var(--interactive-accent-hover); border-color: transparent; }
+button.mod-cta:active { background: var(--interactive-accent-hover); border-color: transparent; }
+@media (hover: hover) {
+	button.mod-cta:hover { background: var(--interactive-accent-hover); border-color: transparent; }
+}
 button.mod-warning {
 	background: var(--warning-fill); color: var(--warning-text); border-color: var(--warning-line); font-weight: var(--font-semibold);
 }
-button.mod-warning:is(:hover, :active) { background: var(--warning-fill-hover); border-color: var(--warning-line); }
+button.mod-warning:active { background: var(--warning-fill-hover); border-color: var(--warning-line); }
+@media (hover: hover) {
+	button.mod-warning:hover { background: var(--warning-fill-hover); border-color: var(--warning-line); }
+}
 button.mod-icon { padding: 0 var(--space-2); }
 
 /* A key, the same wherever it is shown: the Jetty, menus, tooltips, buttons, suggestion lists, Settings › Hotkeys
@@ -86,8 +91,6 @@ button.mod-icon { padding: 0 var(--space-2); }
 	letter-spacing: 0.04em; font-variant-numeric: tabular-nums; white-space: nowrap;
 	color: var(--text-muted); background: transparent;
 	border: var(--border-width) solid var(--rs-line); border-radius: var(--radius-s);
-	/* A thicker foot, as a real key has. */
-	box-shadow: var(--key-foot, inset 0 -1px 0 var(--rs-line));
 }
 /* On a row pointed at: in the text's own colour. */
 .menu-item:hover .keycap {
@@ -120,8 +123,6 @@ input[type="text"], input[type="search"], input[type="number"], input[type="pass
 	border-radius: var(--control-radius);
 }
 :where(input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="date"], input[type="time"], input:not([type]), textarea):hover:not(:disabled) { border-color: var(--control-line-hover); }
-/* Set in a little: somewhere to type. (:where, so a field drawn flat only has to say box-shadow: none.) */
-:where(input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="date"], input[type="time"], input:not([type]), textarea) { box-shadow: var(--rs-shadow-sunken); }
 textarea { height: auto; padding: var(--space-2); resize: vertical; min-height: 60px; font-family: var(--font-monospace); line-height: 1.5; }
 /* Radio buttons and date/time pickers in the accent colour (the system's blue otherwise), whatever the palette. */
 input:is([type="radio"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]) { accent-color: var(--rs-accent); }
@@ -134,6 +135,7 @@ input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"], 
 /* Checkboxes drawn here, from the accent: the system's own takes the accent only once ticked, and flashes its own
    blue while being pressed or unticked. Sizes set elsewhere (13px in tables, larger for touch) still apply. */
 :where(input[type="checkbox"]) { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; }
+:where(body.is-touch input[type="checkbox"]) { width: 18px; height: 18px; }
 input[type="checkbox"] {
 	appearance: none; -webkit-appearance: none;
 	flex-shrink: 0;
@@ -162,7 +164,7 @@ select {
 	background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%;
 	background-size: 5px 5px;
 	background-repeat: no-repeat;
-	background-color: var(--select-fill); border-color: var(--select-line); border-radius: var(--control-radius); box-shadow: var(--select-shadow);
+	background-color: var(--select-fill); border-color: var(--select-line); border-radius: var(--control-radius);
 }
 select:hover:not(:disabled) { --select-arrow: var(--text-normal); background-color: var(--select-hover); border-color: var(--control-line-hover); }
 select[aria-expanded="true"]:not(:disabled) {
@@ -170,7 +172,6 @@ select[aria-expanded="true"]:not(:disabled) {
 	background-color: color-mix(in srgb, var(--rs-accent) 10%, var(--select-fill));
 	border-color: var(--rs-accent-text);
 }
-select:disabled { box-shadow: none; }
 select option, select optgroup { background: var(--rs-base1); color: var(--text-normal); }
 /* Number boxes: narrow, no spin buttons, the unit after them ("15 minutes"). */
 input[type="number"] { width: 5em; text-align: right; -moz-appearance: textfield; }
@@ -199,7 +200,10 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 	cursor: var(--cursor);
 }
 .clickable-icon .svg-icon { width: var(--icon-md); height: var(--icon-md); }
-.clickable-icon:is(:hover, :active) { background: var(--rs-chrome-hover); color: var(--text-normal); }
+.clickable-icon:active { background: var(--rs-chrome-hover); color: var(--text-normal); }
+@media (hover: hover) {
+	.clickable-icon:hover { background: var(--rs-chrome-hover); color: var(--text-normal); }
+}
 .clickable-icon.is-active { color: var(--rs-accent-text); background: var(--rs-accent-wash); box-shadow: inset 0 0 0 var(--border-width) var(--rs-accent-line); }
 .clickable-icon.is-disabled { opacity: 0.4; pointer-events: none; }
 /* Controls ease between colours on hover, as tabs do. What the keyboard moves to is marked at once

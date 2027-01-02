@@ -374,6 +374,7 @@ export class Menu extends Component {
 	private _hideCallbacks: (() => unknown)[] = [];
 	private _attachTimer: number | null = null;
 	private _previousFocus: Element | null = null;
+	private _scrim: HTMLElement | null = null;
 	private _outside = (e: MouseEvent) => {
 		if (!this.dom.isConnected) { this.hide(); return; }
 		if (!this.dom.contains(e.target as Node)) this.hide();
@@ -471,6 +472,17 @@ export class Menu extends Component {
 		const sheet = body.contains('is-compact') && body.contains('is-touch');
 		this.dom.toggleClass('mod-sheet', sheet);
 		this._previousFocus = document.activeElement;
+		this._scrim?.remove();
+		this._scrim = null;
+		if (sheet) {
+			document.querySelectorAll('.menu-scrim').forEach((s) => s.remove());
+			const scrim = createDiv({ cls: 'menu-scrim', attr: { 'aria-hidden': 'true' } });
+			const close = (e: Event) => { e.preventDefault(); e.stopPropagation(); this.hide(); };
+			scrim.addEventListener('pointerdown', close);
+			scrim.addEventListener('click', close);
+			document.body.appendChild(scrim);
+			this._scrim = scrim;
+		}
 		document.body.appendChild(this.dom);
 		if (!sheet) {
 			const r = this.dom.getBoundingClientRect();
@@ -497,6 +509,8 @@ export class Menu extends Component {
 		}
 		document.removeEventListener('mousedown', this._outside, true);
 		window.removeEventListener('keydown', this._keys, true);
+		this._scrim?.remove();
+		this._scrim = null;
 		if (this.dom.parentNode) {
 			// The keyboard was in the menu: back to what had it before (the button that opened the menu), however
 			// the menu closes. A chosen item's action runs after this, so it can still put the keyboard elsewhere.

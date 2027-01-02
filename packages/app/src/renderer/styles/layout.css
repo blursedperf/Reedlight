@@ -1,7 +1,8 @@
 /* --------------------------------------------------------------------------- layout */
-/* iPhone and iPad (viewport-fit=cover): clear of the home indicator and rounded corners; 0 on desktop. */
-.app-container { display: flex; flex-direction: column; height: 100vh; padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); box-sizing: border-box; }
-.is-compact .app-container { padding-bottom: 0; }
+/* iPhone and iPad (viewport-fit=cover): clear of the status bar, home indicator and rounded corners; 0 on desktop. */
+.app-container { display: flex; flex-direction: column; height: 100%; padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); box-sizing: border-box; background: var(--rs-bg); }
+.is-compact .app-container { padding-top: env(safe-area-inset-top, 0px); padding-bottom: 0; }
+body:not(.is-compact) .app-container:not(.has-jetty) { padding-top: env(safe-area-inset-top, 0px); }
 .workspace { position: relative; flex: 1; display: flex; min-height: 0; }
 
 .workspace-split { display: flex; min-width: 0; min-height: 0; }
@@ -248,6 +249,7 @@ input.note-find-input {
 	.view-header-nav:has(> .note-find:is(:focus-within, .has-query)) ~ .view-header-title { display: none; }
 }
 .is-touch .note-find { height: 36px; }
+.is-touch .note-find-button { width: 28px; height: 28px; }
 .mod-root .view-actions { grid-column: 3; justify-self: end; }
 .workspace-leaf.mod-active .view-header-title,
 .workspace-tabs.mod-active:not(.mod-stacked) .view-header-title { color: var(--text-muted); font-weight: var(--font-medium); }
@@ -307,7 +309,6 @@ input.note-find-input {
 .segments {
 	display: inline-flex; align-items: stretch; gap: 2px; height: var(--toolbar-h, var(--control-h)); padding: 2px;
 	background: var(--rs-control); border: var(--border-width) solid var(--control-line); border-radius: var(--control-radius);
-	box-shadow: var(--rs-shadow-sunken);
 }
 .segments > .segment, .view-toolbar .segments > .segment {
 	height: auto; gap: var(--space-1); padding: 0 var(--space-2); font-size: var(--text-sm); color: var(--text-muted);
@@ -322,7 +323,7 @@ input.note-find-input {
 .segment-icon { display: flex; }
 .segment-icon .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .view-action { width: calc(var(--subheader-band) - 4px); height: calc(var(--subheader-band) - 4px); }
-.is-touch .view-header { min-height: 40px; height: auto; }
+.is-touch .view-header { min-height: 42px; height: auto; }
 .is-touch .view-action { min-width: 36px; min-height: 36px; }
 .is-compact .mod-root .view-header { display: flex; }
 .is-compact .mod-root .view-header-title { text-align: left; }

@@ -12,24 +12,22 @@ reviewed: {{example-date:-1}}
 reading: "[[Reading notes]]"
 ---
 
-Above are this note's **properties**. It is a long table, so it starts with the first three: **Show 6 more** under them shows the rest, and the **Properties** heading folds them all. The note remembers how you leave it (Settings › Editor changes all of this). There is one of each kind:
+Above are this note's **properties**. Long property tables start folded to the first three rows — click **Show 6 more** to reveal the rest, or click the **Properties** heading to fold the entire card. Each note remembers how you left it (customise folding rules in **Settings › Editor**).
+
+Every property kind is shown above:
 
 | Property | Kind | Try |
 |---|---|---|
-| `tags` | List | Type a tag and Enter for a new chip; Backspace removes the last |
-| `subject`, `reading` | Text | A value can be a link: click `reading` to open it |
-| `week`, `weight` | Number | Letters are refused |
-| `started`, `submitted` | Checkbox | A click ticks it |
-| `due`, `reviewed` | Date | A date picker; the date is shown in your format |
+| `tags` | List | Type a tag and press Enter for a chip; Backspace removes the last |
+| `subject`, `reading` | Text | Values can hold links: click `reading` to open [[Reading notes]] |
+| `week`, `weight` | Number | Rejects non-numeric input |
+| `started`, `submitted` | Checkbox | Click or press Space to toggle |
+| `due`, `reviewed` | Date | Themed date picker formatted in your chosen style |
 
-- The icon before a name is its kind: click it to choose another. The choice holds for that name in every note, and is kept in `.ragstone/types.json`.
-- **⌘;** or **+ Add property** (under the table) adds one, and so does `/property` in the text. A name no note uses yet asks its kind, with a guess from its name.
-- **↑ ↓** move through the properties and **← →** between a name and its value. Above the first is the Properties heading: **Enter** there folds them. **Enter** edits, **Enter** again saves and lets you move on; **Esc** puts it back.
-- **Delete** or **Backspace** on a property you've moved to removes it; **⌘Z** (Ctrl+Z) brings it back.
-- **←** from a name reaches its kind's icon: **Enter** opens the menu to choose another kind.
-- After adding a property, **Enter** in its value moves to **+ Add property**: **Enter** again adds another, **↓** goes on to the text.
-- Names and values from other notes are suggested as you type: try `subject`, whose values include History.
-- **Edit as YAML** (the button beside them) shows them as they are written in the file.
-- From the keyboard: ↑ on the first line of the note reaches the properties, and Esc returns to the text.
+- **Change a property's kind**: click the icon before its name (or press **←** then **Enter** from the keyboard). The chosen kind applies across the whole trove and is saved in `.ragstone/types.json`.
+- **Add a property**: press **⌘;**, click **+ Add property** under the table, or type `/property` in the note. New names automatically suggest a sensible kind.
+- **Keyboard navigation**: **↑** from the first line of the note enters the properties card with a cell-conforming focus ring. Use **↑ ↓ ← →** across names, values and kind icons; **Enter** edits without cluttering underlines, **Enter** saves, **Esc** cancels, **Delete**/**Backspace** removes, and **⌘Z** undoes.
+- **Suggestions**: typing a name or value suggests existing properties and values from across your trove (try `subject`, which suggests *History* and *Law*).
+- **Edit as YAML**: click **</>** beside the Properties heading to edit the raw frontmatter block directly.
 
-The [[Databases]] note shows properties gathered from many notes into tables.
+See [[Databases]] to explore properties gathered from many notes into tables and kanban boards.

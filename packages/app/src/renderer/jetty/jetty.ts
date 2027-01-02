@@ -341,9 +341,10 @@ export class Jetty {
 		// to that (dismissing here first made the click open it again).
 		if (active && this.handleEl.contains(active)) return;
 		// Focus can drop to the page when the Jetty redraws the row that had it (clicking a plank tab or a
-		// plank row redraws them). That is not leaving: keep the keyboard in the Jetty.
+		// plank row redraws them). That is not leaving: keep the keyboard in the Jetty (not on touch screens,
+		// where focusing the input would pop up the keyboard over the planks).
 		if (!inside && this.opened && (!active || active === document.body) && !topModal() && !document.querySelector('.menu')) {
-			focusZone(this, 'input');
+			if (!document.body.classList.contains('is-touch') || document.body.classList.contains('keys-lead')) focusZone(this, 'input');
 			return;
 		}
 		this.app.jettyOpen = inside;

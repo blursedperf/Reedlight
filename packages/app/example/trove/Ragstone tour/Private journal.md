@@ -2,8 +2,15 @@
 tags: [tour]
 ---
 
-Try encrypting this note: run **Set up encryption** from the Jetty to choose a passphrase, then **Encrypt note** (also in this note's actions). Only Ragstone can open it then, and other apps see scrambled text. Ragstone locks too: the note's text leaves search and the Jetty, and its flashcards and tasks leave their planks, until you enter your passphrase to unlock. Unlocking does not decrypt the file: **Decrypt note** does.
+Try Ragstone's local **AES-256-GCM** encryption on this note:
 
-- [ ] A task that disappears from the Tasks plank while Ragstone is locked 📅 {{example-date:+4}}
+1. Open the Jetty (**⌘J**) and run **Set up encryption** to choose a passphrase and save your recovery key.
+2. Run **Encrypt note** (or press **→** on this note in the Jetty → *Encrypt note*).
 
-A card that leaves the Flashcards plank while Ragstone is locked :: and comes back when you unlock it
+Ragstone encrypts the file (and any attachments used only by it) on disk and **locks** straight away: other apps see only scrambled text, and this note's contents, tasks and flashcards vanish from search and planks until you **unlock** with your passphrase (**⌘L** or the padlock in the Jetty or status bar).
+
+Remember the distinction: **locking** and **unlocking** controls whether Ragstone can open encrypted files during your session; **Encrypt** and **Decrypt** changes the files on disk.
+
+- [ ] A private task that disappears from the Tasks plank while Ragstone is locked 📅 {{example-date:+4}}
+
+A private card that leaves the Flashcards plank while Ragstone is locked :: and returns as soon as you unlock Ragstone
