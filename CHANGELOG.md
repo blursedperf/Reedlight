@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.5.0
+
+- **Smooth, reliable iPhone & iPad experience.** Opening a note on touch devices keeps the software keyboard down and the Jetty button visible until you tap into text, eliminating scroll jitter, viewport jumping, and disappearing chrome. The compact Jetty now opens full screen so it stays steady when the keyboard appears.
+- **Native horizontal scrolling on embedded databases.** Wide `![[….base]]` embeds and ```` ```base ```` blocks now scroll smoothly sideways across all columns on iPhone and iPad in both Live Preview and Reading View, with touch-friendly table handles, generous touch targets, and no stray hover highlights on touch screens.
+- **Streamlined Appearance settings.** Removed the redundant *Jetty and popups in dark mode* and *Depth (Flat / Raised)* options and their underlying code; the Jetty and popups now follow the chosen palette cleanly across both Focus and Air styles.
+- **Refreshed website and offline guide.** Updated every page of the website (and the in-app offline guide built from it) to reflect Focus & Air styles, all 23 palettes including *Azure* and dynamic *Accent Tint*, the retro block caret, embedded database *Show more* pagination and hover previews, **Legal (AGLC4)** and **Legal (Bluebook)** starter troves, and the iPhone TestFlight app.
+- **Redone example trove (v11).** Overhauled *Start here*, all tour notes, the new *Appearance and styles* tour note, and *Databases* (with a live multi-row inline database demonstrating *Show more* pagination and hover previews), alongside updated *Welcome* starter notes.
+
 ## v4.0.0
 
 - **Two new legal trove options: Legal (AGLC4) and Legal (Bluebook).** Creating a new trove now offers **Legal (AGLC4)** and **Legal (Bluebook)** (replacing the old minimal Legal option). Each starts with all Jetty planks visible, all built-in plugins plus its citation plugin active, and a jurisdiction-appropriate example **Contract Law Assignment** open beside its live Word (`.docx`) page preview pane.
