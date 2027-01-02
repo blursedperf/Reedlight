@@ -7,7 +7,8 @@
  * Bytes cross the bridge as base64. Large media never does: the page loads it from ragstone://app/vault/.
  */
 import type { HostBridge, HostConflict, HostFs, HostFsEvent, HostPluginInfo, HostStat } from '@ragstone/api';
-import { genericPlanks, genericPluginsFile, parsePlanksConfig, safeFolders } from '../../app/src/renderer/jetty/planks-model';
+import { genericPlanks, isTroveLayout, layoutPluginsFile, parsePlanksConfig, safeFolders } from '../../app/src/renderer/jetty/planks-model';
+import { extraStarterNotesForLayout, layoutWorkspaceFile } from '../../app/src/renderer/starter-notes';
 import { todayIso, welcomeLayoutFile, welcomeNote } from '../../app/src/renderer/welcome-note';
 
 /** Ask the native shell: resolves with its answer, rejects with its error. */
@@ -162,14 +163,19 @@ export function createHost(native: Native, info: HostInfo, events: NativeEvents)
 			// understands) and the folders to make. A new trove also gets the welcome note, written by native when it has no notes,
 			// and opens at it; a new Generic trove starts with Tasks and Daily Planner turned on.
 			chooseVault: (create, layout) => {
-				const welcome = create ? welcomeNote(todayIso()) : null;
-				const opening = create ? welcomeLayoutFile() : null;
+				const today = todayIso();
+				const welcome = create ? welcomeNote(today) : null;
 				if (create && layout && typeof layout === 'object') {
-					return call('app:chooseVault', true, 'template', JSON.stringify(parsePlanksConfig(layout.planks), null, '\t'), safeFolders(layout.folders), welcome, null, opening);
+					return call('app:chooseVault', true, 'template', JSON.stringify(parsePlanksConfig(layout.planks), null, '\t'), safeFolders(layout.folders), welcome, null, welcomeLayoutFile());
 				}
-				const l = typeof layout === 'string' ? layout : 'generic';
-				const plugins = create && l === 'generic' ? genericPluginsFile() : null;
-				return call('app:chooseVault', !!create, l, l === 'generic' ? JSON.stringify(genericPlanks(), null, '\t') : null, [], welcome, plugins, opening);
+				const l = isTroveLayout(layout) ? layout : 'generic';
+				const opening = create ? layoutWorkspaceFile(l) : null;
+				const plugins = create ? layoutPluginsFile(l) : null;
+				const extraNotes = create ? extraStarterNotesForLayout(l, today) : [];
+				const planks = l === 'generic' ? JSON.stringify(genericPlanks(), null, '\t') : null;
+				return extraNotes.length
+					? call('app:chooseVault', !!create, l, planks, [], welcome, plugins, opening, extraNotes)
+					: call('app:chooseVault', !!create, l, planks, [], welcome, plugins, opening);
 			},
 			openVault: (path) => call('app:openVault', path),
 			showItemInFolder: (path) => call('app:showItemInFolder', path),

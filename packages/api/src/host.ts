@@ -132,8 +132,8 @@ export interface HostRefreshResult {
 	failed: number;
 }
 
-/** How a new trove's Jetty starts (see HostBridge.app.chooseVault). */
-export type NewTroveLayout = 'legal' | 'generic' | { planks: string; folders?: string[] };
+/** How a new trove's Jetty and starting plugins begin (see HostBridge.app.chooseVault). */
+export type NewTroveLayout = 'generic' | 'legal-aglc4' | 'legal-bluebook' | { planks: string; folders?: string[] };
 
 export interface HostBridge {
 	platform: string;
@@ -176,9 +176,12 @@ export interface HostBridge {
 		/** Copy the example trove into Documents (once) and open it; resolves to its folder. */
 		openExample?(): Promise<string>;
 		/**
-		 * Ask for a folder and open it as a trove (as openVault does). Creating one, `layout` is how its Jetty
-		 * starts: 'legal' (the planks as they come), 'generic' (Trove, Daily, Tasks, Flashcards, Properties, Outline, Layout), or a saved
-		 * template: `planks`, the text of its `.ragstone/planks.json`, and `folders` to make (trove paths).
+		 * Ask for a folder and open it as a trove (as openVault does). Creating one, `layout` is how its Jetty and
+		 * starting plugins begin: 'generic' (all planks and all built-in plugins except AGLC4 and Bluebook),
+		 * 'legal-aglc4' (all planks, all built-in plugins and AGLC4, with an Australian contract law assignment and
+		 * Word preview), 'legal-bluebook' (all planks, all built-in plugins and Bluebook, with a US contract law
+		 * assignment and Word preview), or a saved template: `planks`, the text of its `.ragstone/planks.json`,
+		 * and `folders` to make (trove paths).
 		 */
 		chooseVault(create?: boolean, layout?: NewTroveLayout): Promise<boolean>;
 		/**

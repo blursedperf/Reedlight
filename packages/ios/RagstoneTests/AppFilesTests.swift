@@ -420,6 +420,27 @@ final class ChannelsTests: XCTestCase {
 		// Settings that are not JSON are refused.
 		c.answerLater("app:chooseVault", [true, "generic", #"{}"#, [String](), NSNull(), "{not json", NSNull()]) { result = $0 }
 		XCTAssertThrowsError(try result?.get())
+
+		// Legal (AGLC4) / Legal (Bluebook): extra starter notes are written alongside Welcome.md and only safe filenames are kept.
+		let legal = root.appendingPathComponent("Picked/LegalAglc4")
+		try FileManager.default.createDirectory(at: legal, withIntermediateDirectories: true)
+		c.chooseFolder = { done in done(legal) }
+		let extra: [[String: Any]] = [
+			["name": "Contract Law Assignment.md", "content": "# Assignment\n"],
+			["name": "../escape.md", "content": "bad"],
+			["name": ".hidden.md", "content": "bad"],
+			["name": "script.js", "content": "bad"],
+		]
+		c.answerLater("app:chooseVault", [true, "legal-aglc4", NSNull(), [String](), "# Welcome\n", plugins, workspace, extra]) { result = $0 }
+		XCTAssertEqual(try result?.get() as? Bool, true)
+		XCTAssertEqual(try String(contentsOf: legal.appendingPathComponent("Welcome.md"), encoding: .utf8), "# Welcome\n")
+		XCTAssertEqual(try String(contentsOf: legal.appendingPathComponent("Contract Law Assignment.md"), encoding: .utf8), "# Assignment\n")
+		XCTAssertEqual(try String(contentsOf: legal.appendingPathComponent(".ragstone/plugins.json"), encoding: .utf8), plugins)
+		XCTAssertEqual(try String(contentsOf: legal.appendingPathComponent(".ragstone/workspace.json"), encoding: .utf8), workspace)
+		XCTAssertFalse(FileManager.default.fileExists(atPath: legal.appendingPathComponent(".ragstone/planks.json").path))
+		XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("Picked/escape.md").path))
+		XCTAssertFalse(FileManager.default.fileExists(atPath: legal.appendingPathComponent(".hidden.md").path))
+		XCTAssertFalse(FileManager.default.fileExists(atPath: legal.appendingPathComponent("script.js").path))
 	}
 
 	func testChoosingAFolderOpensItAndANewGenericOneGetsItsPlanks() throws {
@@ -491,7 +512,7 @@ final class ChannelsTests: XCTestCase {
 		let c = channels()
 		c.chooseFolder = { done in done(folder) }
 		var result: Result<Any, Error>?
-		c.answerLater("app:chooseVault", [false, "legal", NSNull()]) { result = $0 }
+		c.answerLater("app:chooseVault", [false, "legal-aglc4", NSNull()]) { result = $0 }
 		var shared: (url: URL, text: String)?
 		c.shareFile = { url, closed in
 			shared = (url, (try? String(contentsOf: url, encoding: .utf8)) ?? "")

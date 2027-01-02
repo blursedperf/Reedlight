@@ -57,6 +57,7 @@ export class BluebookPreviewView extends ItemView {
 
 		if (typeof ResizeObserver !== 'undefined') {
 			this.ro = new ResizeObserver(() => {
+				if (!this.lastLayout && this.stageEl.clientWidth > 0) { void this.refresh(); return; }
 				if (this.fitWidth && this.lastLayout) { this.computeFitZoom(); this.redraw(); }
 			});
 			this.ro.observe(this.stageEl);
@@ -72,9 +73,11 @@ export class BluebookPreviewView extends ItemView {
 	}
 
 	private syncActiveFile(): void {
+		const prev = this.activeFile;
 		const md = this.app.workspace.getActiveViewOfType(MarkdownView);
 		if (md?.file) this.activeFile = md.file;
 		else if (!this.activeFile) this.activeFile = this.app.workspace.getActiveFile();
+		if (this.activeFile !== prev) (this.leaf as unknown as { updateHeader?: () => void }).updateHeader?.();
 	}
 
 	private computeFitZoom(): void {
@@ -100,6 +103,7 @@ export class BluebookPreviewView extends ItemView {
 			this.metaEl.setText('Open a note to preview');
 			return;
 		}
+		if (this.stageEl.clientWidth <= 0) return;
 		const seq = ++this.renderSeq;
 		const mdView = this.app.workspace.getLeavesOfType('markdown')
 			.map((l) => l.view)

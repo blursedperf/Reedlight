@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { isConflict } from '@ragstone/api';
 import { createHost, fromBase64, hostError, NativeEvents, nativeFs, toBase64, type HostInfo } from '../src/host';
-import { genericPlanks, genericPluginsFile, parsePlanksConfig } from '../../app/src/renderer/jetty/planks-model';
+import { genericPlanks, genericPluginsFile, layoutPluginsFile, parsePlanksConfig } from '../../app/src/renderer/jetty/planks-model';
+import { extraStarterNotesForLayout, layoutWorkspaceFile } from '../../app/src/renderer/starter-notes';
 import { todayIso, welcomeLayoutFile, welcomeNote } from '../../app/src/renderer/welcome-note';
 
 const info: HostInfo = { platform: 'ios', appVersion: '0.20.0', formFactor: 'tablet', vault: { path: 'iCloud Drive/Law', name: 'Law' } };
@@ -125,15 +126,19 @@ describe('createHost', () => {
 		await host.app.forgetVault!('iCloud Drive/Old');
 		expect(await host.app.openExample!()).toBe('On My iPad/Ragstone/Ragstone example');
 		// A new trove also sends the welcome note, for native to write when the folder has no notes.
-		const welcome = welcomeNote(todayIso());
+		const today = todayIso();
+		const welcome = welcomeNote(today);
 		await host.app.chooseVault(false);
-		await host.app.chooseVault(true, 'legal');
+		await host.app.chooseVault(true, 'legal-aglc4');
+		await host.app.chooseVault(true, 'legal-bluebook');
 		await host.app.chooseVault(true, 'generic');
 		const planks = { planks: [{ id: 'week', title: 'My week', elements: [{ type: 'files', folder: 'Torts' }] }], order: [], hidden: ['core:cite'], junk: 1 };
 		await host.app.chooseVault(true, { planks: JSON.stringify(planks), folders: ['Torts', '../up', '.ragstone'] });
 		expect(calls.slice(1)).toEqual([
 			['app:openVault', ['iCloud Drive/Law']], ['app:forgetVault', ['iCloud Drive/Old']], ['app:openExample', []],
-			['app:chooseVault', [false, 'generic', JSON.stringify(genericPlanks(), null, '\t'), [], null, null, null]], ['app:chooseVault', [true, 'legal', null, [], welcome, null, welcomeLayoutFile()]],
+			['app:chooseVault', [false, 'generic', JSON.stringify(genericPlanks(), null, '\t'), [], null, null, null]],
+			['app:chooseVault', [true, 'legal-aglc4', null, [], welcome, layoutPluginsFile('legal-aglc4'), layoutWorkspaceFile('legal-aglc4'), extraStarterNotesForLayout('legal-aglc4', today)]],
+			['app:chooseVault', [true, 'legal-bluebook', null, [], welcome, layoutPluginsFile('legal-bluebook'), layoutWorkspaceFile('legal-bluebook'), extraStarterNotesForLayout('legal-bluebook', today)]],
 			['app:chooseVault', [true, 'generic', JSON.stringify(genericPlanks(), null, '\t'), [], welcome, genericPluginsFile(), welcomeLayoutFile()]],
 			// A template: its planks read again (only what Ragstone understands), and only safe folders.
 			['app:chooseVault', [true, 'template', JSON.stringify(parsePlanksConfig(JSON.stringify(planks)), null, '\t'), ['Torts'], welcome, null, welcomeLayoutFile()]],

@@ -108,7 +108,9 @@ export async function troveChecks(app: App, check: CheckFn): Promise<void> {
 			createTrove(app);
 			const text = () => document.querySelector('.jetty')?.textContent ?? '';
 			if (!(await until(() => app.jettyOpen && text().includes('smoke TEMPLATE'), 3000))) problems.push(`not listed: ${text().slice(0, 200)}`);
-			for (const w of ['Legal', 'Generic', 'Remove a template…']) if (!text().includes(w)) problems.push(`missing ${w}`);
+			const optTitles = [...document.querySelectorAll<HTMLElement>('.jetty-option .jetty-result-title')].map((o) => o.textContent?.trim() ?? '');
+			for (const w of ['Generic', 'Legal (AGLC4)', 'Legal (Bluebook)', 'Remove a template…']) if (!text().includes(w)) problems.push(`missing ${w}`);
+			if (optTitles.includes('Legal')) problems.push('old minimal Legal layout still listed');
 			// What a template holds is its tooltip.
 			const tips = [...document.querySelectorAll<HTMLElement>('.jetty-option')].map((o) => o.title).join(' | ');
 			if (!tips.includes('Your planks: Semester · 1 hidden · makes 1 folder')) problems.push(`template tooltip: ${tips}`);

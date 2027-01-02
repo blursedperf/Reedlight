@@ -152,10 +152,11 @@ export async function switcherItems(app: App): Promise<SearchResult[]> {
 	return items;
 }
 
-/** The two layouts a new trove can start with, in words. */
+/** The built-in layouts a new trove can start with, in words. */
 export const LAYOUTS = [
-	{ id: 'generic' as const, title: 'Generic', icon: 'folder-tree', detail: 'Trove, Daily, Tasks, Flashcards, Properties, Outline and Layout (default); other planks can be shown later' },
-	{ id: 'legal' as const, title: 'Legal', icon: 'scale', detail: 'Trove, Authorities, Outline, Cite and Layout: for law notes and legal citations' },
+	{ id: 'generic' as const, title: 'Generic', icon: 'folder-tree', detail: 'All planks and all built-in plugins except AGLC4 and Bluebook active (default)' },
+	{ id: 'legal-aglc4' as const, title: 'Legal (AGLC4)', icon: 'scale', detail: 'All planks, built-in plugins and AGLC4 Citations active, with an Australian contract law assignment and Word preview' },
+	{ id: 'legal-bluebook' as const, title: 'Legal (Bluebook)', icon: 'scale', detail: 'All planks, built-in plugins and Bluebook Citations active, with a US contract law assignment and Word preview' },
 ];
 
 // -------------------------------------------------------------------------------------------------
@@ -238,7 +239,7 @@ export function createTrove(app: App): void {
 		}
 		if (templates.length) items.push({ id: 'template:remove', type: 'Change', icon: 'trash-2', title: 'Remove a template…', tip: 'Troves made from it keep their planks', open: () => { void showRemoveTemplate(app); } });
 		else items.push({ id: 'template:save', type: 'Change', icon: 'layout-list', title: "Save planks as trove template…", tip: 'Then it is offered here', open: () => promptSaveTemplate(app) });
-		jetty.showList('New trove: which planks should it start with?', items);
+		jetty.showList('New trove: choose a starting setup', items);
 	});
 }
 
@@ -320,7 +321,7 @@ export function registerTroves(app: App): void {
 		when: () => !!app.host.app.refreshVault,
 		run: () => { void showRefreshPicker(app); },
 	});
-	add({ id: 'app:create-trove', name: 'New trove…', icon: 'folder-plus', aliases: ['New trove', 'New vault', 'Generic trove', 'Legal trove'], run: () => createTrove(app) });
+	add({ id: 'app:create-trove', name: 'New trove…', icon: 'folder-plus', aliases: ['New trove', 'New vault', 'Generic trove', 'Legal trove', 'AGLC4 trove', 'Bluebook trove'], run: () => createTrove(app) });
 	add({ id: 'app:open-example-trove', name: 'Open example trove', icon: 'graduation-cap', aliases: ['Sample notes', 'Demo', 'Tutorial'], when: () => !!app.host.app.openExample, run: () => { void openExample(app); } });
 	add({ id: 'app:forget-trove', name: 'Forget a recent trove…', icon: 'list-x', run: () => { void showForget(app); } });
 	add({ id: 'app:save-trove-template', name: "Save planks as trove template…", icon: 'layout-list', aliases: ['Trove template', 'Save layout as template'], run: () => promptSaveTemplate(app) });
