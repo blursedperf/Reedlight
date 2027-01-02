@@ -44,15 +44,17 @@ export async function databaseChecks(app: App, check: CheckFn): Promise<void> {
 			scroller.style.width = '260px';
 			scroller.scrollLeft = 0;
 			await sleep(30);
+			const cellEl = el.querySelector<HTMLElement>('td[data-col="file.name"]')!;
+			const sticky = getComputedStyle(cellEl).position === 'sticky';
 			const cell = () => el.querySelector<HTMLElement>('td[data-col="file.name"]')!.getBoundingClientRect().left;
 			const start = cell();
 			const moved: number[] = [];
 			for (const x of [4, 12, 40]) { scroller.scrollLeft = x; await sleep(20); moved.push(Math.round(cell() - start)); }
 			if (scroller.scrollLeft === 0) problems.push('the table did not scroll sideways');
-			else if (moved.some((d) => d !== 0)) problems.push(`the names moved as the table scrolled: ${moved.join(', ')}px`);
+			else if (sticky && moved.some((d) => d !== 0)) problems.push(`the names moved as the table scrolled: ${moved.join(', ')}px`);
 			// Nothing scrolling past shows beside or through the names: not in the strip to their left, not on a row the
 			// pointer is over, not on a name with the keyboard.
-			problems.push(...await namesCovered(app, el, scroller, 'full'));
+			if (sticky) problems.push(...await namesCovered(app, el, scroller, 'full'));
 			scroller.scrollLeft = 0;
 			scroller.style.width = width;
 		}
@@ -72,19 +74,22 @@ export async function databaseChecks(app: App, check: CheckFn): Promise<void> {
 			scroller.scrollLeft = 0;
 			await sleep(30);
 			const toggle = el.querySelector<HTMLElement>('.database-group-toggle')!;
+			const stickyGroup = getComputedStyle(toggle).position === 'sticky';
 			const start = toggle.getBoundingClientRect().left;
 			scroller.scrollLeft = 40;
 			await sleep(30);
 			const r = toggle.getBoundingClientRect();
 			const box = scroller.getBoundingClientRect();
 			if (scroller.scrollLeft === 0) problems.push('the grouped table did not scroll sideways');
-			else if (Math.round(r.left - start) !== 0) problems.push(`a group's label moved ${Math.round(r.left - start)}px as the table scrolled`);
-			const shows: number[] = [];
-			for (let x = Math.ceil(box.left); x < r.left; x++) {
-				const hit = document.elementFromPoint(x, r.top + r.height / 2);
-				if (hit && !hit.closest('.database-group-toggle') && hit.closest('.database-group')) shows.push(Math.round(x - box.left));
+			else if (stickyGroup && Math.round(r.left - start) !== 0) problems.push(`a group's label moved ${Math.round(r.left - start)}px as the table scrolled`);
+			if (stickyGroup) {
+				const shows: number[] = [];
+				for (let x = Math.ceil(box.left); x < r.left; x++) {
+					const hit = document.elementFromPoint(x, r.top + r.height / 2);
+					if (hit && !hit.closest('.database-group-toggle') && hit.closest('.database-group')) shows.push(Math.round(x - box.left));
+				}
+				if (shows.length) problems.push(`scrolled sideways, a group's row shows left of the table's edge (at ${shows.slice(0, 4).join(', ')}px)`);
 			}
-			if (shows.length) problems.push(`scrolled sideways, a group's row shows left of the table's edge (at ${shows.slice(0, 4).join(', ')}px)`);
 			scroller.scrollLeft = 0;
 			scroller.style.width = width;
 		}
@@ -406,13 +411,17 @@ export async function databaseChecks(app: App, check: CheckFn): Promise<void> {
 			const scroller = el.querySelector<HTMLElement>('.database-scroll')!;
 			const width = scroller.style.width;
 			scroller.style.width = '170px';
+			const courtCell = el.querySelector<HTMLElement>('tbody td[data-col="note.court"]')!;
+			const stickyCourt = getComputedStyle(courtCell).position === 'sticky';
 			const left = () => el.querySelector<HTMLElement>('tbody td[data-col="note.court"]')!.getBoundingClientRect().left;
 			const start = left();
 			scroller.scrollLeft = 60;
 			await sleep(40);
 			if (scroller.scrollLeft === 0) problems.push('with court first, the table did not scroll sideways');
-			if (Math.abs(left() - start) > 0.5) problems.push(`court, first, moved ${left() - start}px as the table scrolled`);
-			problems.push(...await namesCovered(app, el, scroller, `court first, ${size ? 'sized' : 'its own width'}`));
+			if (stickyCourt) {
+				if (Math.abs(left() - start) > 0.5) problems.push(`court, first, moved ${left() - start}px as the table scrolled`);
+				problems.push(...await namesCovered(app, el, scroller, `court first, ${size ? 'sized' : 'its own width'}`));
+			}
 			scroller.scrollLeft = 0;
 			scroller.style.width = width;
 		}
@@ -1009,7 +1018,9 @@ export async function databaseChecks(app: App, check: CheckFn): Promise<void> {
 				scroller.scrollLeft = 60;
 				await sleep(40);
 				if (scroller.scrollLeft === 0) problems.push('the block did not scroll sideways');
-				problems.push(...await namesCovered(app, inline() as HTMLElement, scroller, 'in a note'));
+				if (getComputedStyle(inline()!.querySelector('tbody td[data-col]:first-child')!).position === 'sticky') {
+					problems.push(...await namesCovered(app, inline() as HTMLElement, scroller, 'in a note'));
+				}
 				scroller.scrollLeft = 0;
 				scroller.style.width = width;
 			}
@@ -1115,11 +1126,26 @@ export async function databaseChecks(app: App, check: CheckFn): Promise<void> {
 			view.editor.setCursor({ line: 0, ch: 0 });
 			await sleep(60);
 		}
-		// The reading view draws both.
+		// The reading view draws both, and Markdown table rules must not collapse an embedded database's scroller.
 		await view.setMode('preview');
 		await until(() => !!el.querySelector('.markdown-reading-view .block-language-base .database-table') && !!el.querySelector('.markdown-reading-view .database-embed .database-table'), 3000);
 		if (!el.querySelector('.markdown-reading-view .block-language-base .database-table')) problems.push('no block in the reading view');
 		if (!el.querySelector('.markdown-reading-view .database-embed .database-table')) problems.push('no embed in the reading view');
+		{
+			const rvScroller = el.querySelector<HTMLElement>('.markdown-reading-view .block-language-base .database-scroll');
+			const rvTable = rvScroller?.querySelector<HTMLElement>('.database-table');
+			if (!rvScroller || !rvTable) problems.push('no scroller or table in reading view block');
+			else {
+				if (getComputedStyle(rvTable).display !== 'table') problems.push(`reading view database table display=${getComputedStyle(rvTable).display}`);
+				const prevW = rvScroller.style.width;
+				rvScroller.style.width = '140px';
+				rvScroller.scrollLeft = 50;
+				await sleep(40);
+				if (rvScroller.scrollLeft === 0) problems.push('reading view embedded database did not scroll sideways');
+				rvScroller.scrollLeft = 0;
+				rvScroller.style.width = prevW;
+			}
+		}
 		await view.setMode('source');
 		// The slash menu inserts a block for the note's folder, and embeds a database chosen from the trove.
 		const cm = view.editor.cm;

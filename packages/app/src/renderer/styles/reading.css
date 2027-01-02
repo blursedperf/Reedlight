@@ -1,9 +1,9 @@
 /* ----------------------------------------------------------------------- reading view */
-.markdown-reading-view { overflow: auto; scrollbar-gutter: stable; user-select: text; }
+.markdown-reading-view { overflow-x: hidden; overflow-y: auto; scrollbar-gutter: stable; user-select: text; }
 .is-touch .markdown-reading-view { scrollbar-gutter: auto; }
-.markdown-preview-sizer { padding: var(--space-4) var(--space-6) 30vh; font-family: var(--font-text); font-size: var(--font-text-size); line-height: var(--line-height-normal); }
+.markdown-preview-sizer { width: 100%; min-width: 0; max-width: 100%; padding: var(--space-4) var(--space-6) 30vh; font-family: var(--font-text); font-size: var(--font-text-size); line-height: var(--line-height-normal); }
 .is-compact .markdown-preview-sizer { padding: var(--space-4) var(--space-4) 30vh; }
-.is-readable-line-width .markdown-preview-sizer { max-width: calc(var(--file-line-width) + 2 * var(--space-6)); margin: 0 auto; }
+.is-readable-line-width .markdown-preview-sizer { max-width: min(100%, calc(var(--file-line-width) + 2 * var(--space-6))); margin: 0 auto; }
 .markdown-rendered :is(h1, h2, h3, h4, h5, h6) { line-height: var(--line-height-tight); margin: 1.4em 0 0.45em; font-weight: var(--font-bold); }
 .markdown-rendered h1 { font-size: var(--h1-size); color: var(--h1-color); letter-spacing: -0.015em; margin-bottom: 0.7em; }
 .markdown-rendered h2 { font-size: var(--h2-size); color: var(--h2-color); letter-spacing: -0.01em; margin-bottom: 0.6em; }
@@ -23,29 +23,29 @@ body.heading-rules .markdown-rendered h2 { border-bottom: 1px solid var(--rs-hai
 .markdown-rendered pre { background: var(--rs-base1); border: var(--border-width) solid var(--card-line); border-radius: var(--card-radius); padding: var(--space-3) var(--space-4); overflow: auto; }
 .markdown-rendered pre code { background: none; border: none; padding: 0; color: inherit; }
 .markdown-rendered blockquote { margin: 1em 0; padding: 0.4em 1em; border-left: 3px solid var(--rs-accent); border-radius: 0 var(--radius-m) var(--radius-m) 0; background: rgba(var(--rs-accent-rgb), 0.05); color: var(--text-muted); }
-.markdown-rendered table {
+.markdown-rendered table:not(.database-table) {
 	display: block; width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: thin;
 	border-collapse: separate; border-spacing: 0; margin: 1em 0; font-variant-numeric: tabular-nums;
 	font-size: var(--table-font-size, 1em); line-height: var(--table-line-height, 1.45);
 	background: var(--background-primary); border: var(--border-width) solid var(--card-line); border-radius: var(--card-radius);
 }
 /* One table look: the properties box's corners, on the outer cells too (so a selected or tinted cell stays inside). */
-:is(.markdown-rendered, .cm-table-widget) thead tr:first-child > :first-child { border-top-left-radius: calc(var(--card-radius) - var(--border-width)); }
-:is(.markdown-rendered, .cm-table-widget) thead tr:first-child > :last-child { border-top-right-radius: calc(var(--card-radius) - var(--border-width)); }
-:is(.markdown-rendered, .cm-table-widget) :is(tbody, thead:has(+ tbody:empty)) tr:last-child > :first-child { border-bottom-left-radius: calc(var(--card-radius) - var(--border-width)); }
-:is(.markdown-rendered, .cm-table-widget) :is(tbody, thead:has(+ tbody:empty)) tr:last-child > :last-child { border-bottom-right-radius: calc(var(--card-radius) - var(--border-width)); }
-.markdown-rendered th, .markdown-rendered td { min-width: var(--table-cell-min-w, 8em); padding: var(--table-pad-y, var(--space-2)) var(--table-pad-x, var(--space-3)); vertical-align: top; }
+:is(.markdown-rendered table:not(.database-table), .cm-table-widget table) thead tr:first-child > :first-child { border-top-left-radius: calc(var(--card-radius) - var(--border-width)); }
+:is(.markdown-rendered table:not(.database-table), .cm-table-widget table) thead tr:first-child > :last-child { border-top-right-radius: calc(var(--card-radius) - var(--border-width)); }
+:is(.markdown-rendered table:not(.database-table), .cm-table-widget table) :is(tbody, thead:has(+ tbody:empty)) tr:last-child > :first-child { border-bottom-left-radius: calc(var(--card-radius) - var(--border-width)); }
+:is(.markdown-rendered table:not(.database-table), .cm-table-widget table) :is(tbody, thead:has(+ tbody:empty)) tr:last-child > :last-child { border-bottom-right-radius: calc(var(--card-radius) - var(--border-width)); }
+.markdown-rendered table:not(.database-table) :is(th, td) { min-width: var(--table-cell-min-w, 8em); padding: var(--table-pad-y, var(--space-2)) var(--table-pad-x, var(--space-3)); vertical-align: top; }
 /* Subtle header surface tint and crisp divider tell the heading row apart in both reading view and live preview. */
-:is(.markdown-rendered, .cm-table-widget) th {
+:is(.markdown-rendered table:not(.database-table), .cm-table-widget table) th {
 	font-weight: var(--font-semibold); line-height: var(--line-height-tight); text-align: left;
 	background: color-mix(in srgb, var(--rs-fg) 3.5%, var(--background-primary));
 	border-bottom: var(--border-width) solid var(--card-line);
 }
-:is(.markdown-rendered, .cm-table-widget) table :is(th, td):not(:last-child) { border-right: var(--border-width) solid var(--rule-line); }
-:is(.markdown-rendered, .cm-table-widget) tbody tr:not(:last-child) > td { border-bottom: var(--border-width) solid var(--rule-line); }
-:is(.markdown-rendered, .cm-table-widget) thead:has(+ tbody:empty) th { border-bottom: 0; }
+:is(.markdown-rendered, .cm-table-widget) table:not(.database-table) :is(th, td):not(:last-child) { border-right: var(--border-width) solid var(--rule-line); }
+:is(.markdown-rendered table:not(.database-table), .cm-table-widget table) tbody tr:not(:last-child) > td { border-bottom: var(--border-width) solid var(--rule-line); }
+:is(.markdown-rendered table:not(.database-table), .cm-table-widget table) thead:has(+ tbody:empty) th { border-bottom: 0; }
 @media (prefers-reduced-motion: no-preference) {
-	:is(.markdown-rendered, .cm-table-widget) :is(th, td), .cm-table-add { transition: background-color 80ms ease-out, border-color 80ms ease-out, color 80ms ease-out, opacity 120ms ease-out; }
+	:is(.markdown-rendered table:not(.database-table), .cm-table-widget table) :is(th, td), .cm-table-add { transition: background-color 80ms ease-out, border-color 80ms ease-out, color 80ms ease-out, opacity 120ms ease-out; }
 }
 :is(.markdown-rendered, .cm-table-widget) mark { background: var(--text-highlight-bg); color: inherit; border-radius: 2px; }
 :is(.markdown-rendered, .cm-table-widget) :is(del, s) { color: var(--text-muted); text-decoration: line-through; }

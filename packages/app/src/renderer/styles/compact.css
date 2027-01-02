@@ -38,7 +38,8 @@
 .compact-jetty-icon { display: flex; }
 .compact-jetty-grab { display: none; }
 .is-compact .jetty.is-peek, .is-compact .jetty.is-pinned, .is-compact .jetty.is-sidebar {
-	position: fixed; top: 0; left: 0; right: 0; bottom: var(--keyboard-inset, 0px); z-index: 90; width: auto; height: auto;
+	position: fixed; top: var(--viewport-top, 0px); left: 0; right: 0; bottom: auto; z-index: 90; width: auto;
+	height: var(--visible-height, 100%);
 	border: none; border-radius: 0;
 	box-shadow: none;
 	/* Clear of the home indicator, unless the keyboard is up (it covers that). */
@@ -47,7 +48,7 @@
 .is-compact .jetty.is-open { box-shadow: none; }
 .is-compact .compact-jetty-grab {
 	display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-	padding: var(--space-2) 0 var(--space-1);
+	padding: calc(env(safe-area-inset-top, 0px) + var(--space-2)) 0 var(--space-1);
 	background: var(--rs-chrome);
 	border-radius: 0;
 }
@@ -55,7 +56,7 @@
 	content: ''; width: var(--space-8); height: 4px; border-radius: 999px;
 	background: color-mix(in srgb, var(--rs-fg) 34%, transparent);
 }
-.is-compact .jetty-head { border-radius: 0; }
+.is-compact .jetty-head { border-radius: 0; padding-left: max(var(--space-2), env(safe-area-inset-left, 0px)); padding-right: max(var(--space-2), env(safe-area-inset-right, 0px)); }
 .is-compact .jetty-foot, .is-compact .jetty-resize, .is-compact .jetty-mode, .is-compact .jetty-dock, .is-compact .jetty-settings, .is-compact .jetty-lock,
 .is-compact .jetty-sidebar-rail, .is-compact .jetty-pinned-sidebar, .is-compact .jetty-sidebar-dropzone { display: none; }
 .is-compact .jetty-head .clickable-icon { min-width: 44px; min-height: 44px; }
@@ -84,7 +85,7 @@
 
 /* An on-screen keyboard (body.has-keyboard, layout-mode.ts): on a touch screen the app fits what the keyboard leaves
    visible, and while a note is edited a row of formatting buttons stands on it in place of the status bar. */
-.is-touch.has-keyboard .app-container { height: var(--visible-height, 100vh); }
+.is-touch.has-keyboard .app-container { height: var(--visible-height, 100%); }
 .has-keyboard .app-container { padding-bottom: 0; }
 .keyboard-toolbar { display: none; }
 .has-keyboard.is-editing .keyboard-toolbar {

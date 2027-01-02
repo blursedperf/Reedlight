@@ -2,7 +2,7 @@
    Palette, switcher, editor suggestions and menus share one row: --row-h tall, accent edge
    when selected. */
 .modal-container { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; }
-.modal-container.mod-prompt { align-items: flex-start; padding-top: 12vh; }
+.modal-container.mod-prompt { align-items: flex-start; padding-top: calc(env(safe-area-inset-top, 0px) + 12vh); }
 .modal-bg { position: absolute; inset: 0; background: var(--rs-scrim); backdrop-filter: blur(2px); }
 .modal, .menu, .suggestion-container {
 	background: var(--rs-bg-alt);
@@ -23,6 +23,7 @@
 	padding: var(--space-4) var(--space-6) var(--space-6);
 	user-select: text;
 }
+.is-compact .modal:not(.mod-settings) { max-height: calc(var(--visible-height, 100vh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--space-6)); }
 .modal-close-button { position: absolute; top: var(--space-2); right: var(--space-2); }
 .modal-title { margin-bottom: var(--space-4); padding-right: var(--space-8); font-family: var(--font-chrome); font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--rs-accent-text); }
 .modal-title:empty { display: none; }

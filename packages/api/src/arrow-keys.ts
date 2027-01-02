@@ -18,6 +18,23 @@ export function usable(el: HTMLElement): boolean {
 	return el.getClientRects().length > 0 && !el.closest('[inert], [aria-hidden="true"]');
 }
 
+/** True if `el` is clipped on the entry edge of a scrollable ancestor that does not contain `from`. */
+function clippedAtEntry(from: HTMLElement, el: HTMLElement, b: DOMRect, key: ArrowKey): boolean {
+	const vertical = key === 'ArrowDown' || key === 'ArrowUp';
+	for (let p = el.parentElement; p; p = p.parentElement) {
+		if (p.contains(from)) break;
+		const ov = vertical ? getComputedStyle(p).overflowY : getComputedStyle(p).overflowX;
+		if (ov !== 'auto' && ov !== 'scroll' && ov !== 'hidden' && ov !== 'clip') continue;
+		const r = p.getBoundingClientRect();
+		if (!r.width && !r.height) continue;
+		if (key === 'ArrowDown' && b.top < r.top - 0.5) return true;
+		if (key === 'ArrowUp' && b.bottom > r.bottom + 0.5) return true;
+		if (key === 'ArrowRight' && b.left < r.left - 0.5) return true;
+		if (key === 'ArrowLeft' && b.right > r.right + 0.5) return true;
+	}
+	return false;
+}
+
 /**
  * The nearest of `candidates` from `from` in the arrow's direction, or null. Nearest along the arrow first; of
  * those on the next line (or column), the one most squarely in line, then the first.
@@ -32,6 +49,7 @@ export function nearestInDirection(from: HTMLElement, candidates: Iterable<HTMLE
 		if (el === from || el.contains(from) || from.contains(el)) continue;
 		const b = el.getBoundingClientRect();
 		if (!b.width && !b.height) continue;
+		if (clippedAtEntry(from, el, b, key)) continue;
 		// How far it lies along the arrow (it must lie beyond `from`, give or take a hairline) …
 		const gap = vertical
 			? (down ? b.top - a.bottom : a.top - b.bottom)

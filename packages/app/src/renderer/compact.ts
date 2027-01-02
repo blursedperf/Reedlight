@@ -106,15 +106,25 @@ export function registerCompact(app: App): void {
 /** Mark horizontal overflow on a compact chrome strip so sticky chrome-coloured fades appear only when clipped. */
 function watchScrollFade(el: HTMLElement | null): void {
 	if (!el) return;
+	let queued = false;
 	const sync = () => {
+		queued = false;
 		const over = el.scrollWidth - el.clientWidth > 1;
-		el.classList.toggle('mod-hidden-start', over && el.scrollLeft > 1);
-		el.classList.toggle('mod-hidden-end', over && el.scrollLeft < el.scrollWidth - el.clientWidth - 1);
+		const hideStart = over && el.scrollLeft > 1;
+		const hideEnd = over && el.scrollLeft < el.scrollWidth - el.clientWidth - 1;
+		if (el.classList.contains('mod-hidden-start') !== hideStart) el.classList.toggle('mod-hidden-start', hideStart);
+		if (el.classList.contains('mod-hidden-end') !== hideEnd) el.classList.toggle('mod-hidden-end', hideEnd);
 	};
-	el.addEventListener('scroll', sync, { passive: true });
-	if (typeof ResizeObserver !== 'undefined') new ResizeObserver(sync).observe(el);
-	new MutationObserver(sync).observe(el, { childList: true, subtree: true, attributes: true });
-	window.addEventListener('resize', sync);
+	const schedule = () => {
+		if (queued) return;
+		queued = true;
+		requestAnimationFrame(sync);
+	};
+	el.addEventListener('scroll', schedule, { passive: true });
+	if (typeof ResizeObserver !== 'undefined') new ResizeObserver(schedule).observe(el);
+	// Observe child/text changes only (never attributes: toggling mod-hidden-* would re-trigger the observer).
+	new MutationObserver(schedule).observe(el, { childList: true, subtree: true, characterData: true });
+	window.addEventListener('resize', schedule);
 	sync();
 }
 
@@ -152,21 +162,26 @@ function dockAtTheBottom(app: App): void {
 	new MutationObserver(grab).observe(container, { childList: true });
 
 	// A swipe down on the grab bar or the search row closes it.
-	let from: number | null = null;
+	let from: { x: number; y: number } | null = null;
 	document.addEventListener('touchstart', (e) => {
+		const ui = (app as unknown as { jettyUI?: { isOpen: boolean } }).jettyUI;
 		const t = e.touches[0];
 		const onTop = e.target instanceof Element && !!e.target.closest('.jetty .compact-jetty-grab, .jetty .jetty-head');
-		from = isCompact() && onTop && t ? t.clientY : null;
+		from = isCompact() && ui?.isOpen && e.touches.length === 1 && onTop && t ? { x: t.clientX, y: t.clientY } : null;
 	}, { passive: true });
 	document.addEventListener('touchmove', (e) => {
 		const t = e.touches[0];
-		if (from === null || !t) return;
-		if (t.clientY - from >= SHEET_SWIPE) {
+		if (!from || !t) return;
+		const dy = t.clientY - from.y;
+		const dx = Math.abs(t.clientX - from.x);
+		if (dx > SHEET_SWIPE) { from = null; return; }
+		if (dy >= SHEET_SWIPE && dy > dx * 1.5) {
 			from = null;
 			(app as unknown as { jettyUI?: { close(hide?: boolean): void } }).jettyUI?.close(true);
 		}
 	}, { passive: true });
 	document.addEventListener('touchend', () => { from = null; }, { passive: true });
+	document.addEventListener('touchcancel', () => { from = null; }, { passive: true });
 }
 
 /** Every open tab, in every pane: go to one, close one, or open a new one. */

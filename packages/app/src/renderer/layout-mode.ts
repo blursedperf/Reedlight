@@ -15,9 +15,15 @@ export function watchLayout(body: HTMLElement, win: Window = window): () => void
 	win.addEventListener('resize', update);
 	touch.addEventListener('change', update);
 	// The on-screen keyboard covers the page rather than resizing it (WebKit): measure it from the visual viewport.
+	// Measure occlusion from height alone (never subtracting vv.offsetTop, which iOS shifts during focus-panning and
+	// would flip has-keyboard off/on in a layout feedback loop). Ignore pinch-zoom (scale > 1.01).
 	const keyboard = () => {
 		const vv = win.visualViewport;
-		applyKeyboard(body, vv ? Math.max(0, win.innerHeight - vv.height - vv.offsetTop) : 0, vv?.height ?? win.innerHeight, win);
+		const zoomed = !!vv && vv.scale > 1.01;
+		const inset = vv && !zoomed ? Math.max(0, win.innerHeight - vv.height) : 0;
+		const visible = vv && !zoomed ? vv.height : win.innerHeight;
+		const offsetTop = vv && !zoomed ? Math.max(0, vv.offsetTop) : 0;
+		applyKeyboard(body, inset, visible, win, offsetTop);
 	};
 	keyboard();
 	win.visualViewport?.addEventListener('resize', keyboard);
@@ -35,15 +41,18 @@ export const KEYBOARD_MIN = 120;
 
 /**
  * How much of the window the keyboard covers (`inset`, from the bottom) and how much is left (`visible`):
- * `--keyboard-inset` and `--visible-height` for what stands on the keyboard (the Jetty sheet, the keyboard
- * toolbar), and `body.has-keyboard`, under which a touch screen's app shrinks to what is visible (styles/compact.css), so
- * iOS has no need to slide the page up to show the cursor; any slide it made is undone.
+ * `--keyboard-inset`, `--visible-height` and `--viewport-top` for what stands on the keyboard (the Jetty sheet, the
+ * keyboard toolbar), and `body.has-keyboard`, under which a touch screen's app shrinks to what is visible
+ * (styles/compact.css). Only writes CSS variables / classes when rounded values change so scrolling never thrashes.
  */
-export function applyKeyboard(body: HTMLElement, inset: number, visible: number, win: Window = window): void {
+export function applyKeyboard(body: HTMLElement, inset: number, visible: number, win: Window = window, offsetTop = 0): void {
 	const root = body.ownerDocument.documentElement;
-	root.style.setProperty('--keyboard-inset', `${Math.round(inset)}px`);
-	root.style.setProperty('--visible-height', `${Math.round(visible)}px`);
 	const up = inset >= KEYBOARD_MIN;
-	body.classList.toggle('has-keyboard', up);
-	if (up && body.classList.contains('is-touch') && win.scrollY) win.scrollTo(0, 0);
+	const setVar = (name: string, value: string) => {
+		if (root.style.getPropertyValue(name) !== value) root.style.setProperty(name, value);
+	};
+	setVar('--keyboard-inset', `${up ? Math.round(inset) : 0}px`);
+	setVar('--visible-height', `${Math.round(up ? visible : win.innerHeight)}px`);
+	setVar('--viewport-top', `${Math.round(offsetTop)}px`);
+	if (body.classList.contains('has-keyboard') !== up) body.classList.toggle('has-keyboard', up);
 }

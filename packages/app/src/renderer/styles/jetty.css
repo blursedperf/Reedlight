@@ -5,7 +5,8 @@
 .app-container.has-jetty { position: relative; }
 /* The top bar: calm chrome, with the Jetty drawn as a framed button in it, like a search field in a title bar. */
 .jetty-handle {
-	position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; height: var(--space-6);
+	position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+	height: calc(var(--space-6) + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px);
 	/* The line below stays: without it, a divider between panes stopped short in the middle of the band beside a
 	   looseleaf pane (which has no tab strip under the top bar). */
 	background: var(--rs-chrome); border-bottom: var(--border-width) solid var(--chrome-line);
@@ -39,7 +40,7 @@
 }
 .jetty[hidden] { display: none; }
 .jetty.is-peek {
-	position: absolute; top: var(--space-6); left: 0; right: 0; z-index: 80;
+	position: absolute; top: calc(var(--space-6) + env(safe-area-inset-top, 0px)); left: 0; right: 0; z-index: 80;
 	background: var(--rs-bg-alt);
 	box-shadow: var(--rs-shadow);
 }

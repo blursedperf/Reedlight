@@ -18,7 +18,8 @@ const IN_TEXT = '.cm-misspelled, .cm-link, .cm-lp-link, .cm-wikilink, .internal-
 
 /** Whether a hold on `target` opens a menu rather than doing what the system does. */
 export function holdOpensMenu(target: Element): boolean {
-	if (target.closest('input, textarea, select, [contenteditable="plaintext-only"], .database-table tbody')) return false;
+	if (target.closest('input, textarea, select, [contenteditable="plaintext-only"]')) return false;
+	if (target.closest('.database-scroll') && !target.closest('.database-heading')) return false;
 	const text = target.closest('.cm-content');
 	if (text) return !!target.closest(IN_TEXT);
 	return true;
@@ -27,6 +28,7 @@ export function holdOpensMenu(target: Element): boolean {
 /** Follows one finger: `start` on touch, `move` as it goes, `end` when it lifts. The menu opens after HOLD. */
 export class LongPress {
 	private timer: number | null = null;
+	private guardTimer: number | null = null;
 	private body: HTMLElement | null = null;
 	private at: { x: number; y: number; target: Element } | null = null;
 	/** True once this touch opened a menu (its move and lift are then not the page's). */
@@ -42,7 +44,13 @@ export class LongPress {
 		if (!holdOpensMenu(target)) return;
 		this.at = { x, y, target };
 		this.body = target.ownerDocument.body;
-		this.body.classList.add('is-holding');
+		// Defer adding body.is-holding (universal user-select: none) until the finger has stayed still for a beat,
+		// so quick taps and normal scrolling never trigger two full-DOM style recalculations.
+		const guardDelay = Math.min(120, Math.floor(this.hold / 2));
+		this.guardTimer = this.win.setTimeout(() => {
+			this.guardTimer = null;
+			if (this.at) this.body?.classList.add('is-holding');
+		}, guardDelay);
 		this.timer = this.win.setTimeout(() => this.fire(), this.hold);
 	}
 
@@ -53,7 +61,9 @@ export class LongPress {
 	/** The finger lifted, or a second one came down. */
 	cancel(): void {
 		if (this.timer !== null) this.win.clearTimeout(this.timer);
+		if (this.guardTimer !== null) this.win.clearTimeout(this.guardTimer);
 		this.timer = null;
+		this.guardTimer = null;
 		this.at = null;
 		if (!this.fired) this.letGo();
 	}
@@ -66,8 +76,10 @@ export class LongPress {
 	private fire(): void {
 		const at = this.at;
 		this.timer = null;
+		if (this.guardTimer !== null) { this.win.clearTimeout(this.guardTimer); this.guardTimer = null; }
 		this.at = null;
 		if (!at || !at.target.isConnected) { this.letGo(); return; }
+		this.body?.classList.add('is-holding');
 		const e = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: at.x, clientY: at.y, button: 2 });
 		at.target.dispatchEvent(e);
 		this.fired = e.defaultPrevented;
@@ -87,32 +99,44 @@ export function registerLongPress(doc: Document = document): LongPress {
 	let holding = false;
 	let swallowUntil = 0;
 	const swallowing = () => holding || Date.now() < swallowUntil;
+	// Active non-passive touch blockers are attached ONLY while a long-press menu is being held open,
+	// so normal scrolling everywhere in the app stays 100% passive on WebKit's compositor thread.
+	const blockMove = (e: TouchEvent) => {
+		if (press.fired && e.cancelable) e.preventDefault();
+	};
+	const blockEnd = (e: TouchEvent) => {
+		press.cancel();
+		if (!press.fired) { disarmBlockers(); return; }
+		if (e.cancelable) e.preventDefault();
+		after();
+	};
+	const disarmBlockers = () => {
+		doc.removeEventListener('touchmove', blockMove, { capture: true });
+		doc.removeEventListener('touchend', blockEnd, { capture: true });
+	};
 	doc.addEventListener('touchstart', (e) => {
 		const t = e.touches[0];
 		if (e.touches.length !== 1 || !t || !(e.target instanceof Element)) { press.cancel(); return; }
 		press.start(e.target, t.clientX, t.clientY);
 	}, { passive: true, capture: true });
-	// Not passive: once the menu is open, the finger lifting or sliding must not select or scroll under it.
 	doc.addEventListener('touchmove', (e) => {
 		const t = e.touches[0];
-		if (press.fired) { e.preventDefault(); return; }
-		if (t) press.move(t.clientX, t.clientY);
-	}, { passive: false, capture: true });
-	press.onOpen = () => { holding = true; };
+		if (!press.fired && t) press.move(t.clientX, t.clientY);
+	}, { passive: true, capture: true });
+	press.onOpen = () => {
+		holding = true;
+		doc.addEventListener('touchmove', blockMove, { passive: false, capture: true });
+		doc.addEventListener('touchend', blockEnd, { passive: false, capture: true });
+	};
 	const after = () => {
+		disarmBlockers();
 		press.fired = false;
 		holding = false;
 		swallowUntil = Date.now() + AFTER_LIFT;
 		win.setTimeout(() => press.letGo(), AFTER_LIFT);
 	};
-	const lift = (e: TouchEvent) => {
-		press.cancel();
-		if (!press.fired) return;
-		if (e.cancelable) e.preventDefault();
-		after();
-	};
-	doc.addEventListener('touchend', lift, { passive: false, capture: true });
-	doc.addEventListener('touchcancel', () => { press.cancel(); if (press.fired) after(); }, { capture: true });
+	doc.addEventListener('touchend', () => { if (!press.fired) press.cancel(); }, { passive: true, capture: true });
+	doc.addEventListener('touchcancel', () => { press.cancel(); if (press.fired) after(); }, { passive: true, capture: true });
 	// The mouse events of the hold itself: on the window, before the menu's own listener on the document.
 	for (const type of ['mousedown', 'mouseup', 'click'] as const) {
 		win.addEventListener(type, (e) => {

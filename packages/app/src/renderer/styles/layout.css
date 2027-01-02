@@ -1,7 +1,8 @@
 /* --------------------------------------------------------------------------- layout */
-/* iPhone and iPad (viewport-fit=cover): clear of the home indicator and rounded corners; 0 on desktop. */
-.app-container { display: flex; flex-direction: column; height: 100vh; padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); box-sizing: border-box; }
-.is-compact .app-container { padding-bottom: 0; }
+/* iPhone and iPad (viewport-fit=cover): clear of the status bar, home indicator and rounded corners; 0 on desktop. */
+.app-container { display: flex; flex-direction: column; height: 100%; padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); box-sizing: border-box; background: var(--rs-bg); }
+.is-compact .app-container { padding-top: env(safe-area-inset-top, 0px); padding-bottom: 0; }
+body:not(.is-compact) .app-container:not(.has-jetty) { padding-top: env(safe-area-inset-top, 0px); }
 .workspace { position: relative; flex: 1; display: flex; min-height: 0; }
 
 .workspace-split { display: flex; min-width: 0; min-height: 0; }

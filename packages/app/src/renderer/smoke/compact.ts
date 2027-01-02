@@ -308,13 +308,16 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 			const d = jettyEl.getBoundingClientRect();
 			if (Math.abs(d.top) > 2) problems.push(`the full-screen Jetty starts at ${Math.round(d.top)}, not the top`);
 			if (Math.abs(d.bottom - window.innerHeight) > 2) problems.push(`the sheet ends at ${Math.round(d.bottom)}, not the bottom (${window.innerHeight})`);
-			// When the on-screen keyboard rises, the Jetty's top stays pinned so its header never jumps.
-			applyKeyboard(document.body, 300, window.innerHeight - 300);
+			// When the on-screen keyboard rises (even if iOS shifts visualViewport.offsetTop), the Jetty stays pinned above it.
+			applyKeyboard(document.body, 300, window.innerHeight - 300, window, 0);
 			await sleep(50);
 			const dk = jettyEl.getBoundingClientRect();
 			if (Math.abs(dk.top - d.top) > 2) problems.push(`opening the keyboard shifted the Jetty's top from ${Math.round(d.top)} to ${Math.round(dk.top)}`);
 			if (Math.abs(dk.bottom - (window.innerHeight - 300)) > 2) problems.push(`with the keyboard up, the Jetty ends at ${Math.round(dk.bottom)} instead of ${window.innerHeight - 300}`);
-			applyKeyboard(document.body, 0, window.innerHeight);
+			// A visualViewport offsetTop shift must never drop has-keyboard while the keyboard is up.
+			applyKeyboard(document.body, 300, window.innerHeight - 300, window, 220);
+			if (!document.body.classList.contains('has-keyboard')) problems.push('visualViewport offsetTop dropped has-keyboard');
+			applyKeyboard(document.body, 0, window.innerHeight, window, 0);
 			await sleep(50);
 			// Widths against the page's real layout width (the check only pretends the window is narrow).
 			const pageW = document.documentElement.clientWidth;
@@ -549,6 +552,7 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 			await leaf.openFile(note);
 			const v = leaf.view as MarkdownView;
 			if (v.getMode() !== 'source') await v.setMode('source');
+			if (v.editor.cm.contentDOM.contains(document.activeElement)) problems.push('opening a note on touch focused the editor (would pop up the keyboard and hide the Jetty button)');
 			await until(() => !!v.editor.cm.contentDOM.querySelector('.cm-table-widget tbody td'), 2000);
 			const wrap = v.editor.cm.contentDOM.querySelector<HTMLElement>('.cm-table-widget');
 			const cell = wrap?.querySelector<HTMLElement>('tbody td');
