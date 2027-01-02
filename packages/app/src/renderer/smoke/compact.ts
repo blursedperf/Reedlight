@@ -559,6 +559,8 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 			if (!wrap || !cell) problems.push('no table rendered');
 			else {
 				cell.focus();
+				// Offscreen Chromium windows do not fire focusin on programmatic focus(): dispatch it as a real tap does.
+				cell.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
 				await sleep(50);
 				if (!wrap.querySelector('.cm-table-col-handle.is-visible')) problems.push('column handle did not show on touch cell focus');
 				if (!wrap.querySelector('.cm-table-row-handle.is-visible')) problems.push('row handle did not show on touch cell focus');
