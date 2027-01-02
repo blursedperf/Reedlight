@@ -62,9 +62,9 @@ async function welcome() {
 			? 'Troves made on your iPhone or iPad appear here by themselves, from iCloud Drive › Ragstone; make one there to have it on them too. macOS keeps it in sync; Ragstone itself never goes online.'
 			: null;
 	if (sync) box.createEl('p', { cls: 'welcome-note', text: sync });
-	// Creating: first which planks it starts with, Generic (the default) or Legal.
-	const layouts = box.createDiv({ cls: 'welcome-layouts', attr: { hidden: '', role: 'group', 'aria-label': 'Planks for the new trove' } });
-	layouts.createEl('p', { cls: 'welcome-layouts-title', text: 'Which planks should it start with?' });
+	// Creating: first which setup it starts with (Generic, Legal options, or saved templates).
+	const layouts = box.createDiv({ cls: 'welcome-layouts', attr: { hidden: '', role: 'group', 'aria-label': 'Starting setup for the new trove' } });
+	layouts.createEl('p', { cls: 'welcome-layouts-title', text: 'Choose a starting setup' });
 	const layoutCard = (attr: Record<string, string>, icon: string, name: string, detail: string, run: () => unknown) => {
 		const card = layouts.createEl('button', { cls: 'welcome-layout', attr: { type: 'button', ...attr } });
 		setIcon(card.createDiv({ cls: 'welcome-layout-icon' }), icon);

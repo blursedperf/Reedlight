@@ -2,26 +2,29 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { applyTroveLayout, hasTroveConfigDir, openWelcomeAtStart, writeGenericPlugins, writeWelcomeNote } from '../src/main/trove-layout';
+import { applyTroveLayout, hasTroveConfigDir, openStarterAtStart, openWelcomeAtStart, writeGenericPlugins, writeLayoutPlugins, writeStarterNotes, writeWelcomeNote } from '../src/main/trove-layout';
+import { AGLC4_PREVIEW_VIEW, BLUEBOOK_PREVIEW_VIEW, CONTRACT_ASSIGNMENT_NAME, aglc4ContractAssignment, bluebookContractAssignment, layoutWorkspaceFile } from '../src/renderer/starter-notes';
 import { welcomeLayoutFile, welcomeNote } from '../src/renderer/welcome-note';
-import { GENERIC_PLUGINS, type PlanksConfig, describeTemplate, genericPlanks, parsePlanksConfig, parseTemplates, safeFolders, templateFolders, withTemplate } from '../src/renderer/jetty/planks-model';
+import { GENERIC_PLUGINS, LEGAL_AGLC4_PLUGINS, LEGAL_BLUEBOOK_PLUGINS, type PlanksConfig, describeTemplate, genericPlanks, parsePlanksConfig, parseTemplates, safeFolders, templateFolders, withTemplate } from '../src/renderer/jetty/planks-model';
 import { moveTarget } from '../src/renderer/jetty/drag-paths';
 
 const tmp = mkdtempSync(join(tmpdir(), 'ragstone-layout-'));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
 describe('trove layouts', () => {
-	it('Generic: Trove, Daily, Tasks, Flashcards, Properties, Outline and Layout, the rest hidden; it reads back as written', () => {
+	it('Generic: all planks visible with none hidden; it reads back as written', () => {
 		const g = genericPlanks();
-		expect(g.order).toEqual(['core:trove', 'daily-planner:daily', 'tasks:tasks', 'pomodoro-flashcards:flashcards', 'database:properties', 'core:outline', 'core:layout']);
-		expect(g.hidden.sort()).toEqual(['core:authorities', 'core:cite']);
+		expect(g.order).toEqual(['core:trove', 'daily-planner:daily', 'tasks:tasks', 'pomodoro-flashcards:flashcards', 'database:properties', 'core:outline', 'core:authorities', 'core:cite', 'core:layout']);
+		expect(g.hidden).toEqual([]);
 		expect(parsePlanksConfig(JSON.stringify(g))).toEqual(g);
 	});
-	it('Generic: every built-in plugin is on but the citation ones', () => {
+	it('Generic, Legal (AGLC4) and Legal (Bluebook): exact built-in plugins active', () => {
 		const plugins = join(__dirname, '../../../plugins');
 		const ids = readdirSync(plugins).filter((d) => existsSync(join(plugins, d, 'manifest.json')))
 			.map((d) => (JSON.parse(readFileSync(join(plugins, d, 'manifest.json'), 'utf8')) as { id: string }).id);
 		expect([...GENERIC_PLUGINS].sort()).toEqual(ids.filter((id) => !['aglc-citations', 'bluebook-citations'].includes(id)).sort());
+		expect([...LEGAL_AGLC4_PLUGINS].sort()).toEqual(ids.filter((id) => id !== 'bluebook-citations').sort());
+		expect([...LEGAL_BLUEBOOK_PLUGINS].sort()).toEqual(ids.filter((id) => id !== 'aglc-citations').sort());
 	});
 	it('an order chosen by hand is kept', () => {
 		const mine = { ...genericPlanks(), order: ['core:layout', 'custom:files-and-folders', 'core:trove'] };
@@ -39,7 +42,8 @@ describe('trove layouts', () => {
 		expect(readFileSync(join(own, '.ragstone', 'planks.json'), 'utf8')).toBe('{"hidden":["core:cite"]}');
 		const legal = join(tmp, 'legal');
 		mkdirSync(legal);
-		expect(await applyTroveLayout(legal, 'legal')).toBe(false);
+		expect(await applyTroveLayout(legal, 'legal-aglc4')).toBe(false);
+		expect(await applyTroveLayout(legal, 'legal-bluebook')).toBe(false);
 		expect(existsSync(join(legal, '.ragstone'))).toBe(false);
 		expect(hasTroveConfigDir(legal)).toBe(false);
 		expect(hasTroveConfigDir(generic)).toBe(true);
@@ -83,18 +87,52 @@ describe('the welcome note', () => {
 		expect(readFileSync(join(fresh, '.ragstone', 'workspace.json'), 'utf8')).toBe('{}');
 		expect(JSON.parse(welcomeLayoutFile()).main.type).toBe('split');
 	});
+
+	it('writes jurisdiction-specific contract law assignments and opens them beside their Word preview pane for Legal (AGLC4) and Legal (Bluebook)', async () => {
+		for (const [layout, preview, expectedText, expectedBody] of [
+			['legal-aglc4', AGLC4_PREVIEW_VIEW, aglc4ContractAssignment('2026-12-09'), 'aglc: true'],
+			['legal-bluebook', BLUEBOOK_PREVIEW_VIEW, bluebookContractAssignment('2026-12-09'), 'bluebook: true'],
+		] as const) {
+			const dir = join(tmp, `starter-${layout}`);
+			mkdirSync(dir);
+			expect(await writeStarterNotes(dir, layout, '2026-12-09')).toBe(true);
+			expect(readFileSync(join(dir, 'Welcome.md'), 'utf8')).toBe(welcomeNote('2026-12-09'));
+			const assignment = readFileSync(join(dir, CONTRACT_ASSIGNMENT_NAME), 'utf8');
+			expect(assignment).toBe(expectedText);
+			expect(assignment).toContain(expectedBody);
+			expect(await openStarterAtStart(dir, layout)).toBe(true);
+			const ws = JSON.parse(readFileSync(join(dir, '.ragstone', 'workspace.json'), 'utf8'));
+			expect(ws).toEqual(JSON.parse(layoutWorkspaceFile(layout)));
+			expect(ws.main.direction).toBe('vertical');
+			expect(ws.main.children).toHaveLength(2);
+			expect(ws.main.children[0].children[0]).toEqual({ type: 'markdown', state: { file: CONTRACT_ASSIGNMENT_NAME }, active: true });
+			expect(ws.main.children[1].children[0]).toEqual({ type: preview });
+			// Existing folder with notes is left untouched.
+			expect(await writeStarterNotes(dir, layout, '2026-12-09')).toBe(false);
+		}
+	});
 });
 
-describe('a new Generic trove', () => {
-	it('starts with its plugins turned on, never over a plugins file', async () => {
+describe('starting plugins by layout', () => {
+	it('writes Generic, Legal (AGLC4) and Legal (Bluebook) plugins, and never overwrites plugins.json', async () => {
 		const fresh = join(tmp, 'generic-plugins');
 		mkdirSync(fresh);
 		expect(await writeGenericPlugins(fresh)).toBe(true);
 		expect(JSON.parse(readFileSync(join(fresh, '.ragstone', 'plugins.json'), 'utf8'))).toEqual(GENERIC_PLUGINS);
+		const aglc = join(tmp, 'legal-aglc4-plugins');
+		mkdirSync(aglc);
+		expect(await writeLayoutPlugins(aglc, 'legal-aglc4')).toBe(true);
+		expect(JSON.parse(readFileSync(join(aglc, '.ragstone', 'plugins.json'), 'utf8'))).toEqual(LEGAL_AGLC4_PLUGINS);
+		const bluebook = join(tmp, 'legal-bluebook-plugins');
+		mkdirSync(bluebook);
+		expect(await writeLayoutPlugins(bluebook, 'legal-bluebook')).toBe(true);
+		expect(JSON.parse(readFileSync(join(bluebook, '.ragstone', 'plugins.json'), 'utf8'))).toEqual(LEGAL_BLUEBOOK_PLUGINS);
 		const old = join(tmp, 'old-plugins');
 		mkdirSync(join(old, '.ragstone'), { recursive: true });
 		writeFileSync(join(old, '.ragstone', 'plugins.json'), '[]');
 		expect(await writeGenericPlugins(old)).toBe(false);
+		expect(await writeLayoutPlugins(old, 'legal-aglc4')).toBe(false);
+		expect(await writeLayoutPlugins(old, 'legal-bluebook')).toBe(false);
 		expect(readFileSync(join(old, '.ragstone', 'plugins.json'), 'utf8')).toBe('[]');
 	});
 });

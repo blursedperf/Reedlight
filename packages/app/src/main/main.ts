@@ -17,7 +17,8 @@ import { neededAccess, startAccess, withAccess } from './folder-access';
 import { nudgeTrove } from './sync-nudge';
 import { CONFIG_NAME, USER_DATA_NAME } from './user-data';
 import { checkLaunch, type LaunchCheck } from './upgrade';
-import { applyTroveLayout, hasTroveConfigDir, openWelcomeAtStart, writeGenericPlugins, writeWelcomeNote } from './trove-layout';
+import { applyTroveLayout, hasTroveConfigDir, openStarterAtStart, writeLayoutPlugins, writeStarterNotes } from './trove-layout';
+import { type TroveLayout, isTroveLayout } from '../renderer/jetty/planks-model';
 import { fontsOnce } from './fonts';
 import { partitionOf, trovesAtStart } from './open-troves';
 import { acceptsTestRequest, troveOf } from './senders';
@@ -602,16 +603,17 @@ function registerIpc() {
 		// One that is open already is only shown: its window has its own planks and notes.
 		const real = await realFolder(p);
 		if ([...troves].some((o) => o.real === real)) return openTrove(p, t);
-		// A new trove starts with the layout chosen (Generic by default, or a template; Legal leaves all built-in planks shown).
+		// A new trove starts with the layout chosen (Generic by default, a Legal option, or a template; Legal leaves all built-in planks shown).
 		// Opening a plain folder that has never been a Ragstone trove before also starts with Generic planks.
 		if (create) {
 			const chosen = layout === undefined ? 'generic' : layout;
 			if (chosen === 'generic' || (!!chosen && typeof chosen === 'object')) await applyTroveLayout(p, chosen as Parameters<typeof applyTroveLayout>[1]);
-			// Generic starts with the Tasks and Daily planks' plugins on.
-			if (chosen === 'generic') await writeGenericPlugins(p).catch((e: unknown) => console.error('Could not turn on the starting plugins', e));
-			// Every new trove starts with a note on how to use Ragstone, open, unless its folder has notes already.
-			if (await writeWelcomeNote(p).catch((e: unknown) => { console.error('Could not write the welcome note', e); return false; })) {
-				await openWelcomeAtStart(p).catch((e: unknown) => console.error('Could not open the welcome note', e));
+			// Generic, Legal (AGLC4) and Legal (Bluebook) each start with their built-in plugins turned on.
+			if (isTroveLayout(chosen)) await writeLayoutPlugins(p, chosen).catch((e: unknown) => console.error('Could not turn on the starting plugins', e));
+			// Every new trove starts with its starter note(s) and workspace layout unless its folder already has notes.
+			const startLayout: TroveLayout = isTroveLayout(chosen) ? chosen : 'generic';
+			if (await writeStarterNotes(p, startLayout).catch((e: unknown) => { console.error('Could not write the starter notes', e); return false; })) {
+				await openStarterAtStart(p, startLayout).catch((e: unknown) => console.error('Could not open the starter workspace', e));
 			}
 		} else if (!hasTroveConfigDir(p)) {
 			await applyTroveLayout(p, 'generic');

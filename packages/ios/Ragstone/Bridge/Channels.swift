@@ -267,8 +267,13 @@ final class Channels {
 		let folders = (args.count > 3 ? args[3] as? [String] : nil).map(Self.safeFolders) ?? []
 		let welcome = args.count > 4 ? args[4] as? String : nil
 		let start = StartFiles(plugins: args.count > 5 ? args[5] as? String : nil, workspace: args.count > 6 ? args[6] as? String : nil)
+		let extraNotes = Self.safeStarterNotes(args.count > 7 ? args[7] as? [[String: Any]] : nil)
 		if let welcome, welcome.utf8.count > Self.maxPlanksJSON {
 			reply(.failure(BridgeError("The welcome note for the new trove is too long")))
+			return
+		}
+		if extraNotes.contains(where: { $0.content.utf8.count > Self.maxPlanksJSON }) {
+			reply(.failure(BridgeError("A starter note for the new trove is too long")))
 			return
 		}
 		for file in [start.plugins, start.workspace] {
@@ -288,12 +293,12 @@ final class Channels {
 				guard let self else { return }
 				switch choice {
 				case .cancelled: reply(.success(false))
-				case .elsewhere: self.pickFolder(create: create, planks: planks, folders: folders, welcome: welcome, start: start, reply)
+				case .elsewhere: self.pickFolder(create: create, planks: planks, folders: folders, welcome: welcome, extraNotes: extraNotes, start: start, reply)
 				case .inCloud(let name):
 					do {
 						try self.troves.createInCloud(name: name)
 						try self.startNewTrove(planks: planks, folders: folders)
-						try self.writeStart(start, welcomed: self.writeWelcome(welcome))
+						try self.writeStart(start, welcomed: self.writeWelcome(welcome, extraNotes: extraNotes))
 						reply(.success(true))
 						self.afterOpening()
 					} catch {
@@ -303,17 +308,17 @@ final class Channels {
 			}
 			return
 		}
-		pickFolder(create: create, planks: planks, folders: folders, welcome: welcome, start: start, reply)
+		pickFolder(create: create, planks: planks, folders: folders, welcome: welcome, extraNotes: extraNotes, start: start, reply)
 	}
 
 	/** The folder picker: the folder becomes the open trove (a new one gets its planks and folders; a fresh plain folder gets Generic planks). */
-	private func pickFolder(create: Bool, planks: String?, folders: [String], welcome: String?, start: StartFiles, _ reply: @escaping (Result<Any, Error>) -> Void) {
+	private func pickFolder(create: Bool, planks: String?, folders: [String], welcome: String?, extraNotes: [(name: String, content: String)], start: StartFiles, _ reply: @escaping (Result<Any, Error>) -> Void) {
 		guard let chooseFolder else { reply(.failure(BridgeError("The folder picker is not available"))); return }
 		chooseFolder { [weak self] url in
 			guard let self, let url else { reply(.success(false)); return }
 			do {
 				try self.troves.add(folder: url)
-				if create { try self.startNewTrove(planks: planks, folders: folders); try self.writeStart(start, welcomed: self.writeWelcome(welcome)) }
+				if create { try self.startNewTrove(planks: planks, folders: folders); try self.writeStart(start, welcomed: self.writeWelcome(welcome, extraNotes: extraNotes)) }
 				else { try self.startFreshTrove(planks: planks) }
 				reply(.success(true))
 				self.afterOpening()
@@ -330,14 +335,38 @@ final class Channels {
 		for folder in folders where !(try fs.exists(folder)) { try fs.mkdir(folder) }
 	}
 
-	/** A new trove's welcome note (welcome-note.ts on the page), when it has no notes at the top; never over a file. Whether it was written. */
+	/** A new trove's welcome note and any extra starter notes (when it has no notes at the top); never over a file. Whether any note was written. */
 	@discardableResult
-	private func writeWelcome(_ welcome: String?) throws -> Bool {
-		guard let welcome, let fs = troves.fs else { return false }
+	private func writeWelcome(_ welcome: String?, extraNotes: [(name: String, content: String)] = []) throws -> Bool {
+		guard let fs = troves.fs, welcome != nil || !extraNotes.isEmpty else { return false }
 		if try fs.list("").files.contains(where: { $0.lowercased().hasSuffix(".md") }) { return false }
-		if try fs.exists("Welcome.md") { return false }
-		_ = try fs.write("Welcome.md", Data(welcome.utf8))
-		return true
+		var wrote = false
+		if let welcome, !(try fs.exists("Welcome.md")) {
+			_ = try fs.write("Welcome.md", Data(welcome.utf8))
+			wrote = true
+		}
+		for note in extraNotes where !(try fs.exists(note.name)) {
+			_ = try fs.write(note.name, Data(note.content.utf8))
+			wrote = true
+		}
+		return wrote
+	}
+
+	/** Top-level Markdown starter notes safe to write into a new trove (single filename, ending in .md, not hidden). */
+	static func safeStarterNotes(_ raw: [[String: Any]]?) -> [(name: String, content: String)] {
+		guard let raw else { return [] }
+		var out: [(name: String, content: String)] = []
+		var seen: Set<String> = []
+		for item in raw.prefix(10) {
+			guard let name = item["name"] as? String, let content = item["content"] as? String else { continue }
+			let lower = name.lowercased()
+			guard !name.isEmpty, name.count <= 200, lower.hasSuffix(".md"), !name.hasPrefix("."),
+				!name.contains("/"), !name.contains("\\"), !name.contains(":"), !name.contains("\0"),
+				!seen.contains(lower) else { continue }
+			seen.insert(lower)
+			out.append((name: name, content: content))
+		}
+		return out
 	}
 
 	/** Files a new trove starts with, from the page: the plugins turned on (Generic), and the layout that opens the welcome note. */

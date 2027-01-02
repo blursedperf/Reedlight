@@ -144,8 +144,8 @@ export function moveItem<T>(list: T[], i: number, by: number): T[] {
 	return out;
 }
 
-/** Layouts a new trove can start with: Generic (the default) or Legal (all built-in planks). */
-export type TroveLayout = 'generic' | 'legal';
+/** Layouts a new trove can start with: Generic (the default), Legal (AGLC4) or Legal (Bluebook). */
+export type TroveLayout = 'generic' | 'legal-aglc4' | 'legal-bluebook';
 
 /**
  * The plugins a new Generic trove starts with turned on: every built-in one but the citation plugins, AGLC4 and Bluebook
@@ -153,20 +153,45 @@ export type TroveLayout = 'generic' | 'legal';
  */
 export const GENERIC_PLUGINS = ['tasks', 'daily-planner', 'database', 'pomodoro-flashcards', 'whole-tree-search'];
 
+/** The plugins a new Legal (AGLC4) trove starts with turned on: every non-citation built-in plugin plus AGLC4 Citations. */
+export const LEGAL_AGLC4_PLUGINS = [...GENERIC_PLUGINS, 'aglc-citations'];
+
+/** The plugins a new Legal (Bluebook) trove starts with turned on: every non-citation built-in plugin plus Bluebook Citations. */
+export const LEGAL_BLUEBOOK_PLUGINS = [...GENERIC_PLUGINS, 'bluebook-citations'];
+
+/** Whether `v` is one of the built-in new-trove layouts. */
+export function isTroveLayout(v: unknown): v is TroveLayout {
+	return v === 'generic' || v === 'legal-aglc4' || v === 'legal-bluebook';
+}
+
+/** The starting plugins for a built-in layout (`.ragstone/plugins.json`). */
+export function layoutPlugins(layout: TroveLayout): string[] {
+	switch (layout) {
+		case 'generic': return GENERIC_PLUGINS;
+		case 'legal-aglc4': return LEGAL_AGLC4_PLUGINS;
+		case 'legal-bluebook': return LEGAL_BLUEBOOK_PLUGINS;
+	}
+}
+
+/** The `.ragstone/plugins.json` text for a built-in layout. */
+export function layoutPluginsFile(layout: TroveLayout): string {
+	return JSON.stringify(layoutPlugins(layout), null, '\t');
+}
+
 /** A new Generic trove's plugins file (`.ragstone/plugins.json`): the plugins it starts with turned on. */
 export function genericPluginsFile(): string {
 	return JSON.stringify(GENERIC_PLUGINS, null, '\t');
 }
 
 /**
- * The Generic layout: Trove (first, as in every layout), Daily, Tasks, Flashcards, Properties, Outline and Layout. The others are
- * hidden, not removed: "Arrange the Jetty's planks" shows them again, as does turning a citation plugin on.
+ * The Generic layout: all built-in planks shown (none hidden), starting with Trove, Daily, Tasks, Flashcards,
+ * Properties, Outline, Authorities, Cite and Layout.
  */
 export function genericPlanks(): PlanksConfig {
 	return {
 		planks: [],
-		order: ['core:trove', 'daily-planner:daily', 'tasks:tasks', 'pomodoro-flashcards:flashcards', 'database:properties', 'core:outline', 'core:layout'],
-		hidden: ['core:authorities', 'core:cite'],
+		order: ['core:trove', 'daily-planner:daily', 'tasks:tasks', 'pomodoro-flashcards:flashcards', 'database:properties', 'core:outline', 'core:authorities', 'core:cite', 'core:layout'],
+		hidden: [],
 	};
 }
 
