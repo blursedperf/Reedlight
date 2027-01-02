@@ -13,5 +13,5 @@ date: {{example-date:0}}
 - [ ] Email the tutor about the lab report
 
 ## Notes
-- This is a daily note: the Jetty's **Daily** plank shows it, and **Open daily planner** shows the day, the week or the month.
-- Tick a time block or a task with Space in the plank, or click its box here.
+- Open the Jetty's **Daily** plank to see the full month calendar above today's schedule and tasks, or click **Open daily planner** for Day, Week and Month views.
+- Tick any time block or task with **Space** in the plank, or drag items onto the hours or across days in the planner.

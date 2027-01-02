@@ -3,7 +3,7 @@ tags: [tour]
 deck: Ragstone tour
 ---
 
-Every line written like these is a card, in the deck named by this note's `deck` property. Open the Jetty's **Flashcards** plank and press Enter on the **Ragstone tour** deck.
+Every card line below belongs to the deck named in this note's `deck` property. Open the Jetty's **Flashcards** plank and press **Enter** on **Ragstone tour** (or click **Open Flashcards**) to study with SM-2 spaced repetition and the Pomodoro focus timer.
 
 What does the nucleus hold? :: The cell's DNA
 
@@ -18,9 +18,11 @@ The light-dependent reactions and the Calvin cycle.
 
 Photosynthesis takes in {{c1::carbon dioxide}} and {{c2::water}} and gives out {{c3::oxygen::a gas}}.
 
-- `::` makes one card; `:::` makes two, one each way.
-- `Q:` and `A:`, or a `?` line between question and answer, make one card.
-- `{{c1::…}}` is a cloze deletion: each number is a card with that part blanked (after a second `::`, a hint).
-- Cards in other notes go in their own decks: see [[Cell structure]] and the [[Biology outline]]. In the law section, case briefs make cards by themselves: see [[Donoghue v Stevenson]].
+## Card formats
 
-In the study view, **Space** shows the answer, then **1** to **4** rate it (Again, Hard, Good, Easy).
+- `::` creates one card; `:::` creates two reversible cards (front → back and back → front).
+- `Q:` / `A:` blocks or a `?` separator line create multi-line cards.
+- `{{c1::…}}` creates cloze deletions (add a second `::` for an optional hint).
+- Cards in other notes live in their own decks: see [[Cell structure]] and [[Biology outline]]. In the Law section, case briefs generate cards automatically from their Facts, Issues, Held and Ratio headings: see [[Donoghue v Stevenson]].
+
+While reviewing, press **Space** to flip the card, then **1**–**4** to rate (*Again*, *Hard*, *Good*, *Easy*).

@@ -66,7 +66,7 @@ title, the kind is used as the heading. Obsidian uses the same format. Type **/c
 
 ### Previewing a link
 
-Hold **⌘** (Super on Linux, Ctrl on Windows) and point at a link to see a **hover preview** of the note. To see it without
+Hold **⌘** (Super on Linux, Ctrl on Windows) and point at a link — or at a note's name inside a [database](./database) — to see a **hover preview** of the note. To see it without
 holding a key, go to Settings › Editor and set **Hover preview** to *When the mouse rests on a link*. **Hover preview
 delay** sets how long it waits.
 
@@ -130,8 +130,11 @@ To add a picture, paste it or drop it into a note. It is saved in your attachmen
 | `![[Smith v Jones.pdf]]` | The pages of a PDF |
 | `![[Week 3.mp4]]` | A player for a recording |
 
-An embedded note includes its footnotes, and is updated when that note changes. To edit the line an embed is written on,
-point at it and click **</>**.
+An embedded note includes its footnotes, and is updated when that note changes. Every embed — notes, PDFs, recordings and databases — shares the same **</>** button when you point at it to edit the Markdown line or YAML block directly.
+
+## Tables
+
+Type `/table` (or `/table 4x5`) to insert a Markdown table. **Tab** and **⇧Tab** move between cells, and **Tab** in the last cell adds a row. Hover near the top or left edge of a table (or focus a cell on a touch screen) to reveal row and column handles for dragging, reordering, or adding rows and columns. Wide tables scroll sideways cleanly.
 
 See [PDFs and lecture recordings](./sources) for more.
 

@@ -34,7 +34,7 @@ describe('the example trove', async () => {
 	const notes = all.filter((f) => f.endsWith('.md'));
 
 	it('has its notes, its sample recording and reading, and the files that mark and lay it out', () => {
-		for (const f of ['Start here.md', 'Biology/Cells/Photosynthesis.md', 'Biology/Cells/Week 3 lecture.wav',
+		for (const f of ['Start here.md', 'Ragstone tour/Appearance and styles.md', 'Biology/Cells/Photosynthesis.md', 'Biology/Cells/Week 3 lecture.wav',
 			'History/Industrial Revolution/Steam and the factory (sample reading).pdf', 'attachments/Sample picture.png', 'Tasks.md',
 			'Reading list/Books.base', 'Assignments/Assignments.base', 'Law/Cases.base', 'Law/Torts/Donoghue v Stevenson.md',
 			'.ragstone/example.json', '.ragstone/workspace.json', '.ragstone/plugins.json', '.ragstone/types.json']) {

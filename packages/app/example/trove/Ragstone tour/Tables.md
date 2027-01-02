@@ -10,9 +10,9 @@ tags: [tour]
 | [[Frankenstein]] | Mary Shelley | 1818 |
 | [[On the Origin of Species]] | Charles Darwin | 1859 |
 
-- Click a cell to type in it; **Tab** and **⇧Tab** move between cells, and Tab in the last cell adds a row.
-- The handles at a row's left and a column's top drag it somewhere else; right-click a cell for more.
-- `/tab` inserts a new table, and `/table 4x5` one of that size.
+- Click any cell to edit; **Tab** and **⇧Tab** step between cells, and **Tab** in the final cell appends a new row.
+- Hover along the top or left edge of a table (or focus any cell on a touch screen) to reveal row and column handles for dragging, reordering, or adding rows and columns. Right-click a cell (or press ⇧F10) for sorting, alignment and bulk actions.
+- Type `/tab` to insert a table, or `/table 4x5` for a custom grid. Adjust cell spacing globally in **Settings › Appearance › Table density**.
 
 ## Aligned columns
 
@@ -37,4 +37,4 @@ tags: [tour]
 | 2 | Membranes | The spinning jenny | Chapter 2 | Osmosis | Set 2 | — | Yes |
 | 3 | [[Mitochondria]] | [[Steam power]] | Chapter 3 and the sample reading | Respiration | Set 3 | Lab report | No |
 
-Wide tables scroll sideways rather than squashing their columns.
+Wide tables keep comfortable column widths and scroll smoothly sideways rather than crushing their text.

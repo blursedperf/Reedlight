@@ -153,6 +153,8 @@ You can change a note's properties in the table without opening the note.
 - **Dates** have a date picker. **Numbers** must be numbers.
 - **To open a note**, click its name or press **Enter** on it. It opens in a new tab. Use **⌘**-click or **⌘Enter** to open it
   in the same tab (Super on Linux, Ctrl on Windows).
+- **To preview a note without leaving the table**, hover over its name (holding **⌘** by default, or simply resting the mouse on it if **Settings › Editor › Hover preview** is set to *When the mouse rests on a link*).
+- Values are edited in place inside the cell without shifting surrounding columns or rows.
 
 Only the property you change is rewritten in the note. You can't edit a file's name, folder or dates here.
 
@@ -181,8 +183,10 @@ views:
 ```
 ````
 
-You can filter, group, sort and edit it as you would in a pane. **Open** shows an embedded database in a pane. To edit the
-text of a block, put the cursor in it or click **</>**.
+You can filter, group, sort, preview entries on hover, and edit values in place just as you would in a pane. **Open** shows an embedded database in a pane. To edit the
+text of a block or embed, put the cursor in it or click **</>**.
+
+Rather than scrolling vertically inside a tiny box, embedded databases show a configurable number of rows first with a **Show more** bar (including quick row-count choices). Set **Default rows shown** and **Show more adds** in **Settings › Database**. Wide embedded databases scroll smoothly sideways across all columns on both desktop and touch screens (iPhone and iPad).
 
 The arrow keys move between the note's text and the database. **↓** from the line above goes to the toolbar, and **↑** from
 the line below goes to the last row.

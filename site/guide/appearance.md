@@ -1,47 +1,40 @@
 # Appearance
 
-To change how Ragstone looks, click the **gear** at the bottom left to open Settings, then choose **Appearance**.
+To change how Ragstone looks, click the **gear** at the bottom left (or in the Jetty) to open Settings, then choose **Appearance**.
 
 ![Settings, Appearance](/screenshots/10-settings-appearance.png){.shot}
 
 ## Style
 
-**Style** sets the shape of tabs, buttons and fields. It is separate from the colours.
+**Style** sets the shape of tabs, buttons, drop-downs, cards and fields. It is separate from the colours, so any palette works in either style.
 
-- **Focus** (the default): tabs joined to the page, firm outlines, small corners, and a solid highlight on the row the keyboard is on.
-- **Air**: floating tabs, soft buttons and fields, rounder corners, light lines, and a light highlight.
+- **Focus** (the default): tabs joined to the page, firm outlines, crisp small corners, and a solid accent highlight on the row the keyboard is on.
+- **Air**: floating pill tabs, clean pill text fields and drop-downs with light outlines, rounder corners, soft shadows, and a soft wash with a lighter accent ring.
 
-Each style has a light and a dark palette of its own. Change style, and those change with it. If you have chosen another palette, it
-stays. To go back to the style's own colours, choose **Use them** under **Style**.
+Each style has a light and a dark palette of its own (**Focus Light** / **Focus Dark**, **Air Light** / **Air Dark**). Switch style and those follow automatically; if you have chosen another palette, it stays. To return to the style's own colours, choose **Use them** under **Style**.
 
 ![Air, in its own light palette](/screenshots/68-air-light-jetty.png){.shot}
 
 ## Where the keyboard is
 
-The keyboard's place looks the same everywhere, in every palette and both styles:
+The keyboard's place looks consistent everywhere, in every palette and both styles:
 
-- **A ring and a tint**: the arrows, Enter and Space act on this button, tab, row, cell or switch.
-- **A ring and the cursor, without the tint**: what you type goes in this field.
+- **A ring and a highlight**: the arrows, Enter and Space act on this button, tab, row, cell or switch. Focus uses a solid accent fill on list rows; Air pairs a soft wash with a subtle accent ring. In properties, tables and databases, the ring conforms cleanly to each cell's corners.
+- **A ring and the cursor**: what you type goes in this text field.
 
-Only one thing has the ring at a time. While you search in the Jetty, it is on the row Enter will open, and the search field has a thin line. In a
-note's text, the cursor shows the place, and its line has a light grey tint. In a list, pointing at another row with the mouse tints it grey, and the keyboard's row keeps its ring.
+Only one thing has the ring at a time. While you search in the Jetty, it stays on the row Enter will open and the search field keeps a quiet indicator. In Settings, stepping down the section tabs with the arrow keys switches pages straight away, just like the Jetty's plank tabs. Pointing at another row with the mouse tints it softly in grey without flashing or stealing keyboard focus.
 
-The part of the window you are in, such as a pane, the Jetty or a dialog, has a thin accent line on its edge. With another app in front, the ring
-stays where it was, and is fainter.
+The part of the window you are in — a pane, the Jetty, a sidebar or a dialog — has a thin accent line along its edge. With another app in front, the ring stays where it was and turns fainter.
 
 ## Palettes
 
-There are nineteen colour palettes, and each works with either style. Choose one for light mode and one for dark mode. **Mode** sets which is used: light,
-dark, or the same as your computer.
+There are **twenty-three** colour palettes, and every one works with both Focus and Air. Choose one for light mode and one for dark mode. **Mode** sets which is used: **Light**, **Dark**, or **Follow the system**.
 
-The defaults, **Focus Light** and **Focus Dark**, have deep green bars round the page, with high contrast between text and background.
-**Air Light** and **Air Dark** have fresh green bars.
-**High Contrast Light** (black on white) and **High Contrast Dark** (bright white on black) have the highest contrast, with
-strong lines and an azure blue accent. **Plain Light** and **Plain Dark** come next.
-
-- **Dark**: Focus Dark, Air Dark, Plain Dark, High Contrast Dark, Reeds Night, Nord Dark, Solarized Dark, Dracula, Tokyo Night, Gruvbox Dark,
-  Cyberpunk, Retro Terminal.
-- **Light**: Focus Light, Air Light, Plain Light, High Contrast Light, Nord Light, Gruvbox Light, Solarized Light.
+- **Style palettes**: **Focus Light** and **Focus Dark** (defaults, with deep forest-green bars); **Air Light** and **Air Dark** (fresh sage-green bars).
+- **Modern & dynamic**: **Azure Light** and **Azure Dark** (crisp alabaster and midnight slate with modern azure chrome); **Accent Tint Light** and **Accent Tint Dark** (dynamically shades chrome, surfaces, borders and headings from your chosen **Accent colour**).
+- **High contrast & neutral**: **High Contrast Light** (black on white) and **High Contrast Dark** (bright white on black), plus **Plain Light** and **Plain Dark**.
+- **Classic dark**: Reeds Night, Nord Dark, Solarized Dark, Dracula, Tokyo Night, Gruvbox Dark, Cyberpunk, Retro Terminal.
+- **Classic light**: Nord Light, Gruvbox Light, Solarized Light.
 
 <div class="shots">
 
@@ -50,29 +43,19 @@ strong lines and an azure blue accent. **Plain Light** and **Plain Dark** come n
 
 </div>
 
-The Jetty, dialogs, menus and other things that open over a note are in the palette's colours. In dark mode they can be light:
-set **Jetty and popups in dark mode** to **Light**.
+**Accent colour** replaces the palette's accent everywhere: links, buttons, switches, active tabs, date pickers and the keyboard's ring. When **Accent Tint Light** or **Accent Tint Dark** is selected, your accent colour also shades the chrome, surfaces and headings to match.
 
-![The Jetty in the light palette's colours](/screenshots/57-jetty-light.png){.shot}
+**Coloured headings** and **Underline headings** let you tint each heading level or add subtle divider lines under first- and second-level headings.
 
-**Depth** sets how buttons and boxes are drawn. **Flat** (the default) draws buttons and
-text fields with lines alone. **Raised** lifts buttons a little and sets text fields in. Boxes, cards and popups have a
-soft shadow in both.
+Whatever you choose, Ragstone checks text colours and the keyboard's ring for contrast (at least 10:1 for note text and 5:1 for accent text and rings) and adjusts any that are too faint.
 
-**Accent colour** replaces the palette's accent everywhere: links, buttons, the shown tab and the keyboard's ring. Each palette has one accent.
+## Fonts, caret and spacing
 
-Whatever you choose, Ragstone checks its text colours and the keyboard's ring for contrast, to more than the WCAG AA standard, and adjusts
-any that are too faint.
-
-## Fonts and size
-
-You can choose the interface, text and monospace fonts from those on your computer, and set the size of note text. Ragstone
-includes its own fonts, which it uses unless you choose others.
-
-## Density
-
-**Compact**, **Comfortable** and **Spacious** set how much space there is around rows and buttons. Touch screens have their own
-setting, which is Spacious by default.
+- **Interface, text and monospace fonts**: Ragstone ships with **Inter**, **Source Serif 4** and **JetBrains Mono** so notes look the same on every device, or you can pick any font installed on your computer.
+- **Text size**: adjusts the size of note text in pixels.
+- **Caret**: choose between the default **Bar** (a clean, legible vertical bar) or **Block (retro)** (a classic rectangle covering the character).
+- **Density**: **Compact**, **Comfortable** and **Spacious** set spacing around rows, tabs and controls. Touch screens keep their own density setting (**Spacious** by default).
+- **Table density**: **Compact**, **Comfortable** or **Spacious** for Markdown tables in live preview and reading view.
 
 <div class="shots">
 
@@ -83,7 +66,7 @@ setting, which is Spacious by default.
 
 ## Icons
 
-Choose **Phosphor** (thin, light, regular or bold) or **Lucide**.
+Choose **Phosphor** (thin, light, regular or bold) or **Lucide**. Folders and files throughout the Jetty and tabs follow the icon set you choose.
 
 ## Your own themes and snippets
 
@@ -94,11 +77,8 @@ You can write your own themes and CSS snippets. They are files in your trove:
 <trove>/.ragstone/snippets/<name>.css
 ```
 
-**Create theme** makes a starter `theme.css` that explains every colour, and selects it. After you edit it, choose **Reload
-themes and snippets**. You can turn each snippet on or off separately.
+**Create theme** makes a starter `theme.css` that explains every colour token, and selects it. After you edit it, choose **Reload**. You can turn each snippet on or off separately.
 
-Themes and snippets can't load anything from the internet, such as a web font, an `@import` or a picture. Ragstone refuses any
-that try, and shows the reason in Settings.
+Themes and snippets can't load anything from the internet, such as a web font, an `@import` or a picture. Ragstone refuses any that try, and shows the reason in Settings.
 
-The [theming guide](https://github.com/blursedperf/ragstone/blob/master/docs/theming.md) lists every colour and size a theme
-can change.
+The [theming guide](https://github.com/blursedperf/ragstone/blob/master/docs/theming.md) lists every colour and size token a theme can change.

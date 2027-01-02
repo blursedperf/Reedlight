@@ -2,41 +2,42 @@
 tags: [tour]
 ---
 
-Try each on the empty lines below.
+Try each shortcut on the blank lines below.
 
-## The / menu
+## The / insert menu
 
-Type `/` at the start of a line or after a space. A few letters narrow it, and Enter inserts:
+Type `/` at the start of a line or after a space, type a few letters to filter, and press **Enter**:
 
-- `/h2`: a heading. `/tab`: a table. `/table 4x3`: a table of that size.
-- `/task`, `/quote`, `/callout`, `/code`, `/divider`, `/footnote`, `/date`.
-- `/property`: a new property at the top of the note.
-- Your [[Templates/Book note|templates]], and scaffolds such as a case brief.
-- `/database`: a new database, named and saved beside the note, of the notes in this folder (`/database written` puts it in the note instead). `/embed a database`: one of the trove's `.base` files.
-
-Try it here:
-
-
-
-## The calculator
-
-`/` followed by sums offers the answer, and the working: `/12*3.5+4` offers `46`, and `12 × 3.5 + 4 = 46`. `/15% of 80`, `/sqrt(2)` and `/(1+2)^3` work too. Nothing typed is run as code.
+- `/h2` for a heading, `/tab` for a table, or `/table 4x3` for a custom size.
+- `/task`, `/quote`, `/callout`, `/code`, `/divider`, `/footnote`, `/date`, `/property`.
+- `/database` creates a new `.base` file beside this note and embeds it (`/database written` embeds an inline `base` block instead; `/embed a database` embeds an existing `.base` file).
+- `/tasks` opens the **Tasks tab** (Tasker) as a list or kanban board.
+- Your [[Templates/Book note|templates]] and built-in scaffolds such as `/brief` and `/irac`.
 
 Try it here:
 
 
 
-## Dates on tasks
+## Built-in calculator
 
-On a task line, `@` sets a date or priority: `@tom`, `@fri`, `@fri 9am`, `@3d`, `@2w`, `@high`, `@low`. The `@…` becomes the date in the format the line already uses.
+Type `/` followed by an expression to insert either the result or the full working: `/12*3.5+4` offers `46` and `12 × 3.5 + 4 = 46`. Percentages (`/15% of 80`), `sqrt(2)` and powers (`/(1+2)^3`) work offline with no code execution.
+
+Try it here:
+
+
+
+## Task dates & priorities (`@`)
+
+On any task line, type `@` for smart dates and priorities: `@tom`, `@fri`, `@fri 9am`, `@3d`, `@2w`, `@high`, `@low`. Ragstone writes them in whichever format the line already uses (Tasks emoji or Dataview `[due:: ]`).
 
 - [ ] Try it: type @tom at the end of this line
 
-## Other keys
+## Quick editing keys
 
-| Keys | |
+| Keys | What it does |
 |---|---|
-| **⌘Enter** | Make the line a task, or tick it |
-| **⌘;** | Add a property |
-| **Tab** / **⇧Tab** | Indent or outdent a list point |
-| **⌥↑** / **⌥↓** | Move the line up or down |
+| **⌘Enter** | Turn the current line into a task, or toggle its box |
+| **⌘;** | Add a property at the top of the note |
+| **Tab** / **⇧Tab** | Indent or outdent a list item |
+| **⌥↑** / **⌥↓** | Move the current line up or down |
+| **⌘F** | Focus the note search bar in the header (press again for find and replace) |

@@ -59,10 +59,9 @@ Pick the package for your system. Each comes for ordinary PCs (x86-64) and for A
 | Debian, Ubuntu, Mint | `.deb` | `sudo apt install ./Ragstone-*.deb` |
 | Arch, Omarchy | `.pacman` | `sudo pacman -U Ragstone-*.pacman` |
 
-## Not yet available
+## iPhone and iPad
 
-- **iPhone**: coming as a public test, through Apple's TestFlight app. An iPad can run it too, as an iPhone app. It opens the same troves as your Mac, kept in sync by
-  [iCloud Drive](./guide/troves#your-notes-on-your-mac-and-iphone-icloud-drive).
+- **iPhone (and iPad via iPhone mode)**: available in testing through Apple's **TestFlight** app (requires iOS 17 or later). It runs the same Ragstone engine and built-in plugins as the desktop app, with a full-screen touch Jetty, touch-friendly table handles, pinch-to-zoom PDFs, and native sideways scrolling on embedded databases. Troves stay in sync with your Mac through [iCloud Drive](./guide/troves#your-notes-on-your-mac-and-iphone-icloud-drive).
 
 ## Checking a download
 

@@ -1,7 +1,7 @@
 # AGLC4 citations
 
 The built-in **AGLC4 Citations** plugin helps you write and check footnotes that follow the *Australian Guide to Legal
-Citation* (4th ed). It is off in a new trove. Turn it on in **Settings → Plugins**.
+Citation* (4th ed). Create a **Legal (AGLC4)** trove to start with it active alongside a starter **Contract Law Assignment** and its live Word preview, or turn it on in any trove under **Settings → Plugins**.
 
 Turning it on adds the **Cite** and **Authorities** planks to the Jetty. To hide either, use the settings at the top of
 **Settings → AGLC4 Citations**.

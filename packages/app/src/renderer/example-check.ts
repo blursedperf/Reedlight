@@ -102,6 +102,7 @@ export async function runExampleCheck(app: App): Promise<void> {
 		return ok ? true : 'no picture shown in the Appearance page';
 	});
 	await check('Start here: the tour and checklist', () => note('Start here.md', 'start-here'));
+	await check('Appearance and styles: Focus, Air, 23 palettes and retro caret', () => note('Ragstone tour/Appearance and styles.md', 'appearance-and-styles'));
 	await check('Formatting: every kind of Markdown, with two words spelt wrong marked', async () => {
 		const r = await note('Ragstone tour/Formatting.md', 'formatting', { reading: true });
 		if (r !== true) return r;
@@ -183,7 +184,12 @@ export async function runExampleCheck(app: App): Promise<void> {
 		await app.host.app.pointerAt?.(1, 1);
 		return (pdf()!.querySelector('.pdf-embed-title')?.textContent ?? '').includes('p. 102') || `the PDF's title: ${pdf()!.querySelector('.pdf-embed-title')?.textContent}`;
 	});
-	await check('Databases: an embed and a block', () => note('Ragstone tour/Databases.md', 'databases', { databases: 2, reading: true }));
+	await check('Databases: an embed, an inline block, and Show more pagination', async () => {
+		const r = await note('Ragstone tour/Databases.md', 'databases', { databases: 2, reading: true });
+		if (r !== true) return r;
+		const more = leaf.view.containerEl.querySelector('.database-more-row .database-more-button');
+		return more ? true : 'no Show more pagination bar on the multi-row embedded database block';
+	});
 	await check('Books.base: four views, books grouped by status', async () => {
 		const view = await open('Reading list/Books.base');
 		const el = view.containerEl;

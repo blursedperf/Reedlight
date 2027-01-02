@@ -36,7 +36,7 @@ I'm always on my laptop, where sidebars take up too much room, and I wanted a ke
 that lets me barely take my hands off the keyboard while creating and placing notes, editing and searching.
 Everything is reached through **the Jetty**, a tray that drops from the top of the window — or docks as a collapsible
 left or right sidebar (**⌘J** on macOS, **Ctrl+P** on Windows, **Super+J** on Linux): search across notes, commands,
-and planks. New troves start with **Generic** planks (*Trove*, *Daily*, *Tasks*, *Properties* and *Layout*), and planks can
+and planks. New **Generic** troves start with all planks visible and all general built-in plugins active, while **Legal (AGLC4)** and **Legal (Bluebook)** troves start with an example contract law assignment beside its live Word preview. Planks can
 be hidden, reordered, pinned to either window edge, and built from commands, file trees, note lists and built-in
 sections. Notes tile into panes from the keyboard.
 
@@ -48,9 +48,9 @@ sections. Notes tile into panes from the keyboard.
   properties, templates, offline spelling, PDFs with page quotes, audio recordings with timestamps, and export to PDF.
 - **Encryption**: encrypt a note with its attachments, or a whole folder, and only Ragstone can open it, with your passphrase.
   [Guide](https://blursedperf.github.io/ragstone/guide/locking)
-- **Troves**: starts with a clean *Generic* plank layout by default, with an optional *Legal* preset (Trove,
-  Authorities, Outline, Cite and Layout) or templates saved from your own troves. On a computer each trove opens in its
+- **Troves**: choose **Generic** (all planks visible, all non-citation built-in plugins active), **Legal (AGLC4)** or **Legal (Bluebook)** (each with a starter contract law assignment beside its live Word preview), or templates saved from your own troves. On a computer each trove opens in its
   own window, kept apart from the others.
+- **Styles & palettes**: two distinct styles — **Focus** and **Air** — paired with twenty-three high-contrast light and dark palettes, including **Azure** and dynamic **Accent Tint** (shades chrome and surfaces from your chosen accent colour), plus an optional retro block caret.
 
 Seven optional plugins ship built in (turn on only what you want in Settings → Plugins):
 
@@ -92,8 +92,8 @@ each.
   iPhone, iPad and Mac signed in to the same iCloud lists it there. *Choose Another Folder…* opens any folder in
   Files instead. iCloud does the syncing; Ragstone itself still never goes online. Set the trove folder to
   **Keep Downloaded** (above) on every device.
-- **Made for touch:** the Jetty rises from the bottom of the screen; a row of buttons sits above the keyboard; touch
-  and hold opens the menus a right-click opens on a computer; exports (Word, HTML, PDF, Markdown) can be passed on
+- **Made for touch:** the Jetty opens full screen and stays steady when the keyboard rises; a row of buttons sits above the keyboard; touch
+  and hold opens the menus a right-click opens on a computer; wide embedded databases scroll smoothly sideways; exports (Word, HTML, PDF, Markdown) can be passed on
   with *Share…*; PDFs zoom with a pinch. A touch screen keeps its own Density (*Spacious* to start).
 - **Left on the computer:** splitting panes, arranging and making Jetty planks, AGLC4's page preview, the Hotkeys
   page and Vim key bindings.

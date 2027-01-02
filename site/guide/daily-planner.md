@@ -40,8 +40,8 @@ You can rename the headings in **Settings → Daily Planner → Sections**. Your
 
 ## The Daily plank
 
-The **Daily** plank in the Jetty shows a small calendar, the day's schedule and tasks, tasks from other notes that are due,
-and your recent daily notes. You can also pin it in a sidebar.
+The **Daily** plank in the Jetty shows the full month calendar above the day's schedule and tasks, tasks from other notes that are due,
+and your recent daily notes. Today and the chosen day are marked with a soft tint. You can also pin it in a sidebar.
 
 Use the arrow keys to move around it. **Enter** opens a row, **Space** ticks off a task, and **→** shows more actions.
 **Add task or time block** adds one to the chosen day without opening its note.
