@@ -251,14 +251,18 @@ body.caret-block .jetty-caret:not([hidden]) {
 /* Along the top of the open Jetty: planks of one width, sharing the row, none narrower than its name. */
 body:not(.is-compact) .jetty:not(.is-sidebar) > .jetty-tabs:not(.is-column) > .jetty-tab { flex: 1 1 0; min-width: max-content; max-width: 128px; justify-content: center; }
 /* Buttons: none of the button's own hover (the whole of it shaded, a firmer frame), only the shape below. */
-:is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active) { color: var(--text-normal); background: transparent; border-color: transparent; }
 :is(.jetty-tab, .jetty-pinned-tab)::after {
 	content: ''; position: absolute; inset: var(--tab-hover-inset); z-index: 0; pointer-events: none;
 	background: var(--rs-chrome-hover); border-radius: var(--control-radius); opacity: 0;
 }
-:is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active)::after { opacity: 1; }
-:is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active)::before,
-:is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active) + :is(.jetty-tab, .jetty-pinned-tab)::before { opacity: 0; }
+:is(.jetty-tab, .jetty-pinned-tab):active:not(.is-active) { color: var(--text-normal); background: transparent; border-color: transparent; }
+:is(.jetty-tab, .jetty-pinned-tab):active:not(.is-active)::after { opacity: 1; }
+@media (hover: hover) {
+	:is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active) { color: var(--text-normal); background: transparent; border-color: transparent; }
+	:is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active)::after { opacity: 1; }
+	:is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active)::before,
+	:is(.jetty-tab, .jetty-pinned-tab):hover:not(.is-active) + :is(.jetty-tab, .jetty-pinned-tab)::before { opacity: 0; }
+}
 /* The chosen plank's frame (.tab-frame in layout.css): Jetty surface in Focus, floating pill in Air. */
 :is(.jetty-tab, .jetty-pinned-tab).is-active, :is(.jetty-tab, .jetty-pinned-tab).is-active:hover { color: var(--text-normal); background: transparent; border-color: transparent; }
 :is(.jetty-tab, .jetty-pinned-tab) > .tab-frame { --tab-fill: var(--plank-tab-fill); }
@@ -345,8 +349,11 @@ body:not(.is-compact) .jetty:not(.is-sidebar) > .jetty-tabs:not(.is-column) > .j
 }
 /* Pointing at a row tints it. Where you are (the open note, the active pane) is not highlighted, only its icon; the
    keyboard's row is in keyboard.css. */
-.jetty-item:hover:not(:focus-visible), .jetty-option:hover:not(.is-selected) { background: var(--rs-hover) padding-box; }
-.jetty-item:hover:not(:focus-visible) .jetty-option-icon, .jetty-option:hover:not(.is-selected) .jetty-option-icon { color: var(--text-normal); }
+.jetty-item:active, .jetty-option:active:not(.is-selected) { background: var(--rs-hover) padding-box; }
+@media (hover: hover) {
+	.jetty-item:hover:not(:focus-visible), .jetty-option:hover:not(.is-selected) { background: var(--rs-hover) padding-box; }
+	.jetty-item:hover:not(:focus-visible) .jetty-option-icon, .jetty-option:hover:not(.is-selected) .jetty-option-icon { color: var(--text-normal); }
+}
 .jetty-option-icon { display: flex; flex-shrink: 0; color: var(--text-faint); }
 .jetty-option-text { display: flex; flex: 0 1 auto; flex-direction: row; align-items: baseline; gap: var(--space-2); min-width: 0; }
 /* A row's badge ("12×", "current", a folder's count) follows its text, not the far edge of a wide window. */
@@ -781,6 +788,11 @@ body.is-frameless .welcome::before { content: ""; position: fixed; inset: 0 0 au
 	--jetty-title-h: calc(var(--row-h) + 2px);
 	--tree-pad-x: var(--space-3);
 	--tree-indent: calc(var(--space-4) + var(--space-1));
+}
+body.is-touch .jetty, body.is-touch .jetty-pinned-sidebar {
+	--jetty-row: 42px;
+	--jetty-icon: 17px;
+	--jetty-title-h: 34px;
 }
 .jetty.is-sidebar, .jetty-pinned-sidebar { --tree-pad-x: var(--space-2); }
 .jetty-group.mod-two-line .jetty-option:not(.is-more), .jetty-option.mod-two-line { height: calc(var(--jetty-row) * 1.6); }

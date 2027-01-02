@@ -1363,6 +1363,10 @@ body.is-touch .dp-week-note-btn {
 	padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
 }
 
+body.is-touch .dp-body {
+	scrollbar-gutter: auto;
+}
+
 body.is-touch .dp-btn {
 	min-height: 36px;
 }

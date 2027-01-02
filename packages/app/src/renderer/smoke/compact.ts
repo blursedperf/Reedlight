@@ -306,7 +306,16 @@ export async function compactChecks(app: App, check: CheckFn): Promise<void> {
 			const typing = document.activeElement instanceof HTMLInputElement && jettyEl.contains(document.activeElement);
 			if (typing !== !document.body.classList.contains('is-touch')) problems.push(typing ? 'the search field took the keyboard on a touch screen' : 'no cursor in the search field with a mouse');
 			const d = jettyEl.getBoundingClientRect();
+			if (Math.abs(d.top) > 2) problems.push(`the full-screen Jetty starts at ${Math.round(d.top)}, not the top`);
 			if (Math.abs(d.bottom - window.innerHeight) > 2) problems.push(`the sheet ends at ${Math.round(d.bottom)}, not the bottom (${window.innerHeight})`);
+			// When the on-screen keyboard rises, the Jetty's top stays pinned so its header never jumps.
+			applyKeyboard(document.body, 300, window.innerHeight - 300);
+			await sleep(50);
+			const dk = jettyEl.getBoundingClientRect();
+			if (Math.abs(dk.top - d.top) > 2) problems.push(`opening the keyboard shifted the Jetty's top from ${Math.round(d.top)} to ${Math.round(dk.top)}`);
+			if (Math.abs(dk.bottom - (window.innerHeight - 300)) > 2) problems.push(`with the keyboard up, the Jetty ends at ${Math.round(dk.bottom)} instead of ${window.innerHeight - 300}`);
+			applyKeyboard(document.body, 0, window.innerHeight);
+			await sleep(50);
 			// Widths against the page's real layout width (the check only pretends the window is narrow).
 			const pageW = document.documentElement.clientWidth;
 			if (d.left < -1 || d.right > pageW + 1) problems.push(`the sheet is ${Math.round(d.left)}..${Math.round(d.right)} of ${pageW}`);

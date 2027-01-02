@@ -20,6 +20,7 @@ interface ToolbarButton {
 export const TOOLBAR: ToolbarButton[] = [
 	{ label: 'Link to a note', icon: 'link', command: 'editor:insert-wikilink' },
 	{ label: 'Bold', icon: 'bold', command: 'editor:toggle-bold' },
+	{ label: 'Italic', icon: 'italic', command: 'editor:toggle-italics' },
 	{ label: 'Make or tick task', icon: 'check-square', command: 'editor:toggle-task' },
 	{ label: 'Outdent', icon: 'list-indent-decrease', command: 'editor:outdent' },
 	{ label: 'Indent', icon: 'list-indent-increase', command: 'editor:indent' },
@@ -27,6 +28,7 @@ export const TOOLBAR: ToolbarButton[] = [
 	{ label: 'Footnote', icon: 'superscript', command: 'app:insert-footnote' },
 	{ label: 'Slash menu: insert anything', text: '/', command: 'editor:slash-menu' },
 	{ label: 'Undo', icon: 'undo-2', command: 'editor:undo' },
+	{ label: 'Redo', icon: 'redo-2', command: 'editor:redo' },
 	{ label: 'Put the keyboard away', icon: 'chevron-down', run: () => { (document.activeElement as HTMLElement | null)?.blur(); } },
 ];
 
@@ -57,10 +59,18 @@ export function registerKeyboardToolbar(app: App): HTMLElement | null {
 		});
 		buttons.push([el, b]);
 	}
+	const syncFade = () => {
+		const over = track.scrollWidth - track.clientWidth > 1;
+		track.classList.toggle('mod-hidden-start', over && track.scrollLeft > 1);
+		track.classList.toggle('mod-hidden-end', over && track.scrollLeft < track.scrollWidth - track.clientWidth - 1);
+	};
+	track.addEventListener('scroll', syncFade, { passive: true });
+	window.addEventListener('resize', syncFade);
+	if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncFade).observe(track);
 	function follow() {
 		const on = editingNote();
 		document.body.classList.toggle('is-editing', on);
-		if (on) fit();
+		if (on) { fit(); syncFade(); }
 	}
 	// Buttons for commands that are not there (AGLC4 turned off) are left out.
 	const fit = () => { for (const [el, b] of buttons) el.toggle(!b.command || !!app.commands.findCommand(b.command)); };

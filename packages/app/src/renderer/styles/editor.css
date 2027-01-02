@@ -5,7 +5,9 @@
 /* The scrollbar's room is kept even before the note is long enough to scroll, so the text never moves sideways when
    it gets there (Ragstone's scrollbars take space, unlike the system's overlay ones). */
 .markdown-source-view .cm-scroller { font-family: inherit; line-height: var(--line-height-normal); padding: var(--space-4) 0 40vh; overflow: auto; scrollbar-gutter: stable; }
+.is-touch .markdown-source-view .cm-scroller { scrollbar-gutter: auto; }
 .markdown-source-view .cm-content { padding: 0 var(--space-6); caret-color: var(--rs-accent); user-select: text; }
+.is-compact .markdown-source-view .cm-content { padding: 0 var(--space-4); }
 .is-readable-line-width .markdown-source-view .cm-content { max-width: calc(var(--file-line-width) + 2 * var(--space-6)); margin: 0 auto; width: 100%; }
 .markdown-source-view .cm-line { padding: 0; }
 /* Default caret: crisp 2px vertical bar; optional retro block rectangle covers the character or sits at end-of-line. */

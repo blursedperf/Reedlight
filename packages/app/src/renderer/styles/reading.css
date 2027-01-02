@@ -1,6 +1,8 @@
 /* ----------------------------------------------------------------------- reading view */
 .markdown-reading-view { overflow: auto; scrollbar-gutter: stable; user-select: text; }
+.is-touch .markdown-reading-view { scrollbar-gutter: auto; }
 .markdown-preview-sizer { padding: var(--space-4) var(--space-6) 30vh; font-family: var(--font-text); font-size: var(--font-text-size); line-height: var(--line-height-normal); }
+.is-compact .markdown-preview-sizer { padding: var(--space-4) var(--space-4) 30vh; }
 .is-readable-line-width .markdown-preview-sizer { max-width: calc(var(--file-line-width) + 2 * var(--space-6)); margin: 0 auto; }
 .markdown-rendered :is(h1, h2, h3, h4, h5, h6) { line-height: var(--line-height-tight); margin: 1.4em 0 0.45em; font-weight: var(--font-bold); }
 .markdown-rendered h1 { font-size: var(--h1-size); color: var(--h1-color); letter-spacing: -0.015em; margin-bottom: 0.7em; }
@@ -81,11 +83,13 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 /* Pointing at the heading lights the whole row, edge to edge with its + and </> buttons, not the toggle alone (the
    toggle is a button, and the app's button:hover would otherwise give it a box that stops short of them). */
 .metadata-header { border-radius: 0; }
-.metadata-header:hover { background: var(--rs-hover); }
-.metadata-toggle:hover { color: var(--text-normal); background: transparent; }
 .metadata-toggle-icon { display: flex; flex-shrink: 0; color: var(--text-faint); }
 .metadata-toggle-icon .svg-icon { width: 12px; height: 12px; }
-.metadata-toggle:hover .metadata-toggle-icon { color: var(--text-normal); }
+@media (hover: hover) {
+	.metadata-header:hover { background: var(--rs-hover); }
+	.metadata-toggle:hover { color: var(--text-normal); background: transparent; }
+	.metadata-toggle:hover .metadata-toggle-icon { color: var(--text-normal); }
+}
 .metadata-toggle-count {
 	font-weight: var(--font-normal); text-transform: none; letter-spacing: 0; color: var(--text-faint);
 }
@@ -111,7 +115,6 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 	min-height: var(--prop-row);
 	border-top: var(--border-width) solid var(--rule-line);
 }
-.metadata-property:hover { background: var(--table-hover); }
 .metadata-property-key {
 	display: flex; align-items: center; min-width: 6em;
 	color: var(--text-muted); font-weight: var(--font-medium);
@@ -119,7 +122,10 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 	/* A line between a property's name and its value, as between rows. */
 	border-right: var(--border-width) solid var(--rule-line);
 }
-.metadata-property:hover > .metadata-property-key { color: var(--text-normal); }
+@media (hover: hover) {
+	.metadata-property:hover { background: var(--table-hover); }
+	.metadata-property:hover > .metadata-property-key { color: var(--text-normal); }
+}
 .metadata-property-value {
 	display: flex; align-items: center; min-width: 0;
 	color: var(--text-normal);
@@ -158,6 +164,7 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 .cm-properties input.is-invalid { color: var(--rs-red-text, var(--rs-red)); }
 .cm-properties .metadata-property-value input[type="date"] { width: auto; }
 .cm-properties .metadata-property-value input[type="checkbox"] { width: 13px; height: 13px; margin: 0 var(--space-1); accent-color: var(--rs-accent); cursor: var(--cursor); }
+.is-touch .cm-properties .metadata-property-value input[type="checkbox"] { width: 18px; height: 18px; }
 .cm-properties .metadata-yaml-button { align-self: center; }
 .is-touch .cm-properties :is(.metadata-property-type, .metadata-property-dropdown) {
 	width: 32px; height: 32px; min-width: 32px; min-height: 32px;
@@ -249,6 +256,8 @@ span:is(.cm-lp-task, .task-list-item-checkbox)[data-task="x" i] {
 /* The mark's own size, inside: the box keeps the text's size, which its margin in reading view is measured in. */
 span:is(.cm-lp-task, .task-list-item-checkbox) > .task-mark { font: var(--font-bold) 10px/1 var(--font-interface); }
 span:is(.cm-lp-task, .task-list-item-checkbox) svg { width: 9px; height: 9px; stroke-width: 3; }
+body.is-touch span:is(.cm-lp-task, .task-list-item-checkbox) { width: 18px; height: 18px; }
+body.is-touch span:is(.cm-lp-task, .task-list-item-checkbox) svg { width: 11px; height: 11px; }
 span:is(.cm-lp-task, .task-list-item-checkbox)[data-task="/"] { background: linear-gradient(to right, var(--rs-accent-text) 50%, transparent 50%); }
 span:is(.cm-lp-task, .task-list-item-checkbox)[data-task="-"] { border-color: var(--text-faint); color: var(--text-muted); }
 span:is(.cm-lp-task, .task-list-item-checkbox)[data-task="!"] { border-color: var(--rs-orange-text); color: var(--rs-orange-text); }

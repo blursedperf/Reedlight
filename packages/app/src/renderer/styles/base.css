@@ -53,7 +53,10 @@ button {
 	white-space: nowrap;
 	cursor: var(--cursor);
 }
-button:is(:hover, :active) { background: var(--rs-control-hover); border-color: var(--control-line-hover); }
+button:active { background: var(--rs-control-hover); border-color: var(--control-line-hover); }
+@media (hover: hover) {
+	button:hover { background: var(--rs-control-hover); border-color: var(--control-line-hover); }
+}
 /* Pressed, by the mouse or with Space: a step darker than pointed at, whatever its own hover is drawn with. */
 :where(button:not(:disabled), select, .clickable-icon, .workspace-tab-header, .workspace-tab-header-new-tab, .workspace-leaf-spine, .view-header-crumb, .jetty-tab, .jetty-pinned-tab, .jetty-item, .jetty-option, .menu-item, .suggestion-item, .new-tab-item, .open-tabs-item, .status-bar-item, .vertical-tab-nav-item, .aglc-hist-row, .database-heading, .dp-mini-cal-day, .dp-month-cell, .dp-week-day-btn):active {
 	--rs-hover: color-mix(in srgb, var(--rs-fg) 15%, transparent);
@@ -66,11 +69,17 @@ button:disabled { opacity: 0.5; cursor: default; }
 button.mod-cta {
 	background: var(--interactive-accent); color: var(--text-on-accent); border-color: transparent; font-weight: var(--font-semibold);
 }
-button.mod-cta:is(:hover, :active) { background: var(--interactive-accent-hover); border-color: transparent; }
+button.mod-cta:active { background: var(--interactive-accent-hover); border-color: transparent; }
+@media (hover: hover) {
+	button.mod-cta:hover { background: var(--interactive-accent-hover); border-color: transparent; }
+}
 button.mod-warning {
 	background: var(--warning-fill); color: var(--warning-text); border-color: var(--warning-line); font-weight: var(--font-semibold);
 }
-button.mod-warning:is(:hover, :active) { background: var(--warning-fill-hover); border-color: var(--warning-line); }
+button.mod-warning:active { background: var(--warning-fill-hover); border-color: var(--warning-line); }
+@media (hover: hover) {
+	button.mod-warning:hover { background: var(--warning-fill-hover); border-color: var(--warning-line); }
+}
 button.mod-icon { padding: 0 var(--space-2); }
 
 /* A key, the same wherever it is shown: the Jetty, menus, tooltips, buttons, suggestion lists, Settings › Hotkeys
@@ -126,6 +135,7 @@ input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"], 
 /* Checkboxes drawn here, from the accent: the system's own takes the accent only once ticked, and flashes its own
    blue while being pressed or unticked. Sizes set elsewhere (13px in tables, larger for touch) still apply. */
 :where(input[type="checkbox"]) { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; }
+:where(body.is-touch input[type="checkbox"]) { width: 18px; height: 18px; }
 input[type="checkbox"] {
 	appearance: none; -webkit-appearance: none;
 	flex-shrink: 0;
@@ -190,7 +200,10 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 	cursor: var(--cursor);
 }
 .clickable-icon .svg-icon { width: var(--icon-md); height: var(--icon-md); }
-.clickable-icon:is(:hover, :active) { background: var(--rs-chrome-hover); color: var(--text-normal); }
+.clickable-icon:active { background: var(--rs-chrome-hover); color: var(--text-normal); }
+@media (hover: hover) {
+	.clickable-icon:hover { background: var(--rs-chrome-hover); color: var(--text-normal); }
+}
 .clickable-icon.is-active { color: var(--rs-accent-text); background: var(--rs-accent-wash); box-shadow: inset 0 0 0 var(--border-width) var(--rs-accent-line); }
 .clickable-icon.is-disabled { opacity: 0.4; pointer-events: none; }
 /* Controls ease between colours on hover, as tabs do. What the keyboard moves to is marked at once
