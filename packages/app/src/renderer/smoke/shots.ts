@@ -427,6 +427,7 @@ export async function runShots(app: App): Promise<void> {
 			await shot('45-export-pdf');
 			pdfLeaf.detach();
 			await app.vault.delete(app.vault.getFileByPath('Properties and links.pdf')!);
+			for (const n of document.querySelectorAll('.notice')) n.remove(); // clear the export toast so later shots are deterministic
 		}
 		leaf.detach();
 		await app.vault.delete(note);
